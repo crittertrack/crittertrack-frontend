@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+﻿import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
@@ -12,9 +12,21 @@ export const SUPPORTED_LANGUAGES = [
     { code: 'fr', label: 'Français', flag: 'fr' },
 ];
 
-// Persisted preference key. The detector's localStorage lookup reads this key,
-// and the language switcher writes to it via i18n.changeLanguage().
 export const STORAGE_KEY = 'ct_lang';
+
+// Read the saved language synchronously before init so the very first React
+// render already uses the correct language — no flash of English before Dutch/FR.
+let initialLng = 'en';
+if (typeof window !== 'undefined') {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && ['en', 'nl', 'fr'].includes(saved)) {
+            initialLng = saved;
+        }
+    } catch {
+        // localStorage unavailable (e.g. private mode / blocked) — fall back to 'en'
+    }
+}
 
 i18n
     .use(LanguageDetector)
@@ -25,21 +37,14 @@ i18n
             nl: { translation: nl },
             fr: { translation: fr },
         },
+        lng: initialLng,
         fallbackLng: 'en',
         supportedLngs: ['en', 'nl', 'fr'],
-        // Normalise region codes (nl-BE, fr-FR, en-US) to their language part
-        // so a French browser resolves to `fr` instead of falling back to English.
         load: 'languageOnly',
         interpolation: {
-            // React already escapes rendered output, so keep values unescaped to
-            // allow rich text / <Trans> usage without double-escaping.
             escapeValue: false,
         },
         detection: {
-            // initImmediate: true forces the detector to run synchronously during
-            // i18n.init() (reading localStorage/navigator) so the first React render
-            // already uses the correct language — no flash of English before Dutch/FR.
-            initImmediate: true,
             order: ['localStorage', 'navigator', 'htmlTag'],
             caches: ['localStorage'],
             lookupLocalStorage: STORAGE_KEY,
