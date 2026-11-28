@@ -44,7 +44,7 @@ export default {
         personalNamePlaceholder: 'Je persoonlijke naam *',
         passwordPlaceholder: 'Wachtwoord *',
         systemMaintenance: 'Systeemonderhoud bezig',
-        joinCommunity: 'Neem deel aan {{count}} fokkers & houders!',
+        joinCommunity: 'Sluit je aan bij {{count}} fokkers & houders!',
         joinCommunitySub: 'Maak deel uit van een groeiende community. Registreer nu en kom in contact met gepassioneerde fokkers en houders wereldwijd!',
         enterEmailForReset: 'Voer het e-mailadres in dat aan je account is gekoppeld.',
         checkEmailForReset: 'Controleer je e-mail voor een knop om je wachtwoord opnieuw in te stellen. Klik erop om verder te gaan.',
