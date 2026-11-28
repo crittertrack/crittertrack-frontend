@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import {
     AlertCircle, Ban, Bean, Cat, CheckCircle, Eye, EyeOff,
@@ -8,6 +9,7 @@ import InstallPWA from '../InstallPWA';
 import GooglePlayButton from '../GooglePlayButton';
 
 const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister, mainTitle, onShowTerms, onShowPrivacy, userCount }) => {
+    const { t } = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -495,7 +497,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 <div className="mb-6 p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 dark:border-amber-600 flex items-start gap-3">
                     <Wrench size={20} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                     <div>
-                        <p className="text-sm font-bold text-amber-900 dark:text-amber-300">System Maintenance in Progress</p>
+                        <p className="text-sm font-bold text-amber-900 dark:text-amber-300">{t('auth.systemMaintenance')}</p>
                         <p className="text-sm text-amber-800 dark:text-amber-400 mt-1">{maintenanceInfo.message}</p>
                     </div>
                 </div>
@@ -505,16 +507,16 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     <Users size={30} className="flex-shrink-0 text-primary-dark dark:text-dark-primary" />
                     <div>
                         <div className="text-lg font-bold text-gray-800 dark:text-dark-text">
-                            Join {userCount} breeders & keepers!
+                            {t('auth.joinCommunity', { count: userCount })}
                         </div>
                         <div className="text-sm text-gray-700 dark:text-dark-text-secondary">
-                            Be part of a growing community. Register now and connect with passionate breeders and keepers worldwide!
+                            {t('auth.joinCommunitySub')}
                         </div>
                     </div>
                 </div>
             )}
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-dark-text mb-6 text-center">
-                {forgotPasswordStep > 0 ? 'Reset Password' : (forgotUsername ? 'Forgot Username?' : (verificationStep ? 'Verify Your Email' : mainTitle))}
+                {forgotPasswordStep > 0 ? t('auth.resetPassword') : (forgotUsername ? t('auth.forgotUsername') : (verificationStep ? t('auth.verifyEmail') : mainTitle))}
             </h2>
 
             {forgotPasswordStep > 0 ? (
@@ -522,10 +524,10 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 <form onSubmit={handleForgotPassword} className="space-y-4">
                     {forgotPasswordStep === 1 && (
                         <div>
-                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4">Enter the email address associated with your account.</p>
+                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4">{t('auth.enterEmailForReset')}</p>
                             <input
                                 type="email"
-                                placeholder="Email Address *"
+                                placeholder={t('auth.emailPlaceholder')}
                                 value={resetEmail}
                                 onChange={(e) => setResetEmail(e.target.value)}
                                 required
@@ -536,17 +538,17 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     
                     {forgotPasswordStep === 2 && (
                         <div>
-                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4"><Mail size={14} className="inline-block align-middle mr-1" /> Check your email for a password reset button. Click it to proceed with resetting your password.</p>
-                            <p className="text-xs text-gray-500 dark:text-dark-text-muted bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded border border-blue-200 dark:border-dark-info-blue/60">The reset link will expire in 1 hour.</p>
+                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4"><Mail size={14} className="inline-block align-middle mr-1" /> {t('auth.checkEmailForReset')}</p>
+                            <p className="text-xs text-gray-500 dark:text-dark-text-muted bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded border border-blue-200 dark:border-dark-info-blue/60">{t('auth.resetLinkExpires')}</p>
                         </div>
                     )}
                     
                     {forgotPasswordStep === 3 && (
                         <div className="space-y-3">
-                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4">Enter your new password.</p>
+                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4">{t('auth.enterNewPassword')}</p>
                             <input
                                 type="password"
-                                placeholder="New Password *"
+                                placeholder={t('auth.newPasswordPlaceholder')}
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                                 required
@@ -554,7 +556,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                             />
                             <input
                                 type="password"
-                                placeholder="Confirm Password *"
+                                placeholder={t('auth.confirmPasswordPlaceholder')}
                                 value={confirmNewPassword}
                                 onChange={(e) => setConfirmNewPassword(e.target.value)}
                                 required
@@ -569,9 +571,9 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                         className="w-full bg-primary dark:bg-dark-primary text-black font-bold py-3 rounded-lg shadow-md hover:bg-primary/90 transition duration-150 flex items-center justify-center disabled:opacity-50"
                     >
                         {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : (
-                            forgotPasswordStep === 1 ? 'Send Reset Email' : 
-                            forgotPasswordStep === 2 ? 'I clicked the email button' : 
-                            'Reset Password'
+                            forgotPasswordStep === 1 ? t('auth.sendResetEmail') : 
+                            forgotPasswordStep === 2 ? t('auth.clickedEmailButton') : 
+                            t('auth.resetPassword')
                         )}
                     </button>
                     
@@ -580,23 +582,23 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                         onClick={closeForgotPassword}
                         className="w-full text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition py-2"
                     >
-                        ? Back to Login
+                        {t('auth.backToLogin')}
                     </button>
                 </form>
             ) : forgotUsername ? (
                 <form onSubmit={handleForgotUsername} className="space-y-4">
                     {usernameRecoverySubmitted ? (
                         <p role="status" className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                            If a verified recovery email matches, the sign-in email has been sent.
+                            {t('auth.recoveryEmailSent')}
                         </p>
                     ) : (
                         <>
                             <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                                Your username is the email address you use to sign in. Enter the separate recovery email you previously verified.
+                                {t('auth.usernameIsEmail')}
                             </p>
                             <input
                                 type="email"
-                                placeholder="Verified Recovery Email *"
+                                placeholder={t('auth.verifiedRecoveryEmailPlaceholder')}
                                 value={usernameRecoveryEmail}
                                 onChange={(e) => setUsernameRecoveryEmail(e.target.value)}
                                 required
@@ -608,7 +610,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                 disabled={loading || !usernameRecoveryEmail}
                                 className="w-full bg-primary dark:bg-dark-primary text-black font-bold py-3 rounded-lg shadow-md hover:bg-primary/90 transition duration-150 flex items-center justify-center disabled:opacity-50"
                             >
-                                {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : 'Send Sign-in Email'}
+                                {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : t('auth.sendSignInEmail')}
                             </button>
                         </>
                     )}
@@ -617,7 +619,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                         onClick={closeForgotUsername}
                         className="w-full text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition py-2"
                     >
-                        Back to Login
+                        {t('auth.backToLogin')}
                     </button>
                 </form>
             ) : verificationStep ? (
@@ -625,16 +627,16 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="text-center mb-4">
                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                            We sent a 6-digit code to <strong>{email}</strong>
+                            {t('auth.codeSentTo')} <strong>{email}</strong>
                         </p>
                         <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-2">
-                            Code expires in 10 minutes
+                            {t('auth.codeExpires')}
                         </p>
                     </div>
                     
                     <input 
                         type="text" 
-                        placeholder="Enter 6-digit code" 
+                        placeholder={t('auth.enterCodePlaceholder')} 
                         value={verificationCode} 
                         onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))} 
                         required 
@@ -648,7 +650,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                         disabled={loading || verificationCode.length !== 6}
                         className="w-full bg-primary dark:bg-dark-primary text-black font-bold py-3 rounded-lg shadow-md hover:bg-primary/90 transition duration-150 flex items-center justify-center disabled:opacity-50"
                     >
-                        {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : 'Verify & Create Account'}
+                        {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : t('auth.verifyCreate')}
                     </button>
 
                     <div className="flex flex-col space-y-2 mt-4 border-t dark:border-dark-border pt-4">
@@ -658,7 +660,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                             disabled={loading}
                             className="text-sm text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 transition duration-150 font-medium py-1"
                         >
-                            Clear Code & Try Again
+                            {t('auth.clearCode')}
                         </button>
                         <button 
                             type="button" 
@@ -666,14 +668,14 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                             disabled={loading}
                             className="text-sm text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 transition duration-150 font-medium py-1"
                         >
-                            Resend Code
+                            {t('auth.resendCode')}
                         </button>
                         <button 
                             type="button" 
                             onClick={handleBackToRegistration}
                             className="text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition duration-150 py-1"
                         >
-                            ? Change Email or Start Over
+                            {t('auth.changeEmail')}
                         </button>
                     </div>
                 </form>
@@ -688,9 +690,9 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                     <CheckCircle className="h-5 w-5 text-green-500 dark:text-green-400" />
                                 </div>
                                 <div className="ml-3 w-full">
-                                    <p className="text-sm font-bold text-green-900 dark:text-green-300">Good News! ??</p>
-                                    <p className="text-sm text-green-800 dark:text-green-400 mt-2">Your suspension has been lifted. You can now log in to your account.</p>
-                                    <p className="text-xs text-green-600 dark:text-green-400 mt-2">This message will disappear in 24 hours.</p>
+                                    <p className="text-sm font-bold text-green-900 dark:text-green-300">{t('auth.goodNews')}</p>
+                                    <p className="text-sm text-green-800 dark:text-green-400 mt-2">{t('auth.suspensionLifted')}</p>
+                                    <p className="text-xs text-green-600 dark:text-green-400 mt-2">{t('auth.disappearsIn24h')}</p>
                                 </div>
                             </div>
                         </div>
@@ -703,17 +705,17 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                     <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400" />
                                 </div>
                                 <div className="ml-3 w-full">
-                                    <p className="text-sm font-bold text-red-900 dark:text-red-300">Account Suspended</p>
-                                    <p className="text-sm text-red-800 dark:text-red-400 mt-2 font-semibold">Reason:</p>
+                                    <p className="text-sm font-bold text-red-900 dark:text-red-300">{t('auth.accountSuspended')}</p>
+                                    <p className="text-sm text-red-800 dark:text-red-400 mt-2 font-semibold">{t('auth.reasonLabel')}</p>
                                     <p className="text-sm text-red-700 dark:text-red-300 mt-1 bg-red-50 dark:bg-red-900/30 p-2 rounded border border-red-200 dark:border-red-700/60">{suspensionInfo.reason}</p>
                                     {suspensionTimeRemaining && (
                                         <p className="text-sm text-red-700 dark:text-red-300 mt-3 font-semibold">
-                                            Time remaining: <span className="text-lg text-red-900 dark:text-red-200">{suspensionTimeRemaining}</span>
+                                            {t('auth.timeRemaining')} <span className="text-lg text-red-900 dark:text-red-200">{suspensionTimeRemaining}</span>
                                         </p>
                                     )}
                                     <p className="text-xs text-red-600 dark:text-red-400 mt-3">
                                         <a href={`mailto:CrittertrackOwner@gmail.com?subject=Suspension Appeal&body=I would like to appeal my account suspension.%0D%0A%0D%0AReason for suspension: ${encodeURIComponent(suspensionInfo.reason)}%0D%0A%0D%0AMy appeal:`} className="underline hover:text-red-800 dark:hover:text-red-200 font-semibold">
-                                            Submit an appeal
+                                            {t('auth.submitAppeal')}
                                         </a>
                                     </p>
                                 </div>
@@ -729,17 +731,17 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                 </div>
                                 <div className="ml-3">
                                     <p className="text-sm font-medium text-red-100">
-                                        Account {banInfo.type === 'ip-ban' ? 'IP Banned' : 'Permanently Banned'}
+                                        {banInfo.type === 'ip-ban' ? t('auth.ipBanned') : t('auth.permanentlyBanned')}
                                     </p>
                                     <p className="text-sm text-red-200 mt-1">{banInfo.reason}</p>
                                     <p className="text-sm text-red-300 mt-2">
                                         {banInfo.type === 'ip-ban' 
-                                            ? 'Your IP address has been banned from creating accounts or accessing the platform.' 
-                                            : 'This account has been permanently banned from accessing the platform.'}
+                                            ? t('auth.ipBanMessage')
+                                            : t('auth.permBanMessage')}
                                     </p>
                                     <p className="text-xs text-red-200 mt-2">
                                         <a href={`mailto:CrittertrackOwner@gmail.com?subject=${banInfo.type === 'ip-ban' ? 'IP Ban' : 'Ban'} Appeal&body=I would like to appeal my account ban.%0D%0A%0D%0AReason for ban: ${encodeURIComponent(banInfo.reason)}%0D%0A%0D%0AMy appeal:`} className="underline hover:text-red-100">
-                                            Submit an appeal
+                                            {t('auth.submitAppeal')}
                                         </a>
                                     </p>
                                 </div>
@@ -748,19 +750,19 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     )}
                     
                     {isRegister && (
-                        <input type="text" placeholder="Your Personal Name *" value={personalName} onChange={(e) => setPersonalName(e.target.value)} required 
+                        <input type="text" placeholder={t('auth.personalNamePlaceholder')} value={personalName} onChange={(e) => setPersonalName(e.target.value)} required 
                             className="w-full p-3 border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition" />
                     )}
                     
-                    <input type="email" placeholder="Email Address *" value={email} onChange={(e) => setEmail(e.target.value)} required 
+                    <input type="email" placeholder={t('auth.emailPlaceholder')} value={email} onChange={(e) => setEmail(e.target.value)} required 
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition" />
-                    <input type="password" placeholder="Password *" value={password} onChange={(e) => setPassword(e.target.value)} required 
+                    <input type="password" placeholder={t('auth.passwordPlaceholder')} value={password} onChange={(e) => setPassword(e.target.value)} required 
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition" />
                     
                     {isRegister && (
                         <input 
                             type="password" 
-                            placeholder="Confirm Password *" 
+                            placeholder={t('auth.confirmPasswordPlaceholder')} 
                             value={confirmPassword} 
                             onChange={(e) => setConfirmPassword(e.target.value)} 
                             required 
@@ -778,21 +780,21 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                 className="mt-1 h-4 w-4 text-primary rounded border-gray-300 dark:border-dark-text-muted focus:ring-primary cursor-pointer"
                             />
                             <span className="text-sm text-gray-700 dark:text-dark-text-secondary">
-                                I agree to the{' '}
+                                {t('auth.agreeToTerms')}{' '}
                                 <button
                                     type="button"
                                     onClick={onShowTerms}
                                     className="text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 underline font-medium"
                                 >
-                                    Terms of Service
+                                    {t('auth.termsOfService')}
                                 </button>
-                                {' '}and{' '}
+                                {' '}{t('auth.and')}{' '}
                                 <button
                                     type="button"
                                     onClick={onShowPrivacy}
                                     className="text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 underline font-medium"
                                 >
-                                    Privacy Policy
+                                    {t('auth.privacyPolicy')}
                                 </button>
                             </span>
                         </label>
@@ -806,7 +808,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                 onChange={(e) => setKeepSignedIn(e.target.checked)}
                                 className="h-4 w-4 text-primary rounded border-gray-300 dark:border-dark-text-muted focus:ring-primary cursor-pointer"
                             />
-                            <span className="text-sm text-gray-700 dark:text-dark-text-secondary">Keep me signed in</span>
+                            <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{t('auth.keepSignedIn')}</span>
                         </label>
                     )}
 
@@ -815,7 +817,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                         disabled={loading}
                         className="w-full bg-primary dark:bg-dark-primary text-black font-bold py-3 rounded-lg shadow-md hover:bg-primary/90 transition duration-150 flex items-center justify-center disabled:opacity-50"
                     >
-                        {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : (isRegister ? <><UserPlus size={20} className="mr-2" /> Register</> : <><LogIn size={20} className="mr-2" /> Log In</>)}
+                        {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : (isRegister ? <><UserPlus size={20} className="mr-2" /> {t('auth.register')}</> : <><LogIn size={20} className="mr-2" /> {t('auth.logIn')}</>)}
                     </button>
                 </form>
             )}
@@ -828,19 +830,19 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                                 <button type="button" onClick={() => setForgotPasswordStep(1)}
                                     className="block w-full text-sm text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 transition duration-150 font-medium"
                                 >
-                                    Forgot Password?
+                                    {t('auth.forgotPassword')}
                                 </button>
                                 <button type="button" onClick={() => { setForgotUsername(true); setUsernameRecoverySubmitted(false); }}
                                     className="block w-full text-sm text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 transition duration-150 font-medium"
                                 >
-                                    Forgot Username?
+                                    {t('auth.forgotUsername')}
                                 </button>
                             </>
                         )}
                         <button type="button" onClick={() => setIsRegister(prev => !prev)}
                             className="block w-full text-sm text-accent dark:text-dark-accent hover:text-accent/80 dark:hover:text-dark-accent/80 transition duration-150 font-medium"
                         >
-                            {isRegister ? 'Already have an account? Log In' : "Don't have an account? Register Here"}
+                            {isRegister ? t('auth.haveAccount') : t('auth.noAccount')}
                         </button>
                     </div>
                     
@@ -853,11 +855,11 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
             
             <div className="mt-6 pt-6 border-t border-gray-200 dark:border-dark-border text-center text-xs text-gray-500 dark:text-dark-text-muted space-x-4">
                 <button onClick={onShowTerms} className="hover:text-primary dark:hover:text-dark-primary transition">
-                    Terms of Service
+                    {t('auth.termsOfService')}
                 </button>
                 <span>|</span>
                 <button onClick={onShowPrivacy} className="hover:text-primary dark:hover:text-dark-primary transition">
-                    Privacy Policy
+                    {t('auth.privacyPolicy')}
                 </button>
             </div>
         </div>

@@ -37,6 +37,7 @@ import { warmImageCache } from './utils/offlineImageCache';
 import AnimalImageUpload from './components/AnimalImageUpload';
 import { compressImageFile, compressImageToMaxSize, compressImageWithWorker } from './utils/imageCompression';
 import ThemeToggle from './components/ThemeToggle';
+import LanguageSwitcher from './components/LanguageSwitcher';
 import PushToggleButton from './components/PushToggleButton';
 import { registerNativePush, initNativePushListeners } from './utils/nativePush';
 
@@ -1559,6 +1560,7 @@ const App = () => {
                         <div className="flex justify-between items-center">
                             <CustomAppLogo size="w-10 h-10" />
                             <div className="flex items-center space-x-3">
+                                <LanguageSwitcher compact />
                                 <button 
                                     onClick={() => { setViewingPublicProfile(null); navigate('/'); }}
                                     className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
@@ -1688,12 +1690,15 @@ const App = () => {
 
                     <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
                         <CustomAppLogo size="w-10 h-10" />
-                        <button
-                            onClick={() => navigate('/')}
-                            className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
-                        >
-                            <LogIn size={18} className="mr-1" /> Login
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <LanguageSwitcher compact />
+                            <button
+                                onClick={() => navigate('/')}
+                                className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
+                            >
+                                <LogIn size={18} className="mr-1" /> Login
+                            </button>
+                        </div>
                     </header>
 
                     <Suspense fallback={<LoadingSpinner />}>
@@ -1711,12 +1716,15 @@ const App = () => {
 
                     <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
                         <CustomAppLogo size="w-10 h-10" />
-                        <button
-                            onClick={() => navigate('/')}
-                            className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
-                        >
-                            <LogIn size={18} className="mr-1" /> Login
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <LanguageSwitcher compact />
+                            <button
+                                onClick={() => navigate('/')}
+                                className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
+                            >
+                                <LogIn size={18} className="mr-1" /> Login
+                            </button>
+                        </div>
                     </header>
 
                     <Suspense fallback={<LoadingSpinner />}>
@@ -1743,6 +1751,7 @@ const App = () => {
                     </div>
                     <div className="flex items-center gap-1.5">
                         <ThemeToggle />
+                        <LanguageSwitcher compact />
                         <button 
                             onClick={() => navigate('/resources')}
                             className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
@@ -2067,6 +2076,8 @@ const App = () => {
 
                         <LiteModeToggle userProfile={userProfile} setUserProfile={setUserProfile} showModalMessage={showModalMessage} />
 
+                        <LanguageSwitcher compact />
+
                         <button
                             onClick={() => {
                                 setShowNotifications(true);
@@ -2175,6 +2186,8 @@ const App = () => {
                             <PushToggleButton authToken={authToken} API_BASE_URL={API_BASE_URL} showModalMessage={showModalMessage} />
 
                             <LiteModeToggle userProfile={userProfile} setUserProfile={setUserProfile} showModalMessage={showModalMessage} />
+
+                            <LanguageSwitcher compact />
 
                             <button
                                 onClick={() => {

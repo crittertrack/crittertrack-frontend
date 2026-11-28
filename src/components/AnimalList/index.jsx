@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import apiClient from '../../utils/apiClient';
@@ -282,6 +283,8 @@ const AnimalList = ({
     // Stable ref so showModalMessage (inline prop) doesn't destabilise useCallbacks
     const showModalMessageRef = useRef(showModalMessage);
     const coiCacheRef = useRef({});
+
+    const { t } = useTranslation();
 
     const TASK_TYPE_STYLES = {
         Cleaning: { icon: <Wrench size={12} />, color: 'text-amber-700 dark:text-amber-400' },
@@ -6091,6 +6094,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 )}
                             </div>
                         )}
+                        {!isLite && (
                         <div className="flex rounded-lg overflow-hidden shrink-0 shadow-sm w-full" data-tutorial-target="ownership-visibility-filter">
                             <button
                                 onClick={() => setOwnedFilterMode('owned')}
@@ -6107,6 +6111,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 All
                             </button>
                         </div>
+                        )}
                         {/* Hidden on mobile: it is a desktop-only clarification, and it cost a
                             whole line in the narrow phone layout. */}
                         <div className="hidden sm:block text-center text-[10px] text-gray-400 dark:text-dark-text-muted mt-1">
@@ -6176,7 +6181,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             value={soldOrArchivedCount}
                             colorClass="bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:bg-purple-900/30 dark:text-purple-200"
                         />
-                        {!showDuplicatesScreen && (
+                        {!isLite && !showDuplicatesScreen && (
                             <button
                                 onClick={() => { setShowArchiveScreen(v => !v); }}
                                 className={`w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 ${showArchiveScreen ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'}`}
@@ -6388,20 +6393,20 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         }
     }, [allAnimalsRaw, onViewAnimal, navigate, showModalMessageRef]);
 
-    const liteViewTitle = animalView === 'list' ? 'My Animals' : animalView === 'collections' ? 'Collections' : animalView === 'enclosures' ? 'Enclosures' : animalView === 'reproduction' ? 'Reproduction' : animalView === 'health' ? 'Health' : animalView === 'feeding' ? 'Feeding & Care' : animalView === 'supplies' ? 'Supplies & Inventory' : animalView === 'familyTree' ? 'Family Tree' : 'My Animals';
+    const liteViewTitle = animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : animalView === 'reproduction' ? t('nav.reproduction') : animalView === 'health' ? t('nav.health') : animalView === 'feeding' ? t('nav.feedingCare') : animalView === 'supplies' ? 'Supplies & Inventory' : animalView === 'familyTree' ? 'Family Tree' : t('nav.myAnimals');
 
     // The one and only definition of the animal-view tab bar. Both the mobile (sm:hidden) and
     // desktop (hidden sm:flex) bars below map over this they previously had their own hardcoded
     // copies of the list, which is how the Lite filter ended up applied to one but not the other.
     // LITE_HIDDEN_TABS is applied here, once, so both bars and both modes stay in sync.
     const viewTabs = useMemo(() => ([
-        { key: 'list', icon: <ClipboardList size={14} className="shrink-0" />, label: 'My Animals' },
-        { key: 'collections', icon: <FolderOpen size={14} className="shrink-0" />, label: 'Collections' },
-        { key: 'enclosures', icon: <Home size={14} className="shrink-0" />, label: 'Enclosures' },
-        { key: 'reproduction', icon: <Heart size={14} className="shrink-0" />, label: 'Reproduction' },
-        { key: 'health', icon: <Activity size={14} className="shrink-0" />, label: 'Health' },
-        { key: 'feeding', icon: <Utensils size={14} className="shrink-0" />, label: 'Feeding & Care' },
-    ].filter(tab => !isLite || !LITE_HIDDEN_TABS.includes(tab.key))), [isLite]);
+        { key: 'list', icon: <ClipboardList size={14} className="shrink-0" />, label: t('nav.myAnimals') },
+        { key: 'collections', icon: <FolderOpen size={14} className="shrink-0" />, label: t('nav.collections') },
+        { key: 'enclosures', icon: <Home size={14} className="shrink-0" />, label: t('nav.enclosures') },
+        { key: 'reproduction', icon: <Heart size={14} className="shrink-0" />, label: t('nav.reproduction') },
+        { key: 'health', icon: <Activity size={14} className="shrink-0" />, label: t('nav.health') },
+        { key: 'feeding', icon: <Utensils size={14} className="shrink-0" />, label: t('nav.feedingCare') },
+    ].filter(tab => !isLite || !LITE_HIDDEN_TABS.includes(tab.key))), [isLite, t]);
 
     // Shared styling for every filter/sort <select> in the filter bar (category, species, status,
     // gender, breeding lines, and the two sort controls). The filter selects also take flex-1
@@ -6461,16 +6466,16 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onClick={handleRefresh}
                             disabled={loading}
                             className="text-gray-500 dark:text-dark-text-secondary hover:text-primary dark:hover:text-dark-primary transition disabled:opacity-50 flex items-center gap-1 px-1.5 py-0.5 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-surface-hover text-xs font-medium"
-                            title="Refresh"
+                            title={t('common.refresh')}
                         >
                             {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-                            <span className="hidden sm:inline">Refresh</span>
+                            <span className="hidden sm:inline">{t('common.refresh')}</span>
                         </button>
                         {isListLikeView && hasActiveFilters && (
                             <>
                                 {/* Desktop: separate badge + labeled button (unchanged) */}
                                 <span className="hidden sm:inline-flex bg-pink-500 text-white text-xs font-semibold px-2 py-1 rounded-full shrink-0">
-                                    Filtered
+                                    {t('animalList.filtered')}
                                 </span>
                                 <button
                                     onClick={handleClearFilters}
@@ -6478,7 +6483,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     title="Clear all filters"
                                 >
                                     <X size={14} />
-                                    <span>Clear Filters</span>
+                                    <span>{t('animalList.clearFilters')}</span>
                                 </button>
                             </>
                         )}
@@ -6492,7 +6497,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 className="sm:hidden mr-auto flex items-center gap-1 bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold pl-2.5 pr-2 py-1 rounded-full transition shrink-0"
                                 title="Clear all filters"
                             >
-                                <span>Filtered</span>
+                                <span>{t('animalList.filtered')}</span>
                                 <X size={12} strokeWidth={3} />
                             </button>
                         )}
@@ -6506,7 +6511,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 title="Find Duplicate Animals"
                             >
                                 <Search size={14} className="sm:w-4 sm:h-4" />
-                                <span className="font-medium hidden sm:inline">Find Duplicates</span>
+                                <span className="font-medium hidden sm:inline">{t('animalList.findDuplicates')}</span>
                             </button>
                         )}
                         {/* Lite mode: just the Owned/All toggle + Archive button, no counters, standing in for the full dashboard grid */}
@@ -6537,7 +6542,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         <span className="text-xs">
                                             {liteBulkTransferMode
                                                 ? `Send (${liteTransferSelectedIds.size})`
-                                                : 'Transfer'}
+                                                : t('animalList.transfer')}
                                         </span>
                                     </button>
                                     {liteBulkTransferMode && (
@@ -6553,27 +6558,28 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         </button>
                                     )}
                                     <button
+                                        onClick={() => setOwnedFilterMode('owned')}
                                         className={`px-2.5 sm:px-3 py-1 sm:py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 ${ownedFilterMode === 'owned' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
-                                        title="Show only animals you own"
+                                        title={t('animalList.showOwned')}
                                     >
-                                        <Heart size={14} /> Owned
+                                        <Heart size={14} /> {t('animalList.owned')}
                                     </button>
                                     <button
                                         onClick={() => setOwnedFilterMode('all')}
                                         className={`px-2.5 sm:px-3 py-1 sm:py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 border-l border-gray-300 dark:border-dark-text-muted ${ownedFilterMode === 'all' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
-                                        title="Show all animals (owned and unowned)"
+                                        title={t('animalList.showAll')}
                                     >
-                                        All
+                                        {t('animalList.all')}
                                     </button>
                                 </div>
                                 {!showDuplicatesScreen && (
                                     <button
                                         onClick={() => { setShowArchiveScreen(v => !v); }}
                                         className={`flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm ${showArchiveScreen ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'}`}
-                                        title="Archive"
+                                        title={t('animalList.archive')}
                                     >
                                         <Archive size={14} className="sm:w-4 sm:h-4" />
-                                        <span>Archive</span>
+                                        <span>{t('animalList.archive')}</span>
                                     </button>
                                 )}
                             </>
@@ -6607,7 +6613,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 className="hidden sm:flex bg-accent hover:bg-accent/90 dark:bg-dark-accent dark:hover:bg-dark-accent/80 text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm"
                                 data-tutorial-target="add-animal-btn"
                             >
-                                <PlusCircle size={14} className="sm:w-4 sm:h-4" /> <span>Add Animal</span>
+                                <PlusCircle size={14} className="sm:w-4 sm:h-4" /> <span>{t('animalList.addAnimal')}</span>
                             </button>
                         )}
                         
@@ -6618,7 +6624,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 className="hidden sm:flex bg-primary hover:bg-primary/90 dark:bg-dark-primary text-black font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm"
                                 data-tutorial-target="bulk-add-btn"
                             >
-                                <PlusCircle size={14} className="sm:w-4 sm:h-4" /> <span>Bulk Add</span>
+                                <PlusCircle size={14} className="sm:w-4 sm:h-4" /> <span>{t('animalList.bulkAdd')}</span>
                             </button>
                         )}
                         {/* Mobile Add Animal button — icon-only on mobile, hidden on sm+ */}
