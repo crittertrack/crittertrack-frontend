@@ -1,5 +1,6 @@
 ﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿// CritterTrack Frontend Application
 import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle, lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate, useLocation, useSearchParams, Routes, Route, Link as RouterLink } from 'react-router-dom';
 import apiClient from './utils/apiClient';
 import { resolveLiteMode } from './utils/liteMode';
@@ -224,6 +225,7 @@ const ParentCard = ({ parentId, parentType, authToken, API_BASE_URL, onViewAnima
 // ==================== APP COMPONENT ====================
 const App = () => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const location = useLocation();
     const [adminAccountMode, setAdminAccountMode] = useState(() => {
         try {
@@ -1565,7 +1567,7 @@ const App = () => {
                                     onClick={() => { setViewingPublicProfile(null); navigate('/'); }}
                                     className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                                 >
-                                    <LogIn size={18} className="mr-1" /> Login
+                                    <LogIn size={18} className="mr-1" /> {t('auth.login')}
                                 </button>
                             </div>
                         </div>
@@ -1696,7 +1698,7 @@ const App = () => {
                                 onClick={() => navigate('/')}
                                 className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                             >
-                                <LogIn size={18} className="mr-1" /> Login
+                                <LogIn size={18} className="mr-1" /> {t('auth.login')}
                             </button>
                         </div>
                     </header>
@@ -1756,13 +1758,13 @@ const App = () => {
                             onClick={() => navigate('/resources')}
                             className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                         >
-                            <BookOpen size={16} className="mr-1" /> Resources
+                            <BookOpen size={16} className="mr-1" /> {t('auth.resources')}
                         </button>
                         <button 
                             onClick={() => navigate('/calculator')}
                             className="px-2.5 py-1.5 text-sm bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-semibold rounded-lg transition flex items-center"
                         >
-                            <Cat size={16} className="mr-1" /> Calculator
+                            <Cat size={16} className="mr-1" /> {t('auth.calculator')}
                         </button>
                     </div>
                 </header>
@@ -1806,10 +1808,10 @@ const App = () => {
                         <Users size={32} className="flex-shrink-0 text-primary-dark dark:text-dark-primary" />
                         <div>
                             <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">
-                                Join {userCount} breeders & keepers!
+                                {t('auth.joinCommunity', { count: userCount })}
                             </h3>
                             <p className="text-sm text-gray-700 dark:text-dark-text-secondary">
-                                Be part of a growing community. Register now and connect with passionate breeders and keepers worldwide!
+                                {t('auth.joinCommunitySub')}
                             </p>
                         </div>
                     </div>
@@ -1819,8 +1821,8 @@ const App = () => {
                                 <Heart size={17} className="fill-current text-white" />
                             </div>
                             <div className="min-w-0">
-                                <h3 className="text-sm font-bold text-gray-800 dark:text-dark-text">Support CritterTrack</h3>
-                                <p className="text-xs leading-snug text-gray-600 dark:text-dark-text-secondary">Help keep it free for everyone.</p>
+                                <h3 className="text-sm font-bold text-gray-800 dark:text-dark-text">{t('auth.supportCrittertrack')}</h3>
+                                <p className="text-xs leading-snug text-gray-600 dark:text-dark-text-secondary">{t('auth.supportCrittertrackSub')}</p>
                             </div>
                         </div>
                         {Capacitor.isNativePlatform() ? (
@@ -1829,14 +1831,14 @@ const App = () => {
                                 onClick={() => openExternalLink('https://ko-fi.com/crittertrack')}
                                 className="flex-shrink-0 rounded-lg bg-gradient-to-r from-pink-500 to-red-500 px-3 py-2 text-xs font-semibold text-white shadow transition hover:from-pink-600 hover:to-red-600"
                             >
-                                Support
+                                {t('auth.supportCrittertrack')}
                             </button>
                         ) : (
                             <RouterLink
                                 to="/donation"
                                 className="flex-shrink-0 rounded-lg bg-gradient-to-r from-pink-500 to-red-500 px-3 py-2 text-xs font-semibold text-white shadow transition hover:from-pink-600 hover:to-red-600"
                             >
-                                Support
+                                {t('auth.supportCrittertrack')}
                             </RouterLink>
                         )}
                     </div>
@@ -1863,15 +1865,15 @@ const App = () => {
                     {/* RIGHT: Features Summary */}
                     <div className="hidden lg:block">
                         <div className="rounded-xl bg-white p-6 shadow-lg dark:bg-dark-card-bg">
-                            <h3 className="mb-4 text-xl font-bold text-gray-800 dark:text-dark-text">What's Included</h3>
+                            <h3 className="mb-4 text-xl font-bold text-gray-800 dark:text-dark-text">{t('auth.whatsIncluded')}</h3>
                             <div className="space-y-3">
                                 <div className="flex items-start gap-3">
                                     <div className="bg-primary/20 dark:bg-dark-primary/20 p-2 rounded-lg mt-0.5">
                                         <Cat size={18} className="text-primary-dark dark:text-dark-primary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">Animal Management</h4>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">Track your animals with detailed records, photos, and genetic codes</p>
+                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">{t('auth.featureAnimalManagement')}</h4>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('auth.featureAnimalManagementSub')}</p>
                                     </div>
                                 </div>
                                 
@@ -1880,8 +1882,8 @@ const App = () => {
                                         <BookOpen size={18} className="text-primary-dark dark:text-dark-primary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">Litter Tracking</h4>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">Manage breeding pairs, track litters, and monitor offspring</p>
+                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">{t('auth.featureLitterTracking')}</h4>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('auth.featureLitterTrackingSub')}</p>
                                     </div>
                                 </div>
                                 
@@ -1890,8 +1892,8 @@ const App = () => {
                                         <Calculator size={18} className="text-primary-dark dark:text-dark-primary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">Genetics Calculator</h4>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">Predict offspring outcomes and calculate inbreeding coefficients</p>
+                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">{t('auth.featureGeneticsCalculator')}</h4>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('auth.featureGeneticsCalculatorSub')}</p>
                                     </div>
                                 </div>
                                 
@@ -1900,8 +1902,8 @@ const App = () => {
                                         <DollarSign size={18} className="text-primary-dark dark:text-dark-primary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">Budget Tracking</h4>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">Monitor expenses and income for your breeding program</p>
+                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">{t('auth.featureBudgetTracking')}</h4>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('auth.featureBudgetTrackingSub')}</p>
                                     </div>
                                 </div>
                                 
@@ -1910,8 +1912,8 @@ const App = () => {
                                         <Search size={18} className="text-primary-dark dark:text-dark-primary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">Public Profiles</h4>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">Share your animals and connect with other breeders</p>
+                                        <h4 className="font-semibold text-gray-800 dark:text-dark-text text-sm">{t('auth.featurePublicProfiles')}</h4>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('auth.featurePublicProfilesSub')}</p>
                                     </div>
                                 </div>
                             </div>
