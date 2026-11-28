@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, Share, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 
@@ -35,10 +36,12 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 // compact=true renders just a small text link instead of the full button+info-toggle UI —
 // both share the exact same install/guide logic below, just different trigger markup.
-const InstallPWA = ({ compact = false, compactLabel = 'Install CritterTrack (Web)', compactClassName = '' }) => {
-  const [installPrompt, setInstallPrompt] = useState(capturedInstallPrompt);
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [showIOSGuide, setShowIOSGuide] = useState(false);
+const InstallPWA = ({ compact = false, compactLabel, compactClassName = '' }) => {
+    const { t } = useTranslation();
+    const label = compactLabel || t('auth.installLabel');
+    const [installPrompt, setInstallPrompt] = useState(capturedInstallPrompt);
+    const [isInstalled, setIsInstalled] = useState(false);
+    const [showIOSGuide, setShowIOSGuide] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches) {
@@ -79,24 +82,24 @@ const InstallPWA = ({ compact = false, compactLabel = 'Install CritterTrack (Web
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4" onClick={() => setShowIOSGuide(false)}>
       <div className="bg-white rounded-2xl shadow-2xl p-5 w-full max-w-sm mb-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-bold text-gray-800">Add to Home Screen</h3>
+          <h3 className="font-bold text-gray-800">{t('auth.installAddToHomeScreen')}</h3>
           <button onClick={() => setShowIOSGuide(false)} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
         </div>
         <ol className="space-y-3 text-sm text-gray-700">
           <li className="flex items-start gap-2">
             <span className="bg-purple-100 text-purple-700 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">1</span>
-            <span>Tap the <Share size={14} className="inline-block align-middle mx-0.5 text-blue-500" /> <strong>Share</strong> button at the bottom of your browser</span>
+            <span>Tap the <Share size={14} className="inline-block align-middle mx-0.5 text-blue-500" /> <strong>{t('auth.installAddToHomeScreen')}</strong> button at the bottom of your browser</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="bg-purple-100 text-purple-700 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">2</span>
-            <span>Scroll down and tap <strong>"Add to Home Screen"</strong></span>
+            <span>Scroll down and tap <strong>{t('auth.installAddToHomeScreen')}</strong></span>
           </li>
           <li className="flex items-start gap-2">
             <span className="bg-purple-100 text-purple-700 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">3</span>
-            <span>Tap <strong>"Add"</strong> in the top right corner</span>
+            <span>Tap <strong>{t('auth.installAddToHomeScreen')}</strong> in the top right corner</span>
           </li>
         </ol>
-        <p className="text-xs text-gray-400 mt-3">CritterTrack will appear on your home screen and open fullscreen like a native app.</p>
+        <p className="text-xs text-gray-400 mt-3">{t('auth.installCreateIcon')}</p>
       </div>
     </div>
   );
@@ -111,7 +114,7 @@ const InstallPWA = ({ compact = false, compactLabel = 'Install CritterTrack (Web
           onClick={handleInstallClick}
           className={compactClassName || 'text-xs font-medium text-white/90 hover:text-white underline underline-offset-2 transition'}
         >
-          {compactLabel}
+          {label}
         </button>
         {iosGuideModal}
       </>
@@ -125,7 +128,7 @@ const InstallPWA = ({ compact = false, compactLabel = 'Install CritterTrack (Web
           type="button"
           onClick={handleInstallClick}
           disabled={!installPrompt && !isIOSSafari}
-          aria-label="Add CritterTrack to your home screen"
+          aria-label={t('auth.installAddToHome')}
           className={`flex aspect-[239/71] w-full items-center justify-center gap-2 rounded-xl border-2 px-4 text-center font-semibold transition duration-150 ${
             installPrompt || isIOSSafari
               ? 'bg-purple-100 hover:bg-purple-200 text-purple-800 border-purple-300 cursor-pointer'
@@ -134,8 +137,8 @@ const InstallPWA = ({ compact = false, compactLabel = 'Install CritterTrack (Web
         >
           <Download size={20} className="flex-shrink-0" />
           <span className="flex min-w-0 flex-col items-start leading-tight">
-            <span className="text-sm font-bold">Add to Home</span>
-            <span className="mt-1 text-[10px] font-normal">Create an icon that opens like an app</span>
+            <span className="text-sm font-bold">{t('auth.installAddToHome')}</span>
+            <span className="mt-1 text-[10px] font-normal">{t('auth.installCreateIcon')}</span>
           </span>
         </button>
       </div>

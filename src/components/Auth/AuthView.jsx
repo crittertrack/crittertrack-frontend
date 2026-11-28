@@ -185,12 +185,12 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
         if (isRegister && !verificationStep) {
             // Step 1: Request verification code
             if (!agreedToTerms) {
-                showModalMessage('Terms Required', 'You must agree to the Terms of Service and Privacy Policy to register.');
+                showModalMessage(t('auth.modalTermsRequiredTitle'), t('auth.modalTermsRequiredMsg'));
                 setLoading(false);
                 return;
             }
             if (password !== confirmPassword) {
-                showModalMessage('Password Mismatch', 'Passwords do not match. Please try again.');
+                showModalMessage(t('auth.modalPasswordMismatchTitle'), t('auth.modalPasswordMismatchMsg'));
                 setLoading(false);
                 return;
             }
@@ -201,13 +201,10 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     personalName
                 });
                 setVerificationStep(true);
-                showModalMessage('Verification Code Sent', 'Please check your email for a 6-digit verification code.');
+                showModalMessage(t('auth.modalVerificationCodeSentTitle'), t('auth.modalVerificationCodeSentMsg'));
             } catch (error) {
                 console.error('Registration request error:', error.response?.data || error.message);
-                showModalMessage(
-                    'Registration Failed',
-                    error.response?.data?.message || 'Failed to send verification code. Please try again.'
-                );
+                showModalMessage(t('auth.modalRegistrationFailedTitle'), error.response?.data?.message || t('auth.modalRegistrationFailedMsg'));
             } finally {
                 setLoading(false);
             }
@@ -219,16 +216,13 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     code: verificationCode
                 });
                 localStorage.removeItem('pendingVerification');
-                showModalMessage('Registration Success', 'Your account has been verified! You are now logged in.');
+                showModalMessage(t('auth.modalRegistrationSuccessTitle'), t('auth.modalRegistrationSuccessMsg'));
                 onLoginSuccess(response.data.token);
                 setVerificationStep(false);
                 setVerificationCode('');
             } catch (error) {
                 console.error('Verification error:', error.response?.data || error.message);
-                showModalMessage(
-                    'Verification Failed',
-                    error.response?.data?.message || 'Invalid or expired verification code. Please try again.'
-                );
+                showModalMessage(t('auth.modalVerificationFailedTitle'), error.response?.data?.message || t('auth.modalVerificationFailedMsg'));
             } finally {
                 setLoading(false);
             }
@@ -374,10 +368,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 setSuspensionTimeRemaining(null);
                 setBanInfo(null);
                 
-                showModalMessage(
-                    'Login Failed',
-                    error.response?.data?.message || 'An unexpected error occurred. Please try again.'
-                );
+                showModalMessage(t('auth.modalLoginFailedTitle'), error.response?.data?.message || t('auth.modalLoginFailedMsg'));
             } finally {
                 setLoading(false);
             }
@@ -391,14 +382,11 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
             setLoading(true);
             try {
                 await apiClient.post(`/auth/forgot-password`, { email: resetEmail });
-                showModalMessage('Check Your Email', 'A password reset email has been sent. Click the button in the email to continue.');
+                showModalMessage(t('auth.modalCheckYourEmailTitle'), t('auth.modalCheckYourEmailMsg'));
                 setForgotPasswordStep(2);
             } catch (error) {
                 console.error('Forgot password error:', error.response?.data || error.message);
-                showModalMessage(
-                    'Request Failed',
-                    error.response?.data?.message || 'Failed to send reset email. Please try again.'
-                );
+                showModalMessage(t('auth.modalRequestFailedTitle'), error.response?.data?.message || t('auth.modalRequestFailedMsg'));
             } finally {
                 setLoading(false);
             }
@@ -409,7 +397,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
         } else if (forgotPasswordStep === 3) {
             // Step 3: Reset password with code and new password
             if (newPassword !== confirmNewPassword) {
-                showModalMessage('Password Mismatch', 'Passwords do not match.');
+                showModalMessage(t('auth.modalResetPasswordTitle'), t('auth.modalResetPasswordMsg'));
                 return;
             }
             setLoading(true);
@@ -419,7 +407,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     token: resetCode,
                     newPassword
                 });
-                showModalMessage('Success', 'Password reset successful! You can now log in with your new password.');
+                showModalMessage(t('auth.modalResetSuccessTitle'), t('auth.modalResetSuccessMsg'));
                 setForgotPasswordStep(0);
                 setResetEmail('');
                 setResetCode('');
@@ -427,10 +415,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 setConfirmNewPassword('');
             } catch (error) {
                 console.error('Reset password error:', error.response?.data || error.message);
-                showModalMessage(
-                    'Reset Failed',
-                    error.response?.data?.message || 'Failed to reset password. Please try again.'
-                );
+                showModalMessage(t('auth.modalResetFailedTitle'), error.response?.data?.message || t('auth.modalResetFailedMsg'));
             } finally {
                 setLoading(false);
             }
@@ -453,10 +438,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
             setUsernameRecoverySubmitted(true);
         } catch (error) {
             console.error('Forgot username error:', error.response?.data || error.message);
-            showModalMessage(
-                'Request Failed',
-                error.response?.data?.message || 'Unable to process the request. Please try again.'
-            );
+            showModalMessage(t('auth.modalUsernameRequestFailedTitle'), error.response?.data?.message || t('auth.modalUsernameRequestFailedMsg'));
         } finally {
             setLoading(false);
         }
@@ -472,10 +454,10 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
         setLoading(true);
         try {
             await apiClient.post(`/auth/resend-verification`, { email });
-            showModalMessage('Code Resent', 'A new verification code has been sent to your email.');
+            showModalMessage(t('auth.modalCodeResentTitle'), t('auth.modalCodeResentMsg'));
         } catch (error) {
             console.error('Resend error:', error.response?.data || error.message);
-            showModalMessage('Resend Failed', error.response?.data?.message || 'Failed to resend code.');
+            showModalMessage(t('auth.modalResendFailedTitle'), error.response?.data?.message || t('auth.modalResendFailedMsg'));
         } finally {
             setLoading(false);
         }
@@ -516,7 +498,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 </div>
             )}
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-dark-text mb-6 text-center">
-                {forgotPasswordStep > 0 ? t('auth.resetPassword') : (forgotUsername ? t('auth.forgotUsername') : (verificationStep ? t('auth.verifyEmail') : mainTitle))}
+                {forgotPasswordStep > 0 ? t('auth.resetPassword') : (forgotUsername ? t('auth.forgotUsername') : (verificationStep ? t('auth.verifyEmail') : (isRegister ? t('auth.createAccount') : t('auth.welcome'))))}
             </h2>
 
             {forgotPasswordStep > 0 ? (

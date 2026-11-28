@@ -36,6 +36,10 @@ i18n
             escapeValue: false,
         },
         detection: {
+            // initImmediate: true forces the detector to run synchronously during
+            // i18n.init() (reading localStorage/navigator) so the first React render
+            // already uses the correct language — no flash of English before Dutch/FR.
+            initImmediate: true,
             order: ['localStorage', 'navigator', 'htmlTag'],
             caches: ['localStorage'],
             lookupLocalStorage: STORAGE_KEY,
