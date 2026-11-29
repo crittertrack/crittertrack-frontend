@@ -2020,29 +2020,29 @@ const App = () => {
                         <>
                         <button onClick={() => navigate('/')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'list' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Cat size={18} className="mb-1" />
-                            <span>Animals</span>
+                            <span>{t('nav.animals')}</span>
                         </button>
                         <button onClick={() => navigate('/litters')} data-tutorial-target="litters-btn" className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'litters' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <BookOpen size={18} className="mb-1" />
-                            <span>Litters</span>
+                            <span>{t('nav.litters')}</span>
                         </button>
                         {!isLite && (<>
                         <button onClick={() => navigate('/contacts')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'contacts' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Users size={18} className="mb-1" />
-                            <span>Contacts</span>
+                            <span>{t('nav.contacts')}</span>
                         </button>
                         <button onClick={() => navigate('/marketplace')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'marketplace' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <ShoppingBag size={18} className="mb-1" />
-                            <span>Marketplace</span>
+                            <span>{t('nav.marketplace')}</span>
                         </button>
                         <button onClick={() => navigate('/calendar')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'calendar' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Calendar size={18} className="mb-1" />
-                            <span>Calendar</span>
+                            <span>{t('nav.calendar')}</span>
                         </button>
                         <div className="relative" ref={communityMenuDesktopRef}>
                             <button onClick={() => setShowCommunityMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'community' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Users size={18} className="mb-1" />
-                                <span>Community</span>
+                                <span>{t('nav.community')}</span>
                             </button>
                             {showCommunityMenu && (
                                 <CommunityDropdown onLinkClick={() => setShowCommunityMenu(false)} />
@@ -2051,7 +2051,7 @@ const App = () => {
                         <div className="relative" ref={toolsMenuDesktopRef}>
                             <button onClick={() => setShowToolsMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Wrench size={18} className="mb-1" />
-                                <span>Tools</span>
+                                <span>{t('nav.tools')}</span>
                             </button>
                             {showToolsMenu && (
                                 <ToolsDropdown onLinkClick={() => setShowToolsMenu(false)} />
@@ -2060,7 +2060,7 @@ const App = () => {
                         <div className="relative" ref={financeMenuDesktopRef}>
                             <button onClick={() => setShowFinanceMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['budget', 'inventory'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <DollarSign size={18} className="mb-1" />
-                                <span>Finance</span>
+                                <span>{t('nav.finance')}</span>
                             </button>
                             {showFinanceMenu && (
                                 <FinanceDropdown onLinkClick={() => setShowFinanceMenu(false)} />
