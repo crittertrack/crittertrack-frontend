@@ -1,8 +1,35 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Hash, FolderOpen, Globe, Tag, Users } from 'lucide-react';
 import { InfoCard, InfoItem } from './DashboardComponents';
 import { isFieldHiddenForSpecies, getFieldLabel } from '../../utils/speciesFieldTemplates';
 import { breedingLineGlyph, breedingLineButtonStyle, sortLinesGradientFirst } from '../../utils/breedingLineColor';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
+
+const FIELD_LABEL_KEYS = {
+    Breed: 'breed',
+    Subspecies: 'subspecies',
+    'Colony ID': 'colonyId',
+    'Hive ID': 'hiveId',
+};
+
+const ORIGIN_KEYS = {
+    'Captive-bred': 'captiveBred',
+    'Wild-caught': 'wildCaught',
+    Rescue: 'rescue',
+};
+
+const CONSERVATION_STATUS_KEYS = {
+    'Not Evaluated': 'notEvaluated',
+    'Data Deficient': 'dataDeficient',
+    'Least Concern': 'leastConcern',
+    'Near Threatened': 'nearThreatened',
+    Vulnerable: 'vulnerable',
+    Endangered: 'endangered',
+    'Critically Endangered': 'criticallyEndangered',
+    'Extinct in the Wild': 'extinctInTheWild',
+    Extinct: 'extinct',
+};
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -20,19 +47,24 @@ const parseJsonArrayField = (data) => {
 // Just the "Identification Numbers" card, split out so the Lite Records tab can surface the
 // same identifiers without dragging along Classification/Origin/Tags.
 export const IdentificationNumbersCard = ({ animal }) => {
+    const { t } = useTranslation();
     const species = animal.species;
     const hidden = (field) => isFieldHiddenForSpecies(field, species);
-    const label = (field, def) => getFieldLabel(field, species, def);
+    const label = (field, def) => {
+        const fieldLabel = getFieldLabel(field, species, def);
+        const key = FIELD_LABEL_KEYS[fieldLabel];
+        return key ? t(`animalDetail.identification.${key}`) : fieldLabel;
+    };
     return (
-        <InfoCard title="Identification Numbers" icon={<Hash size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+        <InfoCard title={t('animalDetail.identification.identificationNumbers')} icon={<Hash size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
             <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <InfoItem label="CritterTrack ID" value={animal.id_public} />
-                {animal.breederAssignedId && <InfoItem label="Breeder Assigned ID" value={animal.breederAssignedId} />}
-                {animal.microchipNumber && !hidden('microchipNumber') && <InfoItem label="Microchip Number" value={animal.microchipNumber} />}
-                {animal.tattooId && !hidden('tattooId') && <InfoItem label="Tattoo" value={animal.tattooId} />}
-                {animal.ringId && !hidden('ringId') && <InfoItem label="Ring ID" value={animal.ringId} />}
-                {animal.eartagNumber && !hidden('eartagNumber') && <InfoItem label="Ear Tag" value={animal.eartagNumber} />}
-                {animal.pedigreeRegistrationId && !hidden('pedigreeRegistrationId') && <InfoItem label="Pedigree Registration" value={animal.pedigreeRegistrationId} />}
+                <InfoItem label={t('animalDetail.identification.critterTrackId')} value={animal.id_public} />
+                {animal.breederAssignedId && <InfoItem label={t('animalDetail.identification.breederAssignedId')} value={animal.breederAssignedId} />}
+                {animal.microchipNumber && !hidden('microchipNumber') && <InfoItem label={t('animalDetail.identification.microchipNumber')} value={animal.microchipNumber} />}
+                {animal.tattooId && !hidden('tattooId') && <InfoItem label={t('animalDetail.identification.tattoo')} value={animal.tattooId} />}
+                {animal.ringId && !hidden('ringId') && <InfoItem label={t('animalDetail.identification.ringId')} value={animal.ringId} />}
+                {animal.eartagNumber && !hidden('eartagNumber') && <InfoItem label={t('animalDetail.identification.earTag')} value={animal.eartagNumber} />}
+                {animal.pedigreeRegistrationId && !hidden('pedigreeRegistrationId') && <InfoItem label={t('animalDetail.identification.pedigreeRegistration')} value={animal.pedigreeRegistrationId} />}
                 {animal.colonyId && <InfoItem label={label('colonyId', 'Colony ID')} value={animal.colonyId} />}
                 {parseJsonArrayField(animal.identifiers).map((identifier, index) => (
                     <InfoItem key={index} label={identifier.title} value={identifier.value} />
@@ -50,28 +82,39 @@ export const IdentificationTabContent = ({
     setAnimalBreedingLinesDirect,
     isEditable = true
 }) => {
+    const { t } = useTranslation();
     const species = animal.species;
     const hidden = (field) => isFieldHiddenForSpecies(field, species);
-    const label = (field, def) => getFieldLabel(field, species, def);
+    const label = (field, def) => {
+        const fieldLabel = getFieldLabel(field, species, def);
+        const key = FIELD_LABEL_KEYS[fieldLabel];
+        return key ? t(`animalDetail.identification.${key}`) : fieldLabel;
+    };
+    const origin = ORIGIN_KEYS[animal.origin]
+        ? t(`animalDetail.identification.origins.${ORIGIN_KEYS[animal.origin]}`)
+        : animal.origin;
+    const conservationStatus = CONSERVATION_STATUS_KEYS[animal.conservationStatus || 'Not Evaluated']
+        ? t(`animalDetail.identification.conservationStatuses.${CONSERVATION_STATUS_KEYS[animal.conservationStatus || 'Not Evaluated']}`)
+        : animal.conservationStatus;
     return (
         <div className="space-y-6">
             <IdentificationNumbersCard animal={animal} />
-            <InfoCard title="Classification" icon={<FolderOpen size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.identification.classification')} icon={<FolderOpen size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <InfoItem label="Species" value={animal.species} />
+                        <InfoItem label={t('animalDetail.identification.species')} value={getLocalizedSpeciesName(animal.species)} />
                         {animal.breed && !hidden('breed') && <InfoItem label={label('breed', 'Breed')} value={animal.breed} />}
-                        {animal.strain && !hidden('strain') && <InfoItem label="Strain" value={animal.strain} />}
+                        {animal.strain && !hidden('strain') && <InfoItem label={t('animalDetail.identification.strain')} value={animal.strain} />}
                     </dl>
             </InfoCard>
             {!hidden('origin') && (
-            <InfoCard title="Origin" icon={<Globe size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.identification.origin')} icon={<Globe size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <InfoItem label="Origin" value={animal.origin} />
-                        <InfoItem label="Conservation Status" value={animal.conservationStatus || 'Not Evaluated'} />
+                        <InfoItem label={t('animalDetail.identification.origin')} value={origin} />
+                        <InfoItem label={t('animalDetail.identification.conservationStatus')} value={conservationStatus} />
                     </dl>
             </InfoCard>
             )}
-            <InfoCard title="Tags" icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.identification.tags')} icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {animal.tags && animal.tags.length > 0 ? (
                         <div className="flex flex-wrap gap-2">
                             {animal.tags.map(tag => (
@@ -79,15 +122,15 @@ export const IdentificationTabContent = ({
                             ))}
                         </div>
                     ) : (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">No tags recorded.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.identification.noTags')}</p>
                     )}
             </InfoCard>
             {isEditable && (
-            <InfoCard title="Breeding Lines" icon={<Users size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.identification.breedingLines')} icon={<Users size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {(() => {
                     const namedLines = sortLinesGradientFirst(breedingLineDefs.filter(l => l.name && l.enabled !== false));
                     if (namedLines.length === 0) {
-                        return <p className="text-sm text-gray-400 dark:text-dark-text-muted">No breeding lines available.</p>;
+                        return <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.identification.noBreedingLinesAvailable')}</p>;
                     }
 
                     const assignedIds = animalBreedingLines[animal.id_public] || [];
@@ -118,9 +161,9 @@ export const IdentificationTabContent = ({
                                             setAnimalBreedingLinesDirect(animal.id_public, merged);
                                         }}
                                         className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-purple-400 text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 text-xs font-medium transition"
-                                        title={`Inherit: ${inheritedLineNames.join(', ')}`}
+                                        title={t('animalDetail.identification.inheritTitle', { lines: inheritedLineNames.join(', ') })}
                                     >
-                                        <span>↑</span> Inherit from parents
+                                        <span>↑</span> {t('animalDetail.identification.inheritFromParents')}
                                     </button>
                                 )}
                             </div>
@@ -144,7 +187,7 @@ export const IdentificationTabContent = ({
                                 })}
                             </div>
                             {assignedIds.length === 0 && parentLineIds.length === 0 && (
-                                <p className="text-sm text-gray-400 dark:text-dark-text-muted mt-2">No breeding lines assigned.</p>
+                                <p className="text-sm text-gray-400 dark:text-dark-text-muted mt-2">{t('animalDetail.identification.noBreedingLinesAssigned')}</p>
                             )}
                         </div>
                     );

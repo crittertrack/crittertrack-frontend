@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../utils/dateFormatter';
 
 export const InfoCard = ({ title, icon, children, className = '', contentClassName = '' }) => (
@@ -15,12 +16,15 @@ export const InfoCard = ({ title, icon, children, className = '', contentClassNa
     </div>
 );
 
-export const InfoItem = ({ label, value, children, compact = false }) => (
-    <div>
-        <dt className={`${compact ? 'text-[9px] sm:text-xs' : 'text-xs'} font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary`}>{label}</dt>
-        <dd className={`${compact ? 'text-[11px] sm:text-xs' : 'text-xs'} font-medium text-gray-900 dark:text-dark-text`}>{children || value || <span className="text-gray-500 dark:text-dark-text-muted">N/A</span>}</dd>
-    </div>
-);
+export const InfoItem = ({ label, value, children, compact = false }) => {
+    const { t } = useTranslation();
+    return (
+        <div>
+            <dt className={`${compact ? 'text-[9px] sm:text-xs' : 'text-xs'} font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary`}>{label}</dt>
+            <dd className={`${compact ? 'text-[11px] sm:text-xs' : 'text-xs'} font-medium text-gray-900 dark:text-dark-text`}>{children || value || <span className="text-gray-500 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}</dd>
+        </div>
+    );
+};
 
 export const TimelineItem = ({ icon, title, description, date }) => (
     <div className="flex items-start gap-4">

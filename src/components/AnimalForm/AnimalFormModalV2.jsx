@@ -4008,7 +4008,7 @@ const AnimalFormModalV2 = ({
                                                 </div>
                                                 {!isLiteForm && (
                                                 <div className="md:col-span-3">
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Remarks</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.remarks')}</label>
                                                     <textarea name="remarks" value={formData.remarks} onChange={handleChange} rows="3"
                                                         className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
                                                         placeholder={t('animalForm.notesPlaceholder')} />
@@ -4087,13 +4087,13 @@ const AnimalFormModalV2 = ({
                                                     {formData.isForSale && (
                                                         <div className="flex gap-2 pl-6">
                                                             <select name="salePriceCurrency" value={formData.salePriceCurrency} onChange={handleChange} className="py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs">
-                                                                <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="Negotiable">Negotiable</option>
+                                                                <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="Negotiable">{t('animalForm.negotiable')}</option>
                                                             </select>
-                                                            <input type="number" name="salePriceAmount" value={formData.salePriceAmount} onChange={handleChange} disabled={formData.salePriceCurrency === 'Negotiable'} placeholder="Price" className="flex-1 py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs" />
+                                                            <input type="number" name="salePriceAmount" value={formData.salePriceAmount} onChange={handleChange} disabled={formData.salePriceCurrency === 'Negotiable'} placeholder={t('animalForm.price')} className="flex-1 py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs" />
                                                         </div>
                                                     )}
                                                     <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">
-                                                        This animal will appear in the public Marketplace if its profile is also set to Public (Eye toggle in the top right of the detail view).
+                                                        {t('animalForm.publicMarketplaceInfo')}
                                                     </p>
                                                 </div>
                                                 {/* For Stud */}
@@ -4105,7 +4105,7 @@ const AnimalFormModalV2 = ({
                                                     {formData.availableForBreeding && (
                                                         <div className="flex gap-2 pl-6">
                                                             <select name="studFeeCurrency" value={formData.studFeeCurrency} onChange={handleChange} className="py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs">
-                                                                <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="Negotiable">Negotiable</option>
+                                                                <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="Negotiable">{t('animalForm.negotiable')}</option>
                                                             </select>
                                                             <input type="number" name="studFeeAmount" value={formData.studFeeAmount} onChange={handleChange} disabled={formData.studFeeCurrency === 'Negotiable'} placeholder={t('animalForm.fee')} className="flex-1 py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs" />
                                                         </div>
@@ -7296,7 +7296,7 @@ const AnimalFormModalV2 = ({
                                 return onDelete ? (
                                     <button type="button" onClick={() => onDelete(animalToEdit.id_public)} className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                         <Trash2 size={18} />
-                                        <span>{t('animalList.delete')}</span>
+                                        <span>{t('animalForm.deleteAnimal')}</span>
                                     </button>
                                 ) : null;
                             })()}
