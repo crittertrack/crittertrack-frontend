@@ -169,10 +169,7 @@ const ANIMAL_VIEW_INFO = {
     },
     reproduction: { lessonId: 'reproduction-tracking' },
     health: { lessonId: 'health-tracking' },
-    feeding: { title: 'Feeding & Care', lessonId: 'feeding-care', body: <>
-        <p>Track feeding schedules, grooming/training routines, and any custom care tasks you've set up.</p>
-        {PIN_TAB_HINT}
-    </> },
+    feeding: { lessonId: 'feeding-care' },
 };
 
 const DEFAULT_LIST_COLUMNS = { animal: true, species: true, variety: true, enclosure: true, lifeStage: true, status: true, health: true, birthdateAge: true, breedingLines: true, tags: true };
@@ -335,6 +332,38 @@ const AnimalList = ({
     const coiCacheRef = useRef({});
 
     const { t } = useTranslation();
+
+    const getScheduleDisplayLabel = (definition) => t(
+        `feedingCare.scheduleLabels.${definition.key}`,
+        { defaultValue: definition.label }
+    );
+    const getCareTaskTypeLabel = (type) => t(
+        `feedingCare.taskTypes.${String(type || 'other').toLowerCase()}`,
+        { defaultValue: type || t('feedingCare.taskTypes.other') }
+    );
+    const getCareFrequencyLabel = (frequency, unit = 'days') => {
+        const count = Number(frequency);
+        if (!Number.isFinite(count)) return '';
+        const unitName = String(unit || 'days').toLowerCase();
+        const singularUnit = unitName.endsWith('s') ? unitName.slice(0, -1) : unitName;
+        const periodKey = `${singularUnit}${count === 1 ? '' : 's'}`;
+        const translatedUnit = t(`feedingCare.periods.${periodKey}`, { defaultValue: unitName });
+        return t('feedingCare.everyFrequency', { count, unit: translatedUnit });
+    };
+    const formatFeedingInterval = (hours) => {
+        const totalHours = Number(hours);
+        if (!totalHours) return '';
+        if (totalHours % 24 === 0) return getCareFrequencyLabel(totalHours / 24, 'days');
+        if (totalHours < 24) return getCareFrequencyLabel(totalHours, 'hours');
+        const days = Math.floor(totalHours / 24);
+        const remainingHours = totalHours % 24;
+        return t('feedingCare.everyDaysAndHours', {
+            days,
+            dayUnit: t(`feedingCare.periods.${days === 1 ? 'day' : 'days'}`),
+            hours: remainingHours,
+            hourUnit: t(`feedingCare.periods.${remainingHours === 1 ? 'hour' : 'hours'}`),
+        });
+    };
 
     const TASK_TYPE_STYLES = {
         Cleaning: { icon: <Wrench size={12} />, color: 'text-amber-700 dark:text-amber-400' },
@@ -2057,14 +2086,6 @@ useEffect(() => {
         return hrs !== null && hrs >= Number(intervalHours);
     };
 
-    const formatFeedingInterval = (hours) => {
-        const h = Number(hours);
-        if (!h) return '';
-        if (h % 24 === 0) return `Every ${h / 24}d`;
-        if (h < 24) return `Every ${h}h`;
-        return `Every ${Math.floor(h / 24)}d ${h % 24}h`;
-    };
-
     const parseArrayField = (val) => {
         if (!val) return [];
         if (Array.isArray(val)) return val;
@@ -2134,20 +2155,26 @@ useEffect(() => {
         return activeAnimalsForDashboard
             .map(a => {
                 const reasons = [];
-                if (isFeedingDue(a.lastFedDate, a.feedingIntervalHours)) reasons.push('Feeding due');
-                (a.animalCareTasks || []).forEach(t => {
-                    if (isDue(t.lastDoneDate, t.frequencyDays)) reasons.push(`${t.taskName} due`);
+                if (isFeedingDue(a.lastFedDate, a.feedingIntervalHours)) reasons.push(t('feedingCare.feedingDue'));
+                (a.animalCareTasks || []).forEach(task => {
+                    if (isDue(task.lastDoneDate, task.frequencyDays)) {
+                        reasons.push(t('feedingCare.taskDue', { task: task.taskName }));
+                    }
                 });
                 GROOMING_SCHEDULE_DEFS.forEach(def => {
-                    if (a[def.key]?.frequencyDays && isDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) reasons.push(`${def.label} due`);
+                    if (a[def.key]?.frequencyDays && isDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) {
+                        reasons.push(t('feedingCare.taskDue', { task: getScheduleDisplayLabel(def) }));
+                    }
                 });
                 TRAINING_SCHEDULE_DEFS.forEach(def => {
-                    if (a[def.key]?.frequencyDays && isDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) reasons.push(`${def.label} due`);
+                    if (a[def.key]?.frequencyDays && isDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) {
+                        reasons.push(t('feedingCare.taskDue', { task: getScheduleDisplayLabel(def) }));
+                    }
                 });
                 return { animal: a, reasons };
             })
             .filter(entry => entry.reasons.length > 0);
-    }, [activeAnimalsForDashboard]);
+    }, [activeAnimalsForDashboard, t]);
 
     const reproEnclosures = enclosures.filter(e => e.purpose === 'reproduction');
     const reproEnclosureIds = new Set(reproEnclosures.map(e => e._id));
@@ -2440,15 +2467,15 @@ useEffect(() => {
     const trainingAssignedCount = new Set(trainingScheduleEntries.map(entry => entry.animal.id_public)).size;
     const scheduledCareAssignedCount = animalsWithAnimalTasks.length;
     const feedingCareNeedsAttentionList = [
-        ...feedDue.map(animal => ({ animal, reason: 'Feeding due' })),
-        ...groomingScheduleDue.map(entry => ({ animal: entry.animal, reason: `${entry.label} due` })),
-        ...trainingScheduleDue.map(entry => ({ animal: entry.animal, reason: `${entry.label} due` })),
+        ...feedDue.map(animal => ({ animal, reason: t('feedingCare.feedingDue') })),
+        ...groomingScheduleDue.map(entry => ({ animal: entry.animal, reason: t('feedingCare.taskDue', { task: getScheduleDisplayLabel(entry) }) })),
+        ...trainingScheduleDue.map(entry => ({ animal: entry.animal, reason: t('feedingCare.taskDue', { task: getScheduleDisplayLabel(entry) }) })),
         ...animalsWithAnimalTasks.flatMap(a => (a.animalCareTasks || [])
-            .filter(t => isDue(t.lastDoneDate, t.frequencyDays))
-            .map(t => ({ animal: a, reason: `${t.taskName} due` }))
+            .filter(task => isDue(task.lastDoneDate, task.frequencyDays))
+            .map(task => ({ animal: a, reason: t('feedingCare.taskDue', { task: task.taskName }) }))
         ),
         // Standalone (not animal-linked) custom tasks no `animal`, keyed/clicked by task id instead.
-        ...generalTaskDue.map(t => ({ animal: null, task: t, reason: `${t.taskName} due` })),
+        ...generalTaskDue.map(task => ({ animal: null, task, reason: t('feedingCare.taskDue', { task: task.taskName }) })),
     ];
     const soldList = soldTransferredRaw.filter(a => a.isViewOnly);
     const generalEnclosures = enclosures.filter(e => !e.purpose || e.purpose === 'general');
@@ -4124,14 +4151,14 @@ useEffect(() => {
         return (
             <div className="mb-6">
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 items-start">
-                    <StatCard icon={<Utensils size={32} className="text-green-800 dark:text-green-200" />} label="Feeding" value={feedingAssignedCount} colorClass="bg-green-100 dark:bg-green-900/30 text-green-900 dark:bg-green-900/30 dark:text-green-200" onClick={() => setAnimalView('feeding')} />
-                    <StatCard icon={<Scissors size={32} className="text-teal-800 dark:text-teal-200" />} label="Grooming & Special Care" value={groomingAssignedCount} colorClass="bg-teal-100 dark:bg-teal-900/30 text-teal-900 dark:bg-teal-900/30 dark:text-teal-200" onClick={() => setAnimalView('feeding')} />
-                    <StatCard icon={<Dumbbell size={32} className="text-sky-800 dark:text-sky-200" />} label="Training" value={trainingAssignedCount} colorClass="bg-sky-100 dark:bg-sky-900/30 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200" onClick={() => setAnimalView('feeding')} />
-                    <StatCard icon={<ClipboardList size={32} className="text-indigo-800 dark:text-indigo-200" />} label="Custom Animal Care" value={scheduledCareAssignedCount} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" onClick={() => setAnimalView('feeding')} />
+                    <StatCard icon={<Utensils size={32} className="text-green-800 dark:text-green-200" />} label={t('feedingCare.feeding')} value={feedingAssignedCount} colorClass="bg-green-100 dark:bg-green-900/30 text-green-900 dark:bg-green-900/30 dark:text-green-200" onClick={() => setAnimalView('feeding')} />
+                    <StatCard icon={<Scissors size={32} className="text-teal-800 dark:text-teal-200" />} label={t('feedingCare.groomingSpecialCare')} value={groomingAssignedCount} colorClass="bg-teal-100 dark:bg-teal-900/30 text-teal-900 dark:bg-teal-900/30 dark:text-teal-200" onClick={() => setAnimalView('feeding')} />
+                    <StatCard icon={<Dumbbell size={32} className="text-sky-800 dark:text-sky-200" />} label={t('feedingCare.training')} value={trainingAssignedCount} colorClass="bg-sky-100 dark:bg-sky-900/30 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200" onClick={() => setAnimalView('feeding')} />
+                    <StatCard icon={<ClipboardList size={32} className="text-indigo-800 dark:text-indigo-200" />} label={t('feedingCare.customAnimalCare')} value={scheduledCareAssignedCount} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" onClick={() => setAnimalView('feeding')} />
                     <div className="flex flex-col gap-2">
                         <StatCard
                             icon={<AlertTriangle size={32} className="text-orange-800 dark:text-orange-200" />}
-                            label="Needs Attention"
+                            label={t('feedingCare.needsAttention')}
                             value={feedingCareNeedsAttentionList.length}
                             hideOnMobile={true}
                             colorClass="bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:bg-orange-900/30 dark:text-orange-200"
@@ -4141,7 +4168,7 @@ useEffect(() => {
                         />
                         {showFeedingCareNeedsAttentionBreakdown && feedingCareNeedsAttentionList.length > 0 && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto">
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Due Now</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('feedingCare.dueNow')}</h4>
                                 <ul className="text-xs space-y-1.5">
                                     {feedingCareNeedsAttentionList.map(({ animal, task, reason }, idx) => (
                                         <li key={`${animal?.id_public || task?.id}-${reason}-${idx}`} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => animal ? onViewAnimal(animal) : setAnimalView('feeding')}>
@@ -4499,28 +4526,28 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Last Fed: </span>{animal.lastFedDate ? formatDateShort(animal.lastFedDate) : <span className="text-orange-500 dark:text-orange-400">Never</span>}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.lastFed')}: </span>{animal.lastFedDate ? formatDateShort(animal.lastFedDate) : <span className="text-orange-500 dark:text-orange-400">{t('feedingCare.never')}</span>}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Frequency: </span>{formatFeedingInterval(animal.feedingIntervalHours)}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{formatFeedingInterval(animal.feedingIntervalHours)}</div>
 
                 <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted">
                     {dietType && <div>{dietType}</div>}
                     {displayedDietSupplies.length > 0 && (
                         <div className="mt-0.5 text-gray-600 dark:text-dark-text-secondary" title={displayedDietSupplies.join(', ')}>
-                            Food: {displayedDietSupplies.join(', ')}
+                            {t('feedingCare.food')}: {displayedDietSupplies.join(', ')}
                         </div>
                     )}
                 </div>
 
                 <div className="text-center">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? 'Due/Overdue' : 'Up to Date'}</span>
+                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? t('feedingCare.dueOverdue') : t('feedingCare.upToDate')}</span>
                 </div>
 
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
-                    <button onClick={(e) => handleMarkFed(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Utensils size={12} /> Fed</button>
-                    {due && <button onClick={(e) => handleSkipFeeding(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> Skip</button>}
-                    {taskUndoStack[`feed_${animal.id_public}`] && <button onClick={(e) => handleRevertTask(e, `feed_${animal.id_public}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title="Undo last action"><Undo2 size={12} /> Revert</button>}
-                    <button onClick={(e) => handleDeleteFeedingSchedule(e, animal)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title="Delete feeding schedule"><Trash2 size={14} /></button>
+                    <button onClick={(e) => handleMarkFed(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Utensils size={12} /> {t('feedingCare.fed')}</button>
+                    {due && <button onClick={(e) => handleSkipFeeding(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> {t('feedingCare.skip')}</button>}
+                    {taskUndoStack[`feed_${animal.id_public}`] && <button onClick={(e) => handleRevertTask(e, `feed_${animal.id_public}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
+                    <button onClick={(e) => handleDeleteFeedingSchedule(e, animal)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteFeedingSchedule')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
                 </div>
             </div>
@@ -4542,21 +4569,21 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Last Done: </span>{sched.lastDoneDate ? formatDateShort(sched.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">Never</span>}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.lastDone')}: </span>{sched.lastDoneDate ? formatDateShort(sched.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">{t('feedingCare.never')}</span>}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Frequency: </span>Every {sched.frequencyDays}d</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{getCareFrequencyLabel(sched.frequencyDays)}</div>
 
                 <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted truncate">{label}</div>
 
                 <div className="text-center">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? 'Due/Overdue' : 'Up to Date'}</span>
+                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? t('feedingCare.dueOverdue') : t('feedingCare.upToDate')}</span>
                 </div>
 
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => handleMarkScheduleDone(e, animal, fieldName)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={12} /> {t('animalList.done')}</button>
-                    {due && <button onClick={(e) => handleSkipScheduleTask(e, animal, fieldName)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> Skip</button>}
-                    {taskUndoStack[`sched_${animal.id_public}_${fieldName}`] && <button onClick={(e) => handleRevertTask(e, `sched_${animal.id_public}_${fieldName}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title="Undo last action"><Undo2 size={12} /> Revert</button>}
-                    <button onClick={(e) => handleDeleteScheduleTask(e, animal, fieldName, label)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title="Delete schedule"><Trash2 size={14} /></button>
+                    {due && <button onClick={(e) => handleSkipScheduleTask(e, animal, fieldName)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> {t('feedingCare.skip')}</button>}
+                    {taskUndoStack[`sched_${animal.id_public}_${fieldName}`] && <button onClick={(e) => handleRevertTask(e, `sched_${animal.id_public}_${fieldName}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
+                    <button onClick={(e) => handleDeleteScheduleTask(e, animal, fieldName, label)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteSchedule')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
                 </div>
             </div>
@@ -4577,21 +4604,21 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Frequency: </span>{task.frequencyDays ? `Every ${task.frequencyDays}d` : '✗'}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : '✗'}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Frequency: </span>{task.frequencyDays ? `Every ${task.frequencyDays}d` : '✗'}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : '✗'}</div>
 
                 <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted truncate">{task.taskName}</div>
 
                 <div className="text-center">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? 'Due/Overdue' : 'Up to Date'}</span>
+                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? t('feedingCare.dueOverdue') : t('feedingCare.upToDate')}</span>
                 </div>
 
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => handleMarkAnimalCareTaskDone(e, animal, taskIdx)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={12} /> {t('animalList.done')}</button>
-                    {due && <button onClick={(e) => handleSkipAnimalCareTask(e, animal, taskIdx)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> Skip</button>}
-                    {taskUndoStack[`care_${animal.id_public}_${taskIdx}`] && <button onClick={(e) => handleRevertTask(e, `care_${animal.id_public}_${taskIdx}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title="Undo last action"><Undo2 size={12} /> Revert</button>}
-                    <button onClick={(e) => handleDeleteAnimalCareTask(e, animal, taskIdx)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title="Delete task"><Trash2 size={14} /></button>
+                    {due && <button onClick={(e) => handleSkipAnimalCareTask(e, animal, taskIdx)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> {t('feedingCare.skip')}</button>}
+                    {taskUndoStack[`care_${animal.id_public}_${taskIdx}`] && <button onClick={(e) => handleRevertTask(e, `care_${animal.id_public}_${taskIdx}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
+                    <button onClick={(e) => handleDeleteAnimalCareTask(e, animal, taskIdx)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteTask')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
                 </div>
             </div>
@@ -4602,48 +4629,50 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
     // enclosure cards/detail modal, but reads/writes the exact same Enclosure.cleaningTasks data.
     const EnclosureCleaningTaskBar = ({ enclosure, task, onViewEnclosure, handleMarkEnclosureCleaningTaskDone, handleDeleteEnclosureCleaningTask }) => {
         const due = isTaskDue(task);
-        const freqLabel = task.frequencyDays ? `Every ${task.frequencyDays}d` : (task.frequency ? `Every ${task.frequency} ${task.frequencyUnit || 'days'}` : '✗');
+        const freqLabel = task.frequencyDays
+            ? getCareFrequencyLabel(task.frequencyDays)
+            : (task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : '✗');
         return (
             <div className="grid grid-cols-1 sm:grid-cols-[repeat(6,minmax(0,1fr))_7.5rem_15rem] items-center gap-2 sm:gap-4 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border-b border-gray-100 dark:border-dark-text-muted sm:border sm:border-b sm:border-transparent sm:hover:border-gray-200 dark:sm:hover:border-dark-border">
                 <button
                     type="button"
                     onClick={() => onViewEnclosure(enclosure)}
                     className="sm:col-span-2 flex items-center gap-3 text-left rounded-md hover:bg-gray-100 dark:hover:bg-dark-surface-hover focus:outline-none focus:ring-2 focus:ring-primary"
-                    aria-label={`View details for ${enclosure.name}`}
+                    aria-label={t('feedingCare.viewEnclosureDetails', { name: enclosure.name })}
                 >
                     <div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex items-center justify-center flex-shrink-0 overflow-hidden">
                         {enclosure.imageUrl ? <img src={enclosure.imageUrl} alt="" className="w-full h-full object-cover" /> : <Home size={16} className="text-gray-400 dark:text-dark-text-muted" />}
                     </div>
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{enclosure.name}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{enclosure.enclosureType || 'Enclosure'}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{enclosure.enclosureType || t('enclosures.enclosure')}</div>
                     </div>
                 </button>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Last Done: </span>{task.lastDoneDate ? formatDateShort(task.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">Never</span>}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.lastDone')}: </span>{task.lastDoneDate ? formatDateShort(task.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">{t('feedingCare.never')}</span>}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Frequency: </span>{freqLabel}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{freqLabel}</div>
 
                 <div className="sm:col-span-2 min-w-0">
                     <div className="text-xs text-gray-700 dark:text-dark-text truncate">{task.taskName}</div>
-                    <div className="text-xs text-gray-400 dark:text-dark-text-muted truncate">Type: {task.type || 'Other'}</div>
+                    <div className="text-xs text-gray-400 dark:text-dark-text-muted truncate">{t('feedingCare.type')}: {getCareTaskTypeLabel(task.type)}</div>
                     {task.assignedSupplies?.length > 0 && (
                         <div className="mt-0.5 text-xs text-gray-600 dark:text-dark-text-secondary truncate" title={task.assignedSupplies.map(supply => supply.supplyName).filter(Boolean).join(', ')}>
-                            Supplies: {task.assignedSupplies
-                                .map(supply => `${supply.quantity || 1}${supply.unit ? ` ${supply.unit}` : ''} × ${supply.supplyName || 'Supply'}`)
+                            {t('feedingCare.supplies')}: {task.assignedSupplies
+                                .map(supply => `${supply.quantity || 1}${supply.unit ? ` ${supply.unit}` : ''} × ${supply.supplyName || t('feedingCare.supply')}`)
                                 .join(', ')}
                         </div>
                     )}
                 </div>
 
                 <div className="text-center">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? 'Due/Overdue' : 'Up to Date'}</span>
+                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? t('feedingCare.dueOverdue') : t('feedingCare.upToDate')}</span>
                 </div>
 
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => handleMarkEnclosureCleaningTaskDone(e, enclosure, task._id)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={12} /> {t('animalList.done')}</button>
-                    {taskUndoStack[`enc_${enclosure._id}_${task._id}`] && <button onClick={(e) => handleRevertTask(e, `enc_${enclosure._id}_${task._id}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title="Undo last action"><Undo2 size={12} /> Revert</button>}
-                    <button onClick={(e) => handleDeleteEnclosureCleaningTask(e, enclosure, task._id)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title="Delete task"><Trash2 size={14} /></button>
+                    {taskUndoStack[`enc_${enclosure._id}_${task._id}`] && <button onClick={(e) => handleRevertTask(e, `enc_${enclosure._id}_${task._id}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
+                    <button onClick={(e) => handleDeleteEnclosureCleaningTask(e, enclosure, task._id)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteTask')}><Trash2 size={14} /></button>
                 </div>
             </div>
         );
@@ -4654,7 +4683,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
     // per-animal schedule (the task itself has exactly one due date/one reminder).
     const GeneralTaskBar = ({ task, onEdit, onMarkDone, onSkip, onDelete }) => {
         const due = isTaskDue(task);
-        const freqLabel = task.frequency ? `Every ${task.frequency} ${task.frequencyUnit || 'days'}` : '✗';
+        const freqLabel = task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : '✗';
         const nextDueDate = getTaskNextDueDate(task);
         const assignedNames = (task.assignedAnimals || []).map(id => allAnimalsRaw.find(a => a.id_public === id)?.name || id);
         return (
@@ -4666,27 +4695,27 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{task.taskName}</div>
                         <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                            {task.type}{assignedNames.length > 0 ? ` · ${assignedNames.length} animal${assignedNames.length !== 1 ? 's' : ''}` : ''}
+                            {getCareTaskTypeLabel(task.type)}{assignedNames.length > 0 ? ` · ${t('feedingCare.taskAnimalCount', { count: assignedNames.length })}` : ''}
                         </div>
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Last Done: </span>{task.lastDoneDate ? formatDateShort(task.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">Never</span>}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.lastDone')}: </span>{task.lastDoneDate ? formatDateShort(task.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">{t('feedingCare.never')}</span>}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Next Due: </span>{nextDueDate ? formatDateShort(nextDueDate) : '✗'}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.nextDue')}: </span>{nextDueDate ? formatDateShort(nextDueDate) : '✗'}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Frequency: </span>{freqLabel}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{freqLabel}</div>
 
                 <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted truncate">{task.notes || '✗'}</div>
 
                 <div className="text-center">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? 'Due/Overdue' : 'Up to Date'}</span>
+                    <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? t('feedingCare.dueOverdue') : t('feedingCare.upToDate')}</span>
                 </div>
 
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
-                    <button onClick={(e) => { e.stopPropagation(); onMarkDone(task); }} title="Mark Done" className="p-1.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={14} /></button>
-                    {due && <button onClick={(e) => { e.stopPropagation(); onSkip(task); }} title="Skip" className="p-1.5 rounded-full bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={14} /></button>}
-                    <button onClick={(e) => { e.stopPropagation(); onDelete(task); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title="Delete task"><Trash2 size={14} /></button>
+                    <button onClick={(e) => { e.stopPropagation(); onMarkDone(task); }} title={t('feedingCare.markDone')} aria-label={t('feedingCare.markDone')} className="p-1.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={14} /></button>
+                    {due && <button onClick={(e) => { e.stopPropagation(); onSkip(task); }} title={t('feedingCare.skip')} aria-label={t('feedingCare.skip')} className="p-1.5 rounded-full bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={14} /></button>}
+                    <button onClick={(e) => { e.stopPropagation(); onDelete(task); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteTask')} aria-label={t('feedingCare.deleteTask')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEdit(task); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
                 </div>
             </div>
@@ -4787,7 +4816,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 ? convertFeedingQuantity(enteredQuantity, feedingForm.qtyUnit, inventoryUnit)
                 : 0;
             if (feedingForm.supplyId && feedingForm.updateStock && (!selectedSupply || !feedingForm.qtyUnit || !Number.isFinite(enteredQuantity) || enteredQuantity <= 0 || qtyUsed == null)) {
-                showModalMessage('Invalid feeding quantity', 'Choose a positive quantity and a unit compatible with the selected supply before deducting stock.');
+                showModalMessage(t('feedingCare.invalidFeedingQuantityTitle'), t('feedingCare.invalidFeedingQuantityMessage'));
                 return;
             }
             const now = new Date().toISOString();
@@ -4833,7 +4862,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 console.error('Feeding failed:', err);
                 setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, lastFedDate: animal.lastFedDate } : a));
                 window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, lastFedDate: animal.lastFedDate } }));
-                showModalMessage('Feeding failed', err.response?.data?.message || 'Could not record feeding. Please try again.');
+                showModalMessage(t('feedingCare.feedingFailedTitle'), err.response?.data?.message || t('feedingCare.feedingFailedMessage'));
             } finally {
                 setFeedingSubmitting(false);
             }
@@ -4864,7 +4893,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         // Removes the feeding schedule entirely (not just a single instance) mirrors clearing it in the Routine Care tab.
         const handleDeleteFeedingSchedule = (e, animal) => {
             e.stopPropagation();
-            if (!window.confirm(`Delete the feeding schedule for ${animal.name || 'this animal'}?`)) return;
+            if (!window.confirm(t('feedingCare.deleteFeedingScheduleConfirm', { name: animal.name || t('feedingCare.thisAnimal') }))) return;
             const prevInterval = animal.feedingIntervalHours;
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, feedingIntervalHours: null } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, feedingIntervalHours: null } }));
@@ -4905,7 +4934,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 })
                 .catch(err => {
                     console.error('Mark enclosure task done failed:', err);
-                    showModalMessage('Task not completed', err.response?.data?.message || 'Could not mark this task as done. Please try again.');
+                    showModalMessage(t('feedingCare.taskNotCompletedTitle'), err.response?.data?.message || t('feedingCare.taskNotCompletedMessage'));
                     fetchEnclosures();
                 });
         };
@@ -4914,7 +4943,10 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             e.stopPropagation();
             const prevTasks = enclosure.cleaningTasks || [];
             const prevTask = prevTasks.find(t => t._id === taskId);
-            if (!window.confirm(`Delete the cleaning task "${prevTask?.taskName || 'this task'}" from ${enclosure.name}?`)) return;
+            if (!window.confirm(t('feedingCare.deleteEnclosureTaskConfirm', {
+                task: prevTask?.taskName || t('feedingCare.thisTask'),
+                enclosure: enclosure.name,
+            }))) return;
             const updated = prevTasks.filter(t => t._id !== taskId);
             setEnclosures(prev => prev.map(enc => enc._id === enclosure._id ? { ...enc, cleaningTasks: updated } : enc));
             apiClient.patch(`/enclosures/${enclosure._id}`, { cleaningTasks: updated })
@@ -4953,7 +4985,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             const fieldName = 'animalCareTasks';
             const prevList = animal[fieldName] || [];
             const updated = [...prevList];
-            const taskName = updated[taskIdx]?.taskName || 'Care task';
+            const taskName = updated[taskIdx]?.taskName || t('feedingCare.careTask');
             updated[taskIdx] = { ...updated[taskIdx], lastDoneDate: new Date().toISOString(), lastSkipped: true };
             // Optimistic update
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: updated } : a));
@@ -4974,8 +5006,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             e.stopPropagation();
             const fieldName = 'animalCareTasks';
             const prevList = animal[fieldName] || [];
-            const taskName = prevList[taskIdx]?.taskName || 'this task';
-            if (!window.confirm(`Delete the care task "${taskName}" for ${animal.name || 'this animal'}?`)) return;
+            const taskName = prevList[taskIdx]?.taskName || t('feedingCare.thisTask');
+            if (!window.confirm(t('feedingCare.deleteAnimalCareTaskConfirm', {
+                task: taskName,
+                animal: animal.name || t('feedingCare.thisAnimal'),
+            }))) return;
             const updated = prevList.filter((_, i) => i !== taskIdx);
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: updated } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: updated } }));
@@ -5028,7 +5063,10 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         // Removes the schedule entirely (not just a single instance) mirrors clearing it in the animal's edit form.
         const handleDeleteScheduleTask = (e, animal, fieldName, label) => {
             e.stopPropagation();
-            if (!window.confirm(`Delete the ${label || 'schedule'} for ${animal.name || 'this animal'}?`)) return;
+            if (!window.confirm(t('feedingCare.deleteScheduleConfirm', {
+                schedule: label || t('feedingCare.schedule'),
+                animal: animal.name || t('feedingCare.thisAnimal'),
+            }))) return;
             const prevValue = animal[fieldName] || null;
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: null } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: null } }));
@@ -5308,9 +5346,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 {(!view || view === 'feeding') && (<div className="border border-gray-200 dark:border-dark-border rounded-xl overflow-hidden shadow-sm">
                     <SectionHeader sectionKey="feedingCare"
                         icon={<Utensils size={18} className="text-green-600 dark:text-green-400" />}
-                        title="Feeding & Care"
+                        title={t('feedingCare.title')}
                         count={(feedDue.length + groomingScheduleDue.length + trainingScheduleDue.length + scheduledCareDueCount + enclosureCleaningDue.length + generalTaskDue.length) > 0
-                            ? `${feedDue.length + groomingScheduleDue.length + trainingScheduleDue.length + scheduledCareDueCount + enclosureCleaningDue.length + generalTaskDue.length} due`
+                            ? t('feedingCare.dueCount', { count: feedDue.length + groomingScheduleDue.length + trainingScheduleDue.length + scheduledCareDueCount + enclosureCleaningDue.length + generalTaskDue.length })
                             : (feedDue.length + feedOk.length + groomingScheduleDue.length + groomingScheduleOk.length + trainingScheduleDue.length + trainingScheduleOk.length + animalsWithAnimalTasks.length + enclosureCleaningDue.length + enclosureCleaningOk.length + generalTaskDue.length + generalTaskOk.length)}
                         bgClass="bg-green-50 dark:bg-green-900/20" hideHeader={!!view} />
                     {(!collapsedMgmtSections['feedingCare'] || !!view) && (
@@ -5318,43 +5356,43 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             {(() => {
                                 const feedingCareSections = [
                                     {
-                                        key: 'general', title: 'Custom Tasks', icon: <ClipboardList size={16} className="text-blue-700 dark:text-blue-300" />, headerClass: 'bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-900/40',
-                                        list: [...generalTaskDue, ...generalTaskOk], dueCount: generalTaskDue.length, colLabels: ['Last Done', 'Notes'], entityLabel: 'Task',
-                                        emptyText: "No custom tasks yet • use the \"Add Custom Task\" button above to create one not tied to a specific animal or enclosure.",
+                                        key: 'general', title: t('feedingCare.customTasks'), icon: <ClipboardList size={16} className="text-blue-700 dark:text-blue-300" />, headerClass: 'bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-900/40',
+                                        list: [...generalTaskDue, ...generalTaskOk], dueCount: generalTaskDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.notes')], entityLabel: t('feedingCare.task'),
+                                        emptyText: t('feedingCare.noCustomTasks'),
                                         renderRow: task => <GeneralTaskBar key={task.id} task={task}
                                             onEdit={t => { setEditingGeneralTask(t); setShowGeneralTaskModal(true); }}
                                             onMarkDone={t => generalTasksState?.markGeneralTaskDone(t.id)}
                                             onSkip={t => generalTasksState?.skipGeneralTask(t.id)}
-                                            onDelete={t => { if (window.confirm(`Delete "${t.taskName}"?`)) generalTasksState?.deleteGeneralTask(t.id); }} />,
+                                            onDelete={taskToDelete => { if (window.confirm(t('feedingCare.deleteCustomTaskConfirm', { name: taskToDelete.taskName }))) generalTasksState?.deleteGeneralTask(taskToDelete.id); }} />,
                                     },
                                     {
-                                        key: 'feeding', title: 'Feeding', icon: <Utensils size={16} className="text-green-700 dark:text-green-300" />, headerClass: 'bg-green-50 dark:bg-green-900/20 border-b border-green-100 dark:border-green-900/40',
-                                        list: [...feedDue, ...feedOk], dueCount: feedDue.length, colLabels: ['Last Fed', 'Diet'],
-                                        emptyText: "No animals with a feeding schedule set yet • set one up in the animal's Routine Care tab.",
+                                        key: 'feeding', title: t('feedingCare.feeding'), icon: <Utensils size={16} className="text-green-700 dark:text-green-300" />, headerClass: 'bg-green-50 dark:bg-green-900/20 border-b border-green-100 dark:border-green-900/40',
+                                        list: [...feedDue, ...feedOk], dueCount: feedDue.length, colLabels: [t('feedingCare.lastFed'), t('feedingCare.diet')],
+                                        emptyText: t('feedingCare.noFeedingSchedules'),
                                         renderRow: a => <FeedingAnimalBar key={a.id_public} animal={a} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkFed={handleMarkFed} handleSkipFeeding={handleSkipFeeding} handleDeleteFeedingSchedule={handleDeleteFeedingSchedule} />,
                                     },
                                     {
-                                        key: 'grooming', title: 'Grooming & Special Care', icon: <Scissors size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
-                                        list: [...groomingScheduleDue, ...groomingScheduleOk], dueCount: groomingScheduleDue.length, colLabels: ['Last Done', 'Task'],
-                                        emptyText: "No assigned schedules yet • set one up in the animal's Routine Care tab.",
-                                        renderRow: entry => <ScheduleAnimalBar key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={entry.label} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
+                                        key: 'grooming', title: t('feedingCare.groomingSpecialCare'), icon: <Scissors size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
+                                        list: [...groomingScheduleDue, ...groomingScheduleOk], dueCount: groomingScheduleDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')],
+                                        emptyText: t('feedingCare.noRoutineCareSchedules'),
+                                        renderRow: entry => <ScheduleAnimalBar key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={getScheduleDisplayLabel(entry)} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
                                     },
                                     {
-                                        key: 'training', title: 'Training', icon: <Dumbbell size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
-                                        list: [...trainingScheduleDue, ...trainingScheduleOk], dueCount: trainingScheduleDue.length, colLabels: ['Last Done', 'Task'],
-                                        emptyText: "No assigned schedules yet • set one up in the animal's Behavior tab.",
-                                        renderRow: entry => <ScheduleAnimalBar key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={entry.label} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
+                                        key: 'training', title: t('feedingCare.training'), icon: <Dumbbell size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
+                                        list: [...trainingScheduleDue, ...trainingScheduleOk], dueCount: trainingScheduleDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')],
+                                        emptyText: t('feedingCare.noBehaviorSchedules'),
+                                        renderRow: entry => <ScheduleAnimalBar key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={getScheduleDisplayLabel(entry)} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
                                     },
                                     {
-                                        key: 'animalcare', title: 'Custom Animal Care', icon: <ClipboardList size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
-                                        list: [...animalCareTaskDue, ...animalCareTaskOk], dueCount: animalCareTaskDue.length, colLabels: ['Last Done', 'Task'],
-                                        emptyText: "No animal care tasks. Edit an animal and add tasks in the Routine Care tab.",
+                                        key: 'animalcare', title: t('feedingCare.customAnimalCare'), icon: <ClipboardList size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
+                                        list: [...animalCareTaskDue, ...animalCareTaskOk], dueCount: animalCareTaskDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')],
+                                        emptyText: t('feedingCare.noAnimalCareTasks'),
                                         renderRow: entry => <AnimalCareTaskBar key={`${entry.animal.id_public}_${entry.taskIdx}`} animal={entry.animal} taskIdx={entry.taskIdx} task={entry.task} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkAnimalCareTaskDone={handleMarkAnimalCareTaskDone} handleSkipAnimalCareTask={handleSkipAnimalCareTask} handleDeleteAnimalCareTask={handleDeleteAnimalCareTask} />,
                                     },
                                     {
-                                        key: 'enclosurecleaning', title: 'Enclosure Tasks', icon: <Wrench size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
-                                        list: [...enclosureCleaningDue, ...enclosureCleaningOk], dueCount: enclosureCleaningDue.length, colLabels: ['Last Done', 'Task'], entityLabel: 'Enclosure',
-                                        emptyText: "No enclosure tasks. Add tasks when creating/editing an enclosure in the Enclosures tab.",
+                                        key: 'enclosurecleaning', title: t('feedingCare.enclosureTasks'), icon: <Wrench size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
+                                        list: [...enclosureCleaningDue, ...enclosureCleaningOk], dueCount: enclosureCleaningDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')], entityLabel: t('feedingCare.enclosure'),
+                                        emptyText: t('feedingCare.noEnclosureTasks'),
                                         renderRow: entry => <EnclosureCleaningTaskBar key={`${entry.enclosure._id}_${entry.task._id}`} enclosure={entry.enclosure} task={entry.task} onViewEnclosure={handleOpenDetail} handleMarkEnclosureCleaningTaskDone={handleMarkEnclosureCleaningTaskDone} handleDeleteEnclosureCleaningTask={handleDeleteEnclosureCleaningTask} />,
                                     },
                                 ];
@@ -5369,7 +5407,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         <span className="font-semibold text-gray-800 dark:text-dark-text text-base">{section.title}</span>
                                                     </div>
                                                     <div className="flex items-center gap-3">
-                                                        <span className="text-sm font-bold text-gray-500 dark:text-dark-text-secondary bg-white/80 dark:bg-black/20 px-2.5 py-1 rounded-full">{section.dueCount > 0 ? `${section.dueCount} due` : section.list.length}</span>
+                                                        <span className="text-sm font-bold text-gray-500 dark:text-dark-text-secondary bg-white/80 dark:bg-black/20 px-2.5 py-1 rounded-full">{section.dueCount > 0 ? t('feedingCare.dueCount', { count: section.dueCount }) : section.list.length}</span>
                                                         {collapsedMgmtGroups[`feedcare_${section.key}`] ? <ChevronDown size={18} className="text-gray-500 dark:text-dark-text-muted" /> : <ChevronUp size={18} className="text-gray-500 dark:text-dark-text-muted" />}
                                                     </div>
                                                 </div>
@@ -5380,13 +5418,13 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         ) : (
                                                             <>
                                                                 <div className={`hidden sm:grid ${section.key === 'general' ? 'grid-cols-[repeat(7,minmax(0,1fr))_7.5rem_15rem]' : 'grid-cols-[repeat(6,minmax(0,1fr))_7.5rem_15rem]'} items-center gap-4 px-[9px] py-1 text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase border-b border-gray-100 dark:border-dark-text-muted`}>
-                                                                    <div className="col-span-2">{section.entityLabel || 'Animal'}</div>
+                                                                    <div className="col-span-2">{section.entityLabel || t('feedingCare.animal')}</div>
                                                                     <div>{section.colLabels[0]}</div>
-                                                                    {section.key === 'general' && <div>Next Due</div>}
-                                                                    <div>Frequency</div>
+                                                                    {section.key === 'general' && <div>{t('feedingCare.nextDue')}</div>}
+                                                                    <div>{t('feedingCare.frequency')}</div>
                                                                     <div className="col-span-2">{section.colLabels[1]}</div>
-                                                                    <div className="text-center">Status</div>
-                                                                    <div className="text-right">Action</div>
+                                                                    <div className="text-center">{t('feedingCare.status')}</div>
+                                                                    <div className="text-right">{t('feedingCare.action')}</div>
                                                                 </div>
                                                                 {section.list.map(section.renderRow)}
                                                             </>
@@ -5617,15 +5655,15 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
                             <div className="flex items-start justify-between">
                                 <div>
-                                    <h3 className="font-bold text-gray-800 dark:text-dark-text text-base">Record Feeding</h3>
+                                    <h3 className="font-bold text-gray-800 dark:text-dark-text text-base">{t('feedingCare.recordFeedingTitle')}</h3>
                                     <p className="text-sm text-gray-500 dark:text-dark-text-muted mt-0.5">{feedingModal.animal.name}</p>
                                 </div>
-                                <button onClick={() => setFeedingModal(null)} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary p-1 rounded"><X size={18} /></button>
+                                <button onClick={() => setFeedingModal(null)} aria-label={t('feedingCare.close')} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary p-1 rounded"><X size={18} /></button>
                             </div>
 
                             {/* Food / Supply selector */}
                             <div className="space-y-1.5">
-                                <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">Food / Supply</label>
+                                <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">{t('feedingCare.foodSupply')}</label>
                                 <select
                                     value={feedingForm.supplyId}
                                     onChange={e => {
@@ -5645,14 +5683,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     }}
                                     className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/40 focus:border-primary"
                                 >
-                                    <option value="">No food selected</option>
+                                    <option value="">{t('feedingCare.noFoodSelected')}</option>
                                     {supplies.filter(s => s.category === 'Food').map(s => (
                                         <option key={s._id} value={s._id}>
-                                            {s.name}{s.feederType ? ` (${s.feederType}${s.feederSize ? ` · ${s.feederSize}` : ''})` : ''}{s.currentStock != null ? ` · ${s.currentStock} ${s.unit || 'in stock'}` : ''}
+                                            {s.name}{s.feederType ? ` (${s.feederType}${s.feederSize ? ` · ${s.feederSize}` : ''})` : ''}{s.currentStock != null ? ` · ${s.currentStock} ${s.unit || t('feedingCare.inStock')}` : ''}
                                         </option>
                                     ))}
                                     {supplies.filter(s => s.category === 'Food').length === 0 && (
-                                        <option disabled>No food items in supply • add some in Supplies & Inventory</option>
+                                        <option disabled>{t('feedingCare.noFoodItems')}</option>
                                     )}
                                 </select>
                             </div>
@@ -5679,13 +5717,13 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 onChange={e => setFeedingForm(f => ({ ...f, updateStock: e.target.checked }))}
                                                 className="w-4 h-4 rounded accent-green-500"
                                             />
-                                            <span className="text-sm text-gray-700 dark:text-dark-text-secondary">Deduct from stock</span>
-                                            {s && <span className="text-xs text-gray-400 dark:text-dark-text-muted">(current: {s.currentStock} {s.unit})</span>}
+                                            <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{t('feedingCare.deductFromStock')}</span>
+                                            {s && <span className="text-xs text-gray-400 dark:text-dark-text-muted">{t('feedingCare.currentStock', { stock: s.currentStock, unit: s.unit })}</span>}
                                         </label>
                                         {/* Quantity input ? only when deducting */}
                                         {feedingForm.updateStock && (
                                             <div className="space-y-1">
-                                                <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">Quantity</label>
+                                                <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">{t('feedingCare.quantity')}</label>
                                                 <div className="flex gap-2">
                                                     <input
                                                         type="number" min="0.000001" step="any"
@@ -5694,18 +5732,25 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         className="min-w-0 flex-1 border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/40 focus:border-primary"
                                                     />
                                                     <select
-                                                        aria-label="Feeding quantity unit"
+                                                        aria-label={t('feedingCare.feedingQuantityUnit')}
                                                         value={feedingForm.qtyUnit}
                                                         onChange={e => setFeedingForm(f => ({ ...f, qtyUnit: e.target.value }))}
                                                         className="w-28 border border-gray-300 dark:border-dark-border rounded-lg px-2 py-2 text-sm bg-white dark:bg-dark-card-bg"
                                                     >
-                                                        {!feedingForm.qtyUnit && <option value="">Unit</option>}
+                                                        {!feedingForm.qtyUnit && <option value="">{t('feedingCare.unit')}</option>}
                                                         {unitOptions.map(unit => <option key={unit} value={unit}>{unit}</option>)}
                                                     </select>
                                                 </div>
-                                                {!s?.unit && <p className="text-xs text-amber-600 dark:text-amber-400">Inventory has no unit set. The selected unit will be used for this stock amount.</p>}
-                                                {hasUnitMismatch && <p className="text-xs text-amber-600 dark:text-amber-400">The assigned diet unit differs from this supply's inventory unit. Update either unit to a compatible measure.</p>}
-                                                {s && stockAfter != null && <p className="text-xs text-gray-400 dark:text-dark-text-muted">Stock after: {s.currentStock} {s.unit} − {quantityInStockUnits} {s.unit || feedingForm.qtyUnit} = <span className={quantityInStockUnits > s.currentStock ? 'text-amber-600 font-medium' : 'text-gray-600 dark:text-dark-text-secondary'}>{stockAfter} {s.unit || feedingForm.qtyUnit}</span></p>}
+                                                {!s?.unit && <p className="text-xs text-amber-600 dark:text-amber-400">{t('feedingCare.inventoryNoUnit')}</p>}
+                                                {hasUnitMismatch && <p className="text-xs text-amber-600 dark:text-amber-400">{t('feedingCare.dietUnitMismatch')}</p>}
+                                                {s && stockAfter != null && <p className="text-xs text-gray-400 dark:text-dark-text-muted">{t('feedingCare.stockAfter', {
+                                                    currentStock: s.currentStock,
+                                                    stockUnit: s.unit,
+                                                    quantity: quantityInStockUnits,
+                                                    quantityUnit: s.unit || feedingForm.qtyUnit,
+                                                    stockAfter,
+                                                    stockAfterUnit: s.unit || feedingForm.qtyUnit,
+                                                })}</p>}
                                             </div>
                                         )}
                                     </div>
@@ -5714,12 +5759,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
                             {/* Notes */}
                             <div className="space-y-1.5">
-                                <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">Notes</label>
+                                <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">{t('feedingCare.notes')}</label>
                                 <input
                                     type="text"
                                     value={feedingForm.notes}
                                     onChange={e => setFeedingForm(f => ({ ...f, notes: e.target.value }))}
-                                    placeholder="e.g. Refused once, ate second attempt"
+                                    placeholder={t('feedingCare.feedingNotesPlaceholder')}
                                     className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/40 focus:border-primary"
                                 />
                             </div>
@@ -5730,13 +5775,13 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     disabled={feedingSubmitting}
                                     className="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition"
                                 >
-                                    {feedingSubmitting ? 'Recording…' : 'Record Feeding'}
+                                    {feedingSubmitting ? t('feedingCare.recording') : t('feedingCare.recordFeeding')}
                                 </button>
                                 <button
                                     onClick={() => setFeedingModal(null)}
                                     className="px-4 py-2 text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text border border-gray-300 dark:border-dark-border rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover transition"
                                 >
-                                    Cancel
+                                    {t('feedingCare.cancel')}
                                 </button>
                             </div>
                         </div>
@@ -6526,7 +6571,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onto its own row. Desktop keeps it. */}
                         {ANIMAL_VIEW_INFO[animalView] && (
                             <div className="hidden sm:block shrink-0">
-                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : animalView === 'reproduction' ? t('reproduction.title') : animalView === 'health' ? t('nav.health') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
+                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : animalView === 'reproduction' ? t('reproduction.title') : animalView === 'health' ? t('nav.health') : animalView === 'feeding' ? t('feedingCare.title') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
                                     {animalView === 'list' ? (
                                         <>
                                             <p>{t('animalHome.infoOverview')}</p>
@@ -6555,6 +6600,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     ) : animalView === 'health' ? (
                                         <>
                                             <p>{t('health.infoOverview')}</p>
+                                            <p>{t('animalHome.pinTabHint')}</p>
+                                        </>
+                                    ) : animalView === 'feeding' ? (
+                                        <>
+                                            <p>{t('feedingCare.infoOverview')}</p>
                                             <p>{t('animalHome.pinTabHint')}</p>
                                         </>
                                     ) : ANIMAL_VIEW_INFO[animalView].body}
@@ -6694,8 +6744,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <Plus size={14} className="sm:w-4 sm:h-4" /> <span>{t('animalList.quarantine')} / {t('animalList.treatment')}</span>
                             </button>
                         ) : animalView === 'feeding' ? (
-                            <button onClick={() => { setEditingGeneralTask(null); setShowGeneralTaskModal(true); }} className="flex bg-blue-600 dark:bg-dark-info-blue hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title="Add Custom Task">
-                                <Plus size={14} className="sm:w-4 sm:h-4" /> <span>Add Custom Task</span>
+                            <button onClick={() => { setEditingGeneralTask(null); setShowGeneralTaskModal(true); }} className="flex bg-blue-600 dark:bg-dark-info-blue hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title={t('feedingCare.addCustomTask')}>
+                                <Plus size={14} className="sm:w-4 sm:h-4" /> <span>{t('feedingCare.addCustomTask')}</span>
                             </button>
                         ) : animalView === 'enclosures' ? (
                             <button
