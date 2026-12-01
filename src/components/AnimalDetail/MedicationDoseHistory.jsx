@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pill } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
 import { InfoCard } from './DashboardComponents';
@@ -20,6 +21,7 @@ const formatWhen = (value) => {
 };
 
 const MedicationDoseHistory = ({ animalId }) => {
+    const { t } = useTranslation();
     const [doses, setDoses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
@@ -48,26 +50,26 @@ const MedicationDoseHistory = ({ animalId }) => {
     if (loading || (!doses.length && !failed)) return null;
 
     return (
-        <InfoCard title="Medication Dose History" icon={<Pill size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+        <InfoCard title={t('animalDetail.health.doseHistoryTitle')} icon={<Pill size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
             {failed ? (
-                <p className="text-sm text-gray-400 dark:text-dark-text-muted">Dose history could not be loaded.</p>
+                <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.doseHistoryError')}</p>
             ) : (
                 <ul className="space-y-1.5 max-h-72 overflow-y-auto">
                     {doses.map((dose) => (
                         <li key={dose.id} className="flex items-center justify-between gap-2 text-xs">
                             <span className="text-gray-700 dark:text-dark-text-secondary min-w-0">
-                                <span className="font-medium">{dose.medicationName || 'Medication'}</span>
+                                <span className="font-medium">{dose.medicationName || t('animalDetail.health.medication')}</span>
                                 {dose.dose ? ` (${dose.dose})` : ''}
-                                <span className="text-gray-500 dark:text-dark-text-muted"> scheduled {formatWhen(dose.scheduledAt)}</span>
+                                <span className="text-gray-500 dark:text-dark-text-muted"> {t('animalDetail.health.doseScheduled', { date: formatWhen(dose.scheduledAt) })}</span>
                                 {dose.status === 'given' && dose.administeredAt ? (
-                                    <span className="text-gray-500 dark:text-dark-text-muted">, given {formatWhen(dose.administeredAt)}</span>
+                                    <span className="text-gray-500 dark:text-dark-text-muted">, {t('animalDetail.health.doseGiven', { date: formatWhen(dose.administeredAt) })}</span>
                                 ) : null}
                                 {dose.snoozeCount ? (
-                                    <span className="text-gray-500 dark:text-dark-text-muted">, snoozed {dose.snoozeCount}x</span>
+                                    <span className="text-gray-500 dark:text-dark-text-muted">, {t('animalDetail.health.doseSnoozed', { count: dose.snoozeCount })}</span>
                                 ) : null}
                             </span>
                             <span className={`px-2 py-0.5 rounded-full font-semibold flex-shrink-0 ${STATUS_STYLES[dose.status] || STATUS_STYLES.pending}`}>
-                                {STATUS_LABELS[dose.status] || dose.status}
+                                {t(`animalDetail.health.doseStatuses.${dose.status}`, { defaultValue: STATUS_LABELS[dose.status] || dose.status })}
                             </span>
                         </li>
                     ))}

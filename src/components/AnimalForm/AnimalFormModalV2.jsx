@@ -1917,7 +1917,7 @@ const AnimalFormModalV2 = ({
 
     const addMeasurement = () => {
         if (!newMeasurement.date || !newMeasurement.weight) {
-            showModalMessage('Missing Data', 'Please enter at least a date and weight.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.appearance.measurements.validationRequired'));
             return;
         }
         const newRecord = {
@@ -1996,7 +1996,7 @@ const AnimalFormModalV2 = ({
 
     const addMedicalCondition = () => {
         if (!newMedicalCondition.name) {
-            showModalMessage('Missing Data', 'Please enter a condition name.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.conditionRequired'));
             return;
         }
         const record = {
@@ -2013,7 +2013,7 @@ const AnimalFormModalV2 = ({
 
     const addAllergy = () => {
         if (!newAllergy.name) {
-            showModalMessage('Missing Data', 'Please enter an allergy name.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.allergyRequired'));
             return;
         }
         const record = {
@@ -2031,7 +2031,7 @@ const AnimalFormModalV2 = ({
     const addMedication = () => {
         if (medicationMode === 'supply') {
             if (!selectedMedicationSupply) {
-                showModalMessage('Missing Data', 'Please select a medication supply.');
+                showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.medicationSupplyRequired'));
                 return;
             }
             const record = {
@@ -2059,7 +2059,7 @@ const AnimalFormModalV2 = ({
             setMedicationMode('manual');
         } else {
             if (!newMedication.name) {
-                showModalMessage('Missing Data', 'Please enter a medication name.');
+                showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.medicationNameRequired'));
                 return;
             }
             const record = {
@@ -2109,7 +2109,7 @@ const AnimalFormModalV2 = ({
 
     const addVaccination = () => {
         if (!newVaccination.date || !newVaccination.name) {
-            showModalMessage('Missing Data', 'Please enter at least a date and vaccination name.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.vaccinationRequired'));
             return;
         }
         const record = {
@@ -2127,7 +2127,7 @@ const AnimalFormModalV2 = ({
 
     const addDeworming = () => {
         if (!newDeworming.date || !newDeworming.medication) {
-            showModalMessage('Missing Data', 'Please enter at least a date and medication.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.dewormingRequired'));
             return;
         }
         const record = {
@@ -2145,7 +2145,7 @@ const AnimalFormModalV2 = ({
 
     const addParasiteControl = () => {
         if (!newParasiteControl.date || !newParasiteControl.treatment) {
-            showModalMessage('Missing Data', 'Please enter at least a date and treatment.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.parasiteControlRequired'));
             return;
         }
         const record = {
@@ -2163,7 +2163,7 @@ const AnimalFormModalV2 = ({
 
      const addMedicalProcedure = () => {
         if (!newProcedure.date || !newProcedure.name) {
-            showModalMessage('Missing Data', 'Please enter at least a date and procedure name.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.procedureRequired'));
             return;
         }
         const record = {
@@ -2181,7 +2181,7 @@ const AnimalFormModalV2 = ({
 
      const addHealthClearance = () => {
         if (!newHealthClearance.clearanceType || !newHealthClearance.result || !newHealthClearance.dateIssued) {
-            showModalMessage('Missing Data', 'Please enter clearance type, result, and date issued.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.clearanceRequired'));
             return;
         }
         const record = {
@@ -2201,7 +2201,7 @@ const AnimalFormModalV2 = ({
 
      const addLabResult = () => {
         if (!newLabResult.date || !newLabResult.testName) {
-            showModalMessage('Missing Data', 'Please enter at least a date and test name.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.labResultRequired'));
             return;
         }
         const record = {
@@ -2220,7 +2220,7 @@ const AnimalFormModalV2 = ({
 
     const addVetVisit = () => {
         if (!newVetVisit.date || !newVetVisit.reason) {
-            showModalMessage('Missing Data', 'Please enter at least a date and visit reason.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.vetVisitRequired'));
             return;
         }
         const record = {
@@ -3845,6 +3845,106 @@ const AnimalFormModalV2 = ({
     const speciesCategory = (speciesOptions || []).find(s => s.name === formData.species)?.category || getSpeciesCategory(formData.species);
     const hiddenField = (field) => isFieldHiddenForSpecies(field, formData.species, speciesCategory);
     const fieldLabel = (field, def) => getFieldLabel(field, formData.species, def, speciesCategory);
+    const appearanceFieldKeys = {
+        Color: 'color',
+        Morph: 'morph',
+        Markings: 'markings',
+        'Scale Pattern': 'scalePattern',
+        'Plumage Pattern': 'plumagePattern',
+        'Skin Pattern': 'skinPattern',
+        Coat: 'coat',
+        'Coat Type': 'coat',
+        Scalation: 'scalation',
+        Plumage: 'plumage',
+        Skin: 'skin',
+        Coloring: 'coloring',
+        Earset: 'earset',
+        'Eye Color': 'eyeColor',
+        Body: 'body',
+        'Body Girth': 'bodyGirth',
+        'Life Stage': 'lifeStage',
+    };
+    const identificationFieldKeys = {
+        Breed: 'breed',
+        Subspecies: 'subspecies',
+        'Colony ID': 'colonyId',
+        'Hive ID': 'hiveId',
+    };
+    const localizedAppearanceFieldLabel = (field, def) => {
+        const label = fieldLabel(field, def);
+        const key = appearanceFieldKeys[label];
+        return key ? t(`animalDetail.appearance.fields.${key}`) : label;
+    };
+    const localizedIdentificationFieldLabel = (field, def) => {
+        const label = fieldLabel(field, def);
+        const key = identificationFieldKeys[label];
+        return key ? t(`animalDetail.identification.${key}`) : label;
+    };
+    const healthStatusKeys = {
+        Healthy: 'healthy',
+        Monitoring: 'monitoring',
+        Concern: 'concern',
+        Critical: 'critical',
+    };
+    const localizedHealthStatus = (status) => {
+        const key = healthStatusKeys[status];
+        return key ? t(`animalDetail.healthStatuses.${key}`) : status;
+    };
+    const quarantineTypeKeys = {
+        'Preventive - New Arrival': 'newArrival',
+        'Preventive - Intake': 'intake',
+        'Medical - Illness/URI': 'illness',
+        'Medical - Contagious Disease': 'contagiousDisease',
+        'Medical - Recovery': 'recovery',
+        'Behavioral - Aggression': 'aggression',
+        'Behavioral - Fear/Stress': 'fearStress',
+        Other: 'other',
+    };
+    const localizedQuarantineType = (type) => {
+        const key = quarantineTypeKeys[type];
+        return key ? t(`health.quarantineTypes.${key}`) : type;
+    };
+    const localizedHealthFactor = (factor) => {
+        let match = factor.match(/^Active quarantine: (.+)$/);
+        if (match) {
+            return t('animalForm.health.factors.activeQuarantine', { type: localizedQuarantineType(match[1]) });
+        }
+        match = factor.match(/^(Quarantine|Isolation) status$/);
+        if (match) {
+            const status = match[1] === 'Quarantine' ? t('health.quarantine') : t('health.isolation');
+            return t('animalForm.health.factors.quarantineStatus', { status });
+        }
+        match = factor.match(/^Under treatment: (.*)$/);
+        if (match) return t('animalForm.health.factors.underTreatment', { reason: match[1] });
+        if (factor === 'Currently under treatment') return t('animalForm.health.factors.currentlyUnderTreatment');
+        match = factor.match(/^(\d+) active medication\(s\)$/);
+        if (match) return t('animalForm.health.factors.activeMedications', { count: Number(match[1]) });
+        match = factor.match(/^(\d+) medical condition\(s\)$/);
+        if (match) return t('animalForm.health.factors.medicalConditions', { count: Number(match[1]) });
+        match = factor.match(/^Multiple allergies \((\d+)\)$/);
+        if (match) return t('animalForm.health.factors.multipleAllergies', { count: Number(match[1]) });
+        return factor;
+    };
+    const hideableSectionLabelKeys = {
+        'Identification Numbers': 'animalDetail.identification.identificationNumbers',
+        Classification: 'animalDetail.identification.classification',
+        Origin: 'animalDetail.identification.origin',
+        Tags: 'animalDetail.identification.tags',
+        Appearance: 'animalForm.appearance.title',
+        'Genetic Info': 'animalForm.appearance.geneticInfo',
+        'Life Stage': 'animalDetail.appearance.fields.lifeStage',
+        'Measurements & Growth Tracking': 'animalForm.appearance.measurements.title',
+        'Active Medical Records': 'animalDetail.health.activeMedicalRecords',
+        'Preventive Care': 'animalForm.health.preventiveCare.title',
+        'Health Clearances & Screening': 'animalDetail.health.healthClearancesAndScreening',
+        'Procedures & Diagnostics': 'animalDetail.health.proceduresAndDiagnostics',
+        'Veterinary Care': 'animalDetail.health.veterinaryCare',
+        'End of Life': 'animalForm.health.endOfLife.title',
+    };
+    const localizedHideableSectionLabel = (label) => {
+        const key = hideableSectionLabelKeys[label];
+        return key ? t(key) : label;
+    };
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-0 sm:p-4 z-[80] backdrop-blur-sm">
@@ -4139,7 +4239,7 @@ const AnimalFormModalV2 = ({
                                 {!isSectionHidden('identification', 'identificationNumbers') && (
                                 <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                     <button type="button" onClick={() => toggleSection('identificationNumbers')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Hash size={16} className="flex-shrink-0" /> Identification Numbers</h3>
+                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Hash size={16} className="flex-shrink-0" /> {t('animalDetail.identification.identificationNumbers')}</h3>
                                         <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                             {sectionsCollapsed.identificationNumbers ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                         </div>
@@ -4148,53 +4248,53 @@ const AnimalFormModalV2 = ({
                                         <div className="mt-3 pt-3 border-t space-y-3">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Breeder Assigned ID</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.breederAssignedId')}</label>
                                                 <input type="text" name="breederAssignedId" value={formData.breederAssignedId || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>
                                             {!hiddenField('microchipNumber') && <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Microchip Number</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.microchipNumber')}</label>
                                                 <input type="text" name="microchipNumber" value={formData.microchipNumber || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>}
                                             {!hiddenField('pedigreeRegistrationId') && <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Pedigree Registration ID</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.identification.pedigreeRegistrationId')}</label>
                                                 <input type="text" name="pedigreeRegistrationId" value={formData.pedigreeRegistrationId || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>}
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{fieldLabel('colonyId', 'Colony ID')}</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedIdentificationFieldLabel('colonyId', 'Colony ID')}</label>
                                                 <input type="text" name="colonyId" value={formData.colonyId || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>
                                             {!hiddenField('tattooId') && <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Tattoo ID</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.identification.tattooId')}</label>
                                                 <input type="text" name="tattooId" value={formData.tattooId || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>}
                                             {!hiddenField('ringId') && <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Ring ID</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.ringId')}</label>
                                                 <input type="text" name="ringId" value={formData.ringId || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>}
                                             {!hiddenField('eartagNumber') && <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Ear Tag</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.earTag')}</label>
                                                 <input type="text" name="eartagNumber" value={formData.eartagNumber || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>}
                                         </div>
                                         {/* Additional Identifiers */}
                                         <div className="mt-4 pt-4 border-t border-gray-200 dark:border-dark-border">
-                                            <h4 className="text-sm font-semibold text-gray-600 dark:text-dark-text-secondary mb-2">Additional Identifiers</h4>
+                                            <h4 className="text-sm font-semibold text-gray-600 dark:text-dark-text-secondary mb-2">{t('animalForm.identification.additionalIdentifiers')}</h4>
                                             {(formData.identifiers || []).filter(Boolean).map((identifier, index) => (
                                                 <div key={index} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2 p-2 bg-white dark:bg-dark-card-bg border rounded-md">
                                                     <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                         <div className="border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text px-2 py-1 bg-gray-50 dark:bg-dark-surface min-w-0">
-                                                            <span className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted">Title</span>
+                                                            <span className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted">{t('animalForm.identification.title')}</span>
                                                             <span className="block text-sm text-gray-700 dark:text-dark-text-secondary truncate">{identifier.title}</span>
                                                         </div>
                                                         <div className="border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text px-2 py-1 bg-gray-50 dark:bg-dark-surface min-w-0">
-                                                            <span className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted">Value</span>
+                                                            <span className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted">{t('animalForm.identification.value')}</span>
                                                             <span className="block text-sm text-gray-700 dark:text-dark-text-secondary truncate">{identifier.value}</span>
                                                         </div>
                                                     </div>
@@ -4206,20 +4306,20 @@ const AnimalFormModalV2 = ({
                                             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 bg-white dark:bg-dark-card-bg border border-dashed rounded-md">
                                                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                     <div>
-                                                        <label className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted mb-0.5">Title</label>
+                                                        <label className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted mb-0.5">{t('animalForm.identification.title')}</label>
                                                         <input
                                                             type="text"
-                                                            placeholder="e.g., DNA ID"
+                                                            placeholder={t('animalForm.identification.titlePlaceholder')}
                                                             value={newIdentifier.title}
                                                             onChange={(e) => setNewIdentifier({ ...newIdentifier, title: e.target.value })}
                                                             className="w-full text-sm p-1.5 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted mb-0.5">Value</label>
+                                                        <label className="block text-[10px] uppercase tracking-wide text-gray-400 dark:text-dark-text-muted mb-0.5">{t('animalForm.identification.value')}</label>
                                                         <input
                                                             type="text"
-                                                            placeholder="Identifier Value"
+                                                            placeholder={t('animalForm.identification.valuePlaceholder')}
                                                             value={newIdentifier.value}
                                                             onChange={(e) => setNewIdentifier({ ...newIdentifier, value: e.target.value })}
                                                             className="w-full text-sm p-1.5 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
@@ -4240,7 +4340,7 @@ const AnimalFormModalV2 = ({
                                 {!isSectionHidden('identification', 'classification') && (
                                 <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                     <button type="button" onClick={() => toggleSection('classification')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><FolderOpen size={16} className="flex-shrink-0" /> Classification</h3>
+                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><FolderOpen size={16} className="flex-shrink-0" /> {t('animalDetail.identification.classification')}</h3>
                                         <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                             {sectionsCollapsed.classification ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                         </div>
@@ -4249,21 +4349,21 @@ const AnimalFormModalV2 = ({
                                         <div className="mt-3 pt-3 border-t space-y-3">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Species</label>
-                                                <input type="text" value={formData.species} disabled
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.species')}</label>
+                                                <input type="text" value={getLocalizedSpeciesName(formData.species)} disabled
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary" />
-                                                <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">Cannot be changed after creation</p>
+                                                <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">{t('animalForm.identification.speciesLocked')}</p>
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{fieldLabel('breed', 'Breed')}</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedIdentificationFieldLabel('breed', 'Breed')}</label>
                                                 <input type="text" name="breed" value={formData.breed || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             </div>
                                             {!hiddenField('strain') && <div className="md:col-span-2">
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Strain</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.strain')}</label>
                                                 <input type="text" name="strain" value={formData.strain || ''} onChange={handleChange}
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
-                                                    placeholder="e.g., C57BL/6, Wistar, Syrian" />
+                                                    placeholder={t('animalForm.identification.strainPlaceholder')} />
                                             </div>}
                                         </div>
                                         </div>
@@ -4275,33 +4375,33 @@ const AnimalFormModalV2 = ({
                                 {!hiddenField('origin') && !isSectionHidden('identification', 'origin') && (
                                 <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                     <button type="button" onClick={() => toggleSection('origin')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Globe size={16} className="flex-shrink-0" /> Origin</h3>
+                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Globe size={16} className="flex-shrink-0" /> {t('animalDetail.identification.origin')}</h3>
                                         <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                             {sectionsCollapsed.origin ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                         </div>
                                     </button>
                                     {!sectionsCollapsed.origin && (
                                         <div className="mt-3 pt-3 border-t space-y-3">
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Origin</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.identification.origin')}</label>
                                             <select name="origin" value={formData.origin || ''} onChange={handleChange}
                                                 className="block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary">
-                                                <option value="">Select Origin</option>
-                                                <option value="Captive-bred">Captive-bred</option>
-                                                <option value="Wild-caught">Wild-caught</option>
-                                                <option value="Rescue">Rescue</option>
+                                                <option value="">{t('animalForm.identification.selectOrigin')}</option>
+                                                <option value="Captive-bred">{t('animalDetail.identification.origins.captiveBred')}</option>
+                                                <option value="Wild-caught">{t('animalDetail.identification.origins.wildCaught')}</option>
+                                                <option value="Rescue">{t('animalDetail.identification.origins.rescue')}</option>
                                             </select>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mt-2">Conservation Status</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mt-2">{t('animalDetail.identification.conservationStatus')}</label>
                                             <select name="conservationStatus" value={formData.conservationStatus || 'Not Evaluated'} onChange={handleChange}
                                                 className="block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm focus:ring-primary focus:border-primary">
-                                                <option value="Not Evaluated">Not Evaluated</option>
-                                                <option value="Data Deficient">Data Deficient</option>
-                                                <option value="Least Concern">Least Concern</option>
-                                                <option value="Near Threatened">Near Threatened</option>
-                                                <option value="Vulnerable">Vulnerable</option>
-                                                <option value="Endangered">Endangered</option>
-                                                <option value="Critically Endangered">Critically Endangered</option>
-                                                <option value="Extinct in the Wild">Extinct in the Wild</option>
-                                                <option value="Extinct">Extinct</option>
+                                                <option value="Not Evaluated">{t('animalDetail.identification.conservationStatuses.notEvaluated')}</option>
+                                                <option value="Data Deficient">{t('animalDetail.identification.conservationStatuses.dataDeficient')}</option>
+                                                <option value="Least Concern">{t('animalDetail.identification.conservationStatuses.leastConcern')}</option>
+                                                <option value="Near Threatened">{t('animalDetail.identification.conservationStatuses.nearThreatened')}</option>
+                                                <option value="Vulnerable">{t('animalDetail.identification.conservationStatuses.vulnerable')}</option>
+                                                <option value="Endangered">{t('animalDetail.identification.conservationStatuses.endangered')}</option>
+                                                <option value="Critically Endangered">{t('animalDetail.identification.conservationStatuses.criticallyEndangered')}</option>
+                                                <option value="Extinct in the Wild">{t('animalDetail.identification.conservationStatuses.extinctInTheWild')}</option>
+                                                <option value="Extinct">{t('animalDetail.identification.conservationStatuses.extinct')}</option>
                                             </select>
                                         </div>
                                     )}
@@ -4312,15 +4412,15 @@ const AnimalFormModalV2 = ({
                                 {!isSectionHidden('identification', 'tags') && (
                                 <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                     <button type="button" onClick={() => toggleSection('tags')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Tag size={16} className="flex-shrink-0" /> Tags</h3>
+                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Tag size={16} className="flex-shrink-0" /> {t('animalDetail.identification.tags')}</h3>
                                         <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                             {sectionsCollapsed.tags ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                         </div>
                                     </button>
                                     {!sectionsCollapsed.tags && (
                                         <div className="mt-3 pt-3 border-t space-y-3">
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Tags (Lines, Enclosures, etc)</label>
-                                            <input type="text" placeholder="Type and press Enter or comma to add tags" value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const trimmed = tagInput.trim(); if (trimmed && !formData.tags.includes(trimmed)) { setFormData({ ...formData, tags: [...formData.tags, trimmed] }); setTagInput(''); } } else if (e.key === 'Backspace' && !tagInput && formData.tags.length > 0) { setFormData({ ...formData, tags: formData.tags.slice(0, -1) }); } }} onBlur={() => { const trimmed = tagInput.trim(); if (trimmed && !formData.tags.includes(trimmed)) { setFormData({ ...formData, tags: [...formData.tags, trimmed] }); setTagInput(''); } }} className="block w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.identification.tagsDescription')}</label>
+                                            <input type="text" placeholder={t('animalForm.identification.tagsPlaceholder')} value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const trimmed = tagInput.trim(); if (trimmed && !formData.tags.includes(trimmed)) { setFormData({ ...formData, tags: [...formData.tags, trimmed] }); setTagInput(''); } } else if (e.key === 'Backspace' && !tagInput && formData.tags.length > 0) { setFormData({ ...formData, tags: formData.tags.slice(0, -1) }); } }} onBlur={() => { const trimmed = tagInput.trim(); if (trimmed && !formData.tags.includes(trimmed)) { setFormData({ ...formData, tags: [...formData.tags, trimmed] }); setTagInput(''); } }} className="block w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                             {formData.tags.length > 0 && (
                                                 <div className="mt-2 flex flex-wrap gap-2">
                                                     {formData.tags.map((tag, idx) => (
@@ -4341,10 +4441,10 @@ const AnimalFormModalV2 = ({
                         {activeTab === 'appearance' && (
                             <div className="space-y-6">
                                 {!isSectionHidden('appearance', 'appearance') && (
-                                <FormSection title="Appearance" icon={<Palette size={16} />} initiallyOpen>
+                                <FormSection title={t('animalForm.appearance.title')} icon={<Palette size={16} />} initiallyOpen>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{fieldLabel('color', 'Color')}</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('color', 'Color')}</label>
                                             <ComboBoxField
                                                 value={formData.color || ''}
                                                 onChange={(v) => setFormData(p => ({ ...p, color: v }))}
@@ -4352,88 +4452,88 @@ const AnimalFormModalV2 = ({
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{fieldLabel('markings', 'Markings')}</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('markings', 'Markings')}</label>
                                             <ComboBoxField
                                                 value={formData.markings || ''}
                                                 onChange={(v) => setFormData(p => ({ ...p, markings: v }))}
                                                 options={appearanceOptionsMap.markings}
-                                                placeholder="e.g., Solid, Hooded, Brindle"
+                                                placeholder={t('animalForm.appearance.placeholders.markings')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{fieldLabel('coat', 'Coat Type')}</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('coat', 'Coat Type')}</label>
                                             <ComboBoxField
                                                 value={formData.coat || ''}
                                                 onChange={(v) => setFormData(p => ({ ...p, coat: v }))}
                                                 options={appearanceOptionsMap.coat}
-                                                placeholder="e.g., Short, Long, Rex"
+                                                placeholder={t('animalForm.appearance.placeholders.coat')}
                                             />
                                         </div>
                                         {(formData.species === 'Rat' || formData.species === 'Fancy Rat') && (
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Earset</label>
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('earset', 'Earset')}</label>
                                                 <ComboBoxField
                                                     value={formData.earset || ''}
                                                     onChange={(v) => setFormData(p => ({ ...p, earset: v }))}
                                                     options={appearanceOptionsMap.earset}
-                                                    placeholder="e.g., Standard, Dumbo"
+                                                    placeholder={t('animalForm.appearance.placeholders.earset')}
                                                 />
                                             </div>
                                         )}
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Eye Color</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('eyeColor', 'Eye Color')}</label>
                                             <ComboBoxField
                                                 value={formData.eyeColor || ''}
                                                 onChange={(v) => setFormData(p => ({ ...p, eyeColor: v }))}
                                                 options={appearanceOptionsMap.eyeColor}
-                                                placeholder="Eye color"
+                                                placeholder={t('animalForm.appearance.placeholders.eyeColor')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Body</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('body', 'Body')}</label>
                                             <ComboBoxField
                                                 value={formData.body || ''}
                                                 onChange={(v) => setFormData(p => ({ ...p, body: v }))}
                                                 options={appearanceOptionsMap.body}
-                                                placeholder="e.g., Standard, Dwarf, Manx"
+                                                placeholder={t('animalForm.appearance.placeholders.body')}
                                             />
                                         </div>
 
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Carrier Traits</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.carrierTraits')}</label>
                                             <input type="text" name="carrierTraits" value={formData.carrierTraits || ''} onChange={handleChange}
                                                 className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
-                                                placeholder="Genetic traits carried" />
+                                                placeholder={t('animalForm.appearance.placeholders.carrierTraits')} />
                                         </div>
                                     </div>
                                 </FormSection>
                                 )}
                                 {!isSectionHidden('appearance', 'geneticInfo') && (
-                                <FormSection title="Genetic Info" icon={<Dna size={16} />}>
+                                <FormSection title={t('animalForm.appearance.geneticInfo')} icon={<Dna size={16} />}>
                                     <GeneticCodeBuilder species={formData.species} gender={formData.gender} value={formData.geneticCode} onChange={(v) => setFormData(p => ({ ...p, geneticCode: v }))} possibleHets={formData.possibleHets} onPossibleHetsChange={(v) => setFormData(p => ({ ...p, possibleHets: v }))} onOpenCommunityForm={() => setShowCommunityGeneticsModal(true)} onSeedAppearance={handleSeedAppearance} />
                                 </FormSection>
                                 )}
                                 {!isSectionHidden('appearance', 'lifeStage') && (
-                                <FormSection title={fieldLabel('lifeStage', 'Life Stage')} icon={<Sprout size={16} />}>
+                                <FormSection title={localizedAppearanceFieldLabel('lifeStage', 'Life Stage')} icon={<Sprout size={16} />}>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{fieldLabel('lifeStage', 'Life Stage')}</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('lifeStage', 'Life Stage')}</label>
                                             <select name="lifeStage" value={formData.lifeStage} onChange={handleChange}
                                                 className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary">
-                                                <option value="">Unknown</option>
-                                                <option value="Newborn">Newborn</option>
-                                                <option value="Juvenile">Juvenile</option>
-                                                <option value="Sub-adult">Sub-Adult</option>
-                                                <option value="Adult">Adult</option>
-                                                <option value="Senior">Senior</option>
-                                                <option value="Mixed">Mixed</option>
+                                                <option value="">{t('animalForm.appearance.lifeStages.unknown')}</option>
+                                                <option value="Newborn">{t('animalForm.appearance.lifeStages.newborn')}</option>
+                                                <option value="Juvenile">{t('animalForm.appearance.lifeStages.juvenile')}</option>
+                                                <option value="Sub-adult">{t('animalForm.appearance.lifeStages.subAdult')}</option>
+                                                <option value="Adult">{t('animalForm.appearance.lifeStages.adult')}</option>
+                                                <option value="Senior">{t('animalForm.appearance.lifeStages.senior')}</option>
+                                                <option value="Mixed">{t('animalForm.appearance.lifeStages.mixed')}</option>
                                             </select>
                                         </div>
                                     </div>
                                 </FormSection>
                                 )}
                                 {!isSectionHidden('appearance', 'measurements') && (
-                                <FormSection title="Measurements & Growth Tracking" icon={<Ruler size={16} />}>
+                                <FormSection title={t('animalForm.appearance.measurements.title')} icon={<Ruler size={16} />}>
                                     <div className="space-y-6">
                                         {/* Current Measurement Display */}
                                         {(parseJsonArrayField(formData.growthRecords) || []).length > 0 && (() => {
@@ -4445,38 +4545,38 @@ const AnimalFormModalV2 = ({
                                             
                                             return (
                                                 <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-700/60">
-                                                    <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-2">Current Measurements</h4>
+                                                    <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.measurements.current')}</h4>
                                                     <div className="grid grid-cols-2 md:grid-cols-6 gap-3 text-sm">
                                                         <div>
-                                                            <span className="text-xs text-gray-600 dark:text-dark-text-secondary">Weight:</span>
+                                                            <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.appearance.fields.weight')}:</span>
                                                             <p className="font-medium">{mostRecentWeight.weight} {measurementUnits.weight}</p>
                                                         </div>
                                                         {mostRecentLength && mostRecentLength.length && (
                                                             <div>
-                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">Body Length:</span>
+                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.bodyLength')}:</span>
                                                                 <p className="font-medium">{mostRecentLength.length} {measurementUnits.length}</p>
                                                             </div>
                                                         )}
                                                         {mostRecentHeight && mostRecentHeight.height && (
                                                             <div>
-                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">Height:</span>
+                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.height')}:</span>
                                                                 <p className="font-medium">{mostRecentHeight.height} {measurementUnits.length}</p>
                                                             </div>
                                                         )}
                                                         {mostRecentGirth && mostRecentGirth.chestGirth && (
                                                             <div>
-                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">Chest Girth:</span>
+                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.appearance.fields.chestGirth')}:</span>
                                                                 <p className="font-medium">{mostRecentGirth.chestGirth} {measurementUnits.length}</p>
                                                             </div>
                                                         )}
                                                         {mostRecentWeight.bcs && (
                                                             <div>
-                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">BCS:</span>
+                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.bodyConditionScore')}:</span>
                                                                 <p className="font-medium">{mostRecentWeight.bcs}</p>
                                                             </div>
                                                         )}
                                                         <div>
-                                                            <span className="text-xs text-gray-600 dark:text-dark-text-secondary">Date:</span>
+                                                            <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.appearance.date')}:</span>
                                                             <p className="font-medium">{mostRecentWeight.date}</p>
                                                         </div>
                                                     </div>
@@ -4520,7 +4620,7 @@ const AnimalFormModalV2 = ({
                                                 <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                                     <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-2 flex items-center gap-2">
                                                         <span className="inline-block w-3 h-1 bg-blue-500 rounded"></span>
-                                                        Weight Growth Curve
+                                                        {t('animalForm.appearance.measurements.weightGrowthCurve')}
                                                     </h4>
                                                     <svg width="100%" height="220" viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: '100%' }} preserveAspectRatio="xMidYMid meet">
                                                         {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
@@ -4545,35 +4645,35 @@ const AnimalFormModalV2 = ({
                                                         <path d={pathData} fill="none" stroke={themeColors['info-blue']} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                                         {points.map((p, i) => (
                                                             <circle key={`weight-point-${i}`} cx={p.x} cy={p.y} r="4" fill={themeColors['info-blue']} stroke="#fff" strokeWidth="1.5">
-                                                                <title>{`Date: ${p.date}\nWeight: ${p.weight} ${measurementUnits.weight}${p.notes ? `\nNotes: ${p.notes}` : ''}`}</title>
+                                                                <title>{`${t('animalDetail.appearance.date')}: ${p.date}\n${t('animalDetail.appearance.fields.weight')}: ${p.weight} ${measurementUnits.weight}${p.notes ? `\n${t('animalForm.notes')}: ${p.notes}` : ''}`}</title>
                                                             </circle>
                                                         ))}
                                                     </svg>
-                                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">Hover over points to see exact values.</p>
+                                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">{t('animalForm.appearance.measurements.hoverValues')}</p>
                                                 </div>
                                             );
                                         })()}
 
                                         {/* Measurement Units */}
                                         <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-700/60">
-                                            <p className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-2">Measurement Units</p>
+                                            <p className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.measurements.units')}</p>
                                             <div className="grid grid-cols-2 gap-3">
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">Weight Unit</label>
+                                                    <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.weightUnit')}</label>
                                                     <select value={measurementUnits.weight} onChange={(e) => setMeasurementUnits({...measurementUnits, weight: e.target.value})} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary bg-white dark:bg-dark-card-bg">
-                                                        <option value="g">Grams (g)</option>
-                                                        <option value="kg">Kilograms (kg)</option>
-                                                        <option value="lb">Pounds (lb)</option>
-                                                        <option value="oz">Ounces (oz)</option>
+                                                        <option value="g">{t('animalForm.appearance.measurements.weightUnits.grams')}</option>
+                                                        <option value="kg">{t('animalForm.appearance.measurements.weightUnits.kilograms')}</option>
+                                                        <option value="lb">{t('animalForm.appearance.measurements.weightUnits.pounds')}</option>
+                                                        <option value="oz">{t('animalForm.appearance.measurements.weightUnits.ounces')}</option>
                                                     </select>
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">Length Unit</label>
+                                                    <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.lengthUnit')}</label>
                                                     <select value={measurementUnits.length} onChange={(e) => setMeasurementUnits({...measurementUnits, length: e.target.value})} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary bg-white dark:bg-dark-card-bg">
-                                                        <option value="cm">Centimeters (cm)</option>
-                                                        <option value="m">Meters (m)</option>
-                                                        <option value="in">Inches (in)</option>
-                                                        <option value="ft">Feet (ft)</option>
+                                                        <option value="cm">{t('animalForm.appearance.measurements.lengthUnits.centimeters')}</option>
+                                                        <option value="m">{t('animalForm.appearance.measurements.lengthUnits.meters')}</option>
+                                                        <option value="in">{t('animalForm.appearance.measurements.lengthUnits.inches')}</option>
+                                                        <option value="ft">{t('animalForm.appearance.measurements.lengthUnits.feet')}</option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -4581,71 +4681,71 @@ const AnimalFormModalV2 = ({
 
                                         {/* Add New Measurement */}
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-300 dark:border-dark-border space-y-3">
-                                            <p className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">Add New Measurement</p>
+                                            <p className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.addTitle')}</p>
                                             <div className="grid gap-3 grid-cols-1 md:grid-cols-4">
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Date</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.appearance.date')}</label>
                                                     <DatePicker value={newMeasurement.date} onChange={(e) => setNewMeasurement({...newMeasurement, date: e.target.value})} className="mt-1 p-2 text-sm" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Weight ({measurementUnits.weight})</label>
-                                                    <input type="number" step="0.1" value={newMeasurement.weight} onChange={(e) => setNewMeasurement({...newMeasurement, weight: e.target.value})} placeholder={`e.g., ${measurementUnits.weight === 'g' ? '450' : measurementUnits.weight === 'kg' ? '0.45' : measurementUnits.weight === 'lb' ? '1' : '16'}`} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.appearance.fields.weight')} ({measurementUnits.weight})</label>
+                                                    <input type="number" step="0.1" value={newMeasurement.weight} onChange={(e) => setNewMeasurement({...newMeasurement, weight: e.target.value})} placeholder={t('animalForm.appearance.measurements.exampleValue', { value: measurementUnits.weight === 'g' ? '450' : measurementUnits.weight === 'kg' ? '0.45' : measurementUnits.weight === 'lb' ? '1' : '16' })} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Body Length ({measurementUnits.length})</label>
-                                                    <input type="number" step="0.1" value={newMeasurement.length} onChange={(e) => setNewMeasurement({...newMeasurement, length: e.target.value})} placeholder={`e.g., ${measurementUnits.length === 'cm' ? '20' : measurementUnits.length === 'm' ? '0.2' : measurementUnits.length === 'in' ? '8' : '0.66'}`} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.bodyLength')} ({measurementUnits.length})</label>
+                                                    <input type="number" step="0.1" value={newMeasurement.length} onChange={(e) => setNewMeasurement({...newMeasurement, length: e.target.value})} placeholder={t('animalForm.appearance.measurements.exampleValue', { value: measurementUnits.length === 'cm' ? '20' : measurementUnits.length === 'm' ? '0.2' : measurementUnits.length === 'in' ? '8' : '0.66' })} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Height at Withers ({measurementUnits.length})</label>
-                                                    <input type="number" step="0.1" value={newMeasurement.height} onChange={(e) => setNewMeasurement({...newMeasurement, height: e.target.value})} placeholder={`e.g., ${measurementUnits.length === 'cm' ? '25' : measurementUnits.length === 'm' ? '0.25' : measurementUnits.length === 'in' ? '10' : '0.83'}`} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.heightAtWithers')} ({measurementUnits.length})</label>
+                                                    <input type="number" step="0.1" value={newMeasurement.height} onChange={(e) => setNewMeasurement({...newMeasurement, height: e.target.value})} placeholder={t('animalForm.appearance.measurements.exampleValue', { value: measurementUnits.length === 'cm' ? '25' : measurementUnits.length === 'm' ? '0.25' : measurementUnits.length === 'in' ? '10' : '0.83' })} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                 </div>
                                             </div>
                                             <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Chest Girth ({measurementUnits.length})</label>
-                                                    <input type="number" step="0.1" value={newMeasurement.chestGirth} onChange={(e) => setNewMeasurement({...newMeasurement, chestGirth: e.target.value})} placeholder={`e.g., ${measurementUnits.length === 'cm' ? '30' : measurementUnits.length === 'm' ? '0.3' : measurementUnits.length === 'in' ? '12' : '1'}`} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.appearance.fields.chestGirth')} ({measurementUnits.length})</label>
+                                                    <input type="number" step="0.1" value={newMeasurement.chestGirth} onChange={(e) => setNewMeasurement({...newMeasurement, chestGirth: e.target.value})} placeholder={t('animalForm.appearance.measurements.exampleValue', { value: measurementUnits.length === 'cm' ? '30' : measurementUnits.length === 'm' ? '0.3' : measurementUnits.length === 'in' ? '12' : '1' })} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Body Condition Score</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.bodyConditionScore')}</label>
                                                     <select value={newMeasurement.bcs} onChange={(e) => setNewMeasurement({...newMeasurement, bcs: e.target.value})} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary">
-                                                        <option value="">Select BCS</option>
+                                                        <option value="">{t('animalForm.appearance.measurements.selectBcs')}</option>
                                                         {formData.species === 'Dog' ? (
                                                             <>
-                                                                <option value="1">1 - Emaciated</option>
-                                                                <option value="2">2 - Very Thin</option>
-                                                                <option value="3">3 - Thin</option>
-                                                                <option value="4">4 - Underweight</option>
-                                                                <option value="5">5 - Ideal</option>
-                                                                <option value="6">6 - Overweight</option>
-                                                                <option value="7">7 - Heavy</option>
-                                                                <option value="8">8 - Obese</option>
-                                                                <option value="9">9 - Severely Obese</option>
+                                                                <option value="1">1 - {t('animalForm.appearance.measurements.bcs.emaciated')}</option>
+                                                                <option value="2">2 - {t('animalForm.appearance.measurements.bcs.veryThin')}</option>
+                                                                <option value="3">3 - {t('animalForm.appearance.measurements.bcs.thin')}</option>
+                                                                <option value="4">4 - {t('animalForm.appearance.measurements.bcs.underweight')}</option>
+                                                                <option value="5">5 - {t('animalForm.appearance.measurements.bcs.ideal')}</option>
+                                                                <option value="6">6 - {t('animalForm.appearance.measurements.bcs.overweight')}</option>
+                                                                <option value="7">7 - {t('animalForm.appearance.measurements.bcs.heavy')}</option>
+                                                                <option value="8">8 - {t('animalForm.appearance.measurements.bcs.obese')}</option>
+                                                                <option value="9">9 - {t('animalForm.appearance.measurements.bcs.severelyObese')}</option>
                                                             </>
                                                         ) : formData.species === 'Cat' ? (
                                                             <>
-                                                                <option value="1">1 - Emaciated</option>
-                                                                <option value="2">2 - Lean</option>
-                                                                <option value="3">3 - Ideal</option>
-                                                                <option value="4">4 - Overweight</option>
-                                                                <option value="5">5 - Obese</option>
+                                                                <option value="1">1 - {t('animalForm.appearance.measurements.bcs.emaciated')}</option>
+                                                                <option value="2">2 - {t('animalForm.appearance.measurements.bcs.lean')}</option>
+                                                                <option value="3">3 - {t('animalForm.appearance.measurements.bcs.ideal')}</option>
+                                                                <option value="4">4 - {t('animalForm.appearance.measurements.bcs.overweight')}</option>
+                                                                <option value="5">5 - {t('animalForm.appearance.measurements.bcs.obese')}</option>
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <option value="1">1 - Emaciated</option>
-                                                                <option value="2">2 - Thin</option>
-                                                                <option value="3">3 - Ideal</option>
-                                                                <option value="4">4 - Overweight</option>
-                                                                <option value="5">5 - Obese</option>
+                                                                <option value="1">1 - {t('animalForm.appearance.measurements.bcs.emaciated')}</option>
+                                                                <option value="2">2 - {t('animalForm.appearance.measurements.bcs.thin')}</option>
+                                                                <option value="3">3 - {t('animalForm.appearance.measurements.bcs.ideal')}</option>
+                                                                <option value="4">4 - {t('animalForm.appearance.measurements.bcs.overweight')}</option>
+                                                                <option value="5">5 - {t('animalForm.appearance.measurements.bcs.obese')}</option>
                                                             </>
                                                         )}
                                                     </select>
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Notes</label>
-                                                    <input type="text" value={newMeasurement.notes} onChange={(e) => setNewMeasurement({...newMeasurement, notes: e.target.value})} placeholder="e.g., pregnant, sick" className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.notes')}</label>
+                                                    <input type="text" value={newMeasurement.notes} onChange={(e) => setNewMeasurement({...newMeasurement, notes: e.target.value})} placeholder={t('animalForm.appearance.measurements.notesPlaceholder')} className="mt-1 block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                 </div>
                                             </div>
-                                            <button type="button" onClick={addMeasurement} className="w-full px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 text-sm font-medium">Add Measurement</button>
+                                            <button type="button" onClick={addMeasurement} className="w-full px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 text-sm font-medium">{t('animalForm.appearance.measurements.addButton')}</button>
                                         </div>
 
                                         {/* Measurements List */}
@@ -4656,13 +4756,13 @@ const AnimalFormModalV2 = ({
                                                         <div className="flex gap-4 text-gray-700 dark:text-dark-text-secondary flex-1 flex-wrap">
                                                             <span className="font-medium">{record.date}</span>
                                                             <span>{record.weight} {measurementUnits.weight}</span>
-                                                            {record.length && (<span>L: {record.length} {measurementUnits.length}</span>)}
-                                                            {record.height && (<span>H: {record.height} {measurementUnits.length}</span>)}
-                                                            {record.chestGirth && (<span>G: {record.chestGirth} {measurementUnits.length}</span>)}
-                                                            {record.bcs && (<><span className="mx-2"></span><span className="text-gray-700 dark:text-dark-text-secondary">BCS: {record.bcs}</span></>)}
+                                                            {record.length && (<span>{t('animalDetail.appearance.fields.length')}: {record.length} {measurementUnits.length}</span>)}
+                                                            {record.height && (<span>{t('animalForm.appearance.measurements.heightAtWithers')}: {record.height} {measurementUnits.length}</span>)}
+                                                            {record.chestGirth && (<span>{t('animalDetail.appearance.fields.chestGirth')}: {record.chestGirth} {measurementUnits.length}</span>)}
+                                                            {record.bcs && (<><span className="mx-2"></span><span className="text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.measurements.bodyConditionScore')}: {record.bcs}</span></>)}
                                                             {record.notes && (<span className="ml-2 text-xs text-gray-500 dark:text-dark-text-muted italic">({record.notes})</span>)}
                                                         </div>
-                                                        <button type="button" onClick={() => setFormData(prev => ({ ...prev, growthRecords: (parseJsonArrayField(prev.growthRecords) || []).filter(r => r.id !== record.id) }))} className="text-red-500 hover:text-red-700 p-1" title="Delete measurement">
+                                                        <button type="button" onClick={() => setFormData(prev => ({ ...prev, growthRecords: (parseJsonArrayField(prev.growthRecords) || []).filter(r => r.id !== record.id) }))} className="text-red-500 hover:text-red-700 p-1" title={t('animalForm.appearance.measurements.deleteMeasurement')}>
                                                             <Trash2 size={14} />
                                                         </button>
                                                     </div>
@@ -4744,16 +4844,16 @@ const AnimalFormModalV2 = ({
                                         const { status, badgeColor, factors, isOverridden, calculatedStatus } = calculateHealthStatus();
                                         return (
                                             <div className="flex items-center justify-between w-full">
-                                                <span>Active Medical Records</span>
+                                                <span>{t('animalDetail.health.activeMedicalRecords')}</span>
                                                 <div className="flex items-center gap-2">
                                                     <div className="text-right">
                                                         <div className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeColor} inline-block`}>
-                                                            {isOverridden && <span className="text-xs font-bold mr-1">⚙️ OVERRIDE:</span>}
-                                                            {status}
+                                                            {isOverridden && <span className="text-xs font-bold mr-1">⚙️ {t('animalForm.health.overrideBadge')}:</span>}
+                                                            {localizedHealthStatus(status)}
                                                         </div>
                                                         {isOverridden && (
                                                             <div className="text-xs text-gray-500 dark:text-dark-text-muted mt-0.5">
-                                                                (calculated: {calculatedStatus})
+                                                                {t('animalForm.health.calculatedStatus', { status: localizedHealthStatus(calculatedStatus) })}
                                                             </div>
                                                         )}
                                                     </div>
@@ -4761,8 +4861,8 @@ const AnimalFormModalV2 = ({
                                                         <div className="group relative">
                                                             <Info size={16} className="text-gray-500 dark:text-dark-text-muted cursor-help" />
                                                             <div className="hidden group-hover:block absolute right-0 bg-gray-800 text-white text-xs p-2 rounded-md whitespace-nowrap z-10 -mr-2">
-                                                                <p className="font-semibold mb-1">Factors:</p>
-                                                                {factors.map((f, i) => <p key={i}>• {f}</p>)}
+                                                                <p className="font-semibold mb-1">{t('animalForm.health.factorsTitle')}</p>
+                                                                {factors.map((f, i) => <p key={i}>• {localizedHealthFactor(f)}</p>)}
                                                             </div>
                                                         </div>
                                                     )}
@@ -4774,7 +4874,7 @@ const AnimalFormModalV2 = ({
                                     {/* Health Status Override */}
                                     <div className="space-y-2 mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-lg">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Manual Override</label>
+                                            <label className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.manualOverride')}</label>
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -4789,13 +4889,13 @@ const AnimalFormModalV2 = ({
                                                 }}
                                                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${healthStatusOverride ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
                                             >
-                                                {healthStatusOverride ? 'Disable Override' : 'Enable Override'}
+                                                {healthStatusOverride ? t('animalForm.health.disableOverride') : t('animalForm.health.enableOverride')}
                                             </button>
                                         </div>
                                         {healthStatusOverride && (
                                             <div className="space-y-3 mt-2">
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Status</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.status')}</label>
                                                     <select 
                                                         value={healthStatusOverride} 
                                                         onChange={(e) => {
@@ -4804,21 +4904,21 @@ const AnimalFormModalV2 = ({
                                                         }}
                                                         className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                                                     >
-                                                        <option value="Healthy">Healthy</option>
-                                                        <option value="Monitoring">Monitoring</option>
-                                                        <option value="Concern">Concern</option>
-                                                        <option value="Critical">Critical</option>
+                                                        <option value="Healthy">{localizedHealthStatus('Healthy')}</option>
+                                                        <option value="Monitoring">{localizedHealthStatus('Monitoring')}</option>
+                                                        <option value="Concern">{localizedHealthStatus('Concern')}</option>
+                                                        <option value="Critical">{localizedHealthStatus('Critical')}</option>
                                                     </select>
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Reason for Override</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.reasonForOverride')}</label>
                                                     <textarea 
                                                         value={healthStatusOverrideNotes}
                                                         onChange={(e) => {
                                                             setHealthStatusOverrideNotes(e.target.value);
                                                             setFormData(prev => ({ ...prev, healthStatusOverrideNotes: e.target.value }));
                                                         }}
-                                                        placeholder="e.g., Well-managed chronic condition, good prognosis, owner very attentive..."
+                                                        placeholder={t('animalForm.health.reasonPlaceholder')}
                                                         className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text resize-none"
                                                         rows="2"
                                                     />
@@ -4829,45 +4929,45 @@ const AnimalFormModalV2 = ({
 
                                     {/* Quarantine Status */}
                                     <div className="space-y-2">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Quarantine Status</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.quarantine.title')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border space-y-3">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Status</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.status')}</label>
                                                     <select name="status" value={formData.quarantineDetails?.status || 'None'} onChange={handleQuarantineChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                        <option value="None">None</option>
-                                                        <option value="Quarantine">Quarantine</option>
-                                                        <option value="Isolation">Isolation</option>
+                                                        <option value="None">{t('animalForm.health.quarantine.none')}</option>
+                                                        <option value="Quarantine">{t('health.quarantine')}</option>
+                                                        <option value="Isolation">{t('health.isolation')}</option>
                                                     </select>
                                                 </div>
                                                 {(formData.quarantineDetails?.status === 'Quarantine' || formData.quarantineDetails?.status === 'Isolation') && (
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Type/Reason</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.typeReason')}</label>
                                                         <select name="type" value={formData.quarantineDetails?.type || ''} onChange={handleQuarantineChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                            <option value="">Select type...</option>
-                                                            <option value="Preventive - New Arrival">Preventive - New Arrival</option>
-                                                            <option value="Preventive - Intake">Preventive - Intake</option>
-                                                            <option value="Medical - Illness/URI">Medical - Illness/URI</option>
-                                                            <option value="Medical - Contagious Disease">Medical - Contagious Disease</option>
-                                                            <option value="Medical - Recovery">Medical - Recovery</option>
-                                                            <option value="Behavioral - Aggression">Behavioral - Aggression</option>
-                                                            <option value="Behavioral - Fear/Stress">Behavioral - Fear/Stress</option>
-                                                            <option value="Other">Other</option>
+                                                            <option value="">{t('health.selectType')}</option>
+                                                            <option value="Preventive - New Arrival">{t('health.quarantineTypes.newArrival')}</option>
+                                                            <option value="Preventive - Intake">{t('health.quarantineTypes.intake')}</option>
+                                                            <option value="Medical - Illness/URI">{t('health.quarantineTypes.illness')}</option>
+                                                            <option value="Medical - Contagious Disease">{t('health.quarantineTypes.contagiousDisease')}</option>
+                                                            <option value="Medical - Recovery">{t('health.quarantineTypes.recovery')}</option>
+                                                            <option value="Behavioral - Aggression">{t('health.quarantineTypes.aggression')}</option>
+                                                            <option value="Behavioral - Fear/Stress">{t('health.quarantineTypes.fearStress')}</option>
+                                                            <option value="Other">{t('health.quarantineTypes.other')}</option>
                                                         </select>
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Additional Notes</label>
-                                                    <input type="text" name="reason" value={formData.quarantineDetails?.reason || ''} onChange={handleQuarantineChange} placeholder="e.g., Specific illness, concerns, observations" className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.additionalNotes')}</label>
+                                                    <input type="text" name="reason" value={formData.quarantineDetails?.reason || ''} onChange={handleQuarantineChange} placeholder={t('health.additionalNotesPlaceholder')} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Start Date {(formData.quarantineDetails?.status === 'Quarantine' || formData.quarantineDetails?.status === 'Isolation') && <span className="text-red-500">*</span>}</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.startDate')} {(formData.quarantineDetails?.status === 'Quarantine' || formData.quarantineDetails?.status === 'Isolation') && <span className="text-red-500">*</span>}</label>
                                                     <DatePicker name="startDate" value={formData.quarantineDetails?.startDate || ''} onChange={handleQuarantineChange} className="mt-1 block w-full py-1.5 px-2 text-sm" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">End Date (Optional)</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.endDateOptional')}</label>
                                                     <DatePicker name="endDate" value={formData.quarantineDetails?.endDate || ''} onChange={handleQuarantineChange} className="mt-1 block w-full py-1.5 px-2 text-sm" />
-                                                    <p className="text-[11px] text-gray-400 dark:text-dark-text-muted mt-0.5">A past/today end date automatically ends this status.</p>
+                                                    <p className="text-[11px] text-gray-400 dark:text-dark-text-muted mt-0.5">{t('animalForm.health.quarantine.endDateInfo')}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -4875,47 +4975,47 @@ const AnimalFormModalV2 = ({
 
                                     {/* Treatment is defined entirely by medications an active one is what drives the "In Treatment" flag/health score. */}
                                     <div className="space-y-2 pt-3 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Treatment</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.treatment.title')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border space-y-3">
                                             <div className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-md p-2">
                                                 <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
-                                                <span>Adding an active medication below marks this animal as "In Treatment" and factors into its health status.</span>
+                                                <span>{t('health.treatmentDefinition')}</span>
                                             </div>
 
                                             {/* Mode Toggle */}
                                             <div className="flex gap-2">
-                                                <button type="button" onClick={() => setMedicationMode('manual')} className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${medicationMode === 'manual' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}>Manual Entry</button>
-                                                <button type="button" onClick={() => setMedicationMode('supply')} className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${medicationMode === 'supply' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}>From Supplies</button>
+                                                <button type="button" onClick={() => setMedicationMode('manual')} className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${medicationMode === 'manual' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}>{t('animalForm.health.treatment.manualEntry')}</button>
+                                                <button type="button" onClick={() => setMedicationMode('supply')} className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${medicationMode === 'supply' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}>{t('animalForm.health.treatment.fromSupplies')}</button>
                                             </div>
 
                                             {medicationMode === 'manual' ? (
                                                 <div className="space-y-3">
                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                        <input type="text" value={newMedication.name} onChange={(e) => setNewMedication({ ...newMedication, name: e.target.value })} placeholder="Medication Name" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                        <input type="text" value={newMedication.dose} onChange={(e) => setNewMedication({ ...newMedication, dose: e.target.value })} placeholder="Dose (e.g., 0.1ml)" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                        <input type="text" value={newMedication.reason} onChange={(e) => setNewMedication({ ...newMedication, reason: e.target.value })} placeholder="Reason (e.g., Post-surgical recovery, illness)" className="col-span-2 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                        <DatePicker value={newMedication.startDate} onChange={(e) => setNewMedication({ ...newMedication, startDate: e.target.value })} placeholder="Start Date" className="py-1.5 px-2 text-sm" />
-                                                        <DatePicker value={newMedication.stopDate} onChange={(e) => setNewMedication({ ...newMedication, stopDate: e.target.value })} placeholder="Stop Date" className="py-1.5 px-2 text-sm" />
+                                                        <input type="text" value={newMedication.name} onChange={(e) => setNewMedication({ ...newMedication, name: e.target.value })} placeholder={t('health.medicationNamePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                        <input type="text" value={newMedication.dose} onChange={(e) => setNewMedication({ ...newMedication, dose: e.target.value })} placeholder={t('health.dosePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                        <input type="text" value={newMedication.reason} onChange={(e) => setNewMedication({ ...newMedication, reason: e.target.value })} placeholder={t('health.reasonPlaceholder')} className="col-span-2 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                        <DatePicker value={newMedication.startDate} onChange={(e) => setNewMedication({ ...newMedication, startDate: e.target.value })} placeholder={t('health.startDate')} className="py-1.5 px-2 text-sm" />
+                                                        <DatePicker value={newMedication.stopDate} onChange={(e) => setNewMedication({ ...newMedication, stopDate: e.target.value })} placeholder={t('health.stopDate')} className="py-1.5 px-2 text-sm" />
                                                         <div className="col-span-2 flex gap-2 items-center">
-                                                            <input type="number" value={newMedication.intervalValue} onChange={(e) => setNewMedication({ ...newMedication, intervalValue: e.target.value })} placeholder="Interval" className="w-20 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                            <input type="number" value={newMedication.intervalValue} onChange={(e) => setNewMedication({ ...newMedication, intervalValue: e.target.value })} placeholder={t('health.intervalValuePlaceholder')} className="w-20 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                             <select value={newMedication.intervalUnit} onChange={(e) => setNewMedication({ ...newMedication, intervalUnit: e.target.value })} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                                <option value="hours">Hours</option><option value="days">Days</option><option value="weeks">Weeks</option>
+                                                                <option value="hours">{t('health.intervalHours')}</option><option value="days">{t('health.intervalDays')}</option><option value="weeks">{t('health.intervalWeeks')}</option>
                                                             </select>
-                                                            <input type="text" value={newMedication.notes} onChange={(e) => setNewMedication({ ...newMedication, notes: e.target.value })} placeholder="Notes" className="flex-1 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                            <input type="text" value={newMedication.notes} onChange={(e) => setNewMedication({ ...newMedication, notes: e.target.value })} placeholder={t('health.medicationNotes')} className="flex-1 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                         </div>
                                                     </div>
                                                     <MedicationReminderFields value={newMedication} onChange={setNewMedication} />
-                                                    <button type="button" onClick={addMedication} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Medication</button>
+                                                    <button type="button" onClick={addMedication} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.treatment.addMedication')}</button>
                                                 </div>
                                             ) : (
                                                 <div className="space-y-3">
                                                     <div className="space-y-2">
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Search & Select Medication Supply</label>
-                                                        <input type="text" value={medicationSupplySearch} onChange={(e) => setMedicationSupplySearch(e.target.value)} placeholder="Search for medication supplies..." className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.treatment.searchTitle')}</label>
+                                                        <input type="text" value={medicationSupplySearch} onChange={(e) => setMedicationSupplySearch(e.target.value)} placeholder={t('animalForm.health.treatment.searchPlaceholder')} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                     </div>
 
                                                     {loadingMedicationSupplies && (
-                                                        <div className="text-xs text-gray-500 dark:text-dark-text-muted py-2">Loading supplies...</div>
+                                                        <div className="text-xs text-gray-500 dark:text-dark-text-muted py-2">{t('animalForm.health.treatment.loading')}</div>
                                                     )}
 
                                                     {!loadingMedicationSupplies && (
@@ -4942,52 +5042,52 @@ const AnimalFormModalV2 = ({
                                                                     </button>
                                                                 ))
                                                             ) : (
-                                                                <div className="px-3 py-2 text-xs text-gray-500 dark:text-dark-text-muted text-center">No medication supplies found</div>
+                                                                <div className="px-3 py-2 text-xs text-gray-500 dark:text-dark-text-muted text-center">{t('animalForm.health.treatment.noSupplies')}</div>
                                                             )}
                                                         </div>
                                                     )}
 
                                                     {selectedMedicationSupply && (
                                                         <div className="p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-md">
-                                                            <p className="text-xs text-gray-600 dark:text-dark-text-secondary mb-2"><strong>Selected:</strong> {selectedMedicationSupply.name}</p>
+                                                            <p className="text-xs text-gray-600 dark:text-dark-text-secondary mb-2"><strong>{t('animalForm.health.treatment.selected')}</strong> {selectedMedicationSupply.name}</p>
                                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                                                 <div>
-                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Dose</label>
-                                                                    <input type="text" value={newMedication.dose} onChange={(e) => setNewMedication({ ...newMedication, dose: e.target.value })} placeholder="e.g., 0.1ml" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.dose')}</label>
+                                                                    <input type="text" value={newMedication.dose} onChange={(e) => setNewMedication({ ...newMedication, dose: e.target.value })} placeholder={t('health.dosePlaceholder')} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                                 </div>
                                                                 <div className="col-span-2">
-                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Reason</label>
-                                                                    <input type="text" value={newMedication.reason} onChange={(e) => setNewMedication({ ...newMedication, reason: e.target.value })} placeholder="e.g., Post-surgical recovery, illness" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.reason')}</label>
+                                                                    <input type="text" value={newMedication.reason} onChange={(e) => setNewMedication({ ...newMedication, reason: e.target.value })} placeholder={t('health.reasonPlaceholder')} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                                 </div>
                                                                 <div>
-                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Start Date</label>
+                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.startDate')}</label>
                                                                     <DatePicker value={newMedication.startDate} onChange={(e) => setNewMedication({ ...newMedication, startDate: e.target.value })} className="w-full py-1.5 px-2 text-sm" />
                                                                 </div>
                                                                 <div>
-                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Stop Date</label>
+                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.stopDate')}</label>
                                                                     <DatePicker value={newMedication.stopDate} onChange={(e) => setNewMedication({ ...newMedication, stopDate: e.target.value })} className="w-full py-1.5 px-2 text-sm" />
                                                                 </div>
                                                                 <div className="flex gap-2 items-end">
                                                                     <div className="flex-1">
-                                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Interval</label>
-                                                                        <input type="number" value={newMedication.intervalValue} onChange={(e) => setNewMedication({ ...newMedication, intervalValue: e.target.value })} placeholder="e.g., 12" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.doseInterval')}</label>
+                                                                        <input type="number" value={newMedication.intervalValue} onChange={(e) => setNewMedication({ ...newMedication, intervalValue: e.target.value })} placeholder={t('health.intervalValuePlaceholder')} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                                     </div>
                                                                     <div className="flex-1">
-                                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Unit</label>
+                                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.unit')}</label>
                                                                         <select value={newMedication.intervalUnit} onChange={(e) => setNewMedication({ ...newMedication, intervalUnit: e.target.value })} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                                            <option value="hours">Hours</option>
-                                                                            <option value="days">Days</option>
-                                                                            <option value="weeks">Weeks</option>
+                                                                            <option value="hours">{t('health.intervalHours')}</option>
+                                                                            <option value="days">{t('health.intervalDays')}</option>
+                                                                            <option value="weeks">{t('health.intervalWeeks')}</option>
                                                                         </select>
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-span-2">
-                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Notes</label>
-                                                                    <input type="text" value={newMedication.notes} onChange={(e) => setNewMedication({ ...newMedication, notes: e.target.value })} placeholder="Additional notes" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('health.medicationNotes')}</label>
+                                                                    <input type="text" value={newMedication.notes} onChange={(e) => setNewMedication({ ...newMedication, notes: e.target.value })} placeholder={t('health.medicationNotesPlaceholder')} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                                 </div>
                                                             </div>
                                                             <div className="mt-2"><MedicationReminderFields value={newMedication} onChange={setNewMedication} /></div>
-                                                        <button type="button" onClick={addMedication} className="w-full px-3 py-1.5 mt-2 bg-green-500 text-white rounded-md text-xs font-medium hover:bg-green-600">Add from Supply</button>
+                                                        <button type="button" onClick={addMedication} className="w-full px-3 py-1.5 mt-2 bg-green-500 text-white rounded-md text-xs font-medium hover:bg-green-600">{t('animalForm.health.treatment.addFromSupply')}</button>
                                                         </div>
                                                     )}
                                                 </div>
@@ -4996,7 +5096,7 @@ const AnimalFormModalV2 = ({
                                         {(formData.medications || []).filter(Boolean).map((rec, i) => (
                                             <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border">
                                                 <span className="flex-1 min-w-0 break-words">
-                                                    {rec.name} {rec.dose} {rec.source === 'supply' && <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">(from supply)</span>} {rec.reason && `• ${rec.reason}`} (From: {rec.startDate || 'N/A'} To: {rec.stopDate || 'N/A'})
+                                                    {rec.name} {rec.dose} {rec.source === 'supply' && <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">{t('animalForm.health.treatment.fromSupply')}</span>} {rec.reason && `• ${rec.reason}`} ({t('animalForm.health.treatment.from')} {rec.startDate || t('animalDetail.notAvailable')} {t('animalForm.health.treatment.to')} {rec.stopDate || t('animalDetail.notAvailable')})
                                                 </span>
                                                 <button type="button" onClick={() => removeArrayItem('medications', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button>
                                             </div>
@@ -5005,13 +5105,13 @@ const AnimalFormModalV2 = ({
 
                                     {/* Medical Conditions */}
                                     <div className="space-y-2 pt-3 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Medical Conditions</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.medicalConditions')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border space-y-3">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                <input type="text" value={newMedicalCondition.name} onChange={(e) => setNewMedicalCondition({ ...newMedicalCondition, name: e.target.value })} placeholder="Condition Name" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newMedicalCondition.notes} onChange={(e) => setNewMedicalCondition({ ...newMedicalCondition, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newMedicalCondition.name} onChange={(e) => setNewMedicalCondition({ ...newMedicalCondition, name: e.target.value })} placeholder={t('animalForm.health.medicalConditions.namePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newMedicalCondition.notes} onChange={(e) => setNewMedicalCondition({ ...newMedicalCondition, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addMedicalCondition} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Medical Condition</button>
+                                            <button type="button" onClick={addMedicalCondition} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.medicalConditions.add')}</button>
                                         </div>
                                         {(formData.medicalConditions || []).filter(Boolean).map((rec, i) => (
                                             <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border">
@@ -5023,13 +5123,13 @@ const AnimalFormModalV2 = ({
 
                                     {/* Allergies */}
                                     {!hiddenField('allergies') && <div className="space-y-2 pt-3 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Allergies</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.allergies')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border space-y-3">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                <input type="text" value={newAllergy.name} onChange={(e) => setNewAllergy({ ...newAllergy, name: e.target.value })} placeholder="Allergy Name" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newAllergy.notes} onChange={(e) => setNewAllergy({ ...newAllergy, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newAllergy.name} onChange={(e) => setNewAllergy({ ...newAllergy, name: e.target.value })} placeholder={t('animalForm.health.allergies.namePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newAllergy.notes} onChange={(e) => setNewAllergy({ ...newAllergy, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addAllergy} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Allergy</button>
+                                            <button type="button" onClick={addAllergy} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.allergies.add')}</button>
                                         </div>
                                         {(formData.allergies || []).filter(Boolean).map((rec, i) => (
                                             <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border">
@@ -5042,70 +5142,70 @@ const AnimalFormModalV2 = ({
                                 )}
 
                                 {!isSectionHidden('health', 'preventiveCare') && (
-                                <FormSection title="Preventive Care" icon={<Shield size={16} />} initiallyOpen>
+                                <FormSection title={t('animalForm.health.preventiveCare.title')} icon={<Shield size={16} />} initiallyOpen>
                                     {/* Vaccinations */}
                                     {!hiddenField('vaccinations') && <div className="space-y-2">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Vaccinations</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.vaccinations')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                                 <DatePicker value={newVaccination.date} onChange={(e) => setNewVaccination({ ...newVaccination, date: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newVaccination.name} onChange={(e) => setNewVaccination({ ...newVaccination, name: e.target.value })} placeholder="Vaccination Name" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newVaccination.notes} onChange={(e) => setNewVaccination({ ...newVaccination, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newVaccination.name} onChange={(e) => setNewVaccination({ ...newVaccination, name: e.target.value })} placeholder={t('animalForm.health.preventiveCare.vaccinationPlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newVaccination.notes} onChange={(e) => setNewVaccination({ ...newVaccination, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addVaccination} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Vaccination</button>
+                                            <button type="button" onClick={addVaccination} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.preventiveCare.addVaccination')}</button>
                                         </div>
                                     {(formData.vaccinations || []).filter(Boolean).map((rec, i) => <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border"><span className="flex-1 min-w-0 break-words">{rec.date}: {rec.name} {rec.notes && `(${rec.notes})`}</span><button type="button" onClick={() => removeArrayItem('vaccinations', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button></div>)}
                                     </div>}
                                     {/* Deworming */}
                                     {!hiddenField('dewormingRecords') && <div className="space-y-2 pt-2 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Deworming</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.preventiveCare.deworming')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                                 <DatePicker value={newDeworming.date} onChange={(e) => setNewDeworming({ ...newDeworming, date: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newDeworming.medication} onChange={(e) => setNewDeworming({ ...newDeworming, medication: e.target.value })} placeholder="Medication" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newDeworming.notes} onChange={(e) => setNewDeworming({ ...newDeworming, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newDeworming.medication} onChange={(e) => setNewDeworming({ ...newDeworming, medication: e.target.value })} placeholder={t('health.medicationNamePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newDeworming.notes} onChange={(e) => setNewDeworming({ ...newDeworming, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addDeworming} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Deworming</button>
+                                            <button type="button" onClick={addDeworming} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.preventiveCare.addDeworming')}</button>
                                         </div>
                                     {(formData.dewormingRecords || []).filter(Boolean).map((rec, i) => <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border"><span className="flex-1 min-w-0 break-words">{rec.date}: {rec.medication} {rec.notes && `(${rec.notes})`}</span><button type="button" onClick={() => removeArrayItem('dewormingRecords', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button></div>)}
                                     </div>}
                                     {/* Parasite Control */}
                                     <div className="space-y-2 pt-2 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Parasite Control</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.parasiteControl')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                                 <DatePicker value={newParasiteControl.date} onChange={(e) => setNewParasiteControl({ ...newParasiteControl, date: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newParasiteControl.treatment} onChange={(e) => setNewParasiteControl({ ...newParasiteControl, treatment: e.target.value })} placeholder="e.g., Flea/tick treatment" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newParasiteControl.notes} onChange={(e) => setNewParasiteControl({ ...newParasiteControl, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newParasiteControl.treatment} onChange={(e) => setNewParasiteControl({ ...newParasiteControl, treatment: e.target.value })} placeholder={t('animalForm.health.preventiveCare.parasiteTreatmentPlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newParasiteControl.notes} onChange={(e) => setNewParasiteControl({ ...newParasiteControl, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addParasiteControl} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Parasite Control</button>
+                                            <button type="button" onClick={addParasiteControl} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.preventiveCare.addParasiteControl')}</button>
                                         </div>
                                     {(formData.parasiteControl || []).filter(Boolean).map((rec, i) => <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border"><span className="flex-1 min-w-0 break-words">{rec.date}: {rec.treatment} {rec.notes && `(${rec.notes})`}</span><button type="button" onClick={() => removeArrayItem('parasiteControl', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button></div>)}
                                     
                                     {/* Parasite Prevention Schedule - Timeline Events */}
                                     <div className="space-y-2 pt-2 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Prevention Schedule (Recurring Events)</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.preventiveCare.preventionSchedule')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                                <input type="text" value={newParasiteScheduleTreatment} onChange={(e) => setNewParasiteScheduleTreatment(e.target.value)} placeholder="e.g., Flea/Tick Prevention, Deworming" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newParasiteScheduleTreatment} onChange={(e) => setNewParasiteScheduleTreatment(e.target.value)} placeholder={t('animalForm.health.preventiveCare.schedulePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                 <DatePicker value={newParasiteScheduleDate} onChange={(e) => setNewParasiteScheduleDate(e.target.value)} className="py-1.5 px-2 text-sm" />
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Interval</label>
-                                                    <input type="number" value={newParasiteScheduleInterval} onChange={(e) => setNewParasiteScheduleInterval(e.target.value)} placeholder="e.g., 1, 30, 90" min="1" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.health.preventiveCare.interval')}</label>
+                                                    <input type="number" value={newParasiteScheduleInterval} onChange={(e) => setNewParasiteScheduleInterval(e.target.value)} placeholder="1, 30, 90" min="1" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Unit</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('health.unit')}</label>
                                                     <select value={newParasiteScheduleUnit} onChange={(e) => setNewParasiteScheduleUnit(e.target.value)} className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                        <option value="day">Days</option>
-                                                        <option value="week">Weeks</option>
-                                                        <option value="month">Months</option>
-                                                        <option value="year">Years</option>
+                                                        <option value="day">{t('animalForm.health.preventiveCare.intervalUnits.days')}</option>
+                                                        <option value="week">{t('animalForm.health.preventiveCare.intervalUnits.weeks')}</option>
+                                                        <option value="month">{t('animalForm.health.preventiveCare.intervalUnits.months')}</option>
+                                                        <option value="year">{t('animalForm.health.preventiveCare.intervalUnits.years')}</option>
                                                     </select>
                                                 </div>
                                             </div>
-                                            <button type="button" onClick={addParasiteScheduleEvent} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Schedule Event</button>
+                                            <button type="button" onClick={addParasiteScheduleEvent} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.preventiveCare.addScheduleEvent')}</button>
                                         </div>
                                         {(parseJsonArrayField(formData.parasitePreventionSchedule) || []).filter(Boolean).map((schedule, i) => (
                                             <div key={i} className="flex justify-between items-center text-xs p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-700/60">
@@ -5122,46 +5222,46 @@ const AnimalFormModalV2 = ({
                                 )}
 
                                 {!isSectionHidden('health', 'healthClearances') && (
-                                <FormSection title="Health Clearances & Screening" icon={<Hospital size={16} />}>
+                                <FormSection title={t('animalDetail.health.healthClearancesAndScreening')} icon={<Hospital size={16} />}>
                                     <div className="space-y-4">
                                         {!hiddenField('hipElbowScores') && (
                                         <>
                                         {/* Structured Health Clearances */}
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border space-y-3">
-                                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Add Health Clearance</h4>
+                                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.clearances.addTitle')}</h4>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                                 <select value={newHealthClearance.clearanceType} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, clearanceType: e.target.value })} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                    <option value="">Select Clearance Type...</option>
-                                                    <option value="OFA Hips">OFA Hips</option>
-                                                    <option value="OFA Elbows">OFA Elbows</option>
-                                                    <option value="OFA Cardiac">OFA Cardiac</option>
-                                                    <option value="OFA Eyes">OFA Eyes</option>
-                                                    <option value="PennHIP Hips">PennHIP Hips</option>
-                                                    <option value="CAER Eyes">CAER Eyes</option>
-                                                    <option value="Genetic Test">Genetic Test</option>
-                                                    <option value="Health Panel">Health Panel</option>
-                                                    <option value="Other">Other</option>
+                                                    <option value="">{t('animalForm.health.clearances.selectType')}</option>
+                                                    <option value="OFA Hips">{t('animalForm.health.clearances.types.ofaHips')}</option>
+                                                    <option value="OFA Elbows">{t('animalForm.health.clearances.types.ofaElbows')}</option>
+                                                    <option value="OFA Cardiac">{t('animalForm.health.clearances.types.ofaCardiac')}</option>
+                                                    <option value="OFA Eyes">{t('animalForm.health.clearances.types.ofaEyes')}</option>
+                                                    <option value="PennHIP Hips">{t('animalForm.health.clearances.types.pennHipHips')}</option>
+                                                    <option value="CAER Eyes">{t('animalForm.health.clearances.types.caerEyes')}</option>
+                                                    <option value="Genetic Test">{t('animalForm.health.clearances.types.geneticTest')}</option>
+                                                    <option value="Health Panel">{t('animalForm.health.clearances.types.healthPanel')}</option>
+                                                    <option value="Other">{t('animalForm.health.clearances.types.other')}</option>
                                                 </select>
-                                                <input type="text" value={newHealthClearance.result} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, result: e.target.value })} placeholder="Result (e.g., Excellent, Good)" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newHealthClearance.result} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, result: e.target.value })} placeholder={t('animalForm.health.clearances.resultPlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                 <DatePicker value={newHealthClearance.dateIssued} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, dateIssued: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newHealthClearance.certificateId} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, certificateId: e.target.value })} placeholder="Certificate ID (e.g., XX-12345E24M)" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newHealthClearance.certificateId} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, certificateId: e.target.value })} placeholder={t('animalForm.health.clearances.certificatePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <textarea value={newHealthClearance.notes} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, notes: e.target.value })} placeholder="Additional notes (optional)" rows="2" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                            <button type="button" onClick={addHealthClearance} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Clearance</button>
+                                            <textarea value={newHealthClearance.notes} onChange={(e) => setNewHealthClearance({ ...newHealthClearance, notes: e.target.value })} placeholder={t('animalForm.health.clearances.notesPlaceholder')} rows="2" className="w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                            <button type="button" onClick={addHealthClearance} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.clearances.add')}</button>
                                         </div>
 
                                         {/* Display existing clearances */}
                                         {(formData.healthClearances || []).length > 0 && (
                                             <div className="space-y-2">
-                                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Recorded Clearances</h4>
+                                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.clearances.recorded')}</h4>
                                                 <div className="space-y-2 max-h-64 overflow-y-auto">
                                                     {(formData.healthClearances || []).map((clearance, i) => (
                                                         <div key={i} className="p-2 bg-green-50 dark:bg-green-900/20 rounded-md border border-green-200 dark:border-green-700/60 flex justify-between items-start">
                                                             <div className="flex-1 text-xs">
                                                                 <p className="font-semibold text-gray-800 dark:text-dark-text">{clearance.clearanceType}</p>
-                                                                <p className="text-gray-600 dark:text-dark-text-secondary">Result: <span className="font-medium">{clearance.result}</span></p>
+                                                                <p className="text-gray-600 dark:text-dark-text-secondary">{t('animalForm.health.clearances.result')} <span className="font-medium">{clearance.result}</span></p>
                                                                 <p className="text-gray-600 dark:text-dark-text-secondary">Date: {formatDate(clearance.dateIssued)}</p>
-                                                                {clearance.certificateId && <p className="text-gray-600 dark:text-dark-text-secondary">ID: <span className="font-mono text-xs">{clearance.certificateId}</span></p>}
+                                                                {clearance.certificateId && <p className="text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.health.id')}: <span className="font-mono text-xs">{clearance.certificateId}</span></p>}
                                                                 {clearance.notes && <p className="text-gray-600 dark:text-dark-text-secondary mt-1 italic">Note: {clearance.notes}</p>}
                                                             </div>
                                                             <button type="button" onClick={() => removeArrayItem('healthClearances', i)} className="ml-2 flex-shrink-0">
@@ -5177,29 +5277,29 @@ const AnimalFormModalV2 = ({
 
                                         {/* Legacy fields - still available for reference */}
                                         <div className="border-t pt-3 mt-3">
-                                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-3">Other Health Information</h4>
+                                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-3">{t('animalForm.health.otherInformation.title')}</h4>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                                 {!hiddenField('spayNeuterDate') && <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Spay/Neuter Date</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.spayNeuterDate')}</label>
                                                     <DatePicker name="spayNeuterDate" value={formData.spayNeuterDate || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm" />
                                                 </div>}
                                                 {!hiddenField('heartwormStatus') && <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Heartworm Status</label>
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.heartwormStatus')}</label>
                                                     <select name="heartwormStatus" value={formData.heartwormStatus || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text">
-                                                        <option value="">Select...</option>
-                                                        <option value="Negative">Negative</option>
-                                                        <option value="Positive">Positive</option>
-                                                        <option value="On Prevention">On Prevention</option>
-                                                        <option value="Unknown">Unknown</option>
+                                                        <option value="">{t('animalForm.health.otherInformation.select')}</option>
+                                                        <option value="Negative">{t('animalForm.health.otherInformation.heartwormStatuses.negative')}</option>
+                                                        <option value="Positive">{t('animalForm.health.otherInformation.heartwormStatuses.positive')}</option>
+                                                        <option value="On Prevention">{t('animalForm.health.otherInformation.heartwormStatuses.onPrevention')}</option>
+                                                        <option value="Unknown">{t('animalForm.health.otherInformation.heartwormStatuses.unknown')}</option>
                                                     </select>
                                                 </div>}
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Genetic Test Results</label>
-                                                    <textarea name="geneticTestResults" value={formData.geneticTestResults || ''} onChange={handleChange} rows="2" className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder="e.g., Embark: Clear for DM, vWD" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.geneticTestResults')}</label>
+                                                    <textarea name="geneticTestResults" value={formData.geneticTestResults || ''} onChange={handleChange} rows="2" className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.health.otherInformation.geneticTestPlaceholder')} />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Chronic Conditions</label>
-                                                    <textarea name="chronicConditions" value={formData.chronicConditions || ''} onChange={handleChange} rows="2" className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder="e.g., Allergies, arthritis" />
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.chronicConditions')}</label>
+                                                    <textarea name="chronicConditions" value={formData.chronicConditions || ''} onChange={handleChange} rows="2" className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.health.otherInformation.chronicConditionsPlaceholder')} />
                                                 </div>
                                             </div>
                                         </div>
@@ -5208,30 +5308,30 @@ const AnimalFormModalV2 = ({
                                 )}
 
                                 {!isSectionHidden('health', 'proceduresDiagnostics') && (
-                                <FormSection title="Procedures & Diagnostics" icon={<Microscope size={16} />}>
+                                <FormSection title={t('animalDetail.health.proceduresAndDiagnostics')} icon={<Microscope size={16} />}>
                                     {/* Medical Procedures */}
                                     <div className="space-y-2">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Medical Procedures</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.medicalProcedures')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                                 <DatePicker value={newProcedure.date} onChange={(e) => setNewProcedure({ ...newProcedure, date: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newProcedure.name} onChange={(e) => setNewProcedure({ ...newProcedure, name: e.target.value })} placeholder="Procedure Name" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newProcedure.notes} onChange={(e) => setNewProcedure({ ...newProcedure, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newProcedure.name} onChange={(e) => setNewProcedure({ ...newProcedure, name: e.target.value })} placeholder={t('animalForm.health.procedures.procedurePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newProcedure.notes} onChange={(e) => setNewProcedure({ ...newProcedure, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addMedicalProcedure} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Procedure</button>
+                                            <button type="button" onClick={addMedicalProcedure} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.procedures.addProcedure')}</button>
                                         </div>
                                     {(formData.medicalProcedures || []).filter(Boolean).map((rec, i) => <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border"><span className="flex-1 min-w-0 break-words">{rec.date}: {rec.name} {rec.notes && `(${rec.notes})`}</span><button type="button" onClick={() => removeArrayItem('medicalProcedures', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button></div>)}
                                     </div>
                                     {/* Lab Results */}
                                     <div className="space-y-2 pt-2 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Lab Results</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.health.procedures.labResults')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                                 <DatePicker value={newLabResult.date} onChange={(e) => setNewLabResult({ ...newLabResult, date: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newLabResult.testName} onChange={(e) => setNewLabResult({ ...newLabResult, testName: e.target.value })} placeholder="Test Name" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newLabResult.result} onChange={(e) => setNewLabResult({ ...newLabResult, result: e.target.value })} placeholder="Result" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newLabResult.testName} onChange={(e) => setNewLabResult({ ...newLabResult, testName: e.target.value })} placeholder={t('animalForm.health.procedures.testNamePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newLabResult.result} onChange={(e) => setNewLabResult({ ...newLabResult, result: e.target.value })} placeholder={t('animalForm.health.procedures.resultPlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addLabResult} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Lab Result</button>
+                                            <button type="button" onClick={addLabResult} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.procedures.addLabResult')}</button>
                                         </div>
                                     {(formData.labResults || []).filter(Boolean).map((rec, i) => <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border"><span className="flex-1 min-w-0 break-words">{rec.date}: {rec.testName} - {rec.result}</span><button type="button" onClick={() => removeArrayItem('labResults', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button></div>)}
                                     </div>
@@ -5239,21 +5339,21 @@ const AnimalFormModalV2 = ({
                                 )}
 
                                 {!isSectionHidden('health', 'veterinaryCare') && (
-                                <FormSection title="Veterinary Care" icon={<Stethoscope size={16} />}>
+                                <FormSection title={t('animalDetail.health.veterinaryCare')} icon={<Stethoscope size={16} />}>
                                     <div>
-                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Primary Veterinarian</label>
+                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.primaryVeterinarian')}</label>
                                         <input type="text" name="primaryVet" value={formData.primaryVet} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                     </div>
                                     {/* Vet Visits */}
                                     <div className="space-y-2 pt-2 border-t">
-                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Veterinary Visits</h4>
+                                        <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.veterinaryVisits')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                                 <DatePicker value={newVetVisit.date} onChange={(e) => setNewVetVisit({ ...newVetVisit, date: e.target.value })} className="py-1.5 px-2 text-sm" />
-                                                <input type="text" value={newVetVisit.reason} onChange={(e) => setNewVetVisit({ ...newVetVisit, reason: e.target.value })} placeholder="Reason for visit" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                <input type="text" value={newVetVisit.notes} onChange={(e) => setNewVetVisit({ ...newVetVisit, notes: e.target.value })} placeholder="Notes" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newVetVisit.reason} onChange={(e) => setNewVetVisit({ ...newVetVisit, reason: e.target.value })} placeholder={t('animalForm.health.veterinary.reasonPlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                                <input type="text" value={newVetVisit.notes} onChange={(e) => setNewVetVisit({ ...newVetVisit, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
-                                            <button type="button" onClick={addVetVisit} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">Add Vet Visit</button>
+                                            <button type="button" onClick={addVetVisit} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animalForm.health.veterinary.addVetVisit')}</button>
                                         </div>
                                     {(formData.vetVisits || []).filter(Boolean).map((rec, i) => <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border"><span className="flex-1 min-w-0 break-words">{rec.date}: {rec.reason} {rec.notes && `(${rec.notes})`}</span><button type="button" onClick={() => removeArrayItem('vetVisits', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button></div>)}
                                     </div>
@@ -5261,25 +5361,25 @@ const AnimalFormModalV2 = ({
                                 )}
 
                                 {!isSectionHidden('health', 'endOfLife') && (
-                                <FormSection title="End of Life" icon={<Scale size={16} />}>
+                                <FormSection title={t('animalForm.health.endOfLife.title')} icon={<Scale size={16} />}>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{formData.status === 'Culled' ? 'Culled Date' : 'Deceased Date'}</label>
                                             <DatePicker name="deceasedDate" value={formData.deceasedDate} onChange={handleChange} maxDate={new Date()} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Cause of Death</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.causeOfDeath')}</label>
                                             <input type="text" name="causeOfDeath" value={formData.causeOfDeath} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                         </div>
                                         <div className="md:col-span-2">
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Necropsy Results</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.necropsyResults')}</label>
                                             <textarea name="necropsyResults" value={formData.necropsyResults} onChange={handleChange} rows="2" className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                         </div>
                                         <div className="md:col-span-2">
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">End of Life Care Notes</label>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.endOfLifeCareNotes')}</label>
                                             <textarea name="endOfLifeCareNotes" value={formData.endOfLifeCareNotes || ''} onChange={handleChange} rows="2"
                                                 className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
-                                                placeholder="Wishes for cremation, burial, memorial" />
+                                                placeholder={t('animalForm.health.endOfLife.careNotesPlaceholder')} />
                                         </div>
                                     </div>
                                 </FormSection>
@@ -7205,14 +7305,14 @@ const AnimalFormModalV2 = ({
                                                 <label className="flex items-center gap-2 cursor-pointer">
                                                     <input type="checkbox" className="w-4 h-4 flex-shrink-0" checked={!tabHidden} onChange={() => toggleTabHidden(tabId)} />
                                                     {tabDef && React.createElement(tabDef.icon, { size: 15, className: 'flex-shrink-0 text-gray-500 dark:text-dark-text-muted' })}
-                                                    <span className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Show {tabDef?.label || tabId} tab</span>
+                                                    <span className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.customize.showTab', { tab: tabDef?.label || tabId })}</span>
                                                 </label>
                                                 {!tabHidden && sections.length > 0 && (
                                                     <div className="mt-2 ml-6 pl-3 border-l-2 border-gray-200 dark:border-dark-border space-y-1.5">
                                                         {sections.map(sec => (
                                                             <label key={sec.id} className="flex items-center gap-2 cursor-pointer">
                                                                 <input type="checkbox" className="w-3.5 h-3.5 flex-shrink-0" checked={!isSectionHidden(tabId, sec.id)} onChange={() => toggleSectionHidden(tabId, sec.id)} />
-                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{sec.label}</span>
+                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{localizedHideableSectionLabel(sec.label)}</span>
                                                             </label>
                                                         ))}
                                                     </div>

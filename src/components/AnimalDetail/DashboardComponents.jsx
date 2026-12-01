@@ -39,15 +39,15 @@ export const TimelineItem = ({ icon, title, description, date }) => (
     </div>
 );
 
-export const StructuredClearanceItem = ({ test, score, date, certId, notes }) => (
+export const StructuredClearanceItem = ({ test, score, date, certId, notes, dateLabel = 'Date', idLabel = 'ID' }) => (
     <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700/60">
         <div className="flex justify-between items-start">
             <p className="font-semibold text-sm text-gray-800 dark:text-dark-text">{test}</p>
             <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 font-semibold px-2 py-0.5 rounded-full">{score}</span>
         </div>
         <div className="text-xs text-gray-600 dark:text-dark-text-secondary mt-1 space-y-0.5">
-            <div><span className="font-medium">Date:</span> {formatDate(date)}</div>
-            {certId && <div><span className="font-medium">ID:</span> <span className="font-mono text-xs">{certId}</span></div>}
+            <div><span className="font-medium">{dateLabel}:</span> {formatDate(date)}</div>
+            {certId && <div><span className="font-medium">{idLabel}:</span> <span className="font-mono text-xs">{certId}</span></div>}
             {notes && <div className="italic text-gray-500 dark:text-dark-text-muted mt-1">{notes}</div>}
         </div>
     </div>

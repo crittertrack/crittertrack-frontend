@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Shield, Microscope, HeartPulse, Stethoscope, AlertTriangle, Activity, Scale } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
 import { computeIsInTreatment, remapLegacyHealthStatus } from '../../utils/medicalStatus';
@@ -24,8 +25,39 @@ const parseHealthRecords = (data) => {
     return [];
 };
 
-// New component for status
-const StatusIndicator = ({ status }) => {
+const HEALTH_STATUS_KEYS = {
+    Healthy: 'healthy',
+    Monitoring: 'monitoring',
+    Concern: 'concern',
+    'Under Observation': 'underObservation',
+    'Under Treatment': 'underTreatment',
+    Quarantined: 'quarantined',
+    Critical: 'critical',
+    Unknown: 'unknown',
+};
+
+const QUARANTINE_TYPE_KEYS = {
+    'Preventive - New Arrival': 'newArrival',
+    'Preventive - Intake': 'intake',
+    'Medical - Illness/URI': 'illness',
+    'Medical - Contagious Disease': 'contagiousDisease',
+    'Medical - Recovery': 'recovery',
+    'Behavioral - Aggression': 'aggression',
+    'Behavioral - Fear/Stress': 'fearStress',
+    Other: 'other',
+};
+
+const getHealthStatusLabel = (status, t) => {
+    const key = HEALTH_STATUS_KEYS[status];
+    return key ? t(`animalDetail.healthStatuses.${key}`) : status;
+};
+
+const getQuarantineTypeLabel = (type, t) => {
+    const key = QUARANTINE_TYPE_KEYS[type];
+    return key ? t(`health.quarantineTypes.${key}`) : type;
+};
+
+const StatusIndicator = ({ status, t }) => {
     const statusStyles = {
         'Healthy': 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300',
         'Monitoring': 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
@@ -37,10 +69,11 @@ const StatusIndicator = ({ status }) => {
         'Unknown': 'bg-gray-100 dark:bg-dark-surface text-gray-800 dark:text-dark-text',
     };
     const style = statusStyles[status] || statusStyles['Unknown'];
-    return <span className={`px-2 py-1 text-xs font-bold rounded-full ${style}`}>{status}</span>;
+    return <span className={`px-2 py-1 text-xs font-bold rounded-full ${style}`}>{getHealthStatusLabel(status, t)}</span>;
 };
 
 export const HealthTabContent = ({ animal, isPublic = false }) => {
+    const { t } = useTranslation();
     const species = animal.species;
     const hidden = (field) => isFieldHiddenForSpecies(field, species);
 
@@ -73,15 +106,15 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
 
     return (
         <div className="space-y-6">
-                <InfoCard title="Health Status & Preventive Care" icon={<Shield size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.health.statusAndPreventiveCare')} icon={<Shield size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="pb-3 border-b border-gray-200 dark:border-dark-border space-y-3">
-                        <InfoItem label="Overall Health Status">
-                            <StatusIndicator status={calculatedHealthStatus} />
+                        <InfoItem label={t('animalDetail.health.overallHealthStatus')}>
+                            <StatusIndicator status={calculatedHealthStatus} t={t} />
                         </InfoItem>
                         {animal.healthStatusOverride && (
                             <div className="p-2 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-400">
-                                <p className="text-xs font-semibold text-purple-700 dark:text-purple-300">Health Status Override</p>
-                                <p className="text-sm text-purple-900">{animal.healthStatusOverride}</p>
+                                <p className="text-xs font-semibold text-purple-700 dark:text-purple-300">{t('animalDetail.health.healthStatusOverride')}</p>
+                                <p className="text-sm text-purple-900">{getHealthStatusLabel(animal.healthStatusOverride, t)}</p>
                                 {animal.healthStatusOverrideNotes && <p className="text-xs text-purple-700 dark:text-purple-300 mt-1">{animal.healthStatusOverrideNotes}</p>}
                             </div>
                         )}
@@ -89,16 +122,16 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                             <div className="flex items-center gap-2 p-2 bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-400">
                                 <AlertTriangle size={16} className="text-orange-500" />
                                 <div className="text-xs">
-                                    <p className="font-semibold text-orange-700 dark:text-orange-300">⚠️ Currently Quarantined</p>
-                                    <p className="text-gray-600 dark:text-dark-text-secondary">{animal.quarantineStatus.reason || 'No reason specified'}</p>
-                                    {animal.quarantineStatus.endDate && <p className="text-gray-500 dark:text-dark-text-muted">Until: {formatDate(animal.quarantineStatus.endDate)}</p>}
+                                    <p className="font-semibold text-orange-700 dark:text-orange-300">⚠️ {t('animalDetail.health.currentlyQuarantined')}</p>
+                                    <p className="text-gray-600 dark:text-dark-text-secondary">{animal.quarantineStatus.reason || t('animalDetail.health.noReasonSpecified')}</p>
+                                    {animal.quarantineStatus.endDate && <p className="text-gray-500 dark:text-dark-text-muted">{t('animalDetail.health.untilDate', { date: formatDate(animal.quarantineStatus.endDate) })}</p>}
                                 </div>
                             </div>
                         )}
                         {isUnderTreatment && !isQuarantined && (
                              <div className="flex items-center gap-2 p-2 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400">
                                 <Activity size={16} className="text-blue-500" />
-                                <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">Under Active Treatment</p>
+                                 <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">{t('animalDetail.health.underActiveTreatment')}</p>
                             </div>
                         )}
                     </div>
@@ -106,16 +139,16 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                         <>
                             {animal.parasitePreventionSchedule && (
                                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 rounded mb-4">
-                                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-2">📅 Upcoming Prevention Schedule</p>
+                                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-2">📅 {t('animalDetail.health.upcomingPreventionSchedule')}</p>
                                     <p className="text-sm text-blue-900">{animal.parasitePreventionSchedule}</p>
                                 </div>
                             )}
-                            {vaccinations.length > 0 && <DetailJsonList label="Vaccinations" data={vaccinations} renderItem={v => `${v.name} ${v.date ? `(${formatDate(v.date)})` : ''}`} />}
-                            {dewormingRecords.length > 0 && <DetailJsonList label="Deworming Records" data={dewormingRecords} renderItem={r => `${r.medication} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
-                            {parasiteControl.length > 0 && <DetailJsonList label="Parasite Control" data={parasiteControl} renderItem={r => `${r.treatment} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
+                            {vaccinations.length > 0 && <DetailJsonList label={t('animalDetail.health.vaccinations')} data={vaccinations} renderItem={v => `${v.name} ${v.date ? `(${formatDate(v.date)})` : ''}`} />}
+                            {dewormingRecords.length > 0 && <DetailJsonList label={t('animalDetail.health.dewormingRecords')} data={dewormingRecords} renderItem={r => `${r.medication} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
+                            {parasiteControl.length > 0 && <DetailJsonList label={t('animalDetail.health.parasiteControl')} data={parasiteControl} renderItem={r => `${r.treatment} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
                         </>
                     ) : (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">No preventive care records.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noPreventiveCareRecords')}</p>
                     )}
 
                     {/* Quarantine Details - Inside Health Status Card */}
@@ -130,20 +163,26 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                             
                             return (
                                 <div className="mt-4 pt-4 border-t border-gray-200 dark:border-dark-border">
-                                    <p className="text-xs font-semibold text-orange-700 dark:text-orange-300 mb-3">Quarantine Information</p>
+                                    <p className="text-xs font-semibold text-orange-700 dark:text-orange-300 mb-3">{t('animalDetail.health.quarantineInformation')}</p>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                        <InfoItem label="Status" value={status} />
+                                        <InfoItem
+                                            label={t('animalDetail.health.status')}
+                                            value={status === 'Quarantine' ? t('health.quarantine') : status === 'Isolation' ? t('health.isolation') : status}
+                                        />
                                         {(quarantine.type || quarantine.reason) && (
-                                            <InfoItem label="Type/Reason" value={quarantine.type || quarantine.reason || 'Not specified'} />
+                                            <InfoItem
+                                                label={t('animalDetail.health.typeReason')}
+                                                value={quarantine.type ? getQuarantineTypeLabel(quarantine.type, t) : quarantine.reason || t('animalDetail.health.notSpecified')}
+                                            />
                                         )}
                                         {quarantine.reason && (
-                                            <InfoItem label="Details" value={quarantine.reason} />
+                                            <InfoItem label={t('animalDetail.health.details')} value={quarantine.reason} />
                                         )}
                                         {quarantine.startDate && (
-                                            <InfoItem label="Start Date" value={formatDate(quarantine.startDate)} />
+                                            <InfoItem label={t('animalDetail.health.startDate')} value={formatDate(quarantine.startDate)} />
                                         )}
                                         {quarantine.endDate && (
-                                            <InfoItem label="End Date" value={formatDate(quarantine.endDate)} />
+                                            <InfoItem label={t('animalDetail.health.endDate')} value={formatDate(quarantine.endDate)} />
                                         )}
                                     </div>
                                 </div>
@@ -155,58 +194,61 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
 
                 {/* Quarantine Information - REMOVED - Now inside Health Status Card */}
 
-                <InfoCard title="Procedures & Diagnostics" icon={<Microscope size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.health.proceduresAndDiagnostics')} icon={<Microscope size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {hasProcedures ? (
                         <>
-                            {medicalProcedures.length > 0 && <DetailJsonList label="Medical Procedures" data={medicalProcedures.filter(Boolean)} renderItem={p => `${p.name} ${p.date ? `(${formatDate(p.date)})` : ''}`} />}
-                            {labResults.length > 0 && <DetailJsonList label="Laboratory Results" data={labResults.filter(Boolean)} renderItem={r => `${r.testName} - ${r.result} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
+                            {medicalProcedures.length > 0 && <DetailJsonList label={t('animalDetail.health.medicalProcedures')} data={medicalProcedures.filter(Boolean)} renderItem={p => `${p.name} ${p.date ? `(${formatDate(p.date)})` : ''}`} />}
+                            {labResults.length > 0 && <DetailJsonList label={t('animalDetail.health.laboratoryResults')} data={labResults.filter(Boolean)} renderItem={r => `${r.testName} - ${r.result} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
                         </>
                     ) : (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">No procedures or diagnostics recorded.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noProceduresOrDiagnosticsRecorded')}</p>
                     )}
                 </InfoCard>
-            <InfoCard title="Active Medical Records" icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.health.activeMedicalRecords')} icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {hasActiveRecords ? (
                          <>
-                            {medicalConditions.length > 0 && <DetailJsonList label="Medical Conditions" data={medicalConditions.filter(Boolean)} renderItem={item => `${item.condition || item.name}`} />}
-                            {allergies.length > 0 && <DetailJsonList label="Allergies" data={allergies.filter(Boolean)} renderItem={item => `${item.allergen || item.name}`} />}
-                            {medications.length > 0 && <DetailJsonList label="Current Medications" data={medications.filter(Boolean)} renderItem={item => {
+                            {medicalConditions.length > 0 && <DetailJsonList label={t('animalDetail.health.medicalConditions')} data={medicalConditions.filter(Boolean)} renderItem={item => `${item.condition || item.name}`} />}
+                            {allergies.length > 0 && <DetailJsonList label={t('animalDetail.health.allergies')} data={allergies.filter(Boolean)} renderItem={item => `${item.allergen || item.name}`} />}
+                            {medications.length > 0 && <DetailJsonList label={t('animalDetail.health.currentMedications')} data={medications.filter(Boolean)} renderItem={item => {
                                 const parts = [item.name || item.medication];
                                 if (item.reason) parts.push(item.reason);
                                 if (item.dose) parts.push(item.dose);
-                                if (item.intervalValue && item.intervalUnit) parts.push(`every ${item.intervalValue} ${item.intervalUnit}`);
-                                if (item.startDate) parts.push(`from ${formatDate(item.startDate)}`);
-                                if (item.stopDate) parts.push(`to ${formatDate(item.stopDate)}`);
+                                if (item.intervalValue && item.intervalUnit) {
+                                    const intervalUnit = { hours: 'h', days: 'd', weeks: 'w', months: 'mo' }[item.intervalUnit] || item.intervalUnit;
+                                    parts.push(t('health.intervalEvery', { count: item.intervalValue, unit: intervalUnit }));
+                                }
+                                if (item.startDate) parts.push(t('animalDetail.health.fromDate', { date: formatDate(item.startDate) }));
+                                if (item.stopDate) parts.push(t('animalDetail.health.toDate', { date: formatDate(item.stopDate) }));
                                 let text = parts.filter(Boolean).join(' \u2013 ');
                                 if (item.notes) text += ` (${item.notes})`;
                                 return text;
                             }} />}
                         </>
                     ) : (
-                         <p className="text-sm text-gray-400 dark:text-dark-text-muted">No active medical records.</p>
+                         <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noActiveMedicalRecords')}</p>
                     )}
                 </InfoCard>
             {/* Owner-only dose history (given / skipped / missed); renders nothing until a dose was reminded */}
             {!isPublic && animal.id_public && medications.length > 0 && <MedicationDoseHistory animalId={animal.id_public} />}
-            <InfoCard title="Veterinary Care" icon={<Stethoscope size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.health.veterinaryCare')} icon={<Stethoscope size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {hasVetCare ? (
                         <>
-                            {animal.primaryVet && <InfoItem label="Primary Veterinarian" value={animal.primaryVet} />}
-                            {vetVisits.length > 0 && <DetailJsonList label="Veterinary Visits" data={vetVisits.filter(Boolean)} renderItem={v => `${v.reason} ${v.date ? `(${formatDate(v.date)})` : ''}`} />}
+                            {animal.primaryVet && <InfoItem label={t('animalDetail.health.primaryVeterinarian')} value={animal.primaryVet} />}
+                            {vetVisits.length > 0 && <DetailJsonList label={t('animalDetail.health.veterinaryVisits')} data={vetVisits.filter(Boolean)} renderItem={v => `${v.reason} ${v.date ? `(${formatDate(v.date)})` : ''}`} />}
                         </>
                     ) : (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">No veterinary information.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noVeterinaryInformation')}</p>
                     )}
                 </InfoCard>
-            <InfoCard title="Health Clearances & Screening" icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.health.healthClearancesAndScreening')} icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {!hasClearances && (!animal.healthClearances || animal.healthClearances.length === 0) ? (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">No health clearances recorded.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noHealthClearancesRecorded')}</p>
                     ) : (
                         <div className="space-y-3">
                             {/* Structured Health Clearances */}
                             {animal.healthClearances && animal.healthClearances.length > 0 && (
                                 <div className="space-y-2">
-                                    <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase">Clearances</p>
+                                    <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase">{t('animalDetail.health.clearances')}</p>
                                     {animal.healthClearances.map((clearance, i) => (
                                         <StructuredClearanceItem 
                                             key={i}
@@ -215,6 +257,8 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                                             date={clearance.dateIssued} 
                                             certId={clearance.certificateId}
                                             notes={clearance.notes}
+                                            dateLabel={t('animalDetail.health.date')}
+                                            idLabel={t('animalDetail.health.id')}
                                         />
                                     ))}
                                 </div>
@@ -224,32 +268,32 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                             {((!hidden('spayNeuterDate') && animal.spayNeuterDate) || (!hidden('heartwormStatus') && animal.heartwormStatus) || (!hidden('hipElbowScores') && animal.hipElbowScores) || (!hidden('eyeClearance') && animal.eyeClearance) ||
                               (!hidden('cardiacClearance') && animal.cardiacClearance) || (!hidden('dentalRecords') && animal.dentalRecords) || animal.geneticTestResults || animal.chronicConditions) && (
                                 <div className="pt-2 border-t">
-                                    {!hidden('spayNeuterDate') && animal.spayNeuterDate && <InfoItem label="Spay/Neuter Date" value={formatDate(animal.spayNeuterDate)} />}
-                                    {!hidden('heartwormStatus') && animal.heartwormStatus && <InfoItem label="Heartworm Status" value={animal.heartwormStatus} />}
-                                    {!hidden('hipElbowScores') && animal.hipElbowScores && <InfoItem label="Hip/Elbow Scores" value={animal.hipElbowScores} />}
-                                    {!hidden('eyeClearance') && animal.eyeClearance && <InfoItem label="Eye Clearance" value={animal.eyeClearance} />}
-                                    {!hidden('cardiacClearance') && animal.cardiacClearance && <InfoItem label="Cardiac Clearance" value={animal.cardiacClearance} />}
-                                    {!hidden('dentalRecords') && animal.dentalRecords && <InfoItem label="Dental Records" value={animal.dentalRecords} />}
-                                    {animal.geneticTestResults && <InfoItem label="Genetic Test Results" value={animal.geneticTestResults} />}
-                                    {animal.chronicConditions && <InfoItem label="Chronic Conditions" value={animal.chronicConditions} />}
+                                    {!hidden('spayNeuterDate') && animal.spayNeuterDate && <InfoItem label={t('animalDetail.health.spayNeuterDate')} value={formatDate(animal.spayNeuterDate)} />}
+                                    {!hidden('heartwormStatus') && animal.heartwormStatus && <InfoItem label={t('animalDetail.health.heartwormStatus')} value={animal.heartwormStatus} />}
+                                    {!hidden('hipElbowScores') && animal.hipElbowScores && <InfoItem label={t('animalDetail.health.hipElbowScores')} value={animal.hipElbowScores} />}
+                                    {!hidden('eyeClearance') && animal.eyeClearance && <InfoItem label={t('animalDetail.health.eyeClearance')} value={animal.eyeClearance} />}
+                                    {!hidden('cardiacClearance') && animal.cardiacClearance && <InfoItem label={t('animalDetail.health.cardiacClearance')} value={animal.cardiacClearance} />}
+                                    {!hidden('dentalRecords') && animal.dentalRecords && <InfoItem label={t('animalDetail.health.dentalRecords')} value={animal.dentalRecords} />}
+                                    {animal.geneticTestResults && <InfoItem label={t('animalDetail.health.geneticTestResults')} value={animal.geneticTestResults} />}
+                                    {animal.chronicConditions && <InfoItem label={t('animalDetail.health.chronicConditions')} value={animal.chronicConditions} />}
                                 </div>
                             )}
                         </div>
                     )}
                 </InfoCard>
                 {/* End of Life Card */}
-                <InfoCard title="End of Life Information" icon={<Scale size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.health.endOfLifeInformation')} icon={<Scale size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {(animal.deceasedDate || animal.causeOfDeath || animal.necropsyResults || animal.endOfLifeCareNotes) ? (
                         <div className="space-y-3">
-                            {animal.deceasedDate && <InfoItem label={animal.status === 'Culled' ? 'Culled Date' : 'Deceased Date'} value={formatDate(animal.deceasedDate)} />}
-                            {animal.causeOfDeath && <InfoItem label="Cause of Death" value={animal.causeOfDeath} />}
-                            {animal.necropsyResults && <InfoItem label="Necropsy Results" value={animal.necropsyResults} />}
-                            {animal.endOfLifeCareNotes && <InfoItem label="End of Life Care Notes">
+                            {animal.deceasedDate && <InfoItem label={animal.status === 'Culled' ? t('animalDetail.health.culledDate') : t('animalDetail.health.deceasedDate')} value={formatDate(animal.deceasedDate)} />}
+                            {animal.causeOfDeath && <InfoItem label={t('animalDetail.health.causeOfDeath')} value={animal.causeOfDeath} />}
+                            {animal.necropsyResults && <InfoItem label={t('animalDetail.health.necropsyResults')} value={animal.necropsyResults} />}
+                            {animal.endOfLifeCareNotes && <InfoItem label={t('animalDetail.health.endOfLifeCareNotes')}>
                                 <p className="whitespace-pre-wrap">{animal.endOfLifeCareNotes}</p>
                             </InfoItem>}
                         </div>
                     ) : (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">No end of life information recorded.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noEndOfLifeInformationRecorded')}</p>
                     )}
                 </InfoCard>
             </div>

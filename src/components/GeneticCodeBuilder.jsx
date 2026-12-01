@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Info, HelpCircle } from 'lucide-react';
 import { calculatePhenotype, GENE_LOCI, MOUSE_POSSIBLE_HET_LOCI, getLastMousePhenotypeBreakdown } from './GeneticsCalculator';
 import { matchFancyRatPhenotype, RAT_GENE_LOCI, RAT_POSSIBLE_HET_LOCI } from '../data/fancyRatPhenotypeRules';
@@ -10,24 +11,25 @@ import { matchBallPythonPhenotype, BALL_PYTHON_GENE_LOCI, getBallPythonComboLabe
 // Shared "Possible Hets" (unconfirmed/probability-based carrier) editor used across every species'
 // genetic code builder modal. Lets a breeder note e.g. "66% Het. Clown" without asserting a
 // confirmed genotype.
-function PossibleHetsEditor({ possibleHets, lociList, onAdd, onChange, onRemove, title = 'Possible Hets' }) {
+function PossibleHetsEditor({ possibleHets, lociList, onAdd, onChange, onRemove, title }) {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-dark-surface p-4 rounded border border-gray-200 dark:border-dark-border">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{title}</h3>
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{title || t('animalForm.appearance.genetics.possibleHets')}</h3>
         <button
           type="button"
           onClick={onAdd}
           className="px-3 py-1 text-sm bg-gray-100 dark:bg-dark-card-bg hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded transition"
         >
-          + Add
+          + {t('animalForm.appearance.genetics.add')}
         </button>
       </div>
       <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3">
-        Unconfirmed carrier status (e.g. from a Het. x Het. pairing) • not a confirmed genotype, just a breeding-record note like "Het. Blue".
+        {t('animalForm.appearance.genetics.possibleHetsDescription')}
       </p>
       {possibleHets.length === 0 ? (
-        <p className="text-sm text-gray-400 dark:text-dark-text-muted">None added.</p>
+        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.noneAdded')}</p>
       ) : (
         <div className="space-y-2">
           {possibleHets.map((entry, index) => (
@@ -46,7 +48,7 @@ function PossibleHetsEditor({ possibleHets, lociList, onAdd, onChange, onRemove,
                 onClick={() => onRemove(index)}
                 className="px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition"
               >
-                Remove
+                {t('animalForm.appearance.genetics.remove')}
               </button>
             </div>
           ))}
@@ -250,6 +252,27 @@ export function parseMouseGeneticCode(codeString) {
 }
 
 const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityForm, possibleHets, onPossibleHetsChange, onSeedAppearance }) => {
+  const { t } = useTranslation();
+  const geneGroupKeys = {
+    'Color Genes': 'colorGenes',
+    'Marking Genes': 'markingGenes',
+    'Coat Genes': 'coatGenes',
+    'Ear Type': 'earType',
+    'Body Type': 'bodyType',
+    'Sex-Linked': 'sexLinked',
+    'Pattern Genes': 'patternGenes',
+    'Cinnamon / Black Pastel (multi-allelic)': 'cinnamonBlackPastel',
+    'Incomplete Dominant Genes': 'incompleteDominantGenes',
+    'Dominant Genes': 'dominantGenes',
+    'BEL Complex (Lesser/Mojave/Butter/Phantom/Daddy)': 'belComplex',
+    'Albino / Candy (multi-allelic)': 'albinoCandy',
+    'Lace / GHI (multi-allelic)': 'laceGhi',
+    'Recessive Genes': 'recessiveGenes',
+  };
+  const localizedGeneGroupLabel = (label) => {
+    const key = geneGroupKeys[label];
+    return key ? t(`animalForm.appearance.genetics.geneGroups.${key}`) : label;
+  };
   const [showBuilderModal, setShowBuilderModal] = useState(false);
   const [mode, setMode] = useState('visual'); // 'visual' or 'manual'
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -334,7 +357,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
           onClick={() => onSeedAppearance({ ...breakdown, carrierTraits })}
           className="px-2 py-1 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded transition"
         >
-          Seed to Appearance
+          {t('animalForm.appearance.genetics.seedAppearance')}
         </button>
       </div>
     );
@@ -346,13 +369,13 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
       <>
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">
-            Genetic Code
+            {t('animalForm.appearance.genetics.geneticCode')}
           </label>
           
           {/* Display current value + button */}
           <div className="flex gap-2">
             <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
-              {value || <span className="text-gray-400 dark:text-dark-text-muted">Not set</span>}
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
             </div>
             <div data-tutorial-target="genetic-code-add-btn">
               <button
@@ -360,7 +383,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 onClick={() => setShowBuilderModal(true)}
                 className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
               >
-              {value ? 'Edit Genes' : 'Add'}
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
             </button>
             </div>
           </div>
@@ -376,19 +399,19 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
                 {result.phenotype && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                     <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                   </div>
                 )}
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Possible Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
                   </div>
                 )}
@@ -398,7 +421,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
           })()}
 
           <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-            Click the button to use the visual gene selector
+            {t('animalForm.appearance.genetics.clickVisual')}
           </p>
         </div>
         
@@ -409,7 +432,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               {/* Header */}
               <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
                 <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">
-                  Genetic Code Builder - {species}
+                  {t('animalForm.appearance.genetics.builderTitle')}
                 </h2>
                 <div className="flex gap-2">
                   <div data-tutorial-target="switch-manual-btn">
@@ -418,7 +441,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       onClick={() => setMode(mode === 'visual' ? 'manual' : 'visual')}
                       className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                     >
-                    {mode === 'visual' ? 'Switch to Manual' : 'Switch to Visual'}
+                    {mode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
                   </button>
                   </div>
                   <div data-tutorial-target="genetic-cancel-btn">
@@ -427,7 +450,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       onClick={() => setShowBuilderModal(false)}
                       className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                     >
-                      Cancel
+                      {t('animalForm.cancel')}
                     </button>
                   </div>
                   <button
@@ -435,7 +458,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     onClick={handleSave}
                     className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
                   >
-                    Save Genetics
+                    {t('animalForm.appearance.genetics.saveGenetics')}
                   </button>
                 </div>
               </div>
@@ -452,7 +475,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                         <>
                           {result.phenotype && (
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                               <div className="text-base font-semibold text-blue-800 dark:text-blue-200">
                                 {result.phenotype}
                               </div>
@@ -460,21 +483,21 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           )}
                           {result.carriers && result.carriers.length > 0 && (
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                               <div className="text-sm text-blue-700 dark:text-blue-300">
                                 {result.carriers.join(', ')}
                               </div>
                             </div>
                           )}
                           <div>
-                            <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Genotype:</div>
+                            <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
                             <div className="font-mono text-base text-blue-800 dark:text-blue-200">
-                              {geneticCode || 'Select genes below...'}
+                              {geneticCode || t('animalForm.appearance.genetics.selectGenesBelow')}
                             </div>
                           </div>
                           {result.notes && result.notes.length > 0 && (
                             <div className="text-xs text-orange-600 dark:text-orange-400 italic">
-                              Note: {result.notes.join('; ')}
+                              {t('animalForm.appearance.genetics.note')} {result.notes.join('; ')}
                             </div>
                           )}
                         </>
@@ -485,7 +508,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                   <PossibleHetsEditor
                     possibleHets={mousePossibleHets}
                     lociList={MOUSE_POSSIBLE_HET_LOCI}
-                    title="Possible Carried Genes"
+                    title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
                     onAdd={() => addPossibleHetEntry(setMousePossibleHets, MOUSE_POSSIBLE_HET_LOCI)}
                     onChange={(index, field, val) => changePossibleHetEntry(setMousePossibleHets, index, field, val)}
                     onRemove={(index) => removePossibleHetEntry(setMousePossibleHets, index)}
@@ -493,7 +516,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
 
                   {/* All Genes (Color, Markings, Coat, etc.) */}
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">All Genes</h3>
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{t('animalForm.appearance.genetics.allGenes')}</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                       {['A', 'B', 'C', 'D', 'E', 'Ln', 'P', 'S', 'Bt', 'U', 'W', 'Spl', 'Rn', 'Si', 'Mobr', 'Go', 'Re', 'Sa', 'Rst', 'Fz', 'Nu'].map(locus => (
                         <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
@@ -522,8 +545,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     <div className="flex items-start gap-2">
                       <Info size={18} className="flex-shrink-0 mt-0.5" />
                       <div>
-                        <strong>Tip:</strong> Select the genotype for each gene that applies to your animal. 
-                        Leave genes blank if unknown or not applicable. The genetic code will be generated automatically.
+                        <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
                       </div>
                     </div>
                   </div>
@@ -532,12 +554,12 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                      Manual Entry
+                      {t('animalForm.appearance.genetics.manualEntry')}
                     </label>
                     <textarea
                       value={buildGeneticCode(genotype)}
                       onChange={handleManualChange}
-                      placeholder="e.g., A/A B/b C/C D/D E/E P/P"
+                      placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'A/A B/b C/C D/D E/E P/P' })}
                       className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
                       rows="4"
                     />
@@ -546,8 +568,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     <div className="flex items-start gap-2">
                       <Info size={18} className="flex-shrink-0 mt-0.5" />
                       <div>
-                        Enter genetic code manually in format: <code className="bg-white dark:bg-dark-card-bg px-1 rounded">A/A B/b C/C</code>
-                        <br />Use the Visual mode for easier selection with dropdowns.
+                        {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">A/A B/b C/C</code>
+                        <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                       </div>
                     </div>
                   </div>
@@ -588,17 +610,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
     return (
       <>
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Genetic Code</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
           <div className="flex gap-2">
             <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
-              {value || <span className="text-gray-400 dark:text-dark-text-muted">Not set</span>}
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
             </div>
             <button
               type="button"
               onClick={() => setShowRatBuilderModal(true)}
               className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
             >
-              {value ? 'Edit Genes' : 'Add'}
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
             </button>
           </div>
           {value && (() => {
@@ -612,19 +634,19 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
                 {result.phenotype && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                     <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                   </div>
                 )}
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Possible Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
                   </div>
                 )}
@@ -632,7 +654,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               </div>
             );
           })()}
-          <p className="text-xs text-gray-500 dark:text-dark-text-muted">Click the button to use the visual gene selector</p>
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
         </div>
 
         {showRatBuilderModal && (
@@ -641,28 +663,28 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
 
               {/* Header */}
               <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">Genetic Code Builder • Fancy Rat</h2>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setRatMode(ratMode === 'visual' ? 'manual' : 'visual')}
                     className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    {ratMode === 'visual' ? 'Switch to Manual' : 'Switch to Visual'}
+                    {ratMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowRatBuilderModal(false)}
                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    Cancel
+                    {t('animalForm.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleRatSave}
                     className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
                   >
-                    Save Genetics
+                    {t('animalForm.appearance.genetics.saveGenetics')}
                   </button>
                 </div>
               </div>
@@ -681,27 +703,27 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           <>
                             {result?.phenotype && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                                 <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                               </div>
                             )}
                             {result?.alternates && result.alternates.length > 0 && (
                               <div className="text-xs text-blue-700 dark:text-blue-400 italic">
-                                Also known as: {result.alternates.join(', ')}
+                                {t('animalForm.appearance.genetics.alsoKnownAs', { names: result.alternates.join(', ') })}
                               </div>
                             )}
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Genotype:</div>
-                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{ratCode || 'Select genes below…'}</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{ratCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
                             </div>
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                                 <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                               </div>
                             )}
                             {result?.notes && (
-                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">Note: {result.notes}</div>
+                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">{t('animalForm.appearance.genetics.note')} {result.notes}</div>
                             )}
                           </>
                         );
@@ -711,7 +733,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     <PossibleHetsEditor
                       possibleHets={ratPossibleHets}
                       lociList={RAT_POSSIBLE_HET_LOCI}
-                      title="Possible Carried Genes"
+                      title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
                       onAdd={() => addPossibleHetEntry(setRatPossibleHets, RAT_POSSIBLE_HET_LOCI)}
                       onChange={(index, field, val) => changePossibleHetEntry(setRatPossibleHets, index, field, val)}
                       onRemove={(index) => removePossibleHetEntry(setRatPossibleHets, index)}
@@ -720,7 +742,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     {/* Gene groups */}
                     {RAT_GENE_GROUPS.map(group => (
                       <div key={group.label}>
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{group.label}</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                           {group.loci.map(locus => (
                             <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
@@ -752,8 +774,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          <strong>Tip:</strong> Select the genotype for each gene that applies to your animal.
-                          Leave genes blank if unknown or not applicable. The genetic code is generated automatically.
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
                         </div>
                       </div>
                     </div>
@@ -761,11 +782,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">Manual Entry</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
                       <textarea
                         value={buildRatGeneticCode(ratGenotype)}
                         onChange={handleRatManualChange}
-                        placeholder="e.g., a/a m/m h/h Re/re du/du"
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'a/a m/m h/h Re/re du/du' })}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
                         rows="4"
                       />
@@ -774,8 +795,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          Enter genetic code manually in format: <code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a m/m h/h</code>
-                          <br />Use the Visual mode for easier selection with dropdowns.
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a m/m h/h</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                         </div>
                       </div>
                     </div>
@@ -825,17 +846,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
     return (
       <>
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Genetic Code</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
           <div className="flex gap-2">
             <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
-              {value || <span className="text-gray-400 dark:text-dark-text-muted">Not set</span>}
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
             </div>
             <button
               type="button"
               onClick={() => setShowHamsterBuilderModal(true)}
               className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
             >
-              {value ? 'Edit Genes' : 'Add'}
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
             </button>
           </div>
           {value && (() => {
@@ -849,19 +870,19 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
                 {result.phenotype && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                     <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                   </div>
                 )}
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Possible Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
                   </div>
                 )}
@@ -869,7 +890,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               </div>
             );
           })()}
-          <p className="text-xs text-gray-500 dark:text-dark-text-muted">Click the button to use the visual gene selector</p>
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
         </div>
 
         {showHamsterBuilderModal && (
@@ -878,28 +899,28 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
 
               {/* Header */}
               <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">Genetic Code Builder • Syrian Hamster</h2>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setHamsterMode(hamsterMode === 'visual' ? 'manual' : 'visual')}
                     className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    {hamsterMode === 'visual' ? 'Switch to Manual' : 'Switch to Visual'}
+                    {hamsterMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowHamsterBuilderModal(false)}
                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    Cancel
+                    {t('animalForm.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleHamsterSave}
                     className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
                   >
-                    Save Genetics
+                    {t('animalForm.appearance.genetics.saveGenetics')}
                   </button>
                 </div>
               </div>
@@ -918,22 +939,22 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           <>
                             {result?.phenotype && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                                 <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                               </div>
                             )}
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Genotype:</div>
-                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{hamsterCode || 'Select genes below…'}</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{hamsterCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
                             </div>
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                                 <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                               </div>
                             )}
                             {result?.notes && result.notes.length > 0 && (
-                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">Note: {result.notes.join('; ')}</div>
+                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">{t('animalForm.appearance.genetics.note')} {result.notes.join('; ')}</div>
                             )}
                           </>
                         );
@@ -943,7 +964,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     <PossibleHetsEditor
                       possibleHets={hamsterPossibleHets}
                       lociList={SYRIAN_HAMSTER_POSSIBLE_HET_LOCI}
-                      title="Possible Carried Genes"
+                      title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
                       onAdd={() => addPossibleHetEntry(setHamsterPossibleHets, SYRIAN_HAMSTER_POSSIBLE_HET_LOCI)}
                       onChange={(index, field, val) => changePossibleHetEntry(setHamsterPossibleHets, index, field, val)}
                       onRemove={(index) => removePossibleHetEntry(setHamsterPossibleHets, index)}
@@ -952,7 +973,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     {/* Gene groups */}
                     {HAMSTER_GENE_GROUPS.map(group => (
                       <div key={group.label}>
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{group.label}</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                           {group.loci.map(locus => (
                             <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
@@ -984,8 +1005,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          <strong>Tip:</strong> Select the genotype for each gene that applies to your animal.
-                          Leave genes blank if unknown or not applicable. The genetic code is generated automatically.
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
                         </div>
                       </div>
                     </div>
@@ -993,11 +1013,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">Manual Entry</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
                       <textarea
                         value={buildHamsterGeneticCode(hamsterGenotype)}
                         onChange={handleHamsterManualChange}
-                        placeholder="e.g., a/a d/d To/to Ba/ba"
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'a/a d/d To/to Ba/ba' })}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
                         rows="4"
                       />
@@ -1006,8 +1026,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          Enter genetic code manually in format: <code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d To/to</code>
-                          <br />Use the Visual mode for easier selection with dropdowns.
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d To/to</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                         </div>
                       </div>
                     </div>
@@ -1046,17 +1066,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
     return (
       <>
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Genetic Code</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
           <div className="flex gap-2">
             <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
-              {value || <span className="text-gray-400 dark:text-dark-text-muted">Not set</span>}
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
             </div>
             <button
               type="button"
               onClick={() => setShowCampbellsBuilderModal(true)}
               className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
             >
-              {value ? 'Edit Genes' : 'Add'}
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
             </button>
           </div>
           {value && (() => {
@@ -1070,19 +1090,19 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
                 {result.phenotype && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                     <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                   </div>
                 )}
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Possible Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
                   </div>
                 )}
@@ -1090,7 +1110,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               </div>
             );
           })()}
-          <p className="text-xs text-gray-500 dark:text-dark-text-muted">Click the button to use the visual gene selector</p>
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
         </div>
 
         {showCampbellsBuilderModal && (
@@ -1099,28 +1119,28 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
 
               {/* Header */}
               <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">Genetic Code Builder • Campbell's Dwarf Hamster</h2>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setCampbellsMode(campbellsMode === 'visual' ? 'manual' : 'visual')}
                     className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    {campbellsMode === 'visual' ? 'Switch to Manual' : 'Switch to Visual'}
+                    {campbellsMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowCampbellsBuilderModal(false)}
                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    Cancel
+                    {t('animalForm.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleCampbellsSave}
                     className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
                   >
-                    Save Genetics
+                    {t('animalForm.appearance.genetics.saveGenetics')}
                   </button>
                 </div>
               </div>
@@ -1139,17 +1159,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           <>
                             {result?.phenotype && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                                 <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                               </div>
                             )}
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Genotype:</div>
-                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{campbellsCode || 'Select genes below…'}</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{campbellsCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
                             </div>
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                                 <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                               </div>
                             )}
@@ -1161,7 +1181,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     <PossibleHetsEditor
                       possibleHets={campbellsPossibleHets}
                       lociList={CAMPBELLS_DWARF_HAMSTER_POSSIBLE_HET_LOCI}
-                      title="Possible Carried Genes"
+                      title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
                       onAdd={() => addPossibleHetEntry(setCampbellsPossibleHets, CAMPBELLS_DWARF_HAMSTER_POSSIBLE_HET_LOCI)}
                       onChange={(index, field, val) => changePossibleHetEntry(setCampbellsPossibleHets, index, field, val)}
                       onRemove={(index) => removePossibleHetEntry(setCampbellsPossibleHets, index)}
@@ -1170,7 +1190,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     {/* Gene groups */}
                     {CAMPBELLS_GENE_GROUPS.map(group => (
                       <div key={group.label}>
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{group.label}</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                           {group.loci.map(locus => (
                             <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
@@ -1202,8 +1222,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          <strong>Tip:</strong> Select the genotype for each gene that applies to your animal.
-                          Leave genes blank if unknown or not applicable. The genetic code is generated automatically.
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
                         </div>
                       </div>
                     </div>
@@ -1211,11 +1230,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">Manual Entry</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
                       <textarea
                         value={buildCampbellsGeneticCode(campbellsGenotype)}
                         onChange={handleCampbellsManualChange}
-                        placeholder="e.g., a/a d/d Mo/mo"
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'a/a d/d Mo/mo' })}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
                         rows="4"
                       />
@@ -1224,8 +1243,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          Enter genetic code manually in format: <code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d Mo/mo</code>
-                          <br />Use the Visual mode for easier selection with dropdowns.
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d Mo/mo</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                         </div>
                       </div>
                     </div>
@@ -1264,17 +1283,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
     return (
       <>
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Genetic Code</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
           <div className="flex gap-2">
             <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
-              {value || <span className="text-gray-400 dark:text-dark-text-muted">Not set</span>}
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
             </div>
             <button
               type="button"
               onClick={() => setShowRussianDwarfBuilderModal(true)}
               className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
             >
-              {value ? 'Edit Genes' : 'Add'}
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
             </button>
           </div>
           {value && (() => {
@@ -1288,19 +1307,19 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
                 {result.phenotype && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                     <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                   </div>
                 )}
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Possible Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
                   </div>
                 )}
@@ -1308,7 +1327,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               </div>
             );
           })()}
-          <p className="text-xs text-gray-500 dark:text-dark-text-muted">Click the button to use the visual gene selector</p>
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
         </div>
 
         {showRussianDwarfBuilderModal && (
@@ -1317,28 +1336,28 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
 
               {/* Header */}
               <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">Genetic Code Builder • Russian Dwarf Hamster</h2>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setRussianDwarfMode(russianDwarfMode === 'visual' ? 'manual' : 'visual')}
                     className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    {russianDwarfMode === 'visual' ? 'Switch to Manual' : 'Switch to Visual'}
+                    {russianDwarfMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowRussianDwarfBuilderModal(false)}
                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    Cancel
+                    {t('animalForm.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleRussianDwarfSave}
                     className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
                   >
-                    Save Genetics
+                    {t('animalForm.appearance.genetics.saveGenetics')}
                   </button>
                 </div>
               </div>
@@ -1357,17 +1376,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           <>
                             {result?.phenotype && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                                 <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
                               </div>
                             )}
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Genotype:</div>
-                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{russianDwarfCode || 'Select genes below…'}</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{russianDwarfCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
                             </div>
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                                 <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                               </div>
                             )}
@@ -1379,7 +1398,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     <PossibleHetsEditor
                       possibleHets={russianDwarfPossibleHets}
                       lociList={RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI}
-                      title="Possible Carried Genes"
+                      title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
                       onAdd={() => addPossibleHetEntry(setRussianDwarfPossibleHets, RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI)}
                       onChange={(index, field, val) => changePossibleHetEntry(setRussianDwarfPossibleHets, index, field, val)}
                       onRemove={(index) => removePossibleHetEntry(setRussianDwarfPossibleHets, index)}
@@ -1388,7 +1407,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     {/* Gene groups */}
                     {RUSSIAN_DWARF_GENE_GROUPS.map(group => (
                       <div key={group.label}>
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{group.label}</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                           {group.loci.map(locus => (
                             <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
@@ -1420,8 +1439,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          <strong>Tip:</strong> Select the genotype for each gene that applies to your animal.
-                          Leave genes blank if unknown or not applicable. The genetic code is generated automatically.
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
                         </div>
                       </div>
                     </div>
@@ -1429,11 +1447,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">Manual Entry</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
                       <textarea
                         value={buildRussianDwarfGeneticCode(russianDwarfGenotype)}
                         onChange={handleRussianDwarfManualChange}
-                        placeholder="e.g., a/a d/d Ma/ma"
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'a/a d/d Ma/ma' })}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
                         rows="4"
                       />
@@ -1442,8 +1460,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          Enter genetic code manually in format: <code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d Ma/ma</code>
-                          <br />Use the Visual mode for easier selection with dropdowns.
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d Ma/ma</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                         </div>
                       </div>
                     </div>
@@ -1502,17 +1520,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
     return (
       <>
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Genetic Code</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
           <div className="flex gap-2">
             <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
-              {value || <span className="text-gray-400 dark:text-dark-text-muted">Not set</span>}
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
             </div>
             <button
               type="button"
               onClick={() => setShowBallPythonBuilderModal(true)}
               className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
             >
-              {value ? 'Edit Genes' : 'Add'}
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
             </button>
           </div>
           {value && (() => {
@@ -1526,13 +1544,13 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
                 {displayName && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                     <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{displayName}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
                   <div>
-                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Possible Carried Genes:</div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
                     <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
                   </div>
                 )}
@@ -1540,7 +1558,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
               </div>
             );
           })()}
-          <p className="text-xs text-gray-500 dark:text-dark-text-muted">Click the button to use the visual gene selector</p>
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
         </div>
 
         {showBallPythonBuilderModal && (
@@ -1549,28 +1567,28 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
 
               {/* Header */}
               <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">Genetic Code Builder • Ball Python</h2>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setBallPythonMode(ballPythonMode === 'visual' ? 'manual' : 'visual')}
                     className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    {ballPythonMode === 'visual' ? 'Switch to Manual' : 'Switch to Visual'}
+                    {ballPythonMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowBallPythonBuilderModal(false)}
                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
                   >
-                    Cancel
+                    {t('animalForm.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleBallPythonSave}
                     className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
                   >
-                    Save Genetics
+                    {t('animalForm.appearance.genetics.saveGenetics')}
                   </button>
                 </div>
               </div>
@@ -1593,17 +1611,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           <>
                             {displayName && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Phenotype:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
                                 <div className={`text-base font-semibold ${displayName.includes('LETHAL') ? 'text-red-600' : 'text-blue-800 dark:text-blue-200'}`}>{displayName}</div>
                               </div>
                             )}
                             <div>
-                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Genotype:</div>
-                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{ballPythonCode || 'Select genes below…'}</div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{ballPythonCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
                             </div>
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
-                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">Carried Genes:</div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                                 <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
                               </div>
                             )}
@@ -1615,20 +1633,20 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     {/* Possible Hets (unconfirmed/probability-based carrier notes) */}
                     <div className="bg-white dark:bg-dark-surface p-4 rounded border border-gray-200 dark:border-dark-border">
                       <div className="flex justify-between items-center mb-2">
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">Possible Hets</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.possibleHets')}</h3>
                         <button
                           type="button"
                           onClick={handleAddPossibleHet}
                           className="px-3 py-1 text-sm bg-gray-100 dark:bg-dark-card-bg hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded transition"
                         >
-                          + Add
+                          + {t('animalForm.appearance.genetics.add')}
                         </button>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3">
-                        Unconfirmed carrier status (e.g. from a Het. x Het. pairing) • not a confirmed genotype, just a breeding-record note like "66% Het. Clown".
+                        {t('animalForm.appearance.genetics.possibleHetsBallPythonDescription')}
                       </p>
                       {ballPythonPossibleHets.length === 0 ? (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">None added.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.noneAdded')}</p>
                       ) : (
                         <div className="space-y-2">
                           {ballPythonPossibleHets.map((entry, index) => (
@@ -1656,7 +1674,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                                 onClick={() => handleRemovePossibleHet(index)}
                                 className="px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition"
                               >
-                                Remove
+                                {t('animalForm.appearance.genetics.remove')}
                               </button>
                             </div>
                           ))}
@@ -1667,7 +1685,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                     {/* Gene groups */}
                     {BALL_PYTHON_GENE_GROUPS.map(group => (
                       <div key={group.label}>
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{group.label}</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                           {group.loci.map(locus => (
                             <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
@@ -1699,8 +1717,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          <strong>Tip:</strong> Select the genotype for each gene that applies to your animal.
-                          Leave genes blank if unknown or not applicable. The genetic code is generated automatically.
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
                         </div>
                       </div>
                     </div>
@@ -1708,11 +1725,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">Manual Entry</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
                       <textarea
                         value={buildBallPythonGeneticCode(ballPythonGenotype)}
                         onChange={handleBallPythonManualChange}
-                        placeholder="e.g., Pas/pas Sp/sp pi/pi"
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'Pas/pas Sp/sp pi/pi' })}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
                         rows="4"
                       />
@@ -1721,8 +1738,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                       <div className="flex items-start gap-2">
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
-                          Enter genetic code manually in format: <code className="bg-white dark:bg-dark-card-bg px-1 rounded">Pas/pas Sp/sp pi/pi</code>
-                          <br />Use the Visual mode for easier selection with dropdowns.
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">Pas/pas Sp/sp pi/pi</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                         </div>
                       </div>
                     </div>
@@ -1740,14 +1757,14 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">
-        Genetic Code
+        {t('animalForm.appearance.genetics.geneticCode')}
       </label>
       
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="e.g., A/A B/b C/C or custom format for your species"
+        placeholder={t('animalForm.appearance.genetics.customCodePlaceholder', { code: 'A/A B/b C/C' })}
         className="w-full p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary font-mono text-sm"
       />
       
@@ -1756,17 +1773,17 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
           <HelpCircle size={16} className="flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <div className="font-medium mb-1">
-              Genetic data for {species} is not yet available
+              {t('animalForm.appearance.genetics.communityUnavailable')}
             </div>
             <div className="mb-2">
-              For now, you can enter genetic information manually. If you know the genetics for this species, please help the community!
+              {t('animalForm.appearance.genetics.communityMessage')}
             </div>
             <button
               type="button"
               onClick={onOpenCommunityForm}
               className="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded text-xs font-medium transition"
             >
-              Submit Genetics Info for {species}
+              {t('animalForm.appearance.genetics.submitGeneticsInfo')}
             </button>
           </div>
         </div>
