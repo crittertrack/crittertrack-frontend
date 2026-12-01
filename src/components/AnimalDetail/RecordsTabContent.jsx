@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileCheck, Key, Ban, Tag, Home, Users, Trophy, Medal, Target, FileText, Download } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
 import { Link as RouterLink } from 'react-router-dom';
@@ -16,6 +17,7 @@ const parseJsonArrayField = (data) => {
 };
 
 export const RecordsTabContent = ({ animal }) => {
+    const { t } = useTranslation();
 
     const hasLicensing = animal.licenseNumber || animal.licenseJurisdiction;
     const hasLegal = animal.insurance || animal.legalStatus;
@@ -39,7 +41,7 @@ export const RecordsTabContent = ({ animal }) => {
             <div className="space-y-6">
                 <div className="flex flex-col items-center justify-center h-64 bg-gray-50 dark:bg-dark-surface rounded-lg text-gray-400 dark:text-dark-text-muted">
                     <FileCheck size={48} className="mb-2" />
-                    <p className="text-sm">No records available for this animal.</p>
+                    <p className="text-sm">{t('animalDetail.records.noRecords')}</p>
                 </div>
             </div>
         );
@@ -47,10 +49,10 @@ export const RecordsTabContent = ({ animal }) => {
 
     return (
         <div className="space-y-6">
-            <InfoCard title="Licensing & Permits" icon={<Key size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.records.licensingAndPermits')} icon={<Key size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasLicensing
                     ? <dl className="space-y-4">
-                          {animal.licenseNumber && <InfoItem label="License Number" value={animal.licenseNumber} />}
+                          {animal.licenseNumber && <InfoItem label={t('animalDetail.records.licenseNumber')} value={animal.licenseNumber} />}
                           {animal.licenseJurisdiction && <InfoItem label="License Jurisdiction" value={animal.licenseJurisdiction} />}
                       </dl>
                     : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No licensing or permit information recorded.</p>}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Loader2, ScrollText, Mars, Venus } from 'lucide-react';
 import { PedigreeChart } from '../AnimalForm';
@@ -7,6 +8,7 @@ import { formatDate } from '../../utils/dateFormatter';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
 
 export const PedigreeTabContent = ({ animal, API_BASE_URL, authToken, onViewAnimal }) => {
+    const { t } = useTranslation();
     const [generations, setGenerations] = useState(4); // Default to 4 generations for inline view
     const [isVerticalView, setIsVerticalView] = useState(false); // Default to horizontal
     const [mpLoading, setMpLoading] = useState(false); // State for manual pedigree data loading
@@ -125,7 +127,7 @@ export const PedigreeTabContent = ({ animal, API_BASE_URL, authToken, onViewAnim
             <div className="flex items-center justify-center h-64 bg-gray-50 dark:bg-dark-surface rounded-lg">
                 <div className="flex items-center gap-2 text-gray-400 dark:text-dark-text-muted">
                     <Loader2 size={18} className="animate-spin" />
-                    <span className="text-sm">Loading Ancestry...</span>
+                    <span className="text-sm">{t('animalDetail.pedigree.loadingAncestry')}</span>
                 </div>
             </div>
         );
@@ -192,13 +194,13 @@ export const PedigreeTabContent = ({ animal, API_BASE_URL, authToken, onViewAnim
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 flex-wrap">
                 <button onClick={() => setShowHorizCert(true)} className="px-4 py-2 text-sm rounded-lg bg-primary dark:bg-dark-primary text-black border border-primary/40 hover:bg-primary/90 transition flex items-center gap-1.5 font-semibold shadow-sm">
-                    <ScrollText size={16} /> Open Horizontal Certificate
+                    <ScrollText size={16} /> {t('animalDetail.pedigree.openHorizontalCertificate')}
                 </button>
                 <button onClick={() => setShowVertCert(true)} className="px-4 py-2 text-sm rounded-lg bg-accent hover:bg-accent/90 text-white border border-accent/40 transition flex items-center gap-1.5 font-semibold shadow-sm">
-                    <ScrollText size={16} /> Open Vertical Certificate
+                    <ScrollText size={16} /> {t('animalDetail.pedigree.openVerticalCertificate')}
                 </button>
                 <button onClick={() => setShowFamilyTree(true)} className="px-4 py-2 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-400 transition flex items-center gap-1.5 font-semibold shadow-sm">
-                    <ScrollText size={16} /> Open Family Tree
+                    <ScrollText size={16} /> {t('animalDetail.pedigree.openFamilyTree')}
                 </button>
                 </div>
             {showHorizCert && <PedigreeChart animalId={animal.id_public} API_BASE_URL={API_BASE_URL} authToken={authToken} onClose={() => setShowHorizCert(false)} manualData={mpEnrichedData} onViewAnimal={onViewAnimal} />}
@@ -209,7 +211,7 @@ export const PedigreeTabContent = ({ animal, API_BASE_URL, authToken, onViewAnim
                         {/* Zero-height sticky row keeps the Close button pinned to the top-right
                             without pushing the tree down. */}
                         <div className="sticky top-2 z-20 h-0 flex justify-end pr-2">
-                            <button onClick={() => { setShowFamilyTree(false); setTreeFocusId(animal.id_public); }} className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300">Close</button>
+                            <button onClick={() => { setShowFamilyTree(false); setTreeFocusId(animal.id_public); }} className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300">{t('animalDetail.pedigree.close')}</button>
                         </div>
                         <DirectParentTree focusAnimalId={treeFocusId} authToken={authToken} onNodeClick={setTreeFocusId} onViewAnimal={handleViewAnimal} />
                     </div>
@@ -217,32 +219,32 @@ export const PedigreeTabContent = ({ animal, API_BASE_URL, authToken, onViewAnim
             )}
             <div className="mt-6 space-y-4">
                 <div>
-                    <p className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wider mb-2">Parents (Gen 1)</p>
+                    <p className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wider mb-2">{t('animalDetail.pedigree.parentsGen1')}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {renderSlot('sire', 'Sire')}
-                        {renderSlot('dam', 'Dam')}
+                        {renderSlot('sire', t('animalDetail.pedigree.sire'))}
+                        {renderSlot('dam', t('animalDetail.pedigree.dam'))}
                     </div>
                 </div>
                 <div>
-                    <p className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wider mb-2">Grandparents (Gen 2)</p>
+                    <p className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wider mb-2">{t('animalDetail.pedigree.grandparentsGen2')}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                        {renderSlot('sireSire', 'Paternal Grandsire')}
-                        {renderSlot('sireDam', 'Paternal Granddam')}
-                        {renderSlot('damSire', 'Maternal Grandsire')}
-                        {renderSlot('damDam', 'Maternal Granddam')}
+                        {renderSlot('sireSire', t('animalDetail.pedigree.paternalGrandsire'))}
+                        {renderSlot('sireDam', t('animalDetail.pedigree.paternalGranddam'))}
+                        {renderSlot('damSire', t('animalDetail.pedigree.maternalGrandsire'))}
+                        {renderSlot('damDam', t('animalDetail.pedigree.maternalGranddam'))}
                     </div>
                 </div>
                 <div>
-                    <p className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wider mb-2">Great-Grandparents (Gen 3)</p>
+                    <p className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wider mb-2">{t('animalDetail.pedigree.greatGrandparentsGen3')}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                            {renderSlot('sireSireSire', 'PGS Great Grandsire')}
-                            {renderSlot('sireDamSire', 'PGD Great Grandsire')}
-                            {renderSlot('damSireSire', 'MGS Great Grandsire')}
-                            {renderSlot('damDamSire', 'MGD Great Grandsire')}
-                            {renderSlot('sireSireDam', 'PGS Great Granddam')}
-                            {renderSlot('sireDamDam', 'PGD Great Granddam')}
-                            {renderSlot('damSireDam', 'MGS Great Granddam')}
-                            {renderSlot('damDamDam', 'MGD Great Granddam')} 
+                            {renderSlot('sireSireSire', t('animalDetail.pedigree.pgsGreatGrandsire'))}
+                            {renderSlot('sireDamSire', t('animalDetail.pedigree.pgdGreatGrandsire'))}
+                            {renderSlot('damSireSire', t('animalDetail.pedigree.mgsGreatGrandsire'))}
+                            {renderSlot('damDamSire', t('animalDetail.pedigree.mgdGreatGrandsire'))}
+                            {renderSlot('sireSireDam', t('animalDetail.pedigree.pgsGreatGranddam'))}
+                            {renderSlot('sireDamDam', t('animalDetail.pedigree.pgdGreatGranddam'))}
+                            {renderSlot('damSireDam', t('animalDetail.pedigree.mgsGreatGranddam'))}
+                            {renderSlot('damDamDam', t('animalDetail.pedigree.mgdGreatGranddam'))}
                     </div>
                 </div>
             </div>

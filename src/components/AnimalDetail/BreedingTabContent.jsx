@@ -1,10 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Leaf, RefreshCw, Mars, Venus } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
 import { InfoCard, InfoItem } from './DashboardComponents';
 import { isFieldHiddenForSpecies, getFieldLabel } from '../../utils/speciesFieldTemplates';
 
 export const BreedingTabContent = ({ animal }) => {
+    const { t } = useTranslation();
     const species = animal.species;
     const hidden = (field) => isFieldHiddenForSpecies(field, species);
     const label = (field, def) => getFieldLabel(field, species, def);
@@ -22,35 +24,35 @@ export const BreedingTabContent = ({ animal }) => {
         return (
             <div className="flex flex-col items-center justify-center h-64 bg-gray-50 dark:bg-dark-surface rounded-lg text-gray-400 dark:text-dark-text-muted">
                 <Leaf size={48} className="mb-2" />
-                <p className="text-sm">No fertility information recorded.</p>
+                <p className="text-sm">{t('animalDetail.breeding.noFertilityInformation')}</p>
             </div>
         );
     }
 
     return (
         <div className="space-y-6">
-                <InfoCard title="Reproductive Status" icon={<Leaf size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.breeding.reproductiveStatus')} icon={<Leaf size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {hasReproStatus ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {!hidden('isNeutered') && <InfoItem label="Neutered/Spayed" value={animal.isNeutered ? 'Yes' : 'No'} />}
-                            <InfoItem label="Infertile" value={animal.isInfertile ? 'Yes' : 'No'} />
-                            {!animal.isNeutered && !animal.isInfertile && <InfoItem label="In Mating" value={animal.isInMating ? 'Yes' : 'No'} />}
-                            {!animal.isNeutered && !animal.isInfertile && <InfoItem label="Planned Mating" value={animal.isPlannedMating ? 'Yes' : 'No'} />}
+                            {!hidden('isNeutered') && <InfoItem label={t('animalDetail.breeding.neuteredSpayed')} value={animal.isNeutered ? t('animalDetail.breeding.yes') : t('animalDetail.breeding.no')} />}
+                            <InfoItem label={t('animalDetail.breeding.infertile')} value={animal.isInfertile ? t('animalDetail.breeding.yes') : t('animalDetail.breeding.no')} />
+                            {!animal.isNeutered && !animal.isInfertile && <InfoItem label={t('animalDetail.breeding.inMating')} value={animal.isInMating ? t('animalDetail.breeding.yes') : t('animalDetail.breeding.no')} />}
+                            {!animal.isNeutered && !animal.isInfertile && <InfoItem label={t('animalDetail.breeding.plannedMating')} value={animal.isPlannedMating ? t('animalDetail.breeding.yes') : t('animalDetail.breeding.no')} />}
                             {isFemale && !animal.isNeutered && <InfoItem label={label('isPregnant', 'Pregnant')} value={animal.isPregnant ? 'Yes' : 'No'} />}
                             {isFemale && !animal.isNeutered && !hidden('isNursing') && <InfoItem label="Nursing" value={animal.isNursing ? 'Yes' : 'No'} />}
                             {animal.reproductiveStateOverride && (
                                 <div className="p-2 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-400">
-                                    <p className="text-xs font-semibold text-purple-700 dark:text-purple-300">Reproductive State Override</p>
+                                    <p className="text-xs font-semibold text-purple-700 dark:text-purple-300">{t('animalDetail.breeding.reproductiveStateOverride')}</p>
                                     {animal.reproductiveStateOverrideReason && <p className="text-sm text-purple-900">{animal.reproductiveStateOverrideReason}</p>}
                                 </div>
                             )}
                         </div>
-                    ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No reproductive status information recorded.</p>}
+                    ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.breeding.noReproductiveStatus')}</p>}
                 </InfoCard>
-                <InfoCard title="Estrus/Cycle Information" icon={<RefreshCw size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.breeding.estrusCycleInformation')} icon={<RefreshCw size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {!hidden('heatStatus') && (hasCycleInfo || isFemale) ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {animal.heatStatus && <InfoItem label="Heat Status" value={animal.heatStatus} />}
+                            {animal.heatStatus && <InfoItem label={t('animalDetail.breeding.heatStatus')} value={animal.heatStatus} />}
                             {animal.lastHeatDate && <InfoItem label="Last Heat Date" value={formatDate(animal.lastHeatDate)} />}
                             {animal.lastReproductiveEventDate && <InfoItem label="Last Reproductive Event Date" value={formatDate(animal.lastReproductiveEventDate)} />}
                             {animal.ovulationDate && <InfoItem label="Ovulation Date" value={formatDate(animal.ovulationDate)} />}

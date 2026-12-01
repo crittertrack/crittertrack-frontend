@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Calendar, Clock, Star, MessageSquare, Heart, Stethoscope, Droplets, Shield, Users, User, Target, Trash2, Trophy, UtensilsCrossed, FileEdit } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
@@ -72,7 +73,9 @@ export const renderBoldText = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((segm
         : <React.Fragment key={i}>{segment}</React.Fragment>
 ));
 
-const TimelineEvent = ({ event, notes, isPinned }) => (
+const TimelineEvent = ({ event, notes, isPinned }) => {
+    const { t } = useTranslation();
+    return (
     <div className="relative pl-10 pb-6 group">
         {/* Vertical line */}
         <div className="absolute top-3 left-4 -ml-px h-full w-0.5 bg-purple-500 group-last:hidden"></div>
@@ -100,7 +103,7 @@ const TimelineEvent = ({ event, notes, isPinned }) => (
                         <div key={note.id} className="text-xs bg-blue-50 dark:bg-blue-900/20 p-2 rounded border border-blue-300">
                             <div className="flex gap-1 mb-1 items-center text-blue-800 dark:text-blue-300 font-medium">
                                 <MessageSquare size={12} />
-                                <span>Note</span>
+                                <span>{t('animalDetail.timeline.note')}</span>
                             </div>
                             <p className="text-gray-800 dark:text-dark-text">{note.noteText}</p>
                             <p className="text-gray-600 dark:text-dark-text-secondary text-[10px] mt-1">{formatDate(note.dateAdded)}</p>
@@ -110,7 +113,8 @@ const TimelineEvent = ({ event, notes, isPinned }) => (
             )}
         </div>
     </div>
-);
+    );
+};
 
 // Aggregate all timeline events for a single animal, given its already-fetched AnimalLog docs.
 // Standalone (not a hook/component) so other views (e.g. the Dashboard tab's "Recent Activity"
@@ -490,6 +494,7 @@ export const useAnimalTimelineEvents = (animal, API_BASE_URL, authToken) => {
 };
 
 export const TimelineTabContent = ({ animal, API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const timelineNotes = parseJsonArrayField(animal.timelineNotes) || [];
     const pinnedEvents = parseJsonArrayField(animal.pinnedEvents) || [];
     const allEvents = useAnimalTimelineEvents(animal, API_BASE_URL, authToken);
@@ -500,7 +505,7 @@ export const TimelineTabContent = ({ animal, API_BASE_URL, authToken }) => {
         return (
             <div className="bg-white dark:bg-dark-card-bg rounded-lg p-6 flex flex-col items-center justify-center h-64 text-gray-400 dark:text-dark-text-muted">
                 <Calendar size={48} className="mb-2" />
-                <p className="text-sm">No timeline events recorded.</p>
+                <p className="text-sm">{t('animalDetail.timeline.noTimelineEvents')}</p>
             </div>
         );
     }
@@ -508,8 +513,8 @@ export const TimelineTabContent = ({ animal, API_BASE_URL, authToken }) => {
     return (
         <div className="bg-white dark:bg-dark-card-bg rounded-lg p-6 space-y-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-dark-text mb-4">
-                <Clock size={18} className="inline-block align-middle mr-2" /> 
-                Animal Timeline
+                <Clock size={18} className="inline-block align-middle mr-2" />
+                {t('animalDetail.timeline.animalTimeline')}
             </h3>
 
             <div className="max-w-3xl mx-auto space-y-4">
@@ -517,7 +522,7 @@ export const TimelineTabContent = ({ animal, API_BASE_URL, authToken }) => {
                 {pinnedEventsList.length > 0 && (
                     <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4 border border-yellow-200 dark:border-yellow-700/60">
                         <h4 className="text-sm font-semibold text-yellow-900 uppercase mb-4 flex items-center gap-2">
-                            <Star size={14} fill="currentColor" /> Pinned Events
+                            <Star size={14} fill="currentColor" /> {t('animalDetail.timeline.pinnedEvents')}
                         </h4>
                         <div className="space-y-3">
                             {pinnedEventsList.map((event) => (
@@ -536,7 +541,7 @@ export const TimelineTabContent = ({ animal, API_BASE_URL, authToken }) => {
                 {regularEventsList.length > 0 && (
                     <div>
                         {pinnedEventsList.length > 0 && (
-                            <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase mb-4">All Events</h4>
+                            <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase mb-4">{t('animalDetail.timeline.allEvents')}</h4>
                         )}
                         <div className="space-y-3">
                             {regularEventsList.map((event) => (
