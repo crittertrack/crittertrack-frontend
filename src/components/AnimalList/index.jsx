@@ -28,7 +28,7 @@ import { isHealthEnclosurePurpose } from '../../utils/enclosurePurpose';
 import { computeIsInTreatment, HEALTH_STATUS_TEXT_COLORS, remapLegacyHealthStatus } from '../../utils/medicalStatus';
 import EnclosureModal from '../EnclosureModal';
 import LocationManagerModal from './LocationManagerModal';
-import AssignHealthStatusModal from './AssignHealthStatusModal';
+import AssignHealthStatusModal, { QUARANTINE_TYPES } from './AssignHealthStatusModal';
 
 import { getSpeciesLatinName } from '../../utils/speciesUtils';
 import { prefetchPedigreeTree } from '../AnimalForm';
@@ -167,15 +167,8 @@ const ANIMAL_VIEW_INFO = {
             {PIN_TAB_HINT}
         </>
     },
-    reproduction: { title: 'Reproduction', lessonId: 'reproduction-tracking', body: <>
-        <p>Track planned matings, active pairings, pregnancies, and nursing litters in one place.</p>
-        <p>This tab tracks the animals themselves (mating/pregnant/nursing status) • the actual litters, offspring counts, and birth records are tracked in Litter Management.</p>
-        {PIN_TAB_HINT}
-    </> },
-    health: { title: 'Health', lessonId: 'health-tracking', body: <>
-        <p>Monitor animals in quarantine or under treatment, and assign health statuses to one or more animals at once.</p>
-        {PIN_TAB_HINT}
-    </> },
+    reproduction: { lessonId: 'reproduction-tracking' },
+    health: { lessonId: 'health-tracking' },
     feeding: { title: 'Feeding & Care', lessonId: 'feeding-care', body: <>
         <p>Track feeding schedules, grooming/training routines, and any custom care tasks you've set up.</p>
         {PIN_TAB_HINT}
@@ -260,11 +253,12 @@ const formatDateDisplay = (dateStr) => {
 };
 
 const BreedingLineManagerModal = ({ lines, onClose, onClearLine }) => {
+    const { t } = useTranslation();
     return (
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60" onClick={onClose}>
             <div className="bg-white dark:bg-dark-card-bg rounded-lg shadow-xl p-4 w-full max-w-md" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center mb-3 pb-3 border-b dark:border-dark-text-muted">
-                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">Manage Breeding Lines</h3>
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('reproduction.manageLines')}</h3>
                     <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-dark-surface-hover"><X size={20} /></button>
                 </div>
                 <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
@@ -274,13 +268,13 @@ const BreedingLineManagerModal = ({ lines, onClose, onClearLine }) => {
                                 <span style={breedingLineBgStyle(line.color)} className="w-4 h-4 rounded-full border border-gray-300 dark:border-dark-text-muted"></span>
                                 <span className="font-medium text-gray-800 dark:text-dark-text">{line.name}</span>
                             </div>
-                            <button onClick={() => onClearLine(line.id)} className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" title="Clear line name and unassign from all animals">
+                            <button onClick={() => onClearLine(line.id)} className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" title={t('reproduction.clearLine')}>
                                 <Trash2 size={16} />
                             </button>
                         </div>
                     ))}
                     {(lines || []).filter(l => l.name).length === 0 && (
-                        <p className="text-sm text-gray-500 dark:text-dark-text-secondary text-center py-4">No named breeding lines to manage.</p>
+                        <p className="text-sm text-gray-500 dark:text-dark-text-secondary text-center py-4">{t('reproduction.noNamedLines')}</p>
                     )}
                 </div>
             </div>
@@ -2582,7 +2576,14 @@ useEffect(() => {
         const failures = results.filter(r => r.status === 'rejected');
         if (failures.length > 0) {
             console.error('Failed to assign health status to some animals:', failures);
-            showModalMessage('Partial Failure', `Assigned to ${selectedIds.length - failures.length} of ${selectedIds.length} animal(s). ${failures.length} failed ✗ please refresh and try again.`);
+            showModalMessage(
+                t('health.partialFailureTitle'),
+                t('health.partialFailureMessage', {
+                    succeeded: selectedIds.length - failures.length,
+                    total: selectedIds.length,
+                    failed: failures.length,
+                })
+            );
             fetchAllAnimals();
         }
     };
@@ -3724,16 +3725,16 @@ useEffect(() => {
                                                     <table className="min-w-full text-xs divide-y divide-gray-200 dark:divide-dark-border">
                                                         <thead className="bg-gray-50 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary uppercase text-[10px]">
                                                             <tr>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.animal')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.animal')}</th>
                                                                 <th className="px-3 py-2 text-left font-semibold">{t('animalList.species')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.variety')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.enclosure')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lifeStage')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.variety')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.enclosure')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.lifeStage')}</th>
                                                                 <th className="px-3 py-2 text-left font-semibold">{t('animalList.status')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.health')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.birthdateAge')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lines')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.tags')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.health')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.birthdateAge')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.lines')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.tags')}</th>
                                                                 <th className="px-3 py-2 text-right w-12"></th>
                                                             </tr>
                                                         </thead>
@@ -3830,16 +3831,16 @@ useEffect(() => {
                                                     <table className="min-w-full text-xs divide-y divide-gray-200 dark:divide-dark-border">
                                                         <thead className="bg-gray-50 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary uppercase text-[10px]">
                                                             <tr>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.animal')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.animal')}</th>
                                                                 <th className="px-3 py-2 text-left font-semibold">{t('animalList.species')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.variety')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.enclosure')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lifeStage')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.variety')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.enclosure')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.lifeStage')}</th>
                                                                 <th className="px-3 py-2 text-left font-semibold">{t('animalList.status')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.health')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.birthdateAge')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lines')}</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.tags')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.health')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.birthdateAge')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.lines')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalHome.tags')}</th>
                                                                 <th className="px-3 py-2 text-right w-12"></th>
                                                             </tr>
                                                         </thead>
@@ -4047,14 +4048,14 @@ useEffect(() => {
         return (
             <div className="mb-6">
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 items-start">
-                    <StatCard icon={<Calendar size={32} className="text-indigo-800 dark:text-indigo-200" />} label="Animals in Planned Mating" value={plannedMatingList.length} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" onClick={() => setAnimalView('reproduction')} />
-                    <StatCard icon={<Hourglass size={32} className="text-sky-800 dark:text-sky-200" />} label="Animals In Mating" value={matingList.length} colorClass="bg-sky-100 dark:bg-sky-900/30 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200" onClick={() => setAnimalView('reproduction')} />
-                    <StatCard icon={<ScanHeart size={32} className="text-pink-800 dark:text-pink-200" />} label="Animals Pregnant" value={pregnantList.length} colorClass="bg-pink-100 dark:bg-pink-900/30 text-pink-900 dark:bg-pink-900/30 dark:text-pink-200" onClick={() => setAnimalView('reproduction')} />
-                    <StatCard icon={<Droplet size={32} className="text-violet-800 dark:text-violet-200" />} label="Animals Nursing" value={nursingList.length} colorClass="bg-violet-100 dark:bg-violet-900/30 text-violet-900 dark:bg-violet-900/30 dark:text-violet-200" onClick={() => setAnimalView('reproduction')} />
+                    <StatCard icon={<Calendar size={32} className="text-indigo-800 dark:text-indigo-200" />} label={t('reproduction.plannedMatingAnimals')} value={plannedMatingList.length} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" onClick={() => setAnimalView('reproduction')} />
+                    <StatCard icon={<Hourglass size={32} className="text-sky-800 dark:text-sky-200" />} label={t('reproduction.matingAnimals')} value={matingList.length} colorClass="bg-sky-100 dark:bg-sky-900/30 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200" onClick={() => setAnimalView('reproduction')} />
+                    <StatCard icon={<ScanHeart size={32} className="text-pink-800 dark:text-pink-200" />} label={t('reproduction.pregnantAnimals')} value={pregnantList.length} colorClass="bg-pink-100 dark:bg-pink-900/30 text-pink-900 dark:bg-pink-900/30 dark:text-pink-200" onClick={() => setAnimalView('reproduction')} />
+                    <StatCard icon={<Droplet size={32} className="text-violet-800 dark:text-violet-200" />} label={t('reproduction.nursingAnimals')} value={nursingList.length} colorClass="bg-violet-100 dark:bg-violet-900/30 text-violet-900 dark:bg-violet-900/30 dark:text-violet-200" onClick={() => setAnimalView('reproduction')} />
                     <div className="flex flex-col gap-2">
                         <StatCard
                             icon={<AlertTriangle size={32} className="text-orange-800 dark:text-orange-200" />}
-                            label="Needs Attention"
+                            label={t('reproduction.needsAttention')}
                             value={reproNeedsAttentionList.length}
                             hideOnMobile={true}
                             colorClass="bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:bg-orange-900/30 dark:text-orange-200"
@@ -4064,7 +4065,7 @@ useEffect(() => {
                         />
                         {showReproNeedsAttentionBreakdown && reproNeedsAttentionList.length > 0 && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto">
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Due Today</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('reproduction.dueToday')}</h4>
                                 <ul className="text-xs space-y-1.5">
                                     {reproNeedsAttentionList.map(({ animal, reasonKey, days }) => (
                                         <li key={`${animal.id_public}-${reasonKey}-${days}`} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => onViewAnimal(animal)}>
@@ -4085,14 +4086,14 @@ useEffect(() => {
         return (
             <div className="mb-6">
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 items-start">
-                    <StatCard icon={<Cat size={32} className="text-indigo-800 dark:text-indigo-200" />} label="Total in Health Program" value={quarantineList.length + treatmentList.length} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" onClick={() => setAnimalView('health')} />
+                    <StatCard icon={<Cat size={32} className="text-indigo-800 dark:text-indigo-200" />} label={t('health.totalProgram')} value={quarantineList.length + treatmentList.length} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" onClick={() => setAnimalView('health')} />
                     <StatCard icon={<AlertTriangle size={32} className="text-orange-800 dark:text-orange-200" />} label={t('animalList.quarantine')} value={quarantineList.length} colorClass="bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:bg-orange-900/30 dark:text-orange-200" onClick={() => setAnimalView('health')} />
                     <StatCard icon={<Activity size={32} className="text-red-800 dark:text-red-200" />} label={t('animalList.inTreatment')} value={treatmentList.length} colorClass="bg-red-100 dark:bg-red-900/30 text-red-900 dark:bg-red-900/30 dark:text-red-200" onClick={() => setAnimalView('health')} />
-                    <StatCard icon={<Droplet size={32} className="text-teal-800 dark:text-teal-200" />} label="Active Medications" value={activeMedicationsCount} colorClass="bg-teal-100 dark:bg-teal-900/30 text-teal-900 dark:bg-teal-900/30 dark:text-teal-200" onClick={() => setAnimalView('health')} />
+                    <StatCard icon={<Droplet size={32} className="text-teal-800 dark:text-teal-200" />} label={t('health.activeMedications')} value={activeMedicationsCount} colorClass="bg-teal-100 dark:bg-teal-900/30 text-teal-900 dark:bg-teal-900/30 dark:text-teal-200" onClick={() => setAnimalView('health')} />
                     <div className="flex flex-col gap-2">
                         <StatCard
                             icon={<AlertTriangle size={32} className="text-orange-800 dark:text-orange-200" />}
-                            label="Needs Attention"
+                            label={t('health.needsAttention')}
                             value={healthNeedsAttentionList.length}
                             hideOnMobile={true}
                             colorClass="bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:bg-orange-900/30 dark:text-orange-200"
@@ -4102,7 +4103,7 @@ useEffect(() => {
                         />
                         {showHealthNeedsAttentionBreakdown && healthNeedsAttentionList.length > 0 && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto">
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Due Now</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('health.dueNow')}</h4>
                                 <ul className="text-xs space-y-1.5">
                                     {healthNeedsAttentionList.map(({ animal, reasonKey, status }) => (
                                         <li key={`${animal.id_public}-${reasonKey}-${status || ''}`} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => onViewAnimal(animal)}>
@@ -4222,13 +4223,13 @@ useEffect(() => {
                 </div>
 
                 {/* Mating Date */}
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Mating: </span>{matingDate}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('reproduction.mating')} </span>{matingDate}</div>
 
                 {/* Due/Birth Date */}
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{(animal.isPregnant || animal.isInMating || animal.isPlannedMating) ? 'Due: ' : 'Born: '}</span>{(animal.isPregnant || animal.isInMating || animal.isPlannedMating) ? dueDate : birthDate}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{(animal.isPregnant || animal.isInMating || animal.isPlannedMating) ? t('reproduction.due') : t('reproduction.born')} </span>{(animal.isPregnant || animal.isInMating || animal.isPlannedMating) ? dueDate : birthDate}</div>
 
                 {/* Weaning Date */}
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Weaning: </span>{weaningDate}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('reproduction.weaning')} </span>{weaningDate}</div>
 
                 {/* Status */}
                 <div className="text-center">
@@ -4249,7 +4250,7 @@ useEffect(() => {
         }
         className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 hover:bg-sky-200 dark:hover:bg-sky-900/50"
       >
-        <Hourglass size={12} /> Mated today
+        <Hourglass size={12} /> {t('reproduction.matedToday')}
       </button>
       <button
         onClick={(e) =>
@@ -4261,7 +4262,8 @@ useEffect(() => {
           })
         }
         className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-        title="Clear Status"
+        title={t('reproduction.clearStatus')}
+        aria-label={t('reproduction.clearStatus')}
       >
         <X size={12} />
       </button>
@@ -4281,7 +4283,7 @@ useEffect(() => {
           }
           className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 hover:bg-pink-200 dark:hover:bg-pink-900/50"
         >
-          <ScanHeart size={12} /> Assign Pregnant
+          <ScanHeart size={12} /> {t('reproduction.assignPregnant')}
         </button>
       )}
       <button
@@ -4293,7 +4295,8 @@ useEffect(() => {
           })
         }
         className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-        title="Clear Status"
+        title={t('reproduction.clearStatus')}
+        aria-label={t('reproduction.clearStatus')}
       >
         <X size={12} />
       </button>
@@ -4312,7 +4315,7 @@ useEffect(() => {
         }
         className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-900/50"
       >
-        <Droplet size={12} /> Born today
+        <Droplet size={12} /> {t('reproduction.bornToday')}
       </button>
       <button
         onClick={(e) =>
@@ -4323,7 +4326,8 @@ useEffect(() => {
           })
         }
         className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-        title="Clear Status"
+        title={t('reproduction.clearStatus')}
+        aria-label={t('reproduction.clearStatus')}
       >
         <X size={12} />
       </button>
@@ -4353,7 +4357,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
               }
               className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50"
             >
-              <Check size={12} /> Mark Weaned
+              <Check size={12} /> {t('reproduction.markWeaned')}
             </button>
           )}
 
@@ -4366,7 +4370,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
               })
             }
             className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-            title="Clear Status"
+            title={t('reproduction.clearStatus')}
+            aria-label={t('reproduction.clearStatus')}
           >
             <X size={12} />
           </button>
@@ -4380,7 +4385,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
     animal.weaningConfirmed &&
     animal.weaningDate && (
       <span className="text-xs text-gray-400 dark:text-dark-text-muted ml-2">
-        Weaned
+        {t('reproduction.weaned')}
       </span>
     )}
 
@@ -4391,7 +4396,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
       onEditAnimal(animal);
     }}
     className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-    title="Edit Animal"
+    title={t('reproduction.editAnimal')}
+    aria-label={t('reproduction.editAnimal')}
   >
     <Edit size={14} />
   </button>
@@ -4402,6 +4408,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
     const HealthAnimalBar = ({ animal, type, onViewAnimal, onEditAnimal, handleUnquarantine, handleDischargeTreatment, handleMedicationAction, parseArrayField, calcNextDose, formatNextDose }) => {
         const isQuarantine = type === 'quarantine';
         const details = animal.quarantineDetails || {};
+        const quarantineType = QUARANTINE_TYPES.find(option => option.value === details.type);
+        const quarantineTypeLabel = quarantineType ? t(`health.quarantineTypes.${quarantineType.translationKey}`) : details.type;
         const conds = parseArrayField(animal.medicalConditions).filter(c => !c.status || c.status === 'active');
         const meds = parseArrayField(animal.medications).filter(m => !m.status || m.status === 'active');
 
@@ -4417,38 +4425,38 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
                 {isQuarantine ? (
                     <>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary truncate"><span className="sm:hidden font-semibold">Type/Reason: </span>{[details.type, details.reason].filter(Boolean).join(' ✗ ') || '✗'}</div>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">Start: </span>{details.startDate ? formatDateShort(details.startDate) : '✗'}</div>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">End: </span>{details.endDate ? formatDateShort(details.endDate) : '✗'}</div>
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary truncate"><span className="sm:hidden font-semibold">{t('health.typeReason')}: </span>{[quarantineTypeLabel, details.reason].filter(Boolean).join(' ✗ ') || '✗'}</div>
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('health.mobileStart')} </span>{details.startDate ? formatDateShort(details.startDate) : '✗'}</div>
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('health.mobileEnd')} </span>{details.endDate ? formatDateShort(details.endDate) : '✗'}</div>
                     </>
                 ) : (
                     <>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary truncate"><span className="sm:hidden font-semibold">Reason: </span>{(() => {
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary truncate"><span className="sm:hidden font-semibold">{t('health.reason')}: </span>{(() => {
                             const reasons = [...new Set(meds.map(m => m.reason).filter(Boolean))];
                             if (reasons.length > 0) return reasons.join(', ');
                             if (conds.length > 0) return conds.map(c => c.condition || c.name).filter(Boolean).join(', ');
                             return '✗';
                         })()}</div>
                         <div className="sm:col-span-2 text-xs space-y-0.5">
-                            <span className="sm:hidden font-semibold">Medications: </span>
+                            <span className="sm:hidden font-semibold">{t('health.medications')}: </span>
                             {meds.length > 0 ? meds.slice(0, 2).map((m, i) => {
                                 const next = calcNextDose(m);
                                 const nextLabel = next ? formatNextDose(next) : null;
-                                const intervalLabel = m.intervalValue ? `every ${m.intervalValue}${m.intervalUnit === 'hours' ? 'h' : m.intervalUnit === 'days' ? 'd' : m.intervalUnit === 'weeks' ? 'w' : 'mo'}` : null;
+                                const intervalLabel = m.intervalValue ? t('health.intervalEvery', { count: m.intervalValue, unit: m.intervalUnit === 'hours' ? 'h' : m.intervalUnit === 'days' ? 'd' : m.intervalUnit === 'weeks' ? 'w' : 'mo' }) : null;
                                 return (
                                     <div key={i} className="leading-tight">
                                         <span className="font-medium text-gray-700 dark:text-dark-text-secondary">{m.name || m.medication}</span>
                                         <span className="text-blue-500 dark:text-blue-400"> {[m.dose, intervalLabel].filter(Boolean).join(' · ')}{nextLabel ? <span className="text-orange-500 dark:text-orange-400 ml-1">· {nextLabel}</span> : null}</span>
                                     </div>
                                 );
-                            }) : <span className="text-gray-400 dark:text-dark-text-muted">No active medications</span>}
+                            }) : <span className="text-gray-400 dark:text-dark-text-muted">{t('health.noActiveMedications')}</span>}
                         </div>
                         <div className="text-xs space-y-1">
                             {meds.slice(0, 2).filter(m => m.intervalValue).map(m => (
                                 <div key={m.id} className="flex items-center gap-1">
-                                    <button title="Confirm dose given" onClick={(e) => handleMedicationAction(e, animal, m.id, 'confirm')} className="p-1.5 border border-green-200 dark:border-green-900/50 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-md"><Check size={16} /></button>
-                                    <button title="Prolong stop date" onClick={(e) => handleMedicationAction(e, animal, m.id, 'prolong')} className="p-1.5 border border-blue-200 dark:border-blue-900/50 text-blue-500 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-md"><PlusCircle size={16} /></button>
-                                    <button title="Finish medication (stop date = today)" onClick={(e) => handleMedicationAction(e, animal, m.id, 'finish')} className="p-1.5 border border-red-200 dark:border-red-900/50 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-md"><X size={16} /></button>
+                                    <button title={t('health.confirmDoseGiven')} aria-label={t('health.confirmDoseGiven')} onClick={(e) => handleMedicationAction(e, animal, m.id, 'confirm')} className="p-1.5 border border-green-200 dark:border-green-900/50 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-md"><Check size={16} /></button>
+                                    <button title={t('health.prolongStopDate')} aria-label={t('health.prolongStopDate')} onClick={(e) => handleMedicationAction(e, animal, m.id, 'prolong')} className="p-1.5 border border-blue-200 dark:border-blue-900/50 text-blue-500 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-md"><PlusCircle size={16} /></button>
+                                    <button title={t('health.finishMedication')} aria-label={t('health.finishMedication')} onClick={(e) => handleMedicationAction(e, animal, m.id, 'finish')} className="p-1.5 border border-red-200 dark:border-red-900/50 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-md"><X size={16} /></button>
                                 </div>
                             ))}
                         </div>
@@ -4461,10 +4469,10 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
                 <div className="sm:text-right flex items-center gap-1 justify-end">
                     {isQuarantine
-                        ? <button onClick={(e) => handleUnquarantine(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><LockOpen size={12} /> Release</button>
-                        : <button onClick={(e) => handleDischargeTreatment(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><LockOpen size={12} /> End Full Treatment</button>
+                        ? <button onClick={(e) => handleUnquarantine(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><LockOpen size={12} /> {t('health.release')}</button>
+                        : <button onClick={(e) => handleDischargeTreatment(e, animal)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><LockOpen size={12} /> {t('health.endFullTreatment')}</button>
                     }
-                    <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
+                    <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} title={t('health.editAnimal')} aria-label={t('health.editAnimal')} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
                 </div>
             </div>
         );
@@ -5036,7 +5044,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
         const handleUnquarantine = (e, animal) => {
             e.stopPropagation();
-            if (!window.confirm(`Release ${animal.name || 'this animal'} from quarantine?`)) return;
+            if (!window.confirm(t('health.confirmRelease', { name: animal.name || t('health.thisAnimal') }))) return;
             const today = new Date().toISOString().substring(0, 10);
             const patch = { isQuarantine: false, quarantineDetails: { ...(animal.quarantineDetails || {}), status: 'None', endDate: today } };
             const prev = { isQuarantine: animal.isQuarantine, quarantineDetails: animal.quarantineDetails };
@@ -5049,7 +5057,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
         const handleDischargeTreatment = (e, animal) => {
             e.stopPropagation();
-            if (!window.confirm(`End treatment for ${animal.name || 'this animal'}? Active medications will be marked finished (stop date = today); recorded conditions and medications are kept for history.`)) return;
+            if (!window.confirm(t('health.confirmEndTreatment', { name: animal.name || t('health.thisAnimal') }))) return;
             const today = new Date().toISOString().substring(0, 10);
             const meds = parseArrayField(animal.medications);
             const updatedMeds = meds.map(m => {
@@ -5060,7 +5068,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             // if an active critical condition remains, the animal will still show as "in treatment".
             const newIsInTreatment = computeIsInTreatment({ medications: updatedMeds, medicalConditions: animal.medicalConditions });
             if (newIsInTreatment) {
-                window.alert(`${animal.name || 'This animal'} still has an active critical medical condition, so it will continue to show as "in treatment" until that condition is resolved.`);
+                window.alert(t('health.activeCriticalCondition', { name: animal.name || t('health.thisAnimal') }));
             }
             const patch = { isInTreatment: newIsInTreatment, medications: updatedMeds };
             const prev = { isInTreatment: animal.isInTreatment, medications: animal.medications };
@@ -5081,8 +5089,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             if (action === 'confirm') {
                 updatedMed.administrations = [...(med.administrations || []), { date: new Date().toISOString() }];
             } else if (action === 'prolong') {
-                const unitLabel = med.intervalUnit === 'hours' ? 'hours' : 'days';
-                const input = window.prompt(`Extend "${med.name}" stop date by how many ${unitLabel}?`, med.intervalUnit === 'hours' ? '24' : '7');
+                const unitLabel = t(med.intervalUnit === 'hours' ? 'health.hours' : 'health.days');
+                const input = window.prompt(t('health.extendStopDatePrompt', { name: med.name, unit: unitLabel }), med.intervalUnit === 'hours' ? '24' : '7');
                 if (!input) return;
                 const amount = Number(input);
                 if (!amount || amount <= 0) return;
@@ -5090,7 +5098,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 const base = med.stopDate ? new Date(med.stopDate).getTime() : Date.now();
                 updatedMed.stopDate = new Date(base + amount * unitMs).toISOString().substring(0, 10);
             } else if (action === 'finish') {
-                if (!window.confirm(`Mark "${med.name}" as finished? This sets its stop date to today.`)) return;
+                if (!window.confirm(t('health.finishMedicationConfirm', { name: med.name }))) return;
                 updatedMed.stopDate = new Date().toISOString().substring(0, 10);
             } else {
                 return;
@@ -5398,23 +5406,23 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 {(!view || view === 'reproduction') && (<div className="border border-gray-200 dark:border-dark-border rounded-xl overflow-hidden shadow-sm">
                     <SectionHeader sectionKey="reproduction"
                         icon={<Heart size={18} className="text-pink-600 dark:text-pink-400" />}
-                        title="Reproduction" count={reproTotal} bgClass="bg-pink-50 dark:bg-pink-900/20" hideHeader={!!view} />
+                        title={t('reproduction.title')} count={reproTotal} bgClass="bg-pink-50 dark:bg-pink-900/20" hideHeader={!!view} />
                     {(!collapsedMgmtSections['reproduction'] || !!view) && (
                         <div className="p-3 space-y-4">
                             <div className="border border-pink-200 dark:border-pink-900/40 rounded-lg overflow-hidden">
                                 <div className="flex items-center justify-between p-3 bg-pink-50/60 dark:bg-pink-900/20">
                                     <div className="flex items-center gap-3">
                                         <Home size={16} className="text-pink-600 dark:text-pink-400" />
-                                        <span className="font-semibold text-gray-800 dark:text-dark-text text-base">Breeding/Nursery Enclosures</span>
+                                        <span className="font-semibold text-gray-800 dark:text-dark-text text-base">{t('reproduction.breedingNurseryEnclosures')}</span>
                                         <span className="text-sm font-bold text-gray-500 dark:text-dark-text-secondary bg-white/80 dark:bg-black/20 px-2.5 py-1 rounded-full">{reproEnclosures.length}</span>
                                     </div>
                                     <button onClick={() => openEnclosureModal(null, { purpose: 'reproduction' })} className="flex items-center gap-1 text-xs font-medium text-pink-600 dark:text-pink-400 hover:text-pink-800 dark:hover:text-pink-300 bg-white dark:bg-dark-card-bg border border-pink-200 dark:border-pink-900/40 px-2 py-1 rounded-lg">
-                                        <Plus size={11} /> Add
+                                        <Plus size={11} /> {t('reproduction.add')}
                                     </button>
                                 </div>
                                 <div className="p-3">
                                     {reproEnclosures.length === 0
-                                        ? <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-4">No breeding/nursery enclosures.</div>
+                                        ? <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-4">{t('reproduction.noBreedingNurseryEnclosures')}</div>
                                         : (
                                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                                 {reproEnclosures.map(enclosure => (
@@ -5431,7 +5439,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 checked={hideReproMales}
                                 onChange={toggleHideReproMales}
                                 className="rounded border-gray-300 dark:border-dark-text-muted text-pink-600 focus:ring-pink-500"
-                            /> Hide males from reproduction sections
+                            /> {t('reproduction.hideMales')}
                         </label>
                         <label className="flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-dark-text-secondary select-none cursor-pointer w-fit">
                                 <input
@@ -5440,14 +5448,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     onChange={toggleShowReproEnclosureAnimalsInLists}
                                     className="rounded border-gray-300 dark:border-dark-text-muted text-pink-600 focus:ring-pink-500"
                                 />
-                                Also show Breeding/Nursery enclosure animals in the lists below
+                                {t('reproduction.showEnclosureAnimals')}
                             </label>
                             {(() => {
                                 const reproSections = [
-                                    { key: 'planned', title: t('animalList.plannedMating'), list: hideReproMales ? plannedMatingList.filter(a => a.gender !== 'Male') : plannedMatingList, icon: <Calendar size={16} className="text-indigo-700 dark:text-indigo-300" />, headerClass: 'bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-900/40', emptyText: 'No planned matings yet.' },
-                                    { key: 'mating', title: t('animalList.inMating'), list: hideReproMales ? matingList.filter(a => a.gender !== 'Male') : matingList, icon: <Hourglass size={16} className="text-sky-700 dark:text-sky-300" />, headerClass: 'bg-sky-50 dark:bg-sky-900/20 border-b border-sky-100 dark:border-sky-900/40', emptyText: 'No animals currently mating.' },
-                                    { key: 'pregnant', title: t('animalList.pregnant'), list: hideReproMales ? pregnantList.filter(a => a.gender !== 'Male') : pregnantList, icon: <ScanHeart size={16} className="text-pink-700 dark:text-pink-300" />, headerClass: 'bg-pink-50 dark:bg-pink-900/20 border-b border-pink-100 dark:border-pink-900/40', emptyText: 'No pregnant animals.' },
-                                    { key: 'nursing', title: t('animalList.nursing'), list: hideReproMales ? nursingList.filter(a => a.gender !== 'Male') : nursingList, icon: <Droplet size={16} className="text-violet-700 dark:text-violet-300" />, headerClass: 'bg-violet-50 dark:bg-violet-900/20 border-b border-violet-100 dark:border-violet-900/40', emptyText: 'No nursing animals.' }
+                                    { key: 'planned', title: t('animalList.plannedMating'), list: hideReproMales ? plannedMatingList.filter(a => a.gender !== 'Male') : plannedMatingList, icon: <Calendar size={16} className="text-indigo-700 dark:text-indigo-300" />, headerClass: 'bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-900/40', emptyText: t('reproduction.noPlannedMatings') },
+                                    { key: 'mating', title: t('animalList.inMating'), list: hideReproMales ? matingList.filter(a => a.gender !== 'Male') : matingList, icon: <Hourglass size={16} className="text-sky-700 dark:text-sky-300" />, headerClass: 'bg-sky-50 dark:bg-sky-900/20 border-b border-sky-100 dark:border-sky-900/40', emptyText: t('reproduction.noAnimalsMating') },
+                                    { key: 'pregnant', title: t('animalList.pregnant'), list: hideReproMales ? pregnantList.filter(a => a.gender !== 'Male') : pregnantList, icon: <ScanHeart size={16} className="text-pink-700 dark:text-pink-300" />, headerClass: 'bg-pink-50 dark:bg-pink-900/20 border-b border-pink-100 dark:border-pink-900/40', emptyText: t('reproduction.noPregnantAnimals') },
+                                    { key: 'nursing', title: t('animalList.nursing'), list: hideReproMales ? nursingList.filter(a => a.gender !== 'Male') : nursingList, icon: <Droplet size={16} className="text-violet-700 dark:text-violet-300" />, headerClass: 'bg-violet-50 dark:bg-violet-900/20 border-b border-violet-100 dark:border-violet-900/40', emptyText: t('reproduction.noNursingAnimals') }
                                 ];
 
                                 return (
@@ -5474,12 +5482,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         ) : (
                                                             <>
                                                                 <div className="hidden sm:grid grid-cols-7 items-center gap-4 px-3 py-1 text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase border-b border-gray-100 dark:border-dark-text-muted">
-                                                                    <div className="col-span-2">Animal</div>
-                                                                    <div>{section.key === 'planned' ? 'Planned / Mating Date' : 'Mating Date'}</div>
-                                                                    <div>{section.key === 'nursing' ? 'Birth Date' : 'Due Date'}</div>
-                                                                    <div>Weaning Date</div>
-                                                                    <div className="text-center">Status</div>
-                                                                    <div className="text-right pr-2">Action</div>
+                                                                    <div className="col-span-2">{t('reproduction.animal')}</div>
+                                                                    <div>{section.key === 'planned' ? t('reproduction.plannedMatingDate') : t('reproduction.matingDate')}</div>
+                                                                    <div>{section.key === 'nursing' ? t('reproduction.birthDate') : t('reproduction.dueDate')}</div>
+                                                                    <div>{t('reproduction.weaningDate')}</div>
+                                                                    <div className="text-center">{t('reproduction.status')}</div>
+                                                                    <div className="text-right pr-2">{t('reproduction.action')}</div>
                                                                 </div>
                                                                 {section.list.map(a => (
                                                                     <ReproductiveAnimalBar key={a.id_public} animal={a} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} onTransfer={onTransfer} handleReproStatusUpdate={handleReproStatusUpdate} />
@@ -5501,7 +5509,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 {(!view || view === 'health') && (<div className="border border-gray-200 dark:border-dark-border rounded-xl overflow-hidden shadow-sm">
                     <SectionHeader sectionKey="medical"
                         icon={<Activity size={18} className="text-red-600 dark:text-red-400" />}
-                        title="Medical / Quarantine" count={quarantineList.length + treatmentList.length} bgClass="bg-red-50 dark:bg-red-900/20" hideHeader={!!view} />
+                        title={t('health.sectionTitle')} count={quarantineList.length + treatmentList.length} bgClass="bg-red-50 dark:bg-red-900/20" hideHeader={!!view} />
                     {(!collapsedMgmtSections['medical'] || !!view) && (
                         <div className="p-3 space-y-4">
                             {/* Enclosures sub-panel */}
@@ -5509,16 +5517,16 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <div className="flex items-center justify-between p-3 bg-orange-50/60 dark:bg-orange-900/20">
                                     <div className="flex items-center gap-3">
                                         <Home size={16} className="text-orange-600 dark:text-orange-400" />
-                                        <span className="font-semibold text-gray-800 dark:text-dark-text text-base">Enclosures</span>
+                                        <span className="font-semibold text-gray-800 dark:text-dark-text text-base">{t('health.enclosures')}</span>
                                         <span className="text-sm font-bold text-gray-500 dark:text-dark-text-secondary bg-white/80 dark:bg-black/20 px-2.5 py-1 rounded-full">{healthEnclosures.length}</span>
                                     </div>
                                     <button onClick={() => openEnclosureModal(null, { purpose: 'medical' })} className="flex items-center gap-1 text-xs font-medium text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300 bg-white dark:bg-dark-card-bg border border-orange-200 dark:border-orange-900/40 px-2 py-1 rounded-lg">
-                                        <Plus size={11} /> Add
+                                        <Plus size={11} /> {t('health.add')}
                                     </button>
                                 </div>
                                 <div className="p-3">
                                     {healthEnclosures.length === 0
-                                        ? <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-4">No medical/quarantine enclosures.</div>
+                                        ? <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-4">{t('health.noEnclosures')}</div>
                                         : (
                                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                                 {healthEnclosures.map(enclosure => (
@@ -5536,12 +5544,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     onChange={toggleShowHealthEnclosureAnimalsInLists}
                                     className="rounded border-gray-300 dark:border-dark-text-muted text-orange-600 focus:ring-orange-500"
                                 />
-                                Also show Quarantine/Treatment enclosure animals in the lists below
+                                {t('health.showEnclosureAnimals')}
                             </label>
                             {(() => {
                                 const healthSections = [
-                                    { key: 'quarantine', title: t('animalList.quarantine'), list: quarantineList, icon: <AlertTriangle size={16} className="text-orange-700 dark:text-orange-300" />, headerClass: 'bg-orange-50 dark:bg-orange-900/20 border-b border-orange-100 dark:border-orange-900/40', emptyText: 'No animals in quarantine.' },
-                                    { key: 'treatment', title: t('animalList.inTreatment'), list: treatmentList, icon: <Activity size={16} className="text-red-700 dark:text-red-300" />, headerClass: 'bg-red-50 dark:bg-red-900/20 border-b border-red-100 dark:border-red-900/40', emptyText: 'No animals currently in treatment.' },
+                                    { key: 'quarantine', title: t('animalList.quarantine'), list: quarantineList, icon: <AlertTriangle size={16} className="text-orange-700 dark:text-orange-300" />, headerClass: 'bg-orange-50 dark:bg-orange-900/20 border-b border-orange-100 dark:border-orange-900/40', emptyText: t('health.noQuarantineAnimals') },
+                                    { key: 'treatment', title: t('animalList.inTreatment'), list: treatmentList, icon: <Activity size={16} className="text-red-700 dark:text-red-300" />, headerClass: 'bg-red-50 dark:bg-red-900/20 border-b border-red-100 dark:border-red-900/40', emptyText: t('health.noTreatmentAnimals') },
                                 ];
 
                                 return (
@@ -5568,22 +5576,22 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         ) : (
                                                             <>
                                                                 <div className={`hidden sm:grid items-center gap-4 px-3 py-1 text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase border-b border-gray-100 dark:border-dark-text-muted ${section.key === 'quarantine' ? 'grid-cols-7' : 'grid-cols-8'}`}>
-                                                                    <div className="col-span-2">Animal</div>
+                                                                    <div className="col-span-2">{t('health.animal')}</div>
                                                                     {section.key === 'quarantine' ? (
                                                                         <>
-                                                                            <div>Type/Reason</div>
-                                                                            <div>Start Date</div>
-                                                                            <div>End Date</div>
+                                                                            <div>{t('health.typeReason')}</div>
+                                                                            <div>{t('health.startDate')}</div>
+                                                                            <div>{t('health.endDate')}</div>
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <div>Reason</div>
-                                                                            <div className="col-span-2">Medications</div>
-                                                                            <div>Dose Actions</div>
+                                                                            <div>{t('health.reason')}</div>
+                                                                            <div className="col-span-2">{t('health.medications')}</div>
+                                                                            <div>{t('health.doseActions')}</div>
                                                                         </>
                                                                     )}
-                                                                    <div className="text-center">Status</div>
-                                                                    <div className="text-right pr-2">Action</div>
+                                                                    <div className="text-center">{t('health.status')}</div>
+                                                                    <div className="text-right pr-2">{t('health.action')}</div>
                                                                 </div>
                                                                 {section.list.map(a => (
                                                                     <HealthAnimalBar key={a.id_public} animal={a} type={section.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleUnquarantine={handleUnquarantine} handleDischargeTreatment={handleDischargeTreatment} handleMedicationAction={handleMedicationAction} parseArrayField={parseArrayField} calcNextDose={calcNextDose} formatNextDose={formatNextDose} />
@@ -6518,7 +6526,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onto its own row. Desktop keeps it. */}
                         {ANIMAL_VIEW_INFO[animalView] && (
                             <div className="hidden sm:block shrink-0">
-                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
+                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : animalView === 'reproduction' ? t('reproduction.title') : animalView === 'health' ? t('nav.health') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
                                     {animalView === 'list' ? (
                                         <>
                                             <p>{t('animalHome.infoOverview')}</p>
@@ -6536,6 +6544,17 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         <>
                                             <p>{t('enclosures.infoManage')}</p>
                                             <p>{t('enclosures.infoViews')}</p>
+                                            <p>{t('animalHome.pinTabHint')}</p>
+                                        </>
+                                    ) : animalView === 'reproduction' ? (
+                                        <>
+                                            <p>{t('reproduction.infoOverview')}</p>
+                                            <p>{t('reproduction.infoDetails')}</p>
+                                            <p>{t('animalHome.pinTabHint')}</p>
+                                        </>
+                                    ) : animalView === 'health' ? (
+                                        <>
+                                            <p>{t('health.infoOverview')}</p>
                                             <p>{t('animalHome.pinTabHint')}</p>
                                         </>
                                     ) : ANIMAL_VIEW_INFO[animalView].body}
@@ -6667,11 +6686,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         )}
                         {/* Add Enclosure button */}
                         {animalView === 'reproduction' ? (
-                            <button onClick={() => routerNavigate('/litters/new')} className="flex bg-accent dark:bg-dark-accent hover:bg-accent/90 dark:hover:bg-dark-accent/90 text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title="Add Planned Mating">
-                                <Plus size={14} className="sm:w-4 sm:h-4" /> <span>Add</span>
+                            <button onClick={() => routerNavigate('/litters/new')} className="flex bg-accent dark:bg-dark-accent hover:bg-accent/90 dark:hover:bg-dark-accent/90 text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title={t('reproduction.addPlannedMating')}>
+                                <Plus size={14} className="sm:w-4 sm:h-4" /> <span>{t('reproduction.add')}</span>
                             </button>
                         ) : animalView === 'health' ? (
-                            <button onClick={() => setShowAssignHealthStatusModal(true)} className="flex bg-orange-600 dark:bg-orange-800 hover:bg-orange-700 dark:hover:bg-orange-700 text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title={`Assign ${t('animalList.quarantine')} or ${t('animalList.treatment')}`}>
+                            <button onClick={() => setShowAssignHealthStatusModal(true)} className="flex bg-orange-600 dark:bg-orange-800 hover:bg-orange-700 dark:hover:bg-orange-700 text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title={t('health.assignTitle', { quarantine: t('animalList.quarantine'), treatment: t('animalList.treatment') })}>
                                 <Plus size={14} className="sm:w-4 sm:h-4" /> <span>{t('animalList.quarantine')} / {t('animalList.treatment')}</span>
                             </button>
                         ) : animalView === 'feeding' ? (
