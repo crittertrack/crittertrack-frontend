@@ -1628,7 +1628,7 @@ const App = () => {
                                     onClick={() => navigate('/')}
                                     className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                                 >
-                                    <LogIn size={18} className="mr-1" /> Login
+                                    <LogIn size={18} className="mr-1" /> {t('auth.login')}
                                 </button>
                             </div>
                         </div>
@@ -2088,7 +2088,7 @@ const App = () => {
                             }}
                             data-tutorial-target="notification-bell"
                             className="relative flex flex-col items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover dark:text-dark-text-secondary py-2 px-3 rounded-lg transition duration-150 shadow-sm"
-                            title="Notifications"
+                            title={t('nav.notifications')}
                         >
                             <Bell size={18} />
                             {notificationCount > 0 && (
@@ -2102,7 +2102,7 @@ const App = () => {
                             onClick={() => setShowMessages(true)}
                             data-tutorial-target="messages-btn"
                             className={`relative flex flex-col items-center justify-center py-2 px-3 rounded-lg transition duration-150 shadow-sm ${unreadAdminMessageCount > 0 ? 'bg-red-50 hover:bg-red-100 text-red-700 ring-1 ring-red-300 dark:bg-red-900/30 dark:hover:bg-red-900/50 dark:text-red-300 dark:ring-red-800' : 'bg-gray-100 hover:bg-gray-200 text-black dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover dark:text-dark-text-secondary'}`}
-                            title={unreadAdminMessageCount > 0 ? 'Admin message ? response required' : 'Messages'}
+                            title={unreadAdminMessageCount > 0 ? t('nav.adminMessageNeedsResponse') : t('nav.messages')}
                         >
                             <MessageSquare size={18} />
                             {unreadAdminMessageCount > 0 && (
@@ -2122,7 +2122,7 @@ const App = () => {
                             <button
                                 onClick={() => setShowProfileMenu(p => !p)}
                                 className="w-10 h-10 rounded-full bg-primary dark:bg-dark-primary flex items-center justify-center text-sm font-bold text-black hover:ring-2 hover:ring-primary/60 transition overflow-hidden flex-shrink-0 shadow-md"
-                                title="Account"
+                                title={t('nav.account')}
                             >
                                 {(userProfile?.profileImage || userProfile?.profileImageUrl)
                                     ? <img src={userProfile.profileImage || userProfile.profileImageUrl} alt="" className="w-full h-full object-cover" />
@@ -2133,22 +2133,22 @@ const App = () => {
                                 <div className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-dark-card-bg rounded-xl shadow-xl border border-gray-200 dark:border-dark-text-muted py-1 z-50">
                                     <button onClick={() => { if (userProfile?.id_public) { navigate(`/user/${userProfile.id_public}`); setShowProfileMenu(false); } }}
                                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                        <User size={15} /> Profile
+                                        <User size={15} /> {t('nav.profile')}
                                     </button>
                                     <button onClick={() => { navigate('/help'); setShowProfileMenu(false); }}
                                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                        <BookOpen size={15} /> Help Center
+                                        <BookOpen size={15} /> {t('nav.helpCenter')}
                                     </button>
                                     {true && (
                                         <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <MessageSquare size={15} /> Report an Issue
+                                            <MessageSquare size={15} /> {t('nav.reportIssue')}
                                         </button>
                                     )}
                                     {['admin', 'moderator'].includes(userProfile?.role) && (
                                         <button onClick={() => { inModeratorMode ? setShowAdminPanel(!showAdminPanel) : setShowModerationAuthModal(true); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
-                                            <Shield size={15} /> {inModeratorMode ? 'Panel' : 'Moderation'}
+                                            <Shield size={15} /> {inModeratorMode ? t('nav.panel') : t('nav.moderation')}
                                         </button>
                                     )}
                                     {true && (
@@ -2156,7 +2156,7 @@ const App = () => {
                                             <hr className="my-1 border-gray-200" />
                                             <button onClick={() => handleLogout(false)}
                                                 className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
-                                                <LogOut size={15} /> Logout
+                                                <LogOut size={15} /> {t('nav.logout')}
                                             </button>
                                         </>
                                     )}
@@ -2199,7 +2199,7 @@ const App = () => {
                                 }}
                                 data-tutorial-target="notification-bell"
                                 className="relative flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover dark:text-dark-text-secondary p-2 rounded-lg transition duration-150 shadow-sm"
-                                title="Notifications"
+                                title={t('nav.notifications')}
                             >
                                 <Bell size={18} />
                                 {notificationCount > 0 && (
@@ -2213,7 +2213,7 @@ const App = () => {
                                 onClick={() => setShowMessages(true)}
                                 data-tutorial-target="messages-btn"
                                 className={`relative flex items-center justify-center p-2 rounded-lg transition duration-150 shadow-sm ${unreadAdminMessageCount > 0 ? 'bg-red-50 hover:bg-red-100 text-red-700 ring-1 ring-red-300 dark:bg-red-900/30 dark:hover:bg-red-900/50 dark:text-red-300 dark:ring-red-800' : 'bg-gray-100 hover:bg-gray-200 text-black dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover dark:text-dark-text-secondary'}`}
-                                title={unreadAdminMessageCount > 0 ? 'Admin message ? response required' : 'Messages'}
+                                title={unreadAdminMessageCount > 0 ? t('nav.adminMessageNeedsResponse') : t('nav.messages')}
                             >
                                 <MessageSquare size={18} />
                                 {unreadAdminMessageCount > 0 && (
@@ -2233,7 +2233,7 @@ const App = () => {
                                 <button
                                     onClick={() => setShowProfileMenu(p => !p)}
                                     className="w-9 h-9 rounded-full bg-primary dark:bg-dark-primary flex items-center justify-center text-sm font-bold text-black hover:ring-2 hover:ring-primary/60 transition overflow-hidden flex-shrink-0 shadow-md"
-                                    title="Account"
+                                    title={t('nav.account')}
                                 >
                                     {(userProfile?.profileImage || userProfile?.profileImageUrl)
                                         ? <img src={userProfile.profileImage || userProfile.profileImageUrl} alt="" className="w-full h-full object-cover" />
@@ -2244,22 +2244,22 @@ const App = () => {
                                     <div className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-dark-card-bg rounded-xl shadow-xl border border-gray-200 dark:border-dark-text-muted py-1 z-50">
                                         <button onClick={() => { if (userProfile?.id_public) { navigate(`/user/${userProfile.id_public}`); setShowProfileMenu(false); } }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <User size={15} /> Profile
+                                            <User size={15} /> {t('nav.profile')}
                                         </button>
                                         <button onClick={() => { navigate('/help'); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <BookOpen size={15} /> Help Center
+                                            <BookOpen size={15} /> {t('nav.helpCenter')}
                                         </button>
                                         {true && (
                                             <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
                                                 className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                                <MessageSquare size={15} /> Report an Issue
+                                                <MessageSquare size={15} /> {t('nav.reportIssue')}
                                             </button>
                                         )}
                                         {['admin', 'moderator'].includes(userProfile?.role) && (
                                             <button onClick={() => { inModeratorMode ? setShowAdminPanel(!showAdminPanel) : setShowModerationAuthModal(true); setShowProfileMenu(false); }}
                                                 className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
-                                                <Shield size={15} /> {inModeratorMode ? 'Panel' : 'Moderation'}
+                                                <Shield size={15} /> {inModeratorMode ? t('nav.panel') : t('nav.moderation')}
                                             </button>
                                         )}
                                         {true && (
@@ -2267,7 +2267,7 @@ const App = () => {
                                                 <hr className="my-1 border-gray-200" />
                                                 <button onClick={() => handleLogout(false)}
                                                     className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
-                                                    <LogOut size={15} /> Logout
+                                                    <LogOut size={15} /> {t('nav.logout')}
                                                 </button>
                                             </>
                                         )}
@@ -2285,20 +2285,20 @@ const App = () => {
                     <nav className={`grid grid-cols-${isLite ? '2' : '4'} gap-1 mb-1`}>
                         <button onClick={() => navigate('/')} className={`px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'list' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Cat size={18} className="mb-0.5" />
-                            <span>Animals</span>
+                            <span>{t('nav.animals')}</span>
                         </button>
                         <button onClick={() => navigate('/litters')} data-tutorial-target="litters-btn" className={`px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'litters' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <BookOpen size={18} className="mb-0.5" />
-                            <span>Litters</span>
+                            <span>{t('nav.litters')}</span>
                         </button>
                         {!isLite && (<>
                         <button onClick={() => navigate('/contacts')} className={`px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'contacts' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Users size={18} className="mb-0.5" />
-                            <span>Contacts</span>
+                            <span>{t('nav.contacts')}</span>
                         </button>
                         <button onClick={() => navigate('/marketplace')} data-tutorial-target="marketplace-btn" className={`px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'marketplace' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <ShoppingBag size={18} className="mb-0.5" />
-                            <span>Marketplace</span>
+                            <span>{t('nav.marketplace')}</span>
                         </button>
                         </>)}
                     </nav>
@@ -2306,12 +2306,12 @@ const App = () => {
                     {!isLite && (<nav className="grid grid-cols-4 gap-1">
                         <button onClick={() => navigate('/calendar')} className={`px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'calendar' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Calendar size={18} className="mb-0.5" />
-                            <span>Calendar</span>
+                            <span>{t('nav.calendar')}</span>
                         </button>
                         <div className="relative" ref={communityMenuMobileRef}>
                             <button onClick={() => setShowCommunityMenu(p => !p)} className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'community' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Users size={18} className="mb-0.5" />
-                                <span>Community</span>
+                                <span>{t('nav.community')}</span>
                             </button>
                             {showCommunityMenu && (
                                 <CommunityDropdown onLinkClick={() => setShowCommunityMenu(false)} />
@@ -2320,7 +2320,7 @@ const App = () => {
                         <div className="relative" ref={toolsMenuMobileRef}>
                             <button onClick={() => setShowToolsMenu(p => !p)} className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Wrench size={18} className="mb-0.5" />
-                                <span>Tools</span>
+                                <span>{t('nav.tools')}</span>
                             </button>
                             {showToolsMenu && (
                                 <ToolsDropdown onLinkClick={() => setShowToolsMenu(false)} />
@@ -2329,7 +2329,7 @@ const App = () => {
                         <div className="relative" ref={financeMenuMobileRef}>
                             <button onClick={() => setShowFinanceMenu(p => !p)} data-tutorial-target="budget-btn" className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['budget', 'inventory'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <DollarSign size={18} className="mb-0.5" />
-                                <span>Finance</span>
+                                <span>{t('nav.finance')}</span>
                             </button>
                             {showFinanceMenu && (
                                 <FinanceDropdown onLinkClick={() => setShowFinanceMenu(false)} />

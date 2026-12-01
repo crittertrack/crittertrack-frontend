@@ -1,4 +1,5 @@
 ﻿import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Mars, Venus, CircleDot } from 'lucide-react';
 import AnimalImage from '../shared/AnimalImage';
 import apiClient from '../../utils/apiClient';
@@ -16,15 +17,15 @@ import { AnimalNameWithFlag } from '../../utils/animalDisplayName';
 // flag wins, since these states are effectively exclusive. Keep the labels, colors and
 // precedence order in sync with getReproState() there.
 const REPRO_STATES = [
-    ['isPregnant',     'Pregnant',       'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300'],
-    ['isNursing',      'Nursing',        'bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300'],
-    ['isInMating',     'In Mating',      'bg-sky-100 dark:bg-sky-900/30 text-sky-800 dark:text-sky-300'],
-    ['isPlannedMating', 'Planned Mating', 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300'],
+    ['isPregnant',     'animalList.pregnant',       'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300'],
+    ['isNursing',      'animalList.nursing',        'bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300'],
+    ['isInMating',     'animalList.inMating',      'bg-sky-100 dark:bg-sky-900/30 text-sky-800 dark:text-sky-300'],
+    ['isPlannedMating', 'animalList.plannedMating', 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300'],
 ];
 
-const getReproState = (animal) => {
+const getReproState = (animal, t) => {
     const hit = REPRO_STATES.find(([key]) => animal[key]);
-    return hit ? { label: hit[1], color: hit[2] } : null;
+    return hit ? { label: t(hit[1]), color: hit[2] } : null;
 };
 
 // Years/months/days, stopping at deceasedDate when the animal has died. Mirrors
@@ -61,8 +62,9 @@ const LiteAnimalRow = ({
     onToggleSelect,
 }) => {
     const [busy, setBusy] = useState(false);
+    const { t } = useTranslation();
 
-    const reproState = getReproState(animal);
+    const reproState = getReproState(animal, t);
     const age = ageDetailed(animal.birthDate, animal.deceasedDate);
 
     const togglePublic = async () => {
@@ -117,7 +119,7 @@ const LiteAnimalRow = ({
                         <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{varietyOf(animal)}</p>
                     )}
                     <p className="text-xs text-gray-400 dark:text-dark-text-muted">
-                        {animal.birthDate ? formatLocalDate(animal.birthDate) : 'No birthdate'}
+                        {animal.birthDate ? formatLocalDate(animal.birthDate) : t('animalList.noBirthdate')}
                         {age && <span> · {age}</span>}
                     </p>
                 </div>
@@ -172,8 +174,8 @@ const LiteAnimalRow = ({
                             ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
                             : 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted'
                     }`}
-                    title={animal.isOwned ? 'Mark as Not Owned' : 'Mark as Owned'}
-                >{animal.isOwned ? 'Owned' : 'Unowned'}</button>
+                    title={animal.isOwned ? t('animalList.markNotOwned') : t('animalList.markOwned')}
+                >{animal.isOwned ? t('animalList.ownedAnimal') : t('animalList.unownedAnimal')}</button>
                 <button
                     onClick={togglePublic}
                     disabled={busy}
@@ -182,8 +184,8 @@ const LiteAnimalRow = ({
                             ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
                             : 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted'
                     }`}
-                    title={animal.isDisplay ? 'Make Private' : 'Make Public'}
-                >{animal.isDisplay ? 'Public' : 'Private'}</button>
+                    title={animal.isDisplay ? t('animalList.makePrivate') : t('animalList.makePublic')}
+                >{animal.isDisplay ? t('animalList.publicAnimal') : t('animalList.privateAnimal')}</button>
               </div>
             </div>
         </div>

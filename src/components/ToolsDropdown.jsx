@@ -1,31 +1,34 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Calculator, Dna, Target, TreeDeciduous } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const toolLinks = [
   {
     href: '/calculator',
-    label: 'Offspring Calculator',
+    labelKey: 'nav.offspringCalculator',
     icon: <Calculator size={16} className="mr-2" />,
   },
   {
     href: '/coi',
-    label: 'COI Calculator',
+    labelKey: 'nav.coiCalculator',
     icon: <Dna size={16} className="mr-2" />,
   },
   {
     href: '/target',
-    label: 'Target Outcome',
+    labelKey: 'nav.targetOutcome',
     icon: <Target size={16} className="mr-2" />,
   },
   {
     href: '/pedigree',
-    label: 'Family Tree',
+    labelKey: 'nav.familyTree',
     icon: <TreeDeciduous size={16} className="mr-2" />,
   },
 ];
 
 const ToolsDropdown = ({ onLinkClick }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="absolute top-full right-0 mt-2 w-56 rounded-md shadow-lg bg-white dark:bg-dark-card-bg ring-1 ring-black dark:ring-dark-text ring-opacity-5 focus:outline-none py-1 z-10">
       {toolLinks.map((link) => (
@@ -40,7 +43,7 @@ const ToolsDropdown = ({ onLinkClick }) => {
           }
         >
           {link.icon}
-          {link.label}
+          {t(link.labelKey)}
         </NavLink>
       ))}
     </div>

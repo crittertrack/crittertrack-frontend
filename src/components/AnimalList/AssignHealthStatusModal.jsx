@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Search, ShieldAlert, Stethoscope, Check, AlertTriangle } from 'lucide-react';
 import DatePicker from '../DatePicker';
 
@@ -22,6 +23,7 @@ const defaultMedication = () => ({ name: '', dose: '', reason: '', notes: '', st
 // Bulk-assigns a quarantine/isolation or treatment period to one or more animals at once,
 // mirroring the per-animal fields/logic in AnimalFormModalV2's Health tab.
 const AssignHealthStatusModal = ({ isOpen, onClose, animals, onSubmit, saving }) => {
+    const { t } = useTranslation();
     const [statusType, setStatusType] = useState('quarantine'); // 'quarantine' | 'treatment'
     const [search, setSearch] = useState('');
     const [selectedIds, setSelectedIds] = useState(new Set());
@@ -96,7 +98,7 @@ const AssignHealthStatusModal = ({ isOpen, onClose, animals, onSubmit, saving })
             <div className="bg-white dark:bg-dark-card-bg rounded-lg shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center p-4 sm:p-6 pb-4 border-b dark:border-dark-text-muted">
                     <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
-                        <ShieldAlert size={20} className="text-orange-600" /> Assign Quarantine / Treatment
+                        <ShieldAlert size={20} className="text-orange-600" /> Assign {t('animalList.quarantine')} / {t('animalList.treatment')}
                     </h3>
                     <button onClick={handleClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-dark-text"><X size={20} /></button>
                 </div>
@@ -108,14 +110,14 @@ const AssignHealthStatusModal = ({ isOpen, onClose, animals, onSubmit, saving })
                             onClick={() => toggleType('quarantine')}
                             className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg border text-sm font-semibold transition ${statusType === 'quarantine' ? 'bg-orange-100 border-orange-400 text-orange-800' : 'border-gray-200 dark:border-dark-text-muted text-gray-500 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
                         >
-                            <ShieldAlert size={15} /> Quarantine
+                            <ShieldAlert size={15} /> {t('animalList.quarantine')}
                         </button>
                         <button
                             type="button"
                             onClick={() => toggleType('treatment')}
                             className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg border text-sm font-semibold transition ${statusType === 'treatment' ? 'bg-red-100 border-red-400 text-red-800' : 'border-gray-200 dark:border-dark-text-muted text-gray-500 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
                         >
-                            <Stethoscope size={15} /> Treatment
+                            <Stethoscope size={15} /> {t('animalList.treatment')}
                         </button>
                     </div>
 
@@ -123,9 +125,9 @@ const AssignHealthStatusModal = ({ isOpen, onClose, animals, onSubmit, saving })
                         <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg border border-gray-200 dark:border-dark-text-muted p-3 space-y-3">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Status</label>
+                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalList.status')}</label>
                                     <select name="status" value={details.status} onChange={handleDetailChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-md bg-white dark:bg-dark-card-bg dark:text-dark-text">
-                                        <option value="Quarantine">Quarantine</option>
+                                        <option value="Quarantine">{t('animalList.quarantine')}</option>
                                         <option value="Isolation">Isolation</option>
                                     </select>
                                 </div>
@@ -232,8 +234,8 @@ const AssignHealthStatusModal = ({ isOpen, onClose, animals, onSubmit, saving })
                                         <input type="checkbox" checked={checked} onChange={() => toggleAnimal(a.id_public)} className="rounded border-gray-300 dark:border-dark-text-muted" />
                                         <span className="flex-1 truncate dark:text-dark-text">{getAnimalDisplayName(a)}</span>
                                         <span className="text-xs text-gray-400 dark:text-dark-text-muted">{a.id_public}</span>
-                                        {a.isQuarantine && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700">Quarantine</span>}
-                                        {a.isInTreatment && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700">Treatment</span>}
+                                        {a.isQuarantine && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700">{t('animalList.quarantine')}</span>}
+                                        {a.isInTreatment && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700">{t('animalList.treatment')}</span>}
                                     </label>
                                 );
                             })}
