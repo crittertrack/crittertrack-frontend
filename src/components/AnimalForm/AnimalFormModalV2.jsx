@@ -1400,6 +1400,29 @@ const AnimalFormModalV2 = ({
     tabs: tabsOverride
 }) => {
     const { t } = useTranslation();
+    const editTitleMatch = formTitle.match(/^Edit (.*?)( \(Admin\))?$/);
+    const siblingTitleMatch = formTitle.match(/^Add Sibling \((.*)\)(?: — (\d+) added)?$/);
+    const localizedFormTitle = formTitle === 'Create New Animal'
+        ? t('animalForm.createNewAnimal')
+        : editTitleMatch
+            ? t(editTitleMatch[2] ? 'animalForm.editTitleAdmin' : 'animalForm.editTitle', { name: editTitleMatch[1] })
+            : formTitle.startsWith('Add New ')
+                ? t('animalForm.addNewTitle', { species: getLocalizedSpeciesName(species) })
+                : siblingTitleMatch
+                    ? siblingTitleMatch[2]
+                        ? t('animalForm.addSiblingTitleWithCount', { species: getLocalizedSpeciesName(species), count: siblingTitleMatch[2] })
+                        : t('animalForm.addSiblingTitle', { species: getLocalizedSpeciesName(species) })
+                    : formTitle === 'Edit Animal'
+                        ? t('animalForm.editAnimal')
+                        : formTitle;
+    const localizedAddAnotherLabel = addAnotherLabel === 'Save & Add Another'
+        ? t('animalForm.saveAndAddAnother')
+        : addAnotherLabel === 'Save & Add Another Sibling'
+            ? t('animalForm.saveAndAddAnotherSibling')
+            : addAnotherLabel;
+    const localizedSubmitLabel = submitLabel === 'Continue'
+        ? t('animalForm.continue')
+        : submitLabel || t('animalForm.saveAnimal');
     const [activeTab, setActiveTab] = useState('dashboard');
     const [loading, setLoading] = useState(false);
     // Tracks which footer submit button triggered this submission ('close' | 'addAnother').
@@ -3785,17 +3808,17 @@ const AnimalFormModalV2 = ({
     };
 
     const TABS = [
-        { id: 'dashboard', label: 'Dashboard', icon: Info },
-        { id: 'identification', label: 'Identification', icon: Hash },
-        { id: 'appearance', label: 'Appearance', icon: Palette },
-        { id: 'health', label: 'Health', icon: HeartPulse },
-        { id: 'care', label: 'Routine Care', icon: Droplets },
-        { id: 'behavior', label: 'Behavior', icon: Brain },
-        { id: 'breeding', label: 'Breeding', icon: Users },
-        { id: 'pedigree', label: 'Pedigree', icon: Dna },
-        { id: 'gallery', label: 'Gallery', icon: Images },
-        { id: 'timeline', label: 'Timeline', icon: Clock },
-        { id: 'records', label: 'Records', icon: FileText },
+        { id: 'dashboard', label: t('animalDetail.tabs.dashboard'), icon: Info },
+        { id: 'identification', label: t('animalDetail.tabs.identification'), icon: Hash },
+        { id: 'appearance', label: t('animalDetail.tabs.appearance'), icon: Palette },
+        { id: 'health', label: t('animalDetail.tabs.health'), icon: HeartPulse },
+        { id: 'care', label: t('animalDetail.tabs.care'), icon: Droplets },
+        { id: 'behavior', label: t('animalDetail.tabs.behavior'), icon: Brain },
+        { id: 'breeding', label: t('animalDetail.tabs.breeding'), icon: Users },
+        { id: 'pedigree', label: t('animalDetail.tabs.pedigree'), icon: Dna },
+        { id: 'gallery', label: t('animalDetail.tabs.gallery'), icon: Images },
+        { id: 'timeline', label: t('animalDetail.tabs.timeline'), icon: Clock },
+        { id: 'records', label: t('animalDetail.tabs.records'), icon: FileText },
     ];
     // Tabs the user chose to hide for this species stay out of the tab bar entirely; Customize is
     // always appended last so there's always a way back in to re-enable them.
@@ -3808,12 +3831,13 @@ const AnimalFormModalV2 = ({
     const tabOverrides = (tabsOverride || []).map(t => (typeof t === 'string' ? { id: t } : t));
     const visibleTabs = [
         ...TABS.filter(tab => MANDATORY_TABS.includes(tab.id) || !isTabHidden(tab.id)),
-        { id: 'customize', label: 'Customize', icon: Settings },
+        { id: 'customize', label: t('animalDetail.tabs.customize'), icon: Settings },
     ]
         .filter(t => !tabsOverride || tabOverrides.some(o => o.id === t.id))
-        .map(t => {
-            const o = tabOverrides.find(x => x.id === t.id);
-            return o && o.label ? { ...t, label: o.label } : t;
+        .map(tab => {
+            const o = tabOverrides.find(x => x.id === tab.id);
+            const label = o?.label?.toLowerCase() === 'records' ? t('animalDetail.tabs.records') : o?.label;
+            return label ? { ...tab, label } : tab;
         });
 
     // Species template: prefer the real Species collection category (covers custom species too),
@@ -3839,17 +3863,17 @@ const AnimalFormModalV2 = ({
                     <h2 className="text-lg sm:text-3xl font-bold text-gray-800 dark:text-dark-text flex items-center justify-between">
                         <span className="flex items-center">
                             <PlusCircle size={20} className="inline mr-2 text-primary" />
-                            {formTitle}
+                            {localizedFormTitle}
                             {ANIMAL_FORM_TAB_INFO[activeTab] && (
                                 // No lessonId here on purpose this is an open, unsaved edit form, and the
                                 // Help Center link would navigate away via react-router and abandon in-progress edits.
                                 // The read-only view modals can link to the related article instead.
-                                <InfoButton title={ANIMAL_FORM_TAB_INFO[activeTab].title} className="ml-2">
-                                    <p>{ANIMAL_FORM_TAB_INFO[activeTab].body}</p>
+                                <InfoButton title={t(`animalDetail.tabs.${ANIMAL_FORM_TAB_INFO[activeTab].titleKey}`)} className="ml-2">
+                                    <p>{t(`animalForm.tabInfo.${activeTab}`)}</p>
                                 </InfoButton>
                             )}
                         </span>
-                        <button type="button" onClick={onCancel} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-700 transition duration-150 p-2 rounded-lg" title="Cancel">
+                        <button type="button" onClick={onCancel} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-700 transition duration-150 p-2 rounded-lg" title={t('animalForm.cancel')}>
                             <X size={22} />
                         </button>
                     </h2>
@@ -3892,7 +3916,7 @@ const AnimalFormModalV2 = ({
                                                     ) : (
                                                         <div className="text-gray-400 dark:text-dark-text-muted flex flex-col items-center gap-2">
                                                             <Camera size={48} />
-                                                            <span className="text-sm">No Image</span>
+                                                            <span className="text-sm">{t('animalForm.noImage')}</span>
                                                         </div>
                                                     )}
                                                     {mainImage && (
@@ -3905,7 +3929,7 @@ const AnimalFormModalV2 = ({
                                                     {thumbnailImages.map(img => (
                                                         <button key={img.id} type="button" onClick={() => setAsPrimaryImage(img.id)} className="aspect-square rounded-md overflow-hidden border-2 border-gray-300 dark:border-dark-border relative group focus:outline-none focus:ring-2 focus:ring-primary">
                                                             <img src={img.url} alt="thumbnail" className="w-full h-full object-cover" />
-                                                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" title="Set as primary">
+                                                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" title={t('animalForm.setAsPrimary')}>
                                                                 <Star size={20} className="text-white" />
                                                             </div>
                                                         </button>
@@ -3927,7 +3951,7 @@ const AnimalFormModalV2 = ({
                                 <div className="w-full md:w-3/4 flex-1 flex flex-col gap-4">
                                     <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                         <button type="button" onClick={() => toggleSection('identity')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary">Identity</h3>
+                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.identity')}</h3>
                                             <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                                 {sectionsCollapsed.identity ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                             </div>
@@ -3936,44 +3960,47 @@ const AnimalFormModalV2 = ({
                                             <div className="mt-3 pt-3 border-t space-y-3">
                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Prefix</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.prefix')}</label>
                                                         <input type="text" name="prefix" value={formData.prefix} onChange={handleChange}
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Name*</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.nameRequired')}</label>
                                                         <input type="text" name="name" value={formData.name} onChange={handleChange} required
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Suffix</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.suffix')}</label>
                                                         <input type="text" name="suffix" value={formData.suffix} onChange={handleChange}
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                     </div>
                                                 </div>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Gender*</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.genderRequired')}</label>
                                                         <select name="gender" value={formData.gender} onChange={handleChange} required
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary">
-                                                            {GENDER_OPTIONS.map(g => <option key={g} value={g}>{g}</option>)}
+                                                            {GENDER_OPTIONS.map(g => <option key={g} value={g}>{t(`animalList.${g.toLowerCase()}`, { defaultValue: g })}</option>)}
                                                         </select>
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Date of Birth</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.dateOfBirth')}</label>
                                                         <DatePicker name="birthDate" value={formData.birthDate} onChange={handleChange} maxDate={new Date()}
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Status*</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.statusRequired')}</label>
                                                         <select name="status" value={formData.status} onChange={handleChange} required
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary">
-                                                            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                                                            {STATUS_OPTIONS.map(s => {
+                                                                const statusKey = { 'In Treatment': 'inTreatment', 'Grow-out': 'growout', Growout: 'growout' }[s] || s.toLowerCase();
+                                                                return <option key={s} value={s}>{t(`animalList.${statusKey}`, { defaultValue: s })}</option>;
+                                                            })}
                                                         </select>
                                                     </div>
                                                     {isDeadStatus(formData.status) && (
                                                         <div>
-                                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{formData.status === 'Culled' ? 'Culled Date' : 'Deceased Date'}</label>
+                                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{formData.status === 'Culled' ? t('animalForm.culledDate') : t('animalForm.deceasedDate')}</label>
                                                             <input type="date" name="deceasedDate" value={formData.deceasedDate} onChange={handleChange}
                                                                 className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                         </div>
@@ -3984,7 +4011,7 @@ const AnimalFormModalV2 = ({
                                                     <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Remarks</label>
                                                     <textarea name="remarks" value={formData.remarks} onChange={handleChange} rows="3"
                                                         className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
-                                                        placeholder="General notes, observations, and records..." />
+                                                        placeholder={t('animalForm.notesPlaceholder')} />
                                                 </div>
                                                 )}
                                             </div>
@@ -3994,7 +4021,7 @@ const AnimalFormModalV2 = ({
                                     {/* Breeder & Keeper */}
                                     <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                         <button type="button" onClick={() => toggleSection('breederOwner')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><User size={16} />Breeder & Owner</h3>
+                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><User size={16} />{t('animalForm.breederAndOwner')}</h3>
                                             <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                                 {sectionsCollapsed.breederOwner ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                             </div>
@@ -4005,13 +4032,13 @@ const AnimalFormModalV2 = ({
                                                     <div className="flex items-end gap-2">
                                                         <div className="flex-1">
                                                             <ContactDisplayField
-                                                                label="Breeder"
+                                                                label={t('animalForm.breeder')}
                                                                 value={breederInfo ? (breederInfo.breederName || breederInfo.personalName) : formData.manualBreederName}
                                                                 onEdit={() => { setAssignModalTarget('breeder'); setAssignModalOpen(true); }}
                                                             />
                                                         </div>
                                                         {(breederInfo || formData.manualBreederName) && (
-                                                            <button type="button" onClick={() => clearContactSelection('breeder')} className="text-gray-500 dark:text-dark-text-muted hover:text-red-500 transition p-1 mb-1" title="Clear Breeder">
+                                                            <button type="button" onClick={() => clearContactSelection('breeder')} className="text-gray-500 dark:text-dark-text-muted hover:text-red-500 transition p-1 mb-1" title={t('animalForm.clearBreeder')}>
                                                                 <X size={16} />
                                                             </button>
                                                         )}
@@ -4019,22 +4046,22 @@ const AnimalFormModalV2 = ({
                                                     <div className="flex items-end gap-2">
                                                         <div className="flex-1">
                                                             <ContactDisplayField
-                                                                label="Owner"
+                                                                label={t('animalForm.owner')}
                                                                 value={ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : formData.manualownerName}
                                                                 onEdit={() => { setAssignModalTarget('owner'); setAssignModalOpen(true); }}
                                                             />
                                                         </div>
                                                         {(ownerInfo || formData.manualownerName) && (
-                                                            <button type="button" onClick={() => clearContactSelection('owner')} className="text-gray-500 dark:text-dark-text-muted hover:text-red-500 transition p-1 mb-1" title="Clear Owner">
+                                                            <button type="button" onClick={() => clearContactSelection('owner')} className="text-gray-500 dark:text-dark-text-muted hover:text-red-500 transition p-1 mb-1" title={t('animalForm.clearOwner')}>
                                                                 <X size={16} />
                                                             </button>
                                                         )}
                                                     </div>
                                                     <div className="md:col-span-2">
-                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Co-Ownership Details</label>
+                                                        <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.coOwnershipDetails')}</label>
                                                         <textarea name="coOwnership" value={formData.coOwnership} onChange={handleChange} rows="2"
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
-                                                            placeholder="Co-owner name, terms, breeding rights, etc." />
+                                                            placeholder={t('animalForm.coOwnershipPlaceholder')} />
                                                     </div>
                                                 </div>
                                             </div>
@@ -4044,7 +4071,7 @@ const AnimalFormModalV2 = ({
                                     {/* Availability */}
                                     <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                         <button type="button" onClick={() => toggleSection('availability')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary">Availability</h3>
+                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.availability')}</h3>
                                             <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
                                                 {sectionsCollapsed.availability ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
                                             </div>
@@ -4055,7 +4082,7 @@ const AnimalFormModalV2 = ({
                                                 <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                                     <label className="flex items-center space-x-2">
                                                         <input type="checkbox" name="isForSale" checked={formData.isForSale} onChange={handleChange} className="form-checkbox h-4 w-4 text-primary rounded" />
-                                                        <span className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Available for Sale</span>
+                                                        <span className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.availableForSale')}</span>
                                                     </label>
                                                     {formData.isForSale && (
                                                         <div className="flex gap-2 pl-6">
@@ -4073,14 +4100,14 @@ const AnimalFormModalV2 = ({
                                                 {!hiddenField('studFeeCurrency') && <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
                                                     <label className="flex items-center space-x-2">
                                                         <input type="checkbox" name="availableForBreeding" checked={formData.availableForBreeding} onChange={handleChange} className="form-checkbox h-4 w-4 text-primary rounded" />
-                                                        <span className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Available for Stud/Breeding</span>
+                                                        <span className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.availableForStud')}</span>
                                                     </label>
                                                     {formData.availableForBreeding && (
                                                         <div className="flex gap-2 pl-6">
                                                             <select name="studFeeCurrency" value={formData.studFeeCurrency} onChange={handleChange} className="py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs">
                                                                 <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="Negotiable">Negotiable</option>
                                                             </select>
-                                                            <input type="number" name="studFeeAmount" value={formData.studFeeAmount} onChange={handleChange} disabled={formData.studFeeCurrency === 'Negotiable'} placeholder="Fee" className="flex-1 py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs" />
+                                                            <input type="number" name="studFeeAmount" value={formData.studFeeAmount} onChange={handleChange} disabled={formData.studFeeCurrency === 'Negotiable'} placeholder={t('animalForm.fee')} className="flex-1 py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs" />
                                                         </div>
                                                     )}
                                                 </div>}
@@ -4098,10 +4125,10 @@ const AnimalFormModalV2 = ({
                                 first block on the tab, above the image and identity fields. */}
                             {isLiteForm && (
                                 <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">Notes</label>
+                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.notes')}</label>
                                     <textarea name="remarks" value={formData.remarks} onChange={handleChange} rows="4"
                                         className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm focus:ring-primary focus:border-primary"
-                                        placeholder="General notes, observations, and records..." />
+                                        placeholder={t('animalForm.notesPlaceholder')} />
                                 </div>
                             )}
                             </div>
@@ -7240,7 +7267,7 @@ const AnimalFormModalV2 = ({
                         <div className="flex space-x-4">
                             <button type="button" onClick={onCancel} className="bg-gray-300 hover:bg-gray-400 text-gray-800 dark:text-dark-text font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                 <ArrowLeft size={18} />
-                                <span>Cancel</span>
+                                <span>{t('animalForm.cancel')}</span>
                             </button>
                             {animalToEdit && (() => {
                                 // Transferred-to-me animals must never be deletable by the new owner
@@ -7252,7 +7279,7 @@ const AnimalFormModalV2 = ({
                                     return (
                                         <button type="button" onClick={() => handleReturnTransferredAnimal(animalToEdit.id_public)} className="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                             <RotateCcw size={18} />
-                                            <span>Return to Original Breeder</span>
+                                            <span>{t('animalDetail.returnToOriginalBreeder')}</span>
                                         </button>
                                     );
                                 }
@@ -7262,14 +7289,14 @@ const AnimalFormModalV2 = ({
                                     return (
                                         <button type="button" onClick={() => handleWithdrawTransfer(animalToEdit.pendingTransferId)} className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                             <RotateCcw size={18} />
-                                            <span>Withdraw Pending Transfer</span>
+                                            <span>{t('animalDetail.withdrawPendingTransfer')}</span>
                                         </button>
                                     );
                                 }
                                 return onDelete ? (
                                     <button type="button" onClick={() => onDelete(animalToEdit.id_public)} className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                         <Trash2 size={18} />
-                                        <span>Delete</span>
+                                        <span>{t('animalList.delete')}</span>
                                     </button>
                                 ) : null;
                             })()}
@@ -7278,12 +7305,12 @@ const AnimalFormModalV2 = ({
                             {onSaveAndAddAnother && (
                                 <button type="submit" disabled={loading} onClick={() => { submitModeRef.current = 'addAnother'; }} className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2 disabled:opacity-50">
                                     {loading ? <Loader2 size={18} className="animate-spin" /> : <PlusCircle size={18} />}
-                                    <span>{addAnotherLabel}</span>
+                                    <span>{localizedAddAnotherLabel}</span>
                                 </button>
                             )}
                             <button type="submit" disabled={loading} onClick={() => { submitModeRef.current = 'close'; }} className="bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2 disabled:opacity-50">
                                 {loading ? <Loader2 size={18} className="animate-spin" /> : (submitIcon || <Save size={18} />)}
-                                <span>{loading ? 'Saving...' : (submitLabel || 'Save Animal')}</span>
+                                <span>{loading ? t('animalForm.saving') : localizedSubmitLabel}</span>
                             </button>
                         </div>
                     </div>

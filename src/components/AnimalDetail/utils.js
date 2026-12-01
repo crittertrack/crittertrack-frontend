@@ -6,6 +6,68 @@ import { getCurrencySymbol, getCountryFlag, getCountryName } from '../../utils/l
 import { getSpeciesLatinName } from '../../utils/speciesUtils';
 import { getCachedParent, setCachedParent } from '../../utils/animalDataCache';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
+import { useTranslation } from 'react-i18next';
+
+const LIFE_STAGE_TRANSLATION_KEYS = {
+    Newborn: 'newborn',
+    Juvenile: 'juvenile',
+    'Sub-adult': 'subAdult',
+    Adult: 'adult',
+    Senior: 'senior',
+    Mixed: 'mixed',
+    Unknown: 'unknown',
+};
+
+const ANIMAL_STATUS_TRANSLATION_KEYS = {
+    'In Treatment': 'inTreatment',
+    Growout: 'growout',
+};
+
+const RELATIONSHIP_TRANSLATION_KEYS = {
+    'Sire (Father)': 'sireFather',
+    'Dam (Mother)': 'damMother',
+    Parent: 'parent',
+    Brother: 'brother',
+    Sister: 'sister',
+    Sibling: 'sibling',
+    Nephew: 'nephew',
+    Niece: 'niece',
+    'Niece / Nephew': 'nieceNephew',
+    'Paternal Uncle': 'paternalUncle',
+    'Maternal Uncle': 'maternalUncle',
+    'Paternal Aunt': 'paternalAunt',
+    'Maternal Aunt': 'maternalAunt',
+    'Paternal Aunt / Uncle': 'paternalAuntUncle',
+    'Maternal Aunt / Uncle': 'maternalAuntUncle',
+    'Paternal Grandfather': 'paternalGrandfather',
+    'Maternal Grandfather': 'maternalGrandfather',
+    'Paternal Grandmother': 'paternalGrandmother',
+    'Maternal Grandmother': 'maternalGrandmother',
+    'Paternal Grandparent': 'paternalGrandparent',
+    'Maternal Grandparent': 'maternalGrandparent',
+    'Paternal Great-Grandfather': 'paternalGreatGrandfather',
+    'Maternal Great-Grandfather': 'maternalGreatGrandfather',
+    'Paternal Great-Grandmother': 'paternalGreatGrandmother',
+    'Maternal Great-Grandmother': 'maternalGreatGrandmother',
+    'Paternal Great-Grandparent': 'paternalGreatGrandparent',
+    'Maternal Great-Grandparent': 'maternalGreatGrandparent',
+    Cousin: 'cousin',
+};
+
+export const getLocalizedLifeStage = (lifeStage, t) => {
+    const key = LIFE_STAGE_TRANSLATION_KEYS[lifeStage];
+    return key ? t(`animalHome.lifeStages.${key}`, { defaultValue: lifeStage }) : lifeStage;
+};
+
+export const getLocalizedAnimalStatus = (status, t) => {
+    const key = ANIMAL_STATUS_TRANSLATION_KEYS[status] || status?.toLowerCase();
+    return key ? t(`animalList.${key}`, { defaultValue: status }) : status;
+};
+
+export const getLocalizedRelationshipLabel = (label, t) => {
+    const key = RELATIONSHIP_TRANSLATION_KEYS[label];
+    return key ? t(`animalDetail.relationships.${key}`, { defaultValue: label }) : label;
+};
 
 // Utility to safely parse JSON fields
 export const parseJsonField = (data) => {
@@ -93,6 +155,9 @@ export const computeRelationships = (animal, collection = []) => {
 // manualData: the animal.manualPedigree.sire/dam slot, used as a fallback display when there's no
 // linked CTC parent (sireId_public/damId_public) so free-text pedigree entries still show up here.
 export const ViewOnlyParentCard = ({ parentId, parentType, API_BASE_URL, onViewAnimal, authToken, manualData }) => {
+    const { t } = useTranslation();
+    const parentTypeKey = parentType.toLowerCase();
+    const localizedParentType = t(`animalDetail.parentTypes.${parentTypeKey}`);
     const [parentData, setParentData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [notFound, setNotFound] = useState(false);
@@ -164,16 +229,16 @@ export const ViewOnlyParentCard = ({ parentId, parentType, API_BASE_URL, onViewA
         if (!hasManual) {
             return (
                 <div className="border-2 border-dashed border-gray-300 dark:border-dark-border rounded-lg p-4 text-center">
-                    <p className="text-gray-500 dark:text-dark-text-muted text-sm">No {parentType.toLowerCase()} recorded</p>
+                    <p className="text-gray-500 dark:text-dark-text-muted text-sm">{t(`animalDetail.parentCard.noRecorded.${parentTypeKey}`)}</p>
                 </div>
             );
         }
-        const fullName = formatAnimalDisplayName(manualData) || `Unnamed ${parentType.toLowerCase()}`;
+        const fullName = formatAnimalDisplayName(manualData) || t(`animalDetail.parentCard.unnamed.${parentTypeKey}`);
         return (
             <div className="border-2 border-dashed border-gray-300 dark:border-dark-border rounded-lg overflow-hidden">
                 <div className="bg-gray-50 dark:bg-dark-surface px-3 py-2 border-b border-dashed border-gray-300 dark:border-dark-border flex items-center justify-between">
-                    <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">{parentType}</p>
-                    <p className="text-[10px] text-gray-400 dark:text-dark-text-muted italic">Manual entry</p>
+                    <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">{localizedParentType}</p>
+                    <p className="text-[10px] text-gray-400 dark:text-dark-text-muted italic">{t('animalDetail.parentCard.manualEntry')}</p>
                 </div>
                 <div className="p-4">
                     <div className="flex items-start space-x-3">
@@ -216,8 +281,8 @@ export const ViewOnlyParentCard = ({ parentId, parentType, API_BASE_URL, onViewA
                 <div className="w-12 h-12 bg-gray-100 dark:bg-dark-surface rounded-lg flex items-center justify-center mx-auto mb-2">
                     <EyeOff size={24} className="text-gray-400 dark:text-dark-text-muted" />
                 </div>
-                <p className="text-gray-600 dark:text-dark-text-secondary text-sm font-semibold">Private {parentType}</p>
-                <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-0.5">This animal is not public</p>
+                <p className="text-gray-600 dark:text-dark-text-secondary text-sm font-semibold">{t(`animalDetail.parentCard.private.${parentTypeKey}`)}</p>
+                <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-0.5">{t('animalDetail.parentCard.notPublic')}</p>
             </div>
         );
     }
@@ -225,7 +290,7 @@ export const ViewOnlyParentCard = ({ parentId, parentType, API_BASE_URL, onViewA
     if (!parentData) {
         return (
             <div className="border-2 border-dashed border-gray-300 dark:border-dark-border rounded-lg p-4 text-center">
-                <p className="text-gray-500 dark:text-dark-text-muted text-sm">Loading {parentType.toLowerCase()} data...</p>
+                <p className="text-gray-500 dark:text-dark-text-muted text-sm">{t(`animalDetail.parentCard.loading.${parentTypeKey}`)}</p>
             </div>
         );
     }
@@ -238,7 +303,7 @@ export const ViewOnlyParentCard = ({ parentId, parentType, API_BASE_URL, onViewA
             onClick={() => onViewAnimal && onViewAnimal(parentData)}
         >
             <div className="bg-gray-50 dark:bg-dark-surface px-3 py-2 border-b border-gray-300 dark:border-dark-border">
-                <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">{parentType}</p>
+                <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">{localizedParentType}</p>
             </div>
             <div className="p-4">
                 <div className="flex items-center space-x-3">

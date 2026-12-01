@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import {
     X, Cat, Mars, Venus, Edit, Archive, Users, Heart, Tag, Dna, Ruler, Palette, Hash, FolderOpen, Globe, Sprout,
@@ -19,7 +20,7 @@ import { remapLegacyHealthStatus } from '../../utils/medicalStatus';
 import { breedingLineTextStyle, breedingLineGlyph, sortLinesGradientFirst, hideRedundantLegacyLines } from '../../utils/breedingLineColor';
 import { getBallPythonDisplayPhenotype } from '../../data/ballPythonPhenotypeRules';
 import apiClient from '../../utils/apiClient';
-import { ViewOnlyParentCard, computeRelationships } from './utils';
+import { ViewOnlyParentCard, computeRelationships, getLocalizedAnimalStatus, getLocalizedLifeStage, getLocalizedRelationshipLabel } from './utils';
 import { CareTabContent } from './CareTabContent';
 import { PedigreeTabContent } from './PedigreeTabContent';
 import { HealthTabContent } from './HealthTabContent'; // This component is used in AnimalModalV2.jsx
@@ -35,11 +36,11 @@ import { RecordsTabContent } from './RecordsTabContent';
 import InfoButton from '../shared/InfoButton';
 import QRCodeLabelModal from '../shared/QRCodeLabelModal';
 import CareSheetButton from '../shared/CareSheetButton';
-import { ANIMAL_VIEW_TAB_INFO } from '../../data/animalTabInfo';
 import { resolveLiteMode } from '../../utils/liteMode';
 import { LiteRecordsTabContent } from './LiteRecordsTabContent';
 import { getCachedInbreeding, setCachedInbreeding } from '../../utils/animalDataCache';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -65,6 +66,7 @@ const getLatestWeightValue = (animal) => {
 };
 
 const StatusIndicator = ({ status, icon }) => {
+    const { t } = useTranslation();
     const statusStyles = {
         'Healthy': 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300',
         'Monitoring': 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
@@ -76,18 +78,28 @@ const StatusIndicator = ({ status, icon }) => {
         'Unknown': 'bg-gray-100 dark:bg-dark-surface text-gray-800 dark:text-dark-text',
     };
     const style = statusStyles[status] || statusStyles['Unknown'];
-    return <span className={`px-2 py-1 text-xs font-bold rounded-full flex items-center gap-1.5 ${style}`}>{icon}{status}</span>;
+    const statusKey = {
+        Healthy: 'healthy',
+        Monitoring: 'monitoring',
+        Concern: 'concern',
+        'Under Observation': 'underObservation',
+        'Under Treatment': 'underTreatment',
+        Quarantined: 'quarantined',
+        Critical: 'critical',
+        Unknown: 'unknown',
+    }[status];
+    return <span className={`px-2 py-1 text-xs font-bold rounded-full flex items-center gap-1.5 ${style}`}>{icon}{statusKey ? t(`animalDetail.healthStatuses.${statusKey}`) : status}</span>;
 };
 
 const getReproductionState = (animal) => {
     // Females can be pregnant or nursing
     if (animal.gender === 'Female') {
-        if (animal.isPregnant) return { label: 'Pregnant', color: 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300', icon: <ScanHeart size={14} className="fill-current" /> };
-        if (animal.isNursing) return { label: 'Nursing', color: 'bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300', icon: <Droplet size={14} /> };
+        if (animal.isPregnant) return { labelKey: 'pregnant', color: 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300', icon: <ScanHeart size={14} className="fill-current" /> };
+        if (animal.isNursing) return { labelKey: 'nursing', color: 'bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300', icon: <Droplet size={14} /> };
     }
     // Both genders can be in mating or have planned mating
-    if (animal.isInMating) return { label: 'In Mating', color: 'bg-sky-100 dark:bg-sky-900/30 text-sky-800 dark:text-sky-300', icon: <Hourglass size={14} /> };
-    if (animal.isPlannedMating) return { label: 'Planned Mating', color: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300', icon: <Calendar size={14} /> };
+    if (animal.isInMating) return { labelKey: 'inMating', color: 'bg-sky-100 dark:bg-sky-900/30 text-sky-800 dark:text-sky-300', icon: <Hourglass size={14} /> };
+    if (animal.isPlannedMating) return { labelKey: 'plannedMating', color: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300', icon: <Calendar size={14} /> };
     return null;
 };
 
@@ -118,6 +130,7 @@ const AnimalModalV2 = ({
     // trimmed list (Dashboard / Gallery / Pedigree / Records) see LiteAnimalModal.jsx.
     tabs: tabsOverride
 }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState('dashboard');
     const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
     const [mainImage, setMainImage] = useState(animal?.imageUrl || animal?.photoUrl);
@@ -337,17 +350,17 @@ useEffect(() => {
     // Full tab set. The modal filters this by the optional `tabs` prop, so Lite can show a
     // trimmed list while every tab's content below stays defined exactly once.
     const ALL_TABS = [
-        { id: 'dashboard', label: 'Dashboard', icon: <Info size={14} /> },
-        { id: 'identification', label: 'Identification', icon: <Hash size={14} /> },
-        { id: 'appearance', label: 'Appearance', icon: <Palette size={14} /> },
-        { id: 'health', label: 'Health', icon: <HeartPulse size={14} /> },
-        { id: 'care', label: 'Routine Care', icon: <Droplets size={14} /> },
-        { id: 'behavior', label: 'Behavior', icon: <Brain size={14} /> },
-        { id: 'breeding', label: 'Breeding', icon: <Users size={14} /> },
-        { id: 'pedigree', label: 'Pedigree', icon: <Dna size={14} /> },
-        { id: 'gallery', label: 'Gallery', icon: <ImageIcon size={14} /> },
-        { id: 'timeline', label: 'Timeline', icon: <Clock size={14} /> },
-        { id: 'records', label: 'Records', icon: <FileText size={14} /> },
+        { id: 'dashboard', label: t('animalDetail.tabs.dashboard'), icon: <Info size={14} /> },
+        { id: 'identification', label: t('animalDetail.tabs.identification'), icon: <Hash size={14} /> },
+        { id: 'appearance', label: t('animalDetail.tabs.appearance'), icon: <Palette size={14} /> },
+        { id: 'health', label: t('animalDetail.tabs.health'), icon: <HeartPulse size={14} /> },
+        { id: 'care', label: t('animalDetail.tabs.care'), icon: <Droplets size={14} /> },
+        { id: 'behavior', label: t('animalDetail.tabs.behavior'), icon: <Brain size={14} /> },
+        { id: 'breeding', label: t('animalDetail.tabs.breeding'), icon: <Users size={14} /> },
+        { id: 'pedigree', label: t('animalDetail.tabs.pedigree'), icon: <Dna size={14} /> },
+        { id: 'gallery', label: t('animalDetail.tabs.gallery'), icon: <ImageIcon size={14} /> },
+        { id: 'timeline', label: t('animalDetail.tabs.timeline'), icon: <Clock size={14} /> },
+        { id: 'records', label: t('animalDetail.tabs.records'), icon: <FileText size={14} /> },
     ];
 
     // Lite trims the tab set (see LiteAnimalModal) and swaps the Records tab content for the
@@ -364,7 +377,8 @@ useEffect(() => {
                 const found = ALL_TABS.find((t) => t.id === id);
                 if (!found) return null;
                 const label = typeof o === 'string' ? null : o.label;
-                return label ? { ...found, label } : found;
+                const translatedOverride = label?.toLowerCase() === 'records' ? t('animalDetail.tabs.records') : label;
+                return translatedOverride ? { ...found, label: translatedOverride } : found;
             })
             .filter(Boolean)
         : ALL_TABS;
@@ -416,7 +430,7 @@ useEffect(() => {
                     if (!seenAcrossGroups.has(rel.id_public)) { seenAcrossGroups.add(rel.id_public); items.push({ rel, relLabel: getRelLabel(label, rel) }); }
                 });
             }
-            return { label, items };
+            return { key, label, items };
         }).filter(g => g.items.length > 0);
     }, [relationships, globalRels, animal?.id_public, animal?.sireId_public, animal?.damId_public]);
 
@@ -487,42 +501,42 @@ useEffect(() => {
                                     {!isHeaderCollapsed && (
                                         <>
                                             <p className="text-xs text-gray-700 dark:text-dark-text-secondary">
-                                                {[animal.species, animal.strain, animal.breed, animal.origin, (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
+                                                {[getLocalizedSpeciesName(animal.species), animal.strain, animal.breed, animal.origin, (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
                                             </p>
                                             <div className="flex items-center gap-2 mt-2 sm:mt-3 flex-wrap">
                                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
                                                     {animal.isOwned ? <Heart size={12} /> : <HeartOff size={12} />}
-                                                    {animal.isOwned ? 'Owned' : 'Not Owned'}
+                                                    {animal.isOwned ? t('animalList.owned') : t('animalDetail.notOwned')}
                                                 </span>
                                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
                                                     {animal.isDisplay ? <Eye size={12} /> : <EyeOff size={12} />}
-                                                    {animal.isDisplay ? 'Public' : 'Private'}
+                                                    {animal.isDisplay ? t('animalList.publicAnimal') : t('animalList.privateAnimal')}
                                                 </span>
                                                 {animal.status && (isDeadStatus(animal.status) ? (
-                                                    <span className="bg-gray-800 dark:bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5">{animal.status}</span>
+                                                    <span className="bg-gray-800 dark:bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5">{getLocalizedAnimalStatus(animal.status, t)}</span>
                                                 ) : (
-                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><ClipboardList size={12} />{animal.status}</span>
+                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><ClipboardList size={12} />{getLocalizedAnimalStatus(animal.status, t)}</span>
                                                 ))}
-                                                {animal.lifeStage && <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><Sprout size={12} />{animal.lifeStage}</span>}
+                                                {animal.lifeStage && <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><Sprout size={12} />{getLocalizedLifeStage(animal.lifeStage, t)}</span>}
                                                 <StatusIndicator status={remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) || 'Healthy'} icon={<HeartPulse size={12} />} />
                                                 {(() => {
                                                     const reproState = getReproductionState(animal);
-                                                    return reproState ? <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${reproState.color}`}>{reproState.icon} {reproState.label}</span> : null;
+                                                    return reproState ? <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${reproState.color}`}>{reproState.icon} {t(`animalList.${reproState.labelKey}`)}</span> : null;
                                                 })()}
-                                                {animal.isForSale && <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Tag size={12} /> For Sale{animal.salePriceCurrency !== 'Negotiable' && animal.salePriceAmount ? ` · ${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}` : ''}</span>}
-                                                {animal.availableForBreeding && <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Heart size={12} /> Stud{animal.studFeeCurrency !== 'Negotiable' && animal.studFeeAmount ? ` · ${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}` : ''}</span>}
+                                                {animal.isForSale && <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Tag size={12} /> {t('animalDetail.forSale')}{animal.salePriceCurrency !== 'Negotiable' && animal.salePriceAmount ? ` · ${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}` : ''}</span>}
+                                                {animal.availableForBreeding && <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Heart size={12} /> {t('animalDetail.stud')}{animal.studFeeCurrency !== 'Negotiable' && animal.studFeeAmount ? ` · ${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}` : ''}</span>}
                                             </div>
                                         </>
                                     )}
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap justify-end sm:flex-nowrap">
-                                    {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? 'Mark as Not Owned' : 'Mark as Owned'}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
+                                    {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? t('animalDetail.markNotOwned') : t('animalDetail.markOwned')}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
                                     {onUpdateAnimal && <button onClick={() => {
                                         const newIsDisplay = !animal.isDisplay;
                                         onUpdateAnimal({ ...animal, isDisplay: newIsDisplay });
                                         apiClient.put(`/animals/${animal.id_public}`, { isDisplay: newIsDisplay }).catch(() => onUpdateAnimal({ ...animal, isDisplay: !newIsDisplay }));
-                                    }} className={`p-2 rounded-lg transition ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isDisplay ? 'Make Private' : 'Make Public'}>{animal.isDisplay ? <Eye size={16} /> : <EyeOff size={16} />}</button>}
-                                    {onEdit && <button onClick={() => onEdit(animal)} className="p-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition"><Edit size={16} /></button>}
+                                    }} className={`p-2 rounded-lg transition ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isDisplay ? t('animalDetail.makePrivate') : t('animalDetail.makePublic')}>{animal.isDisplay ? <Eye size={16} /> : <EyeOff size={16} />}</button>}
+                                    {onEdit && <button onClick={() => onEdit(animal)} className="p-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition" title={t('animalDetail.editAnimal')}><Edit size={16} /></button>}
                                     {(() => {
                                         // Determine transfer state for this animal
                                         const currentUserId = userProfile?._id;
@@ -547,7 +561,7 @@ useEffect(() => {
                                                 <button
                                                     onClick={() => handleReturnTransferredAnimal(animal.id_public)}
                                                     className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 transition"
-                                                    title="Return to original breeder"
+                                                    title={t('animalDetail.returnToOriginalBreeder')}
                                                 >
                                                     <RotateCcw size={16} />
                                                 </button>
@@ -561,7 +575,7 @@ useEffect(() => {
                                                 <button
                                                     onClick={() => handleWithdrawTransfer(animal.pendingTransferId)}
                                                     className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 transition"
-                                                    title="Withdraw pending transfer"
+                                                    title={t('animalDetail.withdrawPendingTransfer')}
                                                 >
                                                     <RotateCcw size={16} />
                                                 </button>
@@ -571,16 +585,16 @@ useEffect(() => {
 
                                         // CASE 4: Default - show transfer button
                                         return onTransfer ? (
-                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title="Transfer Animal">
+                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.transferAnimal')}>
                                                 <ArrowLeftRight size={16} />
                                             </button>
                                         ) : null;
                                     })()}
-                                    {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title="Add sibling" aria-label="Add sibling"><Users size={16} /></button>}
+                                    {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.addSibling')} aria-label={t('animalDetail.addSibling')}><Users size={16} /></button>}
                                     {onArchive && (
                                         <button
                                             onClick={() => onArchive(animal)}
-                                            title={animal.archived ? 'Archived' : 'Archive'}
+                                            title={animal.archived ? t('animalDetail.archived') : t('animalDetail.archive')}
                                             className={`p-2 rounded-lg transition ${
                                                 animal.archived
                                                     ? 'bg-amber-500 dark:bg-amber-600 text-white hover:bg-amber-600 dark:hover:bg-amber-700'
@@ -604,12 +618,12 @@ useEffect(() => {
                                     <button
                                         onClick={() => setShowQR(true)}
                                         className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition"
-                                        title="Share animal link"
-                                        aria-label="Share animal link"
+                                        title={t('animalDetail.shareAnimalLink')}
+                                        aria-label={t('animalDetail.shareAnimalLink')}
                                     >
                                         <Share size={16} />
                                     </button>
-                                    <button onClick={onClose} className="p-2 text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text"><X size={20} /></button>
+                                    <button onClick={onClose} className="p-2 text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text" title={t('animalDetail.close')} aria-label={t('animalDetail.close')}><X size={20} /></button>
                                 </div>
                             </div>
 
@@ -620,14 +634,14 @@ useEffect(() => {
                                             <div className="min-w-0 space-y-4">
                                                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 text-xs">
                                                     {/* Row 1 */}
-                                                    <InfoItem compact label="Variety">
-                                                        {[animal.color, animal.markings, animal.earset, animal.coat, animal.eyeColor, animal.body].filter(Boolean).join(' ') || <span className="text-gray-400 dark:text-dark-text-muted">N/A</span>}
+                                                    <InfoItem compact label={t('animalDetail.labels.variety')}>
+                                                        {[animal.color, animal.markings, animal.earset, animal.coat, animal.eyeColor, animal.body].filter(Boolean).join(' ') || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}
                                                     </InfoItem>
                                                     {animal.carrierTraits && (
-  <InfoItem compact label="Carried Genes" value={animal.carrierTraits} />
+  <InfoItem compact label={t('animalDetail.labels.carriedGenes')} value={animal.carrierTraits} />
 )}
                                                     {animal.geneticCode && (
-  <InfoItem compact label="Genetics">
+  <InfoItem compact label={t('animalDetail.labels.genetics')}>
     {animal.species === 'Ball Python'
       ? <span>{getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets)}</span>
       : <code className="font-mono">{animal.geneticCode}</code>}
@@ -636,9 +650,9 @@ useEffect(() => {
 
                                                     {/* Row 2 */}
                                                     {getLatestWeightValue(animal) && (
-  <InfoItem compact label="Weight" value={getLatestWeightValue(animal)} />
+  <InfoItem compact label={t('animalDetail.labels.weight')} value={getLatestWeightValue(animal)} />
 )}
-                                                    <InfoItem compact label="Birthdate">
+                                                    <InfoItem compact label={t('animalDetail.labels.birthdate')}>
                                                         {animal.birthDate ? (
                                                             <>
                                                                 {formatDate(animal.birthDate)}
@@ -651,20 +665,24 @@ useEffect(() => {
                                                                         let days = endDate.getDate() - birth.getDate();
                                                                         if (days < 0) { months--; days += new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate(); }
                                                                         if (months < 0) { years--; months += 12; }
-                                                                        const age = years > 0 ? `${years}y ${months}m ${days}d` : (months > 0 ? `${months}m ${days}d` : `${days}d`);
-                                                                        return `(${animal.deceasedDate ? `Lived ${age} † ${formatDate(animal.deceasedDate)}` : `~${age}`})`;
+                                                                        const age = years > 0
+                                                                            ? t('animalDetail.ageYearsMonthsDays', { years, months, days })
+                                                                            : months > 0
+                                                                                ? t('animalDetail.ageMonthsDays', { months, days })
+                                                                                : t('animalDetail.ageDays', { days });
+                                                                        return `(${animal.deceasedDate ? t('animalDetail.livedAge', { age, date: formatDate(animal.deceasedDate) }) : t('animalDetail.approximateAge', { age })})`;
                                                                     })()}
                                                                 </span>
                                                             </>
                                                         ) : null}
                                                     </InfoItem>
                                                     {animal.purchaseDate && (
-  <InfoItem compact label="Purchase Date" value={animal.purchaseDate ? formatDate(animal.purchaseDate) : null} />
+  <InfoItem compact label={t('animalDetail.labels.purchaseDate')} value={animal.purchaseDate ? formatDate(animal.purchaseDate) : null} />
 )}
 
                                                     {/* Row 3 */}
                                                     {enclosureInfo?.name && (
-  <InfoItem compact label="Enclosure" value={enclosureInfo?.name} />
+  <InfoItem compact label={t('animalDetail.labels.enclosure')} value={enclosureInfo?.name} />
 )} 
                                                     {/* Owner and Breeder link to the linked user's public
                                                         profile whenever breederId_public/ownerId_public
@@ -673,38 +691,38 @@ useEffect(() => {
                                                         target, so the name only becomes clickable once
                                                         it actually resolved to a real profile. Falls
                                                         back to the manual/free-text name otherwise. */}
-                                                    <InfoItem compact label="Owner">
+                                                    <InfoItem compact label={t('animalDetail.labels.owner')}>
                                                         {animal.ownerId_public ? (
                                                             <RouterLink
                                                                 to={`/user/${animal.ownerId_public}`}
                                                                 className="text-accent hover:underline break-words"
-                                                                title={`View ${ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || 'owner'}'s public profile`}
+                                                                title={t('animalDetail.viewPublicProfile', { name: ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || t('animalDetail.labels.owner').toLowerCase() })}
                                                             >
                                                                 {ownerInfo ? ownerInfo.breederName || ownerInfo.personalName : animal.manualownerName || animal.ownerId_public}
                                                             </RouterLink>
                                                         ) : (
-                                                            <span>{animal.manualownerName || 'N/A'}</span>
+                                                            <span>{animal.manualownerName || t('animalDetail.notAvailable')}</span>
                                                         )}
                                                         {animal.coOwnership && <span className="text-gray-500 dark:text-dark-text-muted ml-1">({animal.coOwnership})</span>}
                                                     </InfoItem>
-                                                    <InfoItem compact label="Breeder">
+                                                    <InfoItem compact label={t('animalDetail.labels.breeder')}>
                                                         {animal.breederId_public ? (
                                                             <RouterLink
                                                                 to={`/user/${animal.breederId_public}`}
                                                                 className="text-accent hover:underline break-words"
-                                                                title={`View ${breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || 'breeder'}'s public profile`}
+                                                                title={t('animalDetail.viewPublicProfile', { name: breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || t('animalDetail.labels.breeder').toLowerCase() })}
                                                             >
                                                                 {breederInfo ? breederInfo.breederName || breederInfo.personalName : animal.manualBreederName || animal.breederId_public}
                                                             </RouterLink>
                                                         ) : (
-                                                            <span>{animal.manualBreederName || 'N/A'}</span>
+                                                            <span>{animal.manualBreederName || t('animalDetail.notAvailable')}</span>
                                                         )}
                                                     </InfoItem>
                                                 </dl>
                                             </div>
                                             <div className="hidden md:flex flex-col">
-                                                <InfoCard title="Notes" icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />} className="h-[104px]" contentClassName="overflow-y-auto py-1">
-                                                    <p className="text-xs text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap leading-relaxed">{animal.remarks || 'No remarks for this animal.'}</p>
+                                                <InfoCard title={t('animalDetail.notes')} icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />} className="h-[104px]" contentClassName="overflow-y-auto py-1">
+                                                    <p className="text-xs text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap leading-relaxed">{animal.remarks || t('animalDetail.noRemarks')}</p>
                                                 </InfoCard>
                                             </div>
                                         </div>
@@ -714,7 +732,7 @@ useEffect(() => {
                                                 <div className="w-full md:w-1/4 min-w-0 flex items-center justify-center rounded-lg border border-gray-200 dark:border-dark-border bg-white/60 dark:bg-dark-surface/60 p-2.5 h-[56px]">
     <div className="text-center leading-none">
         <div className="text-[8px] uppercase tracking-[0.2em] text-gray-500 dark:text-dark-text-muted">
-            Total offspring
+            {t('animalDetail.totalOffspring')}
         </div>
 
         <div className="mt-1 text-sm font-bold text-gray-900 dark:text-dark-text">
@@ -813,7 +831,7 @@ useEffect(() => {
                         <button
                             onClick={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
                             className="p-1.5 text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-full transition-colors border border-gray-300 dark:border-dark-border shrink-0"
-                            title={isHeaderCollapsed ? 'Expand Header' : 'Collapse Header'}
+                            title={isHeaderCollapsed ? t('animalDetail.expandHeader') : t('animalDetail.collapseHeader')}
                         >
                             {isHeaderCollapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
                         </button>
@@ -835,8 +853,8 @@ useEffect(() => {
                     {activeTab === 'dashboard' && (
                         <div className="space-y-6">
                             <div className="md:hidden">
-                                <InfoCard title="Notes" icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />}>
-                                    <p className="text-xs text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap leading-relaxed">{animal.remarks || 'No remarks for this animal.'}</p>
+                                <InfoCard title={t('animalDetail.notes')} icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />}>
+                                    <p className="text-xs text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap leading-relaxed">{animal.remarks || t('animalDetail.noRemarks')}</p>
                                 </InfoCard>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -853,33 +871,33 @@ useEffect(() => {
                                     <div className="bg-white dark:bg-dark-card-bg rounded-lg border border-gray-200 dark:border-dark-border shadow-sm h-full flex flex-col divide-y divide-gray-200 dark:divide-dark-border">
                                         <div className="flex-1 p-3">
                                             <div className="border-b border-gray-200 dark:border-dark-border pb-2 mb-2 flex items-center gap-1">
-                                                <h3 className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">Coefficient of Inbreeding</h3>
-                                                <InfoButton title="Coefficient of Inbreeding (COI)" lessonId="animal-tab-view-only">
-                                                    <p>When both parents are linked via "Link CTC" (not manually entered), this is automatically calculated from shared ancestors in the pedigree, plus how many common ancestors it was calculated from.</p>
-                                                    <p>To test a hypothetical pairing before breeding two specific animals, use the standalone COI Calculator (My Tools) instead.</p>
+                                                <h3 className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">{t('animalDetail.coefficientOfInbreeding')}</h3>
+                                                <InfoButton title={t('animalDetail.coefficientOfInbreedingInfoTitle')} lessonId="animal-tab-view-only">
+                                                    <p>{t('animalDetail.coefficientOfInbreedingInfo')}</p>
+                                                    <p>{t('animalDetail.coefficientOfInbreedingCalculatorInfo')}</p>
                                                 </InfoButton>
                                             </div>
-                                            {loadingCOI && <p className="text-xs text-gray-400 dark:text-dark-text-muted">Calculating...</p>}
+                                            {loadingCOI && <p className="text-xs text-gray-400 dark:text-dark-text-muted">{t('animalDetail.calculating')}</p>}
                                             {!loadingCOI && (
                                                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary">
-                                                    {animalCOI != null ? `${animalCOI.toFixed(2)}%` : <span className="text-gray-400 dark:text-dark-text-muted">N/A</span>}
-                                                    {commonAncestorCount != null && <span className="block text-xs text-gray-600 dark:text-dark-text-secondary">{commonAncestorCount} common ancestor{commonAncestorCount !== 1 ? 's' : ''}</span>}
+                                                    {animalCOI != null ? `${animalCOI.toFixed(2)}%` : <span className="text-gray-400 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}
+                                                    {commonAncestorCount != null && <span className="block text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.commonAncestorCount', { count: commonAncestorCount })}</span>}
                                                 </p>
                                             )}
                                         </div>
                                         <div className="flex-1 p-3">
                                             <div className="border-b border-gray-200 dark:border-dark-border pb-2 mb-2 flex items-center gap-1">
-                                                <h3 className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">Average Kinship</h3>
-                                                <InfoButton title="Average Kinship (AVK)" lessonId="average-kinship">
-                                                    <p>A pedigree-based Average Kinship Value, showing how represented this animal's ancestry is within its owner's living, same-species population (not DNA/genomic data • calculated purely from recorded pedigree relationships).</p>
-                                                    <p>A lower AVK means this animal's lineage is less duplicated elsewhere in the population; a higher AVK means its ancestry is already heavily represented.</p>
+                                                <h3 className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide">{t('animalDetail.averageKinship')}</h3>
+                                                <InfoButton title={t('animalDetail.averageKinshipInfoTitle')} lessonId="average-kinship">
+                                                    <p>{t('animalDetail.averageKinshipInfo')}</p>
+                                                    <p>{t('animalDetail.averageKinshipInterpretation')}</p>
                                                 </InfoButton>
                                             </div>
-                                            {loadingCOI && <p className="text-xs text-gray-400 dark:text-dark-text-muted">Calculating...</p>}
+                                            {loadingCOI && <p className="text-xs text-gray-400 dark:text-dark-text-muted">{t('animalDetail.calculating')}</p>}
                                             {!loadingCOI && (
                                                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary">
-                                                    {avgKinship != null ? `${avgKinship.toFixed(2)}%` : <span className="text-gray-400 dark:text-dark-text-muted">N/A</span>}
-                                                    {avkPopulationSize != null && <span className="block text-xs text-gray-600 dark:text-dark-text-secondary">vs. {avkPopulationSize} animal{avkPopulationSize !== 1 ? 's' : ''}</span>}
+                                                    {avgKinship != null ? `${avgKinship.toFixed(2)}%` : <span className="text-gray-400 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}
+                                                    {avkPopulationSize != null && <span className="block text-xs text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.populationSize', { count: avkPopulationSize })}</span>}
                                                 </p>
                                             )}
                                         </div>
@@ -888,17 +906,17 @@ useEffect(() => {
                             )}
                             {/* Health Summary Card */}
                             <div className="h-[260px]">
-                                <InfoCard title="Health Summary" icon={<Heart size={18} className="text-gray-400 dark:text-dark-text-muted" />} className="h-full">
+                                <InfoCard title={t('animalDetail.healthSummary')} icon={<Heart size={18} className="text-gray-400 dark:text-dark-text-muted" />} className="h-full">
                                     <div className="space-y-3">
                                         <div>
-                                            <label className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">Health Status</label>
+                                            <label className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.healthStatus')}</label>
                                             <div className="mt-1">
                                                 <StatusIndicator status={remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) || 'Healthy'} />
                                             </div>
                                         </div>
                                         {animal.lastVetCheck && (
                                             <div>
-                                                <label className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">Last Vet Check</label>
+                                                <label className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.lastVetCheck')}</label>
                                                 <p className="mt-1 text-sm text-gray-700 dark:text-dark-text-secondary">{formatDate(animal.lastVetCheck)}</p>
                                             </div>
                                         )}
@@ -906,7 +924,7 @@ useEffect(() => {
                                             const conditions = parseJsonArrayField(animal.medicalConditions).filter(Boolean);
                                             return conditions.length > 0 ? (
                                                 <div>
-                                                    <label className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">Medical Conditions</label>
+                                                    <label className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.medicalConditions')}</label>
                                                     <p className="mt-1 text-sm text-gray-700 dark:text-dark-text-secondary">{conditions.map(c => c.condition || c.name).join(', ')}</p>
                                                 </div>
                                             ) : null;
@@ -916,10 +934,10 @@ useEffect(() => {
                             </div>
                             </div>
                             
-                            <InfoCard title="Offspring & Litters" icon={<Users size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                            <InfoCard title={t('animalDetail.offspringAndLitters')} icon={<Users size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
     {(animalLitters === null || pedigreeOffspring === null) ? (
         <div className="text-sm text-gray-500 dark:text-dark-text-muted animate-pulse">
-            Loading offspring & litters...
+            {t('animalDetail.loadingOffspringAndLitters')}
         </div>
     ) : (() => {
         /*
@@ -1122,7 +1140,7 @@ useEffect(() => {
         if (allRecords.length === 0) {
             return (
                 <p className="text-center text-sm text-gray-400 dark:text-dark-text-muted">
-                    No known offspring/litters recorded.
+                    {t('animalDetail.noKnownOffspringLitters')}
                 </p>
             );
         }
@@ -1182,7 +1200,7 @@ useEffect(() => {
                                             <p className="font-bold text-gray-800 dark:text-dark-text text-sm">
                                                 {displayName || (
                                                     <span className="text-gray-400 dark:text-dark-text-muted font-normal">
-                                                        Unnamed Litter
+                                                        {t('animalDetail.unnamedLitter')}
                                                     </span>
                                                 )}
                                             </p>
@@ -1197,21 +1215,21 @@ useEffect(() => {
                                                 {lIsPlannedOnly && (
                                                     <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-700/60 rounded px-1.5 py-0.5">
                                                         <Calendar size={12} className="inline-block align-middle mr-0.5" />
-                                                        Planned
+                                                        {t('animalDetail.planned')}
                                                     </span>
                                                 )}
 
                                                 {lIsMated && (
                                                     <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-700/60 rounded px-1.5 py-0.5">
                                                         <Hourglass size={12} className="inline-block align-middle mr-0.5" />
-                                                        Mated
+                                                        {t('animalDetail.mated')}
                                                     </span>
                                                 )}
 
                                                 {lIsPregnant && (
                                                     <span className="text-xs font-semibold text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-900/20 border border-pink-200 dark:border-pink-700/60 rounded px-1.5 py-0.5">
                                                         <ScanHeart size={12} className="inline-block align-middle mr-0.5 fill-current" />
-                                                        Pregnant
+                                                        {t('animalList.pregnant')}
                                                     </span>
                                                 )}
                                             </div>
@@ -1312,7 +1330,7 @@ useEffect(() => {
                                             <p className="font-bold text-gray-800 dark:text-dark-text text-sm truncate">
                                                 {displayName || (
                                                     <span className="text-gray-400 dark:text-dark-text-muted font-normal text-xs">
-                                                        Unnamed
+                                                        {t('animalDetail.unnamed')}
                                                     </span>
                                                 )}
                                             </p>
@@ -1320,21 +1338,21 @@ useEffect(() => {
                                             {lIsPlannedOnly && (
                                                 <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-700/60 rounded px-1.5 py-0.5 inline-block mt-0.5">
                                                     <Calendar size={12} className="inline-block align-middle mr-0.5" />
-                                                    Planned
+                                                    {t('animalDetail.planned')}
                                                 </span>
                                             )}
 
                                             {lIsMated && (
                                                 <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-700/60 rounded px-1.5 py-0.5 inline-block mt-0.5">
                                                     <Hourglass size={12} className="inline-block align-middle mr-0.5" />
-                                                    Mated
+                                                    {t('animalDetail.mated')}
                                                 </span>
                                             )}
 
                                             {lIsPregnant && (
                                                 <span className="text-xs font-semibold text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-900/20 border border-pink-200 dark:border-pink-700/60 rounded px-1.5 py-0.5 inline-block mt-0.5">
                                                     <ScanHeart size={12} className="inline-block align-middle mr-0.5 fill-current" />
-                                                    Pregnant
+                                                    {t('animalList.pregnant')}
                                                 </span>
                                             )}
                                         </div>
@@ -1355,7 +1373,7 @@ useEffect(() => {
                                             {lIsPlannedOnly ? (
                                                 <>
                                                     <span className="text-indigo-400 text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Planned
+                                                        {t('animalDetail.planned')}
                                                     </span>
                                                     <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
                                                         {formatDate(litter.matingDate) || '?'}
@@ -1364,7 +1382,7 @@ useEffect(() => {
                                             ) : lIsMated ? (
                                                 <>
                                                     <span className="text-sky-400 text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Mated
+                                                        {t('animalDetail.mated')}
                                                     </span>
                                                     <span className="text-sm font-semibold text-sky-700 dark:text-sky-300">
                                                         {formatDate(litter.matingDate) || '?'}
@@ -1373,7 +1391,7 @@ useEffect(() => {
                                             ) : lIsPregnant ? (
                                                 <>
                                                     <span className="text-pink-400 text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Pregnant
+                                                        {t('animalList.pregnant')}
                                                     </span>
                                                     <span className="text-sm font-semibold text-pink-700 dark:text-pink-300">
                                                         {formatDate(litter.pregnancyDate) || '?'}
@@ -1382,7 +1400,7 @@ useEffect(() => {
                                             ) : (
                                                 <>
                                                     <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Birth
+                                                        {t('animalDetail.birth')}
                                                     </span>
                                                     <span className="text-sm font-semibold text-gray-800 dark:text-dark-text">
                                                         {formatDate(litter.birthDate) || '?'}
@@ -1399,7 +1417,7 @@ useEffect(() => {
 
                                         <div className="min-w-0">
                                             <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                Mate
+                                                {t('animalDetail.mate')}
                                             </span>
                                             <span className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate block">
                                                 {mate
@@ -1410,7 +1428,7 @@ useEffect(() => {
 
                                         <div>
                                             <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                COI
+                                                {t('animalDetail.coi')}
                                             </span>
                                             <span className="text-sm font-semibold text-gray-800 dark:text-dark-text">
                                                 {litter.inbreedingCoefficient != null
@@ -1423,7 +1441,7 @@ useEffect(() => {
                                             {lIsPlannedOnly ? (
                                                 <>
                                                     <span className="text-indigo-400 text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Due
+                                                        {t('animalDetail.due')}
                                                     </span>
                                                     <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
                                                         {formatDate(litter.expectedDueDate) || '•'}
@@ -1432,29 +1450,29 @@ useEffect(() => {
                                             ) : lIsMated ? (
                                                 <>
                                                     <span className="text-sky-400 text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Status
+                                                        {t('animalDetail.status')}
                                                     </span>
                                                     <span className="text-xs font-semibold text-sky-500">
-                                                        Awaiting pregnancy
+                                                        {t('animalDetail.awaitingPregnancy')}
                                                     </span>
                                                 </>
                                             ) : lIsPregnant ? (
                                                 <>
                                                     <span className="text-pink-400 text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Status
+                                                        {t('animalDetail.status')}
                                                     </span>
                                                     <span className="text-xs font-semibold text-pink-500">
                                                         <ScanHeart
                                                             size={12}
                                                             className="inline-block align-middle mr-0.5 fill-current"
                                                         />
-                                                        Awaiting birth
+                                                        {t('animalDetail.awaitingBirth')}
                                                     </span>
                                                 </>
                                             ) : (
                                                 <>
                                                     <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                        Born
+                                                        {t('animalDetail.born')}
                                                     </span>
                                                     <div className="flex items-center gap-1.5">
                                                         <span className="text-sm font-bold text-gray-800 dark:text-dark-text">
@@ -1506,7 +1524,7 @@ useEffect(() => {
                                             <div className="bg-white dark:bg-dark-card-bg rounded-xl border border-gray-200 dark:border-dark-border p-3 shadow-sm h-full grid grid-cols-2 divide-x divide-gray-200 dark:divide-dark-border gap-3">
                                                 <div>
                                                     <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-1">
-                                                        Litter Name
+                                                        {t('animalDetail.litterName')}
                                                     </div>
 
                                                     {displayName ? (
@@ -1522,7 +1540,7 @@ useEffect(() => {
 
                                                 <div className="pl-3">
                                                     <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-1">
-                                                        CTL ID
+                                                        {t('animalDetail.ctlId')}
                                                     </div>
 
                                                     {lid ? (
@@ -1539,7 +1557,7 @@ useEffect(() => {
 
                                             <div className="flex flex-col items-center px-2">
                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-1">
-                                                    COI
+                                                    {t('animalDetail.coi')}
                                                 </div>
 
                                                 {litter.inbreedingCoefficient != null ? (
@@ -1581,7 +1599,7 @@ useEffect(() => {
 
                                                     <div className="flex-1 min-w-0">
                                                         <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                            Mate
+                                                            {t('animalDetail.mate')}
                                                         </div>
                                                         <p className="font-bold text-gray-800 dark:text-dark-text truncate text-sm">
                                                             {formatAnimalDisplayName(
@@ -1621,7 +1639,7 @@ useEffect(() => {
                                                         litter.pairingDate) && (
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Mating Date
+                                                                {t('animalDetail.matingDate')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                 {formatDate(
@@ -1635,7 +1653,7 @@ useEffect(() => {
                                                     {litter.expectedDueDate && (
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Expected Due Date
+                                                                {t('animalDetail.expectedDueDate')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                 {formatDate(
@@ -1648,7 +1666,7 @@ useEffect(() => {
                                                     {litter.breedingMethod && (
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Breeding Method
+                                                                {t('animalDetail.breedingMethod')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                 {litter.breedingMethod}
@@ -1659,7 +1677,7 @@ useEffect(() => {
                                                     {litter.breedingConditionAtTime && (
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Breeding Condition
+                                                                {t('animalDetail.breedingCondition')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                 {litter.breedingConditionAtTime}
@@ -1675,7 +1693,7 @@ useEffect(() => {
                                                         ) && (
                                                             <div>
                                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                    Outcome
+                                                                    {t('animalDetail.outcome')}
                                                                 </div>
                                                                 <div
                                                                     className={`font-semibold ${
@@ -1697,7 +1715,7 @@ useEffect(() => {
                                                         litter.birthMethod && (
                                                             <div>
                                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                    Birth Method
+                                                                    {t('animalDetail.birthMethod')}
                                                                 </div>
                                                                 <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                     {litter.birthMethod}
@@ -1709,7 +1727,7 @@ useEffect(() => {
                                                         litter.birthDate && (
                                                             <div>
                                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                    Birth Date
+                                                                    {t('animalDetail.birthDate')}
                                                                 </div>
                                                                 <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                     {formatDate(
@@ -1732,7 +1750,7 @@ useEffect(() => {
                                                         litter.weaningDate && (
                                                             <div>
                                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                    Weaning Date
+                                                                    {t('animalDetail.weaningDate')}
                                                                 </div>
                                                                 <div className="font-semibold text-gray-800 dark:text-dark-text">
                                                                     {formatDate(
@@ -1752,7 +1770,7 @@ useEffect(() => {
                                                     <div className="grid grid-cols-3 pr-3">
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Born
+                                                                {t('animalDetail.born')}
                                                             </div>
                                                             <div className="text-lg font-bold text-gray-800 dark:text-dark-text">
                                                                 {litter.litterSizeBorn ??
@@ -1763,7 +1781,7 @@ useEffect(() => {
 
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Stillborn
+                                                                {t('animalDetail.stillborn')}
                                                             </div>
                                                             <div className="text-lg font-bold text-gray-400 dark:text-dark-text-muted">
                                                                 {litter.stillbornCount ??
@@ -1774,7 +1792,7 @@ useEffect(() => {
 
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Weaned
+                                                                {t('animalDetail.weaned')}
                                                             </div>
                                                             <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
                                                                 {litter.litterSizeWeaned ??
@@ -1787,7 +1805,7 @@ useEffect(() => {
                                                     <div className="grid grid-cols-3 pl-3">
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Males
+                                                                {t('animalDetail.males')}
                                                             </div>
                                                             <div className="text-lg font-bold text-blue-500">
                                                                 {litter.maleCount ??
@@ -1797,7 +1815,7 @@ useEffect(() => {
 
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Females
+                                                                {t('animalDetail.females')}
                                                             </div>
                                                             <div className="text-lg font-bold text-pink-500">
                                                                 {litter.femaleCount ??
@@ -1807,7 +1825,7 @@ useEffect(() => {
 
                                                         <div>
                                                             <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                                Unknown
+                                                                {t('animalDetail.unknown')}
                                                             </div>
                                                             <div className="text-lg font-bold text-purple-500">
                                                                 {litter.unknownCount ??
@@ -1823,7 +1841,7 @@ useEffect(() => {
                                         {litter.notes && (
                                             <div className="bg-white dark:bg-dark-card-bg rounded-xl border border-gray-200 dark:border-dark-border p-3 shadow-sm">
                                                 <h4 className="text-[10px] font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide mb-1">
-                                                    Notes
+                                                    {t('animalDetail.notes')}
                                                 </h4>
                                                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary italic leading-relaxed">
                                                     {litter.notes}
@@ -1837,7 +1855,7 @@ useEffect(() => {
                                             litter.images.length > 0 && (
                                                 <div className="bg-white dark:bg-dark-card-bg rounded-xl border border-gray-200 dark:border-dark-border p-3 shadow-sm">
                                                     <h4 className="text-[10px] font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide mb-2">
-                                                        Photos
+                                                        {t('animalDetail.photos')}
                                                     </h4>
 
                                                     <div className="flex flex-wrap gap-2">
@@ -1876,7 +1894,7 @@ useEffect(() => {
                                                 undefined && (
                                                 <div className="bg-white dark:bg-dark-card-bg p-3 rounded border border-purple-100 dark:border-purple-700/60">
                                                     <div className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-3">
-                                                        Offspring
+                                                        {t('animalDetail.offspring')}
                                                     </div>
 
                                                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -1910,13 +1928,7 @@ useEffect(() => {
                                                 0 && (
                                                 <div className="bg-white dark:bg-dark-card-bg p-3 rounded border border-purple-100 dark:border-purple-700/60">
                                                     <div className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-3">
-                                                        Offspring (
-                                                        {
-                                                            breedingRecordOffspring[
-                                                                lid
-                                                            ].length
-                                                        }
-                                                        )
+                                                        {t('animalDetail.offspringCount', { count: breedingRecordOffspring[lid].length })}
                                                     </div>
 
                                                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -1938,7 +1950,7 @@ useEffect(() => {
 
                                                                     <div className="w-full text-center px-2 pb-1">
                                                                         <div className="text-sm font-semibold text-gray-500 dark:text-dark-text-muted truncate">
-                                                                            Private Animal
+                                                                            {t('animalList.privateAnimal')}
                                                                         </div>
                                                                     </div>
 
@@ -2158,7 +2170,7 @@ useEffect(() => {
                                     <div className="hidden sm:grid flex-1 grid-cols-4 gap-3 items-center min-w-0">
                                         <div>
                                             <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                Birth
+                                                {t('animalDetail.birth')}
                                             </span>
                                             <span className="text-sm font-semibold text-gray-800 dark:text-dark-text">
                                                 {formatDate(
@@ -2169,7 +2181,7 @@ useEffect(() => {
 
                                         <div className="min-w-0">
                                             <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                Mate
+                                                {t('animalDetail.mate')}
                                             </span>
                                             <span className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate block">
                                                 {mate
@@ -2182,7 +2194,7 @@ useEffect(() => {
 
                                         <div>
                                             <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                COI
+                                                {t('animalDetail.coi')}
                                             </span>
                                             <span className="text-sm font-semibold text-gray-800 dark:text-dark-text">
                                                 {coi != null
@@ -2193,7 +2205,7 @@ useEffect(() => {
 
                                         <div>
                                             <span className="text-gray-500 dark:text-dark-text-muted text-[10px] uppercase tracking-wide font-semibold block">
-                                                Born
+                                                {t('animalDetail.born')}
                                             </span>
 
                                             <div className="flex items-center gap-1.5">
@@ -2239,7 +2251,7 @@ useEffect(() => {
                                         <div className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] gap-2 items-start sm:items-center">
                                             <div className="bg-white dark:bg-dark-card-bg rounded-xl border border-gray-200 dark:border-dark-border p-3 shadow-sm h-full">
                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-1">
-                                                    Birth Date
+                                                    {t('animalDetail.birthDate')}
                                                 </div>
 
                                                 {litter.birthDate ? (
@@ -2257,7 +2269,7 @@ useEffect(() => {
 
                                             <div className="flex flex-col items-center px-2">
                                                 <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-1">
-                                                    COI
+                                                    {t('animalDetail.coi')}
                                                 </div>
 
                                                 {coi != null ? (
@@ -2299,7 +2311,7 @@ useEffect(() => {
 
                                                     <div className="flex-1 min-w-0">
                                                         <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                            Mate
+                                                            {t('animalDetail.mate')}
                                                         </div>
 
                                                         <p className="font-bold text-gray-800 dark:text-dark-text truncate text-sm">
@@ -2329,7 +2341,7 @@ useEffect(() => {
                                             <div className="grid grid-cols-4 gap-3">
                                                 <div>
                                                     <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                        Born
+                                                        {t('animalDetail.born')}
                                                     </div>
                                                     <div className="text-lg font-bold text-gray-800 dark:text-dark-text">
                                                         {offspringList.length}
@@ -2338,7 +2350,7 @@ useEffect(() => {
 
                                                 <div>
                                                     <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                        Males
+                                                        {t('animalDetail.males')}
                                                     </div>
                                                     <div className="text-lg font-bold text-blue-500">
                                                         {maleCount}
@@ -2347,7 +2359,7 @@ useEffect(() => {
 
                                                 <div>
                                                     <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                        Females
+                                                        {t('animalDetail.females')}
                                                     </div>
                                                     <div className="text-lg font-bold text-pink-500">
                                                         {femaleCount}
@@ -2356,7 +2368,7 @@ useEffect(() => {
 
                                                 <div>
                                                     <div className="text-[10px] font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-0.5">
-                                                        Unknown
+                                                        {t('animalDetail.unknown')}
                                                     </div>
                                                     <div className="text-lg font-bold text-purple-500">
                                                         {unknownCount}
@@ -2369,7 +2381,7 @@ useEffect(() => {
                                         {offspringList.length > 0 && (
                                             <div className="bg-white dark:bg-dark-card-bg p-3 rounded border border-purple-100 dark:border-purple-700/60">
                                                 <div className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-3">
-                                                    Offspring (
+                                                    {t('animalDetail.offspring')} (
                                                     {offspringList.length})
                                                 </div>
 
@@ -2487,10 +2499,10 @@ useEffect(() => {
                                 >
                                     <h3 className="text-lg font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center">
                                         <Network size={20} className="text-blue-600 dark:text-blue-400 mr-2" />
-                                        Relationship Insights
+                                        {t('animalDetail.relationshipInsights')}
                                         {ownedAnimalsLoaded && allRelGroups.length > 0 && (
                                             <span className="ml-2 text-xs font-normal text-gray-500 dark:text-dark-text-muted bg-white dark:bg-dark-card-bg border border-blue-200 dark:border-blue-700/60 rounded-full px-2 py-0.5">
-                                                {allRelGroups.reduce((s, g) => s + g.items.length, 0)} relatives
+                                                {t('animalDetail.relativeCount', { count: allRelGroups.reduce((s, g) => s + g.items.length, 0) })}
                                             </span>
                                         )}
                                         {globalRelsLoading && (
@@ -2506,15 +2518,15 @@ useEffect(() => {
                                         {!ownedAnimalsLoaded ? (
                                             <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-dark-text-muted py-2">
                                                 <Loader2 size={13} className="animate-spin" />
-                                                Loading relationships...
+                                                {t('animalDetail.loadingRelationships')}
                                             </div>
                                             ) : allRelGroups.length === 0 && !globalRelsLoading ? (
-                                                <div className="text-xs text-gray-400 dark:text-dark-text-muted py-1">No known relatives found</div>
+                                                <div className="text-xs text-gray-400 dark:text-dark-text-muted py-1">{t('animalDetail.noKnownRelatives')}</div>
                                             ) : (
                                                 <>
-                                                    {allRelGroups.map(({ label: groupLabel, items }) => (
-                                                        <div key={groupLabel}>
-                                                            <h4 className="text-xs font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-2">{groupLabel}</h4>
+                                                    {allRelGroups.map(({ key, items }) => (
+                                                        <div key={key}>
+                                                            <h4 className="text-xs font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide mb-2">{t(`animalDetail.relationshipGroups.${key}`)}</h4>
                                                             <div className="space-y-2">
                                                                 {items.map(({ rel, relLabel }) => (
                                                                     <div
@@ -2543,7 +2555,7 @@ useEffect(() => {
                                                                             </div>
                                                                         </div>
                                                                         <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                                                                            <span className="text-xs text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded-full px-2 py-0.5 font-medium whitespace-nowrap">{relLabel}</span>
+                                                                            <span className="text-xs text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded-full px-2 py-0.5 font-medium whitespace-nowrap">{getLocalizedRelationshipLabel(relLabel, t)}</span>
                                                                             <ChevronRight size={14} className="text-gray-400 dark:text-dark-text-muted" />
                                                                         </div>
                                                                     </div>
@@ -2554,7 +2566,7 @@ useEffect(() => {
                                                     {globalRelsLoading && (
                                                         <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-dark-text-muted py-1">
                                                             <Loader2 size={13} className="animate-spin" />
-                                                            Loading more...
+                                                            {t('animalDetail.loadingMore')}
                                                         </div>
                                                     )}
                                                 </>
