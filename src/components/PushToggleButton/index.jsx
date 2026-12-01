@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Radio, RadioTower, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { isPushSupported, isSubscribedOnThisDevice, subscribeToPush, unsubscribeFromPush } from '../../utils/pushNotifications';
 
 // Compact quick-access toggle for enabling/disabling push notifications on this device,
 // mirrored alongside the theme/notifications/messages buttons in the main header.
 const PushToggleButton = ({ authToken, API_BASE_URL, showModalMessage }) => {
+    const { t } = useTranslation();
     const [supported, setSupported] = useState(true);
     const [subscribed, setSubscribed] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -32,7 +34,7 @@ const PushToggleButton = ({ authToken, API_BASE_URL, showModalMessage }) => {
                 setSubscribed(true);
             }
         } catch (error) {
-            showModalMessage && showModalMessage('Push Notifications', error.message || 'Something went wrong. Please try again.');
+            showModalMessage && showModalMessage(t('controls.pushNotifications'), error.message || t('controls.genericError'));
         } finally {
             setBusy(false);
         }
@@ -49,7 +51,8 @@ const PushToggleButton = ({ authToken, API_BASE_URL, showModalMessage }) => {
                     ? 'bg-primary/20 hover:bg-primary/30 text-primary-dark dark:bg-dark-primary/20 dark:hover:bg-dark-primary/30 dark:text-dark-primary'
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-600 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover dark:text-dark-text-secondary'
             }`}
-            title={subscribed ? 'Push notifications enabled on this device (click to disable)' : 'Enable push notifications on this device'}
+            title={t(subscribed ? 'controls.pushEnabledTooltip' : 'controls.pushEnableTooltip')}
+            aria-label={t(subscribed ? 'controls.pushEnabledTooltip' : 'controls.pushEnableTooltip')}
         >
             <Icon size={18} className={busy ? 'animate-spin' : ''} />
         </button>

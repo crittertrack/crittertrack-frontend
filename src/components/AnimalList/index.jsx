@@ -70,6 +70,38 @@ const STATUS_TRANSLATION_KEYS = {
     Rehomed: 'rehomed',
     Unknown: 'unknown',
 };
+const SPECIES_CATEGORY_TRANSLATION_KEYS = {
+    Mammal: 'mammal',
+    Reptile: 'reptile',
+    Bird: 'bird',
+    Amphibian: 'amphibian',
+    Fish: 'fish',
+    Invertebrate: 'invertebrate',
+    Other: 'other',
+};
+const HEALTH_STATUS_TRANSLATION_KEYS = {
+    Healthy: 'healthy',
+    Concern: 'concern',
+    Critical: 'critical',
+};
+const LIFE_STAGE_TRANSLATION_KEYS = {
+    Newborn: 'newborn',
+    Juvenile: 'juvenile',
+    'Sub-adult': 'subAdult',
+    Adult: 'adult',
+    Senior: 'senior',
+    Mixed: 'mixed',
+    Unknown: 'unknown',
+};
+const getSpeciesCategoryDisplayName = (category, t, plural = false) => {
+    const key = SPECIES_CATEGORY_TRANSLATION_KEYS[category];
+    if (!key) return category;
+    return t(`animalHome.categories.${plural && key !== 'fish' ? `${key}s` : key}`);
+};
+const getLifeStageDisplayName = (lifeStage, t) => {
+    const key = LIFE_STAGE_TRANSLATION_KEYS[lifeStage];
+    return key ? t(`animalHome.lifeStages.${key}`) : lifeStage;
+};
 
 // Curated icon/color pickers for user-created Collections (folders under the Collections tab).
 const COLLECTION_ICON_OPTIONS = [
@@ -158,9 +190,13 @@ const DEFAULT_LIST_COLUMNS = { animal: true, species: true, variety: true, enclo
 const renderHealthColumnCell = (animal, t) => {
     if (animal.isQuarantine) return <span className="font-medium text-orange-600 dark:text-orange-400">{t('animalList.quarantine')}</span>;
     if (animal.isInTreatment) return <span className="font-medium text-red-600 dark:text-red-400">{t('animalList.treatment')}</span>;
-    if (isDeadStatus(animal.status)) return <span className="text-gray-500 dark:text-dark-text-muted">{animal.status}</span>;
+    if (isDeadStatus(animal.status)) {
+        const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
+        return <span className="text-gray-500 dark:text-dark-text-muted">{statusKey ? t(`animalList.${statusKey}`) : animal.status}</span>;
+    }
     const status = remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) || 'Healthy';
-    return <span className={`font-medium ${HEALTH_STATUS_TEXT_COLORS[status] || HEALTH_STATUS_TEXT_COLORS.Healthy}`}>{status}</span>;
+    const statusKey = HEALTH_STATUS_TRANSLATION_KEYS[status];
+    return <span className={`font-medium ${HEALTH_STATUS_TEXT_COLORS[status] || HEALTH_STATUS_TEXT_COLORS.Healthy}`}>{statusKey ? t(`animalHome.healthStatuses.${statusKey}`) : status}</span>;
 };
 
 const getSpeciesDisplayName = (species) => {
@@ -2240,13 +2276,16 @@ useEffect(() => {
             .filter(m => !m.status || m.status === 'active')
             .map(m => calcNextDose(m))
             .filter(next => next && next.getTime() <= Date.now())
-            .map(() => ({ animal, reason: 'Medication dose due' }))
+            .map(() => ({ animal, reasonKey: 'medicationDoseDue' }))
         ).filter((item, idx, arr) => arr.findIndex(o => o.animal.id_public === item.animal.id_public) === idx),
-        ...quarantineList.filter(a => a.quarantineDetails?.endDate && daysSince(a.quarantineDetails.endDate) >= 0).map(animal => ({ animal, reason: 'Quarantine end date reached' })),
+        ...quarantineList.filter(a => a.quarantineDetails?.endDate && daysSince(a.quarantineDetails.endDate) >= 0).map(animal => ({ animal, reasonKey: 'quarantineEndDateReached' })),
         // A Concern/Critical derived health status is itself an actionable alert, regardless of quarantine/treatment state.
         ...allAnimals.filter(a => ['Concern', 'Critical'].includes(remapLegacyHealthStatus(a.healthStatusOverride || a.healthStatus)))
-            .map(animal => ({ animal, reason: `Health status: ${remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus)}` })),
+            .map(animal => ({ animal, reasonKey: 'healthStatus', status: remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) })),
     ];
+    const translateHealthAttentionReason = ({ reasonKey, status }) => reasonKey === 'healthStatus'
+        ? t('animalHome.healthStatusReason', { status: t(`animalHome.healthStatuses.${HEALTH_STATUS_TRANSLATION_KEYS[status]}`, { defaultValue: status }) })
+        : t(`animalHome.healthReasons.${reasonKey}`);
 
     const activeReproEventsByAnimal = useMemo(() => {
         const map = new Map();
@@ -2338,7 +2377,6 @@ useEffect(() => {
         // Stages only advance via an explicit user action ("Mated Today"/confirm birth/"Wean
         // Today"), so a due date that passes without that click must keep alerting (>= 0), not
         // just fire once on the exact day (=== 0) and then silently disappear as "overdue".
-        const dueLabel = (days, label) => days > 0 ? `${label} (${days}d overdue)` : label;
         // dam.isNursing reflects only her most recent litter, so an older already-weaned litter
         // with a stale weaningDate must not be treated as "still nursing" just because she's
         // currently nursing a newer one track each dam's latest birth litter to gate on that.
@@ -2357,12 +2395,12 @@ useEffect(() => {
             if (litter.isPlanned && !litter.pregnancyDate && !litter.birthDate && litter.matingDate) {
                 const days = daysSince(litter.matingDate);
                 if (days !== null && days >= 0) {
-                    [dam, sire].filter(Boolean).forEach(animal => items.push({ animal, reason: dueLabel(days, 'Planned mating date is today'), view: 'planned' }));
+                    [dam, sire].filter(Boolean).forEach(animal => items.push({ animal, reasonKey: 'plannedMatingDate', days, view: 'planned' }));
                 }
             }
             if (litter.pregnancyDate && !litter.birthDate && !litter.pregnancyLost && litter.expectedDueDate && dam) {
                 const days = daysSince(litter.expectedDueDate);
-                if (days !== null && days >= 0) items.push({ animal: dam, reason: dueLabel(days, 'Due date is today'), view: 'pregnant' });
+                if (days !== null && days >= 0) items.push({ animal: dam, reasonKey: 'dueDate', days, view: 'pregnant' });
             }
             // Skip litters already weaned/closed, and rely on the dam's isNursing flag when
             // available the backend auto-closes it past the species' maxNursingDays safety-net
@@ -2372,11 +2410,17 @@ useEffect(() => {
             const stillNursing = dam ? (!!dam.isNursing && isLatestBirthForDam) : (!litter.weaningConfirmed && !litter.pregnancyLost);
             if (litter.birthDate && litter.weaningDate && dam && stillNursing) {
                 const days = daysSince(litter.weaningDate);
-                if (days !== null && days >= 0) items.push({ animal: dam, reason: dueLabel(days, 'Weaning date is today'), view: 'nursing' });
+                if (days !== null && days >= 0) items.push({ animal: dam, reasonKey: 'weaningDate', days, view: 'nursing' });
             }
         });
         return items;
     }, [litters, allAnimals]);
+    const translateReproductionAttentionReason = ({ reasonKey, days }) => {
+        const label = t(`animalHome.reproductionReasons.${reasonKey}`);
+        return days > 0
+            ? t('animalHome.reproductionOverdue', { label, count: days })
+            : t('animalHome.reproductionDueToday', { label });
+    };
     const feedOk = allAnimals.filter(a => a.feedingIntervalHours && !isFeedingDue(a.lastFedDate, a.feedingIntervalHours));
     // Flatten Grooming/Special Care and Training schedules to one entry per assigned task per animal
     // each schedule is tracked/displayed completely separately (never merged), only shown when assigned.
@@ -2614,7 +2658,7 @@ useEffect(() => {
                         : animal
                 );
                 setAnimals(revertedAnimals);
-                showModalMessage('Error', 'Failed to update privacy setting.');
+                showModalMessage(t('animalHome.error'), t('animalHome.failedToUpdatePrivacy'));
             }
         } catch (error) {
             console.error('Error updating privacy:', error);
@@ -2625,7 +2669,7 @@ useEffect(() => {
                     : animal
             );
             setAnimals(revertedAnimals);
-            showModalMessage('Error', 'Failed to update privacy setting.');
+            showModalMessage(t('animalHome.error'), t('animalHome.failedToUpdatePrivacy'));
         }
     };
 
@@ -2660,7 +2704,7 @@ useEffect(() => {
                         : animal
                 );
                 setAnimals(revertedAnimals);
-                showModalMessage('Error', 'Failed to update owned status.');
+                showModalMessage(t('animalHome.error'), t('animalHome.failedToUpdateOwned'));
             }
         } catch (error) {
             console.error('Error updating owned status:', error);
@@ -2671,7 +2715,7 @@ useEffect(() => {
                     : animal
             );
             setAnimals(revertedAnimals);
-            showModalMessage('Error', 'Failed to update owned status.');
+            showModalMessage(t('animalHome.error'), t('animalHome.failedToUpdateOwned'));
         }
     };
 
@@ -2680,12 +2724,14 @@ useEffect(() => {
         const animalIds = speciesAnimals.map(animal => animal.id_public);
         
         if (animalIds.length === 0) {
-            showModalMessage('No Animals', 'No animals found for this species.');
+            showModalMessage(t('animalHome.noAnimalsTitle'), t('animalHome.noAnimalsForSpecies'));
             return;
         }
 
-        const action = makePublic ? 'public' : 'private';
-        const confirmChange = window.confirm(`Are you sure you want to make all ${animalIds.length} ${getSpeciesDisplayName(species)} animals ${action}?`);
+        const confirmChange = window.confirm(t(
+            makePublic ? 'animalHome.confirmSpeciesMakePublic' : 'animalHome.confirmSpeciesMakePrivate',
+            { count: animalIds.length, species: getSpeciesDisplayName(species) },
+        ));
         if (!confirmChange) return;
 
         // Update local state immediately for instant UI feedback
@@ -2723,18 +2769,17 @@ useEffect(() => {
 
         // Show notification if there were failures
         if (failedUpdates > 0) {
-            showModalMessage('Partial Success', `Updated locally, but ${failedUpdates} animal(s) failed to sync with the server. They will be updated on next refresh.`);
+            showModalMessage(t('animalHome.partialSuccess'), t('animalHome.partialSyncFailure', { count: failedUpdates }));
         }
     };
 
     const toggleAllAnimalsPrivacy = async (makePublic) => {
         if (animals.length === 0) {
-            showModalMessage('No Animals', 'No animals found.');
+            showModalMessage(t('animalHome.noAnimalsTitle'), t('animalHome.noAnimalsFound'));
             return;
         }
 
-        const action = makePublic ? 'public' : 'private';
-        const confirmChange = window.confirm(`Are you sure you want to make ALL ${animals.length} animals ${action}?`);
+        const confirmChange = window.confirm(t(makePublic ? 'animalHome.confirmMakePublic' : 'animalHome.confirmMakePrivate', { count: animals.length }));
         if (!confirmChange) return;
 
         // Update local state immediately for instant UI feedback
@@ -2770,7 +2815,7 @@ useEffect(() => {
 
         // Show notification if there were failures
         if (failedUpdates > 0) {
-            showModalMessage('Partial Success', `Updated locally, but ${failedUpdates} animal(s) failed to sync with the server. They will be updated on next refresh.`);
+            showModalMessage(t('animalHome.partialSuccess'), t('animalHome.partialSyncFailure', { count: failedUpdates }));
         }
     };
 
@@ -2799,11 +2844,11 @@ useEffect(() => {
     const handleBulkDelete = async (species) => {
         const selectedIds = selectedAnimals[species] || [];
         if (selectedIds.length === 0) {
-            showModalMessage('No Selection', 'Please select at least one animal to delete.');
+            showModalMessage(t('animalHome.noSelectionTitle'), t('animalHome.selectForDelete'));
             return;
         }
 
-        const confirmDelete = window.confirm(`Are you sure you want to delete ${selectedIds.length} animal(s)? This action cannot be undone.`);
+        const confirmDelete = window.confirm(t('animalHome.confirmDeleteSelected', { count: selectedIds.length }));
         if (!confirmDelete) return;
 
         try {
@@ -2811,14 +2856,14 @@ useEffect(() => {
             for (const id of selectedIds) {
                 await apiClient.delete(`/animals/${id}`);
             }
-            showModalMessage('Success', `Successfully deleted ${selectedIds.length} animal(s).`);
+            showModalMessage(t('animalHome.success'), t('animalHome.deleteSuccess', { count: selectedIds.length }));
             setBulkDeleteMode(prev => ({ ...prev, [species]: false }));
             setSelectedAnimals(prev => ({ ...prev, [species]: [] }));
             await fetchAnimals();
             await fetchAllAnimals();
         } catch (error) {
             console.error('Error deleting animals:', error);
-            showModalMessage('Error', 'Failed to delete some animals. Please try again.');
+            showModalMessage(t('animalHome.error'), t('animalHome.deleteFailure'));
         } finally {
             setLoading(false);
         }
@@ -2827,11 +2872,11 @@ useEffect(() => {
     const handleBulkArchive = async (species) => {
         const selectedIds = selectedAnimals[species] || [];
         if (selectedIds.length === 0) {
-            showModalMessage('No Selection', 'Please select at least one animal to archive.');
+            showModalMessage(t('animalHome.noSelectionTitle'), t('animalHome.selectForArchive'));
             return;
         }
 
-        const confirmArchive = window.confirm(`Archive ${selectedIds.length} animal(s)? They will be hidden from your main lists but remain in pedigrees.`);
+        const confirmArchive = window.confirm(t('animalHome.confirmArchiveSelected', { count: selectedIds.length }));
         if (!confirmArchive) return;
 
         try {
@@ -2842,14 +2887,14 @@ useEffect(() => {
                 await apiClient.put(`/animals/${id}`, { archived: true });
             }
             window.dispatchEvent(new Event('animals-changed'));
-            showModalMessage('Success', `Successfully archived ${selectedIds.length} animal(s).`);
+            showModalMessage(t('animalHome.success'), t('animalHome.archiveSuccess', { count: selectedIds.length }));
             setBulkArchiveMode(prev => ({ ...prev, [species]: false }));
             setSelectedAnimals(prev => ({ ...prev, [species]: [] }));
             await fetchAnimals();
             await fetchAllAnimals();
         } catch (error) {
             console.error('Error archiving animals:', error);
-            showModalMessage('Error', 'Failed to archive some animals. Please try again.');
+            showModalMessage(t('animalHome.error'), t('animalHome.archiveFailure'));
         } finally {
             setLoading(false);
         }
@@ -2917,7 +2962,7 @@ useEffect(() => {
 
                     {/* Gender icon, absolute top-right. */}
                     {animal.gender && (
-                        <div className="absolute top-2 right-2" title={animal.gender}>
+                        <div className="absolute top-2 right-2" title={GENDER_TRANSLATION_KEYS[animal.gender] ? t(`animalList.${GENDER_TRANSLATION_KEYS[animal.gender]}`) : animal.gender}>
                             {animal.gender === 'Male' ? <Mars size={16} strokeWidth={2.5} className="text-primary" /> : animal.gender === 'Female' ? <Venus size={16} strokeWidth={2.5} className="text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars size={16} strokeWidth={2.5} className="text-purple-500" /> : <Circle size={16} strokeWidth={2.5} className="text-gray-500 dark:text-dark-text-muted" />}
                         </div>
                     )}
@@ -3008,7 +3053,7 @@ useEffect(() => {
                                             ? 'bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50' 
                                             : 'bg-gray-100 dark:bg-dark-card-bg hover:bg-gray-200 dark:hover:bg-dark-border'
                                     }`}
-                                    title={animal.isOwned ? "Click to mark as Not Owned" : "Click to mark as Owned"}
+                                    title={animal.isOwned ? t('animalHome.unownedAnimalTitle') : t('animalHome.ownedAnimalTitle')}
                                 >
                                     {animal.isOwned ? (
                                         <Heart className="w-3 h-3 sm:w-4 sm:h-4 text-red-600 dark:text-red-400" />
@@ -3029,7 +3074,7 @@ useEffect(() => {
                                             ? 'bg-green-100 dark:bg-green-900/30 hover:bg-green-200 dark:hover:bg-green-900/50' 
                                             : 'bg-gray-100 dark:bg-dark-card-bg hover:bg-gray-200 dark:hover:bg-dark-border'
                                     }`}
-                                    title={animal.isDisplay ? "Click to make Private" : "Click to make Public"}
+                                    title={animal.isDisplay ? t('animalHome.privateAnimalTitle') : t('animalHome.publicAnimalTitle')}
                                 >
                                     {animal.isDisplay ? (
                                         <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-green-600 dark:text-green-400" />
@@ -3047,7 +3092,7 @@ useEffect(() => {
                             justify-between row, it sits centred between the action toggles and
                             the CTC ID. */}
                         {userProfile?.id_public === 'CTU2' && !!(animal.geneticCode && animal.geneticCode.trim()) && (
-                            <span className="flex items-center justify-center" title="Has Genetic Code">
+                            <span className="flex items-center justify-center" title={t('animalHome.hasGeneticCode')}>
                                 <Dna size={14} className="text-teal-600 dark:text-teal-400" />
                             </span>
                         )}
@@ -3087,19 +3132,19 @@ useEffect(() => {
 
                     {/* Status bar at bottom */}
                     {isDeadStatus(animal.status) ? (
-                        <DeceasedBanner status={animal.status} />
+                        <DeceasedBanner status={t(`animalList.${STATUS_TRANSLATION_KEYS[animal.status] || animal.status}`, { defaultValue: animal.status })} />
                     ) : (
                         <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto relative">
                             {/* Transfer icon on the left of the status bar. It was text-black,
                                 which is invisible against this grey background in light mode, so
                                 it now uses the same muted colour as the status text. */}
                             {animal.originalCreatorId && !isSelectable && (
-                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-600 dark:text-dark-text-secondary" title="Received Animal">
+                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-600 dark:text-dark-text-secondary" title={t('animalHome.receivedAnimal')}>
                                     <ArrowLeftRight size={12} strokeWidth={2.5} />
                                 </span>
                             )}
                             <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
-                                {animal.status || 'Unknown'}
+                                {animal.status ? t(`animalList.${STATUS_TRANSLATION_KEYS[animal.status] || animal.status}`, { defaultValue: animal.status }) : t('animalList.unknown')}
                             </div>
                         </div>
                     )}
@@ -4018,10 +4063,10 @@ useEffect(() => {
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto">
                                 <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Due Today</h4>
                                 <ul className="text-xs space-y-1.5">
-                                    {reproNeedsAttentionList.map(({ animal, reason }) => (
-                                        <li key={animal.id_public} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => onViewAnimal(animal)}>
+                                    {reproNeedsAttentionList.map(({ animal, reasonKey, days }) => (
+                                        <li key={`${animal.id_public}-${reasonKey}-${days}`} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => onViewAnimal(animal)}>
                                             <span className="text-gray-700 dark:text-dark-text-secondary font-semibold truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</span>
-                                            <span className="font-medium text-orange-700 dark:text-orange-400">{reason}</span>
+                                            <span className="font-medium text-orange-700 dark:text-orange-400">{translateReproductionAttentionReason({ reasonKey, days })}</span>
                                         </li>
                                     ))}
                                 </ul>
@@ -4056,10 +4101,10 @@ useEffect(() => {
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto">
                                 <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Due Now</h4>
                                 <ul className="text-xs space-y-1.5">
-                                    {healthNeedsAttentionList.map(({ animal, reason }) => (
-                                        <li key={`${animal.id_public}-${reason}`} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => onViewAnimal(animal)}>
+                                    {healthNeedsAttentionList.map(({ animal, reasonKey, status }) => (
+                                        <li key={`${animal.id_public}-${reasonKey}-${status || ''}`} className="flex flex-col gap-0.5 p-1.5 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => onViewAnimal(animal)}>
                                             <span className="text-gray-700 dark:text-dark-text-secondary font-semibold truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</span>
-                                            <span className="font-medium text-orange-700 dark:text-orange-400">{reason}</span>
+                                            <span className="font-medium text-orange-700 dark:text-orange-400">{translateHealthAttentionReason({ reasonKey, status })}</span>
                                         </li>
                                     ))}
                                 </ul>
@@ -6087,7 +6132,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="flex flex-col gap-2 order-1 sm:order-none">
                         <StatCard
                             icon={<Cat size={32} className="text-blue-800 dark:text-blue-200" />}
-                            label="Total Animals"
+                            label={t('animalHome.totalAnimals')}
                             value={totalDashboardAnimalsCount}
                             colorClass="bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:bg-blue-900/30 dark:text-blue-200"
                             hasDropdown={true}
@@ -6096,21 +6141,21 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         />
                         {showCategoryBreakdown && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm">
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Category Breakdown</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('animalHome.categoryBreakdown')}</h4>
                                 {categoryBreakdown.length > 0 ? (
                                     <ul className="text-xs space-y-1">
                                         {categoryBreakdown.map(cat => (
                                             <li key={cat.name} className="flex justify-between items-center">
                                                 <span className="flex items-center text-gray-600 dark:text-dark-text-secondary">
                                                     {categoryIcons[cat.name]}
-                                                    {cat.name}{cat.count !== 1 && cat.name !== 'Fish' ? 's' : ''}
+                                                    {getSpeciesCategoryDisplayName(cat.name, t, cat.count !== 1)}
                                                 </span>
                                                 <span className="font-medium text-gray-800 dark:text-dark-text">{cat.count} <span className="text-gray-400 dark:text-dark-text-muted">({cat.percentage}%)</span></span>
                                             </li>
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center">No animals to categorize.</p>
+                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center">{t('animalHome.noAnimalsToCategorize')}</p>
                                 )}
                             </div>
                         )}
@@ -6119,23 +6164,23 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             <button
                                 onClick={() => setOwnedFilterMode('owned')}
                                 className={`w-1/2 px-3 py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 ${ownedFilterMode === 'owned' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
-                                title="Show only animals you own"
+                                title={t('animalList.showOwned')}
                             >
-                                <Heart size={14} /> Owned
+                                <Heart size={14} /> {t('animalList.owned')}
                             </button>
                             <button
                                 onClick={() => setOwnedFilterMode('all')}
                                 className={`w-1/2 px-3 py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 border-l border-gray-300 dark:border-dark-text-muted ${ownedFilterMode === 'all' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
-                                title="Show all animals (owned and unowned)"
+                                title={t('animalList.showAll')}
                             >
-                                All
+                                {t('animalList.all')}
                             </button>
                         </div>
                         )}
                         {/* Hidden on mobile: it is a desktop-only clarification, and it cost a
                             whole line in the narrow phone layout. */}
                         <div className="hidden sm:block text-center text-[10px] text-gray-400 dark:text-dark-text-muted mt-1">
-                            Applies to all tabs
+                            {t('animalHome.appliesToAllTabs')}
                         </div>
                     </div>
 
@@ -6144,23 +6189,23 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="flex flex-col gap-2 order-3 sm:order-none">
                         <StatCard
                             icon={<Heart size={32} className="text-red-800 dark:text-red-200" />}
-                            label="Owned"
+                            label={t('animalList.owned')}
                             value={ownedDashboardCount}
                             colorClass="bg-red-100 dark:bg-red-900/30 text-red-900 dark:bg-red-900/30 dark:text-red-200"
                         />
                         <button
                             onClick={() => toggleAllAnimalsOwned(true)}
                             className="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50"
-                            title="Mark All Animals as Owned"
+                            title={t('animalHome.markAllAnimalsOwned')}
                         >
-                            <Heart size={14} /> Set All Owned
+                            <Heart size={14} /> {t('animalHome.setAllOwned')}
                         </button>
                         <button
                             onClick={() => toggleAllAnimalsOwned(false)}
                             className="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-                            title="Mark All Animals as Unowned"
+                            title={t('animalHome.markAllAnimalsUnowned')}
                         >
-                            <HeartOff size={14} /> Set All Unowned
+                            <HeartOff size={14} /> {t('animalHome.setAllUnowned')}
                         </button>
                     </div>
                     )}
@@ -6170,23 +6215,23 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="flex flex-col gap-2 order-4 sm:order-none">
                         <StatCard
                             icon={<Eye size={32} className="text-green-800 dark:text-green-200" />}
-                            label="Public"
+                            label={t('animalList.publicAnimal')}
                             value={publicDashboardCount}
                             colorClass="bg-green-100 dark:bg-green-900/30 text-green-900 dark:bg-green-900/30 dark:text-green-200"
                         />
                         <button
                             onClick={() => toggleAllAnimalsPrivacy(true)}
                             className="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"
-                            title="Make All Animals Public"
+                            title={t('animalHome.makeAllAnimalsPublic')}
                         >
-                            <Eye size={14} /> Set All Public
+                            <Eye size={14} /> {t('animalHome.setAllPublic')}
                         </button>
                         <button
                             onClick={() => toggleAllAnimalsPrivacy(false)}
                             className="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-                            title="Make All Animals Private"
+                            title={t('animalHome.makeAllAnimalsPrivate')}
                         >
-                            <EyeOff size={14} /> Set All Private
+                            <EyeOff size={14} /> {t('animalHome.setAllPrivate')}
                         </button>
                     </div>
                     )}
@@ -6197,7 +6242,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="flex flex-col gap-2 order-2 sm:order-none">
                         <StatCard
                             icon={<Archive size={32} className="text-purple-800 dark:text-purple-200" />}
-                            label="Sold / Archived"
+                            label={t('animalHome.soldArchived')}
                             value={soldOrArchivedCount}
                             colorClass="bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:bg-purple-900/30 dark:text-purple-200"
                         />
@@ -6205,10 +6250,10 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             <button
                                 onClick={() => { setShowArchiveScreen(v => !v); }}
                                 className={`w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 ${showArchiveScreen ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'}`}
-                                title="Archive"
+                                title={t('animalList.archive')}
                             >
                                 <Archive size={14} className="sm:w-4 sm:h-4" />
-                                <span>Archive</span>
+                                <span>{t('animalList.archive')}</span>
                             </button>
                         )}
                     </div>
@@ -6225,7 +6270,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <>
                                     <StatCard
                                         icon={<AlertTriangle size={32} className="text-orange-800 dark:text-orange-200" />}
-                                        label="Needs Attention"
+                                        label={t('animalHome.needsAttention')}
                                         value={totalAttention}
                                         hideOnMobile={true}
                                         colorClass="bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:bg-orange-900/30 dark:text-orange-200"
@@ -6235,25 +6280,25 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     />
                                     {showMainAlertsBreakdown && totalAttention > 0 && (
                                         <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm">
-                                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Needs Attention Breakdown</h4>
+                                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('animalHome.needsAttentionBreakdown')}</h4>
                                             <ul className="text-sm space-y-1">
                                                 {(feedingCareDueDashboard.length > 0 || generalTaskDue.length > 0) && (
                                                     <>
                                                         <li className="flex justify-between items-center p-1 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => setAnimalView('feeding')}>
-                                                            <span className="flex items-center gap-1.5 text-red-700 dark:text-red-300"><Utensils size={14} /> Feeding & Care</span>
+                                                            <span className="flex items-center gap-1.5 text-red-700 dark:text-red-300"><Utensils size={14} /> {t('nav.feedingCare')}</span>
                                                             <span className="font-medium">{feedingCareDueDashboard.length + generalTaskDue.length}</span>
                                                         </li>
                                                         <ul className="pl-6 space-y-1 text-xs">
                                                             {feedingCareDueDashboard.map(({ animal, reasons }) => (
                                                                 <li key={animal.id_public} className="flex justify-between items-center gap-2 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => onViewAnimal(animal)}>
                                                                     <span className="font-semibold truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</span>
-                                                                    <span className="whitespace-nowrap">{reasons.length} task(s)</span>
+                                                                    <span className="whitespace-nowrap">{t('animalHome.taskCount', { count: reasons.length })}</span>
                                                                 </li>
                                                             ))}
-                                                            {generalTaskDue.map(t => (
-                                                                <li key={t.id} className="flex justify-between items-center gap-2 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => setAnimalView('feeding')}>
-                                                                    <span className="font-semibold truncate">{t.taskName}</span>
-                                                                    <span className="whitespace-nowrap">Due</span>
+                                                            {generalTaskDue.map(task => (
+                                                                <li key={task.id} className="flex justify-between items-center gap-2 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => setAnimalView('feeding')}>
+                                                                    <span className="font-semibold truncate">{task.taskName}</span>
+                                                                    <span className="whitespace-nowrap">{t('animalHome.due')}</span>
                                                                 </li>
                                                             ))}
                                                         </ul>
@@ -6262,14 +6307,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 {healthNeedsAttentionList.length > 0 && (
                                                     <>
                                                         <li className="flex justify-between items-center p-1 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => setAnimalView('health')}>
-                                                            <span className="flex items-center gap-1.5 text-orange-700 dark:text-orange-300"><Activity size={14} /> Health</span>
+                                                            <span className="flex items-center gap-1.5 text-orange-700 dark:text-orange-300"><Activity size={14} /> {t('nav.health')}</span>
                                                             <span className="font-medium">{healthNeedsAttentionList.length}</span>
                                                         </li>
                                                         <ul className="pl-6 space-y-1 text-xs">
-                                                            {healthNeedsAttentionList.map(({ animal, reason }) => (
-                                                                <li key={`${animal.id_public}-${reason}`} className="flex flex-col gap-0.5 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => onViewAnimal(animal)}>
+                                                            {healthNeedsAttentionList.map(({ animal, reasonKey, status }) => (
+                                                                <li key={`${animal.id_public}-${reasonKey}-${status || ''}`} className="flex flex-col gap-0.5 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => onViewAnimal(animal)}>
                                                                     <span className="font-semibold truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</span>
-                                                                    <span>{reason}</span>
+                                                                    <span>{translateHealthAttentionReason({ reasonKey, status })}</span>
                                                                 </li>
                                                             ))}
                                                         </ul>
@@ -6278,14 +6323,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 {reproNeedsAttentionList.length > 0 && (
                                                     <>
                                                         <li className="flex justify-between items-center p-1 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => setAnimalView('reproduction')}>
-                                                            <span className="flex items-center gap-1.5 text-pink-700 dark:text-pink-300"><Heart size={14} /> Reproduction</span>
+                                                            <span className="flex items-center gap-1.5 text-pink-700 dark:text-pink-300"><Heart size={14} /> {t('nav.reproduction')}</span>
                                                             <span className="font-medium">{reproNeedsAttentionList.length}</span>
                                                         </li>
                                                         <ul className="pl-6 space-y-1 text-xs">
-                                                            {reproNeedsAttentionList.map(({ animal, reason }) => (
-                                                                <li key={`${animal.id_public}-${reason}`} className="flex flex-col gap-0.5 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => onViewAnimal(animal)}>
+                                                            {reproNeedsAttentionList.map(({ animal, reasonKey, days }) => (
+                                                                <li key={`${animal.id_public}-${reasonKey}-${days}`} className="flex flex-col gap-0.5 text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => onViewAnimal(animal)}>
                                                                     <span className="font-semibold truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</span>
-                                                                    <span>{reason}</span>
+                                                                    <span>{translateReproductionAttentionReason({ reasonKey, days })}</span>
                                                                 </li>
                                                             ))}
                                                         </ul>
@@ -6294,14 +6339,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 {enclosureMaintenanceDueCount > 0 && (
                                                     <>
                                                         <li className="flex justify-between items-center p-1 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover" onClick={() => setAnimalView('enclosures')}>
-                                                            <span className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300"><Home size={14} /> Enclosures</span>
+                                                            <span className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300"><Home size={14} /> {t('nav.enclosures')}</span>
                                                             <span className="font-medium">{enclosureMaintenanceDueCount}</span>
                                                         </li>
                                                         <ul className="pl-6 space-y-1 text-xs">
                                                             {enclosuresNeedingAttention.map(enc => (
                                                                 <li key={enc._id} className="flex justify-between items-center text-gray-600 dark:text-dark-text-secondary p-1 rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-border" onClick={() => setAnimalView('enclosures')}>
                                                                     <span>{enc.name}</span>
-                                                                    <span className="font-medium">{enc.dueTasks.length} task(s)</span>
+                                                                    <span className="font-medium">{t('animalHome.taskCount', { count: enc.dueTasks.length })}</span>
                                                                 </li>
                                                             ))}
                                                         </ul>
@@ -6319,21 +6364,21 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         <div className="hidden sm:block relative w-full" ref={alertsDropdownRef}>
                             <button
                                 onClick={() => setShowAlertsDropdown(prev => !prev)}
-                                title="Configure alerts"
+                                title={t('animalHome.configureAlerts')}
                                 className={`w-full px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 ${Object.values(alertSettings).some(Boolean) ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/60' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
                             >
                                 <Bell size={14} className="sm:w-4 sm:h-4" />
-                                <span>Alerts {Object.values(alertSettings).some(Boolean) ? 'On' : 'Off'}</span>
+                                <span>{t('animalHome.alerts')} {t(Object.values(alertSettings).some(Boolean) ? 'animalHome.on' : 'animalHome.off')}</span>
                                 <ChevronDown size={14} className={`ml-1 transition-transform ${showAlertsDropdown ? 'rotate-180' : ''}`} />
                             </button>
                             {showAlertsDropdown && (
                                 <div className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg shadow-xl z-10">
                                     <div className="p-3 border-b dark:border-dark-text-muted">
-                                        <h4 className="font-semibold text-sm text-gray-800 dark:text-dark-text">Notification Settings</h4>
-                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">Select which alerts to show.</p>
+                                        <h4 className="font-semibold text-sm text-gray-800 dark:text-dark-text">{t('animalHome.notificationSettings')}</h4>
+                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalHome.selectAlertsToShow')}</p>
                                     </div>
                                     <div className="p-3 space-y-2">
-                                        {Object.entries(ALERT_CATEGORIES).map(([key, label]) => (
+                                        {Object.keys(ALERT_CATEGORIES).map(key => (
                                             <label key={key} className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 dark:text-dark-text-secondary">
                                                 <input
                                                     type="checkbox"
@@ -6341,7 +6386,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                     onChange={() => toggleAlertCategory(key)}
                                                     className="w-4 h-4 rounded text-primary focus:ring-primary"
                                                 />
-                                                {label}
+                                                {t(`animalHome.alertCategories.${key}`)}
                                             </label>
                                         ))}
                                     </div>
@@ -6357,12 +6402,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
     const toggleAllAnimalsOwned = async (makeOwned) => {
         if (animals.length === 0) {
-            showModalMessage('No Animals', 'No animals found.');
+            showModalMessage(t('animalHome.noAnimalsTitle'), t('animalHome.noAnimalsFound'));
             return;
         }
 
-        const action = makeOwned ? 'owned' : 'unowned';
-        const confirmChange = window.confirm(`Are you sure you want to mark ALL ${animals.length} animals as ${action}?`);
+        const confirmChange = window.confirm(t(makeOwned ? 'animalHome.confirmSetOwned' : 'animalHome.confirmSetUnowned', { count: animals.length }));
         if (!confirmChange) return;
 
         // Update local state immediately for instant UI feedback
@@ -6398,7 +6442,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
         // Show notification if there were failures
         if (failedUpdates > 0) {
-            showModalMessage('Partial Success', `Updated locally, but ${failedUpdates} animal(s) failed to sync with the server. They will be updated on next refresh.`);
+            showModalMessage(t('animalHome.partialSuccess'), t('animalHome.partialSyncFailure', { count: failedUpdates }));
         }
     };
 
@@ -6428,14 +6472,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         { key: 'feeding', icon: <Utensils size={14} className="shrink-0" />, label: t('nav.feedingCare') },
     ].filter(tab => !isLite || !LITE_HIDDEN_TABS.includes(tab.key))), [isLite, t]);
 
-    // Shared styling for every filter/sort <select> in the filter bar (category, species, status,
-    // gender, breeding lines, and the two sort controls). The filter selects also take flex-1
-    // min-w-0 so they tile evenly across a phone's width instead of each sizing to its own label.
-    // Text stays at text-sm everywhere: dropping to text-xs on mobile made the selects genuinely
-    // unreadable. min-w-[7rem] is what forces the wrap - without it flex-1 squeezed all five into
-    // a single unreadable row on a phone, since they can shrink below their content width.
-    const FILTER_SELECT_CLS = 'px-2 py-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text rounded-lg min-w-[7rem] flex-1 sm:min-w-0 sm:flex-none';
-    const SORT_SELECT_CLS = 'px-2 py-2 text-sm border rounded-lg min-w-[5.5rem] flex-1 sm:min-w-0 sm:flex-none';
+    // Keep filters at readable widths; the filter bar scrolls horizontally rather than wrapping.
+    const FILTER_SELECT_CLS = 'px-2 py-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text rounded-lg min-w-[7rem] flex-none lg:min-w-0 lg:flex-1';
+    const SORT_SELECT_CLS = 'px-2 py-2 text-sm border rounded-lg min-w-[5.5rem] flex-none';
 
     const pinDefaultView = (e, viewKey) => {
         e.stopPropagation();
@@ -6476,8 +6515,15 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onto its own row. Desktop keeps it. */}
                         {ANIMAL_VIEW_INFO[animalView] && (
                             <div className="hidden sm:block shrink-0">
-                                <InfoButton title={ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
-                                    {ANIMAL_VIEW_INFO[animalView].body}
+                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
+                                    {animalView === 'list' ? (
+                                        <>
+                                            <p>{t('animalHome.infoOverview')}</p>
+                                            <p><strong>{t('animalHome.infoOwnershipTitle')}:</strong> {t('animalHome.infoOwnership')}</p>
+                                            <p><strong>{t('animalHome.infoVisibilityTitle')}:</strong> {t('animalHome.infoVisibility')}</p>
+                                            <p>{t('animalHome.pinTabHint')}</p>
+                                        </>
+                                    ) : ANIMAL_VIEW_INFO[animalView].body}
                                 </InfoButton>
                             </div>
                         )}
@@ -6500,7 +6546,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <button
                                     onClick={handleClearFilters}
                                     className="hidden sm:flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 text-xs font-medium px-2 py-1 rounded-lg transition shrink-0"
-                                    title="Clear all filters"
+                                    title={t('animalHome.clearAllFilters')}
                                 >
                                     <X size={14} />
                                     <span>{t('animalList.clearFilters')}</span>
@@ -6515,7 +6561,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             <button
                                 onClick={handleClearFilters}
                                 className="sm:hidden mr-auto flex items-center gap-1 bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold pl-2.5 pr-2 py-1 rounded-full transition shrink-0"
-                                title="Clear all filters"
+                                title={t('animalHome.clearAllFilters')}
                             >
                                 <span>{t('animalList.filtered')}</span>
                                 <X size={12} strokeWidth={3} />
@@ -6528,7 +6574,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             <button
                                 onClick={() => { setDuplicateGroups([]); setShowDuplicatesScreen(v => !v); }}
                                 className={`${isLite ? 'hidden' : 'hidden sm:flex'} items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg border transition ${showDuplicatesScreen ? 'bg-amber-500 dark:bg-amber-700 text-white border-amber-500 dark:border-amber-700' : 'text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 border-amber-200 dark:border-amber-800'}`}
-                                title="Find Duplicate Animals"
+                                title={t('animalList.findDuplicates')}
                             >
                                 <Search size={14} className="sm:w-4 sm:h-4" />
                                 <span className="font-medium hidden sm:inline">{t('animalList.findDuplicates')}</span>
@@ -6556,12 +6602,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         }}
                                         disabled={liteBulkTransferMode && liteTransferSelectedIds.size === 0}
                                         className="btn btn-ghost btn-sm flex items-center rounded-md bg-white p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 dark:btn-ghost-active disabled:opacity-50"
-                                        title={liteBulkTransferMode ? 'Transfer selected animals' : 'Select animals to transfer'}
+                                        title={t(liteBulkTransferMode ? 'animalHome.transferSelectedAction' : 'animalList.transfer')}
                                     >
                                         <ArrowLeftRight className="h-4 w-4" />
                                         <span className="text-xs">
                                             {liteBulkTransferMode
-                                                ? `Send (${liteTransferSelectedIds.size})`
+                                                ? t('animalHome.transferSelected', { count: liteTransferSelectedIds.size })
                                                 : t('animalList.transfer')}
                                         </span>
                                     </button>
@@ -6572,7 +6618,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 setLiteTransferSelectedIds(new Set());
                                             }}
                                             className="btn btn-ghost btn-sm rounded-md p-1.5"
-                                            title="Cancel bulk transfer"
+                                            title={t('animalHome.cancel')}
                                         >
                                             <X className="h-4 w-4" />
                                         </button>
@@ -6653,9 +6699,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onClick={() => navigate('/select-species')}
                             className="sm:hidden bg-accent hover:bg-accent/90 dark:bg-dark-accent dark:hover:bg-dark-accent/80 text-white font-semibold py-1.5 px-2.5 rounded-lg transition duration-150 shadow-md flex items-center justify-center gap-1 shrink-0 text-xs"
                             data-tutorial-target="add-animal-btn"
-                            title="Add Animal"
+                            title={t('animalList.addAnimal')}
                         >
-                            <PlusCircle size={14} /> <span className="sm:hidden">Animal</span>
+                            <PlusCircle size={14} /> <span className="sm:hidden">{t('animalHome.animal')}</span>
                         </button>
                         )}
                     </div>
@@ -6692,7 +6738,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         <span>{tab.label}</span>
                         <span
                             onClick={e => { e.stopPropagation(); const next = tab.key; setDefaultAnimalView(next); try { localStorage.setItem('ct_default_animal_view', next); } catch {} }}
-                            title={defaultAnimalView === tab.key ? 'Default view' : 'Set as default'}
+                            title={t(defaultAnimalView === tab.key ? 'animalHome.defaultView' : 'animalHome.setAsDefault')}
                             className={`absolute top-1 right-1.5 transition-colors ${
                                 defaultAnimalView === tab.key ? 'text-red-500' : 'text-gray-300 dark:text-dark-border hover:text-gray-500'
                             }`}
@@ -6714,7 +6760,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         <span>{tab.label}</span>
                         <span
                             onClick={e => { e.stopPropagation(); const next = tab.key; setDefaultAnimalView(next); try { localStorage.setItem('ct_default_animal_view', next); } catch {} }}
-                            title={defaultAnimalView === tab.key ? 'Default view' : 'Set as default'}
+                            title={t(defaultAnimalView === tab.key ? 'animalHome.defaultView' : 'animalHome.setAsDefault')}
                             className={`absolute top-1 right-1.5 transition-colors ${
                                 defaultAnimalView === tab.key ? 'text-red-500' : 'text-gray-300 dark:text-dark-border hover:text-gray-500'
                             }`}
@@ -6729,8 +6775,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
             {isListLikeView && !showArchiveScreen && (
                 // Filter bar
-                <div className="flex flex-wrap items-center gap-2 mb-4 p-2 bg-gray-50 dark:bg-dark-card-bg border border-transparent dark:border-dark-text-muted rounded-lg">
-                    <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-nowrap items-center gap-2 mb-4 p-2 bg-gray-50 dark:bg-dark-card-bg border border-transparent dark:border-dark-text-muted rounded-lg overflow-x-auto">
+                    <div className="flex flex-nowrap items-center gap-2 shrink-0 lg:flex-1 lg:min-w-0">
                         {/* Cards/List toggle has no effect in Lite mode it always renders its own
                             horizontal row layout (LiteAnimalRow), so showing it there would just be
                             a dead control. Hidden entirely in Lite. */}
@@ -6742,7 +6788,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 }
                             }}
                                 className={`p-2 transition text-xs font-medium flex items-center gap-1 ${(isCollectionsView ? collectionsViewMode : myAnimalsViewMode) === 'cards' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-white dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
-                                title="Card view"
+                                title={t('animalHome.cardView')}
                             >
                                 <LayoutGrid size={14} />
                             </button>
@@ -6752,7 +6798,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 }
                             }}
                                 className={`p-2 transition text-xs font-medium flex items-center gap-1 border-l border-gray-200 dark:border-dark-text-muted ${(isCollectionsView ? collectionsViewMode : myAnimalsViewMode) === 'list' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-white dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
-                                title="List view"
+                                title={t('animalHome.listView')}
                             >
                                 <ClipboardList size={14} />
                             </button>
@@ -6768,7 +6814,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     (isCollectionsView && defaultCollectionsViewMode === collectionsViewMode) ||
                                     (!isCollectionsView && defaultMyAnimalsViewMode === myAnimalsViewMode)
                                     ? 'text-red-500' : 'text-gray-400 dark:text-dark-text-muted hover:text-red-400'}`}
-                                title="Pin as default view"
+                                title={t('animalHome.pinAsDefaultView')}
                             >
                                 <Pin size={14} fill={
                                     (isCollectionsView && defaultCollectionsViewMode === collectionsViewMode) ||
@@ -6783,7 +6829,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 className={`p-2 text-xs border rounded-lg flex items-center gap-1 transition ${showCollectionManager ? 'bg-gray-200 dark:bg-dark-card-bg border-gray-300 dark:border-dark-text-muted text-gray-800 dark:text-dark-text' : 'bg-white dark:bg-dark-card-bg border-gray-300 dark:border-dark-text-muted text-gray-600 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
                             >
                                 <Wrench size={14} />
-                                <span>{showCollectionManager ? 'Close Collections' : 'Manage Collections'}</span>
+                                <span>{t(showCollectionManager ? 'animalHome.closeCollections' : 'animalHome.manageCollections')}</span>
                             </button>
                         )}
                         <div className="relative flex-shrink-0 flex items-stretch">
@@ -6791,20 +6837,20 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <Search size={16} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                                 <input
                                     type="text"
-                                    placeholder="Search..."
+                                    placeholder={t('animalHome.search')}
                                     value={searchInput}
                                     onChange={handleSearchInputChange}
                                     onKeyDown={(e) => { if (e.key === 'Enter') triggerSearch(); }}
                                     enterKeyHint="search"
                                     inputMode="search"
-                                    className="w-36 sm:w-40 pl-8 p-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-l-lg border-r-0"
+                                    className="w-32 lg:w-36 pl-8 p-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-l-lg border-r-0"
                                 />
                             </div>
                             <button
                                 type="button"
                                 onClick={triggerSearch}
                                 className="px-2.5 border border-gray-300 dark:border-dark-text-muted bg-gray-100 dark:bg-dark-card-bg text-gray-600 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover rounded-r-lg transition"
-                                title="Search"
+                                title={t('animalHome.search')}
                             >
                                 <Search size={14} />
                             </button>
@@ -6815,7 +6861,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             className={FILTER_SELECT_CLS}
                         >
                             {allSpeciesCategories.map(cat => (
-                                <option key={cat} value={cat === 'All Categories' ? '' : cat}>{cat === 'All Categories' ? 'Category' : cat}</option>
+                                <option key={cat} value={cat === 'All Categories' ? '' : cat}>
+                                    {cat === 'All Categories' ? t('animalHome.category') : getSpeciesCategoryDisplayName(cat, t)}
+                                </option>
                             ))}
                         </select>
                         <select
@@ -6852,20 +6900,16 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     const value = e.target.value;
                                     setBlFilter(value ? [value] : []);
                                 }}
-                                className={FILTER_SELECT_CLS}
+                                className={`${FILTER_SELECT_CLS} sm:max-w-48`}
                             >
-                                <option value="">Lines</option>
+                                <option value="">{t('animalHome.lines')}</option>
                                 {breedingLineDefs.filter(line => line.name && line.enabled !== false).map(line => (
                                     <option key={line.id} value={line.id}>{line.name}</option>
                                 ))}
                             </select>
                         )}
                     </div>
-                    {/* w-full on mobile lets the two sort selects actually share the row: they
-                        already carry flex-1 from SORT_SELECT_CLS, but without a full-width parent
-                        that flex-1 has no space to expand into, so they sat at content width.
-                        sm:w-auto restores the natural, right-aligned sizing on desktop. */}
-                    <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto flex-wrap">
+                    <div className="flex items-center gap-2 shrink-0 flex-nowrap ml-auto">
                         <span className="hidden sm:inline mx-1 text-gray-300 dark:text-dark-border">|</span>
                         <select
                             value={sortConfig.key === 'name' ? sortConfig.direction : 'ascending'}
@@ -6880,8 +6924,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onChange={(e) => setSortOption('birthdate', e.target.value)}
                             className={`${SORT_SELECT_CLS} ${sortConfig.key === 'birthdate' ? 'border-primary dark:border-dark-primary bg-primary/10 dark:bg-dark-primary/10 text-gray-800 dark:text-dark-text' : 'border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text'}`}
                         >
-                            <option value="ascending">Oldest First</option>
-                            <option value="descending">Youngest First</option>
+                            <option value="ascending">{t('animalHome.oldestFirst')}</option>
+                            <option value="descending">{t('animalHome.youngestFirst')}</option>
                         </select>
                     </div>
             </div>
@@ -6913,11 +6957,22 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 <div className="relative">
                     {showColumnsDropdown && (
                         <div ref={columnsDropdownRef} className="absolute top-10 right-2 bg-white dark:bg-dark-card-bg border rounded-lg shadow-lg p-3 z-20 w-48">
-                            <h4 className="text-xs font-bold mb-2">Displayed Columns</h4>
-                            {Object.entries({ animal: 'Animal', species: 'Species', variety: 'Variety', enclosure: 'Enclosure', lifeStage: 'Life Stage', status: 'Status', health: 'Health', birthdateAge: 'Birthdate / Age', breedingLines: 'Lines', tags: 'Tags' }).map(([key, label]) => (
+                            <h4 className="text-xs font-bold mb-2">{t('animalHome.displayedColumns')}</h4>
+                                            {Object.entries({
+                                                animal: 'animal',
+                                                species: 'species',
+                                                variety: 'variety',
+                                                enclosure: 'enclosure',
+                                                lifeStage: 'lifeStage',
+                                                status: 'status',
+                                                health: 'health',
+                                                birthdateAge: 'birthdateAge',
+                                                breedingLines: 'lines',
+                                                tags: 'tags',
+                                            }).map(([key, translationKey]) => (
                                 <label key={key} className="flex items-center gap-2 text-sm text-gray-700 dark:text-dark-text-secondary p-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded">
                                     <input type="checkbox" checked={!!listViewColumns[key]} onChange={() => setListViewColumns(prev => ({...prev, [key]: !prev[key]}))} className="rounded" />
-                                    {label}
+                                                    {t(`animalHome.${translationKey}`)}
                                 </label>
                             ))}
                         </div>
@@ -6942,7 +6997,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 )}
                                 className="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                Transfer Selected ({listSelectedIds.size})
+                                {t('animalHome.transferSelected', { count: listSelectedIds.size })}
                             </button>
                         </div>
                     )}
@@ -6968,16 +7023,16 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         }}
                                     />
                                 </th>
-                                {listViewColumns.animal && <th className="px-3 py-2 text-left font-semibold">Animal</th>}
-                                {listViewColumns.species && <th className="px-3 py-2 text-left font-semibold">Species</th>}
-                                {listViewColumns.variety && <th className="px-3 py-2 text-left font-semibold">Variety</th>}
-                                {listViewColumns.enclosure && <th className="px-3 py-2 text-left font-semibold">Enclosure</th>}
-                                {listViewColumns.lifeStage && <th className="px-3 py-2 text-left font-semibold">Life Stage</th>}
-                                {listViewColumns.status && <th className="px-3 py-2 text-left font-semibold">Status</th>}
-                                {listViewColumns.health && <th className="px-3 py-2 text-left font-semibold">Health</th>}
-                                {listViewColumns.birthdateAge && <th className="px-3 py-2 text-left font-semibold">Birthdate / Age</th>}
-                                {listViewColumns.breedingLines && <th className="px-3 py-2 text-left font-semibold">Lines</th>}
-                                {listViewColumns.tags && <th className="px-3 py-2 text-left font-semibold">Tags</th>}
+                                {listViewColumns.animal && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.animal')}</th>}
+                                {listViewColumns.species && <th className="px-3 py-2 text-left font-semibold">{t('animalList.species')}</th>}
+                                {listViewColumns.variety && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.variety')}</th>}
+                                {listViewColumns.enclosure && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.enclosure')}</th>}
+                                {listViewColumns.lifeStage && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.lifeStage')}</th>}
+                                {listViewColumns.status && <th className="px-3 py-2 text-left font-semibold">{t('animalList.status')}</th>}
+                                {listViewColumns.health && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.health')}</th>}
+                                {listViewColumns.birthdateAge && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.birthdateAge')}</th>}
+                                {listViewColumns.breedingLines && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.lines')}</th>}
+                                {listViewColumns.tags && <th className="px-3 py-2 text-left font-semibold">{t('animalHome.tags')}</th>}
                                 <th className="px-3 py-2 text-right w-12">
                                     <button onClick={() => setShowColumnsDropdown(v => !v)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover">
                                         <SlidersHorizontal size={14} />
@@ -7028,8 +7083,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         {listViewColumns.species && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text">{getSpeciesLatinName(animal.species)}</div>}</td>}
                                         {listViewColumns.variety && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>}
                                         {listViewColumns.enclosure && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || 'N/A' : '•'}</td>}
-                                        {listViewColumns.lifeStage && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage || '•'}</td>}
-                                        {listViewColumns.status && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{animal.status || '•'}</td>}
+                                        {listViewColumns.lifeStage && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage ? getLifeStageDisplayName(animal.lifeStage, t) : '•'}</td>}
+                                        {listViewColumns.status && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{animal.status ? t(`animalList.${STATUS_TRANSLATION_KEYS[animal.status] || animal.status}`, { defaultValue: animal.status }) : '•'}</td>}
                                         {listViewColumns.health && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text-secondary text-xs">{renderHealthColumnCell(animal, t)}</td>}
                                         {listViewColumns.birthdateAge && (
                                             <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text whitespace-nowrap">
@@ -7104,7 +7159,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 onClick={(e) => { e.stopPropagation(); moveSpecies(species, 'up'); }}
                                                 disabled={speciesNames.indexOf(species) === 0}
                                                 className="p-1 sm:p-1.5 hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition disabled:opacity-30 disabled:cursor-not-allowed border-r border-gray-300 dark:border-dark-text-muted"
-                                                title="Move Up"
+                                                title={t('animalHome.moveUp')}
                                             >
                                                 <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600 dark:text-dark-text-secondary" />
                                             </button>
@@ -7112,7 +7167,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 onClick={(e) => { e.stopPropagation(); moveSpecies(species, 'down'); }}
                                                 disabled={speciesNames.indexOf(species) === speciesNames.length - 1}
                                                 className="p-1 sm:p-1.5 hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition disabled:opacity-30 disabled:cursor-not-allowed"
-                                                title="Move Down"
+                                                title={t('animalHome.moveDown')}
                                             >
                                                 <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600 dark:text-dark-text-secondary" />
                                             </button>
@@ -7126,7 +7181,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     {isBulkMode && (
                                         <>
                                             <span className="text-xs sm:text-sm text-gray-600 dark:text-dark-text-secondary hidden sm:inline">
-                                                {selected.length} selected
+                                                {t('animalHome.selected', { count: selected.length })}
                                             </span>
                                             <span className="text-xs text-gray-600 dark:text-dark-text-secondary sm:hidden">
                                                 {selected.length}
@@ -7138,14 +7193,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         disabled={selected.length === 0}
                                                         className="px-2 sm:px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
-                                                        <span className="hidden sm:inline">Archive Selected</span>
-                                                        <span className="sm:hidden">Archive</span>
+                                                        <span className="hidden sm:inline">{t('animalHome.archiveSelected')}</span>
+                                                        <span className="sm:hidden">{t('animalList.archive')}</span>
                                                     </button>
                                                     <button
                                                         onClick={() => toggleBulkArchiveMode(species)}
                                                         className="px-2 sm:px-3 py-1 bg-gray-300 hover:bg-gray-400 text-gray-800 dark:text-dark-text text-xs sm:text-sm font-semibold rounded-lg transition"
                                                     >
-                                                        Cancel
+                                                        {t('animalHome.cancel')}
                                                     </button>
                                                 </>
                                             ) : isTransferMode ? (
@@ -7163,14 +7218,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         disabled={selected.length === 0 || !onBulkTransferSelected}
                                                         className="px-2 sm:px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
-                                                        <span className="hidden sm:inline">Transfer Selected</span>
-                                                        <span className="sm:hidden">Transfer</span>
+                                                        <span className="hidden sm:inline">{t('animalHome.transferSelectedAction')}</span>
+                                                        <span className="sm:hidden">{t('animalList.transfer')}</span>
                                                     </button>
                                                     <button
                                                         onClick={() => toggleBulkTransferMode(species)}
                                                         className="px-2 sm:px-3 py-1 bg-gray-300 hover:bg-gray-400 text-gray-800 dark:text-dark-text text-xs sm:text-sm font-semibold rounded-lg transition"
                                                     >
-                                                        Cancel
+                                                        {t('animalHome.cancel')}
                                                     </button>
                                                 </>
                                             ) : (
@@ -7180,14 +7235,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         disabled={selected.length === 0}
                                                         className="px-2 sm:px-3 py-1 bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
-                                                        <span className="hidden sm:inline">Delete Selected</span>
-                                                        <span className="sm:hidden">Delete</span>
+                                                        <span className="hidden sm:inline">{t('animalHome.deleteSelected')}</span>
+                                                        <span className="sm:hidden">{t('animalHome.delete')}</span>
                                                     </button>
                                                     <button
                                                         onClick={() => toggleBulkDeleteMode(species)}
                                                         className="px-2 sm:px-3 py-1 bg-gray-300 hover:bg-gray-400 text-gray-800 dark:text-dark-text text-xs sm:text-sm font-semibold rounded-lg transition"
                                                     >
-                                                        Cancel
+                                                        {t('animalHome.cancel')}
                                                     </button>
                                                 </>
                                             )}
@@ -7198,14 +7253,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                             <button
                                                 onClick={() => toggleBulkPrivacy(species, true)}
                                                 className="p-1 sm:p-2 hover:bg-gray-200 dark:hover:bg-dark-surface-hover rounded-lg transition"
-                                                title="Make All Public"
+                                                title={t('animalHome.makeAllPublic')}
                                             >
                                                 <Eye className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-green-600 dark:text-green-400" />
                                             </button>
                                             <button
                                                 onClick={() => toggleBulkPrivacy(species, false)}
                                                 className="p-1 sm:p-2 hover:bg-gray-200 dark:hover:bg-dark-surface-hover rounded-lg transition"
-                                                title="Make All Private"
+                                                title={t('animalHome.makeAllPrivate')}
                                             >
                                                 <EyeOff className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-gray-600 dark:text-dark-text-secondary" />
                                             </button>
@@ -7213,14 +7268,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 onClick={() => toggleBulkDeleteMode(species)}
                                                 data-tutorial-target="bulk-delete-btn"
                                                 className="p-1 sm:p-2 hover:bg-gray-200 dark:hover:bg-dark-surface-hover rounded-lg transition"
-                                                title="Delete Multiple"
+                                                title={t('animalHome.deleteMultiple')}
                                             >
                                                 <Trash2 className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-red-500" />
                                             </button>
                                             <button
                                                 onClick={() => toggleBulkArchiveMode(species)}
                                                 className="p-1 sm:p-2 hover:bg-gray-200 dark:hover:bg-dark-surface-hover rounded-lg transition"
-                                                title="Archive Multiple"
+                                                title={t('animalHome.archiveMultiple')}
                                             >
                                                 <Archive className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-gray-600 dark:text-dark-text-secondary" />
                                             </button>
@@ -7228,7 +7283,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 <button
                                                     onClick={() => toggleBulkTransferMode(species)}
                                                     className="p-1 sm:p-2 hover:bg-gray-200 dark:hover:bg-dark-surface-hover rounded-lg transition"
-                                                    title="Transfer Multiple"
+                                                    title={t('animalHome.transferMultiple')}
                                                 >
                                                     <ArrowLeftRight className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-blue-600 dark:text-blue-400" />
                                                 </button>

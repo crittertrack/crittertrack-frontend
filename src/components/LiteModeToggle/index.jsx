@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Feather } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { setCachedUiMode } from '../../utils/uiModeCache';
 
@@ -10,14 +11,13 @@ import { setCachedUiMode } from '../../utils/uiModeCache';
 // Available on web AND in the native Android app the app renders the same components, so
 // Lite works there too.
 const LiteModeToggle = ({ userProfile, setUserProfile, showModalMessage }) => {
+    const { t } = useTranslation();
     const [busy, setBusy] = useState(false);
     const isLite = userProfile?.uiMode === 'lite';
 
     const handleToggle = async () => {
         const next = isLite ? 'full' : 'lite';
-        const confirmMsg = isLite
-            ? 'Switch back to Full mode? This restores the complete feature set and navigation.'
-            : 'Switch to Lite mode? This simplifies the app to a smaller, more focused feature set • you can switch back anytime.';
+        const confirmMsg = t(isLite ? 'controls.confirmSwitchToFull' : 'controls.confirmSwitchToLite');
         if (!window.confirm(confirmMsg)) return;
 
         setBusy(true);
@@ -27,7 +27,7 @@ const LiteModeToggle = ({ userProfile, setUserProfile, showModalMessage }) => {
             setUserProfile(prev => (updatedUser ? { ...prev, ...updatedUser } : { ...prev, uiMode: next }));
             setCachedUiMode(next);
         } catch (error) {
-            showModalMessage && showModalMessage('Lite Mode', error.response?.data?.message || 'Something went wrong. Please try again.');
+            showModalMessage && showModalMessage(t('controls.liteMode'), error.response?.data?.message || t('controls.genericError'));
         } finally {
             setBusy(false);
         }
@@ -42,7 +42,8 @@ const LiteModeToggle = ({ userProfile, setUserProfile, showModalMessage }) => {
                     ? 'bg-primary/20 hover:bg-primary/30 text-primary-dark dark:bg-dark-primary/20 dark:hover:bg-dark-primary/30 dark:text-dark-primary'
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-600 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover dark:text-dark-text-secondary'
             }`}
-            title={isLite ? 'Lite mode is on (click to switch back to Full mode)' : 'Switch to Lite mode'}
+            title={t(isLite ? 'controls.liteModeEnabledTooltip' : 'controls.liteModeEnableTooltip')}
+            aria-label={t(isLite ? 'controls.liteModeEnabledTooltip' : 'controls.liteModeEnableTooltip')}
         >
             <Feather size={18} />
         </button>

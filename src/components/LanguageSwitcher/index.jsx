@@ -9,7 +9,7 @@ import { SUPPORTED_LANGUAGES } from '../../i18n';
 //    LiteModeToggle so it slots into the app header banner.
 // Relies on `flag-icons` CSS being imported globally (app.jsx already imports it).
 const LanguageSwitcher = ({ className = '', compact = false }) => {
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
     const current = i18n.resolvedLanguage || i18n.language || 'en';
@@ -33,8 +33,8 @@ const LanguageSwitcher = ({ className = '', compact = false }) => {
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover transition-colors flex items-center gap-2"
-                    title="Language"
-                    aria-label="Language selector"
+                    title={t('controls.language')}
+                    aria-label={t('controls.languageSelector')}
                 >
                     <span className={`fi fi-${currentLang.flag}`} style={{ fontSize: '1rem', lineHeight: 1 }} />
                 </button>
@@ -65,7 +65,7 @@ const LanguageSwitcher = ({ className = '', compact = false }) => {
     }
 
     return (
-        <div className={`flex items-center gap-1 ${className}`} role="group" aria-label="Language">
+        <div className={`flex items-center gap-1 ${className}`} role="group" aria-label={t('controls.language')}>
             {SUPPORTED_LANGUAGES.map(({ code, label, flag }) => (
                 <button
                     key={code}

@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sun, Moon, Monitor } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const ThemeToggle = () => {
     const { theme, setTheme, isDark } = useTheme();
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
@@ -25,9 +27,9 @@ const ThemeToggle = () => {
     }, [isOpen]);
 
     const themeOptions = [
-        { value: 'light', label: 'Light', icon: Sun },
-        { value: 'dark', label: 'Dark', icon: Moon },
-        { value: 'auto', label: 'Auto', icon: Monitor },
+        { value: 'light', label: t('controls.themeLight'), icon: Sun },
+        { value: 'dark', label: t('controls.themeDark'), icon: Moon },
+        { value: 'auto', label: t('controls.themeAuto'), icon: Monitor },
     ];
 
     const currentThemeOption = themeOptions.find(opt => opt.value === theme);
@@ -38,8 +40,8 @@ const ThemeToggle = () => {
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover transition-colors"
-                title="Change theme"
-                aria-label="Theme selector"
+                title={t('controls.changeTheme')}
+                aria-label={t('controls.themeSelector')}
             >
                 <CurrentIcon size={20} className="text-gray-700 dark:text-dark-text" />
             </button>
