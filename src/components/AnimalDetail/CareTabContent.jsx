@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { UtensilsCrossed, Home, Droplets, Thermometer, Scissors, CheckSquare, Sun, Wind, Bug, Activity } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
@@ -9,6 +10,7 @@ import { isFieldHiddenForSpecies, getFieldLabel } from '../../utils/speciesField
 
 // Helper to render tasks
 const TaskList = ({ tasks, label }) => {
+    const { t } = useTranslation();
     if (!tasks || tasks.length === 0) return null;
     return (
         <div>
@@ -18,8 +20,8 @@ const TaskList = ({ tasks, label }) => {
                     <div key={idx} className="flex items-center justify-between text-xs bg-gray-100 dark:bg-dark-surface px-2 py-1.5 rounded border border-gray-200 dark:border-dark-border">
                         <span className="font-medium text-gray-700 dark:text-dark-text-secondary">{task.taskName}</span>
                         <div className="flex items-center gap-2 text-gray-500 dark:text-dark-text-muted">
-                            {task.frequencyDays && <span>Every {task.frequencyDays}d</span>}
-                            {task.lastDoneDate && <span>Last: {formatDate(task.lastDoneDate)}</span>}
+                            {task.frequencyDays && <span>{t('animalDetail.care.everyDays', { count: task.frequencyDays })}</span>}
+                            {task.lastDoneDate && <span>{t('animalDetail.care.lastDoneDate', { date: formatDate(task.lastDoneDate) })}</span>}
                         </div>
                     </div>
                 ))}
@@ -29,9 +31,23 @@ const TaskList = ({ tasks, label }) => {
 };
 
 export const CareTabContent = ({ animal, enclosureInfo, isPublic = false }) => {
+    const { t } = useTranslation();
     const species = animal.species;
     const hidden = (field) => isFieldHiddenForSpecies(field, species);
-    const label = (field, def) => getFieldLabel(field, species, def);
+    const careFieldKeys = {
+        Bedding: 'bedding',
+        'Grooming Needs': 'groomingNeeds',
+        'Bathing Frequency': 'bathingFrequency',
+        'Beak/Hoof/Scale Maintenance': 'beakHoofScaleMaintenance',
+        'Skin & Ear Care Needs': 'skinEarCareNeeds',
+        'Grooming Notes & Preferences': 'groomingNotes',
+        'Grooming Notes': 'groomingNotes',
+    };
+    const label = (field, def) => {
+        const fieldLabel = getFieldLabel(field, species, def);
+        const key = careFieldKeys[fieldLabel];
+        return key ? t(`animalDetail.care.${key}`) : fieldLabel;
+    };
 
     const animalCareTasks = parseJsonField(animal.animalCareTasks);
     
@@ -57,45 +73,45 @@ export const CareTabContent = ({ animal, enclosureInfo, isPublic = false }) => {
     const formatFeedingInterval = (hours) => {
         const h = Number(hours);
         if (!h) return null;
-        if (h % 24 === 0) return `Every ${h / 24} day${h / 24 !== 1 ? 's' : ''}`;
-        if (h < 24) return `Every ${h} hour${h !== 1 ? 's' : ''}`;
-        return `Every ${Math.floor(h / 24)}d ${h % 24}h`;
+        if (h % 24 === 0) return t('animalDetail.care.everyDays', { count: h / 24 });
+        if (h < 24) return t('animalDetail.care.everyHours', { count: h });
+        return t('animalDetail.care.everyDaysHours', { days: Math.floor(h / 24), hours: h % 24 });
     };
 
     return (
         <div className="space-y-6">
             {/* Nutrition & Feeding */}
-            <InfoCard title="Nutrition & Feeding" icon={<UtensilsCrossed size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.care.nutritionAndFeeding')} icon={<UtensilsCrossed size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasNutrition || animal.portionSize || animal.feedingMethod || animal.waterAccess || animal.feedingBehaviorNotes || animal.lastFedDate || animal.feedingIntervalHours ? (
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {animal.dietType && <InfoItem label="Diet Type" value={animal.dietType} />}
-                            {animal.feedingSchedule && <InfoItem label="Feeding Schedule" value={animal.feedingSchedule} />}
-                            {animal.portionSize && <InfoItem label="Portion Size" value={animal.portionSize} />}
-                            {animal.feedingMethod && <InfoItem label="Feeding Method" value={animal.feedingMethod} />}
-                            {animal.feedingLocation && <InfoItem label="Feeding Location" value={animal.feedingLocation} />}
-                            {animal.waterAccess && <InfoItem label="Water Access" value={animal.waterAccess} />}
-                            {animal.lastFedDate && <InfoItem label="Last Fed Date" value={formatDate(animal.lastFedDate)} />}
-                            {animal.feedingIntervalHours && <InfoItem label="Feeding Frequency" value={formatFeedingInterval(animal.feedingIntervalHours)} />}
-                            {animal.supplements && <InfoItem label="Supplements" value={animal.supplements} />}
+                            {animal.dietType && <InfoItem label={t('animalDetail.care.dietType')} value={animal.dietType} />}
+                            {animal.feedingSchedule && <InfoItem label={t('animalDetail.care.feedingSchedule')} value={animal.feedingSchedule} />}
+                            {animal.portionSize && <InfoItem label={t('animalDetail.care.portionSize')} value={animal.portionSize} />}
+                            {animal.feedingMethod && <InfoItem label={t('animalDetail.care.feedingMethod')} value={animal.feedingMethod} />}
+                            {animal.feedingLocation && <InfoItem label={t('animalDetail.care.feedingLocation')} value={animal.feedingLocation} />}
+                            {animal.waterAccess && <InfoItem label={t('animalDetail.care.waterAccess')} value={animal.waterAccess} />}
+                            {animal.lastFedDate && <InfoItem label={t('animalDetail.care.lastFedDate')} value={formatDate(animal.lastFedDate)} />}
+                            {animal.feedingIntervalHours && <InfoItem label={t('animalDetail.care.feedingFrequency')} value={formatFeedingInterval(animal.feedingIntervalHours)} />}
+                            {animal.supplements && <InfoItem label={t('animalDetail.care.supplements')} value={animal.supplements} />}
                         </div>
                         {(dietSupplies.length > 0 || supplementSupplies.length > 0) && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t">
-                                {dietSupplies.length > 0 && <DetailJsonList label="Diet Supplies" data={dietSupplies} renderItem={d => d.name ? `${d.name}${d.quantity != null ? ` (${d.quantity}${d.unit ? ` ${d.unit}` : ''})` : ''}` : 'Diet supply'} />}
-                                {supplementSupplies.length > 0 && <DetailJsonList label="Supplement Supplies" data={supplementSupplies} renderItem={s => s.name ? `${s.name}${s.dosage ? ` (${s.dosage})` : ''}${s.quantity != null ? ` • ${s.quantity}${s.unit ? ` ${s.unit}` : ''}` : ''}` : 'Supplement'} />}
+                                {dietSupplies.length > 0 && <DetailJsonList label={t('animalDetail.care.dietSupplies')} data={dietSupplies} renderItem={d => d.name ? `${d.name}${d.quantity != null ? ` (${d.quantity}${d.unit ? ` ${d.unit}` : ''})` : ''}` : t('animalDetail.care.dietSupply')} />}
+                                {supplementSupplies.length > 0 && <DetailJsonList label={t('animalDetail.care.supplementSupplies')} data={supplementSupplies} renderItem={s => s.name ? `${s.name}${s.dosage ? ` (${s.dosage})` : ''}${s.quantity != null ? ` • ${s.quantity}${s.unit ? ` ${s.unit}` : ''}` : ''}` : t('animalDetail.care.supplement')} />}
                             </div>
                         )}
-                        {animal.feedingBehaviorNotes && <div className="md:col-span-2 lg:col-span-3 pt-2 border-t"><InfoItem label="Feeding Behavior Notes"><p className="whitespace-pre-wrap text-sm">{animal.feedingBehaviorNotes}</p></InfoItem></div>}
+                        {animal.feedingBehaviorNotes && <div className="md:col-span-2 lg:col-span-3 pt-2 border-t"><InfoItem label={t('animalDetail.care.feedingBehaviorNotes')}><p className="whitespace-pre-wrap text-sm">{animal.feedingBehaviorNotes}</p></InfoItem></div>}
                     </div>
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No nutrition information.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noNutritionInformation')}</p>}
             </InfoCard>
 
             {/* Dietary Preferences & Restrictions */}
             {(animal.dietaryRestrictions || animal.dietaryPreferences) && (
-                <InfoCard title="Dietary Information" icon={<UtensilsCrossed size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.dietaryInformation')} icon={<UtensilsCrossed size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="space-y-4">
-                        {animal.dietaryRestrictions && <InfoItem label="Dietary Restrictions"><p className="whitespace-pre-wrap text-sm">{animal.dietaryRestrictions}</p></InfoItem>}
-                        {animal.dietaryPreferences && <InfoItem label="Dietary Preferences"><p className="whitespace-pre-wrap text-sm">{animal.dietaryPreferences}</p></InfoItem>}
+                        {animal.dietaryRestrictions && <InfoItem label={t('animalDetail.care.dietaryRestrictions')}><p className="whitespace-pre-wrap text-sm">{animal.dietaryRestrictions}</p></InfoItem>}
+                        {animal.dietaryPreferences && <InfoItem label={t('animalDetail.care.dietaryPreferences')}><p className="whitespace-pre-wrap text-sm">{animal.dietaryPreferences}</p></InfoItem>}
                     </div>
                 </InfoCard>
             )}
@@ -104,139 +120,139 @@ export const CareTabContent = ({ animal, enclosureInfo, isPublic = false }) => {
             {enclosureInfo ? (
                 <EnclosureCard enclosureInfo={enclosureInfo} />
             ) : (
-                <InfoCard title="Enclosure" icon={<Home size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
-                    {isPublic && <p className="mb-3 text-sm text-gray-400 dark:text-dark-text-muted">No enclosure is assigned to this animal.</p>}
+                <InfoCard title={t('animalDetail.care.enclosure')} icon={<Home size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                    {isPublic && <p className="mb-3 text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noEnclosureAssignedAnimal')}</p>}
                     {hasLegacyHousing || hasEnvironment ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {animal.housingType && <InfoItem label="Housing Type" value={animal.housingType} />}
-                            {animal.bedding && <InfoItem label={label('bedding', 'Bedding')} value={animal.bedding} />}
-                            {animal.temperatureRange && <InfoItem label="Temperature Range" value={animal.temperatureRange} icon={<Thermometer size={14} />} />}
-                            {animal.humidity && <InfoItem label="Humidity" value={animal.humidity} icon={<Wind size={14} />} />}
+                            {animal.housingType && <InfoItem label={t('animalDetail.care.housingType')} value={animal.housingType} />}
+                            {animal.bedding && <InfoItem label={label('bedding', t('animalDetail.care.bedding'))} value={animal.bedding} />}
+                            {animal.temperatureRange && <InfoItem label={t('animalDetail.care.temperatureRange')} value={animal.temperatureRange} icon={<Thermometer size={14} />} />}
+                            {animal.humidity && <InfoItem label={t('animalDetail.care.humidity')} value={animal.humidity} icon={<Wind size={14} />} />}
                         </div>
-                    ) : !isPublic && <p className="text-sm text-gray-400 dark:text-dark-text-muted">No enclosure assigned. Housing details can be found on the animal record.</p>}
+                    ) : !isPublic && <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noEnclosureAssignedDetails')}</p>}
                 </InfoCard>
             )}
 
             {/* Lighting & Environmental Controls */}
             {(animal.lightingType || animal.lightingSchedule) && (
-                <InfoCard title="Lighting & Controls" icon={<Sun size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.lightingAndControls')} icon={<Sun size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {animal.lightingType && <InfoItem label="Lighting Type" value={animal.lightingType} />}
-                        {animal.lightingSchedule && <InfoItem label="Lighting Schedule" value={animal.lightingSchedule} />}
-                        {animal.lastBulbChange && <InfoItem label="Last Bulb Change" value={formatDate(animal.lastBulbChange)} />}
+                        {animal.lightingType && <InfoItem label={t('animalDetail.care.lightingType')} value={animal.lightingType} />}
+                        {animal.lightingSchedule && <InfoItem label={t('animalDetail.care.lightingSchedule')} value={animal.lightingSchedule} />}
+                        {animal.lastBulbChange && <InfoItem label={t('animalDetail.care.lastBulbChange')} value={formatDate(animal.lastBulbChange)} />}
                     </div>
                 </InfoCard>
             )}
 
             {/* Noise & Sound Environment */}
             {(animal.noiseToleranceLevel || animal.soundPreferences) && (
-                <InfoCard title="Noise & Sound Environment" icon={<Wind size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.noiseAndSoundEnvironment')} icon={<Wind size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {animal.noiseToleranceLevel && <InfoItem label="Noise Tolerance Level" value={animal.noiseToleranceLevel} />}
-                        {animal.soundPreferences && <InfoItem label="Sound Preferences" value={animal.soundPreferences} />}
+                        {animal.noiseToleranceLevel && <InfoItem label={t('animalDetail.care.noiseToleranceLevel')} value={animal.noiseToleranceLevel} />}
+                        {animal.soundPreferences && <InfoItem label={t('animalDetail.care.soundPreferences')} value={animal.soundPreferences} />}
                     </div>
                 </InfoCard>
             )}
 
             {/* Enrichment & Environmental Maintenance */}
             {(animal.enrichment || animal.enrichmentNeeds || animal.enrichmentFrequency) && (
-                <InfoCard title="Enrichment & Environmental Maintenance" icon={<Activity size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.enrichmentAndEnvironmentalMaintenance')} icon={<Activity size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {animal.enrichment && <InfoItem label="Current Enrichment" value={animal.enrichment} />}
-                        {animal.enrichmentFrequency && <InfoItem label="Enrichment Rotation Frequency" value={animal.enrichmentFrequency} />}
-                        {animal.enrichmentNeeds && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Enrichment Needs"><p className="whitespace-pre-wrap text-sm">{animal.enrichmentNeeds}</p></InfoItem></div>}
-                        {animal.environmentNotes && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Environment Notes"><p className="whitespace-pre-wrap text-sm">{animal.environmentNotes}</p></InfoItem></div>}
+                        {animal.enrichment && <InfoItem label={t('animalDetail.care.currentEnrichment')} value={animal.enrichment} />}
+                        {animal.enrichmentFrequency && <InfoItem label={t('animalDetail.care.enrichmentRotationFrequency')} value={animal.enrichmentFrequency} />}
+                        {animal.enrichmentNeeds && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.enrichmentNeeds')}><p className="whitespace-pre-wrap text-sm">{animal.enrichmentNeeds}</p></InfoItem></div>}
+                        {animal.environmentNotes && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.environmentNotes')}><p className="whitespace-pre-wrap text-sm">{animal.environmentNotes}</p></InfoItem></div>}
                     </div>
                 </InfoCard>
             )}
 
             {/* Cleaning & Maintenance Schedule */}
             {(animal.spotCleaningFrequency || animal.deepCleaningFrequency || animal.cleaningChecklist || animal.maintenanceTasksDue) && (
-                <InfoCard title="Cleaning & Maintenance Schedule" icon={<Scissors size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.cleaningAndMaintenanceSchedule')} icon={<Scissors size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {animal.spotCleaningFrequency && <InfoItem label="Spot Cleaning Frequency" value={animal.spotCleaningFrequency} />}
-                        {animal.deepCleaningFrequency && <InfoItem label="Deep Cleaning Frequency" value={animal.deepCleaningFrequency} />}
-                        {animal.cleaningChecklist && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Cleaning Checklist"><p className="whitespace-pre-wrap text-sm">{animal.cleaningChecklist}</p></InfoItem></div>}
-                        {animal.maintenanceTasksDue && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Maintenance Tasks Due"><p className="whitespace-pre-wrap text-sm">{animal.maintenanceTasksDue}</p></InfoItem></div>}
+                        {animal.spotCleaningFrequency && <InfoItem label={t('animalDetail.care.spotCleaningFrequency')} value={animal.spotCleaningFrequency} />}
+                        {animal.deepCleaningFrequency && <InfoItem label={t('animalDetail.care.deepCleaningFrequency')} value={animal.deepCleaningFrequency} />}
+                        {animal.cleaningChecklist && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.cleaningChecklist')}><p className="whitespace-pre-wrap text-sm">{animal.cleaningChecklist}</p></InfoItem></div>}
+                        {animal.maintenanceTasksDue && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.maintenanceTasksDue')}><p className="whitespace-pre-wrap text-sm">{animal.maintenanceTasksDue}</p></InfoItem></div>}
                     </div>
                 </InfoCard>
             )}
 
             {/* Detailed Grooming */}
             {((animal.groomingNeeds || (!hidden('sheddingLevel') && animal.sheddingLevel) || (!hidden('brushingFrequency') && animal.brushingFrequency) || animal.bathingFrequency || (!hidden('coatCareNotes') && animal.coatCareNotes) || animal.nailCareRequirements || animal.beakHoofScaleMaintenance || animal.skinEarCareNeeds || (!hidden('dentalCareRequirements') && animal.dentalCareRequirements) || animal.groomingNotes || formatScheduleValue(animal.groomingSchedule) || (!hidden('brushingSchedule') && formatScheduleValue(animal.brushingSchedule)) || formatScheduleValue(animal.bathingSchedule) || formatScheduleValue(animal.specializedCareSchedule) || formatScheduleValue(animal.nailCareSchedule) || formatScheduleValue(animal.beakHoofScaleSchedule) || formatScheduleValue(animal.skinEarCareSchedule) || (!hidden('dentalCareSchedule') && formatScheduleValue(animal.dentalCareSchedule)))) && (
-                <InfoCard title="Grooming & Personal Care" icon={<Scissors size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.groomingAndPersonalCare')} icon={<Scissors size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {animal.groomingNeeds && <InfoItem label={label('groomingNeeds', 'Grooming Needs')} value={animal.groomingNeeds} />}
-                        {formatScheduleValue(animal.groomingSchedule) && <InfoItem label="Grooming Schedule" value={formatScheduleValue(animal.groomingSchedule)} />}
-                        {animal.sheddingLevel && !hidden('sheddingLevel') && <InfoItem label="Shedding Level" value={animal.sheddingLevel} />}
-                        {animal.brushingFrequency && !hidden('brushingFrequency') && <InfoItem label="Brushing Frequency" value={animal.brushingFrequency} />}
-                        {!hidden('brushingSchedule') && formatScheduleValue(animal.brushingSchedule) && <InfoItem label="Brushing Schedule" value={formatScheduleValue(animal.brushingSchedule)} />}
-                        {animal.bathingFrequency && <InfoItem label={label('bathingFrequency', 'Bathing Frequency')} value={animal.bathingFrequency} />}
-                        {formatScheduleValue(animal.bathingSchedule) && <InfoItem label="Bathing Schedule" value={formatScheduleValue(animal.bathingSchedule)} />}
-                        {animal.nailCareRequirements && <InfoItem label="Nail Care Requirements" value={animal.nailCareRequirements} />}
-                        {formatScheduleValue(animal.nailCareSchedule) && <InfoItem label="Nail/Claw/Hoof Care Schedule" value={formatScheduleValue(animal.nailCareSchedule)} />}
-                        {animal.beakHoofScaleMaintenance && <InfoItem label={label('beakHoofScaleMaintenance', 'Beak/Hoof/Scale Maintenance')} value={animal.beakHoofScaleMaintenance} />}
-                        {formatScheduleValue(animal.beakHoofScaleSchedule) && <InfoItem label="Beak/Hoof/Scale Maintenance Schedule" value={formatScheduleValue(animal.beakHoofScaleSchedule)} />}
-                        {animal.skinEarCareNeeds && <InfoItem label={label('skinEarCareNeeds', 'Skin & Ear Care Needs')} value={animal.skinEarCareNeeds} />}
-                        {formatScheduleValue(animal.skinEarCareSchedule) && <InfoItem label="Skin & Ear Care Schedule" value={formatScheduleValue(animal.skinEarCareSchedule)} />}
-                        {animal.dentalCareRequirements && !hidden('dentalCareRequirements') && <InfoItem label="Dental Care Requirements" value={animal.dentalCareRequirements} />}
-                        {!hidden('dentalCareSchedule') && formatScheduleValue(animal.dentalCareSchedule) && <InfoItem label="Dental Care Schedule" value={formatScheduleValue(animal.dentalCareSchedule)} />}
-                        {formatScheduleValue(animal.specializedCareSchedule) && <InfoItem label="Specialized Care Schedule" value={formatScheduleValue(animal.specializedCareSchedule)} />}
-                        {animal.coatCareNotes && !hidden('coatCareNotes') && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Coat Care Notes"><p className="whitespace-pre-wrap text-sm">{animal.coatCareNotes}</p></InfoItem></div>}
-                        {animal.groomingNotes && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={label('groomingNotes', 'Grooming Notes')}><p className="whitespace-pre-wrap text-sm">{animal.groomingNotes}</p></InfoItem></div>}
+                        {animal.groomingNeeds && <InfoItem label={label('groomingNeeds', t('animalDetail.care.groomingNeeds'))} value={animal.groomingNeeds} />}
+                        {formatScheduleValue(animal.groomingSchedule, t) && <InfoItem label={t('animalDetail.care.groomingSchedule')} value={formatScheduleValue(animal.groomingSchedule, t)} />}
+                        {animal.sheddingLevel && !hidden('sheddingLevel') && <InfoItem label={t('animalDetail.care.sheddingLevel')} value={animal.sheddingLevel} />}
+                        {animal.brushingFrequency && !hidden('brushingFrequency') && <InfoItem label={t('animalDetail.care.brushingFrequency')} value={animal.brushingFrequency} />}
+                        {!hidden('brushingSchedule') && formatScheduleValue(animal.brushingSchedule, t) && <InfoItem label={t('animalDetail.care.brushingSchedule')} value={formatScheduleValue(animal.brushingSchedule, t)} />}
+                        {animal.bathingFrequency && <InfoItem label={label('bathingFrequency', t('animalDetail.care.bathingFrequency'))} value={animal.bathingFrequency} />}
+                        {formatScheduleValue(animal.bathingSchedule, t) && <InfoItem label={t('animalDetail.care.bathingSchedule')} value={formatScheduleValue(animal.bathingSchedule, t)} />}
+                        {animal.nailCareRequirements && <InfoItem label={t('animalDetail.care.nailCareRequirements')} value={animal.nailCareRequirements} />}
+                        {formatScheduleValue(animal.nailCareSchedule, t) && <InfoItem label={t('animalDetail.care.nailCareSchedule')} value={formatScheduleValue(animal.nailCareSchedule, t)} />}
+                        {animal.beakHoofScaleMaintenance && <InfoItem label={label('beakHoofScaleMaintenance', t('animalDetail.care.beakHoofScaleMaintenance'))} value={animal.beakHoofScaleMaintenance} />}
+                        {formatScheduleValue(animal.beakHoofScaleSchedule, t) && <InfoItem label={t('animalDetail.care.beakHoofScaleSchedule')} value={formatScheduleValue(animal.beakHoofScaleSchedule, t)} />}
+                        {animal.skinEarCareNeeds && <InfoItem label={label('skinEarCareNeeds', t('animalDetail.care.skinEarCareNeeds'))} value={animal.skinEarCareNeeds} />}
+                        {formatScheduleValue(animal.skinEarCareSchedule, t) && <InfoItem label={t('animalDetail.care.skinEarCareSchedule')} value={formatScheduleValue(animal.skinEarCareSchedule, t)} />}
+                        {animal.dentalCareRequirements && !hidden('dentalCareRequirements') && <InfoItem label={t('animalDetail.care.dentalCareRequirements')} value={animal.dentalCareRequirements} />}
+                        {!hidden('dentalCareSchedule') && formatScheduleValue(animal.dentalCareSchedule, t) && <InfoItem label={t('animalDetail.care.dentalCareSchedule')} value={formatScheduleValue(animal.dentalCareSchedule, t)} />}
+                        {formatScheduleValue(animal.specializedCareSchedule, t) && <InfoItem label={t('animalDetail.care.specializedCareSchedule')} value={formatScheduleValue(animal.specializedCareSchedule, t)} />}
+                        {animal.coatCareNotes && !hidden('coatCareNotes') && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.coatCareNotes')}><p className="whitespace-pre-wrap text-sm">{animal.coatCareNotes}</p></InfoItem></div>}
+                        {animal.groomingNotes && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={label('groomingNotes', t('animalDetail.care.groomingNotes'))}><p className="whitespace-pre-wrap text-sm">{animal.groomingNotes}</p></InfoItem></div>}
                     </div>
                 </InfoCard>
             )}
 
             {/* Special Care & Health Monitoring */}
             {(animal.specialCareRequirements || animal.specialCareNeeds || animal.healthMonitoringNotes || animal.additionalSpecialRequirements || formatScheduleValue(animal.specialCareSchedule) || formatScheduleValue(animal.healthMonitoringSchedule)) && (
-                <InfoCard title="Special Care & Health Monitoring" icon={<Droplets size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.care.specialCareAndHealthMonitoring')} icon={<Droplets size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {animal.specialCareRequirements && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Special Care Requirements"><p className="whitespace-pre-wrap text-sm">{animal.specialCareRequirements}</p></InfoItem></div>}
-                        {animal.specialCareNeeds && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Special Care Needs"><p className="whitespace-pre-wrap text-sm">{animal.specialCareNeeds}</p></InfoItem></div>}
-                        {formatScheduleValue(animal.specialCareSchedule) && <InfoItem label="Special Care Schedule" value={formatScheduleValue(animal.specialCareSchedule)} />}
-                        {animal.healthMonitoringNotes && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Health Monitoring Notes"><p className="whitespace-pre-wrap text-sm">{animal.healthMonitoringNotes}</p></InfoItem></div>}
-                        {formatScheduleValue(animal.healthMonitoringSchedule) && <InfoItem label="Special Observations Schedule" value={formatScheduleValue(animal.healthMonitoringSchedule)} />}
-                        {animal.additionalSpecialRequirements && <div className="md:col-span-2 lg:col-span-3"><InfoItem label="Additional Special Requirements"><p className="whitespace-pre-wrap text-sm">{animal.additionalSpecialRequirements}</p></InfoItem></div>}
+                        {animal.specialCareRequirements && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.specialCareRequirements')}><p className="whitespace-pre-wrap text-sm">{animal.specialCareRequirements}</p></InfoItem></div>}
+                        {animal.specialCareNeeds && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.specialCareNeeds')}><p className="whitespace-pre-wrap text-sm">{animal.specialCareNeeds}</p></InfoItem></div>}
+                        {formatScheduleValue(animal.specialCareSchedule, t) && <InfoItem label={t('animalDetail.care.specialCareSchedule')} value={formatScheduleValue(animal.specialCareSchedule, t)} />}
+                        {animal.healthMonitoringNotes && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.healthMonitoringNotes')}><p className="whitespace-pre-wrap text-sm">{animal.healthMonitoringNotes}</p></InfoItem></div>}
+                        {formatScheduleValue(animal.healthMonitoringSchedule, t) && <InfoItem label={t('animalDetail.care.specialObservationsSchedule')} value={formatScheduleValue(animal.healthMonitoringSchedule, t)} />}
+                        {animal.additionalSpecialRequirements && <div className="md:col-span-2 lg:col-span-3"><InfoItem label={t('animalDetail.care.additionalSpecialRequirements')}><p className="whitespace-pre-wrap text-sm">{animal.additionalSpecialRequirements}</p></InfoItem></div>}
                     </div>
                 </InfoCard>
             )}
 
             {showNutritionCard && (
-                <InfoCard title="Nutrition (optional)" icon={<UtensilsCrossed size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
-                    <p className="text-sm">Per day: {nutritionSummary.perDayKcal} kcal {nutritionSummary.targetKcal ? ` / target ${nutritionSummary.targetKcal} (${nutritionSummary.percentOfTarget}%)` : ''}</p>
-                    {(nutritionSummary.missingNutrition || []).length > 0 && <p className="text-xs text-gray-500">Missing nutrition: {nutritionSummary.missingNutrition.join(', ')}</p>}
+                <InfoCard title={t('animalDetail.care.optionalNutrition')} icon={<UtensilsCrossed size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                    <p className="text-sm">{t('animalDetail.care.perDayKcal', { amount: nutritionSummary.perDayKcal })} {nutritionSummary.targetKcal ? ` / ${t('animalDetail.care.targetKcal', { amount: nutritionSummary.targetKcal, percent: nutritionSummary.percentOfTarget })}` : ''}</p>
+                    {(nutritionSummary.missingNutrition || []).length > 0 && <p className="text-xs text-gray-500">{t('animalDetail.care.missingNutrition')}: {nutritionSummary.missingNutrition.join(', ')}</p>}
                 </InfoCard>
             )}
-            <InfoCard title="Scheduled Tasks" icon={<Activity size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
-                <TaskList tasks={animalCareTasks} label="Animal-Specific Tasks" />
-                {animalCareTasks.length === 0 && <p className="text-sm text-gray-400 dark:text-dark-text-muted">No scheduled care tasks.</p>}
+            <InfoCard title={t('animalDetail.care.scheduledTasks')} icon={<Activity size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <TaskList tasks={animalCareTasks} label={t('animalDetail.care.animalSpecificTasks')} />
+                {animalCareTasks.length === 0 && <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noScheduledCareTasks')}</p>}
             </InfoCard>
 
             {/* Shedding History */}
             {!hidden('sheddingRecords') && (
-            <InfoCard title="Shedding History" icon={<Bug size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.care.sheddingHistory')} icon={<Bug size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {sheddingRecords.length > 0 ? (
                     <DetailJsonList label="" data={sheddingRecords.filter(Boolean)} renderItem={r => `${formatDate(r.date)} ${r.notes ? `- ${r.notes}` : ''}`} />
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No shedding records.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noSheddingRecords')}</p>}
             </InfoCard>
             )}
 
             {/* Molting History */}
             {!hidden('moltingRecords') && (
-            <InfoCard title="Molting History" icon={<Bug size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.care.moltingHistory')} icon={<Bug size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {moltingRecords.length > 0 ? (
                     <DetailJsonList label="" data={moltingRecords.filter(Boolean)} renderItem={r => `${formatDate(r.date)} ${r.notes ? `- ${r.notes}` : ''}`} />
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No molting records.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noMoltingRecords')}</p>}
             </InfoCard>
             )}
 
             {/* Water Quality Checks */}
             {!hidden('waterParameterChecks') && (
-            <InfoCard title="Water Quality Checks" icon={<Droplets size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.care.waterQualityChecks')} icon={<Droplets size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {waterParameterChecks.length > 0 ? (
-                    <DetailJsonList label="" data={waterParameterChecks.filter(Boolean)} renderItem={r => `${formatDate(r.date)} - pH: ${r.ph}, Ammonia: ${r.ammonia}`} />
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No water quality records.</p>}
+                    <DetailJsonList label="" data={waterParameterChecks.filter(Boolean)} renderItem={r => `${formatDate(r.date)} - ${t('animalDetail.care.waterParameterPh')}: ${r.ph}, ${t('animalDetail.care.waterParameterAmmonia')}: ${r.ammonia}`} />
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.care.noWaterQualityRecords')}</p>}
             </InfoCard>
             )}
         </div>

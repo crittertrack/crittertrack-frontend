@@ -31,6 +31,12 @@ const CONSERVATION_STATUS_KEYS = {
     Extinct: 'extinct',
 };
 
+export const getLocalizedOrigin = (origin, t) => (
+    ORIGIN_KEYS[origin]
+        ? t(`animalDetail.identification.origins.${ORIGIN_KEYS[origin]}`)
+        : origin
+);
+
 const parseJsonArrayField = (data) => {
     if (!data) return [];
     if (typeof data === 'string') {
@@ -90,9 +96,7 @@ export const IdentificationTabContent = ({
         const key = FIELD_LABEL_KEYS[fieldLabel];
         return key ? t(`animalDetail.identification.${key}`) : fieldLabel;
     };
-    const origin = ORIGIN_KEYS[animal.origin]
-        ? t(`animalDetail.identification.origins.${ORIGIN_KEYS[animal.origin]}`)
-        : animal.origin;
+    const origin = getLocalizedOrigin(animal.origin, t);
     const conservationStatus = CONSERVATION_STATUS_KEYS[animal.conservationStatus || 'Not Evaluated']
         ? t(`animalDetail.identification.conservationStatuses.${CONSERVATION_STATUS_KEYS[animal.conservationStatus || 'Not Evaluated']}`)
         : animal.conservationStatus;
