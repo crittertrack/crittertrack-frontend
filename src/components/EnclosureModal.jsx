@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X, Home, Trash2, Save, Loader2, Search, Package, RefreshCw, Wrench, Settings, Utensils, Info } from 'lucide-react';
 import { SpeciesPickerModal } from './Modals/SpeciesModals';
 import { ENCLOSURE_PURPOSE_OPTIONS } from '../utils/enclosurePurpose';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 
 const EnclosureModal = ({
     isOpen,
@@ -336,7 +337,7 @@ const EnclosureModal = ({
                                 <div className="flex flex-wrap gap-1 mt-1.5">
                                     {enclosureFormData.speciesLabels && enclosureFormData.speciesLabels.map(label => (
                                         <span key={label} className="text-xs bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 px-2 py-1 rounded-full flex items-center gap-1 border border-green-300 dark:border-green-700">
-                                            {label} <button type="button" onClick={() => handleEnclosureSpeciesLabelRemove(label)} className="text-green-500 hover:text-red-500 transition">x</button>
+                                            {getLocalizedSpeciesName(label)} <button type="button" onClick={() => handleEnclosureSpeciesLabelRemove(label)} className="text-green-500 hover:text-red-500 transition">x</button>
                                         </span>
                                     ))}
                                 </div>

@@ -11,6 +11,7 @@ import AnimalImage from './shared/AnimalImage';
 import { formatDate, parseLocalDate } from '../utils/dateFormatter';
 import { formatAnimalDisplayName } from '../utils/animalDisplayName';
 import { normalizeEnclosurePurpose } from '../utils/enclosurePurpose';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 import { enclosureShareUrl } from '../utils/publicUrl';
 import QRCodeLabelModal from './shared/QRCodeLabelModal';
 import CareSheetButton from './shared/CareSheetButton';
@@ -696,7 +697,7 @@ const EnclosureDetailModal = ({
                                     <div className="flex flex-wrap gap-1.5">
                                         {speciesLabels.map(label => (
                                             <span key={label} className="text-xs bg-primary/10 text-primary-dark px-2 py-1 rounded-full font-medium">
-                                                {label}
+                                                {getLocalizedSpeciesName(label)}
                                             </span>
                                         ))}
                                     </div>

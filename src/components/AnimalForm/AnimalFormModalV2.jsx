@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import {
     ArrowLeft, ClipboardList, Dna, FileText, Home, Hospital, Images, Clock, Shield, Pill, Microscope, Stethoscope, Scissors, MessageSquare, AlertTriangle, Activity, Cat,
@@ -19,7 +20,7 @@ import GeneticCodeBuilder from '../GeneticCodeBuilder';
 import { CommunityGeneticsModal } from '../Modals/CommunityGeneticsModal';
 import EnclosureModal from '../EnclosureModal';
 import LocationManagerModal from '../AnimalList/LocationManagerModal';
-import { getSpeciesLatinName } from '../../utils/speciesUtils';
+import { getLocalizedSpeciesName, getSpeciesLatinName } from '../../utils/speciesUtils';
 import { ENCLOSURE_PURPOSE_OPTIONS, getEnclosurePurposeLabel } from '../../utils/enclosurePurpose';
 import { MANUAL_PEDIGREE_ENABLED } from '../../utils/pedigreeFlags';
 import { isFieldHiddenForSpecies, getFieldLabel, SPECIES_CATEGORY_MAP } from '../../utils/speciesFieldTemplates';
@@ -1065,7 +1066,7 @@ const AssignEnclosureModal = ({ isOpen, onClose, onSelect, availableEnclosures, 
                                                     {enclosure.speciesLabels && enclosure.speciesLabels.length > 0 && (
                                                         <div className="flex items-center gap-1">
                                                             <Cat size={12} />
-                                                            <span className="truncate">{enclosure.speciesLabels.join(', ')}</span>
+                                                            <span className="truncate">{enclosure.speciesLabels.map(getLocalizedSpeciesName).join(', ')}</span>
                                                         </div>
                                                     )}
                                                     {enclosure.purpose && enclosure.purpose !== 'general' && (
@@ -1398,6 +1399,7 @@ const AnimalFormModalV2 = ({
     // its edit form mirrors its trimmed view modal. Omit it and the full 11-tab form shows.
     tabs: tabsOverride
 }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState('dashboard');
     const [loading, setLoading] = useState(false);
     // Tracks which footer submit button triggered this submission ('close' | 'addAnother').
@@ -5666,7 +5668,7 @@ const AnimalFormModalV2 = ({
                                                         {selectedEnclosure.speciesLabels && selectedEnclosure.speciesLabels.length > 0 && (
                                                             <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted">
                                                                 <Cat size={12} />
-                                                                <span className="truncate">Suitable for: {selectedEnclosure.speciesLabels.join(', ')}</span>
+                                                                <span className="truncate">{t('enclosures.form.suitableSpecies')}: {selectedEnclosure.speciesLabels.map(getLocalizedSpeciesName).join(', ')}</span>
                                                             </div>
                                                         )}
                                                     </div>

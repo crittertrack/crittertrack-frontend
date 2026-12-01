@@ -3513,12 +3513,16 @@ useEffect(() => {
                         />
                     </div>
                     <div className="text-xs text-gray-500 dark:text-dark-text-secondary truncate">
-                        {getLocalizedSpeciesName(animal.species)}{animal.gender ? ` · ${animal.gender}` : ''}
+                        {getLocalizedSpeciesName(animal.species)}
+                        {animal.gender ? ` · ${t(`animalList.${GENDER_TRANSLATION_KEYS[animal.gender] || animal.gender}`, { defaultValue: animal.gender })}` : ''}
                         {animal.dateOfBirth ? ` · ${formatDateShort(animal.dateOfBirth)}` : ''}
                     </div>
                     {(() => {
                         const variety = getAnimalVariety(animal);
-                        const parts = [animal.status, variety].filter(Boolean);
+                        const status = animal.status
+                            ? t(`animalList.${STATUS_TRANSLATION_KEYS[animal.status] || animal.status}`, { defaultValue: animal.status })
+                            : null;
+                        const parts = [status, variety].filter(Boolean);
                         return parts.length > 0 ? (
                             <div className="text-xs text-gray-400 dark:text-dark-text-muted truncate">{parts.join(' • ')}</div>
                         ) : null;
@@ -3635,7 +3639,7 @@ useEffect(() => {
                                                     autoFocus
                                                 />
                                                 <button onClick={() => { renameCollection(col.id, renamingCollectionName); setRenamingCollectionId(null); }} className="text-xs px-2 py-1 bg-primary dark:bg-dark-primary text-black rounded-lg">{t('collections.save')}</button>
-                                                <button onClick={() => setRenamingCollectionId(null)} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary text-gray-700 dark:text-dark-text-secondary rounded-lg">{t('animalList.cancel')}</button>
+                                                <button onClick={() => setRenamingCollectionId(null)} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary text-gray-700 dark:text-dark-text-secondary rounded-lg">{t('collections.cancel')}</button>
                                             </>
                                         ) : (
                                             <>
@@ -3857,7 +3861,7 @@ useEffect(() => {
                                                                 <div className="absolute left-1 bottom-12 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-border rounded-lg shadow-lg p-2 min-w-[150px] z-30" onClick={e => e.stopPropagation()}>
                                                                     <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1.5">{t('collections.addToCollection')}</p>
                                                                     {userCollections.map(col => (<button key={col.id} onClick={() => { assignAnimalToCollection(animal.id_public, col.id); setAssigningCollectionAnimalId(null); }} className="w-full text-left text-xs px-2 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded flex items-center gap-1.5 text-gray-700 dark:text-dark-text-secondary">{React.createElement(getCollectionIcon(col.icon), { size: 11, style: { color: col.color || DEFAULT_COLLECTION_COLOR } })} {col.name}</button>))}
-                                                                    <button onClick={() => setAssigningCollectionAnimalId(null)} className="w-full text-left text-xs px-2 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded text-gray-400 dark:text-dark-text-muted mt-1">{t('animalList.cancel')}</button>
+                                                                    <button onClick={() => setAssigningCollectionAnimalId(null)} className="w-full text-left text-xs px-2 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded text-gray-400 dark:text-dark-text-muted mt-1">{t('collections.cancel')}</button>
                                                                 </div>
                                                             )}
                                                         </div>
@@ -4025,7 +4029,7 @@ useEffect(() => {
                                     <ul className="text-xs space-y-1">
                                         {enclosureSpeciesCapacityBreakdown.map(species => (
                                             <li key={species.name} className="flex justify-between items-center text-gray-600 dark:text-dark-text-secondary">
-                                                <span className="flex items-center gap-1.5"><PawPrint size={12} /> {species.name}</span>
+                                                <span className="flex items-center gap-1.5"><PawPrint size={12} /> {getLocalizedSpeciesName(species.name)}</span>
                                                 <span>{species.count}</span>
                                             </li>
                                         ))}
@@ -6039,7 +6043,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     </select>
                     <select value={enclosureSpeciesFilter} onChange={e => setEnclosureSpeciesFilter(e.target.value)} className={`${FILTER_SELECT_CLS} bg-white dark:bg-dark-card-bg focus:ring-primary focus:border-primary`}>
                         <option value="">{t('enclosures.suitableSpeciesFilter')}</option>
-                        {enclosureSpeciesLabels.map(species => ( <option key={species} value={species}>{species}</option> ))}
+                        {enclosureSpeciesLabels.map(species => ( <option key={species} value={species}>{getLocalizedSpeciesName(species)}</option> ))}
                     </select>
                     <button onClick={() => setShowLocationManager(true)} className="p-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text-secondary dark:hover:bg-dark-surface-hover rounded-lg flex items-center gap-1.5"> <Settings size={14} /> {t('enclosures.manageLocations')} </button>
                 </div>

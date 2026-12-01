@@ -1,8 +1,22 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, RefreshCw, Archive, ArchiveRestore, ArrowLeftRight, Loader2, Search, X } from 'lucide-react';
 import apiClient from '../utils/apiClient';
 import InfoButton from './shared/InfoButton';
 import { STATUS_OPTIONS } from '../utils/constants';
+
+const STATUS_TRANSLATION_KEYS = {
+    Pet: 'pet',
+    Growout: 'growout',
+    Breeder: 'breeder',
+    Available: 'available',
+    Booked: 'booked',
+    Retired: 'retired',
+    Deceased: 'deceased',
+    Culled: 'culled',
+    Rehomed: 'rehomed',
+    Unknown: 'unknown',
+};
 
 const ArchiveScreen = ({
     onBack,
@@ -19,6 +33,7 @@ const ArchiveScreen = ({
     SectionHeader,
     userProfile
 }) => {
+    const { t } = useTranslation();
     // Temporary, single-user request  show the animal's own owner field on archived cards.
     const showOwnerField = userProfile?.id_public === 'CTU2';
     const [archivedAnimals, setArchivedAnimals] = useState([]);
@@ -84,11 +99,11 @@ const ArchiveScreen = ({
             const updatedAnimal = { ...animal, ...(res.data?.animal || res.data), id_public: animal.id_public, archived: false };
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: updatedAnimal }));
             window.dispatchEvent(new Event('animals-changed'));
-            showModalMessage('Success', 'Animal unarchived');
+            showModalMessage(t('archive.successTitle'), t('archive.unarchiveSuccess'));
             fetchArchiveData();
             fetchAnimals();
         } catch (err) {
-            showModalMessage('Error', err.response?.data?.message || 'Failed to unarchive');
+            showModalMessage(t('archive.errorTitle'), err.response?.data?.message || t('archive.unarchiveFailed'));
         }
     };
 
@@ -100,9 +115,7 @@ const ArchiveScreen = ({
         const targets = filteredArchivedAnimals;
         if (targets.length === 0) return;
 
-        const confirmed = window.confirm(
-            `Unarchive all ${targets.length} animal${targets.length !== 1 ? 's' : ''} shown in the Archived list? This does not affect Sold/Transferred animals.`
-        );
+        const confirmed = window.confirm(t('archive.confirmUnarchiveAll', { count: targets.length }));
         if (!confirmed) return;
 
         setUnarchivingAll(true);
@@ -122,9 +135,12 @@ const ArchiveScreen = ({
             }
             window.dispatchEvent(new Event('animals-changed'));
             if (failCount === 0) {
-                showModalMessage('Success', `Unarchived ${successCount} animal${successCount !== 1 ? 's' : ''}.`);
+                showModalMessage(t('archive.successTitle'), t('archive.unarchiveAllSuccess', { count: successCount }));
             } else {
-                showModalMessage('Partial Success', `Unarchived ${successCount} animal${successCount !== 1 ? 's' : ''}, but ${failCount} failed. Please try again.`);
+                showModalMessage(
+                    t('archive.partialSuccessTitle'),
+                    t('archive.unarchiveAllPartialSuccess', { successCount, failCount })
+                );
             }
             fetchArchiveData();
             fetchAnimals();
@@ -141,7 +157,7 @@ const ArchiveScreen = ({
                     className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition"
                 >
                     <ChevronLeft size={16} />
-                    Back
+                    {t('archive.back')}
                 </button>
                 <button
                     onClick={fetchArchiveData}
@@ -149,19 +165,20 @@ const ArchiveScreen = ({
                     className="flex items-center gap-1 text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary transition disabled:opacity-50"
                 >
                     <RefreshCw size={12} />
-                    Refresh
+                    {t('archive.refresh')}
                 </button>
             </div>
 
             <div className="flex items-center gap-2">
                 <Archive size={18} className="text-gray-600 dark:text-dark-text-secondary" />
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">Archive</h3>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('archive.title')}</h3>
                 <span className="text-xs bg-gray-100 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary px-2 py-0.5 rounded-full">
-                    {archivedAnimals.length + soldTransferredAnimals.length} animal{(archivedAnimals.length + soldTransferredAnimals.length) !== 1 ? 's' : ''}
+                    {t('archive.animalCount', { count: archivedAnimals.length + soldTransferredAnimals.length })}
                 </span>
-                <InfoButton title="Archive" lessonId="archive-overview">
-                    <p>Archived animals are hidden from your main lists but kept on record. Sold/Transferred animals are ones you no longer own but can still view for history.</p>
-                    <p>Use "Unarchive" to bring an archived animal back into your active lists.</p>
+                <InfoButton title={t('archive.title')} lessonId="archive-overview">
+                    <p>{t('archive.infoArchived')}</p>
+                    <p>{t('archive.infoSoldTransferred')}</p>
+                    <p>{t('archive.infoUnarchive')}</p>
                 </InfoButton>
             </div>
 
@@ -172,14 +189,14 @@ const ArchiveScreen = ({
                         type="text"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
-                        placeholder="Search by name, prefix/suffix, or ID..."
+                        placeholder={t('archive.searchPlaceholder')}
                         className="w-full pl-9 pr-8 py-1.5 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text placeholder:text-gray-400 dark:placeholder:text-dark-text-muted focus:ring-2 focus:ring-purple-300 dark:focus:ring-dark-accent-purple focus:border-purple-400 dark:focus:border-dark-accent-purple"
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery('')}
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary"
-                            title="Clear search"
+                            title={t('archive.clearSearch')}
                         >
                             <X size={14} />
                         </button>
@@ -190,11 +207,13 @@ const ArchiveScreen = ({
                         value={statusFilter}
                         onChange={e => setStatusFilter(e.target.value)}
                         className="text-sm border border-gray-300 dark:border-dark-border rounded-lg px-2 py-1.5 bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-2 focus:ring-purple-300 dark:focus:ring-dark-accent-purple focus:border-purple-400 dark:focus:border-dark-accent-purple"
-                        title="Filter by status"
+                        title={t('archive.filterByStatus')}
                     >
-                        <option value="">All statuses</option>
+                        <option value="">{t('archive.allStatuses')}</option>
                         {availableStatuses.map(s => (
-                            <option key={s} value={s}>{s}</option>
+                            <option key={s} value={s}>
+                                {t(`animalList.${STATUS_TRANSLATION_KEYS[s] || s}`, { defaultValue: s })}
+                            </option>
                         ))}
                     </select>
                 )}
@@ -212,7 +231,7 @@ const ArchiveScreen = ({
                         <SectionHeader
                             sectionKey="soldTransferred"
                             icon={<ArrowLeftRight size={18} className="text-orange-600 dark:text-orange-400" />}
-                            title="Sold / Transferred"
+                            title={t('archive.soldTransferred')}
                             count={filteredSoldTransferredAnimals.length}
                             bgClass="bg-orange-50 dark:bg-orange-900/20"
                         />
@@ -228,17 +247,17 @@ const ArchiveScreen = ({
                             return (
                                 <div className="p-3 space-y-2">
                                     {filteredSoldTransferredAnimals.length === 0
-                                        ? <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">{searchQuery ? 'No matching sold or transferred animals.' : 'No sold or transferred animals.'}</div>
+                                        ? <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">{searchQuery ? t('archive.noMatchingSoldTransferred') : t('archive.noSoldTransferred')}</div>
                                         : <>
                                             {soldOwners.length > 1 && (
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs font-medium text-gray-500 dark:text-dark-text-secondary whitespace-nowrap">Filter by recipient:</span>
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-dark-text-secondary whitespace-nowrap">{t('archive.filterByRecipient')}</span>
                                                     <select
                                                         value={soldOwnerFilter}
                                                         onChange={e => setSoldOwnerFilter(e.target.value)}
                                                         className="flex-1 text-xs border border-gray-300 dark:border-dark-border rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-700 focus:border-orange-400 dark:focus:border-orange-600 bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                                                     >
-                                                        <option value="">All recipients ({filteredSoldTransferredAnimals.length})</option>
+                                                        <option value="">{t('archive.allRecipients', { count: filteredSoldTransferredAnimals.length })}</option>
                                                         {soldOwners.map(o => (
                                                             <option key={o.key} value={o.key}>
                                                                 {o.label} ({filteredSoldTransferredAnimals.filter(a => (a.creatorId_public || a.manualownerName) === o.key).length})
@@ -256,7 +275,7 @@ const ArchiveScreen = ({
                                                             a.manualownerName ? (
                                                                 <button
                                                                     className="flex items-center gap-1.5 shrink-0 min-w-0 hover:opacity-80 transition-opacity"
-                                                                    title={`View profile: ${a.manualownerName}`}
+                                                                    title={t('archive.viewProfile', { name: a.manualownerName })}
                                                                     onClick={e => { e.stopPropagation(); if (a.creatorIdPublic) navigate(`/user/${a.creatorIdPublic}`); }}
                                                                 >
                                                                     {a.ownerAvatar
@@ -282,7 +301,7 @@ const ArchiveScreen = ({
                         <SectionHeader
                             sectionKey="archived"
                             icon={<Archive size={18} className="text-gray-600 dark:text-dark-text-secondary" />}
-                            title="Archived Animals"
+                            title={t('archive.archivedAnimals')}
                             count={filteredArchivedAnimals.length}
                             bgClass="bg-gray-50 dark:bg-dark-surface"
                         />
@@ -294,15 +313,15 @@ const ArchiveScreen = ({
                                             onClick={handleUnarchiveAll}
                                             disabled={unarchivingAll}
                                             className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border bg-blue-500 dark:bg-dark-info-blue text-white hover:bg-blue-600 dark:hover:bg-dark-info-blue-hover border-blue-500 dark:border-dark-info-blue disabled:opacity-50 whitespace-nowrap"
-                                            title="Unarchive every animal currently listed here (excludes Sold/Transferred)"
+                                            title={t('archive.unarchiveAllTitle')}
                                         >
                                             {unarchivingAll ? <Loader2 size={12} className="animate-spin" /> : <ArchiveRestore size={12} />}
-                                            Unarchive All ({filteredArchivedAnimals.length})
+                                            {t('archive.unarchiveAll', { count: filteredArchivedAnimals.length })}
                                         </button>
                                     </div>
                                 )}
                                 {filteredArchivedAnimals.length === 0
-                                    ? <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">{searchQuery ? 'No matching archived animals.' : 'No archived animals.'}</div>
+                                    ? <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">{searchQuery ? t('archive.noMatchingArchived') : t('archive.noArchived')}</div>
                                     : filteredArchivedAnimals.map(a => (
                                         <MgmtAnimalCard
                                             key={a._id || a.id_public}
@@ -313,7 +332,7 @@ const ArchiveScreen = ({
                                                     onClick={e => { e.stopPropagation(); handleUnarchive(a); }}
                                                     className="text-xs px-2 py-0.5 rounded font-medium border bg-blue-500 dark:bg-dark-info-blue text-white hover:bg-blue-600 dark:hover:bg-dark-info-blue-hover border-blue-500 dark:border-dark-info-blue whitespace-nowrap"
                                                 >
-                                                    Unarchive
+                                                    {t('archive.unarchive')}
                                                 </button>
                                             }
                                         />
@@ -326,8 +345,8 @@ const ArchiveScreen = ({
                     {archivedAnimals.length === 0 && soldTransferredAnimals.length === 0 && (
                         <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted">
                             <Archive size={48} className="mx-auto mb-3 text-gray-300 dark:text-dark-border" />
-                            <p className="text-sm font-medium">No archived or transferred animals</p>
-                            <p className="text-xs mt-1">Animals you archive will appear here</p>
+                            <p className="text-sm font-medium">{t('archive.noRecordsTitle')}</p>
+                            <p className="text-xs mt-1">{t('archive.noRecordsDescription')}</p>
                         </div>
                     )}
                 </div>

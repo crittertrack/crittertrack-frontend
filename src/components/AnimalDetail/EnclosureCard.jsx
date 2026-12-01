@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Home, Thermometer, Droplets, Sun, Sparkles, Package, X, ClipboardList } from 'lucide-react';
 import { InfoItem } from './DashboardComponents';
 import { formatDate } from '../../utils/dateFormatter';
 import { getEnclosurePurposeLabel } from '../../utils/enclosurePurpose';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const formatDimensions = (dims) => {
     if (dims && (dims.length || dims.width || dims.height)) {
@@ -18,6 +20,7 @@ const Detail = ({ label, children }) => (
 );
 
 const EnclosureDetailsModal = ({ enclosureInfo, onClose }) => {
+    const { t } = useTranslation();
     const dimensions = formatDimensions(enclosureInfo.dimensions);
     const tasks = enclosureInfo.cleaningTasks || [];
 
@@ -63,7 +66,7 @@ const EnclosureDetailsModal = ({ enclosureInfo, onClose }) => {
                         {enclosureInfo.buildingName && <Detail label="Building">{enclosureInfo.buildingName}</Detail>}
                         {enclosureInfo.roomName && <Detail label="Room">{enclosureInfo.roomName}</Detail>}
                         {enclosureInfo.tags?.length > 0 && <Detail label="Tags">{enclosureInfo.tags.join(', ')}</Detail>}
-                        {enclosureInfo.speciesLabels?.length > 0 && <Detail label="Suitable Species">{enclosureInfo.speciesLabels.join(', ')}</Detail>}
+                        {enclosureInfo.speciesLabels?.length > 0 && <Detail label={t('enclosures.detail.suitableSpecies')}>{enclosureInfo.speciesLabels.map(getLocalizedSpeciesName).join(', ')}</Detail>}
                     </div>
 
                     <section className="mt-6">

@@ -1,3 +1,5 @@
+import { getLocalizedSpeciesName } from './speciesUtils';
+
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -162,7 +164,7 @@ const enclosureSections = (enclosure) => {
                 ? [enclosure.dimensions.length, enclosure.dimensions.width, enclosure.dimensions.height].filter(value => value != null).join(' × ') +
                   (enclosure.dimensions.unit ? ` ${enclosure.dimensions.unit}` : '')
                 : ''],
-            ['Suitable species', Array.isArray(enclosure.speciesLabels) ? enclosure.speciesLabels.join(', ') : ''],
+            ['Suitable species', Array.isArray(enclosure.speciesLabels) ? enclosure.speciesLabels.map(getLocalizedSpeciesName).join(', ') : ''],
         ]),
         makeSection('Environment & Setup', [
             ['Temperature', enclosure.tempMin != null || enclosure.tempMax != null
