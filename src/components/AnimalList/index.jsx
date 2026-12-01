@@ -696,14 +696,23 @@ const AnimalList = ({
         _saveCollections([...userCollections, { id, name: name.trim(), color, icon }]);
     };
     const deleteCollection = (id) => {
+        if (!userCollections.some(collection => collection.id === id)) return;
         const newCols = userCollections.filter(c => c.id !== id);
         const next = { ...animalCollections };
-        Object.keys(next).forEach(aid => { next[aid] = next[aid].filter(cid => cid !== id); });
+        Object.keys(next).forEach(aid => {
+            if (Array.isArray(next[aid])) {
+                next[aid] = next[aid].filter(collectionId => collectionId !== id);
+            }
+        });
         setUserCollections(newCols);
         setAnimalCollections(next);
         try { localStorage.setItem(`ct_collections_${userKey}`, JSON.stringify(newCols)); } catch {}
         try { localStorage.setItem(`ct_animal_collections_${userKey}`, JSON.stringify(next)); } catch {}
-        _syncToApi(newCols, next);
+        apiClient.put(`/collections`, { collections: newCols, animalMap: next })
+            .catch(err => {
+                console.error('[collections delete]', err);
+                showModalMessage(t('animalHome.error'), err.response?.data?.message || t('collections.deleteFailed'));
+            });
     };
     const renameCollection = (id, name) => {
         if (!name.trim()) return;
@@ -1185,23 +1194,27 @@ const AnimalList = ({
         }
     }, [enclosureFormData, enclosureImageFile, editingEnclosureId, fetchEnclosures, handleCloseEnclosureModal]);
     
-    const handleDeleteEnclosure = useCallback(async () => {
-        if (!editingEnclosureId) return;
-
-        if (!window.confirm('Are you sure you want to permanently delete this enclosure? This action cannot be undone.')) {
-            return;
-        }
+    const deleteEnclosureById = useCallback(async (enclosureId, closeModal = false) => {
+        if (!enclosureId || !window.confirm(t('enclosures.deleteConfirm'))) return;
 
         try {
-            await apiClient.delete(`/enclosures/${editingEnclosureId}`);
-            showModalMessageRef.current('Success', 'Enclosure deleted. Any animals assigned to it have been unassigned.');
-            fetchEnclosures();
-            fetchAllAnimals(); // Refresh animal list so UI shows animals as unassigned
-            handleCloseEnclosureModal();
+            await apiClient.delete(`/enclosures/${enclosureId}`);
+            setEnclosures(prev => prev.filter(enclosure => enclosure._id !== enclosureId));
+            setAnimals(prev => prev.map(animal => animal.enclosureId === enclosureId ? { ...animal, enclosureId: null } : animal));
+            setAllAnimalsRaw(prev => prev.map(animal => animal.enclosureId === enclosureId ? { ...animal, enclosureId: null } : animal));
+            await Promise.all([fetchEnclosures(), fetchAnimals(), fetchAllAnimals()]);
+            showModalMessageRef.current(t('animalHome.success'), t('enclosures.deleteSuccess'));
+            if (closeModal) handleCloseEnclosureModal();
         } catch (err) {
-            showModalMessageRef.current('Error', err.response?.data?.message || 'Failed to delete enclosure.');
+            console.error('[deleteEnclosure]', err);
+            showModalMessageRef.current(t('animalHome.error'), err.response?.data?.message || t('enclosures.deleteFailed'));
         }
-    }, [editingEnclosureId, fetchEnclosures, fetchAllAnimals, handleCloseEnclosureModal]);
+    }, [fetchEnclosures, fetchAnimals, fetchAllAnimals, handleCloseEnclosureModal, t]);
+
+    const handleDeleteEnclosure = useCallback(() => {
+        if (!editingEnclosureId) return;
+        return deleteEnclosureById(editingEnclosureId, true);
+    }, [editingEnclosureId, deleteEnclosureById]);
 
     const getLocationPath = useCallback((buildingId, roomId, allLocations) => {
         if (!buildingId || !allLocations.length) return '';
@@ -3676,7 +3689,17 @@ useEffect(() => {
                                                 <span className="flex-grow text-sm font-medium text-gray-700 dark:text-dark-text">{col.name}</span>
                                                 <span className="text-xs text-gray-400 dark:text-dark-text-muted">{t('collections.animalCount', { count: Object.values(animalCollections).filter(ids => Array.isArray(ids) && ids.includes(col.id)).length })}</span>
                                                 <button onClick={() => { setRenamingCollectionId(col.id); setRenamingCollectionName(col.name); }} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text-secondary rounded-lg">{t('collections.rename')}</button>
-                                                <button onClick={() => deleteCollection(col.id)} className="text-xs px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg">{t('animalList.delete')}</button>
+                                                <button
+                                                    type="button"
+                                                    onClick={event => {
+                                                        event.stopPropagation();
+                                                        deleteCollection(col.id);
+                                                    }}
+                                                    aria-label={t('collections.deleteNamed', { name: col.name })}
+                                                    className="text-xs px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg"
+                                                >
+                                                    {t('animalList.delete')}
+                                                </button>
                                             </>
                                         )}
                                     </li>
@@ -4758,18 +4781,6 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             );
         };
 
-        const handleDeleteEnclosure = async (encId) => {
-            if (!window.confirm(t('enclosures.deleteConfirm'))) return;
-            const encToDelete = enclosures.find(e => e._id === encId);
-            try {
-                await apiClient.delete(`/enclosures/${encId}`);
-                fetchEnclosures();
-                fetchAnimals();
-            } catch (err) {
-                showModalMessage(t('animalHome.error'), err.response?.data?.message || t('enclosures.deleteFailed'));
-            }
-        };
-
         const handleAssignAnimalToEnclosure = (animalIdPublic, enclosureId) => {
             const newEnclosureId = enclosureId || null;
             // Capture old value for rollback
@@ -5257,8 +5268,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                             }}
                                                             className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title="Edit"
                                                         ><Edit size={13} /></button>
-                                                        <button onClick={() => handleDeleteEnclosure(enc._id)}
-                                                            className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title="Delete"
+                                                        <button type="button" onClick={() => deleteEnclosureById(enc._id)}
+                                                            className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('animalList.delete')}
                                                         ><Trash2 size={13} /></button>
                                                     </div>
                                                 </div>
@@ -5994,17 +6005,6 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                 });
         };
 
-        const handleDeleteEnclosureInline = async (encId) => {
-            if (!window.confirm('Delete this enclosure? Animals inside will become unassigned.')) return;
-            try {
-                await apiClient.delete(`/enclosures/${encId}`);
-                fetchEnclosures();
-                fetchAllAnimals();
-            } catch (err) {
-                showModalMessage('Error', err.response?.data?.message || 'Failed to delete enclosure');
-            }
-        };
-
         return (
             <div className="space-y-4">
                 {/* Search/Filter Bar */}
@@ -6091,7 +6091,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                                                     <button onClick={() => openEnclosureModal(enc)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title={t('enclosures.editEnclosure')}><Edit size={13} /></button>
-                                                    <button onClick={() => handleDeleteEnclosureInline(enc._id)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('animalList.delete')}><Trash2 size={13} /></button>
+                                                    <button type="button" onClick={() => deleteEnclosureById(enc._id)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('animalList.delete')}><Trash2 size={13} /></button>
                                                 </div>
                                                 {isGrpCollapsed ? <ChevronDown className="w-4 h-4 text-gray-400 dark:text-dark-text-muted shrink-0" /> : <ChevronUp className="w-4 h-4 text-gray-400 dark:text-dark-text-muted shrink-0" />}
                                             </div>
