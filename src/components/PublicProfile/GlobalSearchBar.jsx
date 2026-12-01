@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { AnimalNameWithFlag } from '../../utils/animalDisplayName';
 import { Flame, Gem, History, Loader2, Search, Trash2, User, Cat, X } from 'lucide-react';
 
-const getDonationBadge = (user) => {
+const getDonationBadge = (user, t) => {
     if (!user) return null;
     
     const now = new Date();
@@ -13,7 +14,7 @@ const getDonationBadge = (user) => {
         return {
             type: 'diamond',
             icon: <Gem size={16} />,
-            title: 'Monthly Supporter',
+            title: t('globalSearch.monthlySupporter'),
             className: 'bg-gradient-to-r from-blue-400 to-pink-500 text-white'
         };
     }
@@ -27,7 +28,7 @@ const getDonationBadge = (user) => {
             return {
                 type: 'gift',
                 icon: <Flame size={16} />,
-                title: 'Recent Supporter',
+                title: t('globalSearch.recentSupporter'),
                 className: 'bg-gradient-to-r from-green-400 to-blue-500 text-white'
             };
         }
@@ -56,7 +57,7 @@ const DonationBadge = ({ user, badge: badgeProp, size = 'sm' }) => {
 };
 
 
-const AnimalImage = ({ src, alt = "Animal", className = "w-full h-full object-cover", iconSize = 24 }) => {
+const AnimalImage = ({ src, alt = '', className = "w-full h-full object-cover", iconSize = 24 }) => {
     const [imageError, setImageError] = useState(false);
     const [imageSrc, setImageSrc] = useState(src);
 
@@ -101,6 +102,7 @@ const readRecentSearches = (storageKey) => {
 };
 
 const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className = '', userId }) => {
+    const { t } = useTranslation();
     const storageKey = `crittertrack:global-search:recent:${userId || 'guest'}`;
     const [searchTerm, setSearchTerm] = useState('');
     const [userResults, setUserResults] = useState([]);
@@ -286,7 +288,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                 <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted pointer-events-none" />
                 <input
                     type="text"
-                    placeholder="Search users, animals, IDs..."
+                    placeholder={t('globalSearch.placeholder')}
                     value={searchTerm}
                     onChange={(e) => handleSearchChange(e.target.value)}
                     onFocus={() => setShowResults(true)}
@@ -303,13 +305,13 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                     {searchTerm.trim().length < 2 ? (
                         <div>
                             <div className="px-3 py-2 bg-gray-50 dark:bg-dark-surface text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase tracking-wide flex items-center justify-between">
-                                <span className="flex items-center gap-1.5"><History size={14} /> Recent searches</span>
+                                <span className="flex items-center gap-1.5"><History size={14} /> {t('globalSearch.recentSearches')}</span>
                                 <button
                                     type="button"
                                     onClick={clearRecentSearches}
                                     className="normal-case font-medium text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text flex items-center gap-1"
                                 >
-                                    <Trash2 size={13} /> Clear
+                                    <Trash2 size={13} /> {t('globalSearch.clear')}
                                 </button>
                             </div>
                             {recentSearches
@@ -326,7 +328,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                         </button>
                                         <button
                                             type="button"
-                                            aria-label={`Remove ${term} from recent searches`}
+                                            aria-label={t('globalSearch.removeRecent', { term })}
                                             onClick={(event) => removeRecentSearch(event, term)}
                                             className="p-2 mr-1 text-gray-400 hover:text-gray-700 dark:text-dark-text-muted dark:hover:text-dark-text"
                                         >
@@ -335,17 +337,17 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                     </div>
                                 ))}
                             {recentSearches.filter(term => !searchTerm.trim() || term.toLowerCase().includes(searchTerm.trim().toLowerCase())).length === 0 && (
-                                <p className="px-3 py-3 text-sm text-gray-500 dark:text-dark-text-muted">No recent searches.</p>
+                                <p className="px-3 py-3 text-sm text-gray-500 dark:text-dark-text-muted">{t('globalSearch.noRecentSearches')}</p>
                             )}
                         </div>
                     ) : loading ? (
                         <div className="p-4 text-center text-gray-500 dark:text-dark-text-muted">
                             <Loader2 size={24} className="animate-spin mx-auto mb-2" />
-                            <p className="text-sm">Searching...</p>
+                            <p className="text-sm">{t('globalSearch.searching')}</p>
                         </div>
                     ) : totalResults === 0 ? (
                         <div className="p-4 text-center text-gray-500 dark:text-dark-text-muted">
-                            <p className="text-sm">No results found for "{searchTerm}"</p>
+                            <p className="text-sm">{t('globalSearch.noResults', { term: searchTerm })}</p>
                         </div>
                     ) : (
                         <>
@@ -353,11 +355,12 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                             {userResults.length > 0 && (
                                 <div className="border-b border-gray-100 dark:border-dark-border">
                                     <div className="px-3 py-2 bg-gray-50 dark:bg-dark-surface text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase tracking-wide">
-                                        Users ({userResults.length})
+                                        {t('globalSearch.userResults', { count: userResults.length })}
                                     </div>
                                     {userResults.map(user => {
                                         const showPersonalName = user.showPersonalName ?? false;
                                         const showBreederName = user.showBreederName ?? false;
+                                        const donationBadge = getDonationBadge(user, t);
                                         
                                         let displayName;
                                         if (showBreederName && showPersonalName && user.personalName && user.breederName) {
@@ -367,7 +370,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                         } else if (showPersonalName && user.personalName) {
                                             displayName = user.personalName;
                                         } else {
-                                            displayName = 'Anonymous Breeder';
+                                            displayName = t('globalSearch.anonymousBreeder');
                                         }
 
                                         return (
@@ -386,7 +389,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate flex items-center gap-2">
                                                         {displayName}
-                                                        {getDonationBadge(user) && <DonationBadge badge={getDonationBadge(user)} size="xs" />}
+                                                        {donationBadge && <DonationBadge badge={donationBadge} size="xs" />}
                                                     </p>
                                                     <p className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{user.id_public}</p>
                                                 </div>
@@ -400,7 +403,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                             {animalResults.length > 0 && (
                                 <div>
                                     <div className="px-3 py-2 bg-gray-50 dark:bg-dark-surface text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase tracking-wide">
-                                        Animals ({animalResults.length})
+                                        {t('globalSearch.animalResults', { count: animalResults.length })}
                                     </div>
                                     {animalResults.map(animal => (
                                         <div
@@ -411,7 +414,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                             <div className="w-10 h-10 bg-gray-200 dark:bg-dark-surface rounded-lg overflow-hidden flex-shrink-0">
                                                 <AnimalImage 
                                                     src={animal.imageUrl || animal.photoUrl} 
-                                                    alt={animal.name} 
+                                                    alt={animal.name || t('globalSearch.animalAlt')}
                                                     className="w-full h-full object-cover" 
                                                     iconSize={20} 
                                                 />

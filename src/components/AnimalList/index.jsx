@@ -1287,7 +1287,7 @@ const AnimalList = ({
 
         const unassignedBuildingEnclosures = enclosures.filter(e => !e.buildingId);
         if (unassignedBuildingEnclosures.length > 0) {
-            breakdown.push({ name: 'Unassigned to Building', count: unassignedBuildingEnclosures.length, rooms: [] });
+            breakdown.push({ isUnassigned: true, name: 'Unassigned to Building', count: unassignedBuildingEnclosures.length, rooms: [] });
         }
 
         return breakdown.filter(b => b.count > 0).sort((a, b) => a.name.localeCompare(b.name));
@@ -1408,7 +1408,7 @@ useEffect(() => {
                         <Home size={40} className="text-gray-400 dark:text-dark-text-muted" />
                     )}
                     <span className={`absolute top-2 right-2 px-2 py-0.5 text-xs font-semibold rounded-full ${occupancyStatus === 'Occupied' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-gray-100 dark:bg-dark-surface text-gray-700 dark:bg-dark-card-bg dark:text-dark-text-secondary'}`}>
-                        {occupancyStatus}
+                        {t(occupancyStatus === 'Occupied' ? 'enclosures.occupied' : 'enclosures.empty')}
                     </span>
                 </div>
                 
@@ -1425,28 +1425,27 @@ useEffect(() => {
 
                     {/* Stats Row */}
                     <div className="mt-3 pt-3 border-t border-gray-100 dark:border-dark-text-muted grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs">
-                        <div className="flex items-center gap-1.5" title="Animals Housed">
+                        <div className="flex items-center gap-1.5" title={t('enclosures.animalsHousedLabel')}>
                             <Cat size={14} className="text-gray-400 dark:text-dark-text-muted" />
-                            <span className="font-medium text-gray-700 dark:text-dark-text">{occupants.length} {occupants.length === 1 ? 'Animal' : 'Animals'}</span>
+                            <span className="font-medium text-gray-700 dark:text-dark-text">{t('enclosures.animalsHoused', { count: occupants.length })}</span>
                         </div>
-                        {capacity > 0 && ( <div className="flex items-center gap-1.5" title="Occupancy Percentage"><BarChart2 size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{occupancyPercentage.toFixed(0)}% Full</span></div> )}
-                        {tempRange && ( <div className="flex items-center gap-1.5" title="Temperature Range"><Thermometer size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{tempRange}</span></div> )}
-                        {humidityRange && ( <div className="flex items-center gap-1.5" title="Humidity Range"><Droplet size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{humidityRange}</span></div> )}
-                        {lightSchedule && ( <div className="flex items-center gap-1.5" title="Lighting Schedule"><LampCeiling size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{lightSchedule}</span></div> )}
+                        {capacity > 0 && ( <div className="flex items-center gap-1.5" title={t('enclosures.occupancyPercentage')}><BarChart2 size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{t('enclosures.percentFull', { percent: occupancyPercentage.toFixed(0) })}</span></div> )}
+                        {tempRange && ( <div className="flex items-center gap-1.5" title={t('enclosures.temperatureRange')}><Thermometer size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{tempRange}</span></div> )}
+                        {humidityRange && ( <div className="flex items-center gap-1.5" title={t('enclosures.humidityRange')}><Droplet size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{humidityRange}</span></div> )}
+                        {lightSchedule && ( <div className="flex items-center gap-1.5" title={t('enclosures.lightingSchedule')}><LampCeiling size={14} className="text-gray-400 dark:text-dark-text-muted" /><span className="font-medium text-gray-700 dark:text-dark-text">{lightSchedule}</span></div> )}
                     </div>
                     
                     {/* Warnings */}
                     <div className="mt-auto pt-2 flex flex-wrap gap-2">
                         {needsAttention && dueTypes.map(type => {
-                            let label = 'Task Due';
+                            let label = t('enclosures.taskDue', { task: t(`enclosures.taskTypes.${type.toLowerCase()}`, { defaultValue: type }) });
                             let colorClass = 'bg-gray-100 dark:bg-dark-surface text-gray-800 dark:bg-gray-700 dark:text-gray-300';
                             let icon = <Wrench size={12} />;
 
                             switch(type) {
-                                case 'Cleaning': label = 'Needs Cleaning'; colorClass = 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'; icon = <Wrench size={12} />; break;
-                                case 'Maintenance': label = 'Needs Maintenance'; colorClass = 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'; icon = <Settings size={12} />; break;
-                                case 'Feeding': label = 'Feeding Due'; colorClass = 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300'; icon = <Utensils size={12} />; break;
-                                default: label = `${type} Due`; break;
+                                case 'Cleaning': label = t('enclosures.needsCleaning'); colorClass = 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'; icon = <Wrench size={12} />; break;
+                                case 'Maintenance': label = t('enclosures.needsMaintenance'); colorClass = 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'; icon = <Settings size={12} />; break;
+                                case 'Feeding': label = t('enclosures.feedingDue'); colorClass = 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300'; icon = <Utensils size={12} />; break;
                             }
                             return ( <span key={type} className={`flex items-center gap-1 text-xs ${colorClass} px-2 py-1 rounded-full font-medium`}>{icon} {label}</span> );
                         })}
@@ -3549,7 +3548,7 @@ useEffect(() => {
                                     onClick={() => setShowNewCollectionPicker(v => !v)}
                                     className="p-2 h-full border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg flex items-center justify-center"
                                     style={{ color: newCollectionColor }}
-                                    title="Choose color & icon"
+                                    title={t('collections.chooseColorIcon')}
                                 >
                                     {React.createElement(getCollectionIcon(newCollectionIcon), { size: 18 })}
                                 </button>
@@ -3579,7 +3578,7 @@ useEffect(() => {
                             </div>
                             <input
                                 type="text"
-                                placeholder="New collection name…"
+                                placeholder={t('collections.newNamePlaceholder')}
                                 value={newCollectionName}
                                 onChange={e => setNewCollectionName(e.target.value)}
                                 onKeyPress={e => { if (e.key === 'Enter' && newCollectionName.trim()) { createCollection(newCollectionName, newCollectionColor, newCollectionIcon); setNewCollectionName(''); setNewCollectionColor(DEFAULT_COLLECTION_COLOR); setNewCollectionIcon('folder'); setShowNewCollectionPicker(false); } }}
@@ -3590,7 +3589,7 @@ useEffect(() => {
                                 disabled={!newCollectionName.trim()}
                                 className="px-3 py-2 bg-accent hover:bg-accent/90 text-white text-sm font-semibold rounded-lg transition disabled:opacity-50"
                             >
-                                Create
+                                {t('collections.create')}
                             </button>
                         </div>
                         {userCollections.length > 0 ? (
@@ -3607,8 +3606,8 @@ useEffect(() => {
                                                     className="flex-grow p-1.5 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text"
                                                     autoFocus
                                                 />
-                                                <button onClick={() => { renameCollection(col.id, renamingCollectionName); setRenamingCollectionId(null); }} className="text-xs px-2 py-1 bg-primary dark:bg-dark-primary text-black rounded-lg">Save</button>
-                                                <button onClick={() => setRenamingCollectionId(null)} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary text-gray-700 dark:text-dark-text-secondary rounded-lg">Cancel</button>
+                                                <button onClick={() => { renameCollection(col.id, renamingCollectionName); setRenamingCollectionId(null); }} className="text-xs px-2 py-1 bg-primary dark:bg-dark-primary text-black rounded-lg">{t('collections.save')}</button>
+                                                <button onClick={() => setRenamingCollectionId(null)} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary text-gray-700 dark:text-dark-text-secondary rounded-lg">{t('animalList.cancel')}</button>
                                             </>
                                         ) : (
                                             <>
@@ -3618,7 +3617,7 @@ useEffect(() => {
                                                         onClick={() => setStylingCollectionId(prev => prev === col.id ? null : col.id)}
                                                         className="p-1.5 border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg flex items-center justify-center"
                                                         style={{ color: col.color || DEFAULT_COLLECTION_COLOR }}
-                                                        title="Change color & icon"
+                                                        title={t('collections.changeColorIcon')}
                                                     >
                                                         {React.createElement(getCollectionIcon(col.icon), { size: 15 })}
                                                     </button>
@@ -3647,16 +3646,16 @@ useEffect(() => {
                                                     )}
                                                 </div>
                                                 <span className="flex-grow text-sm font-medium text-gray-700 dark:text-dark-text">{col.name}</span>
-                                                <span className="text-xs text-gray-400 dark:text-dark-text-muted">{Object.values(animalCollections).filter(ids => Array.isArray(ids) && ids.includes(col.id)).length} animals</span>
-                                                <button onClick={() => { setRenamingCollectionId(col.id); setRenamingCollectionName(col.name); }} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text-secondary rounded-lg">Rename</button>
-                                                <button onClick={() => deleteCollection(col.id)} className="text-xs px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg">Delete</button>
+                                                <span className="text-xs text-gray-400 dark:text-dark-text-muted">{t('collections.animalCount', { count: Object.values(animalCollections).filter(ids => Array.isArray(ids) && ids.includes(col.id)).length })}</span>
+                                                <button onClick={() => { setRenamingCollectionId(col.id); setRenamingCollectionName(col.name); }} className="text-xs px-2 py-1 bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text-secondary rounded-lg">{t('collections.rename')}</button>
+                                                <button onClick={() => deleteCollection(col.id)} className="text-xs px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg">{t('animalList.delete')}</button>
                                             </>
                                         )}
                                     </li>
                                 ))}
                             </ul>
                         ) : (
-                            <p className="text-sm text-gray-500 dark:text-dark-text-muted text-center py-2">No collections yet. Create one above.</p>
+                            <p className="text-sm text-gray-500 dark:text-dark-text-muted text-center py-2">{t('collections.noCollections')}</p>
                         )}
                     </div>
                 )}
@@ -3672,10 +3671,10 @@ useEffect(() => {
                 {!loading && userCollections.length === 0 && (
                     <div className="text-center p-10 bg-gray-50 dark:bg-dark-surface rounded-xl border border-dashed border-gray-300 dark:border-dark-border">
                         <FolderOpen size={40} className="text-gray-300 dark:text-dark-border mx-auto mb-3" />
-                        <p className="text-lg font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">No collections yet</p>
-                        <p className="text-sm text-gray-500 dark:text-dark-text-muted mb-4">Create collections to organise your animals into custom folders.</p>
+                        <p className="text-lg font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">{t('collections.noCollectionsTitle')}</p>
+                        <p className="text-sm text-gray-500 dark:text-dark-text-muted mb-4">{t('collections.noCollectionsDescription')}</p>
                         <button onClick={() => setShowCollectionManager(true)} className="px-4 py-2 bg-accent hover:bg-accent/90 text-white text-sm font-semibold rounded-lg transition">
-                            Create First Collection
+                            {t('collections.createFirst')}
                         </button>
                     </div>
                 )}
@@ -3694,14 +3693,14 @@ useEffect(() => {
                                     >
                                         <div className="flex items-center gap-2">
                                             {React.createElement(getCollectionIcon(col.icon), { size: 16, style: { color: col.color || DEFAULT_COLLECTION_COLOR } })}
-                                            <span className="font-bold text-gray-700 dark:text-dark-text">{col.name} ({colAnimals.length})</span>
+                                            <span className="font-bold text-gray-700 dark:text-dark-text">{col.name} ({t('collections.animalCount', { count: colAnimals.length })})</span>
                                         </div>
                                         {isColCollapsed ? <ChevronDown size={16} className="text-gray-400 dark:text-dark-text-muted" /> : <ChevronUp size={16} className="text-gray-400 dark:text-dark-text-muted" />}
                                     </div>
                                     {!isColCollapsed && (
                                         <div className="p-1.5 sm:p-4">
                                             {colAnimals.length === 0 ? (
-                                                <p className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">No animals yet. Assign animals from the Uncategorized section below.</p>
+                                                <p className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">{t('collections.noAnimalsInCollection')}</p>
                                             ) : collectionsViewMode === 'cards' ? (
                                                 <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
                                                     {colAnimals.map(animal => (
@@ -3710,10 +3709,10 @@ useEffect(() => {
                                                                 statusSlot={
                                                                     <button onClick={e => { e.stopPropagation(); removeAnimalFromCollection(animal.id_public, col.id); }}
                                                                         className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full border border-red-200 dark:border-red-700/60 text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30"
-                                                                        title="Remove from this collection"
-                                                                        aria-label={`Remove ${animal.name || 'animal'} from this collection`}
+                                                                        title={t('collections.removeFromCollection')}
+                                                                        aria-label={t('collections.removeNamedAnimal', { name: animal.name || t('collections.unnamedAnimal') })}
                                                                     >
-                                                                        Remove
+                                                                        {t('enclosures.remove')}
                                                                     </button>
                                                                 }
                                                             />
@@ -3725,16 +3724,16 @@ useEffect(() => {
                                                     <table className="min-w-full text-xs divide-y divide-gray-200 dark:divide-dark-border">
                                                         <thead className="bg-gray-50 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary uppercase text-[10px]">
                                                             <tr>
-                                                                <th className="px-3 py-2 text-left font-semibold">Animal</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Species</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Variety</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Enclosure</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Life Stage</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Status</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Health</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Birthdate / Age</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Lines</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Tags</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.animal')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.species')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.variety')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.enclosure')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lifeStage')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.status')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.health')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.birthdateAge')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lines')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.tags')}</th>
                                                                 <th className="px-3 py-2 text-right w-12"></th>
                                                             </tr>
                                                         </thead>
@@ -3742,6 +3741,8 @@ useEffect(() => {
                                                             {colAnimals.map(animal => {
                                                                 const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
                                                                 const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || '✗';
+                                                                const lifeStageKey = LIFE_STAGE_TRANSLATION_KEYS[animal.lifeStage];
+                                                                const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
                                                                 const assignedIds = animalBreedingLines[animal.id_public] || [];
                                                                 const activeLines = sortLinesGradientFirst(hideRedundantLegacyLines(breedingLineDefs.filter(l => assignedIds.includes(l.id) && l.name && l.enabled !== false)));
                                                                 return (
@@ -3750,14 +3751,14 @@ useEffect(() => {
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || 'N/A' : '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage || '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{animal.status || '•'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || '•'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{statusKey ? t(`animalList.${statusKey}`) : animal.status || '•'}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{renderHealthColumnCell(animal, t)}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text whitespace-nowrap"><div>{formatLocalDate(animal.birthDate)}</div><div className="text-xs text-gray-400 dark:text-dark-text-muted">{ageStr}</div></td>
                                                                         <td className="px-3 py-1.5">{activeLines.length > 0 ? (<div className="flex flex-wrap gap-1">{activeLines.map(l => (<span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>))}</div>) : <span className="text-gray-600 dark:text-dark-text">•</span>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">{(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : '•'}</td>
                                                                         <td className="px-3 py-1.5 text-right">
-                                                                            <button onClick={e => { e.stopPropagation(); removeAnimalFromCollection(animal.id_public, col.id); }} className="bg-white dark:bg-dark-card-bg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-full p-1.5 shadow-sm border border-gray-200 dark:border-dark-text-muted" title="Remove from this collection" aria-label="Remove from this collection"><X size={16} /></button>
+                                                                            <button onClick={e => { e.stopPropagation(); removeAnimalFromCollection(animal.id_public, col.id); }} className="bg-white dark:bg-dark-card-bg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-full p-1.5 shadow-sm border border-gray-200 dark:border-dark-text-muted" title={t('collections.removeFromCollection')} aria-label={t('collections.removeFromCollection')}><X size={16} /></button>
                                                                         </td>
                                                                     </tr>
                                                                 );
@@ -3789,7 +3790,7 @@ useEffect(() => {
                                     >
                                         <div className="flex items-center gap-2">
                                             <FolderOpen size={16} className="text-gray-400 dark:text-dark-text-muted" />
-                                            <span className="font-semibold text-gray-500 dark:text-dark-text-secondary">Uncategorized ({uncategorized.length})</span>
+                                            <span className="font-semibold text-gray-500 dark:text-dark-text-secondary">{t('collections.uncategorizedCount', { count: uncategorized.length })}</span>
                                         </div>
                                         {isUncatCollapsed ? <ChevronDown size={16} className="text-gray-400 dark:text-dark-text-muted" /> : <ChevronUp size={16} className="text-gray-400 dark:text-dark-text-muted" />}
                                     </div>
@@ -3804,9 +3805,9 @@ useEffect(() => {
                                                                 statusSlot={
                                                                     <button onClick={e => { e.stopPropagation(); setAssigningCollectionAnimalId(prev => prev === animal.id_public ? null : animal.id_public); }}
                                                                         className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-700/60 text-amber-600 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/30"
-                                                                        title="Add to a collection"
+                                                                        title={t('collections.addToCollection')}
                                                                     >
-                                                                        Assign
+                                                                        {t('collections.assign')}
                                                                     </button>
                                                                 }
                                                             />
@@ -3816,9 +3817,9 @@ useEffect(() => {
                                                                 bottom-left of the card, clear of the status bar. */}
                                                             {assigningCollectionAnimalId === animal.id_public && (
                                                                 <div className="absolute left-1 bottom-12 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-border rounded-lg shadow-lg p-2 min-w-[150px] z-30" onClick={e => e.stopPropagation()}>
-                                                                    <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1.5">Add to collection:</p>
+                                                                    <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1.5">{t('collections.addToCollection')}</p>
                                                                     {userCollections.map(col => (<button key={col.id} onClick={() => { assignAnimalToCollection(animal.id_public, col.id); setAssigningCollectionAnimalId(null); }} className="w-full text-left text-xs px-2 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded flex items-center gap-1.5 text-gray-700 dark:text-dark-text-secondary">{React.createElement(getCollectionIcon(col.icon), { size: 11, style: { color: col.color || DEFAULT_COLLECTION_COLOR } })} {col.name}</button>))}
-                                                                    <button onClick={() => setAssigningCollectionAnimalId(null)} className="w-full text-left text-xs px-2 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded text-gray-400 dark:text-dark-text-muted mt-1">Cancel</button>
+                                                                    <button onClick={() => setAssigningCollectionAnimalId(null)} className="w-full text-left text-xs px-2 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded text-gray-400 dark:text-dark-text-muted mt-1">{t('animalList.cancel')}</button>
                                                                 </div>
                                                             )}
                                                         </div>
@@ -3829,16 +3830,16 @@ useEffect(() => {
                                                     <table className="min-w-full text-xs divide-y divide-gray-200 dark:divide-dark-border">
                                                         <thead className="bg-gray-50 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary uppercase text-[10px]">
                                                             <tr>
-                                                                <th className="px-3 py-2 text-left font-semibold">Animal</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Species</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Variety</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Enclosure</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Life Stage</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Status</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Health</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Birthdate / Age</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Lines</th>
-                                                                <th className="px-3 py-2 text-left font-semibold">Tags</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.animal')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.species')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.variety')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.enclosure')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lifeStage')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.status')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.health')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.birthdateAge')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.lines')}</th>
+                                                                <th className="px-3 py-2 text-left font-semibold">{t('animalList.tags')}</th>
                                                                 <th className="px-3 py-2 text-right w-12"></th>
                                                             </tr>
                                                         </thead>
@@ -3846,6 +3847,8 @@ useEffect(() => {
                                                             {uncategorized.map(animal => {
                                                                 const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
                                                                 const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || '•';
+                                                                const lifeStageKey = LIFE_STAGE_TRANSLATION_KEYS[animal.lifeStage];
+                                                                const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
                                                                 const assignedIds = animalBreedingLines[animal.id_public] || [];
                                                                 const activeLines = sortLinesGradientFirst(hideRedundantLegacyLines(breedingLineDefs.filter(l => assignedIds.includes(l.id) && l.name && l.enabled !== false)));
                                                                 return (
@@ -3854,13 +3857,13 @@ useEffect(() => {
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || 'N/A' : '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage || '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{animal.status || '•'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || '•'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{statusKey ? t(`animalList.${statusKey}`) : animal.status || '•'}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{renderHealthColumnCell(animal, t)}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text whitespace-nowrap"><div>{formatLocalDate(animal.birthDate)}</div><div className="text-xs text-gray-400 dark:text-dark-text-muted">{ageStr}</div></td>
                                                                         <td className="px-3 py-1.5">{activeLines.length > 0 ? (<div className="flex flex-wrap gap-1">{activeLines.map(l => (<span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>))}</div>) : <span className="text-gray-600 dark:text-dark-text">•</span>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">{(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-right"><div className="relative inline-block text-left"><button onClick={e => { e.stopPropagation(); setAssigningCollectionAnimalId(prev => prev === animal.id_public ? null : animal.id_public); }} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Plus size={16} /></button>{assigningCollectionAnimalId === animal.id_public && (<div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-dark-card-bg ring-1 ring-black dark:ring-dark-text-muted ring-opacity-5 z-30" onClick={e => e.stopPropagation()}><div className="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu"><p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary px-3 py-1">Add to collection:</p>{userCollections.map(col => (<button key={col.id} onClick={() => { assignAnimalToCollection(animal.id_public, col.id); setAssigningCollectionAnimalId(null); }} className="w-full text-left text-xs px-3 py-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover flex items-center gap-1.5 text-gray-700 dark:text-dark-text">{React.createElement(getCollectionIcon(col.icon), { size: 11, style: { color: col.color || DEFAULT_COLLECTION_COLOR } })} {col.name}</button>))}</div></div>)}</div></td>
+                                                                        <td className="px-3 py-1.5 text-right"><div className="relative inline-block text-left"><button aria-label={t('collections.addToThisCollection')} onClick={e => { e.stopPropagation(); setAssigningCollectionAnimalId(prev => prev === animal.id_public ? null : animal.id_public); }} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Plus size={16} /></button>{assigningCollectionAnimalId === animal.id_public && (<div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-dark-card-bg ring-1 ring-black dark:ring-dark-text-muted ring-opacity-5 z-30" onClick={e => e.stopPropagation()}><div className="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu"><p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary px-3 py-1">{t('collections.addToCollection')}</p>{userCollections.map(col => (<button key={col.id} onClick={() => { assignAnimalToCollection(animal.id_public, col.id); setAssigningCollectionAnimalId(null); }} className="w-full text-left text-xs px-3 py-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover flex items-center gap-1.5 text-gray-700 dark:text-dark-text">{React.createElement(getCollectionIcon(col.icon), { size: 11, style: { color: col.color || DEFAULT_COLLECTION_COLOR } })} {col.name}</button>))}</div></div>)}</div></td>
                                                                     </tr>
                                                                 );
                                                             })}
@@ -3929,7 +3932,7 @@ useEffect(() => {
                     <div className="flex flex-col gap-2">
                         <StatCard
                             icon={<Home size={32} className="text-blue-800 dark:text-blue-200" />}
-                            label="Total Enclosures"
+                            label={t('enclosures.totalEnclosures')}
                             value={enclosures.length}
                             colorClass="bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:bg-blue-900/30 dark:text-blue-200"
                             hasDropdown={true}
@@ -3938,13 +3941,13 @@ useEffect(() => {
                         />
                         {showEnclosureBreakdown && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm">
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Enclosure Breakdown</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('enclosures.breakdown')}</h4>
                                 {enclosureBreakdown.length > 0 ? (
                                     <ul className="text-xs space-y-2">
                                         {enclosureBreakdown.map(building => (
                                             <li key={building.name}>
                                                 <div className="flex justify-between items-center font-medium text-gray-800 dark:text-dark-text">
-                                                    <span className="flex items-center gap-1.5"><Building size={14} /> {building.name}</span>
+                                                    <span className="flex items-center gap-1.5"><Building size={14} /> {building.isUnassigned ? t('enclosures.unassignedToBuilding') : building.name}</span>
                                                     <span>{building.count}</span>
                                                 </div>
                                                 {building.rooms.length > 0 && (
@@ -3961,16 +3964,16 @@ useEffect(() => {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center">No enclosures to categorize by location.</p>
+                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center">{t('enclosures.noLocationBreakdown')}</p>
                                 )}
                             </div>
                         )}
                     </div>
-                    <StatCard icon={<Package size={32} className="text-green-800 dark:text-green-200" />} label="Occupied" value={occupiedEnclosuresList.length} colorClass="bg-green-100 dark:bg-green-900/30 text-green-900 dark:bg-green-900/30 dark:text-green-200" />
+                    <StatCard icon={<Package size={32} className="text-green-800 dark:text-green-200" />} label={t('enclosures.occupied')} value={occupiedEnclosuresList.length} colorClass="bg-green-100 dark:bg-green-900/30 text-green-900 dark:bg-green-900/30 dark:text-green-200" />
                     <div className="flex flex-col gap-2">
                         <StatCard
                             icon={<Users size={32} className="text-purple-800 dark:text-purple-200" />}
-                            label="Total Capacity"
+                            label={t('enclosures.totalCapacity')}
                             value={totalCapacity}
                             colorClass="bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:bg-purple-900/30 dark:text-purple-200"
                             hasDropdown={true}
@@ -3979,7 +3982,7 @@ useEffect(() => {
                         />
                         {showCapacityBreakdown && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto pr-2">
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">Capacity by Species</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">{t('enclosures.capacityBySpecies')}</h4>
                                 {enclosureSpeciesCapacityBreakdown.length > 0 ? (
                                     <ul className="text-xs space-y-1">
                                         {enclosureSpeciesCapacityBreakdown.map(species => (
@@ -3990,16 +3993,16 @@ useEffect(() => {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center">No enclosures with capacity and suitable species assigned.</p>
+                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center">{t('enclosures.noCapacitySpecies')}</p>
                                 )}
                             </div>
                         )}
                     </div>
-                    <StatCard icon={<Cat size={32} className="text-indigo-800 dark:text-indigo-200" />} label="Animals Housed" value={animalsHousedCount} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" />
+                    <StatCard icon={<Cat size={32} className="text-indigo-800 dark:text-indigo-200" />} label={t('enclosures.animalsHousedLabel')} value={animalsHousedCount} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200" />
                     <div className="flex flex-col gap-2">
                         <StatCard
                             icon={<AlertTriangle size={32} className="text-orange-800 dark:text-orange-200" />}
-                            label="Needs Attention"
+                            label={t('enclosures.needsAttention')}
                             value={needsAttentionCount}
                             hideOnMobile={true}
                             colorClass="bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:bg-orange-900/30 dark:text-orange-200"
@@ -4010,7 +4013,7 @@ useEffect(() => {
                         {showNeedsAttentionBreakdown && enclosuresNeedingAttention.length > 0 && (
                             <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg p-3 -mt-1 shadow-sm max-h-60 overflow-y-auto">
                                 <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
-                                    Due Tasks ({totalDueEnclosureTasks} total)
+                                    {t('enclosures.dueTasks', { count: totalDueEnclosureTasks })}
                                 </h4>
                                 <div className="space-y-2 pr-2">
                                     {enclosuresNeedingAttention.map(enc => (
@@ -4719,14 +4722,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         };
 
         const handleDeleteEnclosure = async (encId) => {
-            if (!window.confirm('Delete this enclosure? Animals inside will become unassigned.')) return;
+            if (!window.confirm(t('enclosures.deleteConfirm'))) return;
             const encToDelete = enclosures.find(e => e._id === encId);
             try {
                 await apiClient.delete(`/enclosures/${encId}`);
                 fetchEnclosures();
                 fetchAnimals();
             } catch (err) {
-                showModalMessage('Error', err.response?.data?.message || 'Failed to delete enclosure');
+                showModalMessage(t('animalHome.error'), err.response?.data?.message || t('enclosures.deleteFailed'));
             }
         };
 
@@ -5742,7 +5745,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
     const renderLiteEnclosuresList = () => (
         <div className="space-y-2">
             {enclosures.length === 0 ? (
-                <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted text-sm">No enclosures yet.</div>
+                <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted text-sm">{t('enclosures.liteNoEnclosures')}</div>
             ) : (
                 enclosures.map(enc => {
                     const occupants = enclosureAnimalMap[enc._id] || [];
@@ -5760,7 +5763,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate">{enc.name}</p>
                                     <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                        {enc.enclosureType || 'Enclosure'} • {occupants.length}{capacity > 0 ? `/${capacity}` : ''} animals
+                                        {enc.enclosureType || t('enclosures.title')} • {t('collections.animalCount', { count: occupants.length })}{capacity > 0 ? ` / ${capacity}` : ''}
                                     </p>
                                 </div>
                                 {/* Opens the same EnclosureDetailModal the Full enclosure view uses, which is
@@ -5769,14 +5772,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <button
                                     onClick={(e) => { e.stopPropagation(); handleOpenDetail(enc); }}
                                     className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-primary dark:hover:text-dark-primary rounded-full hover:bg-gray-100 dark:hover:bg-dark-surface-hover shrink-0"
-                                    title="Assign or remove animals"
+                                    title={t('enclosures.assignOrRemoveAnimals')}
                                 >
                                     <Users size={15} />
                                 </button>
                                 <button
                                     onClick={(e) => { e.stopPropagation(); openEnclosureModal(enc); }}
                                     className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-primary dark:hover:text-dark-primary rounded-full hover:bg-gray-100 dark:hover:bg-dark-surface-hover shrink-0"
-                                    title="Edit Enclosure"
+                                    title={t('enclosures.editEnclosure')}
                                 >
                                     <Edit size={15} />
                                 </button>
@@ -5785,7 +5788,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             {isExpanded && (
                                 <div className="p-2 pt-0 space-y-2 bg-gray-50 dark:bg-dark-surface">
                                     {occupants.length === 0 ? (
-                                        <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-3">No animals assigned yet.</p>
+                                        <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-3">{t('enclosures.noAnimalsAssignedYet')}</p>
                                     ) : (
                                         occupants.map(a => (
                                             <LiteAnimalRow
@@ -5811,7 +5814,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         return (
             <div className="space-y-2">
                 {userCollections.length === 0 ? (
-                    <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted text-sm">No collections yet.</div>
+                    <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted text-sm">{t('collections.noCollectionsTitle')}</div>
                 ) : (
                     userCollections.map(col => {
                         const colAnimals = allOwnedAnimals.filter(a => (animalCollections[a.id_public] || []).includes(col.id));
@@ -5827,7 +5830,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate">{col.name}</p>
-                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{colAnimals.length} animal{colAnimals.length === 1 ? '' : 's'}</p>
+                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('collections.animalCount', { count: colAnimals.length })}</p>
                                     </div>
                                     <div className="flex items-center gap-0.5 shrink-0">
                                         {/* Toggles the "add animals" picker below. stopPropagation so it
@@ -5835,7 +5838,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         <button
                                             onClick={(e) => { e.stopPropagation(); setLiteAssigningCollectionId(prev => prev === col.id ? null : col.id); }}
                                             className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-primary dark:hover:text-dark-primary rounded-full hover:bg-gray-100 dark:hover:bg-dark-surface-hover"
-                                            title="Add or remove animals"
+                                            title={t('collections.addOrRemoveAnimals')}
                                             aria-expanded={liteAssigningCollectionId === col.id}
                                         >
                                             <Plus size={15} />
@@ -5854,12 +5857,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 const inCol = new Set(colAnimals.map(a => a.id_public));
                                                 const unassigned = allOwnedAnimals.filter(a => !inCol.has(a.id_public));
                                                 if (unassigned.length === 0 && colAnimals.length === 0) {
-                                                    return <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-2">No animals to add.</p>;
+                                                    return <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-2">{t('collections.noAnimalsToAdd')}</p>;
                                                 }
                                                 return (
                                                     <>
                                                         {colAnimals.length > 0 && (
-                                                            <p className="text-[11px] font-semibold text-gray-500 dark:text-dark-text-secondary px-1 pb-0.5">In this collection • click to remove</p>
+                                                            <p className="text-[11px] font-semibold text-gray-500 dark:text-dark-text-secondary px-1 pb-0.5">{t('collections.inCollectionRemoveHint')}</p>
                                                         )}
                                                         {colAnimals.map(a => (
                                                             <button
@@ -5868,11 +5871,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                 className="w-full flex items-center gap-2 text-left text-xs px-1.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-gray-700 dark:text-dark-text-secondary"
                                                             >
                                                                 <X size={16} className="text-red-500 shrink-0" />
-                                                                <span className="truncate">{formatAnimalDisplayName({ ...a, name: a.name || 'Unnamed' })}</span>
+                                                                <span className="truncate">{formatAnimalDisplayName({ ...a, name: a.name || t('collections.unnamedAnimal') })}</span>
                                                             </button>
                                                         ))}
                                                         {unassigned.length > 0 && (
-                                                            <p className="text-[11px] font-semibold text-gray-500 dark:text-dark-text-secondary px-1 pt-1.5 pb-0.5">Add to this collection</p>
+                                                            <p className="text-[11px] font-semibold text-gray-500 dark:text-dark-text-secondary px-1 pt-1.5 pb-0.5">{t('collections.addToThisCollection')}</p>
                                                         )}
                                                         {unassigned.map(a => (
                                                             <button
@@ -5881,7 +5884,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                 className="w-full flex items-center gap-2 text-left text-xs px-1.5 py-1 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded text-gray-700 dark:text-dark-text-secondary"
                                                             >
                                                                 <Plus size={12} className="text-primary dark:text-dark-primary shrink-0" />
-                                                                <span className="truncate">{formatAnimalDisplayName({ ...a, name: a.name || 'Unnamed' })}</span>
+                                                                <span className="truncate">{formatAnimalDisplayName({ ...a, name: a.name || t('collections.unnamedAnimal') })}</span>
                                                             </button>
                                                         ))}
                                                     </>
@@ -5893,7 +5896,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 {isExpanded && (
                                     <div className="p-2 pt-0 space-y-2 bg-gray-50 dark:bg-dark-surface">
                                         {colAnimals.length === 0 ? (
-                                            <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-3">No animals in this collection yet.</p>
+                                            <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-3">{t('collections.noAnimalsInCollectionYet')}</p>
                                         ) : (
                                             colAnimals.map(a => (
                                                 <LiteAnimalRow
@@ -5957,17 +5960,17 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="flex border border-gray-200 dark:border-dark-text-muted rounded-lg overflow-hidden shrink-0">
                         <button onClick={() => setEnclosuresViewMode('cards')}
                             className={`p-2 transition text-xs font-medium flex items-center gap-1 ${enclosuresViewMode === 'cards' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-white dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
-                            title="Card view">
+                            title={t('enclosures.cardView')}>
                             <LayoutGrid size={14} />
                         </button>
                         <button onClick={() => setEnclosuresViewMode('sections')}
                             className={`p-2 transition text-xs font-medium flex items-center gap-1 border-l border-gray-200 dark:border-dark-text-muted ${enclosuresViewMode === 'sections' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-white dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover'}`}
-                            title="Section view (collapsible list)">
+                            title={t('enclosures.sectionView')}>
                             <ClipboardList size={14} />
                         </button>
                         <button onClick={(e) => { e.stopPropagation(); setDefaultEnclosuresViewMode(enclosuresViewMode); }}
                             className={`p-2 transition text-xs font-medium flex items-center gap-1 border-l border-gray-200 dark:border-dark-text-muted ${defaultEnclosuresViewMode === enclosuresViewMode ? 'text-red-500' : 'text-gray-400 dark:text-dark-text-muted hover:text-red-400'}`}
-                            title="Pin as default view">
+                            title={t('enclosures.pinDefaultView')}>
                             <Pin size={14} fill={defaultEnclosuresViewMode === enclosuresViewMode ? 'currentColor' : 'none'} />
                         </button>
                     </div>
@@ -5975,30 +5978,30 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                         <input 
                             type="text"
-                            placeholder="Search enclosures..."
+                            placeholder={t('enclosures.searchPlaceholder')}
                             value={enclosureSearch}
                             onChange={e => setEnclosureSearch(e.target.value)}
                             className="w-full pl-10 p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted focus:ring-primary focus:border-primary"
                         />
                     </div>
                     <select value={enclosureStatusFilter} onChange={e => setEnclosureStatusFilter(e.target.value)} className={`${FILTER_SELECT_CLS} bg-white dark:bg-dark-card-bg focus:ring-primary focus:border-primary`}>
-                        <option value="">Status</option>
-                        <option value="occupied">Occupied</option>
-                        <option value="empty">Empty</option>
+                        <option value="">{t('enclosures.statusFilter')}</option>
+                        <option value="occupied">{t('enclosures.occupiedFilter')}</option>
+                        <option value="empty">{t('enclosures.emptyFilter')}</option>
                     </select>
                     <select value={enclosureBuildingFilter} onChange={e => { setEnclosureBuildingFilter(e.target.value); setEnclosureRoomFilter(''); }} className={`${FILTER_SELECT_CLS} bg-white dark:bg-dark-card-bg focus:ring-primary focus:border-primary`}>
-                        <option value="">Building</option>
+                        <option value="">{t('enclosures.buildingFilter')}</option>
                         {locations.filter(l => l.type === 'building').map(building => ( <option key={building._id} value={building._id}>{building.name}</option> ))}
                     </select>
                     <select value={enclosureRoomFilter} onChange={e => setEnclosureRoomFilter(e.target.value)} disabled={!enclosureBuildingFilter} className={`${FILTER_SELECT_CLS} bg-white dark:bg-dark-card-bg focus:ring-primary focus:border-primary disabled:bg-gray-100 dark:disabled:bg-dark-surface disabled:cursor-not-allowed`}>
-                        <option value="">Room</option>
+                        <option value="">{t('enclosures.roomFilter')}</option>
                         {enclosureBuildingFilter && locations .filter(l => l.type === 'room' && l.parentLocationId === enclosureBuildingFilter) .map(room => ( <option key={room._id} value={room._id}>{room.name}</option> )) }
                     </select>
                     <select value={enclosureSpeciesFilter} onChange={e => setEnclosureSpeciesFilter(e.target.value)} className={`${FILTER_SELECT_CLS} bg-white dark:bg-dark-card-bg focus:ring-primary focus:border-primary`}>
-                        <option value="">Suitable Species</option>
+                        <option value="">{t('enclosures.suitableSpeciesFilter')}</option>
                         {enclosureSpeciesLabels.map(species => ( <option key={species} value={species}>{species}</option> ))}
                     </select>
-                    <button onClick={() => setShowLocationManager(true)} className="p-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text-secondary dark:hover:bg-dark-surface-hover rounded-lg flex items-center gap-1.5"> <Settings size={14} /> Manage Locations </button>
+                    <button onClick={() => setShowLocationManager(true)} className="p-2 text-sm border border-gray-300 dark:border-dark-text-muted dark:bg-dark-card-bg dark:text-dark-text-secondary dark:hover:bg-dark-surface-hover rounded-lg flex items-center gap-1.5"> <Settings size={14} /> {t('enclosures.manageLocations')} </button>
                 </div>
 
                 {enclosuresViewMode === 'cards' ? (
@@ -6007,12 +6010,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                             {filteredEnclosures.map(enclosure => ( <EnclosureCard key={enclosure._id} enclosure={enclosure} /> ))}
                         </div>
-                        {filteredEnclosures.length === 0 && ( <div className="text-center py-16 text-gray-500 dark:text-dark-text-secondary"> <Home size={48} className="mx-auto text-gray-300 dark:text-dark-border mb-4" /> <h3 className="font-semibold text-lg">No Enclosures Found</h3> <p className="text-sm mt-1">Try adjusting your filters or add a new enclosure.</p> </div> )}
+                        {filteredEnclosures.length === 0 && ( <div className="text-center py-16 text-gray-500 dark:text-dark-text-secondary"> <Home size={48} className="mx-auto text-gray-300 dark:text-dark-border mb-4" /> <h3 className="font-semibold text-lg">{t('enclosures.noEnclosuresTitle')}</h3> <p className="text-sm mt-1">{t('enclosures.noEnclosuresDescription')}</p> </div> )}
                     </>
                 ) : (
                     <div className="space-y-3">
                         {filteredEnclosures.length === 0 && unassignedAnimals.length === 0 ? (
-                            <div className="text-center py-16 text-gray-500 dark:text-dark-text-secondary"> <Home size={48} className="mx-auto text-gray-300 dark:text-dark-border mb-4" /> <h3 className="font-semibold text-lg">No Enclosures Found</h3> <p className="text-sm mt-1">Try adjusting your filters or add a new enclosure.</p> </div>
+                            <div className="text-center py-16 text-gray-500 dark:text-dark-text-secondary"> <Home size={48} className="mx-auto text-gray-300 dark:text-dark-border mb-4" /> <h3 className="font-semibold text-lg">{t('enclosures.noEnclosuresTitle')}</h3> <p className="text-sm mt-1">{t('enclosures.noEnclosuresDescription')}</p> </div>
                         ) : (
                             <>
                                 {filteredEnclosures.map(enc => {
@@ -6034,14 +6037,14 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                     <span className="text-xs text-gray-500 dark:text-dark-text-muted bg-white/70 dark:bg-black/20 px-1.5 py-0.5 rounded-full shrink-0">{occupants.length}</span>
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
-                                                    <button onClick={() => openEnclosureModal(enc)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title="Edit"><Edit size={13} /></button>
-                                                    <button onClick={() => handleDeleteEnclosureInline(enc._id)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title="Delete"><Trash2 size={13} /></button>
+                                                    <button onClick={() => openEnclosureModal(enc)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title={t('enclosures.editEnclosure')}><Edit size={13} /></button>
+                                                    <button onClick={() => handleDeleteEnclosureInline(enc._id)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('animalList.delete')}><Trash2 size={13} /></button>
                                                 </div>
                                                 {isGrpCollapsed ? <ChevronDown className="w-4 h-4 text-gray-400 dark:text-dark-text-muted shrink-0" /> : <ChevronUp className="w-4 h-4 text-gray-400 dark:text-dark-text-muted shrink-0" />}
                                             </div>
                                             {!isGrpCollapsed && (
                                                 occupants.length === 0 ? (
-                                                    <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-3">No animals assigned yet</div>
+                                                    <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-3">{t('enclosures.noAnimalsAssignedYet')}</div>
                                                 ) : (
                                                     <div className="p-1.5 sm:p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
                                                         {occupants.map(a => (
@@ -6050,7 +6053,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                 statusSlot={
                                                                     <button onClick={(e) => { e.stopPropagation(); handleAssignAnimalToEnclosureInline(a.id_public, ''); }}
                                                                         className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full border border-red-200 dark:border-red-700/60 text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30">
-                                                                        Remove
+                                                                        {t('enclosures.remove')}
                                                                     </button>
                                                                 }
                                                             />
@@ -6068,7 +6071,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                         <div className="flex items-center justify-between bg-gray-50 dark:bg-dark-surface px-3 py-2 cursor-pointer"
                                             onClick={() => toggleEncGroup('enc_unassigned')}
                                         >
-                                            <span className="font-medium text-sm text-gray-500 dark:text-dark-text-muted">Unassigned</span>
+                                            <span className="font-medium text-sm text-gray-500 dark:text-dark-text-muted">{t('enclosures.unassigned')}</span>
                                             <div className="flex items-center gap-2">
                                                 <span className="text-xs text-gray-400 dark:text-dark-text-muted bg-white/70 dark:bg-black/20 px-2 py-0.5 rounded-full">{unassignedAnimals.length}</span>
                                                 {collapsedMgmtGroups['enc_unassigned'] ? <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-dark-text-muted" /> : <ChevronUp className="w-3.5 h-3.5 text-gray-400 dark:text-dark-text-muted" />}
@@ -6086,13 +6089,13 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                         onChange={e => { if (e.target.value) { handleAssignAnimalToEnclosureInline(a.id_public, e.target.value); } setAssigningAnimalId(null); }}
                                                                         onBlur={() => setAssigningAnimalId(null)}
                                                                         className="text-[10px] leading-none h-5 max-w-full px-1 py-0 border border-blue-300 rounded align-middle">
-                                                                        <option value="" disabled>Select enclosure...</option>
+                                                                        <option value="" disabled>{t('enclosures.selectEnclosure')}</option>
                                                                         {enclosures.map(enc => <option key={enc._id} value={enc._id}>{enc.name}</option>)}
                                                                     </select>
                                                                 ) : (
                                                                     <button onClick={(e) => { e.stopPropagation(); setAssigningAnimalId(a.id_public); }}
                                                                         className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-700/60 text-blue-600 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 whitespace-nowrap">
-                                                                        Assign
+                                                                        {t('enclosures.assign')}
                                                                     </button>
                                                                 )
                                                             ) : null
@@ -6515,12 +6518,24 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onto its own row. Desktop keeps it. */}
                         {ANIMAL_VIEW_INFO[animalView] && (
                             <div className="hidden sm:block shrink-0">
-                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
+                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
                                     {animalView === 'list' ? (
                                         <>
                                             <p>{t('animalHome.infoOverview')}</p>
                                             <p><strong>{t('animalHome.infoOwnershipTitle')}:</strong> {t('animalHome.infoOwnership')}</p>
                                             <p><strong>{t('animalHome.infoVisibilityTitle')}:</strong> {t('animalHome.infoVisibility')}</p>
+                                            <p>{t('animalHome.pinTabHint')}</p>
+                                        </>
+                                    ) : animalView === 'collections' ? (
+                                        <>
+                                            <p>{t('collections.infoGroups')}</p>
+                                            <p>{t('collections.infoFilters')}</p>
+                                            <p>{t('animalHome.pinTabHint')}</p>
+                                        </>
+                                    ) : animalView === 'enclosures' ? (
+                                        <>
+                                            <p>{t('enclosures.infoManage')}</p>
+                                            <p>{t('enclosures.infoViews')}</p>
                                             <p>{t('animalHome.pinTabHint')}</p>
                                         </>
                                     ) : ANIMAL_VIEW_INFO[animalView].body}
@@ -6667,9 +6682,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             <button
                                 onClick={() => openEnclosureModal()}
                                 className="flex bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm"
-                                title="Add New Enclosure"
+                                title={t('enclosures.addEnclosure')}
                             >
-                                <Plus size={14} className="sm:w-4 sm:h-4" /> <span><span className="hidden sm:inline">Add </span>Enclosure</span>
+                                <Plus size={14} className="sm:w-4 sm:h-4" /> <span><span className="hidden sm:inline">{t('enclosures.add')} </span>{t('enclosures.enclosure')}</span>
                             </button>
                         ) : null}
                         {/* Add Animal (only on list/collections views, or just list in Lite mode) desktop only, mobile is in title row */}

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import {
     X, Home, Cat, MapPin, Thermometer, Droplets, Calendar, CheckCircle, PlusCircle,
@@ -9,21 +10,26 @@ import {
 import AnimalImage from './shared/AnimalImage';
 import { formatDate, parseLocalDate } from '../utils/dateFormatter';
 import { formatAnimalDisplayName } from '../utils/animalDisplayName';
-import { getEnclosurePurposeLabel } from '../utils/enclosurePurpose';
+import { normalizeEnclosurePurpose } from '../utils/enclosurePurpose';
 import { enclosureShareUrl } from '../utils/publicUrl';
 import QRCodeLabelModal from './shared/QRCodeLabelModal';
 import CareSheetButton from './shared/CareSheetButton';
 
 const TABS = [
-    { id: 'dashboard', label: 'Dashboard', icon: Info },
-    { id: 'animals', label: 'Animals', icon: Users },
-    { id: 'environment', label: 'Environment', icon: Thermometer },
-    { id: 'tasks', label: 'Tasks', icon: ClipboardList },
-    { id: 'notes', label: 'Notes', icon: MessageSquare },
-    { id: 'history', label: 'History', icon: Clock },
+    { id: 'dashboard', icon: Info },
+    { id: 'animals', icon: Users },
+    { id: 'environment', icon: Thermometer },
+    { id: 'tasks', icon: ClipboardList },
+    { id: 'notes', icon: MessageSquare },
+    { id: 'history', icon: Clock },
 ];
 
+const translateAnimalLabel = (t, value) => value
+    ? t(`animalList.${value.toLowerCase()}`, { defaultValue: value })
+    : t('animalList.unknown');
+
 const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => {
+    const { t } = useTranslation();
     const [search, setSearch] = useState('');
     const [genderFilter, setGenderFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
@@ -48,7 +54,7 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
             <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col">
                 {/* Header */}
                 <div className="flex justify-between items-center border-b dark:border-dark-text-muted p-4 flex-shrink-0">
-                    <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">{title || 'Select Animal'}</h3>
+                    <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">{title || t('enclosures.detail.selectAnimal')}</h3>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-800 dark:text-dark-text-muted dark:hover:text-dark-text"><X size={22} /></button>
                 </div>
 
@@ -59,7 +65,7 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
                             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                             <input
                                 type="text"
-                                placeholder="Search by name, ID, species, or status..."
+                                placeholder={t('enclosures.detail.searchAnimals')}
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                                 autoFocus
@@ -68,22 +74,22 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
                         </div>
                         <div className="flex gap-2">
                             <select value={genderFilter} onChange={e => setGenderFilter(e.target.value)} className="w-full sm:w-32 px-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg focus:ring-2 focus:ring-primary focus:border-transparent">
-                                <option value="">All Genders</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Intersex">Intersex</option>
-                                <option value="Mixed">Mixed</option>
-                                <option value="Unknown">Unknown</option>
+                                <option value="">{t('enclosures.detail.allGenders')}</option>
+                                <option value="Male">{t('animalList.male')}</option>
+                                <option value="Female">{t('animalList.female')}</option>
+                                <option value="Intersex">{t('animalList.intersex')}</option>
+                                <option value="Mixed">{t('animalList.mixed')}</option>
+                                <option value="Unknown">{t('animalList.unknown')}</option>
                             </select>
                             <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="w-full sm:w-32 px-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg focus:ring-2 focus:ring-primary focus:border-transparent">
-                                <option value="">All Statuses</option>
-                                <option value="Available">Available</option>
-                                <option value="Pet">Pet</option>
-                                <option value="Growout">Growout</option>
-                                <option value="Breeder">Breeder</option>
-                                <option value="Booked">Booked</option>
-                                <option value="Retired">Retired</option>
-                                <option value="Unknown">Unknown</option>
+                                <option value="">{t('enclosures.detail.allStatuses')}</option>
+                                <option value="Available">{t('animalList.available')}</option>
+                                <option value="Pet">{t('animalList.pet')}</option>
+                                <option value="Growout">{t('animalList.growout')}</option>
+                                <option value="Breeder">{t('animalList.breeder')}</option>
+                                <option value="Booked">{t('animalList.booked')}</option>
+                                <option value="Retired">{t('animalList.retired')}</option>
+                                <option value="Unknown">{t('animalList.unknown')}</option>
                             </select>
                         </div>
                     </div>
@@ -92,7 +98,7 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
                 {/* Animal List */}
                 <div className="flex-grow overflow-y-auto p-2">
                     {filteredAnimals.length === 0 ? (
-                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">No unassigned animals found.</p>
+                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">{t('enclosures.detail.noUnassignedAnimals')}</p>
                     ) : (
                         <div className="space-y-1">
                             {filteredAnimals.map(animal => (
@@ -109,7 +115,7 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
                                             {formatAnimalDisplayName(animal)}
                                         </p>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                            {animal.species} • {animal.gender} • {animal.id_public}
+                                            {animal.species} • {translateAnimalLabel(t, animal.gender)} • {animal.id_public}
                                         </p>
                                     </div>
                                 </button>
@@ -140,6 +146,7 @@ const EnclosureDetailModal = ({
     onLogEnclosureHistory,
     userProfile,
 }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState('dashboard');
     const [newNote, setNewNote] = useState('');
     const [notes, setNotes] = useState([]);
@@ -158,13 +165,13 @@ const EnclosureDetailModal = ({
     };
 
     const formatValue = (val) => {
-        if (val === null || val === undefined || val === '') return 'empty';
+        if (val === null || val === undefined || val === '') return t('enclosures.detail.empty');
         if (Array.isArray(val)) {
-            if (val.length === 0) return 'empty';
+            if (val.length === 0) return t('enclosures.detail.empty');
             return val.join(', ');
         }
         if (typeof val === 'object') {
-            try { return JSON.stringify(val); } catch { return 'empty'; }
+            try { return JSON.stringify(val); } catch { return t('enclosures.detail.empty'); }
         }
         return String(val);
     };
@@ -192,7 +199,7 @@ const EnclosureDetailModal = ({
             icon = ICONS.note;
             content = (
                 <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">Note Added</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">{t('enclosures.detail.noteAdded')}</p>
                     <p className="text-sm text-gray-700 dark:text-dark-text mt-1">{text}</p>
                 </div>
             );
@@ -208,35 +215,35 @@ const EnclosureDetailModal = ({
             let actionText;
             switch (normalizedAction) {
                 case 'create':
-                    actionText = <>Enclosure created</>;
+                    actionText = <>{t('enclosures.detail.history.enclosureCreated')}</>;
                     break;
                 case 'update':
                     if (item._singleChange) {
                         const change = item._singleChange;
-                        actionText = <>Updated <span className="font-medium">{change.label || change.field}</span> from "{formatValue(change.oldValue)}" to "{formatValue(change.newValue)}"</>;
+                        actionText = <>{t('enclosures.detail.history.updatedField', { field: change.label || change.field, oldValue: formatValue(change.oldValue), newValue: formatValue(change.newValue) })}</>;
                     } else {
-                        actionText = <>Updated enclosure</>;
+                        actionText = <>{t('enclosures.detail.history.updatedEnclosure')}</>;
                     }
                     break;
                 case 'assign_animal':
                     const assignedAnimalName = [details.prefix, details.animalName, details.suffix].filter(Boolean).join(' ');
-                    actionText = <>Assigned animal <strong>{assignedAnimalName}</strong> ({details.animalId})</>;
+                    actionText = <>{t('enclosures.detail.history.assignedAnimal', { name: assignedAnimalName, id: details.animalId })}</>;
                     break;
                 case 'unassign_animal':
                     const unassignedAnimalName = [details.prefix, details.animalName, details.suffix].filter(Boolean).join(' ');
-                    actionText = <>Unassigned animal <strong>{unassignedAnimalName}</strong> ({details.animalId})</>;
+                    actionText = <>{t('enclosures.detail.history.unassignedAnimal', { name: unassignedAnimalName, id: details.animalId })}</>;
                     break;
                 case 'task_complete':
-                    actionText = <>Completed task: <strong>{details.taskName}</strong></>;
+                    actionText = <>{t('enclosures.detail.history.completedTask', { name: details.taskName })}</>;
                     break;
                 case 'task_added':
-                    actionText = <>Added task: <strong>{details.taskName}</strong></>;
+                    actionText = <>{t('enclosures.detail.history.addedTask', { name: details.taskName })}</>;
                     break;
                 case 'task_removed':
-                    actionText = <>Removed task: <strong>{details.taskName}</strong></>;
+                    actionText = <>{t('enclosures.detail.history.removedTask', { name: details.taskName })}</>;
                     break;
                 case 'note_removed':
-                    actionText = <>Note removed</>;
+                    actionText = <>{t('enclosures.detail.history.noteRemoved')}</>;
                     break;
                 default:
                     const formattedAction = action.replace(/_/g, ' ');
@@ -334,7 +341,7 @@ const EnclosureDetailModal = ({
 
     // Handle delete a single note from notesHistory via PATCH $pull
     const handleDeleteNote = async (noteId) => {
-        if (!window.confirm('Delete this note?')) return;
+        if (!window.confirm(t('enclosures.detail.deleteNoteConfirm'))) return;
         try {
             await apiClient.patch(`/enclosures/${enclosure._id || enclosure.id}`, {
                 $pull: { notesHistory: { id: noteId } }
@@ -381,7 +388,7 @@ const EnclosureDetailModal = ({
         try {
             const taskIndex = enclosure.cleaningTasks.findIndex(t => t._id === task._id);
             if (taskIndex === -1) {
-                showModalMessage?.('Error', 'Task not found.');
+                showModalMessage?.(t('enclosures.detail.error'), t('enclosures.detail.taskNotFound'));
                 setUpdatingTask(null);
                 return;
             }
@@ -395,7 +402,7 @@ const EnclosureDetailModal = ({
             onRefresh?.();
         } catch (err) {
             console.error('Failed to update task:', err);
-            showModalMessage?.('Error', err.response?.data?.message || 'Failed to update task.');
+            showModalMessage?.(t('enclosures.detail.error'), err.response?.data?.message || t('enclosures.detail.taskUpdateFailed'));
         } finally {
             setUpdatingTask(null);
         }
@@ -403,8 +410,8 @@ const EnclosureDetailModal = ({
 
     // Get task status - assumes frequency is in days for now
     const getTaskStatus = (task) => {
-        if (!task.frequencyDays && !task.frequency) return { color: 'text-gray-400', label: 'No schedule', overdue: false };
-        if (!task.lastDoneDate) return { color: 'text-red-600', label: 'Due now', overdue: true };
+        if (!task.frequencyDays && !task.frequency) return { color: 'text-gray-400', label: t('enclosures.detail.noSchedule'), overdue: false };
+        if (!task.lastDoneDate) return { color: 'text-red-600', label: t('enclosures.detail.dueNow'), overdue: true };
 
         const lastDone = parseLocalDate(task.lastDoneDate);
         const nextDue = new Date(lastDone);
@@ -417,12 +424,19 @@ const EnclosureDetailModal = ({
 
         if (nextDue < today) {
             const daysOver = Math.floor((today - nextDue) / (1000 * 60 * 60 * 24));
-            return { color: 'text-red-600', label: `${daysOver}d overdue`, overdue: true };
+            return { color: 'text-red-600', label: t('enclosures.detail.daysOverdue', { count: daysOver }), overdue: true };
         }
         const daysLeft = Math.ceil((nextDue - today) / (1000 * 60 * 60 * 24));
-        return { color: 'text-green-600', label: `${daysLeft}d remaining`, overdue: false };
+        return { color: 'text-green-600', label: t('enclosures.detail.daysRemaining', { count: daysLeft }), overdue: false };
     };
 
+    const formatTaskFrequency = (task) => {
+        const unit = ['days', 'weeks', 'months'].includes(task.frequencyUnit) ? task.frequencyUnit : 'days';
+        return t('enclosures.form.everyFrequency', {
+            count: task.frequencyDays || task.frequency,
+            unit: t(`enclosures.form.${unit}`),
+        });
+    };
 
     return (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60" onClick={onClose}>
@@ -443,7 +457,7 @@ const EnclosureDetailModal = ({
                         <h2 className="text-2xl font-bold text-white" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>{enclosure.name}</h2>
                         <p className="text-sm text-gray-200" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
                             {enclosure.enclosureType && `${enclosure.enclosureType} • `}
-                            {enclosure.locationName || enclosure.location || 'No location set'}
+                            {enclosure.locationName || enclosure.location || t('enclosures.detail.noLocation')}
                         </p>
                     </div>
                     <div className="absolute top-2 right-2 flex items-center gap-2 bg-black/20 p-1 rounded-lg">
@@ -453,21 +467,23 @@ const EnclosureDetailModal = ({
                             onClick={() => setShowQRCode(true)}
                             disabled={!enclosureId}
                             className="p-2 rounded-md hover:bg-white/20 text-white disabled:opacity-50"
-                            title="Download QR code or print enclosure label"
-                            aria-label="Download QR code or print enclosure label"
+                            title={t('enclosures.detail.downloadQr')}
+                            aria-label={t('enclosures.detail.downloadQr')}
                         >
                             <QrCode size={18} />
                         </button>
                         <button
                             onClick={() => { onEditEnclosure(enclosure); onClose(); }}
                             className="p-2 rounded-md hover:bg-white/20 text-white"
-                            title="Edit Enclosure"
+                            title={t('enclosures.detail.editEnclosure')}
                         >
                             <Edit size={18} />
                         </button>
                         <button
                             onClick={onClose}
                             className="p-2 rounded-md hover:bg-white/20 text-white"
+                            title={t('enclosures.detail.close')}
+                            aria-label={t('enclosures.detail.close')}
                         >
                             <X size={20} />
                         </button>
@@ -487,7 +503,7 @@ const EnclosureDetailModal = ({
                             }`}
                         >
                             {React.createElement(tab.icon, { size: 14 })}
-                            {tab.label}
+                            {t(`enclosures.detail.tabs.${tab.id}`)}
                         </button>
                     ))}
                 </div>
@@ -500,16 +516,16 @@ const EnclosureDetailModal = ({
                             {/* Summary Cards */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-2 border border-gray-100 dark:border-dark-text-muted">
-                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">Status</p>
+                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.status')}</p>
                                     <div className="flex items-center gap-1.5 mt-0.5">
                                         <div className={`w-2.5 h-2.5 rounded-full ${currentAnimals > 0 ? 'bg-green-500' : 'bg-gray-400'}`} />
                                         <span className="font-semibold text-sm text-gray-800 dark:text-dark-text">
-                                            {currentAnimals > 0 ? 'Occupied' : 'Empty'}
+                                            {currentAnimals > 0 ? t('enclosures.detail.occupied') : t('enclosures.detail.empty')}
                                         </span>
                                     </div>
                                 </div>
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-2 border border-gray-100 dark:border-dark-text-muted">
-                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">Occupancy</p>
+                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.occupancy')}</p>
                                     <p className={`text-base font-bold ${
                                         occupancyPct > 90 ? 'text-red-600' : occupancyPct > 70 ? 'text-yellow-600' : 'text-green-600'
                                     }`}>
@@ -517,13 +533,13 @@ const EnclosureDetailModal = ({
                                     </p>
                                 </div>
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-2 border border-gray-100 dark:border-dark-text-muted">
-                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">Temperature</p>
+                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.temperature')}</p>
                                     <p className="text-lg font-bold mt-0.5 text-gray-800 dark:text-dark-text">
                                         {enclosure.tempMin ? `${enclosure.tempMin}°` : '?'} - {enclosure.tempMax ? `${enclosure.tempMax}°` : '?'}
                                     </p>
                                 </div>
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-2 border border-gray-100 dark:border-dark-text-muted">
-                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">Humidity</p>
+                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.humidity')}</p>
                                     <p className="text-lg font-bold mt-0.5 text-gray-800 dark:text-dark-text">
                                         {enclosure.humidityMin ? `${enclosure.humidityMin}%` : '?'} - {enclosure.humidityMax ? `${enclosure.humidityMax}%` : '?'}
                                     </p>
@@ -532,9 +548,9 @@ const EnclosureDetailModal = ({
 
                             {/* Occupancy Bar */}
                             <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-3 border border-gray-100 dark:border-dark-text-muted">
-                                <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">Occupancy</h4>
+                                <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">{t('enclosures.detail.occupancy')}</h4>
                                 <div className="flex justify-between text-xs mb-1">
-                                    <span className="text-gray-600 dark:text-dark-text"><Cat size={12} className="inline mr-1" />{currentAnimals} / {capacity} animals</span>
+                                    <span className="text-gray-600 dark:text-dark-text"><Cat size={12} className="inline mr-1" />{t('enclosures.detail.occupancyCount', { current: currentAnimals, capacity })}</span>
                                     <span className={`font-bold ${occupancyPct > 90 ? 'text-red-600' : occupancyPct > 70 ? 'text-yellow-600' : 'text-green-600'}`}>
                                         {occupancyPct}%
                                     </span>
@@ -552,36 +568,36 @@ const EnclosureDetailModal = ({
                             {/* General Info */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-3 border border-gray-100 dark:border-dark-text-muted">
-                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">Details</h4>
+                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">{t('enclosures.detail.details')}</h4>
                                       <div className="text-xs">
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500 dark:text-dark-text-muted">Type</span>
+                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.type')}</span>
                                             <span className="text-gray-800 dark:text-dark-text">{enclosure.enclosureType || '•'}</span>
                                         </div>
                                          <div className="flex justify-between pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                            <span className="text-gray-500 dark:text-dark-text-muted">Purpose</span>
-                                            <span className="text-gray-800 dark:text-dark-text">{getEnclosurePurposeLabel(enclosure.purpose)}</span>
+                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.purpose')}</span>
+                                            <span className="text-gray-800 dark:text-dark-text">{t(`enclosures.purposes.${normalizeEnclosurePurpose(enclosure.purpose)}`)}</span>
                                         </div>
                                         {enclosure.purposeDescription && (
                                             <div className="flex justify-between items-start pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                                <span className="text-gray-500 dark:text-dark-text-muted">Description</span>
+                                                <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.description')}</span>
                                                 <span className="text-gray-800 dark:text-dark-text text-right ml-2">{enclosure.purposeDescription}</span>
                                             </div>
                                         )}
                                          <div className="flex justify-between pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                            <span className="text-gray-500 dark:text-dark-text-muted">Location</span>
+                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.location')}</span>
                                               <span className="text-gray-800 dark:text-dark-text">{enclosure.locationName || enclosure.location || '•'}</span>
                                         </div>
                                         {enclosure.location?.address && (
                                             <div className="flex justify-between items-start pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                                <span className="text-gray-500 dark:text-dark-text-muted">Address</span>
+                                                <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.address')}</span>
                                                 <span className="text-gray-800 dark:text-dark-text text-right ml-2 text-xs">
                                                     {Object.values(enclosure.location.address).filter(Boolean).join(', ')}
                                                 </span>
                                             </div>
                                         )}
                                         <div className="flex justify-between pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                            <span className="text-gray-500 dark:text-dark-text-muted">Dimensions</span>
+                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.dimensions')}</span>
                                             <span className="text-gray-800 dark:text-dark-text">
                                                 {(() => {
                                                     const dims = enclosure.dimensions;
@@ -593,7 +609,7 @@ const EnclosureDetailModal = ({
                                             </span>
                                         </div>
                                         <div className="flex justify-between pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                            <span className="text-gray-500 dark:text-dark-text-muted">Lighting</span>
+                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.lighting')}</span>
                                                <span className="text-gray-800 dark:text-dark-text">
                                                 {enclosure.lightsOnTime && enclosure.lightsOffTime ? (
                                                     enclosure.lightTimeFormat === '12h'
@@ -604,25 +620,25 @@ const EnclosureDetailModal = ({
                                         </div>
                                         {enclosure.lightingType && (
                                             <div className="flex justify-between items-start pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                                <span className="text-gray-500 dark:text-dark-text-muted">Lighting Type</span>
+                                                <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.lightingType')}</span>
                                                 <span className="text-gray-800 dark:text-dark-text text-right ml-2">{enclosure.lightingType}</span>
                                             </div>
                                         )}
                                         {enclosure.bedding && (
                                             <div className="flex justify-between items-start pt-1 mt-1 border-t dark:border-dark-text-muted">
-                                                <span className="text-gray-500 dark:text-dark-text-muted">Bedding</span>
+                                                <span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.bedding')}</span>
                                                 <span className="text-gray-800 dark:text-dark-text text-right ml-2">{enclosure.bedding}</span>
                                             </div>
                                         )}
                                         {enclosure.enrichment && (
-                                            <div className="flex justify-between items-start pt-1 mt-1 border-t dark:border-dark-text-muted"><span className="text-gray-500 dark:text-dark-text-muted">Enrichment</span><span className="text-gray-800 dark:text-dark-text text-right ml-2">{enclosure.enrichment}</span></div>
+                                            <div className="flex justify-between items-start pt-1 mt-1 border-t dark:border-dark-text-muted"><span className="text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.enrichment')}</span><span className="text-gray-800 dark:text-dark-text text-right ml-2">{enclosure.enrichment}</span></div>
                                         )}
                                     </div>
                                 </div>
 
                                 {/* Cleaning Schedule */}
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-3 border border-gray-100 dark:border-dark-text-muted col-span-1 sm:col-span-1">
-                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2">Upcoming Tasks</h4>
+                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2">{t('enclosures.detail.upcomingTasks')}</h4>
                                     <div className="space-y-3">
                                         {sortedCleaningTasks.length > 0 ? sortedCleaningTasks.slice(0, 3).map((task, idx) => {
                                             const status = getTaskStatus(task);
@@ -638,13 +654,13 @@ const EnclosureDetailModal = ({
                                                             return (
                                                                 <span className={`flex items-center gap-1 font-semibold ${TASK_TYPE_STYLES[type]?.color || TASK_TYPE_STYLES['Other'].color}`}>
                                                                     {Icon}
-                                                                    {type}
+                                                                    {t(`enclosures.taskTypes.${type.toLowerCase()}`)}
                                                                 </span>
                                                             );
                                                         })()}
                                                         {(task.frequencyDays || task.frequency) && (
                                                             <span className="flex items-center gap-1">
-                                                                <RefreshCw size={11} /> Every {task.frequencyDays || task.frequency} {task.frequencyUnit || 'days'}
+                                                                <RefreshCw size={11} /> {formatTaskFrequency(task)}
                                                             </span>
                                                         )}
                                                         {task.assignedSupplies && task.assignedSupplies.length > 0 && (
@@ -652,21 +668,21 @@ const EnclosureDetailModal = ({
                                                                 <Package size={12} />
                                                                 {task.assignedSupplies.length === 1
                                                                     ? `${task.assignedSupplies[0].quantity}${task.assignedSupplies[0].unit ? ` ${task.assignedSupplies[0].unit}` : ''} x ${task.assignedSupplies[0].supplyName}`
-                                                                    : `${task.assignedSupplies.length} supplies`
+                                                                    : t('enclosures.detail.supplies', { count: task.assignedSupplies.length })
                                                                 }
                                                             </span>
                                                         )}
                                                     </div>
                                                     {task.lastDoneDate && (
                                                         <p className="text-[10px] text-gray-400 mt-0.5">
-                                                            Last: {formatDate(task.lastDoneDate)}
+                                                            {t('enclosures.detail.last')} {formatDate(task.lastDoneDate)}
                                                         </p>
                                                     )}
                                                 </div>
                                             );
                                         }) : (
                                             <div className="text-center text-gray-400 py-2 text-xs">
-                                                No scheduled tasks.
+                                                {t('enclosures.detail.noScheduledTasks')}
                                             </div>
                                         )}
                                     </div>
@@ -676,7 +692,7 @@ const EnclosureDetailModal = ({
                             {/* Species */}
                             {speciesLabels.length > 0 && (
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-3 border border-gray-100 dark:border-dark-text-muted">
-                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">Suitable Species</h4>
+                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">{t('enclosures.detail.suitableSpecies')}</h4>
                                     <div className="flex flex-wrap gap-1.5">
                                         {speciesLabels.map(label => (
                                             <span key={label} className="text-xs bg-primary/10 text-primary-dark px-2 py-1 rounded-full font-medium">
@@ -690,7 +706,7 @@ const EnclosureDetailModal = ({
                             {/* Description */}
                             {enclosure.notes && (
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-3 border border-gray-100 dark:border-dark-text-muted">
-                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">Description</h4>
+                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-1">{t('enclosures.detail.description')}</h4>
                                     <p className="text-xs text-gray-700 dark:text-dark-text leading-relaxed">{enclosure.notes}</p>
                                 </div>
                             )}
@@ -702,14 +718,14 @@ const EnclosureDetailModal = ({
                         <div className="space-y-3">
                             <div className="flex justify-between items-center">
                                 <h3 className="font-semibold text-gray-800 dark:text-dark-text">
-                                    Occupants ({animals.length})
+                                    {t('enclosures.detail.occupants', { count: animals.length })}
                                 </h3>
                                 <button
                                     onClick={() => setShowAnimalPicker(true)}
                                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-primary dark:bg-dark-primary rounded-lg hover:bg-primary/90"
                                 >
                                     <PlusCircle size={14} />
-                                    Assign Animal
+                                    {t('enclosures.detail.assignAnimal')}
                                 </button>
                             </div>
                             {loadingAnimals ? (
@@ -719,7 +735,7 @@ const EnclosureDetailModal = ({
                             ) : animals.length === 0 ? (
                                 <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
                                     <Cat size={32} className="mx-auto mb-2 opacity-50" />
-                                    <p>No animals assigned to this enclosure.</p>
+                                    <p>{t('enclosures.detail.noAnimalsAssigned')}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -736,7 +752,7 @@ const EnclosureDetailModal = ({
                                                     {animal.prefix ? `${animal.prefix} ` : ''}{animal.name}{animal.suffix ? ` ${animal.suffix}` : ''}
                                                 </p>
                                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                    {animal.species} • {animal.gender} • {animal.status || 'Unknown'}
+                                                    {animal.species} • {translateAnimalLabel(t, animal.gender)} • {translateAnimalLabel(t, animal.status)}
                                                 </p>
                                             </div>
                                             <span className="text-[11px] text-gray-400 dark:text-dark-text-muted">{animal.id_public}</span>
@@ -747,8 +763,8 @@ const EnclosureDetailModal = ({
                                             <button
                                                 onClick={() => onUnassignAnimal(animal)}
                                                 className="p-2 rounded-lg text-gray-400 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors shrink-0"
-                                                title="Remove from enclosure"
-                                                aria-label={`Remove ${animal.name} from enclosure`}
+                                                title={t('enclosures.detail.removeFromEnclosure')}
+                                                aria-label={t('enclosures.detail.removeAnimal', { name: animal.name })}
                                             >
                                                 <Trash2 size={16} />
                                             </button>
@@ -766,17 +782,17 @@ const EnclosureDetailModal = ({
                                 {/* Temperature */}
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-4 border border-gray-100 dark:border-dark-text-muted">
                                     <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                                        <Thermometer size={14} /> Temperature Range
+                                        <Thermometer size={14} /> {t('enclosures.detail.temperatureRange')}
                                     </h4>
                                     <div className="flex items-center gap-3">
                                         <div className="text-center">
                                             <p className="text-2xl font-bold text-blue-600">{enclosure.tempMin || '?'}</p>
-                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">Min (°C)</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.minCelsius')}</p>
                                         </div>
                                         <span className="text-gray-300 dark:text-dark-text-muted text-xl">•</span>
                                         <div className="text-center">
                                             <p className="text-2xl font-bold text-red-600">{enclosure.tempMax || '?'}</p>
-                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">Max (°C)</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.maxCelsius')}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -784,17 +800,17 @@ const EnclosureDetailModal = ({
                                 {/* Humidity */}
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-4 border border-gray-100 dark:border-dark-text-muted">
                                     <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                                        <Droplets size={14} /> Humidity Range
+                                        <Droplets size={14} /> {t('enclosures.detail.humidityRange')}
                                     </h4>
                                     <div className="flex items-center gap-3">
                                         <div className="text-center">
                                             <p className="text-2xl font-bold text-blue-600">{enclosure.humidityMin || '?'}</p>
-                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">Min (%)</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.minPercent')}</p>
                                         </div>
                                         <span className="text-gray-300 dark:text-dark-text-muted text-xl">•</span>
                                         <div className="text-center">
                                             <p className="text-2xl font-bold text-red-600">{enclosure.humidityMax || '?'}</p>
-                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">Max (%)</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-dark-text-muted">{t('enclosures.detail.maxPercent')}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -803,18 +819,18 @@ const EnclosureDetailModal = ({
                             {/* Lighting */}
                             <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-4 border border-gray-100 dark:border-dark-text-muted">
                                 <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                    <Lightbulb size={14} /> Lighting
+                                    <Lightbulb size={14} /> {t('enclosures.detail.lighting')}
                                 </h4>
                                 <div className="space-y-1 text-sm">
                                     <p className="text-gray-700 dark:text-dark-text">
-                                        <span className="font-semibold">Schedule: </span>
+                                        <span className="font-semibold">{t('enclosures.detail.schedule')} </span>
                                         {enclosure.lightsOnTime && enclosure.lightsOffTime
-                                            ? `On at ${enclosure.lightsOnTime}, Off at ${enclosure.lightsOffTime}`
-                                            : (enclosure.lightingSchedule || enclosure.lighting || 'Not specified')}
+                                            ? t('enclosures.detail.onAtOffAt', { on: enclosure.lightsOnTime, off: enclosure.lightsOffTime })
+                                            : (enclosure.lightingSchedule || enclosure.lighting || t('enclosures.detail.notSpecified'))}
                                     </p>
                                     {enclosure.lightingType && (
                                         <p className="text-gray-700 dark:text-dark-text">
-                                            <span className="font-semibold">Type: </span>{enclosure.lightingType}
+                                            <span className="font-semibold">{t('enclosures.detail.typeLabel')} </span>{enclosure.lightingType}
                                         </p>
                                     )}
                                 </div>
@@ -823,7 +839,7 @@ const EnclosureDetailModal = ({
                             {/* Bedding / Substrate */}
                             {enclosure.bedding && (
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-4 border border-gray-100 dark:border-dark-text-muted">
-                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5"><Package size={14} /> Bedding / Substrate</h4>
+                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5"><Package size={14} /> {t('enclosures.detail.beddingSubstrate')}</h4>
                                     <p className="text-sm text-gray-700 dark:text-dark-text">{enclosure.bedding}</p>
                                 </div>
                             )}
@@ -831,7 +847,7 @@ const EnclosureDetailModal = ({
                             {/* Enrichment */}
                             {enclosure.enrichment && (
                                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-4 border border-gray-100 dark:border-dark-text-muted">
-                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5"><Activity size={14} /> Enrichment</h4>
+                                    <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5"><Activity size={14} /> {t('enclosures.detail.enrichment')}</h4>
                                     <p className="text-sm text-gray-700 dark:text-dark-text">{enclosure.enrichment}</p>
                                 </div>
                             )}
@@ -841,12 +857,12 @@ const EnclosureDetailModal = ({
                     {/* ===== TASKS TAB ===== */}
                     {activeTab === 'tasks' && (
                         <div className="space-y-3">
-                            <h3 className="font-semibold text-gray-800 dark:text-dark-text">Tasks</h3>
+                            <h3 className="font-semibold text-gray-800 dark:text-dark-text">{t('enclosures.detail.tasksTitle')}</h3>
                             {cleaningTasks.length === 0 ? (
                                 <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
                                     <Wrench size={32} className="mx-auto mb-2 opacity-50" />
-                                    <p>No maintenance tasks defined.</p>
-                                    <p className="text-xs mt-1">Add tasks in the enclosure editor.</p>
+                                    <p>{t('enclosures.detail.noTasks')}</p>
+                                    <p className="text-xs mt-1">{t('enclosures.detail.addTasksHint')}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -869,13 +885,13 @@ const EnclosureDetailModal = ({
                                                             return (
                                                                 <span className={`flex items-center gap-1 font-semibold ${TASK_TYPE_STYLES[type]?.color || TASK_TYPE_STYLES['Other'].color}`}>
                                                                     {Icon}
-                                                                    {type}
+                                                                    {t(`enclosures.taskTypes.${type.toLowerCase()}`)}
                                                                 </span>
                                                             );
                                                         })()}
                                                         {(task.frequencyDays || task.frequency) && (
                                                             <span className="flex items-center gap-1">
-                                                                <RefreshCw size={11} /> Every {task.frequencyDays || task.frequency} {task.frequencyUnit || 'days'}
+                                                                <RefreshCw size={11} /> {formatTaskFrequency(task)}
                                                             </span>
                                                         )}
                                                         {task.assignedSupplies && task.assignedSupplies.length > 0 && (
@@ -883,7 +899,7 @@ const EnclosureDetailModal = ({
                                                                 <Package size={12} />
                                                                 {task.assignedSupplies.length === 1
                                                                     ? `${task.assignedSupplies[0].quantity}${task.assignedSupplies[0].unit ? ` ${task.assignedSupplies[0].unit}` : ''} x ${task.assignedSupplies[0].supplyName}`
-                                                                    : `${task.assignedSupplies.length} supplies`
+                                                                    : t('enclosures.detail.supplies', { count: task.assignedSupplies.length })
                                                                 }
                                                             </span>
                                                         )}
@@ -894,7 +910,7 @@ const EnclosureDetailModal = ({
                                                     <p className={`text-xs font-semibold ${status.color}`}>{status.label}</p>
                                                     {task.lastDoneDate && (
                                                         <p className="text-[10px] text-gray-400">
-                                                            Last: {formatDate(task.lastDoneDate)}
+                                                            {t('enclosures.detail.last')} {formatDate(task.lastDoneDate)}
                                                         </p>
                                                     )}
                                                 </div>
@@ -906,13 +922,13 @@ const EnclosureDetailModal = ({
                                                             ? 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50'
                                                             : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50'
                                                     }`}
-                                                    title="Mark as done"
+                                                    title={t('enclosures.detail.markDone')}
                                                 >
                                                     {updatingTask === task._id
                                                         ? <Loader2 size={14} className="animate-spin" />
                                                         : <CheckCircle size={14} />
                                                     }
-                                                    Done
+                                                    {t('enclosures.detail.done')}
                                                 </button>
                                             </div>
                                         );
@@ -930,7 +946,7 @@ const EnclosureDetailModal = ({
                                 <textarea
                                     value={newNote}
                                     onChange={e => setNewNote(e.target.value)}
-                                    placeholder="Add a note about this enclosure..."
+                                    placeholder={t('enclosures.detail.addNotePlaceholder')}
                                     rows={2}
                                     className="flex-1 p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg resize-none bg-white dark:bg-dark-card-bg text-gray-800 dark:text-dark-text focus:ring-2 focus:ring-primary focus:border-transparent"
                                 />
@@ -940,7 +956,7 @@ const EnclosureDetailModal = ({
                                     className="self-end px-3 py-2 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-medium rounded-lg text-sm disabled:opacity-50 flex items-center gap-1"
                                 >
                                     {savingNote ? <Loader2 size={14} className="animate-spin" /> : <PlusCircle size={14} />}
-                                    Add
+                                    {t('enclosures.detail.add')}
                                 </button>
                             </div>
 
@@ -948,7 +964,7 @@ const EnclosureDetailModal = ({
                             {notes.length === 0 ? (
                                 <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
                                     <MessageSquare size={32} className="mx-auto mb-2 opacity-50" />
-                                    <p>No notes yet.</p>
+                                    <p>{t('enclosures.detail.noNotes')}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -959,19 +975,19 @@ const EnclosureDetailModal = ({
                                         >
                                             <div className="flex justify-between items-start mb-1">
                                                 <span className="text-[11px] font-medium text-gray-500 dark:text-dark-text-muted bg-gray-200 dark:bg-dark-border px-1.5 py-0.5 rounded">
-                                                    {note.category || 'General'}
+                                                    {note.category === 'General' || !note.category ? t('enclosures.form.general') : note.category}
                                                 </span>
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-[11px] text-gray-400">
                                                         {note.timestamp ? formatDate(note.timestamp) : ''}
-                                                        {note.pending && ' (pending save)'}
+                                                        {note.pending && ` ${t('enclosures.detail.pendingSave')}`}
                                                     </span>
                                                     {!note.pending && (
                                                         <button
                                                             onClick={() => handleDeleteNote(note.id)}
                                                             className="p-1 rounded text-gray-400 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors shrink-0"
-                                                            title="Delete note"
-                                                            aria-label="Delete note"
+                                                            title={t('enclosures.detail.deleteNote')}
+                                                            aria-label={t('enclosures.detail.deleteNote')}
                                                         >
                                                             <Trash2 size={14} />
                                                         </button>
@@ -989,11 +1005,11 @@ const EnclosureDetailModal = ({
                     {/* ===== HISTORY TAB ===== */}
                     {activeTab === 'history' && (
                         <div className="space-y-3">
-                            <h3 className="font-semibold text-gray-800 dark:text-dark-text">Activity Log</h3>
+                            <h3 className="font-semibold text-gray-800 dark:text-dark-text">{t('enclosures.detail.activityLog')}</h3>
                             {combinedHistory.length === 0 ? (
                                 <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted">
                                     <Clock size={40} className="mx-auto mb-3 opacity-50" />
-                                    <p>No activity has been logged for this enclosure yet.</p>
+                                    <p>{t('enclosures.detail.noActivity')}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -1011,13 +1027,13 @@ const EnclosureDetailModal = ({
                         className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-dark-text-muted bg-white dark:bg-dark-card-bg border border-gray-300 dark:border-dark-text-muted rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover"
                     >
                         <Edit size={14} />
-                        Edit Enclosure
+                        {t('enclosures.detail.editEnclosure')}
                     </button>
                     <button
                         onClick={onClose}
                         className="px-4 py-1.5 text-xs font-medium bg-gray-200 dark:bg-dark-card-bg text-gray-600 dark:text-dark-text rounded-lg hover:bg-gray-300 dark:hover:bg-dark-border"
                     >
-                        Close
+                        {t('enclosures.detail.close')}
                     </button>
                 </div>
 
@@ -1026,7 +1042,7 @@ const EnclosureDetailModal = ({
                         animals={assignableAnimals}
                         onSelect={(animal) => {
                             const willExceedCapacity = capacity > 0 && currentAnimals + 1 > capacity;
-                            const confirmed = !willExceedCapacity || window.confirm(`This enclosure has a capacity of ${capacity}, but will have ${currentAnimals + 1} occupants. Are you sure you want to assign this animal?`);
+                            const confirmed = !willExceedCapacity || window.confirm(t('enclosures.detail.capacityConfirm', { capacity, count: currentAnimals + 1 }));
 
                             if (confirmed) {
                                 onAssignAnimal(animal, enclosure);
@@ -1035,7 +1051,7 @@ const EnclosureDetailModal = ({
                             setShowAnimalPicker(false);
                         }}
                         onClose={() => setShowAnimalPicker(false)}
-                        title="Assign Animal to Enclosure"
+                        title={t('enclosures.detail.assignAnimal')}
                         X={X}
                         Search={Search}
                     />
@@ -1045,19 +1061,19 @@ const EnclosureDetailModal = ({
                 <div onClick={event => event.stopPropagation()}>
                     <QRCodeLabelModal
                         value={enclosureShareUrl(enclosureId)}
-                        title={enclosure.name || 'Enclosure'}
-                        subtitle={enclosure.enclosureType || 'Enclosure'}
+                        title={enclosure.name || t('enclosures.enclosure')}
+                        subtitle={enclosure.enclosureType || t('enclosures.enclosure')}
                         details={[
                             (() => {
                                 const dims = enclosure.dimensions;
                                 if (dims && typeof dims === 'object') {
                                     if (!(dims.length || dims.width || dims.height)) return null;
-                                    return `Size: ${dims.length || '?'} x ${dims.width || '?'} x ${dims.height || '?'} ${dims.unit || 'in'}`;
+                                    return t('enclosures.detail.qrSize', { dimensions: `${dims.length || '?'} x ${dims.width || '?'} x ${dims.height || '?'} ${dims.unit || 'in'}` });
                                 }
-                                return dims ? `Size: ${dims}` : null;
+                                return dims ? t('enclosures.detail.qrSize', { dimensions: dims }) : null;
                             })(),
-                            enclosure.capacity ? `Capacity: ${enclosure.capacity} animals` : null,
-                            `ID: ${enclosureId}`,
+                            enclosure.capacity ? t('enclosures.detail.qrCapacity', { count: enclosure.capacity }) : null,
+                            t('enclosures.detail.qrId', { id: enclosureId }),
                             enclosure.locationName || enclosure.location
                         ].filter(Boolean)}
                         onClose={() => setShowQRCode(false)}

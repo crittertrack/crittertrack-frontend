@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { act } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import QRCodeLabelModal from './QRCodeLabelModal';
+import i18n from '../../i18n';
 import { downloadBlob } from '../../utils/nativeDownload';
 
 jest.mock('../../utils/nativeDownload', () => ({
     downloadBlob: jest.fn()
 }));
 
-beforeEach(() => {
+beforeEach(async () => {
+    await i18n.changeLanguage('en');
     downloadBlob.mockReset();
     downloadBlob.mockResolvedValue(undefined);
 });
@@ -35,6 +37,17 @@ const stubPngRendering = () => {
         document.createElement.mockRestore();
     };
 };
+
+it('updates QR actions when the selected language changes', async () => {
+    render(<QRCodeLabelModal value="https://crittertrack.net/animal/CTC123" onClose={jest.fn()} />);
+
+    await act(async () => {
+        await i18n.changeLanguage('nl');
+    });
+
+    expect(screen.getByRole('button', { name: 'QR-code downloaden' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Label afdrukken' })).not.toBeNull();
+});
 
 it('downloads a QR code as a PNG image', async () => {
     const restore = stubPngRendering();

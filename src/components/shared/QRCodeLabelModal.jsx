@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Download, Link, Printer, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
+import { useTranslation } from 'react-i18next';
 import { downloadBlob } from '../../utils/nativeDownload';
 
 const escapeHtml = (value) => String(value || '').replace(/[&<>"']/g, character => ({
@@ -62,6 +63,7 @@ const renderPng = async (svg, { withLabel, title, subtitle, details }) => {
 };
 
 const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => {
+    const { t } = useTranslation();
     const qrContainerRef = useRef(null);
     const [copied, setCopied] = useState(false);
     const [error, setError] = useState('');
@@ -84,14 +86,14 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
             setError('');
         } catch (downloadError) {
             console.error('Failed to download QR code:', downloadError);
-            setError('Could not download the QR code. Please try again.');
+            setError(t('qrCode.downloadFailed'));
         }
     };
 
     const handlePrint = async () => {
         const svg = qrContainerRef.current?.querySelector('svg');
         if (!svg) {
-            setError('QR code is not ready to print.');
+            setError(t('qrCode.printNotReady'));
             return;
         }
         // The Android WebView can't open print windows; share a label image instead.
@@ -103,13 +105,13 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
                 setError('');
             } catch (printError) {
                 console.error('Failed to share label:', printError);
-                setError('Could not prepare the label. Please try again.');
+                setError(t('qrCode.printFailed'));
             }
             return;
         }
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
-            setError('Allow pop-ups to print this label.');
+            setError(t('qrCode.popupBlocked'));
             return;
         }
         printWindow.opener = null;
@@ -119,7 +121,7 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
             <!doctype html>
             <html>
                 <head>
-                    <title>${escapeHtml(title)} - CritterTrack label</title>
+                    <title>${escapeHtml(t('qrCode.labelTitle', { title }))}</title>
                     <style>
                         @page { size: 90mm 60mm; margin: 4mm; }
                         * { box-sizing: border-box; }
@@ -160,7 +162,7 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
             setTimeout(() => setCopied(false), 2000);
         } catch (copyError) {
             console.error('Failed to copy share link:', copyError);
-            setError('Could not copy the link. You can select and copy it below.');
+            setError(t('qrCode.copyFailed'));
         }
     };
 
@@ -173,8 +175,8 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
         >
             <div className="bg-white dark:bg-dark-card-bg rounded-2xl shadow-2xl p-5 flex flex-col items-center gap-3 w-full max-w-sm" onClick={event => event.stopPropagation()}>
                 <div className="flex items-center justify-between w-full">
-                    <h3 className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate pr-2">{title || 'QR Code'}</h3>
-                    <button type="button" onClick={onClose} aria-label="Close QR code dialog" className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary">
+                    <h3 className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate pr-2">{title || t('qrCode.title')}</h3>
+                    <button type="button" onClick={onClose} aria-label={t('qrCode.closeDialog')} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary">
                         <X size={18} />
                     </button>
                 </div>
@@ -191,15 +193,15 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
                 {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 text-center">{error}</p>}
                 <div className="grid grid-cols-2 gap-2 w-full">
                     <button type="button" onClick={handleDownload} className="flex items-center justify-center gap-2 px-3 py-2 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold rounded-lg text-sm transition">
-                        <Download size={15} /> Download QR
+                        <Download size={15} /> {t('qrCode.download')}
                     </button>
                     <button type="button" onClick={handlePrint} className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text font-semibold rounded-lg text-sm transition">
-                        <Printer size={15} /> Print Label
+                        <Printer size={15} /> {t('qrCode.printLabel')}
                     </button>
                 </div>
                 <button type="button" onClick={handleCopyLink} className="w-full flex items-center justify-center gap-2 px-3 py-2 border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text-secondary font-semibold rounded-lg text-sm transition">
                     {copied ? <Check size={14} /> : <Link size={14} />}
-                    {copied ? 'Copied!' : 'Copy Link'}
+                    {copied ? t('qrCode.copied') : t('qrCode.copyLink')}
                 </button>
             </div>
         </div>,
