@@ -1,10 +1,39 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { X, Search, Loader2, Settings, PlusCircle, ArrowLeft, Mail, Globe, Lock, Star, Cat, Turtle, Bird, Worm, Fish, Bug, PawPrint } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
+
+const SPECIES_CATEGORY_KEYS = {
+    Mammal: 'mammal',
+    Reptile: 'reptile',
+    Bird: 'bird',
+    Amphibian: 'amphibian',
+    Fish: 'fish',
+    Invertebrate: 'invertebrate',
+    Other: 'other',
+};
+
+const SPECIES_CATEGORY_COUNT_KEYS = {
+    Mammal: 'mammals',
+    Reptile: 'reptiles',
+    Bird: 'birds',
+    Amphibian: 'amphibians',
+    Fish: 'fish',
+    Invertebrate: 'invertebrates',
+    Other: 'otherSpecies',
+};
+
+const getSpeciesCategoryLabel = (t, category) => {
+    if (category === 'All') return t('speciesFlow.categories.all');
+    const key = SPECIES_CATEGORY_KEYS[category];
+    return key ? t(`speciesFlow.categories.${key}`) : category;
+};
 
 // ==================== SPECIES PICKER MODAL ====================
 const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Search: SearchIcon }) => {
+    const { t, i18n } = useTranslation();
     const categories = ['All', 'Mammal', 'Reptile', 'Bird', 'Amphibian', 'Fish', 'Invertebrate', 'Other'];
     const [search, setSearch] = useState('');
     const [cat, setCat] = useState('All');
@@ -26,7 +55,10 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
     const filtered = speciesOptions
         .filter(s => {
             const matchesCat = cat === 'All' || s.category === cat;
-            const matchesSearch = !search || s.name.toLowerCase().includes(search.toLowerCase()) || (s.latinName && s.latinName.toLowerCase().includes(search.toLowerCase()));
+            const displayName = getLocalizedSpeciesName(s.name);
+            const query = search.toLocaleLowerCase(i18n.language);
+            const matchesSearch = !search || [s.name, displayName, s.latinName]
+                .some(value => value && value.toLocaleLowerCase(i18n.language).includes(query));
             return matchesCat && matchesSearch;
         })
         .sort((a, b) => {
@@ -59,8 +91,8 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
             <div className="bg-white dark:bg-dark-card-bg border border-transparent dark:border-dark-text-muted rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col">
                 {/* Header */}
                 <div className="flex justify-between items-center border-b dark:border-dark-text-muted p-4 flex-shrink-0">
-                    <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">Select Species</h3>
-                    <button onClick={onClose} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text"><X size={22} /></button>
+                    <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">{t('speciesFlow.picker.title')}</h3>
+                    <button onClick={onClose} aria-label={t('speciesFlow.close')} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text"><X size={22} /></button>
                 </div>
 
                 {/* Search + Category */}
@@ -69,7 +101,7 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                         <input
                             type="text"
-                            placeholder="Search by name or latin name..."
+                            placeholder={t('speciesFlow.searchPlaceholder')}
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             autoFocus
@@ -86,7 +118,7 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
                                     cat === c ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-600 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'
                                 }`}
                             >
-                                {c}
+                                {getSpeciesCategoryLabel(t, c)}
                             </button>
                         ))}
                     </div>
@@ -96,11 +128,11 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
                 <div className="flex-grow overflow-y-auto p-4">
                     {favCount > 0 && !search && (
                         <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide mb-2 flex items-center gap-1">
-                            <Star size={11} className="fill-current" /> Favourites
+                            <Star size={11} className="fill-current" /> {t('speciesFlow.favorites')}
                         </p>
                     )}
                     {filtered.length === 0 ? (
-                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">No species found.</p>
+                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">{t('speciesFlow.picker.noResults')}</p>
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             {filtered.map((s, idx) => {
@@ -125,7 +157,7 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
                                                 }`}
                                             >
                                                 <span className={`font-medium text-sm leading-tight pr-5 line-clamp-1 ${isFav ? 'text-amber-800 dark:text-amber-200' : 'text-gray-800 dark:text-dark-text'}`}>
-                                                    {s.name}
+                                                    {getLocalizedSpeciesName(s.name)}
                                                 </span>
                                                 {s.latinName && (
                                                     <span className={`text-xs italic mt-0.5 leading-tight line-clamp-1 ${isFav ? 'text-amber-700 dark:text-amber-400' : 'text-gray-500 dark:text-dark-text-muted'}`}>{s.latinName}</span>
@@ -139,7 +171,7 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
                                             <button
                                                 type="button"
                                                 onClick={e => toggleFavorite(e, s.name)}
-                                                title={isFav ? 'Remove from favourites' : 'Add to favourites'}
+                                                title={t(isFav ? 'speciesFlow.removeFavorite' : 'speciesFlow.addFavorite')}
                                                 className={`absolute top-2 right-2 transition ${isFav ? 'text-amber-400 dark:text-amber-500 opacity-100' : 'text-gray-300 dark:text-dark-text-muted opacity-0 group-hover:opacity-100 hover:text-amber-400 dark:hover:text-amber-500'}`}
                                             >
                                                 <Star size={13} className={isFav ? 'fill-current' : ''} />
@@ -154,8 +186,11 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
 
                 {/* Footer */}
                 <div className="border-t dark:border-dark-text-muted p-3 flex-shrink-0 flex justify-between items-center">
-                    <span className="text-xs text-gray-400 dark:text-dark-text-muted">{filtered.length} species{favCount > 0 ? ` – ${favCount} favourited` : ''}</span>
-                    <button onClick={onClose} className="text-sm text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text transition">Cancel</button>
+                    <span className="text-xs text-gray-400 dark:text-dark-text-muted">
+                        {t('speciesFlow.picker.speciesCount', { count: filtered.length })}
+                        {favCount > 0 && ` · ${t('speciesFlow.favoriteCount', { count: favCount })}`}
+                    </span>
+                    <button onClick={onClose} className="text-sm text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text transition">{t('speciesFlow.cancel')}</button>
                 </div>
             </div>
         </div>
@@ -164,6 +199,7 @@ const SpeciesPickerModal = ({ speciesOptions, onSelect, onClose, X: XIcon, Searc
 
 // ==================== SPECIES MANAGER ====================
 const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModalMessage, authToken, API_BASE_URL }) => {
+    const { t, i18n } = useTranslation();
     const [newSpeciesName, setNewSpeciesName] = useState('');
     const [newSpeciesLatinName, setNewSpeciesLatinName] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('Other');
@@ -180,7 +216,10 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
     // Filter species by category and search
     const filteredSpecies = speciesOptions.filter(s => {
         const matchesCategory = categoryFilter === 'All' || (s.category && s.category === categoryFilter);
-        const matchesSearch = !searchTerm || (s.name && s.name.toLowerCase().includes(searchTerm.toLowerCase())) || (s.latinName && s.latinName.toLowerCase().includes(searchTerm.toLowerCase()));
+        const displayName = getLocalizedSpeciesName(s.name);
+        const query = searchTerm.toLocaleLowerCase(i18n.language);
+        const matchesSearch = !searchTerm || [s.name, displayName, s.latinName]
+            .some(value => value && value.toLocaleLowerCase(i18n.language).includes(query));
         return matchesCategory && matchesSearch;
     });
     
@@ -204,13 +243,13 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
             setSpeciesOptions(prev => [...prev, response.data.species]);
             setNewSpeciesName('');
             setNewSpeciesLatinName('');
-            showModalMessage('Success', `Species "${trimmedName}" added and is now available to all users!`);
+            showModalMessage(t('speciesFlow.manager.addSuccessTitle'), t('speciesFlow.manager.addSuccess', { name: trimmedName }));
         } catch (error) {
             if (error.response?.status === 409) {
-                showModalMessage('Already Exists', `Species "${error.response.data.existing?.name || trimmedName}" already exists.`);
+                showModalMessage(t('speciesFlow.manager.alreadyExistsTitle'), t('speciesFlow.manager.alreadyExists', { name: error.response.data.existing?.name || trimmedName }));
             } else {
                 console.error('Failed to add species:', error);
-                showModalMessage('Error', 'Failed to add species. Please try again.');
+                showModalMessage(t('speciesFlow.manager.addFailedTitle'), t('speciesFlow.manager.addFailed'));
             }
         } finally {
             setLoading(false);
@@ -232,13 +271,13 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                 }
             );
             
-            showModalMessage('Feedback Sent', 'Thank you! Your feedback will help us improve species customization.');
+            showModalMessage(t('speciesFlow.manager.feedbackSentTitle'), t('speciesFlow.manager.feedbackSent'));
             setShowFeedbackModal(false);
             setFeedbackSpecies('');
             setFeedbackText('');
         } catch (error) {
             console.error('Failed to submit feedback:', error);
-            showModalMessage('Error', 'Failed to submit feedback. Please try again.');
+            showModalMessage(t('speciesFlow.manager.feedbackFailedTitle'), t('speciesFlow.manager.feedbackFailed'));
         } finally {
             setFeedbackSubmitting(false);
         }
@@ -249,14 +288,14 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
             <div className="flex justify-between items-start mb-6">
                 <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text flex items-center">
                     <Settings size={20} className="mr-2 text-primary-dark" />
-                    Manage Species (Global for All Users)
+                    {t('speciesFlow.manager.title')}
                 </h2>
                 <button
                     onClick={onCancel}
                     data-tutorial-target="back-to-selector-btn"
                     className="flex items-center text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition"
                 >
-                    <ArrowLeft size={18} className="mr-1" /> Back
+                    <ArrowLeft size={18} className="mr-1" /> {t('speciesFlow.back')}
                 </button>
             </div>
 
@@ -265,7 +304,7 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                     <div className="flex flex-col sm:flex-row gap-2 sm:space-x-3">
                         <input
                             type="text"
-                            placeholder="Enter species name..."
+                            placeholder={t('speciesFlow.manager.namePlaceholder')}
                             value={newSpeciesName}
                             onChange={(e) => setNewSpeciesName(e.target.value)}
                             required
@@ -281,13 +320,13 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                             className="p-2 border border-gray-300 dark:border-dark-text rounded-lg box-border sm:flex-shrink-0 sm:w-auto w-full bg-white dark:bg-dark-card-bg dark:text-dark-text"
                         >
                             {categories.map(cat => (
-                                <option key={cat} value={cat}>{cat}</option>
+                                <option key={cat} value={cat}>{getSpeciesCategoryLabel(t, cat)}</option>
                             ))}
                         </select>
                     </div>
                     <input
                         type="text"
-                        placeholder="Enter latin/scientific name... (optional, e.g., Mus musculus)"
+                        placeholder={t('speciesFlow.manager.latinNamePlaceholder')}
                         value={newSpeciesLatinName}
                         onChange={(e) => setNewSpeciesLatinName(e.target.value)}
                         disabled={loading}
@@ -302,16 +341,16 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                         className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-semibold py-2 px-4 rounded-lg transition duration-150 flex items-center disabled:opacity-50"
                     >
                         {loading ? <Loader2 className="animate-spin" size={18} /> : <PlusCircle size={18} className="mr-2" />}
-                        {loading ? 'Adding...' : 'Add'}
+                        {loading ? t('speciesFlow.manager.adding') : t('speciesFlow.manager.add')}
                     </button>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-dark-text-muted"><Globe size={12} className="inline-block align-middle mr-1" /> Species you add will be available to all users globally! Include the scientific name if known. </p>
+                <p className="text-xs text-gray-500 dark:text-dark-text-muted"><Globe size={12} className="inline-block align-middle mr-1" /> {t('speciesFlow.manager.globalAvailability')}</p>
             </form>
 
             <div className="mb-4 flex flex-col sm:flex-row gap-2 sm:space-x-3 overflow-x-hidden">
                 <input
                     type="text"
-                    placeholder="Search species..."
+                    placeholder={t('speciesFlow.manager.searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="flex-grow p-2 border border-gray-300 dark:border-dark-text rounded-lg box-border min-w-0 bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted"
@@ -321,33 +360,35 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                     onChange={(e) => setCategoryFilter(e.target.value)}
                     className="p-2 border border-gray-300 dark:border-dark-text rounded-lg box-border sm:flex-shrink-0 sm:w-auto w-full bg-white dark:bg-dark-card-bg dark:text-dark-text"
                 >
-                    <option value="All">All Categories</option>
+                    <option value="All">{t('speciesFlow.manager.allCategories')}</option>
                     {categories.map(cat => (
-                        <option key={cat} value={cat}>{cat}</option>
+                        <option key={cat} value={cat}>{getSpeciesCategoryLabel(t, cat)}</option>
                     ))}
                 </select>
             </div>
 
             <div className="space-y-3 max-h-96 overflow-y-auto">
-                <h3 className="text-lg font-semibold text-gray-700 dark:text-dark-text-secondary border-b dark:border-dark-text pb-2">Available Species ({filteredSpecies.length})</h3>
+                <h3 className="text-lg font-semibold text-gray-700 dark:text-dark-text-secondary border-b dark:border-dark-text pb-2">
+                    {t('speciesFlow.manager.availableSpecies', { count: filteredSpecies.length })}
+                </h3>
                 
                 {filteredSpecies.length === 0 ? (
-                    <p className="text-sm text-gray-500 dark:text-dark-text-muted p-2">No species found matching your filters.</p>
+                    <p className="text-sm text-gray-500 dark:text-dark-text-muted p-2">{t('speciesFlow.manager.noResults')}</p>
                 ) : (
                     filteredSpecies.map(species => (
                         <div key={species._id || species.name} className="flex justify-between items-center p-3 border dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
                             <div>
-                                <span className="font-medium text-gray-800 dark:text-dark-text">{species.name}</span>
+                                <span className="font-medium text-gray-800 dark:text-dark-text">{getLocalizedSpeciesName(species.name)}</span>
                                 {species.latinName && (
                                     <div className="text-xs italic text-gray-600 dark:text-dark-text-secondary">{species.latinName}</div>
                                 )}
-                                <span className="ml-2 text-xs bg-gray-200 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary px-2 py-1 rounded">{species.category}</span>
-                                {species.isDefault && <span className="ml-2 text-xs bg-primary dark:bg-dark-primary text-black px-2 py-1 rounded">Default</span>}
+                                <span className="ml-2 text-xs bg-gray-200 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary px-2 py-1 rounded">{getSpeciesCategoryLabel(t, species.category)}</span>
+                                {species.isDefault && <span className="ml-2 text-xs bg-primary dark:bg-dark-primary text-black px-2 py-1 rounded">{t('speciesFlow.manager.default')}</span>}
                             </div>
                             {species.isDefault ? (
-                                <span className="text-sm text-gray-400 dark:text-dark-text-muted flex items-center gap-1"><Lock size={14} /> Locked</span>
+                                <span className="text-sm text-gray-400 dark:text-dark-text-muted flex items-center gap-1"><Lock size={14} /> {t('speciesFlow.manager.locked')}</span>
                             ) : (
-                                <span className="text-xs text-gray-500 dark:text-dark-text-muted">Added by community</span>
+                                <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('speciesFlow.manager.addedByCommunity')}</span>
                             )}
                         </div>
                     ))
@@ -359,7 +400,7 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                     onClick={() => setShowFeedbackModal(true)}
                     className="flex items-center text-purple-600 dark:text-dark-accent-purple hover:text-purple-700 dark:hover:text-dark-accent-purple/80 transition font-medium"
                 >
-                    <Mail size={18} className="mr-1" /> Request Species Customization
+                    <Mail size={18} className="mr-1" /> {t('speciesFlow.manager.requestCustomization')}
                 </button>
             </div>
 
@@ -367,21 +408,21 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
             {showFeedbackModal && (
                 <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
                     <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl p-6 w-full max-w-lg">
-                        <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4">Request Species Customization</h3>
+                        <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4">{t('speciesFlow.manager.requestCustomization')}</h3>
                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4">
-                            Let us know if a species needs different or additional fields (e.g., "Morph" instead of "Color/Coat" for snakes, or missing fields like "Pattern")
+                            {t('speciesFlow.manager.customizationDescription')}
                         </p>
                         
                         <form onSubmit={handleSubmitFeedback} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Species</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('speciesFlow.manager.species')}</label>
                                 <select
                                     value={feedbackSpecies}
                                     onChange={(e) => setFeedbackSpecies(e.target.value)}
                                     required
                                     className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text"
                                 >
-                                    <option value="">Select a species...</option>
+                                    <option value="">{t('speciesFlow.manager.selectSpecies')}</option>
                                     {speciesOptions.map(s => (
                                         <option key={s._id || s.name} value={s.name}>{s.name}</option>
                                     ))}
@@ -390,14 +431,14 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">
-                                    What fields need to be different or added?
+                                    {t('speciesFlow.manager.fieldsQuestion')}
                                 </label>
                                 <textarea
                                     value={feedbackText}
                                     onChange={(e) => setFeedbackText(e.target.value)}
                                     required
                                     rows={4}
-                                    placeholder='Example: For snakes, replace "Color" and "Coat" with "Morph", and add a "Pattern" field'
+                                    placeholder={t('speciesFlow.manager.feedbackPlaceholder')}
                                     className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted"
                                 />
                             </div>
@@ -412,7 +453,7 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                                     }}
                                     className="flex-1 px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t('speciesFlow.cancel')}
                                 </button>
                                 <button
                                     type="submit"
@@ -420,7 +461,7 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                                     className="flex-1 px-4 py-2 bg-accent dark:bg-dark-accent hover:bg-accent/80 dark:hover:bg-dark-accent/80 text-white rounded-lg transition disabled:opacity-50 flex items-center justify-center"
                                 >
                                     {feedbackSubmitting ? <Loader2 className="animate-spin mr-2" size={18} /> : <Mail size={18} className="mr-2" />}
-                                    {feedbackSubmitting ? 'Sending...' : 'Send Feedback'}
+                                    {feedbackSubmitting ? t('speciesFlow.manager.sending') : t('speciesFlow.manager.sendFeedback')}
                                 </button>
                             </div>
                         </form>
@@ -433,6 +474,7 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
 
 // ==================== SPECIES SELECTOR ====================
 const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, searchTerm, setSearchTerm, categoryFilter, setCategoryFilter }) => {
+    const { t, i18n } = useTranslation();
     const categories = ['All', 'Mammal', 'Reptile', 'Bird', 'Amphibian', 'Fish', 'Invertebrate', 'Other'];
 
     const [favorites, setFavorites] = useState(() => {
@@ -453,7 +495,10 @@ const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, sea
     // Filter species by category and search
     const filteredSpecies = speciesOptions.filter(s => {
         const matchesCategory = categoryFilter === 'All' || s.category === categoryFilter;
-        const matchesSearch = !searchTerm || s.name.toLowerCase().includes(searchTerm.toLowerCase()) || (s.latinName && s.latinName.toLowerCase().includes(searchTerm.toLowerCase()));
+        const displayName = getLocalizedSpeciesName(s.name);
+        const query = searchTerm.toLocaleLowerCase(i18n.language);
+        const matchesSearch = !searchTerm || [s.name, displayName, s.latinName]
+            .some(value => value && value.toLocaleLowerCase(i18n.language).includes(query));
         return matchesCategory && matchesSearch;
     });
     
@@ -494,28 +539,30 @@ const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, sea
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <h2 className="text-3xl font-bold text-gray-800 dark:text-dark-text flex items-center">
                     <Cat size={24} className="mr-3 text-primary-dark" />
-                    Select Species for New Animal
+                    {t('speciesFlow.selector.title')}
                 </h2>
                 <button
                     data-tutorial-target="add-species-btn"
                     onClick={onManageSpecies}
                     className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-semibold py-2 px-4 rounded-lg transition duration-150 flex items-center shadow-md shrink-0"
                 >
-                    <Settings size={18} className="mr-2" /> Add New Species
+                    <Settings size={18} className="mr-2" /> {t('speciesFlow.selector.addSpecies')}
                 </button>
             </div>
             
             <p className="mb-4 text-sm text-gray-600 dark:text-dark-text-secondary" data-tutorial-target="species-count-summary">
-                <span className="font-semibold text-gray-800 dark:text-dark-text">{speciesOptions.length} species</span> and growing
+                <span className="font-semibold text-gray-800 dark:text-dark-text">
+                    {t('speciesFlow.selector.speciesCount', { count: speciesOptions.length })}
+                </span>
                 {categoryCounts.length > 0 && (
-                    <span> – {categoryCounts.map(([cat, count]) => `${count} ${cat}`).join(' · ')}</span>
+                    <span> – {categoryCounts.map(([cat, count]) => `${count} ${t(`speciesFlow.categoryCounts.${SPECIES_CATEGORY_COUNT_KEYS[cat] || 'otherSpecies'}`)}`).join(' · ')}</span>
                 )}
             </p>
             
             <div className="mb-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3" data-tutorial-target="species-search-section">
                 <input
                     type="text"
-                    placeholder="Search by name or latin name..."
+                    placeholder={t('speciesFlow.searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="flex-1 p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted"
@@ -527,26 +574,28 @@ const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, sea
                     className="p-2 border border-gray-300 dark:border-dark-text rounded-lg w-full sm:w-40 flex-shrink-0 bg-white dark:bg-dark-card-bg dark:text-dark-text"
                 >
                     {categories.map(cat => (
-                        <option key={cat} value={cat}>{cat}</option>
+                        <option key={cat} value={cat}>{getSpeciesCategoryLabel(t, cat)}</option>
                     ))}
                 </select>
             </div>
 
             {favCount === 0 && !searchTerm && (
-                <p className="text-xs text-gray-400 dark:text-dark-text-muted mb-2">Tip: click the <Star size={11} className="inline-block align-middle" /> on any card to favourite a species.</p>
+                <p className="text-xs text-gray-400 dark:text-dark-text-muted mb-2">
+                    <Star size={11} className="inline-block align-middle" /> {t('speciesFlow.selector.favoriteTip')}
+                </p>
             )}
             
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-6 max-h-96 overflow-y-auto" data-tutorial-target="default-species-section">
                 {favCount > 0 && !searchTerm && (
                     <p className="col-span-full text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide flex flex-wrap items-center gap-x-1 gap-y-0.5">
                         <Star size={11} className="fill-current shrink-0" />
-                        <span>Favourites – click</span>
+                        <span>{t('speciesFlow.selector.favoriteHeading')}</span>
                         <Star size={11} className="fill-current shrink-0" />
-                        <span>on any card to pin it here</span>
+                        <span>{t('speciesFlow.selector.favoriteSubheading')}</span>
                     </p>
                 )}
                 {sortedSpecies.length === 0 ? (
-                    <p className="col-span-full text-center text-gray-500 dark:text-dark-text-muted p-4">No species found matching your filters.</p>
+                    <p className="col-span-full text-center text-gray-500 dark:text-dark-text-muted p-4">{t('speciesFlow.selector.noResults')}</p>
                 ) : (
                     sortedSpecies.map((species, idx) => {
                         const isFav = favorites.includes(species.name);
@@ -567,7 +616,7 @@ const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, sea
                                                 : 'border-accent dark:border-dark-accent bg-accent dark:bg-dark-accent text-white hover:bg-accent/80 dark:hover:bg-dark-accent/80'
                                         }`}
                                     >
-                                        <span className="line-clamp-2">{species.name}</span>
+                                        <span className="line-clamp-2">{getLocalizedSpeciesName(species.name)}</span>
                                         {species.latinName && (
                                             <p className={`text-xs italic mt-1 line-clamp-1 ${isFav || species.isDefault ? 'text-gray-600 dark:text-dark-text-secondary' : 'text-white/80'}`}>{species.latinName}</p>
                                         )}
@@ -580,7 +629,7 @@ const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, sea
                                     <button
                                         type="button"
                                         onClick={e => toggleFavorite(e, species.name)}
-                                        title={isFav ? 'Remove from favourites' : 'Add to favourites'}
+                                        title={t(isFav ? 'speciesFlow.removeFavorite' : 'speciesFlow.addFavorite')}
                                         className={`absolute bottom-2 right-2 transition z-10 ${isFav ? 'text-amber-400 opacity-100' : 'text-gray-400 dark:text-dark-text-muted opacity-100 hover:text-amber-400'}`}
                                     >
                                         <Star size={14} className={isFav ? 'fill-current' : ''} />
@@ -594,7 +643,8 @@ const SpeciesSelector = ({ speciesOptions, onSelectSpecies, onManageSpecies, sea
 
             <div className="mt-8 border-t dark:border-dark-text pt-4">
                 <p className="text-sm text-gray-500 dark:text-dark-text-muted">
-                    <span className="font-semibold">{sortedSpecies.length}</span> species available{favCount > 0 ? <span className="ml-2 text-amber-600 dark:text-amber-400 font-medium">– {favCount} favourited</span> : ''}
+                    {t('speciesFlow.selector.availableCount', { count: sortedSpecies.length })}
+                    {favCount > 0 && <span className="ml-2 text-amber-600 dark:text-amber-400 font-medium">– {t('speciesFlow.favoriteCount', { count: favCount })}</span>}
                 </p>
             </div>
         </div>

@@ -1,4 +1,21 @@
+import i18n from '../i18n';
+
+const getSpeciesNamesForLocale = (resourceKey) => {
+    const language = i18n.resolvedLanguage || i18n.language;
+    const names = i18n.getResource(language, 'translation', resourceKey);
+    return names && typeof names === 'object' ? names : {};
+};
+
+export const getLocalizedSpeciesName = (species) => {
+    if (!species) return species;
+    return getSpeciesNamesForLocale('speciesNames')[species] || species;
+};
+
 export const getSpeciesDisplayName = (species) => {
+    if (!species) return species;
+    const localizedName = getSpeciesNamesForLocale('speciesNamesPlural')[species];
+    if (localizedName) return localizedName;
+
     const displayNames = {
         'Fancy Mouse': 'Fancy Mice',
         'Mouse': 'Fancy Mice', // Backwards compatibility

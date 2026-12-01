@@ -30,7 +30,7 @@ import EnclosureModal from '../EnclosureModal';
 import LocationManagerModal from './LocationManagerModal';
 import AssignHealthStatusModal, { QUARANTINE_TYPES } from './AssignHealthStatusModal';
 
-import { getSpeciesLatinName } from '../../utils/speciesUtils';
+import { getLocalizedSpeciesName, getSpeciesDisplayName, getSpeciesLatinName } from '../../utils/speciesUtils';
 import { prefetchPedigreeTree } from '../AnimalForm';
 import { ALERT_CATEGORIES } from '../../utils/alertCategories';
 import { breedingLineBgStyle, breedingLineTextStyle, breedingLineGlyph, sortLinesGradientFirst, hideRedundantLegacyLines } from '../../utils/breedingLineColor';
@@ -187,19 +187,6 @@ const renderHealthColumnCell = (animal, t) => {
     const status = remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) || 'Healthy';
     const statusKey = HEALTH_STATUS_TRANSLATION_KEYS[status];
     return <span className={`font-medium ${HEALTH_STATUS_TEXT_COLORS[status] || HEALTH_STATUS_TEXT_COLORS.Healthy}`}>{statusKey ? t(`animalHome.healthStatuses.${statusKey}`) : status}</span>;
-};
-
-const getSpeciesDisplayName = (species) => {
-    const displayNames = {
-        'Fancy Mouse': 'Fancy Mice', 'Mouse': 'Fancy Mice',
-        'Fancy Rat': 'Fancy Rats', 'Rat': 'Fancy Rats',
-        'Russian Dwarf Hamster': 'Russian Dwarf Hamsters',
-        'Campbells Dwarf Hamster': 'Campbells Dwarf Hamsters',
-        'Chinese Dwarf Hamster': 'Chinese Dwarf Hamsters',
-        'Syrian Hamster': 'Syrian Hamsters', 'Hamster': 'Hamsters',
-        'Guinea Pig': 'Guinea Pigs'
-    };
-    return displayNames[species] || species;
 };
 
 const getSpeciesCategory = (species) => {
@@ -3526,7 +3513,7 @@ useEffect(() => {
                         />
                     </div>
                     <div className="text-xs text-gray-500 dark:text-dark-text-secondary truncate">
-                        {getSpeciesDisplayName(animal.species)}{animal.gender ? ` · ${animal.gender}` : ''}
+                        {getLocalizedSpeciesName(animal.species)}{animal.gender ? ` · ${animal.gender}` : ''}
                         {animal.dateOfBirth ? ` · ${formatDateShort(animal.dateOfBirth)}` : ''}
                     </div>
                     {(() => {
@@ -3698,7 +3685,7 @@ useEffect(() => {
                                                     aria-label={t('collections.deleteNamed', { name: col.name })}
                                                     className="text-xs px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg"
                                                 >
-                                                    {t('animalList.delete')}
+                                                    {t('collections.delete')}
                                                 </button>
                                             </>
                                         )}
@@ -5269,7 +5256,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                             className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title="Edit"
                                                         ><Edit size={13} /></button>
                                                         <button type="button" onClick={() => deleteEnclosureById(enc._id)}
-                                                            className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('animalList.delete')}
+                                                            className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('enclosures.form.delete')}
                                                         ><Trash2 size={13} /></button>
                                                     </div>
                                                 </div>
@@ -6091,7 +6078,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                                                     <button onClick={() => openEnclosureModal(enc)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title={t('enclosures.editEnclosure')}><Edit size={13} /></button>
-                                                    <button type="button" onClick={() => deleteEnclosureById(enc._id)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('animalList.delete')}><Trash2 size={13} /></button>
+                                                    <button type="button" onClick={() => deleteEnclosureById(enc._id)} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('enclosures.form.delete')}><Trash2 size={13} /></button>
                                                 </div>
                                                 {isGrpCollapsed ? <ChevronDown className="w-4 h-4 text-gray-400 dark:text-dark-text-muted shrink-0" /> : <ChevronUp className="w-4 h-4 text-gray-400 dark:text-dark-text-muted shrink-0" />}
                                             </div>
