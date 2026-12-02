@@ -152,6 +152,11 @@ const surviving = liveBorn === null
     // Calculate effective postnatal losses by sex.
     // Use the total postnatal value distributed by sex, or compute from sex-specific fields.
     // If sex-specific losses/culls are recorded, use those; otherwise distribute based on sex ratios.
+    const lossesBySex = pick(
+        litter.maleLossesCount,
+        litter.femaleLossesCount,
+        litter.unknownLossesCount
+    );
     const postnatalBySex = lossesBySex.map((lossCount, index) => {
         const cullCount = cullsBySex[index];
         const lossVal = lossCount != null ? Number(lossCount) : 0;
