@@ -136,23 +136,16 @@ const cullsBySex = s.cullsBySex || [0, 0, 0];
         const lossVal = lossCount != null ? Number(lossCount) : 0;
         const cullVal = cullCount != null ? Number(cullCount) : 0;
 
-        // If we have sex-specific loss data, use it directly (losses by sex, culls separate)
+        // If this sex has explicit loss data recorded, use it directly.
         if (lossVal > 0) {
             return lossVal;
         }
 
-        // NO proportional distribution by live-born sex ratios.
-        // Culls and losses are separate buckets - do not distribute losses based on sex ratios
-        // unless sex-specific loss counts (maleLossesCount, femaleLossesCount, unknownLossesCount)
-        // are explicitly recorded. Distributing total losses proportionally when only total is known
-        // creates misleading percentages (e.g., 1 loss showing as 15%/33%/52%).
-        // Return null to indicate "not calculated from sex breakdown" when only total losses exist.
-
-        // Fall back to total postnatal value / 3 (even distribution) if available
-        if (s.postnatal !== null) {
-            return s.postnatal / 3;
-        }
-
+        // In this system, total can NEVER exist without sex-specific entries.
+        // If any sex has explicit data but this sex doesn't (lossVal === 0),
+        // show "not recorded" rather than any distribution.
+        // If NO sex has explicit data (all lossVal === 0), also show "not recorded".
+        // Never show even distribution - it is not permitted by system constraints.
         return null;
     });
 
