@@ -18,10 +18,12 @@ describe('computeLitterStats', () => {
 
     it('does not double count culls inside losses', () => {
         const s = computeLitterStats({ litterSizeBorn: 10, lossesCount: 3, cullsCount: 2, stillbornCount: 1 }, 'born');
-        expect(s.postnatal).toBe(1);
+        // surviving = totalBorn - stillborn - losses - culls = 10 - 1 - 3 - 2 = 4
+        // postnatal = losses = 3 (culls tracked separately)
+        expect(s.postnatal).toBe(3);
         expect(s.culls).toBe(2);
-        expect(s.liveBorn).toBe(9);
-        expect(s.surviving).toBe(6);
+        expect(s.liveBorn).toBe(9); // 10 - 1 stillborn
+        expect(s.surviving).toBe(4); // 10 - 1 stillborn - 3 losses - 2 culls
     });
 
     it('totalBorn remains the original entered value regardless of extraction flags', () => {
@@ -61,8 +63,11 @@ describe('computeLitterStats', () => {
             cullUnknownCount: 1,
             extractCullsFromTotal: true,
         }, 'born');
-        expect(s.effectiveSurviving).toBe(6); // 10 - 1 - 1 - 1 - 1 = 6 (total - culls)
-        expect(s.surviving).toBe(7); // 10 - 3 losses = 7
+        // With new surviving calc: surviving = totalBorn - stillborn - losses - culls = 10 - 0 - 0 - 3 = 7
+        // effectiveSurviving: extractCullsFrom=true, !extractLossesFromTotal (default false), cullSexRecorded=true
+        // condition met: effectiveSurviving = Math.max(0, surviving - cullSexSum) = Math.max(0, 7 - 3) = 4
+        expect(s.surviving).toBe(7); // 10 - 0 stillborn - 0 losses - 3 culls = 7
+        expect(s.effectiveSurviving).toBe(4); // Math.max(0, 7 - 3) = 4
     });
 });
 

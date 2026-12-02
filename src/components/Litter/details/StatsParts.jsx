@@ -114,7 +114,7 @@ export const BreakdownToggle = ({
                                 >
                                     <Icon size={11} className={icon} />
                                     {values[index] === null
-                                        ? '0'
+                                        ? '0%'
                                         : `${Math.round((values[index] / sexTotal) * 100)}%`}
                                     <span className="hidden sm:inline">
                                         {label.toLowerCase()}

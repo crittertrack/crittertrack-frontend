@@ -89,14 +89,7 @@ export const computeLitterStats = (litter, status) => {
 
     // Original born count (from recorded values).
     // Apply extraction toggles to compute the "effective" total born shown on overview/card.
-    const totalBorn =
-        litter.extractStillbornFromTotal && litter.extractLossesFromTotal
-            ? storedBorn - (Number(stillborn) || 0) - (Number(losses) || 0) - (culls || 0)
-            : litter.extractStillbornFromTotal
-                ? storedBorn - (Number(stillborn) || 0)
-                : litter.extractLossesFromTotal
-                    ? storedBorn - (Number(losses) || 0) - (culls || 0)
-                    : storedBorn;
+    const totalBorn = storedBorn;
 
     // Live born = total born minus stillborn.
     // Use Number() to ensure stillborn is a valid number, default to 0 if null/undefined
@@ -110,13 +103,9 @@ export const computeLitterStats = (litter, status) => {
 // Culls are subtracted later in effectiveSurviving, not in surviving.
 // When extractLossesFromTotal is true, losses are subtracted from totalBorn,
 // but surviving still only subtracts losses (culls tracked separately).
-const surviving = liveBorn === null
+const surviving = totalBorn === null
     ? null
-    : Math.max(0, liveBorn - (Number(losses) || 0) - (litter.extractLossesFromTotal ? (culls || 0) : 0));
-// When extractLossesFromTotal is false, losses are still tracked but not subtracted
-// from the "surviving" count that reflects the effective total.
-// Culls are handled separately via effectiveSurviving, but when extractLossesFromTotal
-// is true, culls are also subtracted from surviving to be consistent with totalBorn.
+    : Math.max(0, Number(totalBorn) - (Number(stillborn) || 0) - (Number(losses) || 0) - (Number(culls) || 0));
 
     // Surviving by sex: live born by sex minus stillborn by sex minus losses by sex minus culls by sex.
     // Calculate each sex separately, then normalize with pick().

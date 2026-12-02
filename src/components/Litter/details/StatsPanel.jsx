@@ -294,9 +294,9 @@ const cullsBySex = s.cullsBySex || [0, 0, 0];
 
                         <span className="inline-flex items-center gap-1">
                             <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
-                            {s.stillborn != null
+                            {s.totalBorn !== null && s.totalBorn > 0
                                 ? `${((s.stillborn / s.totalBorn) * 100).toFixed(1)}%`
-                                : '—'}{' '}
+                                : '0%'}{' '}
                             {stillbornTitle.toLowerCase()}
                         </span>
 
