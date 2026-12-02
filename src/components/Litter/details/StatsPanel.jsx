@@ -129,11 +129,7 @@ export default function StatsPanel({
         );
     });
 
-    // Culls are included in lossesBySex.
-    const cullsBySex =
-        s.culls === null || s.culls === undefined
-            ? [0, 0, 0]
-            : (s.cullsBySex || [null, null, null]);
+const cullsBySex = s.cullsBySex || [null, null, null];
 
     const lossesBySex = s.lossesBySex || [null, null, null];
 
