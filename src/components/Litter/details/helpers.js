@@ -112,29 +112,35 @@ export const computeLitterStats = (litter, status) => {
 // but surviving still only subtracts losses (culls tracked separately).
 const surviving = liveBorn === null
     ? null
-    : Math.max(0, liveBorn - (Number(losses) || 0));
+    : Math.max(0, liveBorn - (Number(losses) || 0) - (litter.extractLossesFromTotal ? (culls || 0) : 0));
 // When extractLossesFromTotal is false, losses are still tracked but not subtracted
 // from the "surviving" count that reflects the effective total.
-// Culls are handled separately via effectiveSurviving.
+// Culls are handled separately via effectiveSurviving, but when extractLossesFromTotal
+// is true, culls are also subtracted from surviving to be consistent with totalBorn.
 
     // Surviving by sex: live born by sex minus stillborn by sex minus losses by sex minus culls by sex.
     // Calculate each sex separately, then normalize with pick().
     // Litter fields: maleLossesCount/femaleLossesCount/unknownLossesCount AND cullMaleCount/cullFemaleCount/cullUnknownCount
-    const maleSurviving = litter.maleCount != null && litter.maleStillbornCount != null
-        ? litter.maleCount - litter.maleStillbornCount - (litter.maleLossesCount != null ? Number(litter.maleLossesCount) : 0) - (litter.cullMaleCount != null ? Number(litter.cullMaleCount) : 0)
+    // Note: null means not recorded; 0 means a recorded zero. Stillborn default to 0 when null.
+    const maleSurviving = litter.maleCount != null
+        ? litter.maleCount - (litter.maleStillbornCount != null ? Number(litter.maleStillbornCount) : 0) - (litter.maleLossesCount != null ? Number(litter.maleLossesCount) : 0) - (litter.cullMaleCount != null ? Number(litter.cullMaleCount) : 0)
         : null;
-    const femaleSurviving = litter.femaleCount != null && litter.femaleStillbornCount != null
-        ? litter.femaleCount - litter.femaleStillbornCount - (litter.femaleLossesCount != null ? Number(litter.femaleLossesCount) : 0) - (litter.cullFemaleCount != null ? Number(litter.cullFemaleCount) : 0)
+    const femaleSurviving = litter.femaleCount != null
+        ? litter.femaleCount - (litter.femaleStillbornCount != null ? Number(litter.femaleStillbornCount) : 0) - (litter.femaleLossesCount != null ? Number(litter.femaleLossesCount) : 0) - (litter.cullFemaleCount != null ? Number(litter.cullFemaleCount) : 0)
         : null;
-    const unknownSurviving = litter.unknownCount != null && litter.unknownStillbornCount != null
-        ? litter.unknownCount - litter.unknownStillbornCount - (litter.unknownLossesCount != null ? Number(litter.unknownLossesCount) : 0) - (litter.cullUnknownCount != null ? Number(litter.cullUnknownCount) : 0)
+    const unknownSurviving = litter.unknownCount != null
+        ? litter.unknownCount - (litter.unknownStillbornCount != null ? Number(litter.unknownStillbornCount) : 0) - (litter.unknownLossesCount != null ? Number(litter.unknownLossesCount) : 0) - (litter.cullUnknownCount != null ? Number(litter.cullUnknownCount) : 0)
         : null;
 
     const survivingBySex = pick(maleSurviving, femaleSurviving, unknownSurviving);
 
-    // Preserve the existing effective surviving calculation.
+    // Calculate effective surviving.
+    // When extractLossesFromTotal is true, culls are already subtracted from surviving,
+    // so effectiveSurviving just preserves surviving (prevents double-counting).
+    // When extractLossesFromTotal is false, culls are subtracted from surviving here
+    // if extractCullsFromTotal is true (original design behavior).
     const effectiveSurviving =
-        litter.extractCullsFromTotal && cullSexRecorded
+        litter.extractCullsFromTotal && !litter.extractLossesFromTotal && cullSexRecorded
             ? Math.max(0, surviving - cullSexSum)
             : surviving;
 
