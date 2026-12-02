@@ -99,8 +99,8 @@ export const reconcileLitterFormCounts = (form, linkedAnimals = []) => {
     fd.maleCount = orNull(Math.max(male, linkedBySex.Male)) || null;
     fd.femaleCount = orNull(Math.max(female, linkedBySex.Female)) || null;
     fd.unknownCount = orNull(Math.max(unknown, linkedBySex.Unknown)) || null;
-    const stillborn = n(fd.stillbornCount), losses = n(fd.lossesCount);
-    const weaned = n(fd.litterSizeWeaned), culls = n(fd.cullsCount);
+    const stillborn = n(fd.stillbornCount), losses = n(fd.lossesCount), culls = n(fd.cullsCount);
+    const weaned = n(fd.litterSizeWeaned);
     if (fd.litterSizeBorn && stillborn > fd.litterSizeBorn) {
         warnings.push(`Stillborn (${stillborn}) exceeds Total Born (${fd.litterSizeBorn}).`);
     }
@@ -117,7 +117,8 @@ export const reconcileLitterFormCounts = (form, linkedAnimals = []) => {
     if (fd.litterSizeBorn && losses > liveBorn) {
         warnings.push(`Postnatal losses (${losses}) exceed live-born animals (${liveBorn}).`);
     }
-    const surviving = Math.max(0, liveBorn - losses);
+    // Surviving = live born minus ALL losses (including culls)
+    const surviving = Math.max(0, liveBorn - losses - culls);
     if (fd.litterSizeBorn && surviving < 0) {
         warnings.push('Surviving count would be negative.');
     }
