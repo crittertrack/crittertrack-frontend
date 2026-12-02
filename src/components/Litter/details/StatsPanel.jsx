@@ -351,7 +351,7 @@ const cullsBySex = s.cullsBySex || [0, 0, 0];
                         title={lossesTitle}
                         total={s.postnatal}
                         bySex={postnatalBySex}
-                        note={s.culls > 0 ? 'Excludes culls' : undefined}
+                        
                     />
 
                     <BreakdownToggle
