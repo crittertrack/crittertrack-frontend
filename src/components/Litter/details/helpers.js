@@ -36,9 +36,9 @@ export const relativeDaysLabel = (days) => {
 /**
  * Litter statistics without double counting.
  *
- * - lossesCount INCLUDES culls.
- * - cullsCount identifies how many of those losses were culls.
- * - Postnatal losses shown separately = losses - culls.
+ * - lossesCount and cullsCount are separate entered counts (culls are NOT a subset of losses).
+ * - Stillborn are separate and never included in lossesCount.
+ * - Postnatal losses shown separately = losses (culls are tracked independently).
  * - Stillborn are separate and never included in lossesCount.
  * - Extract toggles do not modify the original recorded counts.
  * - null means not recorded; 0 means a recorded zero.

@@ -176,9 +176,9 @@ export default function OverviewTab({
                     testId="summary-total-born"
                     className="min-w-0"
                 >
-                    {totalBorn === null
+                    {rawTotalBorn === null
                         ? <Muted>{status === 'born' ? 'Not recorded' : '—'}</Muted>
-                        : totalBorn}
+                        : rawTotalBorn}
                 </Summary>
 
                 <Summary
