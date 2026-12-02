@@ -69,7 +69,7 @@ export const computeLitterStats = (litter, status) => {
 
     const culls = litter.hasCulls
         ? numOrNull(litter.cullsCount)
-        : null;
+        : (cullSexRecorded ? cullSexSum : null);
 
     // Cull breakdown by sex.
     const cullMale = numOrNull(litter.cullMaleCount);

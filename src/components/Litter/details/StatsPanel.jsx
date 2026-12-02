@@ -129,7 +129,7 @@ export default function StatsPanel({
         );
     });
 
-const cullsBySex = s.cullsBySex || [null, null, null];
+const cullsBySex = s.cullsBySex || [0, 0, 0];
 
     const lossesBySex = s.lossesBySex || [null, null, null];
 
