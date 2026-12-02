@@ -67,11 +67,6 @@ export const computeLitterStats = (litter, status) => {
         litter.lossesCount ?? litter.losses
     );
 
-    const culls = litter.hasCulls
-        ? numOrNull(litter.cullsCount)
-        : (cullSexRecorded ? cullSexSum : null);
-
-    // Cull breakdown by sex.
     const cullMale = numOrNull(litter.cullMaleCount);
     const cullFemale = numOrNull(litter.cullFemaleCount);
     const cullUnknown = numOrNull(litter.cullUnknownCount);
@@ -83,11 +78,16 @@ export const computeLitterStats = (litter, status) => {
     ];
 
     const cullSexRecorded = cullBySex.some(v => v !== null);
-
     const cullSexSum =
         (cullMale || 0) +
         (cullFemale || 0) +
         (cullUnknown || 0);
+
+    const culls = litter.hasCulls
+        ? numOrNull(litter.cullsCount)
+        : (cullSexRecorded ? cullSexSum : null);
+
+    // Cull breakdown by sex.
 
     // Original born count.
     // Extraction toggles do not change these calculations.
