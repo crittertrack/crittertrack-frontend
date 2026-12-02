@@ -174,12 +174,13 @@ const LitterCard = ({
             return Math.max(0, total);
         })()
         : null;
-    // Total surviving = view total born - stillborn - losses - culls (always subtracts all categories)
-    // For the card, total surviving always reflects the effective count regardless of toggles
-    const totalSurviving = viewTotalBorn !== null
+    // Total surviving = raw total born - stillborn - losses - culls.
+// Always subtracts all categories regardless of extraction toggle flags,
+// so the card total surviving is consistent and not double-affected by toggles.
+    const totalSurviving = born !== null
         ? Math.max(
             0,
-            viewTotalBorn -
+            born -
             (stillborn || 0) -
             (losses || 0) -
             (cullsCount || 0)
