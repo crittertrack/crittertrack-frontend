@@ -157,7 +157,7 @@ const LitterCard = ({
             0,
             born -
             (stillborn || 0) -
-            (lossesCount || 0) -
+            (losses || 0) -
             (cullsCount || 0)
         )
         : null;
