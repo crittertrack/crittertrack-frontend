@@ -106,6 +106,21 @@ export const computeLitterStats = (litter, status) => {
         ? null
         : Math.max(0, liveBorn - (Number(losses) || 0));
 
+    // Surviving by sex: live born by sex minus stillborn by sex minus losses by sex minus culls by sex.
+    // Calculate each sex separately, then normalize with pick().
+    // Litter fields: cullMaleCount, cullFemaleCount, cullUnknownCount
+    const maleSurviving = litter.maleCount != null && litter.maleStillbornCount != null
+        ? litter.maleCount - litter.maleStillbornCount - (litter.maleLossesCount != null ? Number(litter.maleLossesCount) : 0) - (litter.cullMaleCount != null ? Number(litter.cullMaleCount) : 0)
+        : null;
+    const femaleSurviving = litter.femaleCount != null && litter.femaleStillbornCount != null
+        ? litter.femaleCount - litter.femaleStillbornCount - (litter.femaleLossesCount != null ? Number(litter.femaleLossesCount) : 0) - (litter.cullFemaleCount != null ? Number(litter.cullFemaleCount) : 0)
+        : null;
+    const unknownSurviving = litter.unknownCount != null && litter.unknownStillbornCount != null
+        ? litter.unknownCount - litter.unknownStillbornCount - (litter.unknownLossesCount != null ? Number(litter.unknownLossesCount) : 0) - (litter.cullUnknownCount != null ? Number(litter.cullUnknownCount) : 0)
+        : null;
+
+    const survivingBySex = pick(maleSurviving, femaleSurviving, unknownSurviving);
+
     // Preserve the existing effective surviving calculation.
     const effectiveSurviving =
         litter.extractCullsFromTotal && cullSexRecorded
@@ -203,6 +218,8 @@ export const computeLitterStats = (litter, status) => {
         ),
 
         cullsBySex: cullBySex,
+
+        survivingBySex,
 
         anyLossRecorded:
             stillborn !== null ||
