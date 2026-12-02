@@ -144,10 +144,28 @@ const surviving = liveBorn === null
             ? Math.max(0, surviving - cullSexSum)
             : surviving;
 
-    // Postnatal losses exclude culls.
+    // Postnatal losses = total losses (culls are tracked separately as a distinct bucket).
     const postnatal = losses === null
         ? null
-        : Math.max(0, losses - (culls || 0));
+        : losses;
+
+    // Calculate effective postnatal losses by sex.
+    // Use the total postnatal value distributed by sex, or compute from sex-specific fields.
+    // If sex-specific losses/culls are recorded, use those; otherwise distribute based on sex ratios.
+    const postnatalBySex = lossesBySex.map((lossCount, index) => {
+        const cullCount = cullsBySex[index];
+        const lossVal = lossCount != null ? Number(lossCount) : 0;
+        const cullVal = cullCount != null ? Number(cullCount) : 0;
+
+        // If we have sex-specific data, use it; otherwise, if total postnatal is available,
+        // distribute proportionally based on recorded losses by sex.
+        if (lossVal > 0 || cullVal > 0) {
+            return Math.max(0, lossVal - cullVal);
+        }
+
+        // No sex-specific data - return null to indicate not calculated from sex breakdown
+        return null;
+    });
 
     // Weaning: calculate total from recorded sex-specific counts.
     const weanedBySex = pick(

@@ -127,15 +127,42 @@ const cullsBySex = s.cullsBySex || [0, 0, 0];
 
     const lossesBySex = s.lossesBySex || [null, null, null];
 
-    // Postnatal losses exclude culls.
+    // Postnatal losses = total losses (culls tracked separately as distinct bucket).
     // Use Number() to default null/undefined to 0 so the breakdown shows
     // partial data when some sex-specific counts are recorded but not others.
+    // Distribute total losses by sex based on live-born sex ratios.
     const postnatalBySex = lossesBySex.map((lossCount, index) => {
         const cullCount = cullsBySex[index];
         const lossVal = lossCount != null ? Number(lossCount) : 0;
         const cullVal = cullCount != null ? Number(cullCount) : 0;
 
-        return Math.max(0, lossVal - cullVal);
+        // If we have sex-specific loss data, use it directly (losses by sex, culls separate)
+        if (lossVal > 0) {
+            return lossVal;
+        }
+
+        // No sex-specific data - distribute total postnatal losses by sex ratio of live-born
+        if (s.postnatal !== null && s.liveBorn !== null && s.liveBorn > 0) {
+            // Calculate live-born by sex from the sex-specific data we have
+            const liveBornBySex = bornBySex.map((bornCount, i) => {
+                const stillbornCount = stillbornBySex[i];
+                const bornVal = bornCount != null ? Number(bornCount) : 0;
+                const sbVal = stillbornCount != null ? Number(stillbornCount) : 0;
+                return Math.max(0, bornVal - sbVal);
+            });
+            const totalLiveBorn = liveBornBySex.reduce((sum, v) => sum + v, 0);
+            if (totalLiveBorn > 0) {
+                const sexProportion = (liveBornBySex[index] || 0) / totalLiveBorn;
+                return Math.max(0, s.postnatal * sexProportion);
+            }
+        }
+
+        // Fall back to total postnatal value / 3 (even distribution) if available
+        if (s.postnatal !== null) {
+            return s.postnatal / 3;
+        }
+
+        return null;
     });
 
     // Surviving counts per sex.
