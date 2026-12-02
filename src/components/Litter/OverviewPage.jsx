@@ -139,6 +139,13 @@ const LitterCard = ({
     const sexSum = sexCounts.reduce((s, v) => s + (isNum(v) ? Number(v) : 0), 0);
     const bornRaw = litter.litterSizeBorn ?? litter.numberBorn;
     const born = isNum(bornRaw) ? Number(bornRaw) : (anySexRecorded ? sexSum : null);
+
+    // Extraction toggle flags (same as StatsSection/OverviewTab)
+    // When extractStillbornFromTotal is true, stillborn are subtracted from total born
+    // When extractLossesFromTotal is true, losses & culls are subtracted from total born
+    const extractStillbornFromTotal = litter.extractStillbornFromTotal === true;
+    const extractLossesFromTotal = litter.extractLossesFromTotal === true;
+
     const stillborn = litter.stillbornCount ?? null;
     const lossesRaw = litter.lossesCount ?? litter.losses;
     const losses = isNum(lossesRaw) ? Number(lossesRaw) : null;
@@ -149,13 +156,30 @@ const LitterCard = ({
     const totalLoss = stillborn !== null || losses !== null || cullsCount !== 0
         ? Math.max(0, (Number(stillborn) || 0) + (Number(losses) || 0) + cullsCount)
         : null;
-    // Total surviving = total born - stillborn - losses
-    // Culls are not subtracted from this calculation (same as OverviewTab)
-    // Use 'born' variable which equals totalBorn (from litterSizeBorn / numberBorn)
-    const totalSurviving = born !== null
+    // View total born - applies extraction toggles for card display.
+    // When extractStillbornFromTotal is true, stillborn are subtracted from total born.
+    // When extractLossesFromTotal is true, losses & culls are subtracted from total born.
+    const viewTotalBorn = born !== null
+        ? (() => {
+            let total = born;
+            if (extractStillbornFromTotal && stillborn !== null) {
+                total -= Number(stillborn) || 0;
+            }
+            if (extractLossesFromTotal && losses !== null) {
+                total -= Number(losses) || 0;
+            }
+            if (extractLossesFromTotal && cullsCount !== 0) {
+                total -= cullsCount;
+            }
+            return Math.max(0, total);
+        })()
+        : null;
+    // Total surviving = view total born - stillborn - losses - culls (always subtracts all categories)
+    // For the card, total surviving always reflects the effective count regardless of toggles
+    const totalSurviving = viewTotalBorn !== null
         ? Math.max(
             0,
-            born -
+            viewTotalBorn -
             (stillborn || 0) -
             (losses || 0) -
             (cullsCount || 0)
@@ -292,7 +316,7 @@ const LitterCard = ({
                 <div className="space-y-2">
                     {statCount > 0 && (
                         <div className="flex items-start divide-x divide-gray-100 dark:divide-dark-border">
-                        {showBorn && <Stat value={born} label="Total Born" />}
+                        {showBorn && <Stat value={viewTotalBorn} label="Total Born" />}
                         {showLosses && <Stat value={totalLoss} label="Total Loss" />}
                         {showSurviving && <Stat value={totalSurviving} label="Total Surviving" />}    
                         {showLinked && <Stat value={linked} label="Total Linked" />}
