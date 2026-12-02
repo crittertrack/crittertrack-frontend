@@ -158,7 +158,7 @@ const surviving = liveBorn === null
         litter.unknownLossesCount
     );
     const postnatalBySex = lossesBySex.map((lossCount, index) => {
-        const cullCount = cullsBySex[index];
+        const cullCount = cullBySex[index];
         const lossVal = lossCount != null ? Number(lossCount) : 0;
         const cullVal = cullCount != null ? Number(cullCount) : 0;
 
