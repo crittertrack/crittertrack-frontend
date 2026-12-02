@@ -156,7 +156,7 @@ const LitterCard = ({
         ? Math.max(
             0,
             born -
-            (stillbornCount || 0) -
+            (stillborn || 0) -
             (lossesCount || 0) -
             (cullsCount || 0)
         )
