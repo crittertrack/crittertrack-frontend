@@ -141,21 +141,12 @@ const cullsBySex = s.cullsBySex || [0, 0, 0];
             return lossVal;
         }
 
-        // No sex-specific data - distribute total postnatal losses by sex ratio of live-born
-        if (s.postnatal !== null && s.liveBorn !== null && s.liveBorn > 0) {
-            // Calculate live-born by sex from the sex-specific data we have
-            const liveBornBySex = bornBySex.map((bornCount, i) => {
-                const stillbornCount = stillbornBySex[i];
-                const bornVal = bornCount != null ? Number(bornCount) : 0;
-                const sbVal = stillbornCount != null ? Number(stillbornCount) : 0;
-                return Math.max(0, bornVal - sbVal);
-            });
-            const totalLiveBorn = liveBornBySex.reduce((sum, v) => sum + v, 0);
-            if (totalLiveBorn > 0) {
-                const sexProportion = (liveBornBySex[index] || 0) / totalLiveBorn;
-                return Math.max(0, s.postnatal * sexProportion);
-            }
-        }
+        // NO proportional distribution by live-born sex ratios.
+        // Culls and losses are separate buckets - do not distribute losses based on sex ratios
+        // unless sex-specific loss counts (maleLossesCount, femaleLossesCount, unknownLossesCount)
+        // are explicitly recorded. Distributing total losses proportionally when only total is known
+        // creates misleading percentages (e.g., 1 loss showing as 15%/33%/52%).
+        // Return null to indicate "not calculated from sex breakdown" when only total losses exist.
 
         // Fall back to total postnatal value / 3 (even distribution) if available
         if (s.postnatal !== null) {

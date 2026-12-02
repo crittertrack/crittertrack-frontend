@@ -158,18 +158,11 @@ const surviving = liveBorn === null
         litter.unknownLossesCount
     );
     const postnatalBySex = lossesBySex.map((lossCount, index) => {
-        const cullCount = cullBySex[index];
         const lossVal = lossCount != null ? Number(lossCount) : 0;
-        const cullVal = cullCount != null ? Number(cullCount) : 0;
 
-        // If we have sex-specific data, use it; otherwise, if total postnatal is available,
-        // distribute proportionally based on recorded losses by sex.
-        if (lossVal > 0 || cullVal > 0) {
-            return Math.max(0, lossVal - cullVal);
-        }
-
-        // No sex-specific data - return null to indicate not calculated from sex breakdown
-        return null;
+        // Postnatal losses by sex - culls are tracked separately as a distinct bucket.
+        // Do NOT subtract culls from losses; keep them as independent categories.
+        return lossVal;
     });
 
     // Weaning: calculate total from recorded sex-specific counts.
