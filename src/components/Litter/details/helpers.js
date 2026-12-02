@@ -83,21 +83,26 @@ export const computeLitterStats = (litter, status) => {
         (cullFemale || 0) +
         (cullUnknown || 0);
 
-    const culls = litter.hasCulls
-        ? numOrNull(litter.cullsCount)
-        : (cullSexRecorded ? cullSexSum : null);
+    const culls = numOrNull(litter.cullsCount);
 
     // Cull breakdown by sex.
 
-    // Original born count.
-    // Extraction toggles do not change these calculations.
-    const totalBorn = storedBorn;
+    // Original born count (from recorded values).
+    // Apply extraction toggles to compute the "effective" total born shown on overview/card.
+    const totalBorn =
+        litter.extractStillbornFromTotal && litter.extractLossesFromTotal
+            ? storedBorn - (Number(stillborn) || 0) - (Number(losses) || 0) - (culls || 0)
+            : litter.extractStillbornFromTotal
+                ? storedBorn - (Number(stillborn) || 0)
+                : litter.extractLossesFromTotal
+                    ? storedBorn - (Number(losses) || 0) - (culls || 0)
+                    : storedBorn;
 
     // Live born = total born minus stillborn.
     // Use Number() to ensure stillborn is a valid number, default to 0 if null/undefined
-    const liveBorn = totalBorn === null
+    const liveBorn = storedBorn === null
         ? null
-        : Math.max(0, totalBorn - (Number(stillborn) || 0));
+        : Math.max(0, storedBorn - (Number(stillborn) || 0));
 
     // Surviving = live born minus ALL postnatal losses AND culls.
 // losses does NOT include culls (they are separate buckets).

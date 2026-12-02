@@ -40,7 +40,7 @@ describe('formFromLitter', () => {
         const fd = formFromLitter({
             sireId_public: 'CTC1', damId_public: 'CTC2', numberBorn: 6, numberWeaned: 4,
             stillborn: 1, losses: 1, pairingDate: '2026-01-02T00:00:00.000Z',
-            maleStillbornCount: 1, hasCulls: true, cullsCount: 1,
+            maleStillbornCount: 1, cullsCount: 1,
             sire: { species: 'Fancy Rat' },
         });
         expect(fd.litterSizeBorn).toBe(6);
@@ -101,9 +101,9 @@ describe('reconcileLitterFormCounts', () => {
         expect(warnings.join(' ')).toMatch(/Stillborn \(5\) exceeds Total Born \(4\)/);
         expect(warnings.join(' ')).toMatch(/Stillborn \+ Losses \+ Weaned \(9\)/);
     });
-    it('warns when culls exceed losses, but only if culls are enabled', () => {
-        expect(reconcileLitterFormCounts(form({ litterSizeBorn: 6, hasCulls: true, cullsCount: 2, lossesCount: 1 })).warnings.join(' ')).toMatch(/Culls \(2\)/);
-        expect(reconcileLitterFormCounts(form({ litterSizeBorn: 6, hasCulls: false, cullsCount: 2, lossesCount: 1 })).warnings).toEqual([]);
+    it('warns when culls exceed losses', () => {
+        expect(reconcileLitterFormCounts(form({ litterSizeBorn: 6, cullsCount: 2, lossesCount: 1 })).warnings.join(' ')).toMatch(/Culls \(2\)/);
+        expect(reconcileLitterFormCounts(form({ litterSizeBorn: 6, cullsCount: 2, lossesCount: 1 })).warnings).toEqual([]);
     });
     it('returns null counts for an empty litter', () => {
         expect(reconcileLitterFormCounts(form()).correctedCounts).toEqual({ maleCount: null, femaleCount: null, unknownCount: null, litterSizeBorn: null, numberBorn: null });
@@ -248,7 +248,6 @@ describe('sex breakdown arithmetic', () => {
             litterSizeBorn: 3,
             unknownLosses: 1,
             lossesCount: 1,
-            hasCulls: true,
             cullsCount: 1,
         });
         const extracted = toggleExtractLosses(base, true);

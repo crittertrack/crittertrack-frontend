@@ -17,7 +17,7 @@ describe('computeLitterStats', () => {
     });
 
     it('does not double count culls inside losses', () => {
-        const s = computeLitterStats({ litterSizeBorn: 10, lossesCount: 3, hasCulls: true, cullsCount: 2, stillbornCount: 1 }, 'born');
+        const s = computeLitterStats({ litterSizeBorn: 10, lossesCount: 3, cullsCount: 2, stillbornCount: 1 }, 'born');
         expect(s.postnatal).toBe(1);
         expect(s.culls).toBe(2);
         expect(s.liveBorn).toBe(9);
@@ -40,7 +40,6 @@ describe('computeLitterStats', () => {
     it('includes cull breakdown by sex', () => {
         const s = computeLitterStats({
             litterSizeBorn: 10,
-            hasCulls: true,
             cullsCount: 3,
             cullMaleCount: 1,
             cullFemaleCount: 1,

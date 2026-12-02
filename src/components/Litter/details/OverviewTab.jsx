@@ -75,10 +75,8 @@ export default function OverviewTab({
             ? 'Date unknown'
             : null;
 
-    // Raw total born count.
-    const totalBorn = stats.totalBorn !== null && stats.totalBorn !== undefined
-        ? stats.totalBorn
-        : null;
+    // Raw total born count (original entered value, before extraction toggles).
+    const rawTotalBorn = litter.litterSizeBorn != null ? Number(litter.litterSizeBorn) : (litter.numberBorn != null ? Number(litter.numberBorn) : null);
 
     // Stillborn count.
     const stillbornCount = litter.stillbornCount != null
@@ -91,9 +89,7 @@ export default function OverviewTab({
         : null;
 
     // Culls count.
-    const cullsCount = litter.hasCulls
-        ? (litter.cullsCount != null ? Number(litter.cullsCount) : null)
-        : null;
+    const cullsCount = litter.cullsCount != null ? Number(litter.cullsCount) : null;
 
     // Total loss = stillborn + losses + culls.
     const totalLoss =
@@ -108,11 +104,11 @@ export default function OverviewTab({
             )
             : null;
 
-    // Total surviving = total born minus stillborn, losses, and culls.
-    const totalSurviving = totalBorn !== null
+    // Total surviving = raw total born minus stillborn, losses, and culls (always from original values).
+    const totalSurviving = rawTotalBorn !== null
         ? Math.max(
             0,
-            totalBorn -
+            rawTotalBorn -
             (stillbornCount || 0) -
             (lossesCount || 0) -
             (cullsCount || 0)
@@ -126,16 +122,16 @@ export default function OverviewTab({
 
     // Total offspring VIEW.
     // Extraction checkboxes affect this overview total only.
-    const viewTotal = totalBorn !== null
+    const viewTotal = rawTotalBorn !== null
         ? (() => {
-            let total = totalBorn;
+            let total = rawTotalBorn;
 
             if (litter.extractStillbornFromTotal && stillbornCount !== null) {
                 total -= stillbornCount;
             }
 
             if (litter.extractLossesFromTotal && lossesCount !== null) {
-                total -= lossesCount;
+                total -= lossesCount + (cullsCount || 0);
             }
 
             return Math.max(0, total);

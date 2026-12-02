@@ -231,9 +231,9 @@ export const setSexCount = (fd, key, value) => {
     return { ...next, litterSizeBorn: orNull(n(next.maleCount) + n(next.femaleCount) + n(next.unknownCount)) || null };
 };
 
-/** Edit one of maleCulls / femaleCulls / unknownCulls / cullsCount; also sets hasCulls: true. */
+/** Edit one of maleCulls / femaleCulls / unknownCulls / cullsCount. */
 export const setCullCount = (fd, key, value) => {
-    const next = { ...fd, [key]: value, hasCulls: true };
+    const next = { ...fd, [key]: value };
     // Also update cullsCount to be the sum of individual cull counts
     const male = n(next.maleCulls), female = n(next.femaleCulls), unknown = n(next.unknownCulls);
     next.cullsCount = orNull(male + female + unknown) || null;
