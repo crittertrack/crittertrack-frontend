@@ -108,14 +108,14 @@ export default function OverviewTab({
             )
             : null;
 
-    // Total surviving = total born minus stillborn and postnatal losses.
-    // Culls are not subtracted from this calculation.
+    // Total surviving = total born minus stillborn, losses, and culls.
     const totalSurviving = totalBorn !== null
         ? Math.max(
             0,
             totalBorn -
             (stillbornCount || 0) -
-            (lossesCount || 0)
+            (lossesCount || 0) -
+            (cullsCount || 0)
         )
         : null;
 
