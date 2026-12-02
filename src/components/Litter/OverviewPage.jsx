@@ -152,12 +152,13 @@ const LitterCard = ({
     // Total surviving = total born - stillborn - losses
     // Culls are not subtracted from this calculation (same as OverviewTab)
     // Use 'born' variable which equals totalBorn (from litterSizeBorn / numberBorn)
-    const totalSurviving = born !== null
+    const totalSurviving = rawTotalBorn !== null
         ? Math.max(
             0,
-            born -
-            (stillborn || 0) -
-            (losses || 0)
+            rawTotalBorn -
+            (stillbornCount || 0) -
+            (lossesCount || 0) -
+            (cullsCount || 0)
         )
         : null;
     const linked = Array.isArray(litter.offspringIds_public)
