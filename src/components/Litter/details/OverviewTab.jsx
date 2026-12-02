@@ -105,16 +105,15 @@ export default function OverviewTab({
             : null;
 
     // Total surviving = raw total born minus stillborn, losses, and culls.
-// Uses original entered values when extract toggles are off,
-// and respects extraction toggles when on (matching computeLitterStats behavior).
+// Always subtracts all three categories regardless of extraction toggle flags,
+// so the litter card total surviving always reflects the effective count.
     const totalSurviving = rawTotalBorn !== null
         ? Math.max(
             0,
             rawTotalBorn -
             (stillbornCount || 0) -
-            (litter.extractLossesFromTotal && lossesCount !== null ? lossesCount : 0) -
-            (litter.extractLossesFromTotal && cullsCount !== null ? cullsCount : 0) -
-            (litter.extractStillbornFromTotal && stillbornCount !== null ? stillbornCount : 0)
+            (lossesCount || 0) -
+            (cullsCount || 0)
         )
         : null;
 
