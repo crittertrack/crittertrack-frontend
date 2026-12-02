@@ -210,11 +210,13 @@ const surviving = liveBorn === null
         weanedState,
         survivalPct,
 
-        stillbornBySex: pick(
-            litter.maleStillbornCount,
-            litter.femaleStillbornCount,
-            litter.unknownStillbornCount
-        ),
+        // stillbornBySex: default null/undefined to 0 so the breakdown shows
+// partial data when some sex-specific stillborn counts are recorded but not others.
+        stillbornBySex: [
+            litter.maleStillbornCount != null ? Number(litter.maleStillbornCount) : 0,
+            litter.femaleStillbornCount != null ? Number(litter.femaleStillbornCount) : 0,
+            litter.unknownStillbornCount != null ? Number(litter.unknownStillbornCount) : 0
+        ],
 
         lossesBySex: pick(
             litter.maleLossesCount,

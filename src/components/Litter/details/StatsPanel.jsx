@@ -113,20 +113,14 @@ export default function StatsPanel({
     const stillbornBySex = s.stillbornBySex || [null, null, null];
 
     // Calculate live-born counts per sex.
+    // Use Number() to default null/undefined to 0 so the breakdown shows
+    // partial data when some sex-specific counts are recorded but not others.
     const liveBornBySex = bornBySex.map((bornCount, index) => {
         const stillbornCount = stillbornBySex[index];
+        const bornVal = bornCount != null ? Number(bornCount) : 0;
+        const stillbornVal = stillbornCount != null ? Number(stillbornCount) : 0;
 
-        if (
-            bornCount === null || bornCount === undefined ||
-            stillbornCount === null || stillbornCount === undefined
-        ) {
-            return null;
-        }
-
-        return Math.max(
-            0,
-            Number(bornCount) - Number(stillbornCount)
-        );
+        return Math.max(0, bornVal - stillbornVal);
     });
 
 const cullsBySex = s.cullsBySex || [0, 0, 0];
@@ -134,41 +128,28 @@ const cullsBySex = s.cullsBySex || [0, 0, 0];
     const lossesBySex = s.lossesBySex || [null, null, null];
 
     // Postnatal losses exclude culls.
+    // Use Number() to default null/undefined to 0 so the breakdown shows
+    // partial data when some sex-specific counts are recorded but not others.
     const postnatalBySex = lossesBySex.map((lossCount, index) => {
         const cullCount = cullsBySex[index];
+        const lossVal = lossCount != null ? Number(lossCount) : 0;
+        const cullVal = cullCount != null ? Number(cullCount) : 0;
 
-        if (
-            lossCount === null || lossCount === undefined ||
-            cullCount === null || cullCount === undefined
-        ) {
-            return null;
-        }
-
-        return Math.max(
-            0,
-            Number(lossCount) - Number(cullCount)
-        );
+        return Math.max(0, lossVal - cullVal);
     });
 
     // Surviving counts per sex.
+    // Use Number() to default null/undefined to 0 so the breakdown shows
+    // partial data when some sex-specific counts are recorded but not others.
     const survivingBySex = bornBySex.map((bornCount, index) => {
         const stillbornCount = stillbornBySex[index];
         const lossCount = lossesBySex[index];
 
-        if (
-            bornCount === null || bornCount === undefined ||
-            stillbornCount === null || stillbornCount === undefined ||
-            lossCount === null || lossCount === undefined
-        ) {
-            return null;
-        }
+        const bornVal = bornCount != null ? Number(bornCount) : 0;
+        const stillbornVal = stillbornCount != null ? Number(stillbornCount) : 0;
+        const lossVal = lossCount != null ? Number(lossCount) : 0;
 
-        return Math.max(
-            0,
-            Number(bornCount) -
-            Number(stillbornCount) -
-            Number(lossCount)
-        );
+        return Math.max(0, bornVal - stillbornVal - lossVal);
     });
 
     const stillbornTitle = eggLaying
