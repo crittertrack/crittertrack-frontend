@@ -104,12 +104,18 @@ export const computeLitterStats = (litter, status) => {
         ? null
         : Math.max(0, storedBorn - (Number(stillborn) || 0));
 
-    // Surviving = live born minus ALL postnatal losses AND culls.
-// losses does NOT include culls (they are separate buckets).
+    // Surviving = live born minus postnatal losses.
+// losses and culls are separate buckets (culls are NOT a subset of losses).
 // Use Number() to ensure losses is a valid number, default to 0 if null/undefined
+// Culls are subtracted later in effectiveSurviving, not in surviving.
+// When extractLossesFromTotal is true, losses are subtracted from totalBorn,
+// but surviving still only subtracts losses (culls tracked separately).
 const surviving = liveBorn === null
     ? null
-    : Math.max(0, liveBorn - (Number(losses) || 0) - (culls || 0));
+    : Math.max(0, liveBorn - (Number(losses) || 0));
+// When extractLossesFromTotal is false, losses are still tracked but not subtracted
+// from the "surviving" count that reflects the effective total.
+// Culls are handled separately via effectiveSurviving.
 
     // Surviving by sex: live born by sex minus stillborn by sex minus losses by sex minus culls by sex.
     // Calculate each sex separately, then normalize with pick().
