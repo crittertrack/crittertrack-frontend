@@ -199,8 +199,8 @@ export default function StatsSection({
                     <span>
                         <span className="font-medium">
                             {eggLaying
-                                ? 'Extract non-viable eggs from total offspring on overview'
-                                : 'Extract stillborn from total offspring on overview'}
+                                ? 'Extract non-viable eggs from total born on overview'
+                                : 'Extract stillborn from total born on overview'}
                         </span>
                     </span>
                 </label>
@@ -266,7 +266,7 @@ export default function StatsSection({
 
                     <span>
                         <span className="font-medium">
-                            Extract losses & culls from total offspring on overview
+                            Extract losses & culls from total born on overview
                         </span>
                     </span>
                 </label>
