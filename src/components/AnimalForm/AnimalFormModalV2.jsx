@@ -3647,6 +3647,35 @@ const AnimalFormModalV2 = ({
             return;
         }
 
+        // Persist an in-progress measurement on Save as well (not only when the
+        // "Add measurement" button is clicked), unless it duplicates an already-saved
+        // record (same date + weight).
+        let growthRecordsToSave = parseJsonArrayField(formData.growthRecords) || [];
+        if (newMeasurement.date && newMeasurement.weight) {
+            const isDuplicate = growthRecordsToSave.some(
+                (rec) => rec.date === newMeasurement.date && String(rec.weight) === String(newMeasurement.weight)
+            );
+            if (!isDuplicate) {
+                const newRecord = {
+                    id: Date.now().toString(),
+                    date: newMeasurement.date,
+                    weight: newMeasurement.weight,
+                    length: newMeasurement.length || null,
+                    height: newMeasurement.height || null,
+                    chestGirth: newMeasurement.chestGirth || null,
+                    bcs: newMeasurement.bcs || null,
+                    notes: newMeasurement.notes || ''
+                };
+                growthRecordsToSave = [...growthRecordsToSave, newRecord];
+                setFormData(prev => ({
+                    ...prev,
+                    growthRecords: growthRecordsToSave,
+                    measurementUnits: measurementUnits
+                }));
+                setNewMeasurement({ date: new Date().toISOString().substring(0, 10), weight: '', length: '', height: '', chestGirth: '', bcs: '', notes: '' });
+            }
+        }
+
         const method = animalToEdit ? 'put' : 'post';
         // Relative path only onSave (handleSaveAnimal) calls apiClient, whose baseURL already
         // includes API_BASE_URL, so prefixing it here too caused a double /api/api/... 404.
@@ -3678,7 +3707,7 @@ const AnimalFormModalV2 = ({
             const primaryImageUrl = finalImageUrls[0] || null;
             const extraImages = finalImageUrls.slice(1);
 
-            const payloadToSave = { ...formData };
+            const payloadToSave = { ...formData, growthRecords: growthRecordsToSave };
             payloadToSave.imageUrl = primaryImageUrl;
             payloadToSave.photoUrl = primaryImageUrl;
             payloadToSave.extraImages = extraImages;
