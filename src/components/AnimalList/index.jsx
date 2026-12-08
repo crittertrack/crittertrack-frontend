@@ -4223,7 +4223,7 @@ useEffect(() => {
         }
     };
 
-    const ReproductiveAnimalBar = ({ animal, onViewAnimal, onEditAnimal, onTransfer, handleReproStatusUpdate }) => {
+    const ReproductiveAnimalBar = ({ animal, onViewAnimal, onTransfer, handleReproStatusUpdate }) => {
         const matingDate = animal.matingDate ? formatDateShort(animal.matingDate) : '✗';
         const dueDate = animal.dueDate ? formatDateShort(animal.dueDate) : '✗';
         const birthDate = animal.birthDate ? formatDateShort(animal.birthDate) : '✗';
@@ -4429,19 +4429,6 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         {t('reproduction.weaned')}
       </span>
     )}
-
-  {/* Edit Animal */}
-  <button
-    onClick={(e) => {
-      e.stopPropagation();
-      onEditAnimal(animal);
-    }}
-    className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"
-    title={t('reproduction.editAnimal')}
-    aria-label={t('reproduction.editAnimal')}
-  >
-    <Edit size={14} />
-  </button>
 </div>
 </div>
 )}
@@ -5530,7 +5517,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                     <div className="text-right pr-2">{t('reproduction.action')}</div>
                                                                 </div>
                                                                 {section.list.map(a => (
-                                                                    <ReproductiveAnimalBar key={a.id_public} animal={a} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} onTransfer={onTransfer} handleReproStatusUpdate={handleReproStatusUpdate} />
+                                                                    <ReproductiveAnimalBar key={a.id_public} animal={a} onViewAnimal={onViewAnimal} onTransfer={onTransfer} handleReproStatusUpdate={handleReproStatusUpdate} />
                                                                 ))}
                                                             </>
                                                         )}

@@ -39,6 +39,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
     const [animalToView, setAnimalToView] = useState<Animal | null>(null);
     const [animalToEdit, setAnimalToEdit] = useState<Animal | null>(null);
     const [animalViewHistory, setAnimalViewHistory] = useState<{ animal: Animal | null, tab: number }[]>([]);
+    const [animalViewSource, setAnimalViewSource] = useState<string | null>(null);
     const [privateAnimalInitialTab, setPrivateAnimalInitialTab] = useState(1);
     const [privateBetaView, setPrivateBetaView] = useState('vertical');
     const [detailViewTab, setDetailViewTab] = useState(1);
@@ -66,7 +67,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
      * Handles fetching latest data and setting up return paths
      */
     const handleViewAnimal = useCallback(
-        (animal: Animal, targetTab = 1, returnTab: number | null = null) => {
+        (animal: Animal, targetTab = 1, returnTab: number | null = null, source: string | null = null) => {
             if (!animal) return;
 
             // Add current animal to history before viewing new one
@@ -82,6 +83,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
             setAnimalToView(animal);
             setAnimalToEdit(null);
             setViewAnimalBreederInfo(null);
+            setAnimalViewSource(source);
 
             // Some entry points (e.g. Archive) pass a slim projection that omits most fields 
             // fetch the full record in the background so the detail view isn't missing data.
@@ -166,6 +168,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
         setAnimalToView(null);
         setAnimalToEdit(null);
         setAnimalViewHistory([]);
+            setAnimalViewSource(null);
         setPrivateAnimalInitialTab(1);
         setSireData(null);
         setDamData(null);
@@ -483,6 +486,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
         animalToEdit,
         setAnimalToEdit,
         animalViewHistory,
+        animalViewSource,
         setAnimalViewHistory,
 
         // Tab/Layout States
