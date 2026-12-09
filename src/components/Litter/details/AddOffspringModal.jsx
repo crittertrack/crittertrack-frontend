@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import apiClient from '../../../utils/apiClient';
 import { getLitterAppearanceFields } from '../../../utils/litterSpeciesPresentation';
 
 const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, speciesOptions = [] }) => {
+    const { t } = useTranslation();
     const [mode, setMode] = useState('quick');
     const [name, setName] = useState('');
     const [gender, setGender] = useState('Unknown');
@@ -39,13 +42,13 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
         setError('');
         apiClient.get('/animals')
             .then(res => {
-                if (!Array.isArray(res.data)) throw new Error('Animal list response was invalid.');
+                if (!Array.isArray(res.data)) throw new Error(i18n.t('litters.details.addOffspring.errInvalidList'));
                 if (!cancelled) setAnimals(res.data);
             })
             .catch(err => {
                 if (!cancelled) {
                     animalsRequestStarted.current = false;
-                    setError(err.response?.data?.message || err.message || 'Failed to load animals.');
+                    setError(err.response?.data?.message || err.message || i18n.t('litters.details.addOffspring.errLoad'));
                 }
             })
             .finally(() => {
@@ -70,11 +73,11 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
     const saveAnimalLink = async (animal, isNew = false) => {
         const animalId = animal.id_public;
         if (!animalId || !litter?._id) {
-            setError('This animal or litter is missing an ID, so it cannot be linked.');
+            setError(t('litters.details.addOffspring.errMissingId'));
             return;
         }
         if (species && animal.species !== species) {
-            setError(`Only ${species} animals can be linked to this litter.`);
+            setError(t('litters.details.addOffspring.errSpecies', { species }));
             return;
         }
         setSavingId(animalId);
@@ -101,8 +104,8 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
         } catch (err) {
             console.error('[AddOffspringModal]', err);
             setError(err.response?.data?.message || (isNew
-                ? 'The animal was created, but it could not be linked to this litter.'
-                : 'Failed to link this animal to the litter.'));
+                ? t('litters.details.addOffspring.errCreatedNotLinked')
+                : t('litters.details.addOffspring.errLink')));
         } finally {
             setSavingId(null);
         }
@@ -111,11 +114,11 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
     const handleQuickAdd = async (event) => {
         event.preventDefault();
         if (!name.trim()) {
-            setError('Enter a name for the offspring.');
+            setError(t('litters.details.addOffspring.errName'));
             return;
         }
         if (!species) {
-            setError('The litter does not have a species. Add the species to the litter or its parents before creating offspring.');
+            setError(t('litters.details.addOffspring.errNoSpecies'));
             return;
         }
         const animal = {
@@ -137,11 +140,11 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
         setError('');
         try {
             const res = await apiClient.post('/animals', animal);
-            if (!res.data?.id_public) throw new Error('Animal was created without a public ID.');
+            if (!res.data?.id_public) throw new Error(t('litters.details.addOffspring.errNoId'));
             await saveAnimalLink(res.data, true);
         } catch (err) {
             console.error('[AddOffspringModal]', err);
-            setError(err.response?.data?.message || err.message || 'Failed to create offspring.');
+            setError(err.response?.data?.message || err.message || t('litters.details.addOffspring.errCreate'));
             setSavingId(null);
         }
     };
@@ -150,27 +153,27 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="add-offspring-title">
             <div className="bg-white dark:bg-dark-card-bg rounded-lg p-4 w-full max-w-md max-h-[90vh] overflow-y-auto space-y-3">
                 <div className="flex items-center justify-between">
-                    <h2 id="add-offspring-title" className="text-base font-semibold">Add Offspring</h2>
-                    <button type="button" onClick={onClose} className="px-2 py-1 text-sm">Close</button>
+                    <h2 id="add-offspring-title" className="text-base font-semibold">{t('litters.details.addOffspring.title')}</h2>
+                    <button type="button" onClick={onClose} className="px-2 py-1 text-sm">{t('litters.details.addOffspring.close')}</button>
                 </div>
                 <div className="flex gap-2">
-                    <button type="button" onClick={() => { setMode('quick'); setError(''); }} className={`px-3 py-1 text-sm rounded ${mode === 'quick' ? 'bg-primary text-black' : 'border'}`}>Quick Add</button>
-                    <button type="button" onClick={() => { setMode('link'); setError(''); }} className={`px-3 py-1 text-sm rounded ${mode === 'link' ? 'bg-primary text-black' : 'border'}`}>Quick Link</button>
+                    <button type="button" onClick={() => { setMode('quick'); setError(''); }} className={`px-3 py-1 text-sm rounded ${mode === 'quick' ? 'bg-primary text-black' : 'border'}`}>{t('litters.details.addOffspring.quick')}</button>
+                    <button type="button" onClick={() => { setMode('link'); setError(''); }} className={`px-3 py-1 text-sm rounded ${mode === 'link' ? 'bg-primary text-black' : 'border'}`}>{t('litters.details.addOffspring.link')}</button>
                 </div>
                 {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
                 {mode === 'quick' ? (
                     <form onSubmit={handleQuickAdd} className="space-y-3">
                         <label className="block text-xs font-medium">
-                            Name *
-                            <input value={name} onChange={e => setName(e.target.value)} placeholder="Name" className="mt-1 w-full border rounded px-2 py-1 text-sm" required />
+                            {t('litters.details.addOffspring.name')}
+                            <input value={name} onChange={e => setName(e.target.value)} placeholder={t('litters.details.addOffspring.namePlaceholder')} className="mt-1 w-full border rounded px-2 py-1 text-sm" required />
                         </label>
                         <label className="block text-xs font-medium">
-                            Gender
+                            {t('litters.details.addOffspring.gender')}
                             <select value={gender} onChange={e => setGender(e.target.value)} className="mt-1 w-full border rounded px-2 py-1 text-sm">
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Intersex">Intersex</option>
-                                <option value="Unknown">Unknown</option>
+                                <option value="Male">{t('animalList.male')}</option>
+                                <option value="Female">{t('animalList.female')}</option>
+                                <option value="Intersex">{t('animalList.intersex')}</option>
+                                <option value="Unknown">{t('animalList.unknown')}</option>
                             </select>
                         </label>
                         {appearanceFields.map(({ key, label }) => (
@@ -185,31 +188,31 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
                                 />
                             </label>
                         ))}
-                        <p className="text-xs text-gray-500">Species, birth date, sire, and dam are taken from this litter.</p>
+                        <p className="text-xs text-gray-500">{t('litters.details.addOffspring.inherited')}</p>
                         <div className="flex justify-end gap-2">
-                            <button type="button" onClick={onClose} className="px-3 py-1 text-sm">Cancel</button>
+                            <button type="button" onClick={onClose} className="px-3 py-1 text-sm">{t('litters.details.addOffspring.cancel')}</button>
                             <button type="submit" disabled={savingId !== null} className="px-3 py-1 text-sm rounded bg-primary text-black disabled:opacity-50">
-                                {savingId === 'new' ? <Loader2 className="inline animate-spin" size={14} /> : 'Add'}
+                                {savingId === 'new' ? <Loader2 className="inline animate-spin" size={14} /> : t('litters.details.addOffspring.add')}
                             </button>
                         </div>
                     </form>
                 ) : (
                     <>
-                        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search animals" aria-label="Search animals" className="w-full border rounded px-2 py-1 text-sm" />
+                        <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('litters.details.addOffspring.search')} aria-label={t('litters.details.addOffspring.search')} className="w-full border rounded px-2 py-1 text-sm" />
                         <div className="max-h-60 overflow-auto space-y-2">
                             {animalsLoading ? (
-                                <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="animate-spin" size={16} /> Loading animals…</p>
+                                <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="animate-spin" size={16} /> {t('litters.details.addOffspring.loading')}</p>
                             ) : candidates.length ? candidates.map(animal => (
                                 <div key={animal.id_public} className="flex items-center justify-between border rounded px-2 py-1 text-sm">
                                     <span>{animal.name || animal.id_public} <span className="text-xs text-gray-500">{animal.species}</span></span>
                                     <button type="button" disabled={savingId !== null} onClick={() => saveAnimalLink(animal)} className="text-xs text-primary disabled:opacity-50">
-                                        {savingId === animal.id_public ? <Loader2 className="animate-spin" size={14} /> : 'Link'}
+                                        {savingId === animal.id_public ? <Loader2 className="animate-spin" size={14} /> : t('litters.details.addOffspring.linkBtn')}
                                     </button>
                                 </div>
-                            )) : !error && <p className="text-sm text-gray-500">No unlinked animals found.</p>}
+                            )) : !error && <p className="text-sm text-gray-500">{t('litters.details.addOffspring.none')}</p>}
                         </div>
                         <div className="flex justify-end">
-                            <button type="button" onClick={onClose} className="px-3 py-1 text-sm">Done</button>
+                            <button type="button" onClick={onClose} className="px-3 py-1 text-sm">{t('litters.details.addOffspring.done')}</button>
                         </div>
                     </>
                 )}

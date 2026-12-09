@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import apiClient from '../../../utils/apiClient';
+import '../../../i18n';
 import GeneticsTab from './GeneticsTab';
 
 jest.mock('../../../utils/apiClient', () => ({

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
 import {
     computeConfirmedOffspringTraits,
@@ -7,12 +8,15 @@ import {
     computeGeneticDiscoveries,
 } from '../../../utils/expectedOffspring';
 
-const Field = ({ label, value }) => (
+const Field = ({ label, value }) => {
+    const { t } = useTranslation();
+    return (
     <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-dark-border last:border-0">
         <span className="text-sm text-gray-600 dark:text-dark-text-secondary">{label}</span>
-        <span className="text-sm font-medium text-gray-900 dark:text-dark-text">{value ?? 'Not applicable'}</span>
+        <span className="text-sm font-medium text-gray-900 dark:text-dark-text">{value ?? t('litters.details.genetics.notApplicable')}</span>
     </div>
-);
+    );
+};
 
 const PercentBar = ({ value }) => (
     <div className="flex items-center gap-2 w-full">
@@ -24,8 +28,11 @@ const PercentBar = ({ value }) => (
 );
 
 const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBreedingLines = {} }) => {
+    const { t } = useTranslation();
+    // Recommendation parents come from expectedOffspring.js as English 'Sire' / 'Dam' / 'Sire or Dam'.
+    const parentName = (p) => ({ Sire: t('litters.details.genetics.sire'), Dam: t('litters.details.genetics.dam'), 'Sire or Dam': t('litters.details.genetics.sireOrDam') }[p] || p);
     const [showAllAncestors, setShowAllAncestors] = useState(false);
-    const [parentCodesError, setParentCodesError] = useState('');
+    const [parentCodesError, setParentCodesError] = useState(false);
     const [parentCodesRetry, setParentCodesRetry] = useState(0);
     const sire = litter?.sire || {};
     const dam = litter?.dam || {};
@@ -39,14 +46,14 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
     const sireLines = resolveLines(sireId);
     const damLines = resolveLines(damId);
     const shared = sireLines.filter(l => damLines.includes(l));
-    let lineType = 'Undetermined';
+    let lineType = 'undetermined';
     if (sireLines.length && damLines.length) {
         if (sireLines.length === damLines.length && sireLines.every(l => damLines.includes(l))) {
-            lineType = 'Full Linebred';
+            lineType = 'fullLinebred';
         } else if (shared.length) {
-            lineType = 'Partial Linebred';
+            lineType = 'partialLinebred';
         } else {
-            lineType = 'Outcross';
+            lineType = 'outcross';
         }
     }
     const ancestors = litter?.commonAncestors || [];
@@ -71,7 +78,7 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
 
         setSireGeneticCode(sireGeneticCodeFromLitter);
         setDamGeneticCode(damGeneticCodeFromLitter);
-        setParentCodesError('');
+        setParentCodesError(false);
         Promise.all([
             fetchParentCode(sireId, sireGeneticCodeFromLitter),
             fetchParentCode(damId, damGeneticCodeFromLitter),
@@ -82,7 +89,7 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
         }).catch((error) => {
             if (cancelled) return;
             console.error('Error fetching parent genetic codes:', error);
-            setParentCodesError('Could not load one or both parent genetic codes.');
+            setParentCodesError(true);
         });
 
         return () => {
@@ -153,38 +160,38 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
         <div data-testid="tab-genetics" className="space-y-6">
             {parentCodesError && (
                 <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm text-red-700 dark:text-red-300">
-                    <span>{parentCodesError}</span>
-                    <button type="button" onClick={() => setParentCodesRetry(value => value + 1)} className="underline">Retry</button>
+                    <span>{t('litters.details.genetics.loadError')}</span>
+                    <button type="button" onClick={() => setParentCodesRetry(value => value + 1)} className="underline">{t('litters.details.genetics.retry')}</button>
                 </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">COI & AVK</h3>
-                    <Field label="Sire COI" value={sire.inbreedingCoefficient != null ? `${sire.inbreedingCoefficient}%` : null} />
-                    <Field label="Dam COI" value={dam.inbreedingCoefficient != null ? `${dam.inbreedingCoefficient}%` : null} />
-                    <Field label="Expected offspring COI" value={litter?.inbreedingCoefficient != null ? `${Number(litter.inbreedingCoefficient).toFixed(2)}%` : null} />
-                    <Field label="Sire AVK" value={sire.avgKinship != null ? `${Number(sire.avgKinship).toFixed(2)}%` : null} />
-                    <Field label="Dam AVK" value={dam.avgKinship != null ? `${Number(dam.avgKinship).toFixed(2)}%` : null} />
-                    <Field label="Calculation depth" value={litter?.pedigreeGenerations != null ? `${litter.pedigreeGenerations} generations` : null} />
+                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.coiTitle')}</h3>
+                    <Field label={t('litters.details.genetics.sireCoi')} value={sire.inbreedingCoefficient != null ? `${sire.inbreedingCoefficient}%` : null} />
+                    <Field label={t('litters.details.genetics.damCoi')} value={dam.inbreedingCoefficient != null ? `${dam.inbreedingCoefficient}%` : null} />
+                    <Field label={t('litters.details.genetics.expectedCoi')} value={litter?.inbreedingCoefficient != null ? `${Number(litter.inbreedingCoefficient).toFixed(2)}%` : null} />
+                    <Field label={t('litters.details.genetics.sireAvk')} value={sire.avgKinship != null ? `${Number(sire.avgKinship).toFixed(2)}%` : null} />
+                    <Field label={t('litters.details.genetics.damAvk')} value={dam.avgKinship != null ? `${Number(dam.avgKinship).toFixed(2)}%` : null} />
+                    <Field label={t('litters.details.genetics.depth')} value={litter?.pedigreeGenerations != null ? t('litters.details.genetics.generations', { count: litter.pedigreeGenerations }) : null} />
                 </div>
                 <div className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">Breeding Lines</h3>
-                    <Field label="Line Type" value={lineType} />
-                    <Field label="Shared Lines" value={shared.length ? shared.join(', ') : null} />
-                    <Field label="Sire Lines" value={sireLines.length ? sireLines.join(', ') : null} />
-                    <Field label="Dam Lines" value={damLines.length ? damLines.join(', ') : null} />
+                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.linesTitle')}</h3>
+                    <Field label={t('litters.details.genetics.lineType')} value={t(`litters.details.genetics.type_${lineType}`)} />
+                    <Field label={t('litters.details.genetics.sharedLines')} value={shared.length ? shared.join(', ') : null} />
+                    <Field label={t('litters.details.genetics.sireLines')} value={sireLines.length ? sireLines.join(', ') : null} />
+                    <Field label={t('litters.details.genetics.damLines')} value={damLines.length ? damLines.join(', ') : null} />
                 </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">Common Ancestors</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.ancestorsTitle')}</h3>
                     {ancestors.length === 0 ? (
-                        <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">No common ancestors recorded.</div>
+                        <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.details.genetics.noAncestors')}</div>
                     ) : (
                         <>
                             <div className="grid grid-cols-4 text-xs font-semibold text-gray-500 dark:text-dark-text-muted border-b border-gray-200 dark:border-dark-border pb-1 mb-1">
-                                <span>Ancestor</span><span>Generations</span><span>Occurrences</span><span>Contribution</span>
+                                <span>{t('litters.details.genetics.colAncestor')}</span><span>{t('litters.details.genetics.colGenerations')}</span><span>{t('litters.details.genetics.colOccurrences')}</span><span>{t('litters.details.genetics.colContribution')}</span>
                             </div>
                             {visibleAncestors.map((a, i) => (
                                 <div key={a.id_public || i} className="grid grid-cols-4 text-sm py-1.5 border-b border-gray-100 dark:border-dark-border last:border-0">
@@ -197,24 +204,24 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
                             {ancestors.length > 5 && (
                                 <button type="button" onClick={() => setShowAllAncestors(v => !v)} className="mt-2 text-sm text-primary dark:text-dark-primary flex items-center gap-1">
                                     {showAllAncestors ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                                    {showAllAncestors ? 'Show less' : `Show all (${ancestors.length})`}
+                                    {showAllAncestors ? t('litters.details.genetics.showLess') : t('litters.details.genetics.showAll', { count: ancestors.length })}
                                 </button>
                             )}
                         </>
                     )}
                 </div>
                 <div className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">Genetic Discoveries</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.discoveriesTitle')}</h3>
                     {geneticDiscoveries.length === 0 ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">
                             {geneticDiscoveriesSupported
-                                ? 'No confirmed offspring traits differ from the expected traits.'
-                                : 'Genetic discovery comparisons for this species are coming in a future release.'}
+                                ? t('litters.details.genetics.noDiscoveries')
+                                : t('litters.details.genetics.discoveriesSoon')}
                         </div>
                     ) : (
                         <div className="space-y-3">
                             <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                These confirmed traits were not predicted. Review the suggested parent genetic-code updates.
+                                {t('litters.details.genetics.discoveriesIntro')}
                             </p>
                             {geneticDiscoveries.map((discovery) => (
                                 <div key={discovery.trait} className="rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/20 p-3">
@@ -229,12 +236,12 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
                                                     className="flex flex-wrap items-center gap-2 rounded-md border border-white/80 dark:border-dark-border bg-white/80 dark:bg-dark-card-bg px-2.5 py-2 text-xs"
                                                 >
                                                     <span className="font-medium text-gray-700 dark:text-dark-text-secondary">
-                                                        Review {recommendation.parent} genetic code
+                                                        {t('litters.details.genetics.review', { parent: parentName(recommendation.parent) })}
                                                     </span>
                                                     {recommendation.genotype && (
                                                         <span className="inline-flex items-center gap-1.5">
                                                             <span className="text-gray-500 dark:text-dark-text-muted">
-                                                                {recommendation.locus} locus
+                                                                {t('litters.details.genetics.locus', { locus: recommendation.locus })}
                                                             </span>
                                                             <code className="rounded bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 font-semibold text-indigo-800 dark:text-indigo-200">
                                                                 {recommendation.genotype}
@@ -251,7 +258,7 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
                                         </ul>
                                     ) : (
                                         <p className="mt-2 rounded-md border border-white/80 dark:border-dark-border bg-white/80 dark:bg-dark-card-bg px-2.5 py-2 text-xs text-gray-500 dark:text-dark-text-muted">
-                                            Appearance-based discovery; offspring genetic code is needed to suggest parent updates.
+                                            {t('litters.details.genetics.appearanceOnly')}
                                         </p>
                                     )}
                                 </div>
@@ -263,27 +270,27 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">Expected Offspring</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.expectedTitle')}</h3>
                     {!offspringCalculationsSupported ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">
                             Genetic calculations for this species are coming in a future release.
                         </div>
                     ) : expectedTraits.length === 0 ? (
-                        <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">No expected traits recorded.</div>
-                    ) : expectedTraits.map((t, i) => (
+                        <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.details.genetics.noExpected')}</div>
+                    ) : expectedTraits.map((trait, i) => (
                         <div key={i} className="py-2">
                             <div className="text-sm mb-1">
-                                <span className="text-gray-700 dark:text-dark-text-secondary">{t.trait || t.name}</span>
-                                {t.gene && <span className="ml-1 italic text-gray-500 dark:text-dark-text-muted">{t.gene}</span>}
+                                <span className="text-gray-700 dark:text-dark-text-secondary">{trait.trait || trait.name}</span>
+                                {trait.gene && <span className="ml-1 italic text-gray-500 dark:text-dark-text-muted">{trait.gene}</span>}
                             </div>
-                            <PercentBar value={t.probability} />
+                            <PercentBar value={trait.probability} />
                         </div>
                     ))}
                 </div>
                 <div className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">Confirmed Offspring</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.confirmedTitle')}</h3>
                     <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2">
-                        Observed traits from {offspring.length} linked offspring.
+                        {t('litters.details.genetics.observed', { count: offspring.length })}
                     </p>
                     {!offspringCalculationsSupported ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">
@@ -292,16 +299,16 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
                     ) : confirmedTraits.length === 0 ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">
                             {offspring.length
-                                ? 'No appearance traits or genetic codes are recorded for these offspring.'
-                                : 'No linked offspring recorded.'}
+                                ? t('litters.details.genetics.noConfirmedTraits')
+                                : t('litters.details.genetics.noLinked')}
                         </div>
-                    ) : confirmedTraits.map((t, i) => (
+                    ) : confirmedTraits.map((trait, i) => (
                         <div key={i} className="py-2">
                             <div className="text-sm mb-1">
-                                <span className="text-gray-700 dark:text-dark-text-secondary">{t.trait || t.name}</span>
-                                {t.gene && <span className="ml-1 italic text-gray-500 dark:text-dark-text-muted">{t.gene}</span>}
+                                <span className="text-gray-700 dark:text-dark-text-secondary">{trait.trait || trait.name}</span>
+                                {trait.gene && <span className="ml-1 italic text-gray-500 dark:text-dark-text-muted">{trait.gene}</span>}
                             </div>
-                            <PercentBar value={t.percentage} />
+                            <PercentBar value={trait.percentage} />
                         </div>
                     ))}
                 </div>
