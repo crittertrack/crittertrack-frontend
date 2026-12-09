@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { Loader2, Rss, ChevronDown, ChevronUp, BarChart2, Info } from 'lucide-react';
 import { BroadcastPoll } from './Community/Banners';
@@ -6,9 +7,10 @@ import { renderRichText, SmartLink } from '../utils/richText';
 import InfoButton from './shared/InfoButton';
 
 const NewsItem = ({ item, isExpanded, onToggle, API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const isPoll = item.broadcastType === 'poll' || item.type === 'poll';
     const isAnnouncement = item.broadcastType === 'announcement' || item.type === 'announcement';
-    const title = isPoll ? (item.pollQuestion || item.title) : (item.title || 'Announcement');
+    const title = isPoll ? (item.pollQuestion || item.title) : (item.title || t('news.announcement'));
 
     const getCardStyles = () => {
         if (isPoll) {
@@ -70,7 +72,7 @@ const NewsItem = ({ item, isExpanded, onToggle, API_BASE_URL, authToken }) => {
                             {item.link && (
                                 <div className="mt-2">
                                     <SmartLink url={item.link} className="text-xs text-blue-600 hover:underline inline-block">
-                                        Read more
+                                        {t('news.readMore')}
                                     </SmartLink>
                                 </div>
                             )}
@@ -83,6 +85,7 @@ const NewsItem = ({ item, isExpanded, onToggle, API_BASE_URL, authToken }) => {
 };
 
 const NewsSection = ({ API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const [news, setNews] = useState([]);
     const [loading, setLoading] = useState(true);
     const [expandedItemId, setExpandedItemId] = useState(null);
@@ -131,9 +134,9 @@ const NewsSection = ({ API_BASE_URL, authToken }) => {
         <div className="p-4 h-full flex flex-col bg-white dark:bg-dark-card-bg">
             <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2 mb-4 flex-shrink-0">
                 <Rss className="text-orange-500" />
-                News & Announcements
-                <InfoButton title="News & Announcements" lessonId="community-news">
-                    <p>Announcements and polls from the CritterTrack team. Dismissed announcements stay hidden.</p>
+                {t('news.title')}
+                <InfoButton title={t('news.title')} lessonId="community-news">
+                    <p>{t('news.info')}</p>
                 </InfoButton>
             </h2>
             <div className="flex-grow overflow-y-auto -mr-4 pr-4">
@@ -154,7 +157,7 @@ const NewsSection = ({ API_BASE_URL, authToken }) => {
                             />
                         ))}
                     </div>
-                ) : <div className="text-center py-8 bg-gray-50 dark:bg-dark-surface rounded-lg h-full flex items-center justify-center"><p className="text-gray-500 dark:text-dark-text-muted">No news to display at the moment.</p></div>}
+                ) : <div className="text-center py-8 bg-gray-50 dark:bg-dark-surface rounded-lg h-full flex items-center justify-center"><p className="text-gray-500 dark:text-dark-text-muted">{t('news.empty')}</p></div>}
             </div>
         </div>
     );

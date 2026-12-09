@@ -10,8 +10,12 @@ import { parseLocalDate } from '../../utils/dateFormatter';
 import { GROOMING_SCHEDULE_DEFS, TRAINING_SCHEDULE_DEFS } from '../../utils/scheduleFieldDefs';
 import { getUserKey } from '../../utils/userKey';
 import InfoButton from '../shared/InfoButton';
+import { useTranslation } from 'react-i18next';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const CalendarPage = ({ authToken, API_BASE_URL }) => {
+    const { t, i18n } = useTranslation();
+    const lang = i18n.resolvedLanguage || i18n.language || 'en';
     const [calendarMonth, setCalendarMonth] = useState(() => { const d = new Date(); d.setDate(1); return d; });
     const [calendarTooltip, setCalendarTooltip] = useState(null);
     const [calendarQuery, setCalendarQuery] = useState('');
@@ -93,27 +97,27 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     })();
 
     const typeStyles = {
-        planned:     { bg: 'bg-indigo-100 dark:bg-indigo-900/30 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 text-indigo-800 dark:text-indigo-300 border border-dashed border-indigo-400 dark:border-indigo-700/60', dot: 'bg-indigo-400', label: 'Planned Mating', Icon: CalendarPlus },
-        mated:       { bg: 'bg-sky-100 dark:bg-sky-900/30 hover:bg-sky-200 dark:hover:bg-sky-900/50 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700/60', dot: 'bg-sky-400', label: 'Mated', Icon: Hourglass },
-        due:         { bg: 'bg-amber-100 dark:bg-amber-900/30 hover:bg-amber-200 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60', dot: 'bg-amber-400', label: 'Due', Icon: BellRing },
-        born:        { bg: 'bg-violet-100 dark:bg-violet-900/30 hover:bg-violet-200 dark:hover:bg-violet-900/50 text-violet-800 dark:text-violet-300 border border-violet-500 dark:border-violet-700/60', dot: 'bg-violet-500', label: 'Born', Icon: Cake },
-        weaned:      { bg: 'bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700/60', dot: 'bg-blue-400', label: 'Weaned', Icon: Rainbow },
-        birthday:    { bg: 'bg-pink-100 dark:bg-pink-900/30 hover:bg-pink-200 dark:hover:bg-pink-900/50 text-pink-800 dark:text-pink-300 border border-pink-300 dark:border-pink-700/60', dot: 'bg-pink-400', label: 'Birthdate', Icon: PartyPopper },
-        feeding:     { bg: 'bg-orange-100 dark:bg-orange-900/30 hover:bg-orange-200 dark:hover:bg-orange-900/50 text-orange-800 dark:text-orange-300 border border-orange-300 dark:border-orange-700/60', dot: 'bg-orange-400', label: 'Feeding Due', Icon: UtensilsCrossed },
-        grooming:    { bg: 'bg-teal-100 dark:bg-teal-900/30 hover:bg-teal-200 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700/60', dot: 'bg-teal-400', label: 'Grooming/Special Care', Icon: Scissors },
-        training:    { bg: 'bg-emerald-100 dark:bg-emerald-900/30 hover:bg-emerald-200 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60', dot: 'bg-emerald-400', label: 'Training', Icon: Dumbbell },
-        health:      { bg: 'bg-rose-100 dark:bg-rose-900/30 hover:bg-rose-200 dark:hover:bg-rose-900/50 text-rose-800 dark:text-rose-300 border border-rose-400 dark:border-rose-700/60', dot: 'bg-rose-500', label: 'Health', Icon: HeartPulse },
-        maintenance: { bg: 'bg-yellow-100 dark:bg-yellow-900/30 hover:bg-yellow-200 dark:hover:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300 border border-yellow-400 dark:border-yellow-700/60', dot: 'bg-yellow-400', label: 'Maintenance', Icon: Wrench },
-        caretask:    { bg: 'bg-cyan-100 dark:bg-cyan-900/30 hover:bg-cyan-200 dark:hover:bg-cyan-900/50 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700/60', dot: 'bg-cyan-400', label: 'Care Task', Icon: HandCoins },
-        supply:      { bg: 'bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-700/60', dot: 'bg-red-400', label: 'Supply Order', Icon: Package },
-        milestone:   { bg: 'bg-lime-100 dark:bg-lime-900/30 hover:bg-lime-200 dark:hover:bg-lime-900/50 text-lime-800 dark:text-lime-300 border border-lime-300 dark:border-lime-700/60', dot: 'bg-lime-400', label: 'Milestone', Icon: Bell },
+        planned:     { bg: 'bg-indigo-100 dark:bg-indigo-900/30 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 text-indigo-800 dark:text-indigo-300 border border-dashed border-indigo-400 dark:border-indigo-700/60', dot: 'bg-indigo-400', label: t('calendar.types.planned'), Icon: CalendarPlus },
+        mated:       { bg: 'bg-sky-100 dark:bg-sky-900/30 hover:bg-sky-200 dark:hover:bg-sky-900/50 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700/60', dot: 'bg-sky-400', label: t('calendar.types.mated'), Icon: Hourglass },
+        due:         { bg: 'bg-amber-100 dark:bg-amber-900/30 hover:bg-amber-200 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60', dot: 'bg-amber-400', label: t('calendar.types.due'), Icon: BellRing },
+        born:        { bg: 'bg-violet-100 dark:bg-violet-900/30 hover:bg-violet-200 dark:hover:bg-violet-900/50 text-violet-800 dark:text-violet-300 border border-violet-500 dark:border-violet-700/60', dot: 'bg-violet-500', label: t('calendar.types.born'), Icon: Cake },
+        weaned:      { bg: 'bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700/60', dot: 'bg-blue-400', label: t('calendar.types.weaned'), Icon: Rainbow },
+        birthday:    { bg: 'bg-pink-100 dark:bg-pink-900/30 hover:bg-pink-200 dark:hover:bg-pink-900/50 text-pink-800 dark:text-pink-300 border border-pink-300 dark:border-pink-700/60', dot: 'bg-pink-400', label: t('calendar.types.birthday'), Icon: PartyPopper },
+        feeding:     { bg: 'bg-orange-100 dark:bg-orange-900/30 hover:bg-orange-200 dark:hover:bg-orange-900/50 text-orange-800 dark:text-orange-300 border border-orange-300 dark:border-orange-700/60', dot: 'bg-orange-400', label: t('calendar.types.feeding'), Icon: UtensilsCrossed },
+        grooming:    { bg: 'bg-teal-100 dark:bg-teal-900/30 hover:bg-teal-200 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700/60', dot: 'bg-teal-400', label: t('calendar.types.grooming'), Icon: Scissors },
+        training:    { bg: 'bg-emerald-100 dark:bg-emerald-900/30 hover:bg-emerald-200 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60', dot: 'bg-emerald-400', label: t('calendar.types.training'), Icon: Dumbbell },
+        health:      { bg: 'bg-rose-100 dark:bg-rose-900/30 hover:bg-rose-200 dark:hover:bg-rose-900/50 text-rose-800 dark:text-rose-300 border border-rose-400 dark:border-rose-700/60', dot: 'bg-rose-500', label: t('calendar.types.health'), Icon: HeartPulse },
+        maintenance: { bg: 'bg-yellow-100 dark:bg-yellow-900/30 hover:bg-yellow-200 dark:hover:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300 border border-yellow-400 dark:border-yellow-700/60', dot: 'bg-yellow-400', label: t('calendar.types.maintenance'), Icon: Wrench },
+        caretask:    { bg: 'bg-cyan-100 dark:bg-cyan-900/30 hover:bg-cyan-200 dark:hover:bg-cyan-900/50 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700/60', dot: 'bg-cyan-400', label: t('calendar.types.caretask'), Icon: HandCoins },
+        supply:      { bg: 'bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-700/60', dot: 'bg-red-400', label: t('calendar.types.supply'), Icon: Package },
+        milestone:   { bg: 'bg-lime-100 dark:bg-lime-900/30 hover:bg-lime-200 dark:hover:bg-lime-900/50 text-lime-800 dark:text-lime-300 border border-lime-300 dark:border-lime-700/60', dot: 'bg-lime-400', label: t('calendar.types.milestone'), Icon: Bell },
     };
 
     const fmtD = (v) => {
         if (!v) return null;
-        try { const d = new Date(v); if (isNaN(d)) return null; return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch(e) { return null; }
+        try { const d = new Date(v); if (isNaN(d)) return null; return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); } catch(e) { return null; }
     };
-    const getAnimalDisplayName = (a) => [a.prefix, a.name, a.suffix].filter(Boolean).join(' ') || a.id_public || 'Unknown';
+    const getAnimalDisplayName = (a) => [a.prefix, a.name, a.suffix].filter(Boolean).join(' ') || a.id_public || t('calendar.unknown');
     const getParentDisplayName = (parentObj, parentIdPublic) => {
         if (parentObj && (parentObj.prefix || parentObj.name || parentObj.suffix)) {
             return [parentObj.prefix, parentObj.name, parentObj.suffix].filter(Boolean).join(' ');
@@ -136,23 +140,23 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         const years = Math.floor(ageDays / 365);
         const months = Math.floor((ageDays % 365) / 30);
         const days = ageDays % 30;
-        if (years > 0) return `${years}y ${months}m ${days}d`;
-        if (months > 0) return `${months}m ${days}d`;
-        return `${days}d`;
+        if (years > 0) return t('calendar.ageYMD', { years, months, days });
+        if (months > 0) return t('calendar.ageMD', { months, days });
+        return t('calendar.ageD', { days });
     };
     const getDueStatusText = (expectedDueDate) => {
-        if (!expectedDueDate) return 'Due';
+        if (!expectedDueDate) return t('calendar.dueLabel');
         const due = parseLocalDate(expectedDueDate);
-        if (isNaN(due)) return 'Due';
+        if (isNaN(due)) return t('calendar.dueLabel');
         const now = new Date();
         now.setHours(0, 0, 0, 0);
         due.setHours(0, 0, 0, 0);
         const diff = Math.round((due - now) / 86400000);
-        if (diff > 0) return `Due in ${diff}d`;
-        if (diff === 0) return 'Due today';
-        return `${Math.abs(diff)}d overdue`;
+        if (diff > 0) return t('calendar.dueIn', { count: diff });
+        if (diff === 0) return t('calendar.dueToday');
+        return t('calendar.overdueD', { count: Math.abs(diff) });
     };
-    const getLitterName = (l) => l.breedingPairCodeName || l.litter_id_public || 'Unnamed Litter';
+    const getLitterName = (l) => l.breedingPairCodeName || l.litter_id_public || t('calendar.unnamedLitter');
     const getSireDam = (l) => `${getParentDisplayName(l.sire, l.sireId_public)} · ${getParentDisplayName(l.dam, l.damId_public)}`;
     const nextDueDate = (lastDate, freqDays) => {
         if (!freqDays) return null;
@@ -174,9 +178,9 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     const formatFeedingInterval = (hours) => {
         const h = Number(hours);
         if (!h) return '';
-        if (h % 24 === 0) return `Every ${h / 24}d`;
-        if (h < 24) return `Every ${h}h`;
-        return `Every ${Math.floor(h / 24)}d ${h % 24}h`;
+        if (h % 24 === 0) return t('calendar.everyDays', { count: h / 24 });
+        if (h < 24) return t('calendar.everyHours', { count: h });
+        return t('calendar.everyDaysHours', { days: Math.floor(h / 24), hours: h % 24 });
     };
 
     const parseArrayField = (val) => {
@@ -287,14 +291,14 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         if (feedNext) addAnimalEvent(feedNext, 'feeding', {
             ...a,
             _calLabel: a.name || a.id_public,
-            _calDetail: `Feed ${formatFeedingInterval(a.feedingIntervalHours)}`,
+            _calDetail: t('calendar.feedDetail', { interval: formatFeedingInterval(a.feedingIntervalHours) }),
             _calFeedType: a.dietType || '',
         });
-        (a.animalCareTasks || []).forEach(t => {
-            const dn = nextDueDate(t.lastDoneDate, t.frequencyDays);
+        (a.animalCareTasks || []).forEach(task => {
+            const dn = nextDueDate(task.lastDoneDate, task.frequencyDays);
             if (dn) addAnimalEvent(dn, 'caretask', {
                 ...a,
-                _calLabel: t.taskName || t.name || 'Animal Task',
+                _calLabel: task.taskName || task.name || t('calendar.animalTask'),
                 _calDetail: a.name || a.id_public,
                 _calSubject: '',
             });
@@ -325,7 +329,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             if (!nextDose) return;
             addAnimalEvent(nextDose.toISOString().substring(0, 10), 'health', {
                 ...a,
-                _calLabel: `Medication: ${m.name || 'Dose'}`,
+                _calLabel: t('calendar.medication', { name: m.name || t('calendar.dose') }),
                 _calDetail: a.name || a.id_public,
                 _calSubject: '',
             });
@@ -333,7 +337,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         if (a.isQuarantine && a.quarantineDetails?.endDate) {
             addAnimalEvent(a.quarantineDetails.endDate, 'health', {
                 ...a,
-                _calLabel: 'Quarantine ends',
+                _calLabel: t('calendar.quarantineEnds'),
                 _calDetail: a.name || a.id_public,
                 _calSubject: '',
             });
@@ -341,11 +345,11 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     });
 
     // Enclosure cleaningTasks store frequency+frequencyUnit, not frequencyDays convert so nextDueDate works.
-    const cleaningTaskFreqDays = (t) => {
-        if (t.frequencyDays) return t.frequencyDays;
-        if (!t.frequency) return null;
-        const mult = t.frequencyUnit === 'weeks' ? 7 : t.frequencyUnit === 'months' ? 30 : t.frequencyUnit === 'years' ? 365 : 1;
-        return t.frequency * mult;
+    const cleaningTaskFreqDays = (task) => {
+        if (task.frequencyDays) return task.frequencyDays;
+        if (!task.frequency) return null;
+        const mult = task.frequencyUnit === 'weeks' ? 7 : task.frequencyUnit === 'months' ? 30 : task.frequencyUnit === 'years' ? 365 : 1;
+        return task.frequency * mult;
     };
 
     // Enclosure cleaning/maintenance tasks filterable by enclosure name
@@ -354,18 +358,18 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         return (enc.name || '').toLowerCase().includes(q);
     });
     filteredEnclosures.forEach(enc => {
-        (enc.cleaningTasks || []).forEach(t => {
-            const dn = nextDueDate(t.lastDoneDate, cleaningTaskFreqDays(t));
+        (enc.cleaningTasks || []).forEach(task => {
+            const dn = nextDueDate(task.lastDoneDate, cleaningTaskFreqDays(task));
             if (dn && calendarEventFilters.maintenance) {
                 if (!eventMap[dn]) eventMap[dn] = [];
                 eventMap[dn].push({
                     type: 'maintenance',
                     animal: {
                         _id: enc._id,
-                        _calLabel: t.taskName || t.name || 'Cleaning Task',
-                        _calDetail: enc.name || 'Enclosure',
-                        _calSubject: enc.name || 'Enclosure',
-                        _calAnimalName: enc.name || 'Enclosure',
+                        _calLabel: task.taskName || task.name || t('calendar.cleaningTask'),
+                        _calDetail: enc.name || t('calendar.enclosure'),
+                        _calSubject: enc.name || t('calendar.enclosure'),
+                        _calAnimalName: enc.name || t('calendar.enclosure'),
                         id_public: enc._id,
                     },
                 });
@@ -381,7 +385,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     filteredSupplies.forEach(s => {
         if (s.nextOrderDate) addAnimalEvent(s.nextOrderDate.substring(0,10), 'supply', {
             _id: s._id,
-            _calLabel: s.name || 'Supply',
+            _calLabel: s.name || t('calendar.supply'),
             _calDetail: s.category || '',
             _calAmount: s.reorderThreshold,
             _calUnit: s.unit,
@@ -464,10 +468,12 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             return (order[a.type] ?? 99) - (order[b.type] ?? 99);
         });
 
-    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const allDayAbbr = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    const dayNames = [...allDayAbbr.slice(localeFirstDay), ...allDayAbbr.slice(0, localeFirstDay)];
-    const isWeekendCol = dayNames.map(d => d === 'Sun' || d === 'Sat');
+    const monthNames = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(lang, { month: 'long' }));
+    // 2000-01-02 was a Sunday, so index 0 = Sunday. Weekend columns are tracked by weekday number, not by name.
+    const allDayIdx = [0, 1, 2, 3, 4, 5, 6];
+    const dayOrder = [...allDayIdx.slice(localeFirstDay), ...allDayIdx.slice(0, localeFirstDay)];
+    const dayNames = dayOrder.map(i => new Date(2000, 0, 2 + i).toLocaleString(lang, { weekday: 'short' }));
+    const isWeekendCol = dayOrder.map(i => i === 0 || i === 6);
     const rawFirstDay = new Date(year, month, 1).getDay();
     const firstDayOffset = (rawFirstDay - localeFirstDay + 7) % 7;
     const cells = [];
@@ -483,57 +489,57 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             if (ev.type === 'birthday') {
                 const birthYear = new Date(String(a.birthDate).substring(0,10) + 'T00:00:00').getFullYear();
                 const turning = year - birthYear;
-                return { prefix: 'Birthdate:', bold: animalName, rest: turning > 0 ? `${turning} ${turning === 1 ? 'year' : 'years'}` : '', restBold: true };
+                return { prefix: t('calendar.pill.birthdate'), bold: animalName, rest: turning > 0 ? t('calendar.pill.years', { count: turning }) : '', restBold: true };
             }
             if (ev.type === 'feeding') {
                 const feedType = (a._calFeedType || '').trim();
-                return { prefix: 'Feed:', bold: animalName, rest: feedType };
+                return { prefix: t('calendar.pill.feed'), bold: animalName, rest: feedType };
             }
-            if (ev.type === 'maintenance') return { prefix: 'Maintenance:', bold: animalName, rest: a._calLabel || '' };
+            if (ev.type === 'maintenance') return { prefix: t('calendar.pill.maintenance'), bold: animalName, rest: a._calLabel || '' };
             if (ev.type === 'grooming' || ev.type === 'training') {
-                const taskName = a._calLabel || 'Task';
-                return { prefix: ev.type === 'grooming' ? 'Grooming:' : 'Training:', bold: animalName, rest: taskName };
+                const taskName = a._calLabel || t('calendar.task');
+                return { prefix: ev.type === 'grooming' ? t('calendar.pill.grooming') : t('calendar.pill.training'), bold: animalName, rest: taskName };
             }
             if (ev.type === 'health') {
-                return { prefix: 'Health:', bold: animalName, rest: a._calLabel || '' };
+                return { prefix: t('calendar.pill.health'), bold: animalName, rest: a._calLabel || '' };
             }
             if (ev.type === 'caretask') {
-                const taskName = a._calLabel || 'Task';
+                const taskName = a._calLabel || t('calendar.task');
                 const subject = (a._calSubject || '').trim();
-                return { prefix: 'Task:', bold: animalName, rest: subject ? `${taskName} · ${subject}` : taskName };
+                return { prefix: t('calendar.pill.task'), bold: animalName, rest: subject ? `${taskName} · ${subject}` : taskName };
             }
             if (ev.type === 'supply') {
                 const amount = (a._calAmount != null && a._calAmount !== '')
                     ? `${a._calAmount}${a._calUnit ? ` ${a._calUnit}` : ''}`
                     : '';
-                return { prefix: 'Order:', bold: a._calLabel || 'Supply', rest: amount };
+                return { prefix: t('calendar.pill.order'), bold: a._calLabel || t('calendar.supply'), rest: amount };
             }
             if (ev.type === 'milestone') {
-                return { prefix: 'Milestone:', bold: a._calLabel || 'Milestone', rest: a._calDetail || '' };
+                return { prefix: t('calendar.pill.milestone'), bold: a._calLabel || t('calendar.types.milestone'), rest: a._calDetail || '' };
             }
             return { bold: getAnimalDisplayName(a), rest: '' };
         }
         const l = ev.litter;
         const pairBase = getPairDisplayForPill(l);
         const codeName = l?.breedingPairCodeName;
-        if (ev.type === 'planned') return { prefix: 'Mate:', bold: pairBase, rest: '' };
-        if (ev.type === 'mated') return { prefix: 'Mated:', bold: pairBase, rest: '' };
+        if (ev.type === 'planned') return { prefix: t('calendar.pill.mate'), bold: pairBase, rest: '' };
+        if (ev.type === 'mated') return { prefix: t('calendar.pill.mated'), bold: pairBase, rest: '' };
         if (ev.type === 'due') {
             let dueText;
             if (l.birthDate && l.expectedDueDate) {
                 const due = parseLocalDate(l.expectedDueDate); due.setHours(0,0,0,0);
                 const born = parseLocalDate(l.birthDate); born.setHours(0,0,0,0);
                 const diff = Math.round((born - due) / 86400000);
-                dueText = diff > 0 ? `${diff}d overdue` : diff === 0 ? 'On time' : `${Math.abs(diff)}d early`;
+                dueText = diff > 0 ? t('calendar.overdueD', { count: diff }) : diff === 0 ? t('calendar.onTime') : t('calendar.earlyD', { count: Math.abs(diff) });
             } else {
                 dueText = getDueStatusText(l.expectedDueDate);
             }
-            if (codeName) return { prefix: 'Birth:', bold: codeName, rest: dueText };
-            return { prefix: 'Birth:', bold: pairBase, rest: dueText };
+            if (codeName) return { prefix: t('calendar.pill.birth'), bold: codeName, rest: dueText };
+            return { prefix: t('calendar.pill.birth'), bold: pairBase, rest: dueText };
         }
         if (ev.type === 'born') {
             const total = l.litterSizeBorn ?? l.numberBorn ?? 0;
-            return { bold: codeName || pairBase, rest: `${total} born` };
+            return { bold: codeName || pairBase, rest: t('calendar.pill.bornCount', { count: total }) };
         }
         if (ev.type === 'weaned') {
             const total = l.litterSizeWeaned ?? l.numberWeaned ?? (l.litterSizeBorn ?? l.numberBorn ?? 0);
@@ -542,8 +548,8 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             now.setHours(0, 0, 0, 0);
             let weanedPastOrToday = false;
             if (wd && !isNaN(wd)) { wd.setHours(0, 0, 0, 0); weanedPastOrToday = wd <= now; }
-            const verb = weanedPastOrToday ? 'weaned' : 'to wean';
-            return { prefix: 'Wean:', bold: codeName || pairBase, rest: `${total} ${verb}` };
+            const weanText = weanedPastOrToday ? t('calendar.pill.weanedCount', { count: total }) : t('calendar.pill.toWeanCount', { count: total });
+            return { prefix: t('calendar.pill.wean'), bold: codeName || pairBase, rest: weanText };
         }
         return { bold: pairBase, rest: '' };
     };
@@ -562,10 +568,10 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-3 mb-4">
                 <h2 className="text-xl sm:text-3xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                     <Calendar className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 text-primary-dark" />
-                    Calendar
-                    <InfoButton title="Calendar" lessonId="calendar-overview">
-                        <p>See upcoming matings, due dates, births, weaning, feeding/care tasks, and other scheduled events in one place.</p>
-                        <p>Use the search box to filter by pair, litter ID, animal, or enclosure, and "Event Types" to show or hide categories.</p>
+                    {t('calendar.title')}
+                    <InfoButton title={t('calendar.title')} lessonId="calendar-overview">
+                        <p>{t('calendar.info1')}</p>
+                        <p>{t('calendar.info2')}</p>
                     </InfoButton>
                 </h2>
             </div>
@@ -574,11 +580,11 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             <div className="bg-white dark:bg-dark-card-bg rounded-xl border-2 border-gray-200 dark:border-dark-text shadow-sm overflow-hidden">
                 {/* Month Navigation */}
                 <div className="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-dark-card-bg border-b border-gray-200 dark:border-dark-text">
-                    <button onClick={() => setCalendarMonth(new Date(year, month - 1, 1))} className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition">
+                    <button onClick={() => setCalendarMonth(new Date(year, month - 1, 1))} aria-label={t('calendar.prevMonth')} className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition">
                         <ChevronLeft size={20} className="text-gray-600 dark:text-dark-text" />
                     </button>
                     <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">{monthNames[month]} {year}</h3>
-                    <button onClick={() => setCalendarMonth(new Date(year, month + 1, 1))} className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition">
+                    <button onClick={() => setCalendarMonth(new Date(year, month + 1, 1))} aria-label={t('calendar.nextMonth')} className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition">
                         <ChevronRight size={20} className="text-gray-600 dark:text-dark-text" />
                     </button>
                 </div>
@@ -591,30 +597,30 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                             <input
                                 value={calendarQuery}
                                 onChange={e => setCalendarQuery(e.target.value)}
-                                placeholder="Filter by pair, litter ID, sire/dam, animal, or enclosure"
+                                placeholder={t('calendar.filterPlaceholder')}
                                 className="w-full md:flex-1 md:max-w-2xl p-2 text-sm border border-gray-300 dark:border-dark-text rounded-lg focus:ring-primary focus:border-primary bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text dark:placeholder-dark-text-muted"
                             />
                         </div>
                         <div className="relative" ref={eventTypesDropdownRef}>
                             <button
                                 onClick={() => setShowEventTypesDropdown(prev => !prev)}
-                                title="Configure which event types are shown"
+                                title={t('calendar.eventTypesTitle')}
                                 className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm flex items-center justify-center gap-1 ${Object.values(calendarEventFilters).some(Boolean) ? 'bg-primary/10 dark:bg-dark-primary/20 text-primary-dark dark:text-dark-primary hover:bg-primary/20 dark:hover:bg-dark-primary/30' : 'bg-gray-100 dark:bg-dark-surface text-gray-700 dark:text-dark-text hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
                             >
                                 <Filter size={14} />
-                                <span>Event Types {Object.values(calendarEventFilters).some(Boolean) ? 'On' : 'Off'}</span>
+                                <span>{Object.values(calendarEventFilters).some(Boolean) ? t('calendar.eventTypesOn') : t('calendar.eventTypesOff')}</span>
                                 <ChevronDown size={14} className={`ml-1 transition-transform ${showEventTypesDropdown ? 'rotate-180' : ''}`} />
                             </button>
                             {showEventTypesDropdown && (
                                 <div className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg shadow-xl z-10">
                                     <div className="p-3 border-b dark:border-dark-text flex items-center justify-between">
                                         <div>
-                                            <h4 className="font-semibold text-sm text-gray-800 dark:text-dark-text">Calendar Event Types</h4>
-                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">Select which events to show.</p>
+                                            <h4 className="font-semibold text-sm text-gray-800 dark:text-dark-text">{t('calendar.eventTypesHeading')}</h4>
+                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('calendar.eventTypesHint')}</p>
                                         </div>
                                         <div className="flex flex-col gap-1 text-xs flex-shrink-0">
-                                            <button onClick={() => setAllEventFilters(true)} className="text-primary-dark dark:text-dark-primary hover:underline text-left">All</button>
-                                            <button onClick={() => setAllEventFilters(false)} className="text-gray-400 dark:text-dark-text-muted hover:underline text-left">None</button>
+                                            <button onClick={() => setAllEventFilters(true)} className="text-primary-dark dark:text-dark-primary hover:underline text-left">{t('calendar.all')}</button>
+                                            <button onClick={() => setAllEventFilters(false)} className="text-gray-400 dark:text-dark-text-muted hover:underline text-left">{t('calendar.none')}</button>
                                         </div>
                                     </div>
                                     <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
@@ -651,7 +657,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                             {loading && (
                                 <div className="absolute inset-0 z-10 bg-white/70 dark:bg-dark-card-bg/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 rounded-b-xl">
                                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                                    <span className="text-sm text-gray-500 dark:text-dark-text-muted font-medium">Loading events…</span>
+                                    <span className="text-sm text-gray-500 dark:text-dark-text-muted font-medium">{t('calendar.loadingEvents')}</span>
                                 </div>
                             )}
                             <div className="grid grid-cols-7 divide-x divide-y divide-gray-300 dark:divide-dark-text">
@@ -670,12 +676,12 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                             <div className="mt-0.5 space-y-0.5">
                                                 {events.map((ev, i) => {
                                                     const st = (ev.type === 'due' && ev.litter?.birthDate)
-                                                        ? { ...typeStyles.due, bg: 'bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-500 dark:text-dark-text-muted border border-gray-300 dark:border-dark-text-muted', label: 'Due (Born)' }
+                                                        ? { ...typeStyles.due, bg: 'bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-500 dark:text-dark-text-muted border border-gray-300 dark:border-dark-text-muted', label: t('calendar.types.dueBorn') }
                                                         : (typeStyles[ev.type] || typeStyles.born);
                                                     return (
                                                         <button
                                                             key={i}
-                                                            onClick={() => setCalendarTooltip(t => (t?.key === `${dateKey}-${i}`) ? null : { key: `${dateKey}-${i}`, litter: ev.litter, animal: ev.animal, type: ev.type })}
+                                                            onClick={() => setCalendarTooltip(prev => (prev?.key === `${dateKey}-${i}`) ? null : { key: `${dateKey}-${i}`, litter: ev.litter, animal: ev.animal, type: ev.type })}
                                                             className={`w-full text-left px-1 py-0.5 sm:px-1.5 sm:py-1 rounded text-[9px] sm:text-[11px] leading-tight font-medium overflow-hidden transition-colors ${st.bg}`}
                                                             title={ev.animal ? `${st.label}: ${getAnimalDisplayName(ev.animal)}` : `${st.label}: ${getLitterName(ev.litter)} (${getSireDam(ev.litter)})`}
                                                         >
@@ -707,13 +713,13 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                         <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${st.bg}`}>{st.label}</span>
                                         <span className="font-bold text-gray-800 dark:text-dark-text text-sm">{a._calLabel || getAnimalDisplayName(a)}</span>
                                     </div>
-                                    <button onClick={() => setCalendarTooltip(null)} className="text-gray-400 hover:text-gray-600 flex-shrink-0"><X size={16} /></button>
+                                    <button onClick={() => setCalendarTooltip(null)} aria-label={t('calendar.closeDetails')} className="text-gray-400 hover:text-gray-600 flex-shrink-0"><X size={16} /></button>
                                 </div>
                                 <div className="space-y-1">
                                     {calendarTooltip.type === 'birthday' && (<>
-                                        {a.id_public && <TooltipRow label="ID:" value={a.id_public} />}
-                                        {a.species && <TooltipRow label="Species:" value={a.species} />}
-                                        {a.gender && <TooltipRow label="Gender:" value={a.gender} />}
+                                        {a.id_public && <TooltipRow label={t('calendar.detail.id')} value={a.id_public} />}
+                                        {a.species && <TooltipRow label={t('calendar.detail.species')} value={getLocalizedSpeciesName(a.species)} />}
+                                        {a.gender && <TooltipRow label={t('calendar.detail.gender')} value={a.gender} />}
                                         {a.birthDate && (() => {
                                             const born = new Date(String(a.birthDate).substring(0,10) + 'T00:00:00');
                                             const now = new Date(); now.setHours(0,0,0,0);
@@ -721,42 +727,42 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                             const years = Math.floor(ageDays / 365);
                                             const months = Math.floor((ageDays % 365) / 30);
                                             const days = ageDays % 30;
-                                            const ageStr = years > 0 ? `${years}y ${months}m ${days}d` : (months > 0 ? `${months}m ${days}d` : `${days}d`);
+                                            const ageStr = years > 0 ? t('calendar.ageYMD', { years, months, days }) : (months > 0 ? t('calendar.ageMD', { months, days }) : t('calendar.ageD', { days }));
                                             return (<>
-                                                <TooltipRow label="Birthday:" value={fmtD(a.birthDate)} />
-                                                <TooltipRow label="Age (today):" value={ageStr} />
+                                                <TooltipRow label={t('calendar.detail.birthday')} value={fmtD(a.birthDate)} />
+                                                <TooltipRow label={t('calendar.detail.ageToday')} value={ageStr} />
                                             </>);
                                         })()}
                                     </>)}
                                     {(calendarTooltip.type === 'feeding' || calendarTooltip.type === 'maintenance') && (<>
-                                        {a.id_public && <TooltipRow label="Animal:" value={getAnimalDisplayName(a)} />}
-                                        {a.species && <TooltipRow label="Species:" value={a.species} />}
-                                        <TooltipRow label="Schedule:" value={a._calDetail} />
+                                        {a.id_public && <TooltipRow label={t('calendar.detail.animal')} value={getAnimalDisplayName(a)} />}
+                                        {a.species && <TooltipRow label={t('calendar.detail.species')} value={getLocalizedSpeciesName(a.species)} />}
+                                        <TooltipRow label={t('calendar.detail.schedule')} value={a._calDetail} />
                                     </>)}
                                     {(calendarTooltip.type === 'grooming' || calendarTooltip.type === 'training') && (<>
-                                        <TooltipRow label="Task:" value={a._calLabel} />
-                                        {a.id_public && <TooltipRow label="Animal:" value={getAnimalDisplayName(a)} />}
-                                        {a.species && <TooltipRow label="Species:" value={a.species} />}
+                                        <TooltipRow label={t('calendar.detail.task')} value={a._calLabel} />
+                                        {a.id_public && <TooltipRow label={t('calendar.detail.animal')} value={getAnimalDisplayName(a)} />}
+                                        {a.species && <TooltipRow label={t('calendar.detail.species')} value={getLocalizedSpeciesName(a.species)} />}
                                     </>)}
                                     {calendarTooltip.type === 'health' && (<>
-                                        <TooltipRow label="Item:" value={a._calLabel} />
-                                        {a.id_public && <TooltipRow label="Animal:" value={getAnimalDisplayName(a)} />}
-                                        {a.species && <TooltipRow label="Species:" value={a.species} />}
+                                        <TooltipRow label={t('calendar.detail.item')} value={a._calLabel} />
+                                        {a.id_public && <TooltipRow label={t('calendar.detail.animal')} value={getAnimalDisplayName(a)} />}
+                                        {a.species && <TooltipRow label={t('calendar.detail.species')} value={getLocalizedSpeciesName(a.species)} />}
                                     </>)}
                                     {calendarTooltip.type === 'caretask' && (<>
-                                        <TooltipRow label="Task:" value={a._calLabel} />
-                                        <TooltipRow label="Animal / Enclosure:" value={a._calDetail} />
+                                        <TooltipRow label={t('calendar.detail.task')} value={a._calLabel} />
+                                        <TooltipRow label={t('calendar.detail.animalOrEnclosure')} value={a._calDetail} />
                                     </>)}
                                     {calendarTooltip.type === 'supply' && (<>
-                                        <TooltipRow label="Supply:" value={a._calLabel} />
-                                        <TooltipRow label="Category:" value={a._calDetail} />
+                                        <TooltipRow label={t('calendar.detail.supply')} value={a._calLabel} />
+                                        <TooltipRow label={t('calendar.detail.category')} value={a._calDetail} />
                                     </>)}
                                     {calendarTooltip.type === 'milestone' && (<>
-                                        <TooltipRow label="Animal:" value={a._calDetail} />
+                                        <TooltipRow label={t('calendar.detail.animal')} value={a._calDetail} />
                                         {a._milestoneInterval && a._milestoneUnit && (
-                                            <TooltipRow label="Repeats:" value={`Every ${a._milestoneInterval} ${a._milestoneUnit}${a._milestoneInterval > 1 ? 's' : ''}`} />
+                                            <TooltipRow label={t('calendar.detail.repeats')} value={t('calendar.detail.everyInterval', { count: Number(a._milestoneInterval), unit: t(`calendar.unit.${a._milestoneUnit}`, { count: Number(a._milestoneInterval), defaultValue: a._milestoneUnit }) })} />
                                         )}
-                                        {!a._milestoneInterval && <TooltipRow label="Type:" value="One-time" />}
+                                        {!a._milestoneInterval && <TooltipRow label={t('calendar.detail.type')} value={t('calendar.detail.oneTime')} />}
                                     </>)}
                                 </div>
                             </div>
@@ -767,18 +773,18 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                     const type = calendarTooltip.type;
                     const sn = getParentDisplayName(l.sire, l.sireId_public);
                     const dn = getParentDisplayName(l.dam, l.damId_public);
-                    const pairName = l.breedingPairCodeName || l.litter_id_public || 'Unnamed Litter';
+                    const pairName = l.breedingPairCodeName || l.litter_id_public || t('calendar.unnamedLitter');
                     const callId = l.litter_id_public;
 
                     const daysStatus = (() => {
-                        if (l.birthDate) return { text: `Born ${fmtD(l.birthDate)}`, cls: 'text-violet-600 font-semibold' };
+                        if (l.birthDate) return { text: t('calendar.detail.bornOn', { date: fmtD(l.birthDate) }), cls: 'text-violet-600 font-semibold' };
                         if (!l.expectedDueDate) return null;
                         const due = new Date(l.expectedDueDate); if (isNaN(due)) return null;
                         const now = new Date(); now.setHours(0,0,0,0); due.setHours(0,0,0,0);
                         const diff = Math.round((due - now) / 86400000);
-                        if (diff > 0) return { text: `${diff} day${diff !== 1 ? 's' : ''} remaining`, cls: 'text-pink-600' };
-                        if (diff === 0) return { text: 'Due today', cls: 'text-amber-600 font-semibold' };
-                        return { text: `${Math.abs(diff)} day${Math.abs(diff) !== 1 ? 's' : ''} overdue`, cls: 'text-red-600 font-semibold' };
+                        if (diff > 0) return { text: t('calendar.detail.daysRemaining', { count: diff }), cls: 'text-pink-600' };
+                        if (diff === 0) return { text: t('calendar.dueToday'), cls: 'text-amber-600 font-semibold' };
+                        return { text: t('calendar.detail.daysOverdue', { count: Math.abs(diff) }), cls: 'text-red-600 font-semibold' };
                     })();
 
                     const Row = ({ label, value, cls }) => {
@@ -787,7 +793,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                     };
 
                     const tooltipPillStyle = (type === 'due' && l.birthDate)
-                        ? { bg: 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted border border-gray-300 dark:border-dark-text-muted', label: 'Due (Born)' }
+                        ? { bg: 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted border border-gray-300 dark:border-dark-text-muted', label: t('calendar.types.dueBorn') }
                         : (typeStyles[type] || typeStyles.born);
 
                     return (
@@ -800,25 +806,25 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                     </div>
                                     {callId && <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-0.5">{callId}</p>}
                                 </div>
-                                <button onClick={() => setCalendarTooltip(null)} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text flex-shrink-0"><X size={16} /></button>
+                                <button onClick={() => setCalendarTooltip(null)} aria-label={t('calendar.closeDetails')} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text flex-shrink-0"><X size={16} /></button>
                             </div>
                             <div className="space-y-1.5">
                                 {type === 'due' && (<>
-                                    <Row label="Mated:" value={fmtD(l.matingDate)} />
-                                    <Row label="Due:" value={fmtD(l.expectedDueDate)} />
-                                    {daysStatus && <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">Status:</span><span className={daysStatus.cls}>{daysStatus.text}</span></div>}
-                                    <Row label="Method:" value={l.breedingMethod && l.breedingMethod !== 'Unknown' ? l.breedingMethod : null} />
-                                    <Row label="Condition:" value={l.breedingConditionAtTime || null} />
+                                    <Row label={t('calendar.detail.mated')} value={fmtD(l.matingDate)} />
+                                    <Row label={t('calendar.detail.due')} value={fmtD(l.expectedDueDate)} />
+                                    {daysStatus && <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">{t('calendar.detail.status')}</span><span className={daysStatus.cls}>{daysStatus.text}</span></div>}
+                                    <Row label={t('calendar.detail.method')} value={l.breedingMethod && l.breedingMethod !== 'Unknown' ? l.breedingMethod : null} />
+                                    <Row label={t('calendar.detail.condition')} value={l.breedingConditionAtTime || null} />
                                 </>)}
                                 {type === 'born' && (<>
-                                    <Row label="Birth Method:" value={l.birthMethod || null} />
-                                    <Row label="Born:" value={fmtD(l.birthDate)} />
-                                    <Row label="Total:" value={l.litterSizeBorn ?? l.numberBorn ?? null} />
-                                    <Row label="Males:" value={l.maleCount ?? null} />
-                                    <Row label="Females:" value={l.femaleCount ?? null} />
-                                    <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">Stillborn:</span><span className="text-gray-800 dark:text-dark-text font-medium">{l.stillbornCount ?? 0}</span></div>
-                                    <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">Weaned:</span><span className="text-gray-800 dark:text-dark-text font-medium">{l.litterSizeWeaned ?? l.numberWeaned ?? 0}</span></div>
-                                    <Row label="Weaning Date:" value={fmtD(l.weaningDate)} />
+                                    <Row label={t('calendar.detail.birthMethod')} value={l.birthMethod || null} />
+                                    <Row label={t('calendar.detail.born')} value={fmtD(l.birthDate)} />
+                                    <Row label={t('calendar.detail.total')} value={l.litterSizeBorn ?? l.numberBorn ?? null} />
+                                    <Row label={t('calendar.detail.males')} value={l.maleCount ?? null} />
+                                    <Row label={t('calendar.detail.females')} value={l.femaleCount ?? null} />
+                                    <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">{t('calendar.detail.stillborn')}</span><span className="text-gray-800 dark:text-dark-text font-medium">{l.stillbornCount ?? 0}</span></div>
+                                    <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">{t('calendar.detail.weaned')}</span><span className="text-gray-800 dark:text-dark-text font-medium">{l.litterSizeWeaned ?? l.numberWeaned ?? 0}</span></div>
+                                    <Row label={t('calendar.detail.weaningDate')} value={fmtD(l.weaningDate)} />
                                 </>)}
                                 {type === 'weaned' && (() => {
                                     const weanStatus = (() => {
@@ -826,9 +832,9 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                         const wd = new Date(l.weaningDate); if (isNaN(wd)) return null;
                                         const now = new Date(); now.setHours(0,0,0,0); wd.setHours(0,0,0,0);
                                         const diff = Math.round((wd - now) / 86400000);
-                                        if (diff > 0) return { text: `Due in ${diff} day${diff !== 1 ? 's' : ''}`, cls: 'text-violet-600' };
-                                        if (diff === 0) return { text: 'Weaning today', cls: 'text-amber-600 font-semibold' };
-                                        return { text: `${Math.abs(diff)} day${Math.abs(diff) !== 1 ? 's' : ''} overdue`, cls: 'text-red-600 font-semibold' };
+                                        if (diff > 0) return { text: t('calendar.detail.dueInDays', { count: diff }), cls: 'text-violet-600' };
+                                        if (diff === 0) return { text: t('calendar.detail.weaningToday'), cls: 'text-amber-600 font-semibold' };
+                                        return { text: t('calendar.detail.daysOverdue', { count: Math.abs(diff) }), cls: 'text-red-600 font-semibold' };
                                     })();
                                     const ageInDays = (() => {
                                         if (!l.birthDate || !l.weaningDate) return null;
@@ -837,18 +843,18 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                         return Math.round((w - b) / 86400000);
                                     })();
                                     return (<>
-                                        <Row label="Born:" value={fmtD(l.birthDate)} />
-                                        <Row label="Weaning Date:" value={fmtD(l.weaningDate)} />
-                                        {ageInDays != null && <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">Age:</span><span className="text-gray-800 dark:text-dark-text font-medium">{ageInDays} day{ageInDays !== 1 ? 's' : ''}</span></div>}
-                                        {weanStatus && <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">Status:</span><span className={weanStatus.cls}>{weanStatus.text}</span></div>}
+                                        <Row label={t('calendar.detail.born')} value={fmtD(l.birthDate)} />
+                                        <Row label={t('calendar.detail.weaningDate')} value={fmtD(l.weaningDate)} />
+                                        {ageInDays != null && <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">{t('calendar.detail.age')}</span><span className="text-gray-800 dark:text-dark-text font-medium">{t('calendar.detail.days', { count: ageInDays })}</span></div>}
+                                        {weanStatus && <div className="flex gap-2 text-sm"><span className="text-gray-500 dark:text-dark-text-muted w-32 flex-shrink-0">{t('calendar.detail.status')}</span><span className={weanStatus.cls}>{weanStatus.text}</span></div>}
                                     </>);
                                 })()}
                                 {(type === 'mated' || type === 'planned') && (<>
-                                    <Row label="Planned Mating:" value={type === 'planned' ? fmtD(l.matingDate) : null} />
-                                    <Row label="Mating Date:" value={type === 'mated' ? fmtD(l.matingDate) : null} />
-                                    <Row label="Expected Due:" value={fmtD(l.expectedDueDate)} />
-                                    <Row label="Method:" value={l.breedingMethod && l.breedingMethod !== 'Unknown' ? l.breedingMethod : null} />
-                                    <Row label="Condition:" value={l.breedingConditionAtTime || null} />
+                                    <Row label={t('calendar.detail.plannedMating')} value={type === 'planned' ? fmtD(l.matingDate) : null} />
+                                    <Row label={t('calendar.detail.matingDate')} value={type === 'mated' ? fmtD(l.matingDate) : null} />
+                                    <Row label={t('calendar.detail.expectedDue')} value={fmtD(l.expectedDueDate)} />
+                                    <Row label={t('calendar.detail.method')} value={l.breedingMethod && l.breedingMethod !== 'Unknown' ? l.breedingMethod : null} />
+                                    <Row label={t('calendar.detail.condition')} value={l.breedingConditionAtTime || null} />
                                 </>)}
                             </div>
                         </div>
@@ -858,16 +864,16 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                 {/* Month Agenda */}
                 <div className="mx-3 mb-3 p-3 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg">
                     <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text">Month Agenda</h4>
-                        <span className="text-xs text-gray-500 dark:text-dark-text-muted">{monthEventList.length} event{monthEventList.length !== 1 ? 's' : ''}</span>
+                        <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text">{t('calendar.monthAgenda')}</h4>
+                        <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('calendar.events', { count: monthEventList.length })}</span>
                     </div>
                     {monthEventList.length === 0 ? (
-                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">No events this month.</p>
+                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('calendar.noEvents')}</p>
                     ) : (
                         <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                             {monthEventList.map((ev, idx) => {
                                 const st = (ev.type === 'due' && ev.litter?.birthDate)
-                                    ? { ...typeStyles.due, bg: 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted border border-gray-300 dark:border-dark-text-muted', label: 'Due (Born)' }
+                                    ? { ...typeStyles.due, bg: 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted border border-gray-300 dark:border-dark-text-muted', label: t('calendar.types.dueBorn') }
                                     : (typeStyles[ev.type] || typeStyles.born);
                                 return (
                                     <button

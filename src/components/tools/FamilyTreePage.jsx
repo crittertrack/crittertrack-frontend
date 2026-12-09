@@ -1,9 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import FamilyTreeView from '../FamilyTree/FamilyTreeView'; 
 import InfoButton from '../shared/InfoButton';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const FamilyTreePage = ({ API_BASE_URL, authToken, myAnimals, onViewAnimal }) => {
+    const { t } = useTranslation();
     const [selectedAnimal, setSelectedAnimal] = useState(null);
     const [selectedSpecies, setSelectedSpecies] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
@@ -53,32 +56,32 @@ const FamilyTreePage = ({ API_BASE_URL, authToken, myAnimals, onViewAnimal }) =>
     return (
         <div className="p-4 sm:p-6 bg-white dark:bg-dark-card-bg rounded-xl shadow-lg">
             <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-4 flex items-center gap-2">
-                Family Tree Explorer
-                <InfoButton title="Family Tree Explorer" lessonId="family-tree-explorer">
-                    <p>Select one of your animals to explore its full pedigree as an interactive tree. Switch between "Direct" (sire/dam line only) and "Full" (all known relatives) modes.</p>
+                {t('familyTree.title')}
+                <InfoButton title={t('familyTree.title')} lessonId="family-tree-explorer">
+                    <p>{t('familyTree.info')}</p>
                 </InfoButton>
             </h1>
             <p className="text-gray-600 dark:text-dark-text-secondary mb-6">
-                Select an animal from your collection to load and explore its full pedigree.
+                {t('familyTree.intro')}
             </p>
 
             <div className="max-w-lg mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label htmlFor="species-selector" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-2">1. Select Species</label>
+                    <label htmlFor="species-selector" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-2">{t('familyTree.step1')}</label>
                     <select
                         id="species-selector"
                         value={selectedSpecies}
                         onChange={(e) => handleSpeciesChange(e.target.value)}
                         className="w-full py-2.5 px-3 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-primary"
                     >
-                        <option value="">-- Select a Species --</option>
+                        <option value="">{t('familyTree.selectSpecies')}</option>
                         {speciesOptions.map(species => (
-                            <option key={species} value={species}>{species}</option>
+                            <option key={species} value={species}>{getLocalizedSpeciesName(species)}</option>
                         ))}
                     </select>
                 </div>
                 <div>
-                    <label htmlFor="animal-search" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-2">2. Search for Animal</label>
+                    <label htmlFor="animal-search" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-2">{t('familyTree.step2')}</label>
                     <div className="relative" ref={searchRef}>
                         <div className="flex items-center border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg">
                             <Search className="h-5 w-5 text-gray-400 dark:text-dark-text-muted mx-3" />
@@ -94,12 +97,12 @@ const FamilyTreePage = ({ API_BASE_URL, authToken, myAnimals, onViewAnimal }) =>
                                     }
                                 }}
                                 onFocus={() => setIsDropdownOpen(true)}
-                                placeholder="Search by name or ID..."
+                                placeholder={t('familyTree.searchPlaceholder')}
                                 disabled={!selectedSpecies}
                                 className="w-full py-2.5 pr-10 bg-transparent focus:outline-none text-gray-900 dark:text-dark-text dark:placeholder-dark-text-muted disabled:bg-gray-100 dark:disabled:bg-dark-surface disabled:cursor-not-allowed"
                             />
                             {searchTerm && (
-                                <button onClick={() => { setSearchTerm(''); setSelectedAnimal(null); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text">
+                                <button onClick={() => { setSearchTerm(''); setSelectedAnimal(null); }} aria-label={t('familyTree.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text">
                                     <X size={18} />
                                 </button>
                             )}
@@ -112,7 +115,7 @@ const FamilyTreePage = ({ API_BASE_URL, authToken, myAnimals, onViewAnimal }) =>
                                             {getFullName(animal)} ({animal.id_public})
                                         </div>
                                     ))
-                                ) : (<div className="px-4 py-2 text-gray-500 dark:text-dark-text-muted">No animals found.</div>)}
+                                ) : (<div className="px-4 py-2 text-gray-500 dark:text-dark-text-muted">{t('familyTree.noAnimals')}</div>)}
                             </div>
                         )}
                     </div>
@@ -120,25 +123,25 @@ const FamilyTreePage = ({ API_BASE_URL, authToken, myAnimals, onViewAnimal }) =>
             </div>
 
             <div className="max-w-lg mx-auto mb-8">
-                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-2">3. Select Graph Type</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-2">{t('familyTree.step3')}</label>
                 <div className="flex rounded-lg border border-gray-300 dark:border-dark-text p-1 bg-gray-200 dark:bg-dark-card-bg">
                     <button 
                         onClick={() => setGraphMode('direct')}
                         className={`w-1/2 p-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition ${graphMode === 'direct' ? 'bg-white dark:bg-dark-surface shadow dark:text-dark-text' : 'text-gray-600 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}
                     >
-                        Direct Lines
+                        {t('familyTree.directLines')}
                     </button>
                     <button 
                         onClick={() => setGraphMode('full')}
                         className={`w-1/2 p-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition ${graphMode === 'full' ? 'bg-white dark:bg-dark-surface shadow dark:text-dark-text' : 'text-gray-600 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}
                     >
-                        Full Graph
+                        {t('familyTree.fullGraph')}
                     </button>
                 </div>
                  <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-2 text-center">
                     {graphMode === 'direct' 
-                        ? 'Shows direct ancestors, offspring, siblings, aunts, and uncles.' 
-                        : "Shows all related animals of the same species, including siblings and cousins."}
+                        ? t('familyTree.directHint')
+                        : t('familyTree.fullHint')}
                 </p>
             </div>
 
@@ -154,7 +157,7 @@ const FamilyTreePage = ({ API_BASE_URL, authToken, myAnimals, onViewAnimal }) =>
                         selectedSpecies={selectedSpecies}
                     />
                 ) : (
-                    <div className="text-center py-16"><p className="text-gray-500 dark:text-dark-text-secondary">Please select a species and an animal to view its family tree.</p></div>
+                    <div className="text-center py-16"><p className="text-gray-500 dark:text-dark-text-secondary">{t('familyTree.selectPrompt')}</p></div>
                 )}
             </div>
         </div>

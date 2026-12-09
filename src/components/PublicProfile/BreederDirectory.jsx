@@ -3,22 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
 import { ArrowLeft, Flame, Gem, Loader2, Moon, Save, Search, Settings, Star, User } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
-
-const getSpeciesDisplayName = (species) => {
-    const displayNames = {
-        'Fancy Mouse': 'Fancy Mice',
-        'Mouse': 'Fancy Mice', // Backwards compatibility
-        'Fancy Rat': 'Fancy Rats',
-        'Rat': 'Fancy Rats', // Backwards compatibility
-        'Russian Dwarf Hamster': 'Russian Dwarf Hamsters',
-        'Campbells Dwarf Hamster': 'Campbells Dwarf Hamsters',
-        'Chinese Dwarf Hamster': 'Chinese Dwarf Hamsters',
-        'Syrian Hamster': 'Syrian Hamsters',
-        'Hamster': 'Hamsters', // Backwards compatibility
-        'Guinea Pig': 'Guinea Pigs'
-    };
-    return displayNames[species] || species;
-};
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
+import { getSpeciesDisplayName } from '../../utils/speciesUtils';
 
 
 const getCountryFlag = (countryCode) => {
@@ -38,6 +25,10 @@ const getCountryName = (countryCode) => {
         'CN': 'China', 'IN': 'India', 'BR': 'Brazil', 'MX': 'Mexico',
         'ZA': 'South Africa', 'SG': 'Singapore', 'HK': 'Hong Kong', 'MY': 'Malaysia', 'TH': 'Thailand'
     };
+    try {
+        const translated = new Intl.DisplayNames([i18n.resolvedLanguage || i18n.language || 'en'], { type: 'region' }).of(String(countryCode).toUpperCase());
+        if (translated && translated !== String(countryCode).toUpperCase()) return translated;
+    } catch { /* fall back to the English list below */ }
     return countryNames[countryCode] || countryCode;
 };
 
@@ -74,7 +65,7 @@ const getDonationBadge = (user) => {
         return {
             type: 'diamond',
             icon: <Gem size={16} />,
-            title: 'Monthly Supporter',
+            title: i18n.t('breeders.monthlySupporter'),
             className: 'bg-gradient-to-r from-blue-400 to-pink-500 text-white'
         };
     }
@@ -88,7 +79,7 @@ const getDonationBadge = (user) => {
             return {
                 type: 'gift',
                 icon: <Flame size={16} />,
-                title: 'Recent Supporter',
+                title: i18n.t('breeders.recentSupporter'),
                 className: 'bg-gradient-to-r from-green-400 to-blue-500 text-white'
             };
         }
@@ -118,6 +109,7 @@ const DonationBadge = ({ user, badge: badgeProp, size = 'sm' }) => {
 
 
 const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, userProfile }) => {
+    const { t } = useTranslation();
     const [breedingStatus, setBreedingStatus] = useState({});
     const [loading, setLoading] = useState(false);
     const [loadingStatus, setLoadingStatus] = useState(true);
@@ -174,10 +166,10 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
                 `/users/breeding-status`,
                 { breedingStatus }
             );
-            showModalMessage('Success', 'Breeding status updated successfully.');
+            showModalMessage(t('common.success'), t('breeders.statusUpdated'));
         } catch (error) {
             console.error('Error updating breeding status:', error);
-            showModalMessage('Error', 'Failed to update breeding status.');
+            showModalMessage(t('common.error'), t('breeders.statusUpdateFailed'));
         } finally {
             setLoading(false);
         }
@@ -188,7 +180,7 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
             <div className="mb-8 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface">
                 <div className="flex items-center justify-center py-8 text-gray-700 dark:text-dark-text-secondary">
                     <Loader2 className="animate-spin mr-2" size={24} />
-                    <span>Loading breeding status...</span>
+                    <span>{t('breeders.loadingStatus')}</span>
                 </div>
             </div>
         );
@@ -197,9 +189,9 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
     if (displaySpecies.length === 0) {
         return (
             <div className="mb-8 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 mb-4">Species & Breeding Status</h3>
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 mb-4">{t('breeders.speciesAndStatus')}</h3>
                 <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                    Add some animals to your collection to manage your breeding status and appear in the Breeders Registry.
+                    {t('breeders.addAnimalsFirst')}
                 </p>
             </div>
         );
@@ -207,12 +199,12 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
 
     return (
         <div className="mb-8 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden" data-tutorial-target="breeding-status-section">
-            <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 mb-4">Species & Breeding Status</h3>
+            <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 mb-4">{t('breeders.speciesAndStatus')}</h3>
             <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-1">
-                Set your breeding status for each species. Marking yourself as an <strong>Active Breeder</strong> or <strong>Retired Breeder</strong> will make you visible in the Breeders Registry.
+                {t('breeders.setStatusIntro')}
             </p>
             <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-4">
-                Note: Species marked as Active or Retired will remain in your list even if you have no animals of that species.
+                {t('breeders.statusNote')}
             </p>
 
             <div className="space-y-3 mb-4">
@@ -223,8 +215,8 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
                     return (
                         <div key={species} className="flex items-center justify-between py-2 border-b border-gray-200 dark:border-dark-border">
                             <div className="flex flex-col">
-                                <span className="text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{species}</span>
-                                <span className="text-xs text-gray-500 dark:text-dark-text-muted">{animalCount} animal{animalCount !== 1 ? 's' : ''}</span>
+                                <span className="text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{getSpeciesDisplayName(species)}</span>
+                                <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('breeders.animalCount', { count: animalCount })}</span>
                             </div>
                             <select
                                 value={currentStatus}
@@ -232,9 +224,9 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
                                 className="px-3 py-1.5 border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary text-sm"
                                 disabled={loading}
                             >
-                                <option value="owner">🏠 Owner</option>
-                                <option value="breeder">⭐ Active Breeder</option>
-                                <option value="retired">🌙 Retired Breeder</option>
+                                <option value="owner">{t('breeders.roleOwner')}</option>
+                                <option value="breeder">{t('breeders.roleActive')}</option>
+                                <option value="retired">{t('breeders.roleRetired')}</option>
                             </select>
                         </div>
                     );
@@ -248,7 +240,7 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
                     className="bg-accent hover:bg-accent/90 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 flex items-center justify-center disabled:opacity-50"
                 >
                     {loading ? <Loader2 className="animate-spin mr-2" size={20} /> : <Save size={20} className="mr-2" />}
-                    Save Breeding Status
+                    {t('breeders.saveStatus')}
                 </button>
             </div>
         </div>
@@ -257,6 +249,7 @@ const BreederDirectorySettings = ({ authToken, API_BASE_URL, showModalMessage, u
 
 
 const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const [breeders, setBreeders] = useState([]);
@@ -381,26 +374,27 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                     <div className="flex items-center gap-3 mb-3">
                         {!embedded && (<button
                             onClick={() => navigate(-1)}
+                            aria-label={t('breeders.back')}
                             className="p-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded transition"
                         >
                             <ArrowLeft size={20} className="dark:text-dark-text" />
                         </button>)}
                         <h1 className="text-xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                             <Star size={24} className="text-primary" />
-                            Breeders
-                            <InfoButton title="Breeder Directory" lessonId={embedded ? 'community-breeders' : 'settings-directory'}>
-                                <p>Browse breeders who've opted into the public directory. Use the search and filters to find breeders by species, country, or state.</p>
+                            {t('breeders.title')}
+                            <InfoButton title={t('breeders.title')} lessonId={embedded ? 'community-breeders' : 'settings-directory'}>
+                                <p>{t('breeders.info')}</p>
                             </InfoButton>
                         </h1>
                         {authToken && (
                             <button
                                 type="button"
                                 onClick={() => navigate('/settings/directory')}
-                                title="Choose whether you appear in this list"
+                                title={t('breeders.listMeTitle')}
                                 className="ml-auto flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-black bg-primary dark:bg-dark-primary hover:bg-primary-dark rounded-lg shadow-sm transition shrink-0"
                             >
                                 <Settings size={16} />
-                                <span>List me here</span>
+                                <span>{t('breeders.listMe')}</span>
                             </button>
                         )}
                     </div>
@@ -410,7 +404,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                         <Search size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                         <input
                             type="text"
-                            placeholder="Search by name or ID..."
+                            placeholder={t('breeders.searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
@@ -425,7 +419,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                 onChange={(e) => setSelectedSpecies(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
                             >
-                                <option value="">All Species</option>
+                                <option value="">{t('breeders.allSpecies')}</option>
                                 {availableSpecies.map(species => (
                                     <option key={species} value={species}>
                                         {getSpeciesDisplayName(species)}
@@ -439,7 +433,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                 onChange={(e) => { setSelectedCountry(e.target.value); if (e.target.value !== 'US') setSelectedState(''); }}
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
                             >
-                                <option value="">All Countries</option>
+                                <option value="">{t('breeders.allCountries')}</option>
                                 {availableCountries.map(country => (
                                     <option key={country} value={country}>
                                         {getCountryName(country)}
@@ -454,7 +448,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                     onChange={(e) => setSelectedState(e.target.value)}
                                     className="w-full px-3 py-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
                                 >
-                                    <option value="">All States</option>
+                                    <option value="">{t('breeders.allStates')}</option>
                                     {availableStates.map(stateCode => (
                                         <option key={stateCode} value={stateCode}>
                                             {getStateName(stateCode)}
@@ -476,7 +470,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                 ) : filteredBreeders.length === 0 ? (
                     <div className="text-center py-20">
                         <Star size={48} className="mx-auto text-gray-300 dark:text-dark-text-muted mb-3" />
-                        <p className="text-gray-600 dark:text-dark-text-secondary">No breeders found</p>
+                        <p className="text-gray-600 dark:text-dark-text-secondary">{t('breeders.none')}</p>
                         {(searchQuery || selectedSpecies || selectedCountry || selectedState) && (
                             <button
                                 onClick={() => {
@@ -487,7 +481,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                 }}
                                 className="mt-3 text-primary hover:underline"
                             >
-                                Clear filters
+                                {t('breeders.clearFilters')}
                             </button>
                         )}
                     </div>
@@ -558,7 +552,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                             onClick={() => navigate(`/user/${breeder.id_public}`)}
                                             className="px-4 py-2 bg-primary dark:bg-dark-primary hover:bg-primary/80 text-black text-xs font-medium rounded transition flex-shrink-0 w-full sm:w-auto"
                                         >
-                                            View Profile
+                                            {t('breeders.viewProfile')}
                                         </button>
                                     </div>
                                     {/* Bio and Expand/Collapse button */}
@@ -583,7 +577,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                                     )}
                                                     <span className="text-xs font-medium text-gray-800 dark:text-dark-text">{getSpeciesDisplayName(species)}</span>
                                                     <span className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                        ({status === 'breeder' ? 'Active' : 'Retired'})
+                                                        ({status === 'breeder' ? t('breeders.statusActiveShort') : t('breeders.statusRetiredShort')})
                                                     </span>
                                                 </div>
                                             );
@@ -601,6 +595,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
 
 // New component for the expandable bio section
 const BreederBioSection = ({ bio }) => {
+    const { t } = useTranslation();
     const [expanded, setExpanded] = useState(false);
     const bioRef = React.useRef(null);
     const [showToggle, setShowToggle] = useState(false);
@@ -628,7 +623,7 @@ const BreederBioSection = ({ bio }) => {
                     onClick={() => setExpanded(!expanded)}
                     className="text-xs text-primary hover:underline mt-1"
                 >
-                    {expanded ? 'Show less' : 'Read more'}
+                    {expanded ? t('breeders.showLess') : t('breeders.readMore')}
                 </button>
             )}
         </div>

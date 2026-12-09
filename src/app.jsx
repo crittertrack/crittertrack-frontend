@@ -404,17 +404,17 @@ const App = () => {
         endingAdminAccountModeRef.current = false;
         if (endError) {
             sessionStorage.setItem('adminAccountNotice', JSON.stringify({
-                title: 'Account View Ended',
-                message: 'The server could not confirm the session end. The session token was discarded and the account session expires automatically within 30 minutes.',
+                title: t('appMessages.accountViewEnded'),
+                message: t('appMessages.accountViewEndedBody'),
             }));
         } else if (expired) {
             sessionStorage.setItem('adminAccountNotice', JSON.stringify({
-                title: 'Account View Expired',
-                message: 'The administrator account view has expired. You have been returned to your administrator account.',
+                title: t('appMessages.accountViewExpired'),
+                message: t('appMessages.accountViewExpiredBody'),
             }));
         }
         window.location.assign('/');
-    }, [setAuthToken, setUserProfile]);
+    }, [setAuthToken, setUserProfile, t]);
 
     useEffect(() => {
         if (adminAccountNotice) showModalMessage(adminAccountNotice.title, adminAccountNotice.message);
@@ -1066,9 +1066,9 @@ const App = () => {
         setAnimalBreedingLines({});
         navigate('/');
         if (expired) {
-            showModalMessage('Session Expired', 'You were logged out due to 30 minutes of inactivity.');
+            showModalMessage(t('appMessages.sessionExpired'), t('appMessages.sessionExpiredBody'));
         }
-    }, [showModalMessage]);
+    }, [showModalMessage, t]);
 
     // Phase 10a: Use idle timeout hook
     useIdleTimeout(authToken, handleLogout, showModalMessage);
@@ -1118,7 +1118,7 @@ const App = () => {
                     currentMaintenanceMode = false;
                     setMaintenanceMode(false);
                     setMaintenanceMessage('');
-                    showModalMessage('Notice', 'Maintenance mode has been deactivated. System is back online.');
+                    showModalMessage(t('appMessages.notice'), t('appMessages.maintenanceOff'));
                 }
             } catch (error) {
                 console.error('Error checking maintenance status:', error);
@@ -1182,10 +1182,10 @@ const App = () => {
                     // Logout user and show message
                     handleLogout();
                     
-                    const title = data.accountStatus === 'suspended' ? 'Account Suspended' : 'Account Banned';
+                    const title = data.accountStatus === 'suspended' ? t('appMessages.accountSuspended') : t('appMessages.accountBanned');
                     const message = data.accountStatus === 'suspended' 
-                        ? (data.suspensionReason || 'Your account has been suspended.')
-                        : (data.banReason || 'Your account has been banned.');
+                        ? (data.suspensionReason || t('appMessages.suspendedDefault'))
+                        : (data.banReason || t('appMessages.bannedDefault'));
                     
                     showModalMessage(title, message);
                 }
@@ -1194,12 +1194,12 @@ const App = () => {
                 if (error.response?.status === 403 && error.response?.data?.forceLogout) {
                     consecutiveAuthErrors.current = 0;
                     const accountStatus = error.response?.data?.accountStatus;
-                    const message = error.response?.data?.message || 'Your account status has changed.';
+                    const message = error.response?.data?.message || t('appMessages.statusChangedDefault');
                     
                     console.log('[AUTH] Force logout on status check:', { accountStatus, message });
                     handleLogout();
                     showModalMessage(
-                        accountStatus === 'suspended' ? 'Account Suspended' : 'Account Status Changed',
+                        accountStatus === 'suspended' ? t('appMessages.accountSuspended') : t('appMessages.accountStatusChanged'),
                         message
                     );
                 } else if (error.response?.status === 401) {
@@ -1287,7 +1287,7 @@ const App = () => {
                 })
                 .catch(err => {
                     console.error('Failed to load user for messaging:', err);
-                    showModalMessage('Error', 'Could not start conversation with this user.');
+                    showModalMessage(t('common.error'), t('appMessages.conversationFailed'));
                 });
         }
     }, [authToken, userProfile, showModalMessage]);
@@ -1458,13 +1458,13 @@ const App = () => {
                 }
             );
             
-            showModalMessage('Feedback Sent', 'Thank you! Your feedback will help us improve species customization.');
+            showModalMessage(t('appMessages.feedbackSent'), t('appMessages.feedbackThanks'));
             setShowFeedbackModal(false);
             setFeedbackSpecies('');
             setFeedbackText('');
         } catch (error) {
             console.error('Failed to submit feedback:', error);
-            showModalMessage('Error', 'Failed to submit feedback. Please try again.');
+            showModalMessage(t('common.error'), t('appMessages.feedbackFailed'));
         } finally {
             setFeedbackSubmitting(false);
         }
@@ -1531,7 +1531,7 @@ const App = () => {
 
     if (!authToken) {
         // Allow unauthenticated users to access search and genetics calculator
-        const mainTitle = isRegister ? 'Create Account' : 'Welcome';
+        const mainTitle = isRegister ? t('appMessages.createAccount') : t('appMessages.welcome');
         
         // Handle public profile viewing for non-logged-in users
         if (viewingPublicProfile) {
@@ -2377,7 +2377,7 @@ const App = () => {
                             })
                             .catch(err => {
                                 console.error('Failed to load animal:', err);
-                                showModalMessage('Error', 'Could not load animal details.');
+                                showModalMessage(t('common.error'), t('appMessages.animalLoadFailed'));
                             });
                     }}
                 />
@@ -2404,28 +2404,29 @@ const App = () => {
                 <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
                     <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl p-6 w-full max-w-lg">
                         <div className="flex justify-between items-center mb-2">
-                            <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text">Request Species Customization</h3>
+                            <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text">{t('speciesRequest.title')}</h3>
                             <button 
                                 onClick={() => setShowFeedbackModal(false)}
+                                aria-label={t('speciesRequest.close')}
                                 className="text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text transition"
                             >
                                 <X size={24} />
                             </button>
                         </div>
                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-4">
-                            Let us know if a species needs different or additional fields (e.g., "Morph" instead of "Color/Coat" for snakes, or missing fields like "Pattern")
+                            {t('speciesRequest.intro')}
                         </p>
                         
                         <form onSubmit={handleSubmitFeedback} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Species</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('speciesRequest.species')}</label>
                                 <select
                                     value={feedbackSpecies}
                                     onChange={(e) => setFeedbackSpecies(e.target.value)}
                                     required
                                     className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text"
                                 >
-                                    <option value="">Select a species...</option>
+                                    <option value="">{t('speciesRequest.selectSpecies')}</option>
                                     {speciesOptions.map(s => (
                                         <option key={s._id || s.name} value={s.name}>{s.name}</option>
                                     ))}
@@ -2434,14 +2435,14 @@ const App = () => {
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">
-                                    What fields need to be different or added?
+                                    {t('speciesRequest.question')}
                                 </label>
                                 <textarea
                                     value={feedbackText}
                                     onChange={(e) => setFeedbackText(e.target.value)}
                                     required
                                     rows={4}
-                                    placeholder='Example: For snakes, replace "Color" and "Coat" with "Morph", and add a "Pattern" field'
+                                    placeholder={t('speciesRequest.placeholder')}
                                     className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted"
                                 />
                             </div>
@@ -2456,7 +2457,7 @@ const App = () => {
                                     }}
                                     className="flex-1 px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t('speciesRequest.cancel')}
                                 </button>
                                 <button
                                     type="submit"
@@ -2464,7 +2465,7 @@ const App = () => {
                                     className="flex-1 px-4 py-2 bg-accent dark:bg-dark-accent hover:bg-accent/80 dark:hover:bg-dark-accent/80 text-white rounded-lg transition disabled:opacity-50 flex items-center justify-center"
                                 >
                                     {feedbackSubmitting ? <Loader2 className="animate-spin mr-2" size={18} /> : <Mail size={18} className="mr-2" />}
-                                    {feedbackSubmitting ? 'Sending...' : 'Send Feedback'}
+                                    {feedbackSubmitting ? t('speciesRequest.sending') : t('speciesRequest.send')}
                                 </button>
                             </div>
                         </form>
@@ -2742,13 +2743,14 @@ const App = () => {
                     <div className="relative max-w-7xl max-h-full flex flex-col items-center gap-4">
                         <button
                             onClick={(e) => { e.stopPropagation(); setShowImageModal(false); }}
+                            aria-label={t('imageViewer.close')}
                             className="self-end text-white hover:text-gray-300 transition"
                         >
                             <X size={32} />
                         </button>
                         <img
                             src={enlargedImageUrl}
-                            alt="Enlarged view"
+                            alt={t('imageViewer.alt')}
                             className="max-w-full max-h-[75vh] object-contain"
                             onClick={(e) => e.stopPropagation()}
                         />
@@ -2757,7 +2759,7 @@ const App = () => {
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg flex items-center gap-2 transition"
                         >
                             <Download size={20} />
-                            Download Image
+                            {t('imageViewer.download')}
                         </button>
                     </div>
                 </div>
@@ -2768,6 +2770,7 @@ const App = () => {
 
 // Router Wrapper Component
 const AppRouter = () => {
+    const { t } = useTranslation();
     const [clientIp, setClientIp] = useState(null);
     // The /user/:userId route renders outside of <App>, so it needs its own
     // Messages modal state/overlay rather than reaching into App's (out of scope there).
@@ -2811,7 +2814,7 @@ const AppRouter = () => {
                 CapacitorApp.exitApp();
             } else {
                 lastBackPress = now;
-                showModalMessage('Exit CritterTrack?', 'Press back again to exit.');
+                showModalMessage(t('appMessages.exitTitle'), t('appMessages.exitBody'));
             }
         });
         return () => { listenerPromise.then(l => l.remove()); };

@@ -1,4 +1,5 @@
 import React from 'react';
+import '../i18n';
 import { render, screen } from '@testing-library/react';
 import PunnettSquare from './PunnettSquare';
 

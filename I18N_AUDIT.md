@@ -23,13 +23,13 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/PublicProfile/PublicProfileView.jsx` | 84 | 26 | 42 | 1 | 15 | 1842 | 0 |
 | [ ] | `components/ReservationsPage.jsx` | 84 | 17 | 55 | 5 | 7 | 1547 | 0 |
 | [ ] | `components/BudgetingTab.jsx` | 81 | 9 | 62 | 10 | 0 | 1012 | 0 |
-| [ ] | `components/CalendarPage/index.jsx` | 76 | 41 | 14 | 0 | 21 | 900 | 0 |
+| [x] | `components/CalendarPage/index.jsx` | 76 | 41 | 14 | 0 | 21 | 900 | 0 |
 | [ ] | `PublicPages.jsx` | 75 | 1 | 74 | 0 | 0 | 555 | 0 |
 | [ ] | `components/ReportPage.jsx` | 58 | 3 | 38 | 5 | 12 | 627 | 0 |
 | [ ] | `components/Marketplace.jsx` | 56 | 3 | 52 | 1 | 0 | 882 | 0 |
 | [~] | `components/AnimalDetail/BreedingTabContent.jsx` | 55 | 46 | 9 | 0 | 0 | 191 | 18 |
 | [ ] | `components/Litter/OverviewPage.jsx` | 55 | 20 | 18 | 11 | 6 | 802 | 0 |
-| [ ] | `components/SuppliesPage.jsx` | 54 | 8 | 37 | 1 | 8 | 484 | 0 |
+| [x] | `components/SuppliesPage.jsx` | 54 | 8 | 37 | 1 | 8 | 484 | 0 |
 | [~] | `components/AnimalDetail/TimelineTabContent.jsx` | 46 | 0 | 0 | 0 | 46 | 561 | 5 |
 | [~] | `components/AnimalList/index.jsx` | 46 | 1 | 28 | 14 | 3 | 7479 | 603 |
 | [~] | `components/AnimalDetail/RecordsTabContent.jsx` | 45 | 34 | 11 | 0 | 0 | 272 | 3 |
@@ -41,7 +41,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [~] | `app.jsx` | 29 | 8 | 10 | 7 | 4 | 2883 | 58 |
 | [ ] | `components/Litter/details/GeneticsTab.jsx` | 29 | 10 | 19 | 0 | 0 | 314 | 0 |
 | [ ] | `components/tools/COICalculatorPage.jsx` | 29 | 4 | 24 | 1 | 0 | 386 | 0 |
-| [ ] | `components/PublicProfile/BreederDirectory.jsx` | 28 | 3 | 21 | 2 | 2 | 641 | 0 |
+| [x] | `components/PublicProfile/BreederDirectory.jsx` | 28 | 3 | 21 | 2 | 2 | 641 | 0 |
 | [ ] | `components/Litter/editor/sections/ObjectivesSection.jsx` | 27 | 24 | 3 | 0 | 0 | 135 | 0 |
 | [ ] | `components/WelcomeGuideModal.jsx` | 27 | 0 | 27 | 0 | 0 | 177 | 0 |
 | [ ] | `components/Notifications/NotificationPanel.jsx` | 25 | 2 | 16 | 7 | 0 | 422 | 0 |
@@ -67,7 +67,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/Donation/DonationView.jsx` | 13 | 0 | 13 | 0 | 0 | 101 | 0 |
 | [ ] | `components/Litter/details/StatsPanel.jsx` | 13 | 8 | 5 | 0 | 0 | 396 | 0 |
 | [ ] | `components/Litter/editor/sections/MatingBirthSection.jsx` | 13 | 7 | 0 | 0 | 6 | 161 | 0 |
-| [ ] | `components/tools/FamilyTreePage.jsx` | 13 | 2 | 11 | 0 | 0 | 164 | 0 |
+| [x] | `components/tools/FamilyTreePage.jsx` | 13 | 2 | 11 | 0 | 0 | 164 | 0 |
 | [ ] | `components/AnimalDetail/LiteRecordsTabContent.jsx` | 12 | 12 | 0 | 0 | 0 | 125 | 0 |
 | [~] | `components/BudgetYearEndView.jsx` | 12 | 0 | 12 | 0 | 0 | 173 | 2 |
 | [x] | `components/Contacts/ContactAssignModal.jsx` | 12 | 3 | 9 | 0 | 0 | 158 | 0 |
@@ -90,19 +90,19 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/shared/FinanceOverviewCard.jsx` | 7 | 0 | 7 | 0 | 0 | 96 | 0 |
 | [x] | `components/Contacts/Overview.jsx` | 6 | 4 | 2 | 0 | 0 | 94 | 0 |
 | [ ] | `components/Litter/details/PedigreesTab.jsx` | 6 | 1 | 5 | 0 | 0 | 89 | 0 |
-| [ ] | `components/NewsSection.jsx` | 6 | 1 | 5 | 0 | 0 | 163 | 0 |
+| [x] | `components/NewsSection.jsx` | 6 | 1 | 5 | 0 | 0 | 163 | 0 |
 | [ ] | `components/TransactionAttachments.jsx` | 6 | 0 | 4 | 2 | 0 | 108 | 0 |
 | [ ] | `AppRoutes.jsx` | 5 | 0 | 5 | 0 | 0 | 771 | 0 |
 | [~] | `components/AnimalDetail/utils.js` | 5 | 2 | 3 | 0 | 0 | 613 | 14 |
-| [ ] | `components/AnimalImageUpload/index.jsx` | 5 | 2 | 3 | 0 | 0 | 33 | 0 |
+| [x] | `components/AnimalImageUpload/index.jsx` | 5 | 2 | 3 | 0 | 0 | 33 | 0 |
 | [ ] | `components/Litter/details/StatsParts.jsx` | 5 | 0 | 2 | 0 | 3 | 135 | 0 |
 | [ ] | `components/Litter/editor/sections/CreatePlaceholdersCard.jsx` | 5 | 2 | 3 | 0 | 0 | 63 | 0 |
-| [ ] | `components/shared/InfoButton.jsx` | 5 | 3 | 2 | 0 | 0 | 78 | 0 |
+| [x] | `components/shared/InfoButton.jsx` | 5 | 3 | 2 | 0 | 0 | 78 | 0 |
 | [ ] | `components/FamilyTree/FamilyTreeView.jsx` | 4 | 4 | 0 | 0 | 0 | 1099 | 0 |
 | [ ] | `components/Litter/details/helpers.js` | 4 | 0 | 0 | 0 | 4 | 409 | 0 |
 | [ ] | `components/Litter/editor/sections/DatesReproductionSection.jsx` | 4 | 3 | 1 | 0 | 0 | 118 | 0 |
 | [ ] | `components/Profile/MedicationReminderSettings.jsx` | 4 | 0 | 3 | 1 | 0 | 63 | 0 |
-| [ ] | `components/PunnettSquare.jsx` | 4 | 2 | 2 | 0 | 0 | 82 | 0 |
+| [x] | `components/PunnettSquare.jsx` | 4 | 2 | 2 | 0 | 0 | 82 | 0 |
 | [x] | `components/Community/CommunityPage.jsx` | 3 | 1 | 2 | 0 | 0 | 115 | 0 |
 | [x] | `components/Community/FavoritesSummaryCard.jsx` | 3 | 1 | 2 | 0 | 0 | 93 | 0 |
 | [x] | `components/Community/RecentActivitySection.jsx` | 3 | 2 | 1 | 0 | 0 | 48 | 0 |
