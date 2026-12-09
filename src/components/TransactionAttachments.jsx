@@ -5,6 +5,7 @@ import { generateReceiptPdf } from '../utils/receiptPdf';
 import { generateInvoicePdf } from '../utils/invoicePdf';
 import { openAttachment } from '../utils/openAttachment';
 import AttachmentList from './AttachmentList';
+import { useTranslation } from 'react-i18next';
 
 // Receipts & attachments for one saved Budget transaction: generate a receipt PDF and attach it,
 // upload a photo/PDF of a paper receipt, open or remove files.
@@ -14,6 +15,7 @@ const ACCEPT = 'image/png,image/jpeg,image/webp,application/pdf';
 const buttonCls = 'inline-flex items-center gap-1 px-2 py-1 text-xs rounded-lg border border-gray-300 dark:border-dark-text-muted text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover disabled:opacity-50';
 
 export default function TransactionAttachments({ transaction, issuerName, currencySymbol, onChange }) {
+    const { t } = useTranslation();
     const fileInput = useRef(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -35,7 +37,7 @@ export default function TransactionAttachments({ transaction, issuerName, curren
             const updated = await task();
             if (updated && onChange) onChange(updated);
         } catch (err) {
-            setError(err?.response?.data?.message || 'Something went wrong. Please try again.');
+            setError(err?.response?.data?.message || t('attachments.genericError'));
         } finally {
             setBusy(false);
         }
@@ -58,12 +60,12 @@ export default function TransactionAttachments({ transaction, issuerName, curren
         const file = event.target.files && event.target.files[0];
         event.target.value = '';
         if (!file) return;
-        if (file.size > MAX_BYTES) { setError('Files must be 5 MB or smaller.'); return; }
+        if (file.size > MAX_BYTES) { setError(t('attachments.tooBig')); return; }
         run(() => upload(file, file.name, 'upload'));
     };
 
     const handleRemove = (attachment) => {
-        if (!window.confirm(`Remove "${attachment.filename}"?`)) return;
+        if (!window.confirm(t('attachments.removeConfirm', { name: attachment.filename }))) return;
         run(async () => (await apiClient.delete(`/budget/transactions/${transaction._id}/attachments/${attachment._id}`)).data);
     };
 
@@ -74,8 +76,8 @@ export default function TransactionAttachments({ transaction, issuerName, curren
         } catch (err) {
             const status = err?.response?.status;
             setError(status === 410
-                ? 'This older file is not stored privately. Please remove it and attach it again.'
-                : 'Could not open this file. Please try again.');
+                ? t('attachments.oldFile')
+                : t('attachments.openFailed'));
         }
     };
 
@@ -83,24 +85,24 @@ export default function TransactionAttachments({ transaction, issuerName, curren
         <div className="space-y-2" data-testid="transaction-attachments">
             <div className="flex items-center justify-between gap-2">
                 <span className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">
-                    Receipts &amp; attachments{transaction.receiptNumber ? ` · ${transaction.receiptNumber}` : ''}
+                    {t('attachments.heading')}{transaction.receiptNumber ? ` · ${transaction.receiptNumber}` : ''}
                 </span>
                 <div className="flex gap-2">
                     <button type="button" onClick={handleGenerate} disabled={busy} className={buttonCls} data-testid="generate-receipt">
-                        <Receipt size={13} /> Generate receipt
+                        <Receipt size={13} /> {t('attachments.generateReceipt')}
                     </button>
                      <button type="button" onClick={handleInvoice} disabled={busy} className={buttonCls} data-testid="generate-invoice">
-                         <Receipt size={13} /> Generate invoice
+                         <Receipt size={13} /> {t('attachments.generateInvoice')}
                      </button>
 
                     <button type="button" onClick={() => fileInput.current && fileInput.current.click()} disabled={busy} className={buttonCls} data-testid="attach-file">
-                        <Paperclip size={13} /> Attach file
+                        <Paperclip size={13} /> {t('attachments.attachFile')}
                     </button>
                     <input ref={fileInput} type="file" accept={ACCEPT} className="hidden" onChange={handleFile} data-testid="attachment-input" />
                 </div>
             </div>
             <AttachmentList attachments={transaction.attachments || []} busy={busy} onRemove={handleRemove} onOpen={handleOpen} />
-            {busy && <p className="text-xs text-gray-500 dark:text-dark-text-muted">Working...</p>}
+            {busy && <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('attachments.working')}</p>}
             {error && <p className="text-xs text-red-600 dark:text-red-400" role="alert">{error}</p>}
         </div>
     );

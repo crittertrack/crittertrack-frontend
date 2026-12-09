@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 
 // Numbers for the Finances card. Wording notes (agreed with the user): litters are never sold as a
@@ -15,24 +16,7 @@ export const formatMoney = (value) => {
     }
 };
 
-const CATEGORY_LABELS = {
-    food: 'Food & supplies',
-    housing: 'Housing & bedding',
-    medical: 'Medical & vet',
-    equipment: 'Equipment & setup',
-    purchase: 'Animal purchases',
-    other: 'Other',
-};
-
-const OFFSPRING_LABELS = [
-    ['sold', 'Sold'],
-    ['booked', 'Booked'],
-    ['available', 'Available'],
-    ['kept', 'Kept'],
-    ['deceased', 'Deceased'],
-    ['cull', 'Culled'],
-];
-const STATUS_LABELS = Object.fromEntries(OFFSPRING_LABELS);
+// Labels for stored values (category / offspring status) come from the translation files: litterFinance.cat_<key> and litterFinance.st_<key>.
 
 const Stat = ({ label, value, testId, hint }) => (
     <div className="rounded-lg border border-gray-200 dark:border-dark-border bg-gray-50 dark:bg-dark-surface px-3 py-2" data-testid={testId}>
@@ -90,35 +74,38 @@ const TrashButton = ({ label, onClick }) => (
 );
 
 export default function FinanceOverviewBody({ data: d, onChanged }) {
+    const { t } = useTranslation();
+    const categoryLabel = (cat) => t(`litterFinance.cat_${cat}`, { defaultValue: cat });
+    const statusLabel = (status) => t(`litterFinance.st_${status}`, { defaultValue: status });
     const removeUsage = async (entry) => {
-        if (!window.confirm(`Remove ${entry.supplyName} from this litter and put the quantity back in stock?`)) return;
-        try { await apiClient.delete(`/supplies/usage/${entry._id}`); } catch { window.alert('Could not remove this entry.'); return; }
+        if (!window.confirm(t('litterFinance.removeUsageConfirm', { name: entry.supplyName }))) return;
+        try { await apiClient.delete(`/supplies/usage/${entry._id}`); } catch { window.alert(t('litterFinance.removeEntryFailed')); return; }
         if (onChanged) onChanged();
     };
-    const removeExpense = async (t) => {
-        if (!window.confirm(`Remove the expense "${t.description}"?`)) return;
-        try { await apiClient.delete(`/budget/transactions/${t._id}`); } catch { window.alert('Could not remove this expense.'); return; }
+    const removeExpense = async (tx) => {
+        if (!window.confirm(t('litterFinance.removeExpenseConfirm', { name: tx.description }))) return;
+        try { await apiClient.delete(`/budget/transactions/${tx._id}`); } catch { window.alert(t('litterFinance.removeExpenseFailed')); return; }
         if (onChanged) onChanged();
     };
 
     const usage = d.usage;
     const categories = Object.entries(d.costByCategory || {}).filter(([, v]) => v > 0);
-    const namedExpenses = Array.isArray(d.transactions) ? d.transactions.filter(t => t.type === 'expense' && t.litterId && t.description) : [];
+    const namedExpenses = Array.isArray(d.transactions) ? d.transactions.filter(tx => tx.type === 'expense' && tx.litterId && tx.description) : [];
     const hasAnything = d.totalCost > 0 || d.totalRevenue > 0 || d.expectedRevenue > 0;
 
     return (
         <div className="space-y-3">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                <Stat label="Spent" value={formatMoney(d.totalCost)} testId="finance-spent" />
-                <Stat label="Earned from sales" value={formatMoney(d.totalRevenue)} testId="finance-earned" />
+                <Stat label={t('litterFinance.spent')} value={formatMoney(d.totalCost)} testId="finance-spent" />
+                <Stat label={t('litterFinance.earned')} value={formatMoney(d.totalRevenue)} testId="finance-earned" />
                 <Stat
-                    label="Cost recouped"
+                    label={t('litterFinance.recouped')}
                     value={d.costRecoupedPercent == null ? '-' : `${d.costRecoupedPercent}%`}
-                    hint={d.breakEvenRemaining > 0 ? `${formatMoney(d.breakEvenRemaining)} to break even` : undefined}
+                    hint={d.breakEvenRemaining > 0 ? t('litterFinance.breakEven', { amount: formatMoney(d.breakEvenRemaining) }) : undefined}
                     testId="finance-recouped"
                 />
                 <Stat
-                    label="Cost per offspring born"
+                    label={t('litterFinance.perOffspring')}
                     value={d.costPerOffspringBorn == null ? '-' : formatMoney(d.costPerOffspringBorn)}
                     testId="finance-per-offspring"
                 />
@@ -127,22 +114,22 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
 
             {d.offspringDetails && d.offspringDetails.length > 0 && (
                 <section className="border-t border-gray-100 dark:border-dark-border pt-3" data-testid="finance-offspring-section">
-                <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text mb-1">Offspring</h4>
+                <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text mb-1">{t('litterFinance.offspring')}</h4>
                 <div className="overflow-x-auto" data-testid="finance-offspring-details">
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="text-left text-gray-500 dark:text-dark-text-muted">
-                                <th className="py-1">Name</th>
-                                <th className="py-1">Status</th>
-                                <th className="py-1 text-right">Deposit</th>
-                                <th className="py-1 text-right">Full price</th>
+                                <th className="py-1">{t('litterFinance.colName')}</th>
+                                <th className="py-1">{t('litterFinance.colStatus')}</th>
+                                <th className="py-1 text-right">{t('litterFinance.colDeposit')}</th>
+                                <th className="py-1 text-right">{t('litterFinance.colFullPrice')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {d.offspringDetails.map((o, i) => (
                                 <tr key={o.id || i} className="border-t border-gray-100 dark:border-dark-border">
-                                    <td className="py-1">{[o.prefix, o.name, o.suffix].filter(Boolean).join(' ') || o.displayName || 'Offspring'}</td>
-                                    <td className="py-1">{STATUS_LABELS[o.status] || o.status}</td>
+                                    <td className="py-1">{[o.prefix, o.name, o.suffix].filter(Boolean).join(' ') || o.displayName || t('litterFinance.offspringFallback')}</td>
+                                    <td className="py-1">{statusLabel(o.status)}</td>
                                     <td className="py-1 text-right"><PriceBadge value={o.deposit} paid={o.depositPaid} /></td>
                                     <td className="py-1 text-right"><PriceBadge value={o.amount} paid={o.amountPaid} /></td>
                                 </tr>
@@ -150,7 +137,7 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
                         </tbody>
                         <tfoot>
                             <tr className="border-t border-gray-200 dark:border-dark-border font-semibold">
-                                <td className="py-1" colSpan={2}>Total</td>
+                                <td className="py-1" colSpan={2}>{t('litterFinance.total')}</td>
                                 <td className="py-1 text-right">{formatMoney(d.offspringDetails.reduce((s, o) => s + (o.deposit || 0), 0))}</td>
                                 <td className="py-1 text-right">{formatMoney(d.offspringDetails.reduce((s, o) => s + (o.amount || 0), 0))}</td>
                             </tr>
@@ -162,7 +149,7 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
 
             {(categories.length > 0 || (usage && usage.count > 0) || namedExpenses.length > 0) && (
                 <section className="border-t border-gray-100 dark:border-dark-border pt-3 space-y-3" data-testid="finance-care-supplies">
-                    <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text">Care &amp; supplies</h4>
+                    <h4 className="text-sm font-semibold text-gray-800 dark:text-dark-text">{t('litterFinance.careSupplies')}</h4>
 
                     {usage && usage.count > 0 && (
                         <div data-testid="finance-usage">
@@ -170,9 +157,9 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="text-left text-gray-500 dark:text-dark-text-muted">
-                                            <th className="py-1">Name</th>
-                                            <th className="py-1 text-right">Quantity</th>
-                                            <th className="py-1 text-right">Cost</th>
+                                            <th className="py-1">{t('litterFinance.colName')}</th>
+                                            <th className="py-1 text-right">{t('litterFinance.colQuantity')}</th>
+                                            <th className="py-1 text-right">{t('litterFinance.colCost')}</th>
                                             <th className="w-8" />
                                         </tr>
                                     </thead>
@@ -182,13 +169,13 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
                                                 <td className="py-1">{s.supplyName}</td>
                                                 <td className="py-1 text-right">{formatQuantity(s.quantity, s.unit)}</td>
                                                 <td className="py-1 text-right">{s.priced ? formatMoney(s.cost) : '-'}</td>
-                                                <td className="py-1 text-right"><TrashButton label={`Remove ${s.supplyName}`} onClick={() => removeUsage(s)} /></td>
+                                                <td className="py-1 text-right"><TrashButton label={t('litterFinance.remove', { name: s.supplyName })} onClick={() => removeUsage(s)} /></td>
                                             </tr>
                                         ))}
                                     </tbody>
                                     <tfoot>
                                         <tr className="border-t border-gray-200 dark:border-dark-border font-semibold">
-                                            <td className="py-1" colSpan={2}>Total</td>
+                                            <td className="py-1" colSpan={2}>{t('litterFinance.total')}</td>
                                             <td className="py-1 text-right">{formatMoney(usage.totalCost)}</td>
                                             <td />
                                         </tr>
@@ -196,12 +183,11 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
                                 </table>
                             </div>
                             <p className="text-[11px] text-gray-500 dark:text-dark-text-muted mt-1">
-                                Valued at cost per unit. Not added to Spent, because buying the supplies is already counted there.
+                                {t('litterFinance.valuedNote')}
                             </p>
                             {usage.unpricedCount > 0 && (
                                 <p className="mt-1 text-xs text-amber-700 dark:text-amber-400" data-testid="finance-unpriced">
-                                    {usage.unpricedSupplies.length} suppl{usage.unpricedSupplies.length === 1 ? 'y has' : 'ies have'} no price
-                                    ({usage.unpricedSupplies.join(', ')}), so these costs are understated. Set a cost per unit on the Supplies page.
+                                    {t('litterFinance.unpriced', { count: usage.unpricedSupplies.length, names: usage.unpricedSupplies.join(', ') })}
                                 </p>
                             )}
                         </div>
@@ -209,12 +195,12 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
 
                     {namedExpenses.length > 0 && (
                         <div data-testid="finance-litter-expenses">
-                            <p className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary mb-1">Litter expenses</p>
+                            <p className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary mb-1">{t('litterFinance.litterExpenses')}</p>
                             <ul className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5">
-                                {namedExpenses.map(t => (
-                                    <li key={t._id} className="flex justify-between gap-3">
-                                        <span>{t.description}</span>
-                                        <span className="flex items-center gap-1">{formatMoney(t.price)}<TrashButton label={`Remove ${t.description}`} onClick={() => removeExpense(t)} /></span>
+                                {namedExpenses.map(tx => (
+                                    <li key={tx._id} className="flex justify-between gap-3">
+                                        <span>{tx.description}</span>
+                                        <span className="flex items-center gap-1">{formatMoney(tx.price)}<TrashButton label={t('litterFinance.remove', { name: tx.description })} onClick={() => removeExpense(tx)} /></span>
                                     </li>
                                 ))}
                             </ul>
@@ -225,7 +211,7 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
                         <ul className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5" data-testid="finance-categories">
                             {categories.map(([cat, amount]) => (
                                 <li key={cat} className="flex justify-between gap-3">
-                                    <span>{CATEGORY_LABELS[cat] || cat}</span>
+                                    <span>{categoryLabel(cat)}</span>
                                     <span>{formatMoney(amount)}</span>
                                 </li>
                             ))}
@@ -235,7 +221,7 @@ export default function FinanceOverviewBody({ data: d, onChanged }) {
             )}
             {!hasAnything && !(usage && usage.count > 0) && (
                 <p className="text-sm text-gray-500 dark:text-dark-text-muted">
-                    No costs or sales recorded yet. Tag an expense to this litter in Budget to see it here.
+                    {t('litterFinance.none')}
                 </p>
             )}
         </div>

@@ -22,7 +22,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/GeneticsCalculator.jsx` | 92 | 10 | 54 | 7 | 21 | 3609 | 0 |
 | [ ] | `components/PublicProfile/PublicProfileView.jsx` | 84 | 26 | 42 | 1 | 15 | 1842 | 0 |
 | [ ] | `components/ReservationsPage.jsx` | 84 | 17 | 55 | 5 | 7 | 1547 | 0 |
-| [ ] | `components/BudgetingTab.jsx` | 81 | 9 | 62 | 10 | 0 | 1012 | 0 |
+| [x] | `components/BudgetingTab.jsx` | 81 | 9 | 62 | 10 | 0 | 1012 | 0 |
 | [x] | `components/CalendarPage/index.jsx` | 76 | 41 | 14 | 0 | 21 | 900 | 0 |
 | [ ] | `PublicPages.jsx` | 75 | 1 | 74 | 0 | 0 | 555 | 0 |
 | [ ] | `components/ReportPage.jsx` | 58 | 3 | 38 | 5 | 12 | 627 | 0 |
@@ -48,7 +48,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/Notifications/NotificationsHub.jsx` | 24 | 1 | 13 | 0 | 10 | 520 | 0 |
 | [~] | `components/GeneticCodeBuilder.jsx` | 23 | 0 | 1 | 0 | 22 | 1796 | 170 |
 | [ ] | `components/Litter/editor/EditorShell.jsx` | 23 | 4 | 3 | 9 | 7 | 380 | 0 |
-| [ ] | `components/shared/FinanceOverviewBody.jsx` | 23 | 4 | 15 | 4 | 0 | 244 | 0 |
+| [x] | `components/shared/FinanceOverviewBody.jsx` | 23 | 4 | 15 | 4 | 0 | 244 | 0 |
 | [~] | `components/Litter/DetailsPage.jsx` | 22 | 2 | 6 | 8 | 6 | 465 | 3 |
 | [ ] | `components/Litter/details/AddOffspringModal.jsx` | 20 | 3 | 13 | 4 | 0 | 222 | 0 |
 | [ ] | `components/Modals/CommunityGeneticsModal.jsx` | 20 | 5 | 13 | 2 | 0 | 161 | 0 |
@@ -91,7 +91,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [x] | `components/Contacts/Overview.jsx` | 6 | 4 | 2 | 0 | 0 | 94 | 0 |
 | [ ] | `components/Litter/details/PedigreesTab.jsx` | 6 | 1 | 5 | 0 | 0 | 89 | 0 |
 | [x] | `components/NewsSection.jsx` | 6 | 1 | 5 | 0 | 0 | 163 | 0 |
-| [ ] | `components/TransactionAttachments.jsx` | 6 | 0 | 4 | 2 | 0 | 108 | 0 |
+| [x] | `components/TransactionAttachments.jsx` | 6 | 0 | 4 | 2 | 0 | 108 | 0 |
 | [ ] | `AppRoutes.jsx` | 5 | 0 | 5 | 0 | 0 | 771 | 0 |
 | [~] | `components/AnimalDetail/utils.js` | 5 | 2 | 3 | 0 | 0 | 613 | 14 |
 | [x] | `components/AnimalImageUpload/index.jsx` | 5 | 2 | 3 | 0 | 0 | 33 | 0 |
@@ -120,7 +120,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/ReportButton.jsx` | 2 | 1 | 1 | 0 | 0 | 78 | 0 |
 | [~] | `components/shared/UseSupplyForm.jsx` | 2 | 0 | 2 | 0 | 0 | 79 | 7 |
 | [ ] | `components/AnimalForm/LiteAnimalFormModal.jsx` | 1 | 0 | 0 | 0 | 1 | 27 | 0 |
-| [ ] | `components/AttachmentList.jsx` | 1 | 0 | 1 | 0 | 0 | 48 | 0 |
+| [x] | `components/AttachmentList.jsx` | 1 | 0 | 1 | 0 | 0 | 48 | 0 |
 | [x] | `components/Community/Banners.jsx` | 1 | 0 | 0 | 1 | 0 | 100 | 0 |
 | [ ] | `components/LatestNewsCard.jsx` | 1 | 1 | 0 | 0 | 0 | 94 | 0 |
 | [ ] | `components/Litter/details/ui.jsx` | 1 | 0 | 1 | 0 | 0 | 30 | 0 |

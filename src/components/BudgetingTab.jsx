@@ -4,11 +4,15 @@ import TransactionAttachments from './TransactionAttachments';
 import apiClient from '../utils/apiClient';
 import DatePicker from './DatePicker';
 import InfoButton from './shared/InfoButton';
+import { useTranslation } from 'react-i18next';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 import BudgetUsageView from './BudgetUsageView';
 import BudgetYearEndView from './BudgetYearEndView';
 import { downloadBlob } from '../utils/nativeDownload';
 
 const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAnimal = null, preSelectedType = null, onAddModalOpen = null }) => {
+    const { t, i18n } = useTranslation();
+    const lang = i18n.resolvedLanguage || i18n.language || 'en';
     const [transactions, setTransactions] = useState([]);
     const [animals, setAnimals] = useState([]);
     const [litters, setLitters] = useState([]);
@@ -122,7 +126,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                 setTransactions([]);
             } else if (error.response?.status) {
                 // Only show error for actual server errors (500, 403, etc)
-                showModalMessage('Error', 'Failed to load transactions');
+                showModalMessage(t('common.error'), t('budgetPage.loadFailed'));
             } else {
                 // Network error or no response
                 setTransactions([]);
@@ -185,7 +189,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
     // list in step with the saved transaction.
     const handleAttachmentsChanged = (updated) => {
         setEditingTransaction(updated);
-        setTransactions(prev => prev.map(t => (t._id === updated._id ? updated : t)));
+        setTransactions(prev => prev.map(tx => (tx._id === updated._id ? updated : tx)));
     };
 
     const handleEditTransaction = (transaction) => {
@@ -212,7 +216,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
         // Price validation
         const priceValue = parseFloat(formData.price);
         if (!isNaN(priceValue) && priceValue < 0) {
-            showModalMessage('Error', 'Price cannot be negative');
+            showModalMessage(t('common.error'), t('budgetPage.priceNegative'));
             return;
         }
 
@@ -241,18 +245,18 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                     `/budget/transactions/${editingTransaction._id}`,
                     transactionData
                 );
-                showModalMessage('Success', 'Transaction updated successfully');
+                showModalMessage(t('common.success'), t('budgetPage.updated'));
             } else {
                 await apiClient.post(
                     `/budget/transactions`,
                     transactionData
                 );
-                showModalMessage('Success', 'Transaction added successfully');
+                showModalMessage(t('common.success'), t('budgetPage.added'));
 
                 // Logging a sale doesn't change the animal's own status/list visibility 
                 // offer to do that explicitly, since users often assume it happens automatically.
                 if (transactionData.type === 'sale' && formData.animalId) {
-                    if (window.confirm(`You've logged a sale for ${formData.animalName || formData.animalId}. Would you also like to mark it as Rehomed and archive it so it moves out of your main animal list?`)) {
+                    if (window.confirm(t('budgetPage.saleArchivePrompt', { name: formData.animalName || formData.animalId }))) {
                         try {
                             await apiClient.put(
                                 `/animals/${formData.animalId}`,
@@ -261,7 +265,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: formData.animalId, status: 'Rehomed', archived: true } }));
                             window.dispatchEvent(new Event('animals-changed'));
                         } catch (err) {
-                            showModalMessage('Error', 'Failed to update the animal\'s status.');
+                            showModalMessage(t('common.error'), t('budgetPage.animalStatusFailed'));
                         }
                     }
                 }
@@ -273,22 +277,22 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
         } catch (error) {
             console.error('Error saving transaction:', error);
             console.error('Error response:', error.response?.data);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to save transaction');
+            showModalMessage(t('common.error'), error.response?.data?.message || t('budgetPage.saveFailed'));
         }
     };
 
     const handleDeleteTransaction = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this transaction?')) {
+        if (!window.confirm(t('budgetPage.confirmDelete'))) {
             return;
         }
 
         try {
             await apiClient.delete(`/budget/transactions/${id}`);
-            showModalMessage('Success', 'Transaction deleted successfully');
+            showModalMessage(t('common.success'), t('budgetPage.deleted'));
             fetchTransactions();
         } catch (error) {
             console.error('Error deleting transaction:', error);
-            showModalMessage('Error', 'Failed to delete transaction');
+            showModalMessage(t('common.error'), t('budgetPage.deleteFailed'));
         }
     };
 
@@ -344,22 +348,22 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
     const netProfit = (stats.totalSales + stats.totalIncome) - (stats.totalPurchases + stats.totalExpenses);
 
     // Get unique years from transactions
-    const availableYears = [...new Set(transactions.map(t => 
-        new Date(t.date).getFullYear().toString()
+    const availableYears = [...new Set(transactions.map(tx => 
+        new Date(tx.date).getFullYear().toString()
     ))].sort().reverse();
 
     // Export to CSV
     const exportToCSV = () => {
-        const headers = ['Date', 'Type', 'Animal ID', 'Animal Name', 'Price', 'Buyer', 'Seller', 'Notes'];
-        const rows = filteredTransactions.map(t => [
-            new Date(t.date).toLocaleDateString(),
-            t.type === 'sale' ? 'Sale' : 'Purchase',
-            t.animalId || '',
-            t.animalName || '',
-            t.price.toFixed(2),
-            t.buyer || '',
-            t.seller || '',
-            t.notes || ''
+        const headers = [t('budgetPage.csvDate'), t('budgetPage.csvType'), t('budgetPage.csvAnimalId'), t('budgetPage.csvAnimalName'), t('budgetPage.csvPrice'), t('budgetPage.csvBuyer'), t('budgetPage.csvSeller'), t('budgetPage.csvNotes')];
+        const rows = filteredTransactions.map(tx => [
+            new Date(tx.date).toLocaleDateString(lang),
+            tx.type === 'sale' ? t('budgetPage.csvSale') : t('budgetPage.csvPurchase'),
+            tx.animalId || '',
+            tx.animalName || '',
+            tx.price.toFixed(2),
+            tx.buyer || '',
+            tx.seller || '',
+            tx.notes || ''
         ]);
 
         const csvContent = [
@@ -374,7 +378,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
     if (loading) {
         return (
             <div className="flex items-center justify-center p-8">
-                <div className="text-gray-600 dark:text-dark-text-secondary">Loading transactions...</div>
+                <div className="text-gray-600 dark:text-dark-text-secondary">{t('budgetPage.loading')}</div>
             </div>
         );
     }
@@ -386,20 +390,20 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                     <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                         <DollarSign className="w-5 h-5 sm:w-7 sm:h-7 text-green-600 dark:text-green-400" />
-                        Budget Tracker
-                        <InfoButton title="Budget Tracker" lessonId="budget-tracker">
-                            <p>Track income and expenses from animal sales, purchases, and other transactions.</p>
-                            <p>Use "Export CSV" to download your transaction history, and the currency selector to change the symbol shown across this page.</p>
+                        {t('budgetPage.title')}
+                        <InfoButton title={t('budgetPage.title')} lessonId="budget-tracker">
+                            <p>{t('budgetPage.info1')}</p>
+                            <p>{t('budgetPage.info2')}</p>
                         </InfoButton>
                     </h1>
                     <div className="flex flex-wrap items-center gap-2">
                         <label className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-dark-text-secondary">
-                            Currency:
+                            {t('budgetPage.currency')}
                             <select
                                 value={currency}
                                 onChange={(e) => handleCurrencyChange(e.target.value)}
                                 className="border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg px-2 py-1.5 text-xs sm:text-sm focus:ring-primary focus:border-primary"
-                                title="Sets the currency symbol shown across this entire page"
+                                title={t('budgetPage.currencyTitle')}
                             >
                                 {currencyOptions.map(curr => (
                                     <option key={curr.code} value={curr.code}>
@@ -414,7 +418,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             disabled={filteredTransactions.length === 0}
                         >
                             <Download className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                            <span className="hidden sm:inline">Export</span>
+                            <span className="hidden sm:inline">{t('budgetPage.export')}</span>
                         </button>
                         <button
                             onClick={handleAddTransaction}
@@ -422,15 +426,15 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold rounded-lg transition text-xs sm:text-base"
                         >
                             <Plus className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                            <span className="hidden sm:inline">Add Transaction</span>
-                            <span className="sm:hidden">Add</span>
+                            <span className="hidden sm:inline">{t('budgetPage.addTransaction')}</span>
+                            <span className="sm:hidden">{t('budgetPage.addShort')}</span>
                         </button>
                     </div>
                 </div>
 
                 {/* Spending = what you paid. Usage = supplies you used (valued at cost per unit). */}
-                <div className="flex gap-1 mb-3 sm:mb-4" role="tablist" aria-label="Budget view" data-testid="budget-view-switch">
-                    {[['spending', 'Spending'], ['usage', 'Usage'], ['yearend', 'Year-end']].map(([key, label]) => (
+                <div className="flex gap-1 mb-3 sm:mb-4" role="tablist" aria-label={t('budgetPage.viewLabel')} data-testid="budget-view-switch">
+                    {[['spending', t('budgetPage.tabSpending')], ['usage', t('budgetPage.tabUsage')], ['yearend', t('budgetPage.tabYearEnd')]].map(([key, label]) => (
                         <button
                             key={key}
                             type="button"
@@ -452,52 +456,52 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                     <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-300 dark:border-green-700/60 rounded-lg p-2 sm:p-4">
                         <div className="text-green-600 dark:text-green-400 text-xs sm:text-sm font-medium mb-0.5 sm:mb-1 flex items-center gap-1">
                             <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                            <span className="hidden sm:inline">Total Sales</span>
-                            <span className="sm:hidden">Sales</span>
+                            <span className="hidden sm:inline">{t('budgetPage.totalSales')}</span>
+                            <span className="sm:hidden">{t('budgetPage.salesShort')}</span>
                         </div>
                         <div className="text-lg sm:text-2xl font-bold text-green-700 dark:text-green-300">
                             {getCurrencySymbol()}{stats.totalSales.toFixed(2)}
                         </div>
                         <div className="text-[10px] sm:text-xs text-green-600 dark:text-green-400 mt-0.5 sm:mt-1">
-                            {stats.salesCount} <span className="hidden sm:inline">transaction{stats.salesCount !== 1 ? 's' : ''}</span>
+                            {stats.salesCount} <span className="hidden sm:inline">{t('budgetPage.transactionWord', { count: stats.salesCount })}</span>
                         </div>
                     </div>
 
                     <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-700/60 rounded-lg p-2 sm:p-4">
                         <div className="text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium mb-0.5 sm:mb-1 flex items-center gap-1">
                             <TrendingDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                            <span className="hidden sm:inline">Total Purchases</span>
-                            <span className="sm:hidden">Purch.</span>
+                            <span className="hidden sm:inline">{t('budgetPage.totalPurchases')}</span>
+                            <span className="sm:hidden">{t('budgetPage.purchasesShort')}</span>
                         </div>
                         <div className="text-lg sm:text-2xl font-bold text-red-700 dark:text-red-300">
                             {getCurrencySymbol()}{stats.totalPurchases.toFixed(2)}
                         </div>
                         <div className="text-[10px] sm:text-xs text-red-600 dark:text-red-400 mt-0.5 sm:mt-1">
-                            {stats.purchasesCount} <span className="hidden sm:inline">transaction{stats.purchasesCount !== 1 ? 's' : ''}</span>
+                            {stats.purchasesCount} <span className="hidden sm:inline">{t('budgetPage.transactionWord', { count: stats.purchasesCount })}</span>
                         </div>
                     </div>
 
                     <div className={`${netProfit >= 0 ? 'bg-blue-50 dark:bg-dark-info-blue/20 border-blue-300 dark:border-dark-info-blue/60' : 'bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700/60'} border-2 rounded-lg p-2 sm:p-4`}>
                         <div className={`${netProfit >= 0 ? 'text-blue-600 dark:text-dark-info-blue' : 'text-orange-600 dark:text-orange-400'} text-xs sm:text-sm font-medium mb-0.5 sm:mb-1`}>
-                            <span className="hidden sm:inline">Net Profit/Loss</span>
-                            <span className="sm:hidden">Net</span>
+                            <span className="hidden sm:inline">{t('budgetPage.netProfitLoss')}</span>
+                            <span className="sm:hidden">{t('budgetPage.netShort')}</span>
                         </div>
                         <div className={`text-lg sm:text-2xl font-bold ${netProfit >= 0 ? 'text-blue-700 dark:text-dark-info-blue' : 'text-orange-700 dark:text-orange-300'}`}>
                             {netProfit >= 0 ? '+' : ''}{getCurrencySymbol()}{Math.abs(netProfit).toFixed(2)}
                         </div>
                         <div className={`text-[10px] sm:text-xs ${netProfit >= 0 ? 'text-blue-600 dark:text-dark-info-blue' : 'text-orange-600 dark:text-orange-400'} mt-0.5 sm:mt-1`}>
-                            {filteredTransactions.length} total
+                            {t('budgetPage.totalCount', { count: filteredTransactions.length })}
                         </div>
                     </div>
 
                     <div className="bg-purple-50 dark:bg-dark-accent-purple-bg border-2 border-purple-300 dark:border-dark-accent-purple/60 rounded-lg p-2 sm:p-4">
                         <div className="text-purple-600 dark:text-dark-accent-purple text-xs sm:text-sm font-medium mb-0.5 sm:mb-1 flex items-center gap-1">
-                            <span className="hidden sm:inline">Average Sale</span>
-                            <span className="sm:hidden">Avg</span>
+                            <span className="hidden sm:inline">{t('budgetPage.averageSale')}</span>
+                            <span className="sm:hidden">{t('budgetPage.avgShort')}</span>
                             <div className="relative group">
                                 <Info size={14} className="text-purple-400 dark:text-dark-accent-purple cursor-help" />
                                 <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 dark:bg-dark-surface text-white dark:text-dark-text text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                                    Total sales ÷ number of animals sold
+                                    {t('budgetPage.averageTooltip')}
                                     <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-dark-surface"></div>
                                 </div>
                             </div>
@@ -506,7 +510,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             {getCurrencySymbol()}{stats.salesCount > 0 ? (stats.totalSales / stats.salesCount).toFixed(2) : '0.00'}
                         </div>
                         <div className="text-xs text-purple-600 dark:text-dark-accent-purple mt-1">
-                            Per animal sold
+                            {t('budgetPage.perAnimalSold')}
                         </div>
                     </div>
                 </div>
@@ -525,7 +529,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                         <Search className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-dark-text-muted w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                         <input
                             type="text"
-                            placeholder="Search..."
+                            placeholder={t('budgetPage.searchPlaceholder')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full pl-8 sm:pl-10 pr-2 sm:pr-3 py-1.5 sm:py-2 text-sm border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary"
@@ -539,11 +543,11 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             onChange={(e) => setFilterType(e.target.value)}
                             className="w-full pl-8 sm:pl-10 pr-2 sm:pr-3 py-1.5 sm:py-2 text-sm border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary"
                         >
-                            <option value="all">All Types</option>
-                            <option value="animal-sale">Sales</option>
-                            <option value="animal-purchase">Purchases</option>
-                            <option value="expense">Expenses</option>
-                            <option value="income">Income</option>
+                            <option value="all">{t('budgetPage.typeAll')}</option>
+                            <option value="animal-sale">{t('budgetPage.typeSales')}</option>
+                            <option value="animal-purchase">{t('budgetPage.typePurchases')}</option>
+                            <option value="expense">{t('budgetPage.typeExpenses')}</option>
+                            <option value="income">{t('budgetPage.typeIncome')}</option>
                         </select>
                     </div>
 
@@ -554,7 +558,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             onChange={(e) => setFilterYear(e.target.value)}
                             className="w-full pl-8 sm:pl-10 pr-2 sm:pr-3 py-1.5 sm:py-2 text-sm border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary"
                         >
-                            <option value="all">All Years</option>
+                            <option value="all">{t('budgetPage.allYears')}</option>
                             {availableYears.map(year => (
                                 <option key={year} value={year}>{year}</option>
                             ))}
@@ -568,28 +572,28 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                 {filteredTransactions.length === 0 ? (
                     <div className="text-center py-8 sm:py-12 text-gray-500 dark:text-dark-text-muted">
                         <DollarSign className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 text-gray-300 dark:text-dark-border" />
-                        <p className="text-base sm:text-lg font-medium">No transactions yet</p>
-                        <p className="text-xs sm:text-sm mt-1 sm:mt-2">Start tracking your sales and purchases</p>
+                        <p className="text-base sm:text-lg font-medium">{t('budgetPage.emptyTitle')}</p>
+                        <p className="text-xs sm:text-sm mt-1 sm:mt-2">{t('budgetPage.emptyHint')}</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-xs sm:text-sm">
                             <thead className="bg-gray-50 dark:bg-dark-surface border-b border-gray-200 dark:border-dark-border">
                                 <tr>
-                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Date</th>
-                                    <th className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Type</th>
-                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Animal</th>
-                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Price</th>
-                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Contact</th>
-                                    <th className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Notes</th>
-                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">Actions</th>
+                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colDate')}</th>
+                                    <th className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colType')}</th>
+                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colAnimal')}</th>
+                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colPrice')}</th>
+                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colContact')}</th>
+                                    <th className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colNotes')}</th>
+                                    <th className="px-2 sm:px-4 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-medium text-gray-500 dark:text-dark-text-muted uppercase">{t('budgetPage.colActions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200 dark:divide-dark-border">
                                 {filteredTransactions.map((transaction) => (
                                     <tr key={transaction._id} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover">
                                         <td className="px-2 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-sm text-gray-700 dark:text-dark-text-secondary">
-                                            {new Date(transaction.date).toLocaleDateString()}
+                                            {new Date(transaction.date).toLocaleDateString(lang)}
                                         </td>
                                         <td className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-sm">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -602,23 +606,23 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                                     : 'bg-blue-100 dark:bg-dark-info-blue/20 text-blue-800 dark:text-dark-info-blue'
                                             }`}>
                                                 {(transaction.type === 'animal-sale' || transaction.type === 'sale')
-                                                    ? 'Animal Sale' 
+                                                    ? t('budgetPage.badgeSale') 
                                                     : (transaction.type === 'animal-purchase' || transaction.type === 'purchase')
-                                                    ? 'Animal Purchase'
+                                                    ? t('budgetPage.badgePurchase')
                                                     : transaction.type === 'expense'
-                                                    ? 'Expense'
-                                                    : 'Income'}
+                                                    ? t('budgetPage.badgeExpense')
+                                                    : t('budgetPage.badgeIncome')}
                                             </span>
                                         </td>
                                         <td className="px-2 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-sm text-gray-700 dark:text-dark-text-secondary w-28 sm:w-auto">
                                             {(transaction.type === 'animal-sale' || transaction.type === 'sale' || transaction.type === 'animal-purchase' || transaction.type === 'purchase') ? (
                                                 <>
-                                                    <div className="hidden sm:block font-medium truncate">{transaction.animalName || 'N/A'}</div>
+                                                    <div className="hidden sm:block font-medium truncate">{transaction.animalName || t('budgetPage.na')}</div>
                                                     <div className="break-words">{transaction.animalId}</div>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <div className="font-medium break-words">{transaction.description || 'N/A'}</div>
+                                                    <div className="font-medium break-words">{transaction.description || t('budgetPage.na')}</div>
                                                     {transaction.category && (
                                                         <div className="text-[9px] text-gray-500 dark:text-dark-text-muted break-words">{transaction.category}</div>
                                                     )}
@@ -634,7 +638,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         <td className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-sm text-gray-500 dark:text-dark-text-muted max-w-xs truncate">
                                             {transaction.notes || '-'}
                                             {(transaction.attachments || []).length > 0 && (
-                                                <span className="ml-1 inline-flex items-center gap-0.5 text-gray-500" title="Has attached files" data-testid="row-attachments">
+                                                <span className="ml-1 inline-flex items-center gap-0.5 text-gray-500" title={t('budgetPage.hasAttachments')} data-testid="row-attachments">
                                                     <Paperclip size={12} />{transaction.attachments.length}
                                                 </span>
                                             )}
@@ -643,14 +647,14 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                             <button
                                                 onClick={() => handleEditTransaction(transaction)}
                                                 className="text-blue-600 dark:text-dark-info-blue hover:text-blue-800 dark:hover:text-blue-300 mr-3"
-                                                title="Edit"
+                                                title={t('budgetPage.edit')} aria-label={t('budgetPage.edit')}
                                             >
                                                 <Edit size={16} />
                                             </button>
                                             <button
                                                 onClick={() => handleDeleteTransaction(transaction._id)}
                                                 className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
-                                                title="Delete"
+                                                title={t('budgetPage.delete')} aria-label={t('budgetPage.delete')}
                                             >
                                                 <Trash2 size={16} />
                                             </button>
@@ -672,16 +676,16 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                         <div className="flex justify-between items-center mb-6">
                             <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
                                 {editingTransaction 
-                                    ? 'Edit Transaction' 
+                                    ? t('budgetModal.titleEdit') 
                                     : showTypeSelection 
-                                        ? 'Add Transaction'
+                                        ? t('budgetModal.titleAdd')
                                         : formData.type === 'animal-sale' 
-                                            ? 'Add Animal Sale' 
+                                            ? t('budgetModal.titleSale') 
                                             : formData.type === 'animal-purchase'
-                                            ? 'Add Animal Purchase'
+                                            ? t('budgetModal.titlePurchase')
                                             : formData.type === 'expense'
-                                            ? 'Add Expense'
-                                            : 'Add Income'
+                                            ? t('budgetModal.titleExpense')
+                                            : t('budgetModal.titleIncome')
                                 }
                             </h2>
                             <button
@@ -689,6 +693,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                     setShowAddModal(false);
                                     resetForm();
                                 }}
+                                aria-label={t('budgetModal.close')}
                                 className="text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text"
                             >
                                 <X size={24} />
@@ -698,8 +703,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                         {/* Transaction Type Selection Screen */}
                         {!editingTransaction && showTypeSelection ? (
                             <div className="space-y-6">
-                                <p className="text-center text-gray-600 dark:text-dark-text-secondary mb-2">What type of transaction would you like to add?</p>
-                                <p className="text-center text-xs text-gray-400 dark:text-dark-text-muted mb-8">These are manual entries only and won't transfer ownership. To transfer an animal to another user, use the <strong>Transfer</strong> button on that animal instead.</p>
+                                <p className="text-center text-gray-600 dark:text-dark-text-secondary mb-2">{t('budgetModal.chooseType')}</p>
+                                <p className="text-center text-xs text-gray-400 dark:text-dark-text-muted mb-8">{t('budgetModal.manualNote')}</p>
                                 <div className="grid grid-cols-2 gap-4">
                                     <button
                                         type="button"
@@ -710,8 +715,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         className="flex flex-col items-center justify-center p-6 border-2 border-gray-300 dark:border-dark-border rounded-xl hover:border-green-500 dark:hover:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all"
                                     >
                                         <TrendingUp className="w-12 h-12 text-green-600 dark:text-green-400 mb-3" />
-                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">Animal Sale</h3>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">Sell an animal</p>
+                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">{t('budgetModal.saleTitle')}</h3>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">{t('budgetModal.saleHint')}</p>
                                     </button>
                                     <button
                                         type="button"
@@ -722,8 +727,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         className="flex flex-col items-center justify-center p-6 border-2 border-gray-300 dark:border-dark-border rounded-xl hover:border-red-500 dark:hover:border-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
                                     >
                                         <TrendingDown className="w-12 h-12 text-red-600 dark:text-red-400 mb-3" />
-                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">Animal Purchase</h3>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">Buy an animal</p>
+                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">{t('budgetModal.purchaseTitle')}</h3>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">{t('budgetModal.purchaseHint')}</p>
                                     </button>
                                     <button
                                         type="button"
@@ -734,8 +739,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         className="flex flex-col items-center justify-center p-6 border-2 border-gray-300 dark:border-dark-border rounded-xl hover:border-orange-500 dark:hover:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all"
                                     >
                                         <TrendingDown className="w-12 h-12 text-orange-600 dark:text-orange-400 mb-3" />
-                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">Expense</h3>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">Food, housing, medical...</p>
+                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">{t('budgetModal.expenseTitle')}</h3>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">{t('budgetModal.expenseHint')}</p>
                                     </button>
                                     <button
                                         type="button"
@@ -746,8 +751,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         className="flex flex-col items-center justify-center p-6 border-2 border-gray-300 dark:border-dark-border rounded-xl hover:border-blue-500 dark:hover:border-dark-info-blue hover:bg-blue-50 dark:hover:bg-dark-info-blue/20 transition-all"
                                     >
                                         <TrendingUp className="w-12 h-12 text-blue-600 dark:text-blue-400 mb-3" />
-                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">Income</h3>
-                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">Other income</p>
+                                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-1">{t('budgetModal.incomeTitle')}</h3>
+                                        <p className="text-xs text-gray-600 dark:text-dark-text-secondary text-center">{t('budgetModal.incomeHint')}</p>
                                     </button>
                                 </div>
                             </div>
@@ -756,7 +761,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                         <form onSubmit={handleSaveTransaction} className="space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                    Date *
+                                    {t('budgetModal.date')}
                                 </label>
                                 <DatePicker
                                     value={formData.date}
@@ -770,7 +775,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             {(formData.type === 'animal-sale' || formData.type === 'animal-purchase') && (
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                        Select Animal (optional)
+                                        {t('budgetModal.selectAnimal')}
                                     </label>
                                     <div className="space-y-2">
                                         {/* Species filter */}
@@ -784,10 +789,10 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                             className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary"
                                             disabled={animalsLoading}
                                         >
-                                            <option value="">{animalsLoading ? 'Loading...' : '-- All Species --'}</option>
+                                            <option value="">{animalsLoading ? t('budgetModal.loading') : t('budgetModal.allSpecies')}</option>
                                             {[...new Set(animals.map(a => a.species))].sort().map(species => (
                                                 <option key={species} value={species}>
-                                                    {species}
+                                                    {getLocalizedSpeciesName(species)}
                                                 </option>
                                             ))}
                                         </select>
@@ -812,7 +817,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                                     type="text"
                                                     value={animalSearchQuery}
                                                     onChange={(e) => setAnimalSearchQuery(e.target.value)}
-                                                    placeholder={animalsLoading ? 'Loading animals...' : 'Search by name or ID...'}
+                                                    placeholder={animalsLoading ? t('budgetModal.loadingAnimals') : t('budgetModal.searchAnimal')}
                                                     disabled={animalsLoading}
                                                     className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary"
                                                 />
@@ -842,7 +847,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                                         </div>
                                                     ) : animalSearchQuery ? (
                                                         <div className="absolute z-20 w-full mt-1 bg-white dark:bg-dark-card-bg border border-gray-300 dark:border-dark-text rounded-lg shadow-lg p-3 text-center text-sm text-gray-500 dark:text-dark-text-muted">
-                                                            No animals found
+                                                            {t('budgetModal.noAnimals')}
                                                         </div>
                                                     ) : null;
                                                 })()}
@@ -852,8 +857,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                     <p className="text-xs text-gray-500 mt-1">
                                         {!animalsLoading && (
                                             selectedSpecies
-                                                ? `${animals.filter(a => a.species === selectedSpecies && a.soldStatus !== 'sold').length} ${selectedSpecies} available`
-                                                : `${animals.filter(a => a.soldStatus !== 'sold').length} animals • filter by species or search by name/ID`
+                                                ? t('budgetModal.availableForSpecies', { count: animals.filter(a => a.species === selectedSpecies && a.soldStatus !== 'sold').length, species: getLocalizedSpeciesName(selectedSpecies) })
+                                                : t('budgetModal.animalsHint', { count: animals.filter(a => a.soldStatus !== 'sold').length })
                                         )}
                                     </p>
                                 </div>
@@ -861,7 +866,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                    Price (optional) ({getCurrencySymbol()})
+                                    {t('budgetModal.price', { symbol: getCurrencySymbol() })}
                                 </label>
                                 <input
                                     type="number"
@@ -878,7 +883,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             {(formData.type === 'expense' || formData.type === 'income') && (
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                        Category *
+                                        {t('budgetModal.category')}
                                     </label>
                                     <select
                                         value={formData.category}
@@ -886,11 +891,11 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary"
                                         required
                                     >
-                                        <option value="food">Food & Supplies</option>
-                                        <option value="housing">Housing & Bedding</option>
-                                        <option value="medical">Medical & Veterinary</option>
-                                        <option value="equipment">Equipment & Setup</option>
-                                        <option value="other">Other</option>
+                                        <option value="food">{t('budgetCategory.food')}</option>
+                                        <option value="housing">{t('budgetCategory.housing')}</option>
+                                        <option value="medical">{t('budgetCategory.medical')}</option>
+                                        <option value="equipment">{t('budgetCategory.equipment')}</option>
+                                        <option value="other">{t('budgetCategory.other')}</option>
                                     </select>
                                 </div>
                             )}
@@ -899,13 +904,13 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             {(formData.type === 'expense' || formData.type === 'income') && (
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                        Description *
+                                        {t('budgetModal.description')}
                                     </label>
                                     <input
                                         type="text"
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                        placeholder="e.g., Monthly food supply, Vet checkup, Cage upgrade"
+                                        placeholder={t('budgetModal.descriptionPlaceholder')}
                                         className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary"
                                         required
                                     />
@@ -916,7 +921,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             {(formData.type === 'expense' || formData.type === 'income') && litters.length > 0 && (
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                        For litter (optional)
+                                        {t('budgetModal.forLitter')}
                                     </label>
                                     <select
                                         value={formData.litterId}
@@ -924,7 +929,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                         className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary"
                                         data-testid="budget-litter-select"
                                     >
-                                        <option value="">Not for a specific litter</option>
+                                        <option value="">{t('budgetModal.noLitter')}</option>
                                         {litters.filter(l => l.litter_id_public).map(l => (
                                             <option key={l.litter_id_public} value={l.litter_id_public}>
                                                 {l.breedingPairCodeName ? `${l.breedingPairCodeName} (${l.litter_id_public})` : l.litter_id_public}
@@ -938,7 +943,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             {(formData.type === 'animal-sale' || formData.type === 'animal-purchase') && (
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                        {formData.type === 'animal-sale' ? 'Buyer Name' : 'Seller Name'}
+                                        {formData.type === 'animal-sale' ? t('budgetModal.buyerName') : t('budgetModal.sellerName')}
                                     </label>
                                     <input
                                         type="text"
@@ -947,7 +952,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                             ...formData, 
                                             [formData.type === 'animal-sale' ? 'buyer' : 'seller']: e.target.value 
                                         })}
-                                        placeholder={`Enter ${formData.type === 'animal-sale' ? 'buyer' : 'seller'} name (optional)`}
+                                        placeholder={formData.type === 'animal-sale' ? t('budgetModal.buyerPlaceholder') : t('budgetModal.sellerPlaceholder')}
                                         className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary"
                                     />
                                 </div>
@@ -955,12 +960,12 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                                    Notes
+                                    {t('budgetModal.notes')}
                                 </label>
                                 <textarea
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                                    placeholder="Add any additional notes..."
+                                    placeholder={t('budgetModal.notesPlaceholder')}
                                     rows={3}
                                     className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary"
                                 />
@@ -976,7 +981,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                 />
                             ) : (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                    Save this transaction first, then edit it to generate a receipt or attach files.
+                                    {t('budgetModal.saveFirst')}
                                 </p>
                             )}
 
@@ -985,7 +990,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                     type="submit"
                                     className="flex-1 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold py-2 px-4 rounded-lg transition"
                                 >
-                                    {editingTransaction ? 'Update Transaction' : 'Add Transaction'}
+                                    {editingTransaction ? t('budgetModal.update') : t('budgetModal.add')}
                                 </button>
                                 <button
                                     type="button"
@@ -995,7 +1000,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                     }}
                                     className="flex-1 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold py-2 px-4 rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t('budgetModal.cancel')}
                                 </button>
                             </div>
                         </form>
