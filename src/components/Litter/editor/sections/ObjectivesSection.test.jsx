@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import '../../../../i18n';
 import ObjectivesSection from './ObjectivesSection';
 
 describe('ObjectivesSection', () => {

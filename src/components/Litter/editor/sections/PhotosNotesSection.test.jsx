@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import '../../../../i18n';
 import PhotosNotesSection from './PhotosNotesSection';
 
 const props = {
