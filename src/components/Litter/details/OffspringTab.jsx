@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Mars, Venus, VenusAndMars, Eye, EyeOff, Heart, HeartOff, Loader2, Users, Circle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import AddOffspringModal from './AddOffspringModal';
 import apiClient from '../../../utils/apiClient';
 import { varietyOf } from './helpers';
 
+// Stored animal status -> animalList.<key> (same keys the animal list uses). Unknown statuses show as stored.
+const STATUS_KEYS = { Pet: 'pet', Growout: 'growout', Breeder: 'breeder', Available: 'available', Booked: 'booked', Retired: 'retired', Deceased: 'deceased', Culled: 'culled', Rehomed: 'rehomed', Unknown: 'unknown' };
+
 const OffspringTab = ({ litter, offspring, loading, onView, onOffspringChanged, onUnlink, animalBreedingLines = {}, breedingLineDefs = [], speciesOptions = [] }) => {
+    const { t } = useTranslation();
+    const statusText = (s) => (STATUS_KEYS[s] ? t(`animalList.${STATUS_KEYS[s]}`, { defaultValue: s }) : s);
     const [search, setSearch] = useState('');
     const [genderFilter, setGenderFilter] = useState('all');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -34,7 +40,7 @@ const OffspringTab = ({ litter, offspring, loading, onView, onOffspringChanged, 
         })();
         return () => { cancelled = true; };
     }, [offspring]);
-    if (loading) return <div className="flex items-center py-8 text-gray-500"><Loader2 className="animate-spin mr-2" size={18} /> Loading offspring…</div>;
+    if (loading) return <div className="flex items-center py-8 text-gray-500"><Loader2 className="animate-spin mr-2" size={18} /> {t('litters.details.offspringTab.loading')}</div>;
     const filtered = offspring.filter(a => {
         if (search && !(a.name || '').toLowerCase().includes(search.toLowerCase())) return false;
         if (genderFilter !== 'all' && a.gender !== genderFilter) return false;
@@ -50,24 +56,24 @@ const OffspringTab = ({ litter, offspring, loading, onView, onOffspringChanged, 
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-                <input value={search} onChange={e => setSearch(e.target.value)} className="border rounded px-2 py-1 text-sm" placeholder="Search offspring" />
+                <input value={search} onChange={e => setSearch(e.target.value)} className="border rounded px-2 py-1 text-sm" placeholder={t('litters.details.offspringTab.search')} />
                 <select value={genderFilter} onChange={e => setGenderFilter(e.target.value)} className="border rounded px-2 py-1 text-sm">
-                    <option value="all">All genders</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Intersex">Intersex</option>
-                    <option value="Mixed">Mixed</option>
-                    <option value="Unknown">Unknown</option>
+                    <option value="all">{t('litters.details.offspringTab.allGenders')}</option>
+                    <option value="Male">{t('animalList.male')}</option>
+                    <option value="Female">{t('animalList.female')}</option>
+                    <option value="Intersex">{t('animalList.intersex')}</option>
+                    <option value="Mixed">{t('animalList.mixed')}</option>
+                    <option value="Unknown">{t('animalList.unknown')}</option>
                 </select>
                 <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="border rounded px-2 py-1 text-sm">
-                    <option value="all">All statuses</option>
-                    {[...new Set(offspring.map(a => a.status).filter(Boolean))].map(s => <option key={s} value={s}>{s}</option>)}
+                    <option value="all">{t('litters.details.offspringTab.allStatuses')}</option>
+                    {[...new Set(offspring.map(a => a.status).filter(Boolean))].map(s => <option key={s} value={s}>{statusText(s)}</option>)}
                 </select>
-                <span className="text-xs text-gray-500 flex items-center gap-2">Total {total} / <Mars size={12} className="text-blue-500"/> {male} / <Venus size={12} className="text-pink-500"/> {female} / <VenusAndMars size={12} className="text-purple-500"/> {intersex} / <Circle size={12} className="text-gray-400"/> {unknown}</span>
-                <button type="button" onClick={() => setAddOpen(true)} className="ml-auto px-3 py-1 text-sm rounded bg-primary text-black">+ Add offspring</button>
+                <span className="text-xs text-gray-500 flex items-center gap-2">{t('litters.details.offspringTab.total', { count: total })} / <Mars size={12} className="text-blue-500"/> {male} / <Venus size={12} className="text-pink-500"/> {female} / <VenusAndMars size={12} className="text-purple-500"/> {intersex} / <Circle size={12} className="text-gray-400"/> {unknown}</span>
+                <button type="button" onClick={() => setAddOpen(true)} className="ml-auto px-3 py-1 text-sm rounded bg-primary text-black">{t('litters.details.offspringTab.add')}</button>
             </div>
             {!filtered.length ? (
-                <div className="py-8 text-center text-sm text-gray-500 dark:text-dark-text-muted">No offspring match.</div>
+                <div className="py-8 text-center text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.details.offspringTab.none')}</div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {filtered.map(a => (
@@ -91,11 +97,11 @@ const OffspringTab = ({ litter, offspring, loading, onView, onOffspringChanged, 
                                 <div className="text-xs space-y-1 min-w-0">
                                     <div className="truncate">{a.variety || varietyOf(a) || '—'}</div>
                                     <div className="font-mono truncate">{a.geneticCode || '—'}</div>
-                                    <div>{a.status || '—'}</div>
+                                    <div>{a.status ? statusText(a.status) : '—'}</div>
                                     <div className="text-gray-500">{a.ownerId_public ? (a.ownerInfo?.breederName || a.ownerInfo?.personalName || a.manualownerName || a.ownerId_public) : (a.manualownerName || creatorNames[a.creatorId_public] || a.creatorId_public || a.owner || a.ownerName || '')}</div>
                                 </div>
                             </button>
-                            <button type="button" onClick={() => onUnlink?.(a)} className="mt-2 text-xs text-red-500">Unlink</button>
+                            <button type="button" onClick={() => onUnlink?.(a)} className="mt-2 text-xs text-red-500">{t('litters.details.offspringTab.unlink')}</button>
                         </div>
                     ))}
                 </div>
