@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import {
@@ -205,7 +206,7 @@ const parseJsonArrayField = (data) => {
 // Turns a raw AnimalLog value into readable text for timeline descriptions.
 const formatLogValue = (value) => {
     if (value === null || value === undefined || value === '') return null;
-    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (typeof value === 'boolean') return value ? i18n.t('animals.form.logYes') : i18n.t('animals.form.logNo');
     if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value)) return formatDate(value) || value;
     if (typeof value === 'object') return null;
     return String(value);
@@ -3067,7 +3068,7 @@ const AnimalFormModalV2 = ({
 
         const hasExistingValues = Object.keys(updates).some(key => (formData[key] || '').trim());
         if (hasExistingValues) {
-            const ok = window.confirm('This will overwrite existing Appearance field values (Color, Markings, Coat, Body, etc.) with the values derived from the Genetic Code. Continue?');
+            const ok = window.confirm(t('animals.form.overwriteAppearance'));
             if (!ok) return;
         }
         setFormData(p => ({ ...p, ...updates }));
@@ -3348,9 +3349,9 @@ const AnimalFormModalV2 = ({
                 return `${c.label}${newVal ? `: ${newVal}` : ''}`;
             }).filter(Boolean);
             const titles = {
-                feeding: log.changes.some(c => c.field === 'lastFedDate' && c.label === 'Feeding Skipped') ? 'Feeding Skipped' : 'Fed',
-                care: 'Care Schedule Updated',
-                field: 'Record Updated'
+                feeding: log.changes.some(c => c.field === 'lastFedDate' && c.label === 'Feeding Skipped') ? t('animals.form.feedingSkipped') : t('animals.form.fed'),
+                care: t('animals.form.careUpdated'),
+                field: t('animals.form.recordUpdated')
             };
             addEvent(log.category, log.createdAt, titles[log.category] || 'Animal Log', parts.join('; '), `animallog-${log._id}`);
         });
@@ -3978,9 +3979,9 @@ const AnimalFormModalV2 = ({
         'Veterinary Care': 'animalDetail.health.veterinaryCare',
         'End of Life': 'animalForm.health.endOfLife.title',
     };
-    const localizedHideableSectionLabel = (label) => {
+    const localizedHideableSectionLabel = (label, id) => {
         const key = hideableSectionLabelKeys[label];
-        return key ? t(key) : label;
+        return key ? t(key) : t(`animals.form.sec.${id}`, { defaultValue: label });
     };
 
     return (
@@ -6273,7 +6274,7 @@ const AnimalFormModalV2 = ({
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    if (!window.confirm('Clear all current reproductive state flags (Planned Mating, In Mating, Pregnant, Nursing)? Use this once a litter/mating cycle is fully finished.')) return;
+                                                    if (!window.confirm(t('animals.form.clearReproFlags'))) return;
                                                     setFormData(p => ({ ...p, isPlannedMating: false, isInMating: false, isPregnant: false, isNursing: false }));
                                                 }}
                                                 className="mt-1 w-full px-3 py-1.5 text-xs font-medium rounded-md bg-gray-600 text-white hover:bg-gray-700 transition-colors"
@@ -6298,7 +6299,7 @@ const AnimalFormModalV2 = ({
                                             }}
                                             className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${reproductiveStateOverride ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
                                         >
-                                            {reproductiveStateOverride ? 'Clear Override' : 'Enable Override'}
+                                            {reproductiveStateOverride ? t('animals.form.clearOverride') : t('animals.form.enableOverride')}
                                         </button>
                                     </div>
 
@@ -6549,7 +6550,7 @@ const AnimalFormModalV2 = ({
                                             ) : (
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <input type="text" value={newBreedingRecord.mate} onChange={(e) => setNewBreedingRecord(p => ({ ...p, mate: e.target.value, mateAnimalId: null }))} placeholder={t('animals.form.enterMateNameManually')} className="flex-1 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
-                                                    <button type="button" onClick={() => { setParentSearchModalConfig({ title: 'Select Mate', onSelect: handleSelectMate, requiredGender: formData.gender === 'Male' ? ['Female', 'Intersex', 'Unknown'] : ['Male', 'Intersex', 'Unknown'] }); setParentSearchModalOpen(true); }} className="px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animals.form.selectFromDb')}</button>
+                                                    <button type="button" onClick={() => { setParentSearchModalConfig({ title: t('animals.form.selectMate'), onSelect: handleSelectMate, requiredGender: formData.gender === 'Male' ? ['Female', 'Intersex', 'Unknown'] : ['Male', 'Intersex', 'Unknown'] }); setParentSearchModalOpen(true); }} className="px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animals.form.selectFromDb')}</button>
                                                 </div>
                                             )}
                                         </div>
@@ -6581,7 +6582,7 @@ const AnimalFormModalV2 = ({
                             // CTC selector modal always rendered so it works regardless of activeTab
                             const ctcModal = mpCTCOpenSlot ? (
                                 <ParentSearchModal
-                                    title={mpCTCOpenSlot.endsWith('Sire') || mpCTCOpenSlot === 'sire' ? 'Sire' : 'Dam'}
+                                    title={mpCTCOpenSlot.endsWith('Sire') || mpCTCOpenSlot === 'sire' ? t('animals.form.sire') : t('animals.form.dam')}
                                     currentId={animalToEdit?.id_public}
                                     onSelect={async (a) => { setMpCTCOpenSlot(null); if (a) await mpLinkAnimal(mpCTCOpenSlot, a); }}
                                     onClose={() => setMpCTCOpenSlot(null)}
@@ -6686,7 +6687,7 @@ const AnimalFormModalV2 = ({
                                                 <div className="flex items-center gap-2">
                                                     {d.imageUrl && <img src={d.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-200 dark:border-dark-border" />}
                                                     <label className={`flex-1 flex items-center gap-1.5 px-2 py-1 border border-gray-300 dark:border-dark-border rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs cursor-pointer bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover transition ${mpSlotUploading[slotKey] ? 'opacity-50 pointer-events-none' : ''}`}>
-                                                        {mpSlotUploading[slotKey] ? <><Loader2 size={11} className="animate-spin" /> {t('animals.form.uploading')}</> : <><Camera size={11} /> {d.imageUrl ? 'Change Photo' : 'Add Photo'}</>}
+                                                        {mpSlotUploading[slotKey] ? <><Loader2 size={11} className="animate-spin" /> {t('animals.form.uploading')}</> : <><Camera size={11} /> {d.imageUrl ? t('animals.form.changePhoto') : t('animals.form.addPhoto')}</>}
                                                         <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                                                             const file = e.target.files?.[0];
                                                             e.target.value = '';
@@ -6786,15 +6787,15 @@ const AnimalFormModalV2 = ({
                                 <FormSection title={t('animals.form.eventFilters')} icon={<Eye size={16} />} initiallyOpen>
                                     <div className="space-y-2">
                                         {[
-                                            { key: 'health', label: 'Health Events' },
-                                            { key: 'breeding', label: 'Breeding Events' },
-                                            { key: 'keeper', label: 'Keeper & Ownership Events' },
-                                            { key: 'show', label: 'Show Events' },
-                                            { key: 'milestones', label: 'Milestones' },
-                                            { key: 'status', label: 'Status Changes' },
-                                            { key: 'feeding', label: 'Feeding History' },
-                                            { key: 'care', label: 'Care Schedule Updates' },
-                                            { key: 'field', label: 'Field Edits' }
+                                            { key: 'health', label: t('animals.form.evHealth') },
+                                            { key: 'breeding', label: t('animals.form.evBreeding') },
+                                            { key: 'keeper', label: t('animals.form.evKeeper') },
+                                            { key: 'show', label: t('animals.form.evShow') },
+                                            { key: 'milestones', label: t('animals.form.evMilestones') },
+                                            { key: 'status', label: t('animals.form.evStatus') },
+                                            { key: 'feeding', label: t('animals.form.evFeeding') },
+                                            { key: 'care', label: t('animals.form.evCare') },
+                                            { key: 'field', label: t('animals.form.evField') }
                                         ].map(({key, label}) => (
                                             <label key={key} className="flex items-center gap-2 p-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded transition">
                                                 <input
@@ -7351,7 +7352,7 @@ const AnimalFormModalV2 = ({
                                                         {sections.map(sec => (
                                                             <label key={sec.id} className="flex items-center gap-2 cursor-pointer">
                                                                 <input type="checkbox" className="w-3.5 h-3.5 flex-shrink-0" checked={!isSectionHidden(tabId, sec.id)} onChange={() => toggleSectionHidden(tabId, sec.id)} />
-                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{localizedHideableSectionLabel(sec.label)}</span>
+                                                                <span className="text-xs text-gray-600 dark:text-dark-text-secondary">{localizedHideableSectionLabel(sec.label, sec.id)}</span>
                                                             </label>
                                                         ))}
                                                     </div>
