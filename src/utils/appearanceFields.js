@@ -1,6 +1,8 @@
 // Same category-based label renames as FIELD_LABEL_OVERRIDES in speciesFieldTemplates.js,
 // scoped to just the 7 appearance fields the Lite quick-add flow exposes (mirrors
 // crittertrack-lite's own utils/appearanceFields.js, used by its QuickAddAnimalModal).
+import { translateFieldLabel } from './speciesFieldTemplates';
+
 const FIELD_ORDER = ['color', 'markings', 'earset', 'coat', 'eyeColor', 'carrierTraits', 'body'];
 
 const DEFAULT_LABELS = {
@@ -29,4 +31,4 @@ export const getSpeciesCategory = (speciesList, speciesName) =>
 export const getAppearanceFields = (category, speciesName) =>
     FIELD_ORDER
         .filter((key) => key !== 'earset' || EARSET_SPECIES.includes(speciesName))
-        .map((key) => ({ key, label: LABEL_OVERRIDES[key]?.[category] || DEFAULT_LABELS[key] }));
+        .map((key) => ({ key, label: translateFieldLabel(LABEL_OVERRIDES[key]?.[category] || DEFAULT_LABELS[key]) }));

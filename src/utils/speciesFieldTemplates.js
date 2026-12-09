@@ -2,6 +2,21 @@
 // renamed, based on the species' category. Source of truth for the classification:
 // IMPOSSIBLE_FIELDS_BY_SPECIES.md, HIDE_FIELDS_BY_SPECIES.md, RENAMEABLE_FIELDS_BY_SPECIES.md.
 
+import i18n from '../i18n';
+
+// Display labels below are English data. translateFieldLabel() looks each one up in the translation
+// files (fieldLabels.<camelCase of the English label>) and falls back to the English text, so labels
+// without a translation keep working and stored field names are never affected.
+const labelKey = (label) => String(label)
+    .split(/[^A-Za-z0-9]+/).filter(Boolean)
+    .map((word, i) => (i === 0 ? word.charAt(0).toLowerCase() + word.slice(1) : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join('');
+export const translateFieldLabel = (label) => {
+    if (!label || typeof label !== 'string') return label;
+    const key = labelKey(label);
+    return key ? i18n.t(`fieldLabels.${key}`, { defaultValue: label }) : label;
+};
+
 // Mirrors the `category` field on the backend Species model (Mammal/Reptile/Bird/
 // Amphibian/Fish/Invertebrate/Other). Kept as a static map so hide/rename decisions
 // don't require an extra API round-trip - falls back to 'Other' (no hides/renames) for
@@ -162,7 +177,7 @@ export const FIELD_LABEL_OVERRIDES = {
 
 export const getFieldLabel = (fieldName, speciesName, defaultLabel, categoryOverride) => {
     const speciesOverride = SPECIES_LABEL_OVERRIDES[fieldName]?.[speciesName];
-    if (speciesOverride) return speciesOverride;
+    if (speciesOverride) return translateFieldLabel(speciesOverride);
     const category = categoryOverride || getSpeciesCategory(speciesName);
-    return FIELD_LABEL_OVERRIDES[fieldName]?.[category] || defaultLabel;
+    return translateFieldLabel(FIELD_LABEL_OVERRIDES[fieldName]?.[category] || defaultLabel);
 };

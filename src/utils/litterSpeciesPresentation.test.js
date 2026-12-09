@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import {
     getLitterAppearanceFields,
     getLitterFieldLabel,
@@ -35,5 +36,24 @@ describe('litter species presentation', () => {
         const options = [{ name: 'Custom Gecko', category: 'Reptile' }];
         expect(isEggLayingSpecies('Custom Gecko', options)).toBe(true);
         expect(getLitterFieldLabel('birthDate', 'Custom Gecko', 'Birth date', options)).toBe('Egg-laying / hatch date');
+    });
+
+    describe('translated labels', () => {
+        afterEach(async () => { await i18n.changeLanguage('en'); });
+
+        it('translates egg-laying and species-specific labels, falling back to English when untranslated', async () => {
+            await i18n.changeLanguage('nl');
+            const options = [{ name: 'Custom Gecko', category: 'Reptile' }];
+            expect(getLitterFieldLabel('birthDate', 'Custom Gecko', 'Birth date', options)).toBe('Datum eileg / uitkomst');
+            expect(getLitterFieldLabel('expectedDueDate', 'Custom Gecko', 'Expected due date', options)).toBe('Verwachte uitkomstdatum');
+            const fields = getLitterAppearanceFields('Leopard Gecko');
+            expect(fields.find(({ key }) => key === 'coat').label).toBe('Schubbenpatroon');
+            // keys stay English and unchanged
+            expect(fields.map(({ key }) => key)).toContain('markings');
+
+            await i18n.changeLanguage('fr');
+            expect(getLitterFieldLabel('birthDate', 'Custom Gecko', 'Birth date', options)).toBe(`Date de ponte / d'éclosion`);
+            expect(getLitterFieldLabel('weaningDate', 'Syrian Hamster', 'Weaning date')).toBe('Weaning date');
+        });
     });
 });

@@ -1,5 +1,6 @@
 import {
     getFieldLabel,
+    translateFieldLabel,
     getSpeciesCategory as getMappedSpeciesCategory,
     isFieldHiddenForSpecies,
 } from './speciesFieldTemplates';
@@ -69,8 +70,8 @@ export const getLitterFieldLabel = (field, species, defaultLabel, speciesOptions
     const category = getLitterSpeciesCategory(species, speciesOptions);
     if (EGG_LAYING_CATEGORIES.has(category)) {
         const categoryLabel = CATEGORY_LABELS[category]?.[field];
-        if (categoryLabel) return categoryLabel;
-        if (EGG_LAYING_LABELS[field]) return EGG_LAYING_LABELS[field];
+        if (categoryLabel) return translateFieldLabel(categoryLabel);
+        if (EGG_LAYING_LABELS[field]) return translateFieldLabel(EGG_LAYING_LABELS[field]);
     }
     return getFieldLabel(field, species, defaultLabel, category);
 };
