@@ -70,8 +70,15 @@ const createOffspringAnimals = async (bodies) => {
     return { ids, failed: results.length - ids.length };
 };
 
-const warnProceed = (warnings) =>
-    warnings.length === 0 || window.confirm(i18n.t('litters.editor.save.warnConfirm', { warnings: warnings.join('\n') }));
+// Each warning is translated from its key/params; the English text is only the fallback.
+const warnProceed = (warnings, warningItems = []) => {
+    if (warnings.length === 0) return true;
+    const lines = warnings.map((text, i) => {
+        const item = warningItems[i];
+        return item ? i18n.t(`litters.warn.${item.key}`, { ...item.params, defaultValue: text }) : text;
+    });
+    return window.confirm(i18n.t('litters.editor.save.warnConfirm', { warnings: lines.join('\n') }));
+};
 
 /**
  * Create a litter. Returns { status: 'created' | 'adopted' | 'cancelled', litter?, message?, failedOffspring? }.
@@ -81,8 +88,8 @@ export const createLitter = async (form, ctx) => {
     const { myAnimals, pendingImages, createCounts, sire, dam, userProfile, authToken, API_BASE_URL } = ctx;
 
     const linked = myAnimals.filter(a => (form.linkedOffspringIds || []).includes(a.id_public));
-    const { correctedCounts, warnings } = reconcileLitterFormCounts(form, linked);
-    if (!warnProceed(warnings)) return { status: 'cancelled' };
+    const { correctedCounts, warnings, warningItems } = reconcileLitterFormCounts(form, linked);
+    if (!warnProceed(warnings, warningItems)) return { status: 'cancelled' };
 
     const payload = buildCreatePayload(form, correctedCounts, form.linkedOffspringIds || []);
 
@@ -172,8 +179,8 @@ export const updateLitter = async (form, ctx) => {
         ...myAnimals.filter(a => (form.linkedOffspringIds || []).includes(a.id_public)),
         ...bodies.map(b => ({ gender: b.gender })),
     ];
-    const { correctedCounts, warnings } = reconcileLitterFormCounts(form, linked);
-    if (!warnProceed(warnings)) return { status: 'cancelled' };
+    const { correctedCounts, warnings, warningItems } = reconcileLitterFormCounts(form, linked);
+    if (!warnProceed(warnings, warningItems)) return { status: 'cancelled' };
 
     const created = bodies.length ? await createOffspringAnimals(bodies) : { ids: [], failed: 0 };
     const allIds = [...created.ids, ...(form.linkedOffspringIds || [])];

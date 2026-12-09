@@ -39,47 +39,47 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/ReportModal.jsx` | 33 | 1 | 7 | 5 | 20 | 281 | 0 |
 | [x] | `components/Contacts/AddContactPage.jsx` | 32 | 5 | 23 | 4 | 0 | 340 | 0 |
 | [~] | `app.jsx` | 29 | 8 | 10 | 7 | 4 | 2883 | 58 |
-| [ ] | `components/Litter/details/GeneticsTab.jsx` | 29 | 10 | 19 | 0 | 0 | 314 | 0 |
+| [x] | `components/Litter/details/GeneticsTab.jsx` | 29 | 10 | 19 | 0 | 0 | 314 | 0 |
 | [ ] | `components/tools/COICalculatorPage.jsx` | 29 | 4 | 24 | 1 | 0 | 386 | 0 |
 | [x] | `components/PublicProfile/BreederDirectory.jsx` | 28 | 3 | 21 | 2 | 2 | 641 | 0 |
-| [ ] | `components/Litter/editor/sections/ObjectivesSection.jsx` | 27 | 24 | 3 | 0 | 0 | 135 | 0 |
+| [x] | `components/Litter/editor/sections/ObjectivesSection.jsx` | 27 | 24 | 3 | 0 | 0 | 135 | 0 |
 | [ ] | `components/WelcomeGuideModal.jsx` | 27 | 0 | 27 | 0 | 0 | 177 | 0 |
 | [ ] | `components/Notifications/NotificationPanel.jsx` | 25 | 2 | 16 | 7 | 0 | 422 | 0 |
 | [ ] | `components/Notifications/NotificationsHub.jsx` | 24 | 1 | 13 | 0 | 10 | 520 | 0 |
 | [~] | `components/GeneticCodeBuilder.jsx` | 23 | 0 | 1 | 0 | 22 | 1796 | 170 |
 | [x] | `components/Litter/editor/EditorShell.jsx` | 23 | 4 | 3 | 9 | 7 | 380 | 0 |
 | [x] | `components/shared/FinanceOverviewBody.jsx` | 23 | 4 | 15 | 4 | 0 | 244 | 0 |
-| [~] | `components/Litter/DetailsPage.jsx` | 22 | 2 | 6 | 8 | 6 | 465 | 3 |
-| [ ] | `components/Litter/details/AddOffspringModal.jsx` | 20 | 3 | 13 | 4 | 0 | 222 | 0 |
+| [x] | `components/Litter/DetailsPage.jsx` | 22 | 2 | 6 | 8 | 6 | 465 | 3 |
+| [x] | `components/Litter/details/AddOffspringModal.jsx` | 20 | 3 | 13 | 4 | 0 | 222 | 0 |
 | [ ] | `components/Modals/CommunityGeneticsModal.jsx` | 20 | 5 | 13 | 2 | 0 | 161 | 0 |
-| [ ] | `components/Modals/SearchModals.jsx` | 20 | 1 | 14 | 5 | 0 | 619 | 0 |
+| [x] | `components/Modals/SearchModals.jsx` | 20 | 1 | 14 | 5 | 0 | 619 | 0 |
 | [x] | `components/Contacts/ContactsListPage.jsx` | 19 | 7 | 11 | 1 | 0 | 242 | 0 |
-| [ ] | `components/Litter/editor/sections/PhotosNotesSection.jsx` | 19 | 11 | 8 | 0 | 0 | 249 | 0 |
+| [x] | `components/Litter/editor/sections/PhotosNotesSection.jsx` | 19 | 11 | 8 | 0 | 0 | 249 | 0 |
 | [ ] | `components/Notifications/NotificationBar.jsx` | 19 | 0 | 8 | 0 | 11 | 513 | 0 |
 | [ ] | `components/tools/ResourcesPage.jsx` | 17 | 4 | 12 | 1 | 0 | 366 | 0 |
 | [ ] | `components/Modals/LitterConflictModals.jsx` | 16 | 0 | 16 | 0 | 0 | 224 | 0 |
 | [ ] | `MaintenanceMode.jsx` | 16 | 0 | 16 | 0 | 0 | 77 | 0 |
 | [x] | `components/Litter/editor/sections/IdentityParentsSection.jsx` | 15 | 5 | 10 | 0 | 0 | 225 | 0 |
 | [ ] | `components/AnimalForm/BulkAnimalCreatePage.jsx` | 14 | 1 | 5 | 0 | 8 | 233 | 0 |
-| [ ] | `components/Litter/details/ObjectivesPanel.jsx` | 14 | 3 | 11 | 0 | 0 | 69 | 0 |
+| [x] | `components/Litter/details/ObjectivesPanel.jsx` | 14 | 3 | 11 | 0 | 0 | 69 | 0 |
 | [ ] | `components/Modals/TransferAnimalModal.jsx` | 14 | 2 | 12 | 0 | 0 | 260 | 0 |
 | [ ] | `components/QuickAddAnimalModal.jsx` | 14 | 4 | 10 | 0 | 0 | 245 | 0 |
 | [ ] | `components/Donation/DonationView.jsx` | 13 | 0 | 13 | 0 | 0 | 101 | 0 |
-| [ ] | `components/Litter/details/StatsPanel.jsx` | 13 | 8 | 5 | 0 | 0 | 396 | 0 |
-| [ ] | `components/Litter/editor/sections/MatingBirthSection.jsx` | 13 | 7 | 0 | 0 | 6 | 161 | 0 |
+| [x] | `components/Litter/details/StatsPanel.jsx` | 13 | 8 | 5 | 0 | 0 | 396 | 0 |
+| [x] | `components/Litter/editor/sections/MatingBirthSection.jsx` | 13 | 7 | 0 | 0 | 6 | 161 | 0 |
 | [x] | `components/tools/FamilyTreePage.jsx` | 13 | 2 | 11 | 0 | 0 | 164 | 0 |
 | [ ] | `components/AnimalDetail/LiteRecordsTabContent.jsx` | 12 | 12 | 0 | 0 | 0 | 125 | 0 |
 | [~] | `components/BudgetYearEndView.jsx` | 12 | 0 | 12 | 0 | 0 | 173 | 2 |
 | [x] | `components/Contacts/ContactAssignModal.jsx` | 12 | 3 | 9 | 0 | 0 | 158 | 0 |
-| [ ] | `components/shared/UseSupplyFields.jsx` | 12 | 9 | 3 | 0 | 0 | 49 | 0 |
-| [ ] | `components/shared/ManualExpenseForm.jsx` | 11 | 2 | 8 | 1 | 0 | 79 | 0 |
-| [ ] | `components/Litter/details/OffspringTab.jsx` | 10 | 1 | 9 | 0 | 0 | 116 | 0 |
-| [ ] | `components/Litter/editor/sections/OffspringSection.jsx` | 10 | 2 | 7 | 1 | 0 | 89 | 0 |
+| [x] | `components/shared/UseSupplyFields.jsx` | 12 | 9 | 3 | 0 | 0 | 49 | 0 |
+| [x] | `components/shared/ManualExpenseForm.jsx` | 11 | 2 | 8 | 1 | 0 | 79 | 0 |
+| [x] | `components/Litter/details/OffspringTab.jsx` | 10 | 1 | 9 | 0 | 0 | 116 | 0 |
+| [x] | `components/Litter/editor/sections/OffspringSection.jsx` | 10 | 2 | 7 | 1 | 0 | 89 | 0 |
 | [x] | `components/Contacts/contactCategories.js` | 9 | 0 | 0 | 0 | 9 | 62 | 0 |
-| [ ] | `components/Litter/details/OverviewTab.jsx` | 9 | 7 | 2 | 0 | 0 | 339 | 0 |
+| [x] | `components/Litter/details/OverviewTab.jsx` | 9 | 7 | 2 | 0 | 0 | 339 | 0 |
 | [x] | `components/Contacts/ContactDetailPage.jsx` | 8 | 1 | 6 | 1 | 0 | 133 | 0 |
-| [ ] | `components/Litter/details/ParentPanel.jsx` | 8 | 5 | 3 | 0 | 0 | 120 | 0 |
-| [ ] | `components/Litter/editor/sections/StatsSection.jsx` | 8 | 3 | 5 | 0 | 0 | 425 | 0 |
+| [x] | `components/Litter/details/ParentPanel.jsx` | 8 | 5 | 3 | 0 | 0 | 120 | 0 |
+| [x] | `components/Litter/editor/sections/StatsSection.jsx` | 8 | 3 | 5 | 0 | 0 | 425 | 0 |
 | [ ] | `components/NewsTickerBanner.jsx` | 8 | 0 | 8 | 0 | 0 | 171 | 0 |
 | [ ] | `components/tools/SpeciesValuesSuggestion.jsx` | 8 | 1 | 6 | 1 | 0 | 108 | 0 |
 | [~] | `components/AnimalDetail/ViewAnimalModalV2.jsx` | 7 | 0 | 0 | 0 | 7 | 2665 | 137 |
@@ -87,16 +87,16 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [x] | `components/Community/MyFeed.jsx` | 7 | 3 | 4 | 0 | 0 | 235 | 0 |
 | [ ] | `components/Donation/SupportersPage.jsx` | 7 | 0 | 6 | 1 | 0 | 104 | 0 |
 | [ ] | `components/Notifications/Banners.jsx` | 7 | 1 | 3 | 0 | 3 | 485 | 0 |
-| [ ] | `components/shared/FinanceOverviewCard.jsx` | 7 | 0 | 7 | 0 | 0 | 96 | 0 |
+| [x] | `components/shared/FinanceOverviewCard.jsx` | 7 | 0 | 7 | 0 | 0 | 96 | 0 |
 | [x] | `components/Contacts/Overview.jsx` | 6 | 4 | 2 | 0 | 0 | 94 | 0 |
-| [ ] | `components/Litter/details/PedigreesTab.jsx` | 6 | 1 | 5 | 0 | 0 | 89 | 0 |
+| [x] | `components/Litter/details/PedigreesTab.jsx` | 6 | 1 | 5 | 0 | 0 | 89 | 0 |
 | [x] | `components/NewsSection.jsx` | 6 | 1 | 5 | 0 | 0 | 163 | 0 |
 | [x] | `components/TransactionAttachments.jsx` | 6 | 0 | 4 | 2 | 0 | 108 | 0 |
 | [ ] | `AppRoutes.jsx` | 5 | 0 | 5 | 0 | 0 | 771 | 0 |
 | [~] | `components/AnimalDetail/utils.js` | 5 | 2 | 3 | 0 | 0 | 613 | 14 |
 | [x] | `components/AnimalImageUpload/index.jsx` | 5 | 2 | 3 | 0 | 0 | 33 | 0 |
-| [ ] | `components/Litter/details/StatsParts.jsx` | 5 | 0 | 2 | 0 | 3 | 135 | 0 |
-| [ ] | `components/Litter/editor/sections/CreatePlaceholdersCard.jsx` | 5 | 2 | 3 | 0 | 0 | 63 | 0 |
+| [x] | `components/Litter/details/StatsParts.jsx` | 5 | 0 | 2 | 0 | 3 | 135 | 0 |
+| [x] | `components/Litter/editor/sections/CreatePlaceholdersCard.jsx` | 5 | 2 | 3 | 0 | 0 | 63 | 0 |
 | [x] | `components/shared/InfoButton.jsx` | 5 | 3 | 2 | 0 | 0 | 78 | 0 |
 | [ ] | `components/FamilyTree/FamilyTreeView.jsx` | 4 | 4 | 0 | 0 | 0 | 1099 | 0 |
 | [ ] | `components/Litter/details/helpers.js` | 4 | 0 | 0 | 0 | 4 | 409 | 0 |
@@ -115,15 +115,15 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [x] | `components/Contacts/BredAnimals.jsx` | 2 | 0 | 2 | 0 | 0 | 66 | 0 |
 | [x] | `components/Contacts/OwnedAnimals.jsx` | 2 | 0 | 2 | 0 | 0 | 66 | 0 |
 | [ ] | `components/GooglePlayButton.jsx` | 2 | 2 | 0 | 0 | 0 | 21 | 0 |
-| [ ] | `components/Litter/details/GalleryTab.jsx` | 2 | 0 | 2 | 0 | 0 | 32 | 0 |
+| [x] | `components/Litter/details/GalleryTab.jsx` | 2 | 0 | 2 | 0 | 0 | 32 | 0 |
 | [ ] | `components/Profile/UserProfileCard.jsx` | 2 | 0 | 0 | 0 | 2 | 144 | 0 |
 | [ ] | `components/ReportButton.jsx` | 2 | 1 | 1 | 0 | 0 | 78 | 0 |
-| [~] | `components/shared/UseSupplyForm.jsx` | 2 | 0 | 2 | 0 | 0 | 79 | 7 |
+| [x] | `components/shared/UseSupplyForm.jsx` | 2 | 0 | 2 | 0 | 0 | 79 | 7 |
 | [ ] | `components/AnimalForm/LiteAnimalFormModal.jsx` | 1 | 0 | 0 | 0 | 1 | 27 | 0 |
 | [x] | `components/AttachmentList.jsx` | 1 | 0 | 1 | 0 | 0 | 48 | 0 |
 | [x] | `components/Community/Banners.jsx` | 1 | 0 | 0 | 1 | 0 | 100 | 0 |
 | [ ] | `components/LatestNewsCard.jsx` | 1 | 1 | 0 | 0 | 0 | 94 | 0 |
-| [ ] | `components/Litter/details/ui.jsx` | 1 | 0 | 1 | 0 | 0 | 30 | 0 |
+| [x] | `components/Litter/details/ui.jsx` | 1 | 0 | 1 | 0 | 0 | 30 | 0 |
 | [ ] | `components/Profile/ProfileView.jsx` | 1 | 0 | 1 | 0 | 0 | 62 | 0 |
 | [ ] | `components/shared/CustomAppLogo.jsx` | 1 | 0 | 1 | 0 | 0 | 23 | 0 |
 | [x] | `components/shared/LoadingSpinner.jsx` | 1 | 0 | 1 | 0 | 0 | 11 | 0 |

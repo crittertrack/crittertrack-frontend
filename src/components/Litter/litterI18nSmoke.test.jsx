@@ -7,6 +7,10 @@ import ObjectivesPanel from './details/ObjectivesPanel';
 import EventDetailsRow from './details/EventDetailsRow';
 import { optionLabel } from '../../utils/litterOptionLabels';
 import { reconcileLitterFormCounts } from './editor/litterFormModel';
+import { createLitter } from './editor/litterSave';
+import apiClient from '../../utils/apiClient';
+
+jest.mock('../../utils/apiClient', () => ({ __esModule: true, default: { post: jest.fn(), put: jest.fn(), get: jest.fn() } }));
 
 // Smoke test: the converted litter screens follow the language switch, stored values stay English,
 // and the egg-laying wording is used for egg-laying species.
@@ -52,6 +56,19 @@ describe('litter screens follow the language', () => {
         render(<EventDetailsRow litter={{ species: 'Ball Python', birthMethod: 'C-Section', birthOutcome: 'All lost', weaningConfirmed: false }} status="born" speciesOptions={[{ name: 'Ball Python', category: 'Reptile' }]} />);
         expect(screen.getByText('Chirurgische hulp')).toBeTruthy();
         expect(screen.getByText('Alle eieren / het hele legsel verloren')).toBeTruthy();
+    });
+
+    it('shows the save-time warning confirm in the current language and posts nothing when declined', async () => {
+        await i18n.changeLanguage('nl');
+        const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+        const result = await createLitter(
+            { litterSizeBorn: 4, stillbornCount: 5, linkedOffspringIds: [] },
+            { myAnimals: [], pendingImages: [], createCounts: {}, sire: null, dam: null, userProfile: {}, authToken: 't', API_BASE_URL: '' },
+        );
+        expect(result).toEqual({ status: 'cancelled' });
+        expect(confirmSpy.mock.calls[0][0]).toContain('Doodgeboren (5) is meer dan het totaal geboren (4).');
+        expect(apiClient.post).not.toHaveBeenCalled();
+        confirmSpy.mockRestore();
     });
 
     it('keeps English warning text for the model and exposes keys for translation', async () => {
