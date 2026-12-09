@@ -1,21 +1,29 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, Mars, Venus, X, Search, UsersRound, Tag, HeartHandshake, ClipboardList } from 'lucide-react';
 import { ParentSearchModal } from '../../../Modals/SearchModals';
 import { SpeciesPickerModal } from '../../../Modals/SpeciesModals';
 import { formatAnimalDisplayName } from '../../../../utils/animalDisplayName';
 import { formatDate } from '../../../../utils/dateFormatter';
+import { getLocalizedSpeciesName } from '../../../../utils/speciesUtils';
 import { varietyOf } from '../../details/helpers';
 import { FieldRow, SectionTitle, cardClass, inputClass, secondaryBtn } from '../fields';
 
-const Spinner = () => (
+const Spinner = () => {
+    const { t } = useTranslation();
+    return (
     <div className="flex items-center justify-center p-8">
         <Loader2 className="animate-spin mr-2" size={24} />
-        <span className="text-gray-600 dark:text-dark-text-secondary">Loading...</span>
+        <span className="text-gray-600 dark:text-dark-text-secondary">{t('litters.identity.loading')}</span>
     </div>
-);
+    );
+};
 
-const ParentPicker = ({ role, icon, animal, id, locked, disabled, error, onPick, onClear }) => (
-    <FieldRow label={role} required={!locked} error={error} hint={locked ? 'Locked — parents can’t change once a litter exists.' : disabled ? 'Select a species first.' : undefined}>
+const ParentPicker = ({ role, icon, animal, id, locked, disabled, error, onPick, onClear }) => {
+    const { t } = useTranslation();
+    const roleLabel = t(`litters.identity.${role}`);
+    return (
+    <FieldRow label={roleLabel} required={!locked} error={error} hint={locked ? t('litters.identity.lockedParents') : disabled ? t('litters.identity.selectSpeciesFirst') : undefined}>
         <div className="flex items-center gap-2">
             <button
                 type="button"
@@ -25,15 +33,16 @@ const ParentPicker = ({ role, icon, animal, id, locked, disabled, error, onPick,
             >
                 {icon}
                 <span className="truncate">
-                    {animal ? `${formatAnimalDisplayName(animal)} (${animal.id_public})` : id || `Select ${role.toLowerCase()}…`}
+                    {animal ? `${formatAnimalDisplayName(animal)} (${animal.id_public})` : id || t('litters.identity.selectRole', { role: roleLabel.toLowerCase() })}
                 </span>
             </button>
             {!locked && id && (
-                <button type="button" onClick={onClear} className={secondaryBtn} aria-label={`Clear ${role}`}><X size={14} /></button>
+                <button type="button" onClick={onClear} className={secondaryBtn} aria-label={t('litters.identity.clearRole', { role: roleLabel })}><X size={14} /></button>
             )}
         </div>
     </FieldRow>
-);
+    );
+};
 
 export default function IdentityParentsSection({
     form,
@@ -49,6 +58,7 @@ export default function IdentityParentsSection({
     API_BASE_URL,
     showModalMessage,
 }) {
+    const { t } = useTranslation();
     const [picker, setPicker] = useState(null); // 'sire' | 'dam' | 'species' | null
 
     return (
@@ -58,8 +68,8 @@ export default function IdentityParentsSection({
                 <UsersRound size={24} />
             </div>
             <div>
-                <h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">Identity & Parents</h1>
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted">Identify the litter, select its species, and assign the parents.</p>
+                <h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">{t('litters.identity.title')}</h1>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.identity.subtitle')}</p>
             </div>
         </div>
 
@@ -70,12 +80,12 @@ export default function IdentityParentsSection({
                         <Tag size={18} />
                     </div>
                     <div>
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-dark-text">Litter Details</h2>
-                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">Basic information used to identify this litter.</p>
+                        <h2 className="text-base font-semibold text-gray-900 dark:text-dark-text">{t('litters.identity.detailsTitle')}</h2>
+                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('litters.identity.detailsSubtitle')}</p>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FieldRow label="Litter Name / Identifier" hint="Optional. A short name to recognise this pairing.">
+                    <FieldRow label={t('litters.identity.nameLabel')} hint={t('litters.identity.nameHint')}>
                         <input
                             type="text"
                             className={inputClass}
@@ -84,14 +94,14 @@ export default function IdentityParentsSection({
                             maxLength={80}
                         />
                     </FieldRow>
-                    <FieldRow label="Species" required={!isEdit} hint={isEdit ? 'Locked — cannot change on edit.' : 'Choose a species to filter the sire and dam search.'}>
+                    <FieldRow label={t('litters.identity.species')} required={!isEdit} hint={isEdit ? t('litters.identity.speciesLocked') : t('litters.identity.speciesHint')}>
                         <button
                             type="button"
                             disabled={isEdit}
                             onClick={() => setPicker('species')}
                             className={`${inputClass} text-left ${isEdit ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
-                            {form.species || 'Select species…'}
+                            {form.species ? getLocalizedSpeciesName(form.species) : t('litters.identity.selectSpecies')}
                         </button>
                     </FieldRow>
                 </div>
@@ -104,13 +114,13 @@ export default function IdentityParentsSection({
                         <HeartHandshake size={18} />
                     </div>
                     <div>
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-dark-text">Parents</h2>
-                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">Select the sire and dam for this litter.</p>
+                        <h2 className="text-base font-semibold text-gray-900 dark:text-dark-text">{t('litters.identity.parentsTitle')}</h2>
+                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('litters.identity.parentsSubtitle')}</p>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <ParentPicker
-                        role="Sire"
+                        role="sire"
                         icon={<Mars size={14} className="text-blue-500 shrink-0" />}
                         animal={sire}
                         id={form.sireId_public}
@@ -121,7 +131,7 @@ export default function IdentityParentsSection({
                         onClear={() => onSelectParent('sire', null)}
                     />
                     <ParentPicker
-                        role="Dam"
+                        role="dam"
                         icon={<Venus size={14} className="text-pink-500 shrink-0" />}
                         animal={dam}
                         id={form.damId_public}
@@ -138,15 +148,15 @@ export default function IdentityParentsSection({
                             <div className="w-[100px] h-[100px] shrink-0 bg-gray-100 dark:bg-dark-surface rounded overflow-hidden">
                                 {(() => {
                                     const img = animal.imageUrl || animal.photoUrl || animal.images?.[0]?.url || animal.image_url || animal.photo;
-                                    return img ? <img src={img} alt="" className="w-full h-full object-cover rounded" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">No image</div>;
+                                    return img ? <img src={img} alt="" className="w-full h-full object-cover rounded" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">{t('litters.identity.noImage')}</div>;
                                 })()}
                             </div>
                             <div className="min-w-0 flex-1 text-xs space-y-1">
                                 <div className="font-medium text-gray-900 dark:text-dark-text flex items-center gap-1">{animal.gender === 'Male' ? <Mars size={12} className="text-blue-500" /> : animal.gender === 'Female' ? <Venus size={12} className="text-pink-500" /> : null}{formatAnimalDisplayName(animal)}</div>
                                 <div className="text-gray-500 dark:text-dark-text-muted absolute bottom-2 right-2">{animal.id_public}</div>
-                                <div className="text-gray-500 dark:text-dark-text-muted">Born: {animal.birthDate || animal.birth_date ? formatDate(animal.birthDate || animal.birth_date) : '—'}</div>
-                                <div className="text-gray-500 dark:text-dark-text-muted break-words">Variety: {varietyOf(animal) || '—'}</div>
-                                <div className="text-gray-500 dark:text-dark-text-muted break-words">Genetics: {animal.geneticCode || animal.genetics || '—'}</div>
+                                <div className="text-gray-500 dark:text-dark-text-muted">{t('litters.identity.born', { date: animal.birthDate || animal.birth_date ? formatDate(animal.birthDate || animal.birth_date) : '—' })}</div>
+                                <div className="text-gray-500 dark:text-dark-text-muted break-words">{t('litters.identity.variety', { value: varietyOf(animal) || '—' })}</div>
+                                <div className="text-gray-500 dark:text-dark-text-muted break-words">{t('litters.identity.genetics', { value: animal.geneticCode || animal.genetics || '—' })}</div>
                             </div>
                         </div>
                     ) : null)}
@@ -159,18 +169,18 @@ export default function IdentityParentsSection({
                         <ClipboardList size={18} />
                     </div>
                     <div>
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-dark-text">Quick Reference</h2>
-                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">Keep useful pairing information close at hand.</p>
+                        <h2 className="text-base font-semibold text-gray-900 dark:text-dark-text">{t('litters.identity.quickTitle')}</h2>
+                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('litters.identity.quickSubtitle')}</p>
                     </div>
                 </div>
-                <FieldRow label="Pairing Notes">
+                <FieldRow label={t('litters.identity.pairingNotes')}>
                     <textarea rows={3} className={inputClass} value={form.pairingNotes || ''} onChange={(e) => setField('pairingNotes', e.target.value)} />
                 </FieldRow>
-                <FieldRow label="Tags">
+                <FieldRow label={t('litters.identity.tags')}>
                     <div className="flex flex-wrap gap-2 mb-2">
-                        {(form.tags || []).map((t, i) => (
+                        {(form.tags || []).map((tag, i) => (
                             <span key={i} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
-                                {t}
+                                {tag}
                                 <button type="button" onClick={() => setField('tags', (form.tags || []).filter((_, j) => j !== i))}><X size={12} /></button>
                             </span>
                         ))}
@@ -178,7 +188,7 @@ export default function IdentityParentsSection({
                     <input
                         type="text"
                         className={inputClass}
-                        placeholder="Add tag and press Enter"
+                        placeholder={t('litters.identity.addTag')}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                                 e.preventDefault();
@@ -205,7 +215,7 @@ export default function IdentityParentsSection({
             )}
             {(picker === 'sire' || picker === 'dam') && (
                 <ParentSearchModal
-                    title={picker === 'sire' ? 'Select Sire' : 'Select Dam'}
+                    title={picker === 'sire' ? t('litters.identity.selectSire') : t('litters.identity.selectDam')}
                     onSelect={(animal) => { onSelectParent(picker, animal); setPicker(null); }}
                     onClose={() => setPicker(null)}
                     authToken={authToken}

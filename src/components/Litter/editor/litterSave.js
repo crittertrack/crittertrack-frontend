@@ -1,5 +1,6 @@
 // Network side of the full-page litter editor, including the save and image workflows.
 import apiClient from '../../../utils/apiClient';
+import i18n from '../../../i18n';
 import { decodeErrorMessage } from '../../../utils/imageDecode';
 import { compressImageToMaxSize } from '../../../utils/imageCompression';
 import { resolveDuplicateLitter } from '../../../utils/litterDuplicate';
@@ -39,7 +40,7 @@ export const clearDamReproState = async (damId) => {
 export const uploadLitterImage = async (litterId, file, metadata = {}) => {
     const blob = await compressImageToMaxSize(file, TARGET_BYTES, { maxWidth: 1600, maxHeight: 1600, startQuality: 0.82, forceJpeg: true });
     if (blob.size > SERVER_MAX_BYTES) {
-        throw new Error(`That photo is too large (${Math.round(blob.size / 1024)} KB). Please pick a smaller image or crop it first.`);
+        throw new Error(i18n.t('litters.editor.save.photoTooLarge', { kb: Math.round(blob.size / 1024) }));
     }
     const fd = new FormData();
     fd.append('image', blob, 'litter-photo.jpg');
@@ -70,7 +71,7 @@ const createOffspringAnimals = async (bodies) => {
 };
 
 const warnProceed = (warnings) =>
-    warnings.length === 0 || window.confirm(`Warning:\n${warnings.join('\n')}\n\nSave anyway?`);
+    warnings.length === 0 || window.confirm(i18n.t('litters.editor.save.warnConfirm', { warnings: warnings.join('\n') }));
 
 /**
  * Create a litter. Returns { status: 'created' | 'adopted' | 'cancelled', litter?, message?, failedOffspring? }.
@@ -93,7 +94,7 @@ export const createLitter = async (form, ctx) => {
         if (!duplicate) throw err;
         const resolution = await resolveDuplicateLitter({ duplicate, authToken, API_BASE_URL });
         if (resolution.action === 'adopted') {
-            return { status: 'adopted', litter: resolution.litter, message: 'Adopted the existing litter into your Litter Management!' };
+            return { status: 'adopted', litter: resolution.litter, message: i18n.t('litters.editor.save.adopted') };
         }
         if (resolution.action !== 'create-anyway') return { status: 'cancelled' };
         response = await apiClient.post('/litters', { ...payload, confirmDuplicate: true });
@@ -141,9 +142,9 @@ export const createLitter = async (form, ctx) => {
     }
 
     const parts = [];
-    if (created.ids.length) parts.push(`${created.ids.length} new animal(s) created`);
-    if ((form.linkedOffspringIds || []).length) parts.push(`${form.linkedOffspringIds.length} animal(s) linked`);
-    const message = parts.length ? `Litter created with ${parts.join(', ')}!` : 'Litter created successfully!';
+    if (created.ids.length) parts.push(i18n.t('litters.editor.save.newAnimals', { count: created.ids.length }));
+    if ((form.linkedOffspringIds || []).length) parts.push(i18n.t('litters.editor.save.linked', { count: form.linkedOffspringIds.length }));
+    const message = parts.length ? i18n.t('litters.editor.save.createdWith', { parts: parts.join(', ') }) : i18n.t('litters.editor.save.created');
 
     window.dispatchEvent(new Event('animals-changed'));
     return { status: 'created', litter: { ...response.data, litter_id_public: publicId }, message, failedOffspring: created.failed, failedImages };
@@ -196,5 +197,5 @@ export const updateLitter = async (form, ctx) => {
         ));
     }
 
-    return { status: 'updated', message: 'Litter updated successfully!', failedOffspring: created.failed };
+    return { status: 'updated', message: i18n.t('litters.editor.save.updated'), failedOffspring: created.failed };
 };

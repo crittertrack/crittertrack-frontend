@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import EditorShell from './editor/EditorShell';
 
@@ -12,6 +13,7 @@ import EditorShell from './editor/EditorShell';
  *   /litter/edit               -> create (legacy alias)
  */
 const LittersEditorPage = ({ userProfile, authToken, API_BASE_URL, showModalMessage, speciesOptions = [] }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { ctlId, litterId } = useParams();
     const id = ctlId || litterId;
@@ -31,23 +33,23 @@ const LittersEditorPage = ({ userProfile, authToken, API_BASE_URL, showModalMess
         } catch (err) {
             setLitter(null);
             setFailed(true);
-            if (err?.response?.status !== 404 && showModalMessage) showModalMessage('Error', 'Failed to load this litter.');
+            if (err?.response?.status !== 404 && showModalMessage) showModalMessage(t('common.error'), t('litters.editor.loadFailed'));
         } finally {
             setLoading(false);
         }
-    }, [id, showModalMessage]);
+    }, [id, showModalMessage, t]);
 
     useEffect(() => { load(); }, [load]);
 
     if (loading) {
-        return <div className="flex items-center justify-center py-20 text-gray-500 dark:text-dark-text-muted"><Loader2 className="animate-spin mr-2" size={20} /> Loading litter…</div>;
+        return <div className="flex items-center justify-center py-20 text-gray-500 dark:text-dark-text-muted"><Loader2 className="animate-spin mr-2" size={20} /> {t('litters.editor.loadingLitter')}</div>;
     }
 
     if (isEdit && (failed || !litter)) {
         return (
             <div className="max-w-3xl mx-auto p-6 text-center space-y-3">
-                <p className="text-gray-700 dark:text-dark-text">This litter could not be found.</p>
-                <button type="button" onClick={() => navigate('/litters')} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-dark-border text-sm">Back to litters</button>
+                <p className="text-gray-700 dark:text-dark-text">{t('litters.editor.notFound')}</p>
+                <button type="button" onClick={() => navigate('/litters')} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-dark-border text-sm">{t('litters.editor.backToLitters')}</button>
             </div>
         );
     }

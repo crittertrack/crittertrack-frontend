@@ -47,7 +47,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/Notifications/NotificationPanel.jsx` | 25 | 2 | 16 | 7 | 0 | 422 | 0 |
 | [ ] | `components/Notifications/NotificationsHub.jsx` | 24 | 1 | 13 | 0 | 10 | 520 | 0 |
 | [~] | `components/GeneticCodeBuilder.jsx` | 23 | 0 | 1 | 0 | 22 | 1796 | 170 |
-| [ ] | `components/Litter/editor/EditorShell.jsx` | 23 | 4 | 3 | 9 | 7 | 380 | 0 |
+| [x] | `components/Litter/editor/EditorShell.jsx` | 23 | 4 | 3 | 9 | 7 | 380 | 0 |
 | [x] | `components/shared/FinanceOverviewBody.jsx` | 23 | 4 | 15 | 4 | 0 | 244 | 0 |
 | [~] | `components/Litter/DetailsPage.jsx` | 22 | 2 | 6 | 8 | 6 | 465 | 3 |
 | [ ] | `components/Litter/details/AddOffspringModal.jsx` | 20 | 3 | 13 | 4 | 0 | 222 | 0 |
@@ -59,7 +59,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/tools/ResourcesPage.jsx` | 17 | 4 | 12 | 1 | 0 | 366 | 0 |
 | [ ] | `components/Modals/LitterConflictModals.jsx` | 16 | 0 | 16 | 0 | 0 | 224 | 0 |
 | [ ] | `MaintenanceMode.jsx` | 16 | 0 | 16 | 0 | 0 | 77 | 0 |
-| [ ] | `components/Litter/editor/sections/IdentityParentsSection.jsx` | 15 | 5 | 10 | 0 | 0 | 225 | 0 |
+| [x] | `components/Litter/editor/sections/IdentityParentsSection.jsx` | 15 | 5 | 10 | 0 | 0 | 225 | 0 |
 | [ ] | `components/AnimalForm/BulkAnimalCreatePage.jsx` | 14 | 1 | 5 | 0 | 8 | 233 | 0 |
 | [ ] | `components/Litter/details/ObjectivesPanel.jsx` | 14 | 3 | 11 | 0 | 0 | 69 | 0 |
 | [ ] | `components/Modals/TransferAnimalModal.jsx` | 14 | 2 | 12 | 0 | 0 | 260 | 0 |
@@ -100,15 +100,15 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [x] | `components/shared/InfoButton.jsx` | 5 | 3 | 2 | 0 | 0 | 78 | 0 |
 | [ ] | `components/FamilyTree/FamilyTreeView.jsx` | 4 | 4 | 0 | 0 | 0 | 1099 | 0 |
 | [ ] | `components/Litter/details/helpers.js` | 4 | 0 | 0 | 0 | 4 | 409 | 0 |
-| [ ] | `components/Litter/editor/sections/DatesReproductionSection.jsx` | 4 | 3 | 1 | 0 | 0 | 118 | 0 |
+| [x] | `components/Litter/editor/sections/DatesReproductionSection.jsx` | 4 | 3 | 1 | 0 | 0 | 118 | 0 |
 | [ ] | `components/Profile/MedicationReminderSettings.jsx` | 4 | 0 | 3 | 1 | 0 | 63 | 0 |
 | [x] | `components/PunnettSquare.jsx` | 4 | 2 | 2 | 0 | 0 | 82 | 0 |
 | [x] | `components/Community/CommunityPage.jsx` | 3 | 1 | 2 | 0 | 0 | 115 | 0 |
 | [x] | `components/Community/FavoritesSummaryCard.jsx` | 3 | 1 | 2 | 0 | 0 | 93 | 0 |
 | [x] | `components/Community/RecentActivitySection.jsx` | 3 | 2 | 1 | 0 | 0 | 48 | 0 |
 | [~] | `components/InstallPWA.jsx` | 3 | 0 | 3 | 0 | 0 | 152 | 9 |
-| [ ] | `components/Litter/editor/litterSave.js` | 3 | 0 | 0 | 1 | 2 | 201 | 0 |
-| [ ] | `components/Litter/EditorPage.jsx` | 3 | 0 | 2 | 1 | 0 | 74 | 0 |
+| [x] | `components/Litter/editor/litterSave.js` | 3 | 0 | 0 | 1 | 2 | 201 | 0 |
+| [x] | `components/Litter/EditorPage.jsx` | 3 | 0 | 2 | 1 | 0 | 74 | 0 |
 | [ ] | `components/Notifications/PendingDosesBar.jsx` | 3 | 1 | 2 | 0 | 0 | 118 | 0 |
 | [x] | `components/Community/RecentlyAddedAnimalsSection.jsx` | 2 | 1 | 1 | 0 | 0 | 73 | 0 |
 | [x] | `components/Community/RecentlyViewedSection.jsx` | 2 | 1 | 1 | 0 | 0 | 61 | 0 |

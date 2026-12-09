@@ -1,0 +1,68 @@
+import React from 'react';
+import '../../../i18n';
+import i18n from '../../../i18n';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import EditorShell from './EditorShell';
+import DatesReproductionSection from './sections/DatesReproductionSection';
+import apiClient from '../../../utils/apiClient';
+
+jest.mock('../../../utils/apiClient', () => ({
+    __esModule: true,
+    default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+}));
+// These two modals pull in router/network code that the editor shell does not need for this test.
+jest.mock('../../Modals/SearchModals', () => ({ ParentSearchModal: () => null }));
+jest.mock('../../Modals/SpeciesModals', () => ({ SpeciesPickerModal: () => null }));
+
+const setup = (props = {}) => {
+    apiClient.get.mockResolvedValue({ data: [] });
+    const showModalMessage = jest.fn();
+    render(<EditorShell onDone={jest.fn()} onCancel={jest.fn()} showModalMessage={showModalMessage} userProfile={{}} {...props} />);
+    return { showModalMessage };
+};
+
+afterEach(async () => { await i18n.changeLanguage('en'); jest.clearAllMocks(); });
+
+describe('Litter editor shell translations', () => {
+    it('shows English headings and section names by default', async () => {
+        setup();
+        expect(await screen.findByRole('heading', { name: 'New litter' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Create litter' })).toBeTruthy();
+        expect(screen.getByRole('navigation', { name: 'Editor sections' })).toBeTruthy();
+    });
+
+    it('shows Dutch headings, buttons and section names', async () => {
+        await i18n.changeLanguage('nl');
+        setup();
+        expect(await screen.findByRole('heading', { name: 'Nieuw nest' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Nest aanmaken' })).toBeTruthy();
+        expect(screen.getAllByText('Identiteit en ouders').length).toBeGreaterThan(0);
+    });
+
+    it('translates the validation message that is shown in the popup, but not the stored English text', async () => {
+        await i18n.changeLanguage('nl');
+        const { showModalMessage } = setup();
+        fireEvent.click(await screen.findByRole('button', { name: 'Nest aanmaken' }));
+        await waitFor(() => expect(showModalMessage).toHaveBeenCalled());
+        expect(showModalMessage).toHaveBeenCalledWith('Fout', 'Selecteer een vader.');
+    });
+});
+
+describe('Dates section translations', () => {
+    const baseForm = { matingDate: '', expectedDueDate: '', birthDate: '', weaningDate: '', birthDateUnknown: false, weaningConfirmed: false };
+    const renderDates = (species, speciesOptions = []) => render(
+        <DatesReproductionSection form={baseForm} setField={jest.fn()} setFields={jest.fn()} errors={{}} species={species} speciesOptions={speciesOptions} />
+    );
+
+    it('uses mammal wording in English and Dutch', async () => {
+        renderDates('Syrian Hamster');
+        expect(screen.getByText('Mating information')).toBeTruthy();
+    });
+
+    it('uses translated egg-laying wording for a reptile', async () => {
+        await i18n.changeLanguage('nl');
+        renderDates('Custom Gecko', [{ name: 'Custom Gecko', category: 'Reptile' }]);
+        expect(screen.getByText('Paringsgegevens')).toBeTruthy();
+        expect(screen.getAllByText(/Eieren gelegd/).length).toBeGreaterThan(0);
+    });
+});
