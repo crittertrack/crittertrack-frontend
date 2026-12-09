@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MOUSE_PHENOTYPE_EXAMPLES } from '../data/mousePhenotypeExamples';
 import { X, Book, User, Search } from 'lucide-react';
 import InfoButton from './shared/InfoButton';
@@ -1893,6 +1894,7 @@ const calculatePhenotype = (genotype, originalGenotype = null) => {
 };
 
 const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole = null }) => {
+    const { t } = useTranslation();
   // Species and genetics data states
   const [selectedSpecies, setSelectedSpecies] = useState('Fancy Mouse');
   const [availableSpecies, setAvailableSpecies] = useState([]);
@@ -2222,7 +2224,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
 
   const submitFeedback = async () => {
     if (!feedbackGenotype || !feedbackMessage.trim()) {
-      alert('Please enter your feedback');
+      alert(t('genetics.pleaseEnterYourFeedback'));
       return;
     }
 
@@ -2245,14 +2247,14 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
       });
 
       if (response.ok) {
-        alert('Thank you for your feedback! We will review it.');
+        alert(t('genetics.thankYouForYourFeedback'));
         closeFeedbackModal();
       } else {
-        alert('Failed to submit feedback. Please try again.');
+        alert(t('genetics.failedToSubmitFeedbackPlease'));
       }
     } catch (error) {
       console.error('Error submitting feedback:', error);
-      alert('An error occurred. Please try again.');
+      alert(t('genetics.anErrorOccurredPleaseTry'));
     }
   };
 
@@ -2271,7 +2273,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
 
   const selectAnimal = (animal) => {
     if (!animal.geneticCode) {
-      alert('This animal does not have a genetic code set.');
+      alert(t('genetics.thisAnimalDoesNotHave'));
       return;
     }
 
@@ -2279,7 +2281,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
     window._lastParsedGenotype = parsedGenotype;
     
     if (Object.keys(parsedGenotype).length === 0) {
-      alert('Could not parse genetic code for this animal.');
+      alert(t('genetics.couldNotParseGeneticCode'));
       return;
     }
 
@@ -2831,13 +2833,13 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
       {showExamples ? (
         <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-lg p-6">
           <div className="flex justify-between items-center mb-6">
-            <h1 className="text-2xl font-bold text-gray-800">Mouse Genetics Examples</h1>
+            <h1 className="text-2xl font-bold text-gray-800">{t('genetics.mouseGeneticsExamples')}</h1>
             <button
               onClick={() => setShowExamples(false)}
               className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
             >
               <X size={18} />
-              Back to Calculator
+              {t('genetics.backToCalculator')}
             </button>
           </div>
 
@@ -2916,9 +2918,9 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
         <div className="w-full max-w-7xl mx-auto bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-3 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-0 mb-4 sm:mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-dark-text">Offspring Calculator</h1>
-              <InfoButton title="Offspring Calculator" lessonId="offspring-calculator">
-                <p>Predict possible offspring outcomes (and their probabilities) by selecting a sire and dam's genetic traits.</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-dark-text">{t('genetics.offspringCalculator')}</h1>
+              <InfoButton title={t('genetics.offspringCalculator')} lessonId="offspring-calculator">
+                <p>{t('genetics.predictPossibleOffspringOutcomesAnd')}</p>
               </InfoButton>
               
               {/* Species Selector */}
@@ -2928,18 +2930,18 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 className="px-3 py-1.5 border-2 border-gray-300 dark:border-dark-text rounded-lg text-sm font-medium bg-white dark:bg-dark-card-bg dark:text-dark-text hover:border-primary focus:border-primary focus:outline-none transition"
                 disabled={loadingGenetics}
               >
-                <option value="Fancy Mouse">Fancy Mouse</option>
-                <option value="Syrian Hamster">Syrian Hamster</option>
-                <option value="Campbells Dwarf Hamster">Campbells Dwarf Hamster</option>
-                <option value="Russian Dwarf Hamster">Russian Dwarf Hamster</option>
-                <option value="Ball Python">Ball Python</option>
+                <option value="Fancy Mouse">{t('genetics.fancyMouse')}</option>
+                <option value="Syrian Hamster">{t('genetics.syrianHamster')}</option>
+                <option value="Campbells Dwarf Hamster">{t('genetics.campbellsDwarfHamster')}</option>
+                <option value="Russian Dwarf Hamster">{t('genetics.russianDwarfHamster')}</option>
+                <option value="Ball Python">{t('genetics.ballPython')}</option>
                 {availableSpecies.filter(s => s !== 'Fancy Mouse' && s !== 'Syrian Hamster' && s !== 'Campbells Dwarf Hamster' && s !== 'Russian Dwarf Hamster' && s !== 'Ball Python').map(species => (
                   <option key={species} value={species}>{species}</option>
                 ))}
               </select>
               
               {loadingGenetics && (
-                <span className="text-sm text-gray-600 dark:text-dark-text-muted">Loading...</span>
+                <span className="text-sm text-gray-600 dark:text-dark-text-muted">{t('genetics.loading')}</span>
               )}
             </div>
             
@@ -2947,23 +2949,23 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               <button
                 onClick={resetCalculator}
                 className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-2 border-red-300 dark:border-red-700/60 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition text-sm sm:text-base"
-                title="Reset calculator to empty state"
+                title={t('genetics.resetCalculatorToEmptyState')}
               >
                 <X className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                <span className="hidden sm:inline">Reset</span>
-                <span className="sm:hidden">Reset</span>
+                <span className="hidden sm:inline">{t('genetics.reset')}</span>
+                <span className="sm:hidden">{t('genetics.reset')}</span>
               </button>
               {selectedSpecies === 'Fancy Rat' && (
                 <a
                   href="https://ratvarietyguide.weebly.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="Rat Variety Guide (ratvarietyguide.weebly.com) • used as a reference"
+                  title={t('genetics.ratVarietyGuideRatvarietyguideWeebly')}
                   className="flex items-center gap-1.5"
                 >
                   <img
                     src="/images/rvg-logo-dec23-2.png"
-                    alt="Rat Variety Guide • reference used for Fancy Rat phenotypes"
+                    alt={t('genetics.ratVarietyGuideReferenceUsed')}
                     className="h-10 sm:h-14 w-auto rounded"
                   />
                   <span className="text-xs text-gray-600 dark:text-dark-text-muted">as a reference</span>
@@ -2975,8 +2977,8 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                   className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-primary dark:bg-dark-primary text-black border-2 border-black dark:border-dark-text rounded-lg hover:bg-primary-dark transition text-sm sm:text-base"
                 >
                   <Book className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                  <span className="hidden sm:inline">View Examples</span>
-                  <span className="sm:hidden">Examples</span>
+                  <span className="hidden sm:inline">{t('genetics.viewExamples')}</span>
+                  <span className="sm:hidden">{t('genetics.examples')}</span>
                 </button>
               )}
             </div>
@@ -2986,17 +2988,17 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
         {/* Sire/Father */}
         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 sm:p-4 border-2 border-blue-300 dark:border-blue-700/60">
           <div className="flex justify-between items-center mb-2 sm:mb-4">
-            <h2 className="text-lg sm:text-xl font-semibold text-blue-800 dark:text-blue-300">Sire/Father</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-blue-800 dark:text-blue-300">{t('genetics.sireFather')}</h2>
             {authToken && myAnimals.length > 0 && (
               <button
                 onClick={() => openAnimalSelector('parent1')}
                 data-tutorial-target="select-animal-btn"
                 className="flex items-center gap-1 px-2 sm:px-3 py-1 bg-blue-600 dark:bg-blue-700 hover:bg-blue-700 dark:hover:bg-blue-800 text-white text-xs sm:text-sm rounded-lg transition"
-                title="Select from your animals"
+                title={t('genetics.selectFromYourAnimals')}
               >
                 <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden sm:inline">Select Animal</span>
-                <span className="sm:hidden">Select</span>
+                <span className="hidden sm:inline">{t('genetics.selectAnimal')}</span>
+                <span className="sm:hidden">{t('genetics.select')}</span>
               </button>
             )}
           </div>
@@ -3040,7 +3042,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 </button>
               </div>
               {parent1PossibleHets.length === 0 ? (
-                <p className="text-xs text-gray-400 dark:text-dark-text-muted">None added.</p>
+                <p className="text-xs text-gray-400 dark:text-dark-text-muted">{t('genetics.noneAdded')}</p>
               ) : (
                 <div className="space-y-1">
                   {parent1PossibleHets.map((entry, index) => (
@@ -3079,7 +3081,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
           )}
           <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-white dark:bg-dark-card-bg rounded-lg border-2 border-blue-500 dark:border-blue-700/60">
             <p className={`text-base sm:text-lg font-semibold ${parent1Result.phenotype.includes('LETHAL') ? 'text-red-600' : 'text-blue-800 dark:text-blue-300'} mb-1 sm:mb-2`}>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Phenotype: </span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('genetics.phenotype')} </span>
               {parent1Result.phenotype}
             </p>
             {parent1Result.alternates && parent1Result.alternates.length > 0 && (
@@ -3093,7 +3095,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               </p>
             )}
             <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary">
-              <span className="font-medium">Genotype: </span>
+              <span className="font-medium">{t('genetics.genotype')} </span>
               {Object.entries(parent1)
                 .filter(([_, value]) => value && value !== '')
                 .map(([_, alleles]) => alleles)
@@ -3101,13 +3103,13 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             </p>
             {parent1Result.carriers && parent1Result.carriers.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary mt-1">
-                <span className="font-medium">Carried: </span>
+                <span className="font-medium">{t('genetics.carried')} </span>
                 {parent1Result.carriers.join(', ')}
               </p>
             )}
             {parent1Result.hidden && parent1Result.hidden.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary mt-1">
-                <span className="font-medium">Hidden: </span>
+                <span className="font-medium">{t('genetics.hidden')} </span>
                 {parent1Result.hidden.join(', ')}
               </p>
             )}
@@ -3117,16 +3119,16 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
         {/* Dam/Mother */}
         <div className="bg-pink-50 dark:bg-pink-900/20 rounded-lg p-3 sm:p-4 border-2 border-pink-300 dark:border-pink-700/60">
           <div className="flex justify-between items-center mb-2 sm:mb-4">
-            <h2 className="text-lg sm:text-xl font-semibold text-pink-800 dark:text-pink-300">Dam/Mother</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-pink-800 dark:text-pink-300">{t('genetics.damMother')}</h2>
             {authToken && myAnimals.length > 0 && (
               <button
                 onClick={() => openAnimalSelector('parent2')}
                 className="flex items-center gap-1 px-2 sm:px-3 py-1 bg-pink-600 dark:bg-pink-700 hover:bg-pink-700 dark:hover:bg-pink-800 text-white text-xs sm:text-sm rounded-lg transition"
-                title="Select from your animals"
+                title={t('genetics.selectFromYourAnimals')}
               >
                 <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden sm:inline">Select Animal</span>
-                <span className="sm:hidden">Select</span>
+                <span className="hidden sm:inline">{t('genetics.selectAnimal')}</span>
+                <span className="sm:hidden">{t('genetics.select')}</span>
               </button>
             )}
           </div>
@@ -3166,7 +3168,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 </button>
               </div>
               {parent2PossibleHets.length === 0 ? (
-                <p className="text-xs text-gray-400 dark:text-dark-text-muted">None added.</p>
+                <p className="text-xs text-gray-400 dark:text-dark-text-muted">{t('genetics.noneAdded')}</p>
               ) : (
                 <div className="space-y-1">
                   {parent2PossibleHets.map((entry, index) => (
@@ -3205,7 +3207,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
           )}
           <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-white dark:bg-dark-card-bg rounded-lg border-2 border-pink-500 dark:border-pink-700/60">
             <p className={`text-base sm:text-lg font-semibold ${parent2Result.phenotype.includes('LETHAL') ? 'text-red-600' : 'text-pink-800 dark:text-pink-300'} mb-1 sm:mb-2`}>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-text-secondary">Phenotype: </span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('genetics.phenotype')} </span>
               {parent2Result.phenotype}
             </p>
             {parent2Result.alternates && parent2Result.alternates.length > 0 && (
@@ -3219,7 +3221,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               </p>
             )}
             <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary">
-              <span className="font-medium">Genotype: </span>
+              <span className="font-medium">{t('genetics.genotype')} </span>
               {Object.entries(parent2)
                 .filter(([_, value]) => value && value !== '')
                 .map(([_, alleles]) => alleles)
@@ -3227,13 +3229,13 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             </p>
             {parent2Result.carriers && parent2Result.carriers.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary mt-1">
-                <span className="font-medium">Carried: </span>
+                <span className="font-medium">{t('genetics.carried')} </span>
                 {parent2Result.carriers.join(', ')}
               </p>
             )}
             {parent2Result.hidden && parent2Result.hidden.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary mt-1">
-                <span className="font-medium">Hidden: </span>
+                <span className="font-medium">{t('genetics.hidden')} </span>
                 {parent2Result.hidden.join(', ')}
               </p>
             )}
@@ -3253,7 +3255,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               }`}
               data-tutorial-target="calculate-offspring-btn"
             >
-              Calculate Offspring
+              {t('genetics.calculateOffspring')}
             </button>
           </div>
 
@@ -3262,15 +3264,15 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             <div className="mt-6 bg-purple-50 dark:bg-dark-accent-purple-bg rounded-lg p-6 border-2 border-purple-300 dark:border-dark-accent-purple/60" data-tutorial-target="offspring-results">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-xl font-semibold text-purple-800 dark:text-dark-accent-purple">Possible Offspring Outcomes</h2>
-                  <div className="mt-2 inline-flex rounded-lg bg-white p-1 dark:bg-dark-card-bg" role="group" aria-label="Offspring output format">
+                  <h2 className="text-xl font-semibold text-purple-800 dark:text-dark-accent-purple">{t('genetics.possibleOffspringOutcomes')}</h2>
+                  <div className="mt-2 inline-flex rounded-lg bg-white p-1 dark:bg-dark-card-bg" role="group" aria-label={t('genetics.offspringOutputFormat')}>
                     <button
                       type="button"
                       onClick={() => setOffspringDisplayMode('summary')}
                       aria-pressed={offspringDisplayMode === 'summary'}
                       className={`rounded-md px-3 py-1.5 text-sm transition ${offspringDisplayMode === 'summary' ? 'bg-purple-600 text-white dark:bg-purple-700' : 'text-gray-700 hover:bg-gray-100 dark:text-dark-text-secondary dark:hover:bg-dark-surface'}`}
                     >
-                      Phenotype summary
+                      {t('genetics.phenotypeSummary')}
                     </button>
                     <button
                       type="button"
@@ -3278,7 +3280,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                       aria-pressed={offspringDisplayMode === 'punnett'}
                       className={`rounded-md px-3 py-1.5 text-sm transition ${offspringDisplayMode === 'punnett' ? 'bg-purple-600 text-white dark:bg-purple-700' : 'text-gray-700 hover:bg-gray-100 dark:text-dark-text-secondary dark:hover:bg-dark-surface'}`}
                     >
-                      Punnett square
+                      {t('genetics.punnettSquare')}
                     </button>
                   </div>
                 </div>
@@ -3293,7 +3295,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               </div>
               {showWildcardNote && (
                 <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700/60 text-yellow-800 dark:text-yellow-300 rounded-lg text-sm">
-                  <p><strong>Note on "/-" notation:</strong> A genotype like "A/-" indicates that the animal has at least one dominant "A" allele, but the other allele is unknown because one or both parents had an unknown allele at that locus. This is a placeholder for a dominant phenotype where the full genotype isn't certain.</p>
+                  <p><strong>{t('genetics.noteOnNotation')}</strong> {t('genetics.aGenotypeLikeAIndicates')}</p>
                 </div>
               )}
               {offspringDisplayMode === 'punnett' ? (
@@ -3317,7 +3319,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                       <div className="flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className={`text-lg font-semibold ${displayPhenotype.includes('LETHAL') ? 'text-red-600' : 'text-gray-800 dark:text-dark-text'}`}>
-                            <span className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">Phenotype: </span>
+                            <span className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">{t('genetics.phenotype')} </span>
                             {displayPhenotype}
                           </p>
                           <span className="text-purple-700 dark:text-dark-accent-purple font-semibold">
@@ -3346,9 +3348,9 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                           <button
                             onClick={() => openFeedbackModal(result.phenotype, result.genotypes[0])}
                             className="px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 rounded-lg transition whitespace-nowrap"
-                            title="Report incorrect or unknown phenotype"
+                            title={t('genetics.reportIncorrectOrUnknownPhenotype')}
                           >
-                            Report Issue
+                            {t('genetics.reportIssue')}
                           </button>
                         )}
                       </div>
@@ -3363,14 +3365,14 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                             merged into the phenotype line above. */}
                         {selectedSpecies !== 'Ball Python' && (
                           <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-lg">
-                            <h4 className="font-semibold text-blue-800 dark:text-blue-300 mb-2">Possible Carriers:</h4>
+                            <h4 className="font-semibold text-blue-800 dark:text-blue-300 mb-2">{t('genetics.possibleCarriers')}</h4>
                             {(() => {
                               const carriers = selectedSpecies === 'Fancy Mouse'
                                 ? generateCarrierExplanation(result.genotypes)
                                 : (result.carriers || []);
                               return carriers.length > 0 ? (
                                 <div className="text-sm text-blue-700 dark:text-blue-400">
-                                  <p className="mb-2">Some offspring may carry hidden genes for:</p>
+                                  <p className="mb-2">{t('genetics.someOffspringMayCarryHidden')}</p>
                                   <div className="flex flex-wrap gap-1">
                                     {carriers.map((carrier, cIdx) => (
                                       <span key={cIdx} className="bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-1 rounded text-xs">
@@ -3380,7 +3382,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                                   </div>
                                 </div>
                               ) : (
-                                <p className="text-sm text-blue-700 dark:text-blue-400">No recessive carriers in this combination</p>
+                                <p className="text-sm text-blue-700 dark:text-blue-400">{t('genetics.noRecessiveCarriersInThis')}</p>
                               );
                             })()}
                           </div>
@@ -3425,13 +3427,13 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 
                 <div className="mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
                   <p className="text-sm text-gray-600 mb-2">
-                    <span className="font-medium">Phenotype Result:</span> 
+                    <span className="font-medium">{t('genetics.phenotypeResult')}</span> 
                     <span className={feedbackGenotype?.phenotype.includes('Unknown') ? 'text-red-600 font-semibold ml-1' : 'ml-1'}>
                       {feedbackGenotype?.phenotype}
                     </span>
                   </p>
                   <p className="text-sm text-gray-600">
-                    <span className="font-medium">Genotype:</span>{' '}
+                    <span className="font-medium">{t('genetics.genotype')}</span>{' '}
                     <span className="font-mono text-xs">
                       {feedbackGenotype && Object.entries(feedbackGenotype.genotype)
                         .map(([_, alleles]) => alleles)
@@ -3456,7 +3458,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     onChange={(e) => setFeedbackMessage(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     rows="4"
-                    placeholder="Please provide details about the correct phenotype or what is wrong..."
+                    placeholder={t('genetics.pleaseProvideDetailsAboutThe')}
                   />
                 </div>
 
@@ -3465,13 +3467,13 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     onClick={submitFeedback}
                     className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-semibold"
                   >
-                    Submit Feedback
+                    {t('genetics.submitFeedback')}
                   </button>
                   <button
                     onClick={closeFeedbackModal}
                     className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition"
                   >
-                    Cancel
+                    {t('genetics.cancel')}
                   </button>
                 </div>
               </div>
@@ -3500,7 +3502,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" size={18} />
                     <input
                       type="text"
-                      placeholder="Search animals by name or ID..."
+                      placeholder={t('genetics.searchAnimalsByNameOr')}
                       value={animalSearch}
                       onChange={(e) => setAnimalSearch(e.target.value)}
                       className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -3570,7 +3572,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                             </p>
                           ) : (
                             <p className="text-xs text-red-600 dark:text-red-400 italic mt-1">
-                              No genetic code set
+                              {t('genetics.noGeneticCodeSet')}
                             </p>
                           )}
                         </div>
@@ -3580,7 +3582,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                           <button
                             className="px-4 py-2 bg-blue-600 dark:bg-dark-info-blue hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover text-white rounded-lg transition flex-shrink-0"
                           >
-                            Select
+                            {t('genetics.select')}
                           </button>
                         )}
                       </div>

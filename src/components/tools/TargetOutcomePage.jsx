@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Target, Dna, Loader2, Search, Settings, Palette, PlusCircle, X, ChevronUp, ChevronDown } from 'lucide-react';
 import { GENE_LOCI as MOUSE_GENE_LOCI } from '../GeneticsCalculator';
 import { matchFancyRatPhenotype, RAT_GENE_LOCI as SHARED_RAT_GENE_LOCI } from '../../data/fancyRatPhenotypeRules';
@@ -351,6 +352,10 @@ const getLociForSpecies = (species) => {
 };
 
 const TraitSelector = ({ species, selectedTraits, onTraitChange, disabled }) => {
+    const { t } = useTranslation();
+    const slug = (s) => String(s).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const trGroup = (g) => t(`genetics.group.${slug(g)}`, { defaultValue: g });
+    const trTrait = (l) => t(`genetics.trait.${slug(l)}`, { defaultValue: l });
   const traitGroups = useMemo(() => {
     const chips = TARGET_OUTCOME_TRAIT_CHIPS[species] || [];
     const groups = {};
@@ -367,10 +372,10 @@ const TraitSelector = ({ species, selectedTraits, onTraitChange, disabled }) => 
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       {traitGroups.map(({ groupName, chips }) => (
         <div key={groupName}>
-          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{groupName}</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{trGroup(groupName)}</label>
           <select value={selectedTraits[groupName] || ''} onChange={(e) => onTraitChange(groupName, e.target.value)} disabled={disabled} className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text">
-            <option value="">- None -</option>
-            {chips.map(chip => (<option key={chip.id} value={chip.id}>{chip.label}</option>))}
+            <option value="">{t('genetics.noneOption')}</option>
+            {chips.map(chip => (<option key={chip.id} value={chip.id}>{trTrait(chip.label)}</option>))}
           </select>
         </div>
       ))}
@@ -725,6 +730,7 @@ const getFullName = (animal) => [animal?.prefix, animal?.name, animal?.suffix].f
  * A dedicated page for the Target Outcome Calculator.
  */
 const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions }) => {
+    const { t } = useTranslation();
   const [mode, setMode] = useState('traits'); // 'traits' or 'genetics'
   const [selectedSpecies, setSelectedSpecies] = useState('');
   const [targetGenetics, setTargetGenetics] = useState('');
@@ -849,7 +855,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
     const hasTarget = isTraitsMode ? Object.keys(selectedTraits).length > 0 : targetGenetics.trim();
 
     if (!hasTarget) {
-      setError(isTraitsMode ? 'Please select at least one trait.' : 'Please enter the desired genetic code.');
+      setError(isTraitsMode ? t('genetics.pleaseSelectAtLeastOne') : t('genetics.pleaseEnterTheDesiredGenetic'));
       return;
     }
     setError('');
@@ -863,7 +869,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
 
     } catch (err) {
       console.error("Target Outcome Calculation Error:", err);
-      setError(err.response?.data?.message || 'Failed to find pairings.');
+      setError(err.response?.data?.message || t('genetics.failedToFindPairings'));
     } finally {
       setIsLoading(false);
     }
@@ -907,7 +913,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
         const relevantLoci = geneOrder.filter(locus => animalLoci[locus]);
 
         if (relevantLoci.length === 0) {
-            return <span className="text-gray-400 dark:text-dark-text-muted italic">No genetic code recorded.</span>;
+            return <span className="text-gray-400 dark:text-dark-text-muted italic">{t('genetics.noGeneticCodeRecorded')}</span>;
         }
 
         return (
@@ -930,23 +936,23 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
             <div className="p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-surface-hover" onClick={() => setIsExpanded(!isExpanded)}>
                 <div className="flex items-center justify-between">
                     <div className="text-sm">
-                        <p><span className="font-semibold text-blue-700 dark:text-blue-400">Sire:</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
-                        <p><span className="font-semibold text-pink-700 dark:text-pink-400">Dam:</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
+                        <p><span className="font-semibold text-blue-700 dark:text-blue-400">{t('genetics.sire')}</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
+                        <p><span className="font-semibold text-pink-700 dark:text-pink-400">{t('genetics.dam')}</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
                     </div>
                     <div className="text-center ml-4 flex-shrink-0">
                         <p className="text-2xl font-bold text-primary">{(probability * 100).toFixed(1)}%</p>
-                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">Chance</p>
+                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('genetics.chance')}</p>
                     </div>
                 </div>
             </div>
             {isExpanded && (
                 <div className="border-t dark:border-dark-text bg-gray-50 dark:bg-dark-card-bg p-4 space-y-2">
                     <div>
-                        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">Sire Genotype:</p>
+                        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">{t('genetics.sireGenotype')}</p>
                         {renderGenotype(sireLoci)}
                     </div>
                     <div>
-                        <p className="text-xs font-semibold text-pink-700 dark:text-pink-400 mb-1">Dam Genotype:</p>
+                        <p className="text-xs font-semibold text-pink-700 dark:text-pink-400 mb-1">{t('genetics.damGenotype')}</p>
                         {renderGenotype(damLoci)}
                     </div>
                 </div>
@@ -958,8 +964,8 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
   const UnconfirmedPairingCard = ({ sire, dam }) => (
     <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-4">
       <div className="text-sm">
-        <p><span className="font-semibold text-blue-700 dark:text-blue-400">Sire:</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
-        <p><span className="font-semibold text-pink-700 dark:text-pink-400">Dam:</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
+        <p><span className="font-semibold text-blue-700 dark:text-blue-400">{t('genetics.sire')}</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
+        <p><span className="font-semibold text-pink-700 dark:text-pink-400">{t('genetics.dam')}</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
       </div>
     </div>
   );
@@ -982,12 +988,12 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
           <Target size={32} className="text-primary flex-shrink-0" />
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
-              Target Outcome Calculator
-              <InfoButton title="Target Outcome Calculator" lessonId="target-outcome-calculator">
-                <p>Find potential sire/dam pairings from your animals that are likely to produce a specific genetic trait or outcome.</p>
+              {t('genetics.targetOutcomeCalculator')}
+              <InfoButton title={t('genetics.targetOutcomeCalculator')} lessonId="target-outcome-calculator">
+                <p>{t('genetics.findPotentialSireDamPairings')}</p>
               </InfoButton>
             </h2>
-            <p className="text-gray-600 dark:text-dark-text-secondary text-xs sm:text-sm mt-1">Find potential pairings to produce a specific genetic outcome.</p>
+            <p className="text-gray-600 dark:text-dark-text-secondary text-xs sm:text-sm mt-1">{t('genetics.findPotentialPairingsToProduce')}</p>
           </div>
         </div>
       </div>
@@ -999,7 +1005,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="md:col-span-1">
               <label htmlFor="species-select" className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                Species
+                {t('genetics.species')}
               </label>
               <select
                 id="species-select"
@@ -1008,30 +1014,30 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
                 disabled={isLoading}
                 className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text"
               >
-                <option value="" disabled>Select a species</option>
+                <option value="" disabled>{t('genetics.selectASpecies')}</option>
                 {availableSpecies.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
               </select>
             </div>
             <div className="md:col-span-2 self-end">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-                Calculator Mode
+                {t('genetics.calculatorMode')}
               </label>
               <div className="flex rounded-lg border border-gray-300 dark:border-dark-text p-1 bg-gray-200 dark:bg-dark-card-bg">
-                <button onClick={() => setMode('traits')} disabled={isLoading} className={`w-1/2 p-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition ${mode === 'traits' ? 'bg-white dark:bg-dark-surface shadow dark:text-dark-text' : 'text-gray-600 dark:text-dark-text-muted hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}><Palette size={16} /> Visual Traits</button>
-                <button onClick={() => setMode('genetics')} disabled={isLoading} className={`w-1/2 p-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition ${mode === 'genetics' ? 'bg-white dark:bg-dark-surface shadow dark:text-dark-text' : 'text-gray-600 dark:text-dark-text-muted hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}><Settings size={16} /> Genetic Code</button>
+                <button onClick={() => setMode('traits')} disabled={isLoading} className={`w-1/2 p-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition ${mode === 'traits' ? 'bg-white dark:bg-dark-surface shadow dark:text-dark-text' : 'text-gray-600 dark:text-dark-text-muted hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}><Palette size={16} /> {t('genetics.visualTraits')}</button>
+                <button onClick={() => setMode('genetics')} disabled={isLoading} className={`w-1/2 p-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition ${mode === 'genetics' ? 'bg-white dark:bg-dark-surface shadow dark:text-dark-text' : 'text-gray-600 dark:text-dark-text-muted hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}><Settings size={16} /> {t('genetics.geneticCode')}</button>
               </div>
             </div>
           </div>
 
           <div className="mb-8 p-4 sm:p-6 border border-gray-200 dark:border-dark-text rounded-lg bg-gray-50 dark:bg-dark-card-bg">
             {!selectedSpecies ? (
-              <p className="text-center text-gray-500 dark:text-dark-text-muted">Please select a species to begin.</p>
+              <p className="text-center text-gray-500 dark:text-dark-text-muted">{t('genetics.pleaseSelectASpeciesTo')}</p>
             ) : mode === 'traits' ? (
               <div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-4">Select Desired Traits</h3>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-4">{t('genetics.selectDesiredTraits')}</h3>
                 {Object.values(selectedTraits).includes('fox') && !selectedTraits['Albino & Dilution'] && (
                     <div className="p-3 mb-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 rounded-lg text-sm">
-                        <p><b>Note:</b> For the 'Fox' phenotype to be expressed, a selection from 'Albino & Dilution' (like Siamese, Himalayan, etc.) is also required.</p>
+                        <p><b>{t('genetics.note')}</b> {t('genetics.forTheFoxPhenotypeTo')}</p>
                     </div>
                 )}
                 <TraitSelector
@@ -1044,7 +1050,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
             ) : (
               <div>
                 <label htmlFor="targetGenetics" className="block text-lg font-semibold text-gray-800 dark:text-dark-text mb-4">
-                  Enter Desired Genetic Code
+                  {t('genetics.enterDesiredGeneticCode')}
                 </label>
                 <div className="relative">
                   <input
@@ -1058,13 +1064,13 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
                   />
                   <Dna size={20} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                 </div>
-                <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-2">Enter the genetic combination you want to achieve in the offspring.</p>
+                <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-2">{t('genetics.enterTheGeneticCombinationYou')}</p>
               </div>
             )}
             {!isSpeciesSupported && selectedSpecies && (
               <div className="mt-4 p-3 bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text rounded-lg text-sm">
                 <p>
-                  Detailed trait and genetic code calculations are currently available for Fancy Mouse and Fancy Rat. Support for other species is in development!
+                  {t('genetics.detailedTraitAndGeneticCode')}
                 </p>
               </div>
             )}
@@ -1077,9 +1083,9 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
               className="px-8 py-3 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg shadow-md hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mx-auto"
             >
               {isLoading ? (
-                <><Loader2 size={20} className="animate-spin" /> Searching...</>
+                <><Loader2 size={20} className="animate-spin" /> {t('genetics.searching')}</>
               ) : (
-                <><Search size={20} /> Find Potential Pairings</>
+                <><Search size={20} /> {t('genetics.findPotentialPairings')}</>
               )}
             </button>
           </div>
@@ -1092,29 +1098,29 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
               {results.pairings.length > 0 ? (
                 <div className="space-y-4">
                   {groupedResults.high.length > 0 && (
-                    <CollapsibleGroup title="High Probability (>50%)" count={groupedResults.high.length} isOpen={expandedGroups.high} onToggle={() => toggleGroup('high')}>
+                    <CollapsibleGroup title={t('genetics.highProbability')} count={groupedResults.high.length} isOpen={expandedGroups.high} onToggle={() => toggleGroup('high')}>
                       {groupedResults.high.map(r => <ResultCard key={r.sire.id_public + r.dam.id_public} {...r} targetLoci={results.targetLoci} species={selectedSpecies} />)}
                     </CollapsibleGroup>
                   )}
                   {groupedResults.medium.length > 0 && (
-                    <CollapsibleGroup title="Medium Probability (10-50%)" count={groupedResults.medium.length} isOpen={expandedGroups.medium} onToggle={() => toggleGroup('medium')}>
+                    <CollapsibleGroup title={t('genetics.mediumProbability1050')} count={groupedResults.medium.length} isOpen={expandedGroups.medium} onToggle={() => toggleGroup('medium')}>
                       {groupedResults.medium.map(r => <ResultCard key={r.sire.id_public + r.dam.id_public} {...r} targetLoci={results.targetLoci} species={selectedSpecies} />)}
                     </CollapsibleGroup>
                   )}
                   {groupedResults.low.length > 0 && (
-                    <CollapsibleGroup title="Low Probability (<10%)" count={groupedResults.low.length} isOpen={expandedGroups.low} onToggle={() => toggleGroup('low')}>
+                    <CollapsibleGroup title={t('genetics.lowProbability')} count={groupedResults.low.length} isOpen={expandedGroups.low} onToggle={() => toggleGroup('low')}>
                       {groupedResults.low.map(r => <ResultCard key={r.sire.id_public + r.dam.id_public} {...r} targetLoci={results.targetLoci} species={selectedSpecies} />)}
                     </CollapsibleGroup>
                   )}
                 </div>
-              ) : (<p className="text-center text-gray-600 dark:text-dark-text-secondary">No potential pairings found in your animals that can produce the target genetics.</p>)}
+              ) : (<p className="text-center text-gray-600 dark:text-dark-text-secondary">{t('genetics.noPotentialPairingsFoundIn')}</p>)}
 
               {results.unconfirmedPairings?.length > 0 && (
                 <div className="mt-6">
                   <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 text-center">
                     These pairs have at least one parent whose genetic code doesn't fully specify a trait needed for this outcome (e.g. "Ay/-"), so a percentage can't be calculated • but the outcome may still be possible.
                   </p>
-                  <CollapsibleGroup title="Needs Genotype Confirmation" count={results.unconfirmedPairings.length} isOpen={expandedGroups.unconfirmed} onToggle={() => toggleGroup('unconfirmed')}>
+                  <CollapsibleGroup title={t('genetics.needsGenotypeConfirmation')} count={results.unconfirmedPairings.length} isOpen={expandedGroups.unconfirmed} onToggle={() => toggleGroup('unconfirmed')}>
                     {results.unconfirmedPairings.map(r => <UnconfirmedPairingCard key={r.sire.id_public + r.dam.id_public} {...r} />)}
                   </CollapsibleGroup>
                 </div>
@@ -1125,8 +1131,8 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
           {!results && !isLoading && (
              <div className="text-center text-gray-400 dark:text-dark-text-muted mt-8">
                 <Target size={48} className="mx-auto mb-4 opacity-50" />
-                <p className="text-lg font-medium">Select your target criteria above to begin.</p>
-                <p className="text-sm mt-2">The calculator will search your animals for pairs that could produce the desired outcome.</p>
+                <p className="text-lg font-medium">{t('genetics.selectYourTargetCriteriaAbove')}</p>
+                <p className="text-sm mt-2">{t('genetics.theCalculatorWillSearchYour')}</p>
               </div>
           )}
         </div>
