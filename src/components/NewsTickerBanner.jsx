@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { useNavigate } from 'react-router-dom';
 import { Rss, BarChart2, Info, Heart, AlertTriangle, BookOpen, ClipboardList, Users, Gem, Flame } from 'lucide-react';
 import './NewsTickerBanner.css';
 
 const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenBetaSurvey }) => {
+    const { t } = useTranslation();
   const [news, setNews] = useState([]);
   const [supporters, setSupporters] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -91,7 +93,7 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
             className="hover:underline flex items-center"
           >
             <Heart size={14} className="inline-block mr-1.5 text-pink-400 fill-current" />
-            Support CritterTrack on Ko-fi! Your support can bring us to iOS!
+            {t('notifications.bar.supportCrittertrackOnKoFi')}
           </a>
           <span className="mx-4">|</span>
         </span>
@@ -102,7 +104,7 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
               className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center"
             >
               <AlertTriangle size={14} className="inline-block mr-1.5 text-yellow-300 flex-shrink-0" />
-              Report a Bug or Issue
+              {t('notifications.bar.reportABugOrIssue')}
             </button>
             <span className="mx-4">|</span>
           </span>
@@ -114,7 +116,7 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
               className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center"
             >
               <BookOpen size={14} className="inline-block mr-1.5 text-green-300 flex-shrink-0" />
-              Helpful Resources
+              {t('notifications.bar.helpfulResources')}
             </button>
             <span className="mx-4">|</span>
           </span>
@@ -159,7 +161,7 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
               className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center"
             >
               <Users size={14} className="inline-block mr-1.5 text-pink-200 flex-shrink-0" />
-              See All Supporters
+              {t('notifications.bar.seeAllSupporters')}
             </button>
           </span>
         )}
