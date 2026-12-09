@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { X, Loader2, ChevronLeft, Search, Plus, Camera, Cat } from 'lucide-react';
 import { getSpeciesCategory, getAppearanceFields } from '../utils/appearanceFields';
@@ -12,6 +14,7 @@ const FALLBACK_CATEGORIES = ['Mammal', 'Reptile', 'Bird', 'Fish', 'Amphibian', '
 // select-species -> add-animal form. Multi-step: quick-pick an already-owned species -> or
 // browse by category -> species, then fill in the animal's details.
 const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}, extraFields = {}, title = 'Add Animal' }) => {
+    const { t } = useTranslation();
     const [allSpecies, setAllSpecies] = useState([]); // [{ name, category }]
     const [ownedSpecies, setOwnedSpecies] = useState([]); // string[]
     const [loadingOptions, setLoadingOptions] = useState(true);
@@ -95,7 +98,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
             const response = await apiClient.post('/animals', payload);
             onCreated(response.data);
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to add animal.');
+            setError(err.response?.data?.message || i18n.t('animals.ui.failedToAddAnimal'));
         } finally {
             setSaving(false);
         }
@@ -119,7 +122,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                         <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent dark:text-dark-accent" size={24} /></div>
                     ) : step === 'quickPick' ? (
                         <div className="space-y-2">
-                            <p className="text-xs font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide">Quick Add</p>
+                            <p className="text-xs font-semibold text-gray-400 dark:text-dark-text-muted uppercase tracking-wide">{t('animals.ui.quickAdd')}</p>
                             <div className="grid grid-cols-2 gap-2">
                                 {ownedSpecies.map((s) => (
                                     <button key={s} type="button" onClick={() => chooseSpecies(s)} className="px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-dark-surface text-sm font-semibold text-gray-700 dark:text-dark-text-secondary text-left">
@@ -143,11 +146,11 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                         <div className="space-y-2">
                             <div className="relative">
                                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
-                                <input value={speciesSearch} onChange={(e) => setSpeciesSearch(e.target.value)} placeholder="Search species..." className="w-full pl-8 pr-3 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
+                                <input value={speciesSearch} onChange={(e) => setSpeciesSearch(e.target.value)} placeholder={t('animals.ui.searchSpecies')} className="w-full pl-8 pr-3 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
                             </div>
                             <div className="space-y-1 max-h-56 overflow-y-auto">
                                 {speciesInCategory.length === 0 ? (
-                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-4">No species found.</p>
+                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-4">{t('animals.ui.noSpeciesFound')}</p>
                                 ) : speciesInCategory.map((s) => (
                                     <button key={s.name} type="button" onClick={() => chooseSpecies(s.name)} className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface text-sm text-gray-700 dark:text-dark-text-secondary">
                                         {s.name}
@@ -158,8 +161,8 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                                 onSubmit={(e) => { e.preventDefault(); if (customSpecies.trim()) chooseSpecies(customSpecies.trim()); }}
                                 className="flex gap-2 pt-2 border-t border-gray-100 dark:border-dark-border mt-2"
                             >
-                                <input value={customSpecies} onChange={(e) => setCustomSpecies(e.target.value)} placeholder="Or type a custom species..." className="flex-1 px-3 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
-                                <button type="submit" className="px-3 py-2 rounded-lg bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary text-sm font-semibold">Use</button>
+                                <input value={customSpecies} onChange={(e) => setCustomSpecies(e.target.value)} placeholder={t('animals.ui.orTypeACustomSpecies')} className="flex-1 px-3 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
+                                <button type="submit" className="px-3 py-2 rounded-lg bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary text-sm font-semibold">{t('animals.ui.use')}</button>
                             </form>
                         </div>
                     ) : (
@@ -172,7 +175,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                                     className="relative w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-surface flex items-center justify-center border border-gray-200 dark:border-dark-border"
                                 >
                                     {imagePreview ? (
-                                        <img src={imagePreview} alt="Animal" className="w-full h-full object-cover" />
+                                        <img src={imagePreview} alt={t('animals.ui.animal')} className="w-full h-full object-cover" />
                                     ) : (
                                         <Cat size={24} className="text-gray-400 dark:text-dark-text-muted" />
                                     )}
@@ -191,34 +194,34 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                             </div>
                             <div className="grid grid-cols-4 gap-2">
                                 <div>
-                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">Prefix</label>
+                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.prefix')}</label>
                                     <input value={form.prefix} onChange={set('prefix')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
                                 </div>
                                 <div className="col-span-2">
-                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">Name</label>
-                                    <input required value={form.name} onChange={set('name')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" placeholder="Name" />
+                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.name')}</label>
+                                    <input required value={form.name} onChange={set('name')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" placeholder={t('animals.ui.name')} />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">Suffix</label>
+                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.suffix')}</label>
                                     <input value={form.suffix} onChange={set('suffix')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">Gender</label>
+                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.gender')}</label>
                                     <select value={form.gender} onChange={set('gender')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm">
                                         {GENDER_OPTIONS.map((g) => <option key={g} value={g}>{g}</option>)}
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">Status</label>
+                                    <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.status2')}</label>
                                     <select value={form.status} onChange={set('status')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm">
                                         {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
                                     </select>
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">Birth Date</label>
+                                <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.birthDate')}</label>
                                 <input type="date" value={form.birthDate} onChange={set('birthDate')} className="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm" />
                             </div>
                             <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100 dark:border-dark-border">

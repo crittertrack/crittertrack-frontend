@@ -53,20 +53,20 @@ export const RecordsTabContent = ({ animal }) => {
                 {hasLicensing
                     ? <dl className="space-y-4">
                           {animal.licenseNumber && <InfoItem label={t('animalDetail.records.licenseNumber')} value={animal.licenseNumber} />}
-                          {animal.licenseJurisdiction && <InfoItem label="License Jurisdiction" value={animal.licenseJurisdiction} />}
+                          {animal.licenseJurisdiction && <InfoItem label={t('animalDetail.tabs.licenseJurisdiction')} value={animal.licenseJurisdiction} />}
                       </dl>
-                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No licensing or permit information recorded.</p>}
+                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noLicensingOrPermitInformation')}</p>}
             </InfoCard>
-            <InfoCard title="Legal / Administrative" icon={<FileCheck size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.legalAdministrative')} icon={<FileCheck size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasLegal
                     ? <dl className="space-y-4">
-                          {animal.insurance && <InfoItem label="Insurance" value={animal.insurance} />}
-                          {animal.legalStatus && <InfoItem label="Legal Status" value={animal.legalStatus} />}
+                          {animal.insurance && <InfoItem label={t('animalDetail.tabs.insurance')} value={animal.insurance} />}
+                          {animal.legalStatus && <InfoItem label={t('animalDetail.tabs.legalStatus')} value={animal.legalStatus} />}
                       </dl>
-                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No legal or administrative information recorded.</p>}
+                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noLegalOrAdministrativeInformation')}</p>}
             </InfoCard>
             {hasLegalDocuments && (
-                <InfoCard title="Legal Documents" icon={<FileText size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+                <InfoCard title={t('animalDetail.tabs.legalDocuments')} icon={<FileText size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="space-y-2">
                         {(parseJsonArrayField(animal.legalDocuments) || []).map((doc, idx) => (
                             <a
@@ -86,61 +86,61 @@ export const RecordsTabContent = ({ animal }) => {
                     </div>
                 </InfoCard>
             )}
-            <InfoCard title="Restrictions" icon={<Ban size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.restrictions')} icon={<Ban size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasRestrictions
                     ? <dl className="space-y-4">
-                          {animal.breedingRestrictions && <InfoItem label="Breeding Restrictions" value={animal.breedingRestrictions} />}
-                          {animal.exportRestrictions && <InfoItem label="Export Restrictions" value={animal.exportRestrictions} />}
+                          {animal.breedingRestrictions && <InfoItem label={t('animalDetail.tabs.breedingRestrictions')} value={animal.breedingRestrictions} />}
+                          {animal.exportRestrictions && <InfoItem label={t('animalDetail.tabs.exportRestrictions')} value={animal.exportRestrictions} />}
                       </dl>
-                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No restrictions recorded.</p>}
+                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noRestrictionsRecorded')}</p>}
             </InfoCard>
-            <InfoCard title="Purchase Information" icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.purchaseInformation')} icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasPurchase
                     ? <dl className="space-y-4">
-                          {animal.purchaseDate && <InfoItem label="Purchase Date" value={formatDate(animal.purchaseDate)} />}
-                          {animal.purchasePrice && <InfoItem label="Purchase Price" value={`${animal.purchasePriceCurrency || ''} ${animal.purchasePrice}`} />}
-                          {animal.purchaseLocation && <InfoItem label="Purchase Location" value={animal.purchaseLocation} />}
-                          {animal.sellerName && <InfoItem label="Seller/Breeder" value={animal.sellerName} />}
-                          {animal.sellerContact && <InfoItem label="Seller Contact" value={animal.sellerContact} />}
+                          {animal.purchaseDate && <InfoItem label={t('animalDetail.tabs.purchaseDate')} value={formatDate(animal.purchaseDate)} />}
+                          {animal.purchasePrice && <InfoItem label={t('animalDetail.tabs.purchasePrice')} value={`${animal.purchasePriceCurrency || ''} ${animal.purchasePrice}`} />}
+                          {animal.purchaseLocation && <InfoItem label={t('animalDetail.tabs.purchaseLocation')} value={animal.purchaseLocation} />}
+                          {animal.sellerName && <InfoItem label={t('animalDetail.tabs.sellerBreeder')} value={animal.sellerName} />}
+                          {animal.sellerContact && <InfoItem label={t('animalDetail.tabs.sellerContact')} value={animal.sellerContact} />}
                       </dl>
-                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No purchase information recorded.</p>}
+                    : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noPurchaseInformationRecorded')}</p>}
             </InfoCard>
-            <InfoCard title="Sale Information" icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.saleInformation')} icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasSale ? (
                     <dl className="space-y-4">
-                        {animal.saleDate && <InfoItem label="Sale Date" value={formatDate(animal.saleDate)} />}
-                        {animal.salePrice && <InfoItem label="Sale Price" value={`${animal.saleRecordCurrency || ''} ${animal.salePrice}`} />}
-                        {animal.saleLocation && <InfoItem label="Sale Location" value={animal.saleLocation} />}
-                        {animal.buyerName && <InfoItem label="Buyer" value={animal.buyerName} />}
-                        {animal.buyerContact && <InfoItem label="Buyer Contact" value={animal.buyerContact} />}
+                        {animal.saleDate && <InfoItem label={t('animalDetail.tabs.saleDate')} value={formatDate(animal.saleDate)} />}
+                        {animal.salePrice && <InfoItem label={t('animalDetail.tabs.salePrice')} value={`${animal.saleRecordCurrency || ''} ${animal.salePrice}`} />}
+                        {animal.saleLocation && <InfoItem label={t('animalDetail.tabs.saleLocation')} value={animal.saleLocation} />}
+                        {animal.buyerName && <InfoItem label={t('animalDetail.tabs.buyer')} value={animal.buyerName} />}
+                        {animal.buyerContact && <InfoItem label={t('animalDetail.tabs.buyerContact')} value={animal.buyerContact} />}
                     </dl>
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No sale information recorded.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noSaleInformationRecorded')}</p>}
             </InfoCard>
             {hasRights && (
-                <InfoCard title="Rights & Restrictions" icon={<Ban size={18} className="text-amber-600 dark:text-amber-400" />}>
+                <InfoCard title={t('animalDetail.tabs.rightsRestrictions')} icon={<Ban size={18} className="text-amber-600 dark:text-amber-400" />}>
                     <dl className="space-y-4">
                         {animal.breedingRightsPurchased && (
-                            <InfoItem label="Breeding Rights" value={
+                            <InfoItem label={t('animalDetail.tabs.breedingRights')} value={
                                 animal.breedingRightsPurchased === 'yes' ? '✓ Included' :
                                 animal.breedingRightsPurchased === 'conditional' ? '⚠ Conditional - Limited Terms' :
                                 '✗ Not Included'
                             } />
                         )}
                         {animal.showRightsPurchased && (
-                            <InfoItem label="Show Rights" value={
+                            <InfoItem label={t('animalDetail.tabs.showRights')} value={
                                 animal.showRightsPurchased === 'yes' ? '✓ Included' :
                                 animal.showRightsPurchased === 'conditional' ? '⚠ Conditional - Limited Terms' :
                                 '✗ Not Included'
                             } />
                         )}
                         {animal.exportRightsPurchased && (
-                            <InfoItem label="Export Rights" value={
+                            <InfoItem label={t('animalDetail.tabs.exportRights')} value={
                                 animal.exportRightsPurchased === 'yes' ? '✓ Included' :
                                 '✗ Not Included'
                             } />
                         )}
                         {animal.studServicesAllowed && (
-                            <InfoItem label="Stud Services" value={
+                            <InfoItem label={t('animalDetail.tabs.studServices')} value={
                                 animal.studServicesAllowed === 'yes' ? '✓ Allowed' :
                                 animal.studServicesAllowed === 'conditional' ? '⚠ Conditional' :
                                 '✗ Not Allowed'
@@ -148,20 +148,20 @@ export const RecordsTabContent = ({ animal }) => {
                         )}
                         {animal.resaleRestrictions && (
                             <div className="border-t pt-3">
-                                <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">Resale Restrictions</p>
+                                <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">{t('animalDetail.tabs.resaleRestrictions')}</p>
                                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap">{animal.resaleRestrictions}</p>
                             </div>
                         )}
                         {animal.breederBuybackClause && (
                             <div className="border-t pt-3">
-                                <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">Breeder Buyback Clause</p>
+                                <p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">{t('animalDetail.tabs.breederBuybackClause')}</p>
                                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap">{animal.breederBuybackClause}</p>
                             </div>
                         )}
                     </dl>
                 </InfoCard>
             )}
-            <InfoCard title="Owner History" icon={<Users size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.ownerHistory')} icon={<Users size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasOwnerHistory ? (
                     <div className="space-y-3">
                         {/* Primary: New ownershipHistory format */}
@@ -204,14 +204,14 @@ export const RecordsTabContent = ({ animal }) => {
                             ))
                         )}
                     </div>
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No owner history recorded.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noOwnerHistoryRecorded')}</p>}
             </InfoCard>
-            <InfoCard title="Show Titles & Ratings" icon={<Medal size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.showTitlesRatings')} icon={<Medal size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasShowData ? (
                     <div className="space-y-4">
                         {hasShows && (
                             <div className="space-y-3 pb-3 border-b border-gray-200 dark:border-dark-border">
-                                <p className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Show Events</p>
+                                <p className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.tabs.showEvents')}</p>
                                 {(parseJsonArrayField(animal.shows) || []).map((show, idx) => (
                                     <div key={idx} className="p-3 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded border border-amber-200 dark:border-amber-700/60">
                                         <div className="flex items-start justify-between">
@@ -228,22 +228,22 @@ export const RecordsTabContent = ({ animal }) => {
                                 ))}
                             </div>
                         )}
-                        {animal.showTitles && <InfoItem label="Titles (Legacy)" value={animal.showTitles} />}
-                        {animal.showRatings && <InfoItem label="Ratings (Legacy)" value={animal.showRatings} />}
-                        {animal.judgeComments && <InfoItem label="Judge Comments (Legacy)"><p className="whitespace-pre-wrap">{animal.judgeComments}</p></InfoItem>}
+                        {animal.showTitles && <InfoItem label={t('animalDetail.tabs.titlesLegacy')} value={animal.showTitles} />}
+                        {animal.showRatings && <InfoItem label={t('animalDetail.tabs.ratingsLegacy')} value={animal.showRatings} />}
+                        {animal.judgeComments && <InfoItem label={t('animalDetail.tabs.judgeCommentsLegacy')}><p className="whitespace-pre-wrap">{animal.judgeComments}</p></InfoItem>}
                     </div>
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No show titles or ratings recorded.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noShowTitlesOrRatings')}</p>}
             </InfoCard>
-            <InfoCard title="Working & Performance" icon={<Target size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
+            <InfoCard title={t('animalDetail.tabs.workingPerformance')} icon={<Target size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                 {hasWorkData ? (
                     <dl className="space-y-4">
-                        {animal.workingTitles && <InfoItem label="Working Titles" value={animal.workingTitles} />}
-                        {animal.performanceScores && <InfoItem label="Performance Scores" value={animal.performanceScores} />}
+                        {animal.workingTitles && <InfoItem label={t('animalDetail.tabs.workingTitles')} value={animal.workingTitles} />}
+                        {animal.performanceScores && <InfoItem label={t('animalDetail.tabs.performanceScores')} value={animal.performanceScores} />}
                     </dl>
-                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">No working or performance records.</p>}
+                ) : <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.tabs.noWorkingOrPerformanceRecords')}</p>}
             </InfoCard>
             {hasMilestones && (
-                <InfoCard title="Milestones" icon={<Target size={18} className="text-yellow-600 dark:text-yellow-400" />}>
+                <InfoCard title={t('animalDetail.tabs.milestones')} icon={<Target size={18} className="text-yellow-600 dark:text-yellow-400" />}>
                     <div className="space-y-3">
                         {(parseJsonArrayField(animal.milestones) || []).map((milestone, idx) => (
                             <div key={idx} className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-700/60">

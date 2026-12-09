@@ -8,6 +8,7 @@
 //
 // Scope rationale for which record types belong here: crittertrack-lite/RECORDS_SCOPE.md.
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { InfoCard } from './DashboardComponents';
 import { IdentificationNumbersCard } from './IdentificationTabContent';
 import { AppearanceTabContent } from './AppearanceTabContent';
@@ -57,6 +58,7 @@ const RecordList = ({ title, icon, records, primary, secondary, emptyText }) => 
 );
 
 export const LiteRecordsTabContent = ({ animal, API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     if (!animal) return null;
     return (
         <div className="space-y-6">
@@ -65,55 +67,55 @@ export const LiteRecordsTabContent = ({ animal, API_BASE_URL, authToken }) => {
             <AppearanceTabContent animal={animal} API_BASE_URL={API_BASE_URL} authToken={authToken} />
 
             <RecordList
-                title="Veterinary Visits"
+                title={t('animalDetail.records.veterinaryVisits')}
                 icon={<Stethoscope size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.vetVisits)}
-                emptyText="No vet visits recorded."
+                emptyText={t('animalDetail.records.noVetVisitsRecorded')}
                 primary={(v) => str(v.reason) || str(v.name) || str(v.vetName) || str(v.clinic)}
                 secondary={(v) => join(fmtDate(v.date || v.visitDate), str(v.notes))}
             />
 
             <RecordList
-                title="Medications"
+                title={t('animalDetail.records.medications')}
                 icon={<Pill size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.medications)}
-                emptyText="No medications recorded."
+                emptyText={t('animalDetail.records.noMedicationsRecorded')}
                 primary={(m) => str(m.name) || str(m.medication)}
                 secondary={(m) => join(str(m.dose), str(m.reason), fmtDate(m.startDate))}
             />
 
             <RecordList
-                title="Vaccinations"
+                title={t('animalDetail.records.vaccinations')}
                 icon={<Syringe size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.vaccinations)}
-                emptyText="No vaccinations recorded."
+                emptyText={t('animalDetail.records.noVaccinationsRecorded')}
                 primary={(v) => str(v.name) || str(v.vaccine)}
                 secondary={(v) => join(fmtDate(v.date), str(v.notes))}
             />
 
             <RecordList
-                title="Deworming"
+                title={t('animalDetail.records.deworming')}
                 icon={<Bug size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.dewormingRecords)}
-                emptyText="No deworming recorded."
+                emptyText={t('animalDetail.records.noDewormingRecorded')}
                 primary={(d) => str(d.medication) || str(d.name) || str(d.product)}
                 secondary={(d) => join(fmtDate(d.date), str(d.notes))}
             />
 
             <RecordList
-                title="Medical Conditions"
+                title={t('animalDetail.records.medicalConditions')}
                 icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.medicalConditions)}
-                emptyText="No medical conditions recorded."
+                emptyText={t('animalDetail.records.noMedicalConditionsRecorded')}
                 primary={(c) => str(c.name) || str(c.condition)}
                 secondary={(c) => join(str(c.status), str(c.severity), str(c.notes))}
             />
 
             <RecordList
-                title="Allergies"
+                title={t('animalDetail.records.allergies')}
                 icon={<AlertTriangle size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.allergies)}
-                emptyText="No allergies recorded."
+                emptyText={t('animalDetail.records.noAllergiesRecorded')}
                 primary={(a) => str(a.name) || str(a.allergen)}
                 secondary={(a) => str(a.notes)}
             />

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, X } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
 
@@ -63,6 +64,7 @@ const Field = ({ label, value, onChange, options, required, rowIndex, fieldKey, 
 };
 
 const BulkAnimalCreatePage = ({ species, onClose }) => {
+    const { t } = useTranslation();
   const [quantity, setQuantity] = useState(2);
   const [rows, setRows] = useState(() => createEmptyRows(2));
   const [submitting, setSubmitting] = useState(false);
@@ -146,8 +148,8 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white dark:bg-dark-card-bg w-full max-w-5xl max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl flex flex-col">
         <div className="flex-shrink-0 border-b border-gray-200 dark:border-dark-border px-5 py-4 flex items-center gap-3">
-          <h2 className="text-lg font-bold text-gray-800 dark:text-dark-text-primary flex-1">Bulk Add Animals</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-dark-surface-hover">
+          <h2 className="text-lg font-bold text-gray-800 dark:text-dark-text-primary flex-1">{t('animals.ui.bulkAddAnimals')}</h2>
+          <button type="button" aria-label={t('animals.ui.close')} onClick={onClose} className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-dark-surface-hover">
             <X size={20} />
           </button>
         </div>
@@ -155,11 +157,11 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           <div className="flex flex-wrap items-end gap-4">
             <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase tracking-wide mb-1">Species</label>
+              <label className="block text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase tracking-wide mb-1">{t('animals.ui.species')}</label>
               <input value={species ?? ''} readOnly className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-dark-border bg-gray-100 dark:bg-dark-surface text-gray-800 dark:text-dark-text-primary" />
             </div>
             <div className="flex-1 min-w-[160px]">
-              <label htmlFor="bulk-animal-quantity" className="block text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase tracking-wide mb-1">Quantity</label>
+              <label htmlFor="bulk-animal-quantity" className="block text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase tracking-wide mb-1">{t('animals.ui.quantity')}</label>
               <input id="bulk-animal-quantity" type="number" value={quantity} onChange={handleQuantityChange} min={2} max={BATCH_LIMIT} disabled={submitting} className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-dark-border" />
               <p className="text-xs text-gray-400 dark:text-dark-text-secondary mt-1">{rows.length} animals will be created.</p>
             </div>
@@ -170,7 +172,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
               {submitError && <p className="text-sm text-red-700 dark:text-red-300">{submitError}</p>}
               {submitResults && (
                 <div className="mt-2 text-sm">
-                  <p className="font-semibold mb-1">Results</p>
+                  <p className="font-semibold mb-1">{t('animals.ui.results')}</p>
                   <p className="text-green-700 dark:text-green-300">Created: {submitResults.created?.length || 0}</p>
                   {submitResults.errors?.length > 0 && (
                     <p className="text-red-700 dark:text-red-300">Errors: {submitResults.errors.map((error) => error.message).join('; ')}</p>
@@ -217,9 +219,9 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
               </table>
             </div>
             <div className="flex flex-wrap justify-end gap-3 pt-3 border-t border-gray-200 dark:border-dark-border">
-              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 dark:hover:bg-dark-surface-hover">Cancel</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 dark:hover:bg-dark-surface-hover">{t('animals.ui.cancel')}</button>
               <button type="submit" disabled={!canSubmit} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 dark:bg-dark-primary text-black font-semibold disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center">
-                {submitting ? <><Loader2 size={16} className="animate-spin mr-2" />Creating…</> : <>Create {rows.length} animals</>}
+                {submitting ? <><Loader2 size={16} className="animate-spin mr-2" />{t('animals.ui.creating')}</> : <>Create {rows.length} animals</>}
               </button>
             </div>
           </form>

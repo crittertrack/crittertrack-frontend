@@ -7,6 +7,7 @@ import { getSpeciesLatinName } from '../../utils/speciesUtils';
 import { getCachedParent, setCachedParent } from '../../utils/animalDataCache';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const LIFE_STAGE_TRANSLATION_KEYS = {
     Newborn: 'newborn',
@@ -347,6 +348,7 @@ export const ViewOnlyParentCard = ({ parentId, parentType, API_BASE_URL, onViewA
 
 // Parent Mini Card Component for Offspring Section
 export const ParentMiniCard = ({ parent, label, onViewAnimal }) => {
+    const { t } = useTranslation();
     if (!parent) {
         return (
             <div className="flex items-center space-x-2 bg-gray-50 dark:bg-dark-surface rounded-lg p-2 border border-gray-200 dark:border-dark-border" style={{ width: 'auto', minWidth: '180px' }}>
@@ -354,7 +356,7 @@ export const ParentMiniCard = ({ parent, label, onViewAnimal }) => {
                     <Cat size={20} className="text-gray-400 dark:text-dark-text-muted" />
                 </div>
                 <div className="flex-grow">
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted italic">{label} unknown</p>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted italic">{t('animalDetail.offspringSection.parentUnknown', { label })}</p>
                 </div>
             </div>
         );
@@ -402,6 +404,7 @@ export const ParentMiniCard = ({ parent, label, onViewAnimal }) => {
 
 // Offspring Section Component - shows offspring grouped by litter
 export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onViewAnimal }) => {
+    const { t } = useTranslation();
     const [offspring, setOffspring] = useState([]);
     const [loading, setLoading] = useState(true);
     const [currentAnimal, setCurrentAnimal] = useState(null);
@@ -464,13 +467,13 @@ export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onV
 
     return (
         <div className="bg-white dark:bg-dark-card-bg border-2 border-gray-300 dark:border-dark-border rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-4">Offspring</h3>
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-4">{t('animalDetail.offspringSection.title')}</h3>
             {loading ? (
                 <div className="flex justify-center py-8">
                     <Loader2 size={24} className="animate-spin text-gray-400 dark:text-dark-text-muted" />
                 </div>
             ) : (!offspring || offspring.length === 0) ? (
-                <p className="text-gray-500 dark:text-dark-text-muted text-sm italic">Offspring are not public or no offspring recorded.</p>
+                <p className="text-gray-500 dark:text-dark-text-muted text-sm italic">{t('animalDetail.offspringSection.none')}</p>
             ) : (
                 <div className="space-y-6">
                     {offspring.map((litter, index) => (
@@ -481,7 +484,7 @@ export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onV
                             {(litter.sireId_public || litter.otherParentType === 'sire') && (
                                 <ParentMiniCard 
                                     parent={litter.otherParentType === 'sire' ? litter.otherParent : currentAnimal}
-                                    label="Father"
+                                    label={t('animalDetail.offspringSection.father')}
                                     onViewAnimal={onViewAnimal}
                                 />
                             )}
@@ -490,7 +493,7 @@ export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onV
                             {(litter.damId_public || litter.otherParentType === 'dam') && (
                                 <ParentMiniCard 
                                     parent={litter.otherParentType === 'dam' ? litter.otherParent : currentAnimal}
-                                    label="Mother"
+                                    label={t('animalDetail.offspringSection.mother')}
                                     onViewAnimal={onViewAnimal}
                                 />
                             )}
@@ -595,13 +598,13 @@ export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onV
                                         
                                         {/* Status bar */}
                                         <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
-                                            <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{animal.status || 'Unknown'}</div>
+                                            <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{animal.status ? getLocalizedAnimalStatus(animal.status, t) : t('animalDetail.offspringSection.unknownStatus')}</div>
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-sm text-gray-500 dark:text-dark-text-muted italic">No offspring recorded in this litter.</p>
+                            <p className="text-sm text-gray-500 dark:text-dark-text-muted italic">{t('animalDetail.offspringSection.noneInLitter')}</p>
                         )}
                     </div>
                 ))}

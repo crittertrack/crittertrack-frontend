@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle } from 'react';
 import ReactDOM from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import apiClient from '../../utils/apiClient';
@@ -261,6 +262,7 @@ const prefetchPedigreeTree = async ({ animalId, API_BASE_URL, authToken = null }
 
 
 const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null, previewPairing = null, currentUserIdPublic = null, onClose, API_BASE_URL, authToken = null, inline = false, vertical = false, manualData = null, onViewAnimal = null, inlineGenerations = null }, ref) => {
+    const { t } = useTranslation();
     const [pedigreeData, setPedigreeData] = useState(null);
     const [currentViewingAnimal, setCurrentViewingAnimal] = useState(null);
     const [ownerProfile, setOwnerProfile] = useState(null); // breeder (breederId_public)
@@ -983,7 +985,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             return (
                 <div style={baseStyle}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                        <div style={{ fontSize: metaSize, color: '#9ca3af', textAlign: 'center' }}>Unknown</div>
+                        <div style={{ fontSize: metaSize, color: '#9ca3af', textAlign: 'center' }}>{t('animals.ui.unknown')}</div>
                     </div>
                     <div style={{ position: 'absolute', top: 2, right: 2 }}><GenderIcon size={iconSize} color={certBorderColor} /></div>
                 </div>
@@ -994,7 +996,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             return (
                 <div style={baseStyle}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                        <div style={{ fontSize: metaSize, color: '#9ca3af', textAlign: 'center' }}>Unknown</div>
+                        <div style={{ fontSize: metaSize, color: '#9ca3af', textAlign: 'center' }}>{t('animals.ui.unknown')}</div>
                     </div>
                     <div style={{ position: 'absolute', top: 2, right: 2 }}><GenderIcon size={iconSize} color={certBorderColor} /></div>
                 </div>
@@ -1193,12 +1195,12 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', backgroundColor: previewCardBg, border: `1px solid ${previewCardBorder}`, borderRadius: 6, padding: '8px 12px 20px 12px', boxSizing: 'border-box', height: '100%', position: 'relative' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ marginBottom: 4 }}>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: certFontColor }}>Expected Pairing (Preview)</span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: certFontColor }}>{t('animals.ui.expectedPairingPreview')}</span>
                         </div>
                         <table style={{ borderCollapse: 'collapse', fontSize: '0.7rem' }}>
                             <tbody>
                                 <tr>
-                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Predicted COI:</td>
+                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.predictedCoi')}</td>
                                     <td style={{ color: certFontColor }}>{info.inbreedingCoefficient != null ? `${info.inbreedingCoefficient.toFixed(2)}%` : '✗'}</td>
                                 </tr>
                             </tbody>
@@ -1232,27 +1234,27 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                         <table style={{ borderCollapse: 'collapse', fontSize: '0.7rem' }}>
                             <tbody>
                                 <tr>
-                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Birth:</td>
+                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.birth')}</td>
                                     <td style={{ color: certFontColor }}>{litter.birthDate ? formatDate(litter.birthDate) : '✗'}</td>
                                 </tr>
                                 {litter.birthMethod && litter.birthMethod !== 'Unknown' && (
                                     <tr>
-                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Birth Method:</td>
+                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.birthMethod')}</td>
                                         <td style={{ color: certFontColor }}>{litter.birthMethod}</td>
                                     </tr>
                                 )}
                                 {litter.matingDate && (
                                     <tr>
-                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Mated:</td>
+                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.mated')}</td>
                                         <td style={{ color: certFontColor }}>{formatDate(litter.matingDate)}</td>
                                     </tr>
                                 )}
                                 <tr>
-                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>COI:</td>
+                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.coi')}</td>
                                     <td style={{ color: certFontColor }}>{litter.inbreedingCoefficient != null ? `${litter.inbreedingCoefficient.toFixed(2)}%` : '✗'}</td>
                                 </tr>
                                 <tr>
-                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Born:</td>
+                                    <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.born')}</td>
                                     <td style={{ color: certFontColor }}>
                                         {totalBorn != null ? totalBorn : '✗'}
                                         {(litter.maleCount != null || litter.femaleCount != null || litter.unknownCount != null) && (
@@ -1268,7 +1270,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 </tr>
                                 {(litter.litterSizeWeaned != null || litter.lossesCount != null || litter.stillbornCount != null) && (
                                     <tr>
-                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Weaned:</td>
+                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.weaned')}</td>
                                         <td style={{ color: certFontColor }}>
                                             {litter.litterSizeWeaned ?? '✗'}
                                             {litter.stillbornCount != null && (
@@ -1282,7 +1284,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 )}
                                 {litter.breedingMethod && litter.breedingMethod !== 'Unknown' && (
                                     <tr>
-                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Method:</td>
+                                        <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.method')}</td>
                                         <td style={{ color: certFontColor }}>{litter.breedingMethod}</td>
                                     </tr>
                                 )}
@@ -1321,7 +1323,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                     <table style={{ borderCollapse: 'collapse', fontSize: '0.7rem' }}>
                         <tbody>
                             <tr>
-                                <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Variation:</td>
+                                <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.variation')}</td>
                                 <td style={{ color: certFontColor, wordBreak: 'break-word' }}>{variety || '✗'}</td>
                             </tr>
                             {animal.geneticCode && (
@@ -1331,17 +1333,17 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 </tr>
                             )}
                             <tr>
-                                <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Birth:</td>
+                                <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.birth')}</td>
                                 <td style={{ color: certFontColor }}>{animal.birthDate ? formatDate(animal.birthDate) : '✗'}</td>
                             </tr>
                             {animal.deceasedDate && (
                                 <tr>
-                                    <td style={{ color: '#dc2626', paddingRight: 6, fontWeight: 600, paddingBottom: 2 }}>Deceased:</td>
+                                    <td style={{ color: '#dc2626', paddingRight: 6, fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.deceased')}</td>
                                     <td style={{ color: '#dc2626' }}>{formatDate(animal.deceasedDate)}</td>
                                 </tr>
                             )}
                             <tr>
-                                <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>Breeder:</td>
+                                <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.breeder')}</td>
                                 <td style={{ color: certFontColor, wordBreak: 'break-word' }}>{(animal.breederName && animal.breederName !== 'Anonymous Breeder') ? animal.breederName : '✗'}</td>
                             </tr>
                         </tbody>
@@ -1637,7 +1639,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             <div style={{ marginTop: 8, paddingTop: 6, borderTop: `1px solid ${certBorderColor}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ fontSize: '0.6rem', color: '#9ca3af', fontStyle: 'italic' }}>{certTextBottomLeft}</div>
                 <div style={{ fontSize: '0.6rem', color: '#6b7280' }}>{formatDate(new Date())}</div>
-                <div style={{ fontSize: '0.6rem', color: '#9ca3af' }}>Created by CritterTrack</div>
+                <div style={{ fontSize: '0.6rem', color: '#9ca3af' }}>{t('animals.ui.createdByCrittertrack')}</div>
             </div>
             </div>
         </div>
@@ -1687,7 +1689,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
 
     if (loading) {
         if (inline) {
-            return <div className="flex items-center justify-center py-12 gap-2 text-gray-400"><Loader2 size={18} className="animate-spin" /><span className="text-sm">Loading Family Tree...</span></div>;
+            return <div className="flex items-center justify-center py-12 gap-2 text-gray-400"><Loader2 size={18} className="animate-spin" /><span className="text-sm">{t('animals.ui.loadingFamilyTree')}</span></div>;
         }
         return (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -1787,7 +1789,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             onClick={() => { setInlineEnlarged(true); setEnlargedZoomPct(60); setEnlargedPan({ x: 12, y: 12 }); }}
                             className="mt-2 text-2xl text-gray-800 dark:text-dark-text hover:underline"
                         >
-                            View it enlarged
+                            {t('animals.ui.viewItEnlarged')}
                         </button>
                     </div>
                 </div>
@@ -1795,7 +1797,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                 {inlineEnlarged && (
                     <div className="fixed inset-0 z-[200] bg-black bg-opacity-80 flex flex-col">
                         <div className="flex items-center justify-between px-4 py-2 bg-gray-900 text-white flex-shrink-0">
-                            <span className="font-semibold text-sm">Full Pedigree Tree</span>
+                            <span className="font-semibold text-sm">{t('animals.ui.fullPedigreeTree')}</span>
                             <div className="flex items-center gap-3">
                                 <input
                                     type="range"
@@ -1867,13 +1869,13 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                     <div className="flex justify-between items-center px-3 sm:px-6 pr-12 sm:pr-14 py-2 sm:py-4 border-b border-gray-200 bg-gray-50 rounded-t-xl flex-wrap gap-2">
                         <h2 className="text-base sm:text-xl font-bold text-gray-800 flex items-center gap-1">
                             <ScrollText size={16} />
-                            <span>Pedigree Certificate</span>
+                            <span>{t('animals.ui.pedigreeCertificate')}</span>
                         </h2>
 
                         {/* Generation slider */}
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                             <Network size={14} className="flex-shrink-0" />
-                            <span className="text-xs hidden sm:inline">Generations:</span>
+                            <span className="text-xs hidden sm:inline">{t('animals.ui.generations')}</span>
                             {vertical ? (
                                 <>
                                 <input
@@ -1932,7 +1934,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                     <button
                         onClick={onClose}
                         className="absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition z-10"
-                        aria-label="Close certificate"
+                        aria-label={t('animals.ui.closeCertificate')}
                     >
                         <X size={20} />
                     </button>
@@ -1941,40 +1943,40 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                     {showCustomPanel && (
                         <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
                             <label className="flex flex-col gap-1">
-                                <span className="text-gray-500 font-medium">Top-right title</span>
+                                <span className="text-gray-500 font-medium">{t('animals.ui.topRightTitle')}</span>
                                 <input className="border rounded px-2 py-1" value={certTextTopRight} onChange={e => setCertTextTopRight(e.target.value)} />
                             </label>
                             <label className="flex flex-col gap-1">
-                                <span className="text-gray-500 font-medium">Bottom-left text</span>
+                                <span className="text-gray-500 font-medium">{t('animals.ui.bottomLeftText')}</span>
                                 <input className="border rounded px-2 py-1" value={certTextBottomLeft} onChange={e => setCertTextBottomLeft(e.target.value)} />
                             </label>
                             <label className="flex flex-col gap-1">
-                                <span className="text-gray-500 font-medium">Font colour</span>
+                                <span className="text-gray-500 font-medium">{t('animals.ui.fontColour')}</span>
                                 <div className="flex gap-1 items-center">
                                     <input type="color" className="w-8 h-7 cursor-pointer rounded border" value={certFontColor} onChange={e => setCertFontColor(e.target.value)} />
                                     <input className="border rounded px-2 py-1 flex-1" value={certFontColor} onChange={e => setCertFontColor(e.target.value)} />
                                 </div>
                             </label>
                             <label className="flex flex-col gap-1">
-                                <span className="text-gray-500 font-medium">Border colour</span>
+                                <span className="text-gray-500 font-medium">{t('animals.ui.borderColour')}</span>
                                 <div className="flex gap-1 items-center">
                                     <input type="color" className="w-8 h-7 cursor-pointer rounded border" value={certBorderColor} onChange={e => setCertBorderColor(e.target.value)} />
                                     <input className="border rounded px-2 py-1 flex-1" value={certBorderColor} onChange={e => setCertBorderColor(e.target.value)} />
                                 </div>
                             </label>
                             <label className="flex flex-col gap-1">
-                                <span className="text-gray-500 font-medium">Background colour</span>
+                                <span className="text-gray-500 font-medium">{t('animals.ui.backgroundColour')}</span>
                                 <div className="flex gap-1 items-center">
                                     <input type="color" className="w-8 h-7 cursor-pointer rounded border" value={certBgColor} onChange={e => setCertBgColor(e.target.value)} />
                                     <input className="border rounded px-2 py-1 flex-1" value={certBgColor} onChange={e => setCertBgColor(e.target.value)} />
                                 </div>
                             </label>
                             <label className="flex flex-col gap-1">
-                                <span className="text-gray-500 font-medium">Background image</span>
+                                <span className="text-gray-500 font-medium">{t('animals.ui.backgroundImage')}</span>
                                 <div className="flex gap-1 items-center">
                                     <input type="file" accept="image/*" className="text-[11px] flex-1" onChange={handleCertBgImageChange} />
                                     {certBgImage && (
-                                        <button type="button" className="text-red-600 hover:underline whitespace-nowrap" onClick={() => setCertBgImage(null)}>Remove</button>
+                                        <button type="button" className="text-red-600 hover:underline whitespace-nowrap" onClick={() => setCertBgImage(null)}>{t('animals.ui.remove')}</button>
                                     )}
                                 </div>
                             </label>

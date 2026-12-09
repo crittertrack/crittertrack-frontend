@@ -142,31 +142,13 @@ const DEFAULT_COLLECTION_COLOR = '#f59e0b';
 const normalizeAnimalView = (value) =>
     ['collections', 'enclosures', 'reproduction', 'health', 'feeding', 'familyTree'].includes(value) ? value : 'list';
 
-// Short contextual hints for the page-header info button, keyed by animalView.
-const PIN_TAB_HINT = <p>Tip: hover a tab above and click its pin icon to set that tab as your default view • it'll open automatically next time.</p>;
+// Lesson ids for the page-header info button, keyed by animalView. The visible title and body text are
+// rendered where the button is used, through the animalHome / collections / enclosures keys, so nothing
+// user-facing lives in this table.
 const ANIMAL_VIEW_INFO = {
-    list: {
-        title: 'My Animals', lessonId: 'animal-list-overview', body: <>
-            <p>All animals you own or manage. Use the search and filters to narrow the list, and switch between card/table layouts.</p>
-            <p><strong>Owned vs. Unowned:</strong> the Ownership filter shows "Owned" animals currently in your care vs. "Unowned" ones you created but are only tracking (e.g. co-owned, borrowed, or animals created for pedigrees.).</p>
-            <p><strong>Public vs. Private:</strong> the Public/Private filter is based on each animal's public-profile visibility toggle • "Public" animals appear on your public breeder profile and pedigrees, "Private" ones are completely hidden from other users.</p>
-            {PIN_TAB_HINT}
-        </>
-    },
-    collections: {
-        title: 'Collections', lessonId: 'animal-collections', body: <>
-            <p>Group animals into custom folders for quick access • separate from enclosures, useful for breeding groups, sale lists, or any grouping you choose.</p>
-            <p>The same Ownership (owned/unowned) and Public/Private profile filters from My Animals apply here too, so you can narrow a collection down further.</p>
-            {PIN_TAB_HINT}
-        </>
-    },
-    enclosures: {
-        title: 'Enclosures', lessonId: 'enclosures-overview', body: <>
-            <p>Manage enclosures and see which animals are assigned to each. Occupant lists automatically exclude sold/transferred, archived, and deceased animals.</p>
-            <p>Toggle between Card and Section views using the buttons above the enclosure list.</p>
-            {PIN_TAB_HINT}
-        </>
-    },
+    list: { lessonId: 'animal-list-overview' },
+    collections: { lessonId: 'animal-collections' },
+    enclosures: { lessonId: 'enclosures-overview' },
     reproduction: { lessonId: 'reproduction-tracking' },
     health: { lessonId: 'health-tracking' },
     feeding: { lessonId: 'feeding-care' },
@@ -368,22 +350,22 @@ const AnimalList = ({
     const handleWithdrawTransfer = useCallback(async (transferId) => {
         if (!transferId) return;
 
-        if (!window.confirm('Are you sure you want to withdraw this transfer request?')) {
+        if (!window.confirm(t('animals.list.withdrawConfirm'))) {
             return;
         }
 
         try {
             await apiClient.post(`/transfers/${transferId}/withdraw`, {});
-            showModalMessage('Success', 'Transfer request has been withdrawn.');
+            showModalMessage(t('animals.list.success'), t('animals.list.withdrawn'));
             // Optimistically update the viewing animal to remove the pending transfer state
             if (onUpdateAnimal) {
                 onUpdateAnimal({ ...viewingAnimal, pendingTransfer: null, pendingTransferId: undefined });
             }
         } catch (err) {
             console.error('Failed to withdraw transfer:', err);
-            showModalMessage('Error', `Failed to withdraw transfer: ${err.response?.data?.message || err.message}`);
+            showModalMessage(t('animals.list.error'), t('animals.list.withdrawFailed', { reason: err.response?.data?.message || err.message }));
         }
-    }, [showModalMessage, viewingAnimal, onUpdateAnimal]);
+    }, [showModalMessage, viewingAnimal, onUpdateAnimal, t]);
 
     const [sortConfig, setSortConfig] = useState(() => {
         try {
@@ -1310,7 +1292,7 @@ const AnimalList = ({
 
         const unassignedBuildingEnclosures = enclosures.filter(e => !e.buildingId);
         if (unassignedBuildingEnclosures.length > 0) {
-            breakdown.push({ isUnassigned: true, name: 'Unassigned to Building', count: unassignedBuildingEnclosures.length, rooms: [] });
+            breakdown.push({ isUnassigned: true, name: t('animals.list.unassignedBuilding'), count: unassignedBuildingEnclosures.length, rooms: [] });
         }
 
         return breakdown.filter(b => b.count > 0).sort((a, b) => a.name.localeCompare(b.name));
@@ -1395,7 +1377,7 @@ useEffect(() => {
 
      const EnclosureCard = ({ enclosure }) => {
         const occupants = enclosureAnimalMap[enclosure._id] || [];
-        const occupancyStatus = occupants.length > 0 ? 'Occupied' : 'Empty';
+        const occupancyStatus = occupants.length > 0 ? t('animals.list.occupied') : t('animals.list.empty');
         const capacity = parseInt(enclosure.capacity, 10);
         const locationName = getLocationPath(enclosure.buildingId, enclosure.roomId, locations);
         const occupancyPercentage = capacity > 0 ? (occupants.length / capacity) * 100 : 0;
@@ -1482,7 +1464,7 @@ useEffect(() => {
         const lineToClear = breedingLineDefs.find(l => l.id === lineId);
         if (!lineToClear || !lineToClear.name) return;
 
-        if (!window.confirm(`Are you sure you want to clear the "${lineToClear.name}" breeding line? This will also unassign it from all animals.`)) {
+        if (!window.confirm(t('animals.list.clearLineConfirm', { name: lineToClear.name }))) {
             return;
         }
 
@@ -2623,7 +2605,7 @@ useEffect(() => {
             return;
         }
         if (term.length < 3) {
-            showModalMessage('Search Info', 'Please enter at least 3 characters to search.');
+            showModalMessage(t('animals.list.searchInfo'), t('animals.list.minChars'));
             return;
         }
         setAppliedNameFilter(term);
@@ -3276,7 +3258,7 @@ useEffect(() => {
             console.error('Error data:', err.response?.data);
             console.error('Error status:', err.response?.status);
             console.error('Error message:', err.response?.data?.message);
-            showModalMessage('Error', err.response?.data?.message || 'Failed to load duplicates');
+            showModalMessage(t('animals.list.error'), err.response?.data?.message || t('animals.list.dupLoadFailed'));
         } finally {
             setDuplicatesLoading(false);
         }
@@ -3288,7 +3270,7 @@ useEffect(() => {
         const handleDismiss = async (id1, id2) => {
             // Validate IDs before proceeding
             if (!id1 || !id2) {
-                showModalMessage('Error', 'Invalid animal IDs. Please refresh and try again.');
+                showModalMessage(t('animals.list.error'), t('animals.list.dupInvalidIds'));
                 console.error('Invalid IDs for dismiss:', { id1, id2 });
                 return;
             }
@@ -3307,14 +3289,14 @@ useEffect(() => {
                     )
                 })).filter(group => (group.duplicates || []).length > 0));
             } catch (err) {
-                showModalMessage('Error', err.response?.data?.message || 'Failed to dismiss duplicate');
+                showModalMessage(t('animals.list.error'), err.response?.data?.message || t('animals.list.dupDismissFailed'));
             }
         };
 
         const handleMerge = async (keepId, deleteId) => {
             // Validate IDs before proceeding
             if (!keepId || !deleteId) {
-                showModalMessage('Error', 'Invalid animal IDs. Please refresh and try again.');
+                showModalMessage(t('animals.list.error'), t('animals.list.dupInvalidIds'));
                 console.error('Invalid IDs for merge:', { keepId, deleteId });
                 return;
             }
@@ -3323,19 +3305,19 @@ useEffect(() => {
             const deleteAnimal = [...duplicateGroups.flatMap(g => [g.primary, ...((g.duplicates || []).map(d => d.animal))])].find(a => a.id_public === deleteId);
             
             if (!keepAnimal || !deleteAnimal) {
-                showModalMessage('Error', 'Could not find one or both animals. Please refresh and try again.');
+                showModalMessage(t('animals.list.error'), t('animals.list.dupNotFound'));
                 console.error('Animals not found:', { keepAnimal, deleteAnimal });
                 return;
             }
             
-            if (!window.confirm(`Merge "${deleteAnimal?.name}" into "${keepAnimal?.name}"? This will delete the duplicate and transfer all related data (logs, litters, offspring). This cannot be undone.`)) return;
+            if (!window.confirm(t('animals.list.mergeConfirm', { remove: deleteAnimal?.name, keep: keepAnimal?.name }))) return;
 
             try {
                 console.log('Merging animals:', { keepId, deleteId });
                 const res = await apiClient.post(`/animals/duplicates/merge`,
                     { keepId, deleteId }
                 );
-                showModalMessage('Success', res.data.message || 'Animals merged successfully');
+                showModalMessage(t('animals.list.success'), res.data.message || t('animals.list.merged'));
                 // Remove merged pair from UI
                 setDuplicateGroups(prev => prev.map(group => ({
                     ...group,
@@ -3344,7 +3326,7 @@ useEffect(() => {
                 // Refresh animal list
                 fetchAnimals();
             } catch (err) {
-                showModalMessage('Error', err.response?.data?.message || 'Failed to merge animals');
+                showModalMessage(t('animals.list.error'), err.response?.data?.message || t('animals.list.mergeFailed'));
             }
         };
 
@@ -3367,7 +3349,7 @@ useEffect(() => {
                         className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition"
                     >
                         <ChevronLeft size={16} />
-                        {animalView === 'list' ? 'Back to My Animals' : 'Back to Management'}
+                        {animalView === 'list' ? t('animals.list.backToMyAnimals') : t('animals.list.backToManagement')}
                     </button>
                     <button
                         onClick={fetchDuplicates}
@@ -3381,7 +3363,7 @@ useEffect(() => {
 
                 <div className="flex items-center gap-2">
                     <Search size={18} className="text-amber-600 dark:text-amber-400" />
-                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">Find Duplicate Animals</h3>
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('animals.list.findDuplicates')}</h3>
                     <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full">{duplicateGroups.length} group{duplicateGroups.length !== 1 ? 's' : ''}</span>
                 </div>
 
@@ -3392,8 +3374,8 @@ useEffect(() => {
                 ) : duplicateGroups.length === 0 ? (
                     <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted">
                         <Sparkles size={48} className="text-gray-300 dark:text-dark-border mx-auto mb-3" />
-                        <p className="text-sm font-medium">No duplicate animals found</p>
-                        <p className="text-xs mt-1">Your collection looks clean!</p>
+                        <p className="text-sm font-medium">{t('animals.list.noDuplicates')}</p>
+                        <p className="text-xs mt-1">{t('animals.list.cleanCollection')}</p>
                     </div>
                 ) : (
                     <div className="space-y-4">
@@ -3410,11 +3392,11 @@ useEffect(() => {
                                                     onClick={() => handleDismiss(group.primary.id_public, dup.animal.id_public)}
                                                     className="text-xs px-2 py-1 bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-text-secondary rounded transition"
                                                 >
-                                                    Not a duplicate
+                                                    {t('animals.list.notDuplicate')}
                                                 </button>
                                                 <button
                                                     onClick={() => {
-                                                        const choice = window.confirm(`Which animal do you want to KEEP?\n\nOK = Keep "${group.primary.name}"\nCancel = Keep "${dup.animal.name}"`);
+                                                        const choice = window.confirm(t('animals.list.keepWhich', { primary: group.primary.name, other: dup.animal.name }));
                                                         if (choice) {
                                                             handleMerge(group.primary.id_public, dup.animal.id_public);
                                                         } else {
@@ -3423,7 +3405,7 @@ useEffect(() => {
                                                     }}
                                                     className="text-xs px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded transition"
                                                 >
-                                                    Merge
+                                                    {t('animals.list.merge')}
                                                 </button>
                                             </div>
                                         </div>
@@ -3436,21 +3418,21 @@ useEffect(() => {
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <p className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate">{formatAnimalDisplayName(animal)}</p>
-                                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.species} • {animal.gender || 'Unknown'}</p>
+                                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.species} • {animal.gender || t('animals.list.unknown')}</p>
                                                             {animal.breederAssignedId && <p className="text-xs text-gray-400 dark:text-dark-text-muted">ID: {animal.breederAssignedId}</p>}
                                                         </div>
                                                     </div>
                                                     {animal.birthDate && (
                                                         <div className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                                            <span className="text-gray-400 dark:text-dark-text-muted">Born:</span> {new Date(animal.birthDate).toLocaleDateString()}
+                                                            <span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.born')}</span> {new Date(animal.birthDate).toLocaleDateString()}
                                                         </div>
                                                     )}
                                                     {(animal.sireId_public || animal.damId_public) && (
                                                         <div className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                                            <span className="text-gray-400 dark:text-dark-text-muted">Parents:</span> {[animal.sireId_public, animal.damId_public].filter(Boolean).join(' • ')}
+                                                            <span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.parents')}</span> {[animal.sireId_public, animal.damId_public].filter(Boolean).join(' • ')}
                                                         </div>
                                                     )}
-                                                    <div className="text-xs"><span className="text-gray-400 dark:text-dark-text-muted">Status:</span> <span className={isDeadStatus(animal.status) ? 'text-gray-500 dark:text-dark-text-muted' : 'text-green-600 dark:text-green-400'}>{animal.status || 'N/A'}</span></div>
+                                                    <div className="text-xs"><span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.status')}</span> <span className={isDeadStatus(animal.status) ? 'text-gray-500 dark:text-dark-text-muted' : 'text-green-600 dark:text-green-400'}>{animal.status || 'N/A'}</span></div>
                                                 </div>
                                             ))}
                                         </div>
@@ -4748,7 +4730,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     {!isGrpCollapsed && (
                         <div className="p-2 space-y-1.5 bg-white dark:bg-dark-card-bg">
                             {groupAnimals.length === 0
-                                ? <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-2">None</div>
+                                ? <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-2">{t('animals.list.none')}</div>
                                 : groupAnimals.map(a => (
                                     <MgmtAnimalCard key={a._id || a.id_public} animal={a} extras={renderExtras ? renderExtras(a) : null} />
                                 ))
@@ -5187,7 +5169,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                         </div>
                         <div className="flex items-center gap-2">
                             <Home size={18} className="text-blue-600 dark:text-blue-400" />
-                            <span className="font-semibold text-gray-800 dark:text-dark-text">Enclosures</span>
+                            <span className="font-semibold text-gray-800 dark:text-dark-text">{t('animals.list.enclosures')}</span>
                             <span className="text-xs text-gray-500 dark:text-dark-text-muted bg-white/70 dark:bg-black/20 px-2 py-0.5 rounded-full">{enclosures.length}</span>
                         </div>
                     </div>}                     
@@ -5195,7 +5177,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     {(!collapsedMgmtSections['enclosures'] || !!view) && (
                         <div className="p-3 space-y-2">{renderEnclosuresTab()}
                             {generalEnclosures.length === 0 && unassignedAnimals.length === 0 ? (
-                                <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">No enclosures yet. Click Add to create your first enclosure.</div>
+                                <div className="text-sm text-gray-400 dark:text-dark-text-muted text-center py-4">{t('animals.list.noEnclosures')}</div>
                             ) : (
                                 <>
                                     {/* Named enclosures */}
@@ -5244,7 +5226,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                 setEnclosureFormVisible(true);
                                                                 setCollapsedMgmtSections(p => ({...p, enclosures: false}));
                                                             }}
-                                                            className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title="Edit"
+                                                            className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-blue-600 rounded" title={t('animals.list.edit')}
                                                         ><Edit size={13} /></button>
                                                         <button type="button" onClick={() => deleteEnclosureById(enc._id)}
                                                             className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded" title={t('enclosures.form.delete')}
@@ -5257,7 +5239,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 {!isGrpCollapsed && (
                                                     <div>
                                                         {occupants.length === 0
-                                                            ? <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-2">No animals assigned yet</div>
+                                                            ? <div className="text-xs text-gray-400 dark:text-dark-text-muted text-center py-2">{t('animals.list.noAnimalsAssigned')}</div>
                                                             : (
                                                                 <div className="p-1.5 sm:p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
                                                                     {occupants.map(a => (
@@ -5291,7 +5273,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                         ? <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-dark-text-muted" />
                                                         : <ChevronUp className="w-3.5 h-3.5 text-gray-400 dark:text-dark-text-muted" />}
                                                 </div>
-                                                <span className="font-medium text-sm text-gray-500 dark:text-dark-text-muted">Unassigned</span>
+                                                <span className="font-medium text-sm text-gray-500 dark:text-dark-text-muted">{t('animals.list.unassigned')}</span>
                                                 <span className="text-xs text-gray-400 dark:text-dark-text-muted bg-white/70 dark:bg-black/20 px-2 py-0.5 rounded-full">{unassignedAnimals.length}</span>
                                             </div>
                                             {!collapsedMgmtGroups['enc_unassigned'] && (
@@ -5306,7 +5288,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                                             onChange={e => { if (e.target.value) { handleAssignAnimalToEnclosure(a.id_public, e.target.value); } setAssigningAnimalId(null); }}
                                                                             onBlur={() => setAssigningAnimalId(null)}
                                                                             className="text-[10px] border border-blue-300 rounded p-1 w-full">
-                                                                            <option value="" disabled>Select enclosure...</option>
+                                                                            <option value="" disabled>{t('animals.list.selectEnclosure')}</option>
                                                                             {generalEnclosures.map(enc => <option key={enc._id} value={enc._id}>{enc.name}</option>)}
                                                                         </select>
                                                                     ) : (
@@ -6549,7 +6531,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             onto its own row. Desktop keeps it. */}
                         {ANIMAL_VIEW_INFO[animalView] && (
                             <div className="hidden sm:block shrink-0">
-                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : animalView === 'reproduction' ? t('reproduction.title') : animalView === 'health' ? t('nav.health') : animalView === 'feeding' ? t('feedingCare.title') : ANIMAL_VIEW_INFO[animalView].title} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
+                                <InfoButton title={animalView === 'list' ? t('nav.myAnimals') : animalView === 'collections' ? t('nav.collections') : animalView === 'enclosures' ? t('nav.enclosures') : animalView === 'reproduction' ? t('reproduction.title') : animalView === 'health' ? t('nav.health') : animalView === 'feeding' ? t('feedingCare.title') : ''} lessonId={ANIMAL_VIEW_INFO[animalView].lessonId} variant="default">
                                     {animalView === 'list' ? (
                                         <>
                                             <p>{t('animalHome.infoOverview')}</p>
@@ -6585,7 +6567,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                             <p>{t('feedingCare.infoOverview')}</p>
                                             <p>{t('animalHome.pinTabHint')}</p>
                                         </>
-                                    ) : ANIMAL_VIEW_INFO[animalView].body}
+                                    ) : null}
                                 </InfoButton>
                             </div>
                         )}

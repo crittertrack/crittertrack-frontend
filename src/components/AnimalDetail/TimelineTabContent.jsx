@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Calendar, Clock, Star, MessageSquare, Heart, Stethoscope, Droplets, Shield, Users, User, Target, Trash2, Trophy, UtensilsCrossed, FileEdit } from 'lucide-react';
@@ -34,7 +35,7 @@ export const getEventIcon = (type) => {
 // Turns a raw AnimalLog value into readable text for timeline descriptions.
 const formatLogValue = (value) => {
     if (value === null || value === undefined || value === '') return null;
-    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (typeof value === 'boolean') return value ? i18n.t('animalDetail.tabs.yes') : i18n.t('animalDetail.tabs.no');
     if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value)) return formatDate(value) || value;
     if (typeof value === 'object') return null;
     return String(value);
@@ -52,16 +53,16 @@ const logToTimelineEvent = (log) => {
     }).filter(Boolean);
 
     const titles = {
-        feeding: log.changes.some(c => c.field === 'lastFedDate' && c.label === 'Feeding Skipped') ? 'Feeding Skipped' : 'Fed',
-        care: 'Care Schedule Updated',
-        field: 'Record Updated'
+        feeding: log.changes.some(c => c.field === 'lastFedDate' && c.label === 'Feeding Skipped') ? i18n.t('animalDetail.tabs.feedingSkipped') : i18n.t('animalDetail.tabs.fed'),
+        care: i18n.t('animalDetail.tabs.careScheduleUpdated'),
+        field: i18n.t('animalDetail.tabs.recordUpdated')
     };
 
     return {
         id: `animallog-${log._id}`,
         type: log.category,
         date: log.createdAt,
-        title: titles[log.category] || 'Animal Log',
+        title: titles[log.category] || i18n.t('animalDetail.tabs.animalLog'),
         description: parts.join('; ') || undefined
     };
 };
@@ -130,7 +131,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: m.id || `milestone-${m.startDate}-${idx}`,
                     type: 'milestones',
                     date: m.startDate,
-                    title: m.label || 'Milestone',
+                    title: m.label || i18n.t('animalDetail.tabs.milestone'),
                     description: m.description || ''
                 });
             }
@@ -142,7 +143,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'quarantine-start-' + animal.quarantineDetails.startDate,
                 type: 'health',
                 date: animal.quarantineDetails.startDate,
-                title: 'Quarantine Started',
+                title: i18n.t('animalDetail.tabs.quarantineStarted'),
                 description: animal.quarantineDetails.reason || 'Quarantine'
             });
         }
@@ -152,7 +153,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'quarantine-end-' + animal.quarantineDetails.endDate,
                 type: 'health',
                 date: animal.quarantineDetails.endDate,
-                title: 'Quarantine Ended',
+                title: i18n.t('animalDetail.tabs.quarantineEnded'),
                 description: animal.quarantineDetails.reason || 'Quarantine'
             });
         }
@@ -163,7 +164,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `quarantine-hist-start-${period.startDate}-${idx}`,
                     type: 'health',
                     date: period.startDate,
-                    title: 'Quarantine Started',
+                    title: i18n.t('animalDetail.tabs.quarantineStarted'),
                     description: period.reason || 'Quarantine'
                 });
             }
@@ -172,7 +173,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `quarantine-hist-end-${period.endDate}-${idx}`,
                     type: 'health',
                     date: period.endDate,
-                    title: 'Quarantine Ended',
+                    title: i18n.t('animalDetail.tabs.quarantineEnded'),
                     description: period.reason || 'Quarantine'
                 });
             }
@@ -218,8 +219,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'spay-neuter-' + animal.spayNeuterDate,
                 type: 'health',
                 date: animal.spayNeuterDate,
-                title: 'Spay/Neuter Surgery',
-                description: 'Surgical sterilization'
+                title: i18n.t('animalDetail.tabs.spayNeuterSurgery'),
+                description: i18n.t('animalDetail.tabs.surgicalSterilization')
             });
         }
 
@@ -229,7 +230,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `vet-${visit.date}-${idx}`,
                     type: 'health',
                     date: visit.date,
-                    title: 'Vet Visit',
+                    title: i18n.t('animalDetail.tabs.vetVisit'),
                     description: visit.reason || 'Veterinary visit'
                 });
             }
@@ -241,7 +242,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `vacc-${vacc.date}-${idx}`,
                     type: 'health',
                     date: vacc.date,
-                    title: 'Vaccination',
+                    title: i18n.t('animalDetail.tabs.vaccination'),
                     description: vacc.name || 'Vaccination'
                 });
             }
@@ -253,7 +254,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `proc-${proc.date}-${idx}`,
                     type: 'health',
                     date: proc.date,
-                    title: 'Medical Procedure',
+                    title: i18n.t('animalDetail.tabs.medicalProcedure'),
                     description: proc.name || proc.procedure || 'Procedure'
                 });
             }
@@ -265,7 +266,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `lab-${lab.date}-${idx}`,
                     type: 'health',
                     date: lab.date,
-                    title: 'Lab Results',
+                    title: i18n.t('animalDetail.tabs.labResults'),
                     description: lab.testName || lab.name || 'Lab test'
                 });
             }
@@ -277,7 +278,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `deworming-${deworming.date}-${idx}`,
                     type: 'health',
                     date: deworming.date,
-                    title: 'Deworming Treatment',
+                    title: i18n.t('animalDetail.tabs.dewormingTreatment'),
                     description: deworming.type || 'Deworming'
                 });
             }
@@ -289,7 +290,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `parasite-${parasite.date}-${idx}`,
                     type: 'health',
                     date: parasite.date,
-                    title: 'Parasite Prevention',
+                    title: i18n.t('animalDetail.tabs.parasitePrevention'),
                     description: parasite.type || 'Parasite control'
                 });
             }
@@ -301,8 +302,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'last-heat-' + animal.lastHeatDate,
                 type: 'breeding',
                 date: animal.lastHeatDate,
-                title: 'Heat Cycle',
-                description: 'Last estrus cycle'
+                title: i18n.t('animalDetail.tabs.heatCycle'),
+                description: i18n.t('animalDetail.tabs.lastEstrusCycle')
             });
         }
 
@@ -311,8 +312,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'last-repro-' + animal.lastReproductiveEventDate,
                 type: 'breeding',
                 date: animal.lastReproductiveEventDate,
-                title: 'Reproductive Event',
-                description: 'Last reproductive event'
+                title: i18n.t('animalDetail.tabs.reproductiveEvent'),
+                description: i18n.t('animalDetail.tabs.lastReproductiveEvent')
             });
         }
 
@@ -321,8 +322,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'last-mating-' + animal.lastMatingDate,
                 type: 'breeding',
                 date: animal.lastMatingDate,
-                title: 'Last Mating',
-                description: 'Previous mating event'
+                title: i18n.t('animalDetail.tabs.lastMating'),
+                description: i18n.t('animalDetail.tabs.previousMatingEvent')
             });
         }
 
@@ -331,8 +332,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'last-conception-' + animal.lastConceptionDate,
                 type: 'breeding',
                 date: animal.lastConceptionDate,
-                title: 'Conception',
-                description: 'Successful conception'
+                title: i18n.t('animalDetail.tabs.conception'),
+                description: i18n.t('animalDetail.tabs.successfulConception')
             });
         }
 
@@ -341,8 +342,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'mating-' + animal.matingDate,
                 type: 'breeding',
                 date: animal.matingDate,
-                title: 'Mating',
-                description: 'Animal mating date'
+                title: i18n.t('animalDetail.tabs.mating'),
+                description: i18n.t('animalDetail.tabs.animalMatingDate')
             });
         }
 
@@ -351,8 +352,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'expected-delivery-' + animal.expectedDueDate,
                 type: 'breeding',
                 date: animal.expectedDueDate,
-                title: 'Expected Delivery',
-                description: 'Expected delivery/birth date'
+                title: i18n.t('animalDetail.tabs.expectedDelivery'),
+                description: i18n.t('animalDetail.tabs.expectedDeliveryBirthDate')
             });
         }
 
@@ -361,8 +362,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'dev-start-' + animal.developmentPeriodStart,
                 type: 'breeding',
                 date: animal.developmentPeriodStart,
-                title: 'Development Period Started',
-                description: 'Pregnancy/development period beginning'
+                title: i18n.t('animalDetail.tabs.developmentPeriodStarted'),
+                description: i18n.t('animalDetail.tabs.pregnancyDevelopmentPeriodBeginning')
             });
         }
 
@@ -371,8 +372,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'nursing-start-' + animal.nursingStartDate,
                 type: 'breeding',
                 date: animal.nursingStartDate,
-                title: 'Nursing Started',
-                description: 'Nursing period began'
+                title: i18n.t('animalDetail.tabs.nursingStarted'),
+                description: i18n.t('animalDetail.tabs.nursingPeriodBegan')
             });
         }
 
@@ -381,8 +382,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'weaning-' + animal.weaningDate,
                 type: 'breeding',
                 date: animal.weaningDate,
-                title: 'Weaning',
-                description: 'Offspring weaning date'
+                title: i18n.t('animalDetail.tabs.weaning'),
+                description: i18n.t('animalDetail.tabs.offspringWeaningDate')
             });
         }
 
@@ -391,8 +392,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'last-pregnancy-' + animal.lastPregnancyDate,
                 type: 'breeding',
                 date: animal.lastPregnancyDate,
-                title: 'Last Pregnancy',
-                description: 'Previous pregnancy occurrence'
+                title: i18n.t('animalDetail.tabs.lastPregnancy'),
+                description: i18n.t('animalDetail.tabs.previousPregnancyOccurrence')
             });
         }
 
@@ -402,7 +403,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `birth-${record.birthEventDate}-${idx}`,
                     type: 'breeding',
                     date: record.birthEventDate,
-                    title: 'Birth/Hatching Event',
+                    title: i18n.t('animalDetail.tabs.birthHatchingEvent'),
                     description: `Litter size: ${record.litterSizeBorn || 'Unknown'}`
                 });
             }
@@ -415,7 +416,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                     id: `ownership-${ownership.startDate}-${idx}`,
                     type: 'ownership',
                     date: ownership.startDate,
-                    title: 'Keeper Changed',
+                    title: i18n.t('animalDetail.tabs.keeperChanged'),
                     description: `New keeper: ${ownership.ownerName || 'Unknown'}`
                 });
             }
@@ -426,7 +427,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'purchase-' + animal.purchaseDate,
                 type: 'ownership',
                 date: animal.purchaseDate,
-                title: 'Animal Purchased',
+                title: i18n.t('animalDetail.tabs.animalPurchased'),
                 description: `Purchased for: ${animal.purchasePrice ? `$${animal.purchasePrice}` : 'Unknown price'}`
             });
         }
@@ -436,7 +437,7 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'sale-' + animal.saleDate,
                 type: 'ownership',
                 date: animal.saleDate,
-                title: 'Animal Sold',
+                title: i18n.t('animalDetail.tabs.animalSold'),
                 description: `Sold for: ${animal.salePrice ? `$${animal.salePrice}` : 'Unknown price'}`
             });
         }
@@ -462,8 +463,8 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
                 id: 'death-' + animal.dateOfDeath,
                 type: 'status',
                 date: animal.dateOfDeath,
-                title: animal.status === 'Culled' ? 'Animal Culled' : 'Animal Deceased',
-                description: `Status: ${animal.status || 'Deceased'}`
+                title: animal.status === 'Culled' ? i18n.t('animalDetail.tabs.animalCulled') : i18n.t('animalDetail.tabs.animalDeceased'),
+                description: i18n.t('animalDetail.tabs.statusLine', { status: animal.status || 'Deceased' })
             });
         }
 
