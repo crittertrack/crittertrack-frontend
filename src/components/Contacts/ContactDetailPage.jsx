@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Edit, ArrowLeft, Trash2 } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
 import { getContactDisplayName } from './ContactAssignModal';
 
 const ContactDetail = ({ API_BASE_URL, authToken, showModalMessage }) => {
+    const { t } = useTranslation();
     const { contactId } = useParams();
     const [contactData, setContactData] = useState({
         details: null,
@@ -19,15 +21,15 @@ const ContactDetail = ({ API_BASE_URL, authToken, showModalMessage }) => {
 
     const handleDelete = async () => {
         const name = getContactDisplayName(contactData.details);
-        if (!window.confirm(`Delete ${name}? This removes the contact record only. Your animals are not deleted, and waitlist entries linked to this contact keep their name but lose the link. This cannot be undone.`)) return;
+        if (!window.confirm(t('contacts.deleteConfirm', { name }))) return;
         setDeleting(true);
         try {
             await apiClient.delete(`/contacts/${contactId}`);
-            showModalMessage?.('Success', `${name} was deleted.`);
+            showModalMessage?.(t('contacts.modalSuccess'), t('contacts.deleteSuccess', { name }));
             navigate('/contacts');
         } catch (err) {
             console.error('Error deleting contact:', err);
-            showModalMessage?.('Error', `Failed to delete contact: ${err.response?.data?.message || err.message}`);
+            showModalMessage?.(t('contacts.modalError'), t('contacts.deleteFailed', { message: err.response?.data?.message || err.message }));
             setDeleting(false);
         }
     };
@@ -62,15 +64,15 @@ const ContactDetail = ({ API_BASE_URL, authToken, showModalMessage }) => {
     }, [contactId, API_BASE_URL, authToken]);
 
     if (loading) {
-        return <div>Loading contact...</div>;
+        return <div>{t('contacts.loadingContact')}</div>;
     }
 
     if (error) {
-        return <div>Error loading contact: {error.message}</div>;
+        return <div>{t('contacts.loadError', { message: error.message })}</div>;
     }
 
     if (!contactData.details) {
-        return <div>Contact not found.</div>;
+        return <div>{t('contacts.notFound')}</div>;
     }
 
     const navLinkClasses = ({ isActive }) =>
@@ -86,17 +88,17 @@ const ContactDetail = ({ API_BASE_URL, authToken, showModalMessage }) => {
                 onClick={() => navigate('/contacts')}
                 className="flex items-center text-gray-600 hover:text-gray-800 transition mb-4"
             >
-                <ArrowLeft size={18} className="mr-1" /> Back to Contacts
+                <ArrowLeft size={18} className="mr-1" /> {t('contacts.backToContacts')}
             </button>
             <header className="mb-6 flex justify-between items-start">
                 <div>
                     <h1 className="text-2xl font-bold flex items-center gap-2">
                         {contactData.details.breederName || contactData.details.personalName}
-                        <InfoButton title="Contact Profile" lessonId="contacts-detail">
-                            <p>Overview shows this contact's saved details. Owned Animals lists animals recorded as owned by them; Bred Animals lists ones recorded as bred by them • matched either through their linked CritterTrack account or by manually setting them as the Owner/Breeder on an animal's Contacts fields.</p>
+                        <InfoButton title={t('contacts.profileInfoTitle')} lessonId="contacts-detail">
+                            <p>{t('contacts.profileInfo')}</p>
                         </InfoButton>
                     </h1>
-                    <p className="text-gray-500">Contact Profile</p>
+                    <p className="text-gray-500">{t('contacts.profileSubtitle')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <button
@@ -104,7 +106,7 @@ const ContactDetail = ({ API_BASE_URL, authToken, showModalMessage }) => {
                         className="flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition"
                     >
                         <Edit size={16} />
-                        Edit
+                        {t('contacts.edit')}
                     </button>
                     <button
                         onClick={handleDelete}
@@ -112,15 +114,15 @@ const ContactDetail = ({ API_BASE_URL, authToken, showModalMessage }) => {
                         className="flex items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold rounded-lg transition disabled:opacity-50"
                     >
                         <Trash2 size={16} />
-                        {deleting ? 'Deleting...' : 'Delete'}
+                        {deleting ? t('contacts.deleting') : t('contacts.delete')}
                     </button>
                 </div>
             </header>
 
             <nav className="flex space-x-2 border-b-2 border-gray-200 mb-4">
-                <NavLink to="overview" end className={navLinkClasses}>Overview</NavLink>
-                <NavLink to="owned" className={navLinkClasses}>Owned Animals ({contactData.ownedAnimals.length})</NavLink>
-                <NavLink to="bred" className={navLinkClasses}>Bred Animals ({contactData.bredAnimals.length})</NavLink>
+                <NavLink to="overview" end className={navLinkClasses}>{t('contacts.tabOverview')}</NavLink>
+                <NavLink to="owned" className={navLinkClasses}>{t('contacts.ownedAnimalsHeading', { count: contactData.ownedAnimals.length })}</NavLink>
+                <NavLink to="bred" className={navLinkClasses}>{t('contacts.bredAnimalsHeading', { count: contactData.bredAnimals.length })}</NavLink>
             </nav>
 
             <main>

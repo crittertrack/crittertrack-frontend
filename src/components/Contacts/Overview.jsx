@@ -1,6 +1,7 @@
 import React from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { User, Users, Hash, MapPin, FileText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getContactCategoryKeys, getCategoryLabel, categoryBadgeClass } from './contactCategories';
 
 const DetailField = ({ icon, label, value }) => {
@@ -17,6 +18,7 @@ const DetailField = ({ icon, label, value }) => {
 };
 
 const Overview = () => {
+    const { t } = useTranslation();
     const { contactData } = useOutletContext();
     const contact = contactData.details;
 
@@ -45,7 +47,7 @@ const Overview = () => {
             return breederInfoString;
         }
 
-        return 'Unnamed Contact';
+        return t('contacts.unnamedContact');
     };
 
     const fullAddress = [
@@ -58,18 +60,18 @@ const Overview = () => {
 
     return (
         <div>
-            <h2 className="text-lg font-semibold mb-6 border-b pb-3">Contact Details</h2>
+            <h2 className="text-lg font-semibold mb-6 border-b pb-3">{t('contacts.detailsHeading')}</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Left Column */}
                 <div className="space-y-4">
-                    <DetailField icon={<User size={18} />} label="Full Name" value={getDisplayName(contact)} />
-                    <DetailField icon={<Hash size={18} />} label="Linked CritterTrack ID" value={contact.linkedCTUID} />
+                    <DetailField icon={<User size={18} />} label={t('contacts.fullName')} value={getDisplayName(contact)} />
+                    <DetailField icon={<Hash size={18} />} label={t('contacts.linkedId')} value={contact.linkedCTUID} />
                     
                     <div className="flex items-start gap-3">
                         <div className="text-gray-500 mt-1"><Users size={18} /></div>
                         <div>
-                            <p className="text-sm font-medium text-gray-500">Categories</p>
+                            <p className="text-sm font-medium text-gray-500">{t('contacts.categoriesLabel')}</p>
                             <div className="flex flex-wrap gap-2 mt-1">
                                 {getContactCategoryKeys(contact).map(key => (
                                     <span key={key} className={`px-2 py-1 text-xs font-medium rounded ${categoryBadgeClass(key)}`}>
@@ -83,8 +85,8 @@ const Overview = () => {
 
                 {/* Right Column */}
                 <div className="space-y-4">
-                    <DetailField icon={<MapPin size={18} />} label="Address" value={fullAddress} />
-                    <DetailField icon={<FileText size={18} />} label="Notes" value={contact.notes} />
+                    <DetailField icon={<MapPin size={18} />} label={t('contacts.addressLabel')} value={fullAddress} />
+                    <DetailField icon={<FileText size={18} />} label={t('contacts.notesLabel')} value={contact.notes} />
                 </div>
             </div>
         </div>

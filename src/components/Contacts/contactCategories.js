@@ -1,3 +1,5 @@
+import i18n from '../../i18n';
+
 // Contact categories. "Owner" and "Breeder" map to the legacy isKeeper / isBreeder
 // flags (the field names are unchanged for compatibility); the rest are stored in
 // the contact's `categories` array.
@@ -17,8 +19,9 @@ export const CATEGORY_BADGE_CLASSES = {
     extra: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
 };
 
+// Labels come from the translation catalog (contacts.categories.<key>); the English label is the fallback.
 export const getExtraCategoryLabel = (key) =>
-    EXTRA_CATEGORIES.find(c => c.key === key)?.label || key;
+    i18n.t(`contacts.categories.${key}`, { defaultValue: EXTRA_CATEGORIES.find(c => c.key === key)?.label || key });
 
 // One combined list: Owner and Breeder first, then the rest. Used by the forms and the filters.
 export const ALL_CATEGORIES = [
@@ -28,7 +31,7 @@ export const ALL_CATEGORIES = [
 ];
 
 export const getCategoryLabel = (key) =>
-    ALL_CATEGORIES.find(c => c.key === key)?.label || key;
+    i18n.t(`contacts.categories.${key}`, { defaultValue: ALL_CATEGORIES.find(c => c.key === key)?.label || key });
 
 // Does this contact (or form data) have the category? Owner/Breeder use the legacy flags.
 export const contactHasCategory = (contact, key) => {

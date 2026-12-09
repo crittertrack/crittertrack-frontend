@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import UseSupplyFields from './UseSupplyFields';
 
@@ -9,6 +10,7 @@ import UseSupplyFields from './UseSupplyFields';
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function UseSupplyForm({ litterId, onDone, onCancel }) {
+    const { t } = useTranslation();
     const [supplies, setSupplies] = useState([]);
     const [loading, setLoading] = useState(true);
     const [form, setForm] = useState({ supplyId: '', quantity: '', unit: '', date: today(), note: '' });
@@ -19,7 +21,7 @@ export default function UseSupplyForm({ litterId, onDone, onCancel }) {
         let cancelled = false;
         apiClient.get('/supplies')
             .then(res => { if (!cancelled) setSupplies(Array.isArray(res.data) ? res.data : []); })
-            .catch(() => { if (!cancelled) setError('Could not load your supplies.'); })
+            .catch(() => { if (!cancelled) setError(t('budget.loadSuppliesFailed')); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
     }, []);
@@ -32,8 +34,8 @@ export default function UseSupplyForm({ litterId, onDone, onCancel }) {
     const submit = async (e) => {
         e.preventDefault();
         setError('');
-        if (!form.supplyId) { setError('Choose a supply.'); return; }
-        if (!(Number(form.quantity) > 0)) { setError('Enter how much was used.'); return; }
+        if (!form.supplyId) { setError(t('budget.chooseSupply')); return; }
+        if (!(Number(form.quantity) > 0)) { setError(t('budget.enterQuantity')); return; }
         setSaving(true);
         try {
             await apiClient.post('/supplies/use', {
@@ -46,7 +48,7 @@ export default function UseSupplyForm({ litterId, onDone, onCancel }) {
             });
             if (onDone) onDone();
         } catch (err) {
-            setError(err?.response?.data?.message || 'Could not record this use.');
+            setError(err?.response?.data?.message || t('budget.recordUseFailed'));
         } finally {
             setSaving(false);
         }
@@ -54,22 +56,22 @@ export default function UseSupplyForm({ litterId, onDone, onCancel }) {
 
     return (
         <form onSubmit={submit} className="rounded-lg border border-blue-200 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-3 space-y-2" data-testid="use-supply-form">
-            <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">Use supplies for this litter</p>
+            <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">{t('budget.useSuppliesForLitter')}</p>
             {loading ? (
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted">Loading supplies...</p>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('budget.loadingSupplies')}</p>
             ) : supplies.length === 0 ? (
-                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">You have no supplies yet. Add some on the Supplies page first.</p>
+                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{t('budget.noSupplies')}</p>
             ) : (
                 <UseSupplyFields supplies={supplies} form={form} setForm={setForm} pickSupply={pickSupply} />
             )}
             {error && <p className="text-xs text-red-600 dark:text-red-400" role="alert">{error}</p>}
             <div className="flex justify-end gap-2">
-                <button type="button" onClick={onCancel} className="px-2.5 py-1 text-xs text-gray-600 dark:text-dark-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-dark-surface-hover">Cancel</button>
+                <button type="button" onClick={onCancel} className="px-2.5 py-1 text-xs text-gray-600 dark:text-dark-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-dark-surface-hover">{t('budget.cancel')}</button>
                 <button
                     type="submit" disabled={saving || loading || supplies.length === 0}
                     className="px-2.5 py-1 bg-blue-600 text-white text-xs rounded-lg font-medium disabled:opacity-50"
                 >
-                    {saving ? 'Saving...' : 'Record use'}
+                    {saving ? t('budget.saving') : t('budget.recordUse')}
                 </button>
             </div>
         </form>

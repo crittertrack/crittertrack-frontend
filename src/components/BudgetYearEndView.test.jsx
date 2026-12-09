@@ -1,4 +1,5 @@
 import React from 'react';
+import '../i18n';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import BudgetYearEndView from './BudgetYearEndView';
 import apiClient from '../utils/apiClient';

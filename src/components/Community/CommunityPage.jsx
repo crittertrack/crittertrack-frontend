@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Users, Loader2 } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
@@ -11,6 +12,7 @@ import FavoritesSummaryCard from './FavoritesSummaryCard';
 const hasVisibleName = (u) => (u.showBreederName && u.breederName) || (u.showPersonalName && u.personalName);
 
 const CommunityPage = ({ authToken, API_BASE_URL, userProfile }) => {
+    const { t } = useTranslation();
     const [communityUsers, setCommunityUsers] = useState([]);
     const [recentActivityUsers, setRecentActivityUsers] = useState([]);
     const [newUsers, setNewUsers] = useState([]);
@@ -87,9 +89,9 @@ const CommunityPage = ({ authToken, API_BASE_URL, userProfile }) => {
         <div className="w-full max-w-7xl mx-auto p-4">
             <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4 flex items-center gap-2">
                 <Users size={32} className="text-primary" />
-                Community
-                <InfoButton title="Community" lessonId="community-overview">
-                    <p>See who is active, jump back to what you viewed recently, discover newly published animals and open your favorites. Use the Community menu for News and the Breeders directory.</p>
+                {t('community.title')}
+                <InfoButton title={t('community.title')} lessonId="community-overview">
+                    <p>{t('community.infoOverview')}</p>
                 </InfoButton>
             </h1>
 

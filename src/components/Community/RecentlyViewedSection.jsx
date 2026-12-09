@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { History, Cat, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import SectionCard, { linkClass } from './SectionCard';
 import { getRecentlyViewed } from '../../utils/recentlyViewed';
 
@@ -8,23 +9,24 @@ const PREVIEW = 4;
 
 const RecentlyViewedSection = () => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const [items] = useState(() => getRecentlyViewed());
     const [showAll, setShowAll] = useState(false);
     const visible = showAll ? items : items.slice(0, PREVIEW);
 
     return (
         <SectionCard
-            title="Recently Viewed"
+            title={t('community.recentlyViewed')}
             icon={History}
             iconClass="text-primary-dark"
             action={items.length > PREVIEW && (
                 <button type="button" onClick={() => setShowAll(v => !v)} className={linkClass}>
-                    {showAll ? 'Show less' : 'View all →'}
+                    {showAll ? t('community.showLess') : t('community.viewAll')}
                 </button>
             )}
         >
             {items.length === 0 ? (
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted">Animals and breeders you open will show up here.</p>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('community.recentlyViewedEmpty')}</p>
             ) : (
                 <ul className="space-y-1">
                     {visible.map(item => {
@@ -44,7 +46,7 @@ const RecentlyViewedSection = () => {
                                     <span className="min-w-0 flex-1">
                                         <span className="block font-semibold text-gray-800 dark:text-dark-text truncate">{item.name}</span>
                                         <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                            {isAnimal ? 'Animal' : 'Breeder'}{item.subtitle ? ` · ${item.subtitle}` : ''}
+                                            {isAnimal ? t('community.typeAnimal') : t('community.typeBreeder')}{item.subtitle ? ` · ${item.subtitle}` : ''}
                                         </span>
                                     </span>
                                 </button>

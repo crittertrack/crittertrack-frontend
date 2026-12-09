@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Star, Cat, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import SectionCard, { linkClass } from './SectionCard';
@@ -10,6 +11,7 @@ const PREVIEW = 2;
 
 const FavoritesSummaryCard = ({ authToken, API_BASE_URL }) => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const [animals, setAnimals] = useState([]);
     const [breeders, setBreeders] = useState([]);
     const [counts, setCounts] = useState({ animals: null, breeders: null });
@@ -30,14 +32,14 @@ const FavoritesSummaryCard = ({ authToken, API_BASE_URL }) => {
 
     const breederName = breeder => ((breeder.showBreederName && breeder.breederName)
         ? breeder.breederName
-        : ((breeder.showPersonalName ?? false) ? breeder.personalName : 'Anonymous'));
+        : ((breeder.showPersonalName ?? false) ? breeder.personalName : t('community.anonymous')));
 
     return (
         <SectionCard
-            title="Favorites"
+            title={t('community.favorites')}
             icon={Star}
             iconClass="text-purple-500"
-            action={<Link to="/community/favorites" className={linkClass}>View favorites →</Link>}
+            action={<Link to="/community/favorites" className={linkClass}>{t('community.viewFavorites')}</Link>}
         >
             <div className="space-y-1">
                 <div className="space-y-1">
@@ -52,14 +54,14 @@ const FavoritesSummaryCard = ({ authToken, API_BASE_URL }) => {
                                     <span className="min-w-0 flex-1">
                                         <span className="block font-semibold text-gray-800 dark:text-dark-text truncate">{formatAnimalDisplayName(animal)}</span>
                                         <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                            Favorite animal{counts.animals > PREVIEW ? ` · +${counts.animals - PREVIEW} more` : ''}
+                                            {t('community.favoriteAnimal')}{counts.animals > PREVIEW ? ` · ${t('community.moreCount', { count: counts.animals - PREVIEW })}` : ''}
                                         </span>
                                     </span>
                                 </button>
                             );
                         })
                     ) : (
-                        <p className="text-sm text-gray-500 dark:text-dark-text-muted p-2">No favorite animals yet.</p>
+                        <p className="text-sm text-gray-500 dark:text-dark-text-muted p-2">{t('community.noFavoriteAnimals')}</p>
                     )}
                 </div>
                 <div className="space-y-1">
@@ -74,14 +76,14 @@ const FavoritesSummaryCard = ({ authToken, API_BASE_URL }) => {
                                     <span className="min-w-0 flex-1">
                                         <span className="block font-semibold text-gray-800 dark:text-dark-text truncate">{name}</span>
                                         <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                            Favorite breeder{counts.breeders > PREVIEW ? ` · +${counts.breeders - PREVIEW} more` : ''}
+                                            {t('community.favoriteBreeder')}{counts.breeders > PREVIEW ? ` · ${t('community.moreCount', { count: counts.breeders - PREVIEW })}` : ''}
                                         </span>
                                     </span>
                                 </button>
                             );
                         })
                     ) : (
-                        <p className="text-sm text-gray-500 dark:text-dark-text-muted p-2">No favorite breeders yet.</p>
+                        <p className="text-sm text-gray-500 dark:text-dark-text-muted p-2">{t('community.noFavoriteBreeders')}</p>
                     )}
                 </div>
             </div>

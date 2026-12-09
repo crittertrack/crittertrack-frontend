@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
+import { useTranslation } from 'react-i18next';
 import { Users, Plus, Search, UserCheck, Loader2, Cat, Heart, MapPin } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
 import { ALL_CATEGORIES, contactHasCategory, getContactCategoryKeys, getCategoryLabel, categoryBadgeClass } from './contactCategories';
 
 const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
+    const { t } = useTranslation();
     const [contacts, setContacts] = useState([]);
     const [filteredContacts, setFilteredContacts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -32,7 +34,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
             setContacts(response.data);
         } catch (error) {
             console.error('Error fetching contacts:', error);
-            showModalMessage('Error', 'Failed to load contacts');
+            showModalMessage(t('contacts.modalError'), t('contacts.loadFailed'));
         } finally {
             setLoading(false);
         }
@@ -95,7 +97,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
             return breederInfoString;
         }
 
-        return 'Unnamed Contact';
+        return t('contacts.unnamedContact');
     };
 
     return (
@@ -105,19 +107,19 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                     <div>
                         <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                             <Users size={28} className="text-primary" />
-                            Contacts
-                            <InfoButton title="Contacts" lessonId="contacts-overview">
-                                <p>Keep records of the people and organisations you deal with • separate from your own animal records.</p>
-                                <p>Give a contact one or more categories (Owner, Breeder, Vet, Judge and more), and view the animals you've bought from or bred with them.</p>
+                            {t('contacts.listTitle')}
+                            <InfoButton title={t('contacts.listTitle')} lessonId="contacts-overview">
+                                <p>{t('contacts.listInfoLine1')}</p>
+                                <p>{t('contacts.listInfoLine2')}</p>
                             </InfoButton>
                         </h1>
-                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary mt-1">Manage owners, breeders and other contacts</p>
+                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary mt-1">{t('contacts.listSubtitle')}</p>
                     </div>
                     <button
                         onClick={() => navigate('/contacts/new')}
                         className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-semibold py-2 px-4 rounded-lg transition flex items-center gap-2"
                     >
-                        <Plus size={18} /> Add Contact
+                        <Plus size={18} /> {t('contacts.addContact')}
                     </button>
                 </header>
 
@@ -127,7 +129,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                             <Search size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                             <input
                                 type="text"
-                                placeholder="Search by name..."
+                                placeholder={t('contacts.searchByName')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text dark:placeholder-dark-text-muted"
@@ -135,7 +137,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                         </div>
                         <div className="md:w-52 md:flex-none">
                             <select
-                                aria-label="Category"
+                                aria-label={t('contacts.categoryAria')}
                                 value={categoryFilter}
                                 onChange={(e) => {
                                     setCategoryFilter(e.target.value);
@@ -144,20 +146,20 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                                 }}
                                 className="w-full px-4 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                             >
-                                <option value="">All Categories</option>
+                                <option value="">{t('contacts.allCategories')}</option>
                                 {ALL_CATEGORIES.map(cat => (
-                                    <option key={cat.key} value={cat.key}>{cat.label}</option>
+                                    <option key={cat.key} value={cat.key}>{getCategoryLabel(cat.key)}</option>
                                 ))}
                             </select>
                         </div>
                         <div className="md:w-52 md:flex-none">
                             <select
-                                aria-label="Country"
+                                aria-label={t('contacts.countryAria')}
                                 value={countryFilter}
                                 onChange={(e) => setCountryFilter(e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                             >
-                                <option value="">All Countries</option>
+                                <option value="">{t('contacts.allCountries')}</option>
                                 {countries.map(country => (
                                     <option key={country} value={country}>
                                         {country}
@@ -168,14 +170,14 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                         {categoryFilter === 'breeder' && (
                             <div className="md:w-56 md:flex-none">
                                 <select
-                                    aria-label="Breeder status"
+                                    aria-label={t('contacts.breederStatusAria')}
                                     value={breederStatusFilter}
                                     onChange={(e) => setBreederStatusFilter(e.target.value)}
                                     className="w-full px-4 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                                 >
-                                    <option value="all">All Breeder Status</option>
-                                    <option value="active">Active Breeders</option>
-                                    <option value="retired">Retired Breeders</option>
+                                    <option value="all">{t('contacts.allBreederStatus')}</option>
+                                    <option value="active">{t('contacts.activeBreeders')}</option>
+                                    <option value="retired">{t('contacts.retiredBreeders')}</option>
                                 </select>
                             </div>
                         )}
@@ -206,12 +208,12 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                                                             </span>
                                                         )}
                                                         {contact.ownedAnimalsCount > 0 && (
-                                                            <span className="flex items-center gap-1" title="Owned Animals">
+                                                            <span className="flex items-center gap-1" title={t('contacts.ownedAnimalsTitle')}>
                                                                 <Heart size={14} /> {contact.ownedAnimalsCount}
                                                             </span>
                                                         )}
                                                         {contact.bredAnimalsCount > 0 && (
-                                                            <span className="flex items-center gap-1" title="Bred Animals">
+                                                            <span className="flex items-center gap-1" title={t('contacts.bredAnimalsTitle')}>
                                                                 <Cat size={14} /> {contact.bredAnimalsCount}
                                                             </span>
                                                         )}
@@ -220,7 +222,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                                                 <div className="flex gap-2 flex-shrink-0">
                                                     {getContactCategoryKeys(contact).map(key => (
                                                         <span key={key} className={`text-xs px-2 py-0.5 rounded-full ${categoryBadgeClass(key)}`}>
-                                                            {getCategoryLabel(key)}{key === 'breeder' && (contact.breederStatus || 'active') === 'retired' ? ' (Retired)' : ''}
+                                                            {getCategoryLabel(key)}{key === 'breeder' && (contact.breederStatus || 'active') === 'retired' ? ` (${t('contacts.retiredBadge')})` : ''}
                                                         </span>
                                                     ))}
                                                 </div>
@@ -230,7 +232,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
                                 ))}
                             </ul>
                         ) : (
-                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted">No contacts found.</div>
+                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted">{t('contacts.noContacts')}</div>
                         )}
                     </div>
                 )}

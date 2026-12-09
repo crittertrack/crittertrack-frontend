@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import apiClient from '../../utils/apiClient';
 import { Check, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, hideTitle = false }) => {
+    const { t } = useTranslation();
     const [selectedOptions, setSelectedOptions] = useState([]);
     const [hasVoted, setHasVoted] = useState(false);
     const [pollResults, setPollResults] = useState(broadcast.pollOptions || []);
@@ -34,7 +36,7 @@ export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, 
 
     const handleVote = async () => {
         if (selectedOptions.length === 0) {
-            setError('Please select an option.');
+            setError(t('community.selectOption'));
             return;
         }
         setSubmitting(true);
@@ -47,7 +49,7 @@ export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, 
             setHasVoted(true);
             setPollResults(response.data.pollResults);
         } catch (err) {
-            setError(err.response?.data?.error || 'Failed to submit vote.');
+            setError(err.response?.data?.error || t('community.voteFailed'));
         } finally {
             setSubmitting(false);
         }
@@ -91,7 +93,7 @@ export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, 
             </div>
             {!hasVoted && !pollHasEnded && (
                 <button onClick={handleVote} disabled={submitting || selectedOptions.length === 0} className="mt-3 w-full bg-cyan-600 text-white font-semibold py-2 rounded-lg hover:bg-cyan-700 transition disabled:bg-gray-300">
-                    {submitting ? <Loader2 className="animate-spin inline-block" /> : 'Vote'}
+                    {submitting ? <Loader2 className="animate-spin inline-block" /> : t('community.vote')}
                 </button>
             )}
             {error && <p className="text-xs text-red-500 mt-2">{error}</p>}

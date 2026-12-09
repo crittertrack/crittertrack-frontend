@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Cat, Loader2, Image as ImageIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import SectionCard, { linkClass } from './SectionCard';
 
@@ -9,6 +10,7 @@ const FETCH = 24;
 
 const RecentlyAddedAnimalsSection = ({ authToken, API_BASE_URL }) => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const [animals, setAnimals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showAll, setShowAll] = useState(false);
@@ -25,19 +27,19 @@ const RecentlyAddedAnimalsSection = ({ authToken, API_BASE_URL }) => {
 
     return (
         <SectionCard
-            title="Recently Added Animals"
+            title={t('community.recentlyAddedAnimals')}
             icon={Cat}
             iconClass="text-orange-500"
             action={animals.length > PREVIEW && (
                 <button type="button" onClick={() => setShowAll(v => !v)} className={linkClass}>
-                    {showAll ? 'Show less' : 'View all →'}
+                    {showAll ? t('community.showLess') : t('community.viewAll')}
                 </button>
             )}
         >
             {loading ? (
                 <div className="flex justify-center py-8"><Loader2 className="animate-spin text-primary" size={32} /></div>
             ) : animals.length === 0 ? (
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted">No public animals have been published yet.</p>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('community.noPublicAnimals')}</p>
             ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {visible.map(animal => {
@@ -58,7 +60,7 @@ const RecentlyAddedAnimalsSection = ({ authToken, API_BASE_URL }) => {
                                 <span className="block mt-2 font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{title}</span>
                                 <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">{[animal.species, animal.id_public].filter(Boolean).join(' · ')}</span>
                                 {animal.breederName && (
-                                    <span className="block text-xs text-gray-400 dark:text-dark-text-muted truncate">Breeder: {animal.breederName}</span>
+                                    <span className="block text-xs text-gray-400 dark:text-dark-text-muted truncate">{t('community.breederLabel', { name: animal.breederName })}</span>
                                 )}
                             </button>
                         );

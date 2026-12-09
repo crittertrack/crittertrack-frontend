@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { ArrowLeft, ArrowRight, Edit, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { deriveStoredStatus } from '../../utils/litterStatus';
@@ -33,6 +34,7 @@ const TabError = ({ message, onRetry }) => (
 );
 
 const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, breedingLineDefs = [], animalBreedingLines = {}, speciesOptions = [] }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     // /litters/:ctlId (canonical) and /litter/:ctilid (legacy alias) both render this page.
     const { ctlId, ctilid: legacyId } = useParams();
@@ -87,7 +89,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
     // Button onClick - sets BOTH fields (your workflow)
     const handleMarkAsMated = async (litter) => {
         if (!litter.sireId_public || !litter.damId_public) {
-            if (showModalMessage) showModalMessage('Error', 'This litter needs both a sire and a dam before it can be marked as mated.');
+            if (showModalMessage) showModalMessage(t('common.validationError'), t('common.missingSireAndDam'));
             return;
         }
         const today = new Date().toISOString().split('T')[0];
@@ -273,7 +275,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             showModalMessage?.('Error', 'Could not unlink this animal because its ID or litter ID is missing.');
             return;
         }
-        if (!window.confirm(`Remove ${animal.name || animalId} from this litter? The animal record will not be deleted.`)) return;
+        if (!window.confirm(t('common.removeAnimalFromLitterConfirmation', { name: animal.name || animalId }))) return;
 
         try {
             await apiClient.put(`/litters/${encodeURIComponent(litter._id)}`, {

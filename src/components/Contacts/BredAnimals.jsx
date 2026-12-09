@@ -1,6 +1,7 @@
 import React from 'react';
 import { useOutletContext, Link } from 'react-router-dom';
 import { Cat } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 
 const AnimalCard = ({ animal }) => (
@@ -39,17 +40,18 @@ const AnimalCard = ({ animal }) => (
 );
 
 const BredAnimals = () => {
+    const { t } = useTranslation();
     const { contactData } = useOutletContext();
     const { bredAnimals } = contactData;
 
     return (
         <div>
-            <h2 className="text-lg font-semibold mb-4">Bred Animals ({bredAnimals.length})</h2>
+            <h2 className="text-lg font-semibold mb-4">{t('contacts.bredAnimalsHeading', { count: bredAnimals.length })}</h2>
             {bredAnimals.length === 0 ? (
                 <div className="text-center py-12">
                     <Cat size={48} className="mx-auto text-gray-300 mb-4" />
                     <p className="text-gray-500">
-                        No animals bred by this contact in your records.
+                        {t('contacts.bredAnimalsEmpty')}
                     </p>
                 </div>
             ) : (
