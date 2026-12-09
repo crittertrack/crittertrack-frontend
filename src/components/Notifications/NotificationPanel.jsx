@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import {
     AlertCircle, AlertTriangle, Baby, Bell, Check, CheckCircle, ChevronDown, ChevronUp,
@@ -8,6 +9,7 @@ import { formatDate } from '../../utils/dateFormatter';
 import InfoButton from '../shared/InfoButton';
 
 const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage, onNotificationChange, onViewAnimal }) => {
+    const { t } = useTranslation();
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(null);
@@ -86,7 +88,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
         setProcessing(notificationId);
         try {
             await apiClient.post(`/notifications/${notificationId}/reject`, {});
-            showModalMessage('Rejected', 'Request rejected and link removed');
+            showModalMessage(t('messaging.rejected'), t('messaging.requestRejectedAndLinkRemoved'));
             fetchNotifications();
             if (onNotificationChange) onNotificationChange();
             // Reject clears breederId_public/sireId_public/damId_public on the animal
@@ -94,7 +96,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error) {
             console.error('Error rejecting notification:', error);
-            showModalMessage('Error', 'Failed to reject request');
+            showModalMessage(t('messaging.error'), t('messaging.failedToRejectRequest'));
         } finally {
             setProcessing(null);
         }
@@ -104,13 +106,13 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
         setProcessing(transferId);
         try {
             await apiClient.post(`/transfers/${transferId}/accept`, {});
-            showModalMessage('Success', 'Transfer accepted! Animal has been added to your account.');
+            showModalMessage(t('messaging.success'), t('messaging.transferAcceptedAnimalHasBeen'));
             fetchNotifications();
             if (onNotificationChange) onNotificationChange();
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error) {
             console.error('Error accepting transfer:', error);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to accept transfer');
+            showModalMessage(t('messaging.error'), error.response?.data?.message || t('messaging.failedToAcceptTransfer'));
         } finally {
             setProcessing(null);
         }
@@ -120,13 +122,13 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
         setProcessing(transferId);
         try {
             await apiClient.post(`/transfers/${transferId}/decline`, {});
-            showModalMessage('Declined', 'Transfer declined');
+            showModalMessage(t('messaging.declined'), t('messaging.transferDeclined'));
             fetchNotifications();
             if (onNotificationChange) onNotificationChange();
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error) {
             console.error('Error declining transfer:', error);
-            showModalMessage('Error', 'Failed to decline transfer');
+            showModalMessage(t('messaging.error'), t('messaging.failedToDeclineTransfer'));
         } finally {
             setProcessing(null);
         }
@@ -158,7 +160,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
             if (onNotificationChange) onNotificationChange();
         } catch (error) {
             console.error('Error acknowledging notification:', error);
-            showModalMessage('Error', 'Failed to acknowledge notification');
+            showModalMessage(t('messaging.error'), t('messaging.failedToAcknowledgeNotification'));
         } finally {
             setProcessing(null);
         }
@@ -181,9 +183,9 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
             <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
                 <div className="flex justify-between items-center border-b dark:border-dark-text p-4">
                     <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
-                        Notifications
-                        <InfoButton title="Notifications" lessonId="notifications-overview">
-                            <p>Transfer requests, link requests, and system announcements appear here. Accept or decline requests directly, or delete notifications you no longer need.</p>
+                        {t('messaging.notifications')}
+                        <InfoButton title={t('messaging.notifications')} lessonId="notifications-overview">
+                            <p>{t('messaging.transferRequestsLinkRequestsAnd')}</p>
                         </InfoButton>
                     </h3>
                     <button onClick={onClose} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text">
@@ -197,12 +199,12 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                             <Loader2 className="animate-spin dark:text-dark-text-muted" size={32} />
                         </div>
                     ) : notifications.length === 0 ? (
-                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">No notifications</p>
+                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">{t('messaging.noNotifications')}</p>
                     ) : (
                         <>
                             {pendingNotifications.length > 0 && (
                                 <div>
-                                    <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2">Pending Requests</h4>
+                                    <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2">{t('messaging.pendingRequests')}</h4>
                                     {pendingNotifications.map(notification => (
                                         <div key={notification._id} className={`border rounded-lg p-4 mb-2 ${
                                             notification.type === 'content_edited' 
@@ -217,21 +219,21 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                             {notification.type === 'content_edited' && (
                                                 <div className="flex items-center text-orange-700 font-semibold mb-2">
                                                     <AlertTriangle size={16} className="mr-2 flex-shrink-0" />
-                                                    <span>Moderation Notice</span>
+                                                    <span>{t('messaging.moderationNotice')}</span>
                                                 </div>
                                             )}
                                             {/* Litter Assignment Header */}
                                             {notification.type === 'litter_assignment' && (
                                                 <div className="flex items-center text-green-700 font-semibold mb-2 text-sm">
                                                     <Baby size={16} className="mr-2 flex-shrink-0" />
-                                                    <span>Litter Assignment · {notification.parentType === 'sire' ? 'Sire' : 'Dam'}</span>
+                                                    <span>{t('notifications.panel.litterAssignment', { role: notification.parentType === 'sire' ? t('notifications.panel.sire') : t('notifications.panel.dam') })}</span>
                                                 </div>
                                             )}
                                             {/* Mating Reminder Header */}
                                             {notification.type === 'mating_reminder' && (
                                                 <div className="flex items-center text-indigo-700 font-semibold mb-2 text-sm">
                                                     <PawPrint size={16} className="mr-2 flex-shrink-0" />
-                                                    <span>Planned Mating · Today!</span>
+                                                    <span>{t('messaging.plannedMatingToday')}</span>
                                                 </div>
                                             )}
                                             <div className="flex items-start space-x-3 mb-2">
@@ -283,7 +285,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                             className="flex items-center space-x-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                         >
                                                             <CheckCircle size={14} />
-                                                            <span>Accept</span>
+                                                            <span>{t('messaging.accept')}</span>
                                                         </button>
                                                         <button
                                                             onClick={() => handleDeclineTransfer(notification.transferId)}
@@ -291,7 +293,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                             className="flex items-center space-x-1 bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                         >
                                                             <XCircle size={14} />
-                                                            <span>Decline</span>
+                                                            <span>{t('messaging.decline')}</span>
                                                         </button>
                                                     </>
                                                 )}
@@ -304,16 +306,16 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                             className="flex items-center space-x-1 bg-accent hover:bg-accent/80 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                         >
                                                             <XCircle size={14} />
-                                                            <span>Reject</span>
+                                                            <span>{t('messaging.reject')}</span>
                                                         </button>
                                                         <button
                                                             onClick={() => handleApprove(notification._id)}
                                                             disabled={processing === notification._id}
-                                                            title="The link is already in effect • this just clears it from your pending list."
+                                                            title={t('messaging.theLinkIsAlreadyIn')}
                                                             className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                         >
                                                             <CheckCircle size={14} />
-                                                            <span>Acknowledge</span>
+                                                            <span>{t('messaging.acknowledge')}</span>
                                                         </button>
                                                     </>
                                                 )}
@@ -325,7 +327,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                         className="flex items-center space-x-1 bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                     >
                                                         <CheckCircle size={14} />
-                                                        <span>Acknowledge</span>
+                                                        <span>{t('messaging.acknowledge')}</span>
                                                     </button>
                                                 )}
                                                 {/* Litter Assignment - owner can reject to unassign their animal from the litter */}
@@ -337,7 +339,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                             className="flex items-center space-x-1 bg-accent hover:bg-accent/80 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                         >
                                                             <XCircle size={14} />
-                                                            <span>Reject</span>
+                                                            <span>{t('messaging.reject')}</span>
                                                         </button>
                                                         <button
                                                             onClick={() => handleApprove(notification._id)}
@@ -345,7 +347,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                             className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                         >
                                                             <CheckCircle size={14} />
-                                                            <span>Acknowledge</span>
+                                                            <span>{t('messaging.acknowledge')}</span>
                                                         </button>
                                                     </>
                                                 )}
@@ -357,7 +359,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                         className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
                                                     >
                                                         <CheckCircle size={14} />
-                                                        <span>Acknowledge</span>
+                                                        <span>{t('messaging.acknowledge')}</span>
                                                     </button>
                                                 )}
                                                 {/* Delete button for other notifications */}
@@ -373,7 +375,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                         className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm"
                                                     >
                                                         <Trash2 size={14} />
-                                                        <span>Delete</span>
+                                                        <span>{t('messaging.delete')}</span>
                                                     </button>
                                                 )}
                                             </div>
@@ -384,7 +386,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
 
                             {otherNotifications.length > 0 && (
                                 <div>
-                                    <h4 className="font-bold text-gray-700 mb-2">History</h4>
+                                    <h4 className="font-bold text-gray-700 mb-2">{t('messaging.history')}</h4>
                                     {otherNotifications.map(notification => (
                                         <div key={notification._id} className="border rounded-lg p-4 mb-2 bg-gray-50">
                                             <div className="flex justify-between items-start">

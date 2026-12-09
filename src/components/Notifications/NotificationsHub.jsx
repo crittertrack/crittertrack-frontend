@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import {
     AlertTriangle, Baby, Bell, CheckCircle, ChevronDown, ChevronUp,
@@ -21,6 +22,7 @@ const SCHEDULE_FIELD_KEYS = [
 
 
 const NotificationsHub = ({ authToken, API_BASE_URL }) => {
+    const { t } = useTranslation();
     // -- Breeding Reminders ------------------------------------------
     const [breedingEnabled] = useState(() => {
         try { return localStorage.getItem('ct_urgency_enabled') !== 'false'; } catch { return true; }
@@ -229,7 +231,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
         const feedingDue = animals.filter(a => isFeedingDue(a.lastFedDate, a.feedingIntervalHours));
         if (feedingDue.length > 0) {
             const key = 'mgmt-feeding';
-            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'feeding', label: 'Feeding', icon: '\uD83C\uDF7D\uFE0F', description: `${feedingDue.length} animal${feedingDue.length !== 1 ? 's' : ''} overdue` });
+            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'feeding', label: t('notifications.hub.feeding'), icon: '\uD83C\uDF7D\uFE0F', description: t('notifications.hub.feedingDesc', { count: feedingDue.length }) });
         }
         let careDueCount = 0;
         animals.forEach(a => {
@@ -240,7 +242,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
         careDueCount += generalCareTasks.filter(t => isTaskDue(t.lastDoneDate, cleaningTaskFreqDays(t))).length;
         if (careDueCount > 0) {
             const key = 'mgmt-care';
-            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'care', label: 'Animal Care', icon: '\uD83E\uDDF4', description: `${careDueCount} task${careDueCount !== 1 ? 's' : ''} due` });
+            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'care', label: t('notifications.hub.care'), icon: '\uD83E\uDDF4', description: t('notifications.hub.careDesc', { count: careDueCount }) });
         }
         let maintDueCount = 0;
         enclosures.forEach(enc => {
@@ -248,7 +250,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
         });
         if (maintDueCount > 0) {
             const key = 'mgmt-maintenance';
-            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'maintenance', label: 'Maintenance', icon: '\uD83D\uDD27', description: `${maintDueCount} enclosure task${maintDueCount !== 1 ? 's' : ''} overdue` });
+            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'maintenance', label: t('notifications.hub.maintenance'), icon: '\uD83D\uDD27', description: t('notifications.hub.maintDesc', { count: maintDueCount }) });
         }
         const suppliesDue = supplies.filter(s =>
             (s.reorderThreshold != null && s.currentStock <= s.reorderThreshold) ||
@@ -256,7 +258,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
         );
         if (suppliesDue.length > 0) {
             const key = 'mgmt-supplies';
-            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'supplies', label: 'Supplies', icon: '\uD83D\uDCE6', description: `${suppliesDue.length} item${suppliesDue.length !== 1 ? 's' : ''} need restocking` });
+            if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'supplies', label: t('notifications.hub.supplies'), icon: '\uD83D\uDCE6', description: t('notifications.hub.suppliesDesc', { count: suppliesDue.length }) });
         }
     }
 
@@ -321,9 +323,9 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
     const isLoading = littersLoading || mgmtLoading;
 
     const breedingTypeConfig = {
-        mated:  { label: 'Mating',         bg: 'bg-sky-100 text-sky-700', border: 'border-sky-200', icon: Heart },
-        due:    { label: 'Expected Birth', bg: 'bg-amber-100 text-amber-700',   border: 'border-amber-200',  icon: Egg },
-        weaned: { label: 'Weaning',        bg: 'bg-blue-100 text-blue-700',       border: 'border-blue-200',    icon: Milk },
+        mated:  { label: t('notifications.hub.mated'),         bg: 'bg-sky-100 text-sky-700', border: 'border-sky-200', icon: Heart },
+        due:    { label: t('notifications.hub.due'), bg: 'bg-amber-100 text-amber-700',   border: 'border-amber-200',  icon: Egg },
+        weaned: { label: t('notifications.hub.weaned'),        bg: 'bg-blue-100 text-blue-700',       border: 'border-blue-200',    icon: Milk },
     };
     const mgmtTypeConfig = {
         feeding:     { bg: 'bg-orange-100 text-orange-700', border: 'border-orange-200', icon: UtensilsCrossed },
@@ -332,9 +334,9 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
         supplies:    { bg: 'bg-emerald-100 text-emerald-700', border: 'border-emerald-200', icon: Package },
     };
     const getBroadcastStyles = (broadcastType) => {
-        if (broadcastType === 'announcement') return { bg: 'bg-purple-50', border: 'border-purple-300', pill: 'bg-purple-100 text-purple-700', title: 'text-purple-800', sub: 'text-purple-400', dismiss: 'text-purple-400 hover:text-purple-600', icon: 'text-purple-400', label: 'Announcement', button: 'bg-purple-500 hover:bg-purple-600 text-white', optionBg: 'bg-purple-100 hover:bg-purple-200', resultBar: 'bg-purple-400', subtitle: 'text-purple-400', text: 'text-purple-700' };
-        if (broadcastType === 'poll') return { bg: 'bg-green-50', border: 'border-green-300', pill: 'bg-green-100 text-green-700', title: 'text-green-800', sub: 'text-green-400', dismiss: 'text-green-400 hover:text-green-600', icon: 'text-green-400', label: 'Poll', button: 'bg-green-500 hover:bg-green-600 text-white', optionBg: 'bg-green-100 hover:bg-green-200', resultBar: 'bg-green-400', subtitle: 'text-green-400', text: 'text-green-700' };
-        return { bg: 'bg-blue-50', border: 'border-blue-300', pill: 'bg-blue-100 text-blue-700', title: 'text-blue-800', sub: 'text-blue-400', dismiss: 'text-blue-400 hover:text-blue-600', icon: 'text-blue-400', label: 'Info', button: 'bg-blue-500 hover:bg-blue-600 text-white', optionBg: 'bg-blue-100 hover:bg-blue-200', resultBar: 'bg-blue-400', subtitle: 'text-blue-400', text: 'text-blue-700' };
+        if (broadcastType === 'announcement') return { bg: 'bg-purple-50', border: 'border-purple-300', pill: 'bg-purple-100 text-purple-700', title: 'text-purple-800', sub: 'text-purple-400', dismiss: 'text-purple-400 hover:text-purple-600', icon: 'text-purple-400', label: t('notifications.hub.announcement'), button: 'bg-purple-500 hover:bg-purple-600 text-white', optionBg: 'bg-purple-100 hover:bg-purple-200', resultBar: 'bg-purple-400', subtitle: 'text-purple-400', text: 'text-purple-700' };
+        if (broadcastType === 'poll') return { bg: 'bg-green-50', border: 'border-green-300', pill: 'bg-green-100 text-green-700', title: 'text-green-800', sub: 'text-green-400', dismiss: 'text-green-400 hover:text-green-600', icon: 'text-green-400', label: t('notifications.hub.poll'), button: 'bg-green-500 hover:bg-green-600 text-white', optionBg: 'bg-green-100 hover:bg-green-200', resultBar: 'bg-green-400', subtitle: 'text-green-400', text: 'text-green-700' };
+        return { bg: 'bg-blue-50', border: 'border-blue-300', pill: 'bg-blue-100 text-blue-700', title: 'text-blue-800', sub: 'text-blue-400', dismiss: 'text-blue-400 hover:text-blue-600', icon: 'text-blue-400', label: t('notifications.hub.info'), button: 'bg-blue-500 hover:bg-blue-600 text-white', optionBg: 'bg-blue-100 hover:bg-blue-200', resultBar: 'bg-blue-400', subtitle: 'text-blue-400', text: 'text-blue-700' };
     };
 
     const hasReminders = breedingItems.length > 0 || mgmtItems.length > 0;
@@ -355,12 +357,12 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
             </div>
 
             {isLoading && litters.length === 0 && animals.length === 0 && broadcasts.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">Loading...</div>
+                <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">{t('messaging.loading')}</div>
             ) : totalCount === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center gap-1.5 text-gray-400">
                     <CheckCircle size={26} className="text-green-400" />
-                    <span className="text-sm font-medium text-gray-500">All caught up!</span>
-                    <span className="text-xs">No reminders or news.</span>
+                    <span className="text-sm font-medium text-gray-500">{t('messaging.allCaughtUp')}</span>
+                    <span className="text-xs">{t('messaging.noRemindersOrNews')}</span>
                 </div>
             ) : (
                 <div className="flex-1 flex flex-col overflow-hidden">
@@ -387,11 +389,11 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                                             <span className={`text-xs font-bold flex-shrink-0 ${item.diff < 0 ? 'text-red-600' : item.diff === 0 ? 'text-purple-600' : 'text-gray-600'}`}>{statusText}</span>
                                             {item.type === 'weaned' ? (
                                                 <div className="flex items-center gap-1.5 flex-shrink-0">
-                                                    <button onClick={() => dismissBreeding(item.key)} className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 flex-shrink-0">Snooze</button>
-                                                    <button onClick={() => dismissWeaningPermanently(item.litterId, item.key)} className="text-xs font-medium px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 hover:bg-pink-200 flex-shrink-0" title="Mark weaning complete • stops this reminder permanently">Done</button>
+                                                    <button onClick={() => dismissBreeding(item.key)} className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 flex-shrink-0">{t('messaging.snooze')}</button>
+                                                    <button onClick={() => dismissWeaningPermanently(item.litterId, item.key)} className="text-xs font-medium px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 hover:bg-pink-200 flex-shrink-0" title={t('messaging.markWeaningCompleteStopsThis')}>{t('messaging.done')}</button>
                                                 </div>
                                             ) : (
-                                                <button onClick={() => dismissBreeding(item.key)} className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 flex-shrink-0">Snooze</button>
+                                                <button onClick={() => dismissBreeding(item.key)} className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 flex-shrink-0">{t('messaging.snooze')}</button>
                                             )}
                                         </div>
                                     );
@@ -404,7 +406,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-sm text-gray-700 font-medium truncate">{item.description}</p>
                                             </div>
-                                            <span className="text-xs font-bold text-red-600 flex-shrink-0">Action needed</span>
+                                            <span className="text-xs font-bold text-red-600 flex-shrink-0">{t('messaging.actionNeeded')}</span>
                                             <button onClick={() => dismissMgmt(item.key)} className="p-0.5 text-gray-400 hover:text-gray-600 flex-shrink-0"><X size={13} /></button>
                                         </div>
                                     );
@@ -412,8 +414,8 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                             </>
                         ) : (
                             <div className="flex flex-col items-center justify-center py-3 gap-0.5 text-gray-400">
-                                <span className="text-xs font-medium text-gray-500">All caught up!</span>
-                                <span className="text-xs">No reminders.</span>
+                                <span className="text-xs font-medium text-gray-500">{t('messaging.allCaughtUp')}</span>
+                                <span className="text-xs">{t('messaging.noReminders')}</span>
                             </div>
                         )}
                     </div>
@@ -458,8 +460,8 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                             </div>
                         ) : (
                             <div className="flex flex-col items-center justify-center flex-1 gap-0.5 text-gray-400">
-                                <span className="text-xs font-medium text-gray-500">All caught up!</span>
-                                <span className="text-xs">No news.</span>
+                                <span className="text-xs font-medium text-gray-500">{t('messaging.allCaughtUp')}</span>
+                                <span className="text-xs">{t('messaging.noNews')}</span>
                             </div>
                         )}
                     </div>
@@ -503,8 +505,8 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                             <button
                                 onClick={() => { dismissBroadcast(selectedBroadcast._id); setSelectedBroadcast(null); }}
                                 className="text-xs text-gray-400 hover:text-gray-600 underline mr-4"
-                            >Dismiss</button>
-                            <button onClick={() => setSelectedBroadcast(null)} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg font-medium">Close</button>
+                            >{t('messaging.dismiss')}</button>
+                            <button onClick={() => setSelectedBroadcast(null)} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg font-medium">{t('messaging.close')}</button>
                         </div>
                     </div>
                 </div>

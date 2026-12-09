@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { X, Loader2, MessageSquare, User, ArrowLeft, Ban, Flag, Trash2, ImagePlus, Maximize2 } from 'lucide-react';
 import { DonationBadge, getDonationBadge } from '../../utils/donationUtils';
@@ -8,6 +9,7 @@ import InfoButton from '../shared/InfoButton';
 
 // ==================== MESSAGES VIEW ====================
 const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, selectedConversation, setSelectedConversation, userProfile }) => {
+    const { t } = useTranslation();
     const [conversations, setConversations] = useState([]);
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
@@ -79,7 +81,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
             setMessages(response.data.messages || []);
         } catch (error) {
             console.error('Error fetching messages:', error);
-            showModalMessage && showModalMessage('Error', 'Failed to load messages');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToLoadMessages'));
         }
     };
 
@@ -91,36 +93,36 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
     };
 
     const handleDeleteMessage = async (messageId) => {
-        if (!window.confirm('Delete this message?')) return;
+        if (!window.confirm(t('messaging.deleteThisMessage'))) return;
         try {
             await apiClient.delete(`/messages/${messageId}`);
             await fetchMessages(selectedConversation.otherUserId);
         } catch (error) {
-            showModalMessage && showModalMessage('Error', 'Failed to delete message');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToDeleteMessage'));
         }
     };
 
     const handleDeleteConversation = async () => {
-        if (!window.confirm('Delete entire conversation? This cannot be undone.')) return;
+        if (!window.confirm(t('messaging.deleteEntireConversationThisCannot'))) return;
         try {
             await apiClient.delete(`/messages/conversation/${selectedConversation.otherUserId}`);
             setSelectedConversation(null);
             await fetchConversations();
-            showModalMessage && showModalMessage('Success', 'Conversation deleted');
+            showModalMessage && showModalMessage(t('messaging.success'), t('messaging.conversationDeleted'));
         } catch (error) {
-            showModalMessage && showModalMessage('Error', 'Failed to delete conversation');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToDeleteConversation'));
         }
     };
 
     const handleBlockUser = async () => {
-        if (!window.confirm(`Block ${getDisplayName(selectedConversation.otherUser)}?`)) return;
+        if (!window.confirm(t('messaging.blockConfirm', { name: getDisplayName(selectedConversation.otherUser) }))) return;
         try {
             await apiClient.post(`/messages/block/${selectedConversation.otherUserId}`, {});
             setSelectedConversation(null);
             await fetchConversations();
-            showModalMessage && showModalMessage('Success', 'User blocked');
+            showModalMessage && showModalMessage(t('messaging.success'), t('messaging.userBlocked'));
         } catch (error) {
-            showModalMessage && showModalMessage('Error', 'Failed to block user');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToBlockUser'));
         }
     };
 
@@ -128,7 +130,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
         const reason = window.prompt('Why are you reporting this conversation? (max 1000 characters)');
         if (!reason) return;
         if (reason.length > 1000) {
-            showModalMessage && showModalMessage('Error', 'Report reason too long');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.reportReasonTooLong'));
             return;
         }
         try {
@@ -149,9 +151,9 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                 reason: reason.trim(),
                 recentMessages: recentMessages
             });
-            showModalMessage && showModalMessage('Success', 'Report submitted to support team');
+            showModalMessage && showModalMessage(t('messaging.success'), t('messaging.reportSubmittedToSupportTeam'));
         } catch (error) {
-            showModalMessage && showModalMessage('Error', 'Failed to submit report');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToSubmitReport'));
         }
     };
 
@@ -159,7 +161,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
         const reason = window.prompt(`Why are you reporting this message?\n\n"${messageContent.substring(0, 100)}${messageContent.length > 100 ? '...' : ''}"\n\n(max 1000 characters)`);
         if (!reason) return;
         if (reason.length > 1000) {
-            showModalMessage && showModalMessage('Error', 'Report reason too long');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.reportReasonTooLong'));
             return;
         }
         try {
@@ -168,9 +170,9 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                 reportedUserId: selectedConversation.otherUserId,
                 reason: reason.trim()
             });
-            showModalMessage && showModalMessage('Success', 'Message reported to support team');
+            showModalMessage && showModalMessage(t('messaging.success'), t('messaging.messageReportedToSupportTeam'));
         } catch (error) {
-            showModalMessage && showModalMessage('Error', 'Failed to submit report');
+            showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToSubmitReport'));
         }
     };
 
@@ -181,7 +183,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
 
         const remaining = MAX_IMAGES_PER_MESSAGE - selectedImages.length;
         if (rawFiles.length > remaining) {
-            showModalMessage && showModalMessage('Info', `Maximum ${MAX_IMAGES_PER_MESSAGE} images per message`);
+            showModalMessage && showModalMessage(t('messaging.info'), `Maximum ${MAX_IMAGES_PER_MESSAGE} images per message`);
         }
 
         const newFiles = await readFilesIntoMemory(rawFiles.slice(0, remaining));
@@ -255,7 +257,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
             await fetchConversations();
         } catch (error) {
             console.error('Error sending message:', error);
-            showModalMessage && showModalMessage('Error', error.response?.data?.error || 'Failed to send message');
+            showModalMessage && showModalMessage(t('messaging.error'), error.response?.data?.error || t('messaging.failedToSendMessage'));
         } finally {
             setSending(false);
             setUploadingImages(false);
@@ -283,9 +285,9 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                 <div className="flex justify-between items-center p-2 sm:p-4 border-b dark:border-dark-text">
                     <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-1 sm:gap-2">
                         <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 dark:text-dark-info-blue" />
-                        Messages
-                        <InfoButton title="Messages" lessonId="messages-overview">
-                            <p>Direct message other breeders. You can share images, block or report a user, or delete a conversation from the options in a chat.</p>
+                        {t('messaging.messages')}
+                        <InfoButton title={t('messaging.messages')} lessonId="messages-overview">
+                            <p>{t('messaging.directMessageOtherBreedersYou')}</p>
                         </InfoButton>
                     </h2>
                     <button onClick={onClose} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text transition p-1">
@@ -303,7 +305,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                         ) : conversations.length === 0 ? (
                             <div className="p-3 sm:p-4 text-center text-gray-500 dark:text-dark-text-muted">
                                 <MessageSquare className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2 text-gray-300 dark:text-dark-text-muted" />
-                                <p className="text-sm sm:text-base">No conversations yet</p>
+                                <p className="text-sm sm:text-base">{t('messaging.noConversationsYet')}</p>
                             </div>
                         ) : (
                             conversations.map(conv => (
@@ -351,7 +353,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                             <div className="flex items-center justify-center h-full text-gray-400 dark:text-dark-text-muted px-4">
                                 <div className="text-center">
                                     <MessageSquare size={64} className="mx-auto mb-4 text-gray-200 dark:text-dark-text-muted" />
-                                    <p>Select a conversation to view messages</p>
+                                    <p>{t('messaging.selectAConversationToView')}</p>
                                 </div>
                             </div>
                         ) : (
@@ -387,21 +389,21 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                             <button
                                                 onClick={handleBlockUser}
                                                 className="p-2 text-gray-600 dark:text-dark-text-secondary hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition"
-                                                title="Block user"
+                                                title={t('messaging.blockUser')}
                                             >
                                                 <Ban size={18} />
                                             </button>
                                             <button
                                                 onClick={handleReportConversation}
                                                 className="p-2 text-gray-600 dark:text-dark-text-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:text-orange-600 dark:hover:text-orange-400 rounded-lg transition"
-                                                title="Report conversation"
+                                                title={t('messaging.reportConversation')}
                                             >
                                                 <Flag size={18} />
                                             </button>
                                             <button
                                                 onClick={handleDeleteConversation}
                                                 className="p-2 text-gray-600 dark:text-dark-text-secondary hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition"
-                                                title="Delete conversation"
+                                                title={t('messaging.deleteConversation')}
                                             >
                                                 <Trash2 size={18} />
                                             </button>
@@ -413,7 +415,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                                     {messages.length === 0 ? (
                                         <div className="flex items-center justify-center h-full text-gray-400 dark:text-dark-text-muted">
-                                            <p>No messages yet. Start the conversation!</p>
+                                            <p>{t('messaging.noMessagesYetStartThe')}</p>
                                         </div>
                                     ) : (
                                         messages.map(msg => {
@@ -441,7 +443,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                                     >
                                                                         <img
                                                                             src={imgUrl}
-                                                                            alt="Message image"
+                                                                            alt={t('messaging.messageImage')}
                                                                             className="w-full h-24 sm:h-32 object-cover hover:opacity-90 transition"
                                                                             loading="lazy"
                                                                         />
@@ -463,7 +465,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                                 <button
                                                                     onClick={() => handleDeleteMessage(msg._id)}
                                                                     className="opacity-0 group-hover:opacity-100 transition p-1 hover:bg-white hover:bg-opacity-20 rounded"
-                                                                    title="Delete message"
+                                                                    title={t('messaging.deleteMessage')}
                                                                 >
                                                                     <Trash2 size={14} />
                                                                 </button>
@@ -471,7 +473,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                                 <button
                                                                     onClick={() => handleReportMessage(msg._id, msg.message || '[Image]')}
                                                                     className="opacity-0 group-hover:opacity-100 transition p-1 hover:bg-gray-300 dark:hover:bg-dark-surface-hover rounded"
-                                                                    title="Report message"
+                                                                    title={t('messaging.reportMessage')}
                                                                 >
                                                                     <Flag size={14} />
                                                                 </button>
@@ -489,11 +491,11 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                 <form onSubmit={handleSendMessage} className="p-4 border-t dark:border-dark-text bg-gray-50 dark:bg-dark-surface/20">
                                     {userProfile?.allowMessages === false ? (
                                         <div className="text-center py-2 text-sm text-gray-500 dark:text-dark-text-muted">
-                                            You have disabled messages. Enable them in your profile settings to send messages.
+                                            {t('messaging.youHaveDisabledMessagesEnable')}
                                         </div>
                                     ) : selectedConversation.otherUser?.allowMessages === false ? (
                                         <div className="text-center py-2 text-sm text-gray-500 dark:text-dark-text-muted">
-                                            This user has disabled messages
+                                            {t('messaging.thisUserHasDisabledMessages')}
                                         </div>
                                     ) : (
                                         <>
@@ -532,7 +534,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                     type="text"
                                                     value={newMessage}
                                                     onChange={(e) => setNewMessage(e.target.value)}
-                                                    placeholder="Type a message..."
+                                                    placeholder={t('messaging.typeAMessage')}
                                                     className="flex-1 px-4 py-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                                     disabled={sending}
                                                 />
@@ -542,7 +544,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                     onClick={() => fileInputRef.current?.click()}
                                                     disabled={sending || selectedImages.length >= MAX_IMAGES_PER_MESSAGE}
                                                     className="p-2 text-gray-500 dark:text-dark-text-muted hover:text-blue-500 dark:hover:text-dark-info-blue hover:bg-blue-50 dark:hover:bg-dark-info-blue/20 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
-                                                    title="Attach images"
+                                                    title={t('messaging.attachImages')}
                                                 >
                                                     <ImagePlus size={20} />
                                                 </button>
@@ -584,7 +586,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                     </button>
                     <img
                         src={lightboxImage}
-                        alt="Full size"
+                        alt={t('messaging.fullSize')}
                         className="max-w-full max-h-full object-contain rounded-lg"
                         onClick={(e) => e.stopPropagation()}
                     />

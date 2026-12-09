@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import {
     AlertCircle, AlertTriangle, Baby, Check, CheckCircle,
@@ -10,6 +11,7 @@ import { renderRichText } from '../../utils/richText';
 // Poll Component for Broadcasts
 
 const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL, notificationId, onOptionsUpdated }) => {
+    const { t } = useTranslation();
     const [selectedOptions, setSelectedOptions] = useState([]);
     const [suggestionText, setSuggestionText] = useState('');
     const [isSuggesting, setIsSuggesting] = useState(false);
@@ -122,12 +124,12 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
 
             {poll.allowUserSuggestions && !hasEnded && (
                 <div className="mt-3">
-                    <p className={`text-xs font-medium ${styles.subtitle} mb-1`}>Suggest an option:</p>
+                    <p className={`text-xs font-medium ${styles.subtitle} mb-1`}>{t('messaging.suggestAnOption')}</p>
                     <div className="flex gap-1.5">
                         <input
                             type="text"
                             maxLength={100}
-                            placeholder="Your option?"
+                            placeholder={t('messaging.yourOption')}
                             value={suggestionText}
                             onChange={e => { setSuggestionText(e.target.value); setSuggestError(''); }}
                             className="flex-1 px-2 py-1 border border-gray-300 rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary"
@@ -178,6 +180,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
 // System Broadcast Banner Component (for info/announcements - shows in banner area)
 
 const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
+    const { t } = useTranslation();
     const [broadcasts, setBroadcasts] = useState([]);
     const [dismissedIds, setDismissedIds] = useState(() => {
         const saved = localStorage.getItem('dismissedBroadcasts');
@@ -300,7 +303,7 @@ const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
                 subtitle: 'text-purple-500',
                 dismissBtn: 'text-purple-400 hover:text-purple-600',
                 emoji: '',
-                label: 'Announcement'
+                label: t('notifications.hub.announcement')
             };
         }
         if (broadcastType === 'poll') {
@@ -314,7 +317,7 @@ const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
                 subtitle: 'text-green-500',
                 dismissBtn: 'text-green-400 hover:text-green-600',
                 emoji: '',
-                label: 'Poll',
+                label: t('notifications.hub.poll'),
                 button: 'bg-green-500 hover:bg-green-600 text-white',
                 optionBg: 'bg-green-100 hover:bg-green-200',
                 resultBar: 'bg-green-400'
@@ -330,7 +333,7 @@ const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
             subtitle: 'text-blue-500',
             dismissBtn: 'text-blue-400 hover:text-blue-600',
             emoji: '',
-            label: 'Info'
+            label: t('notifications.hub.info')
         };
     };
 
@@ -347,7 +350,7 @@ const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
                                 <div className="ml-2.5 flex-1">
                                     <div className="flex justify-between items-start">
                                         <h3 className={`text-base font-bold ${styles.title} leading-snug`}>
-                                            {styles.emoji} {broadcast.broadcastType === 'poll' ? (broadcast.pollQuestion || broadcast.title) : (broadcast.title || `System ${styles.label}`)}
+                                            {styles.emoji} {broadcast.broadcastType === 'poll' ? (broadcast.pollQuestion || broadcast.title) : (broadcast.title || t('notifications.hub.systemLabel', { label: styles.label }))}
                                         </h3>
                                         <button 
                                             onClick={() => handleDismiss(broadcast._id)}
@@ -388,6 +391,7 @@ const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
 // Urgent Broadcast Popup Component (for warning/alert types - shows as modal popup)
 
 const UrgentBroadcastPopup = ({ authToken, API_BASE_URL }) => {
+    const { t } = useTranslation();
     const [urgentBroadcast, setUrgentBroadcast] = useState(null);
     const [acknowledgedIds, setAcknowledgedIds] = useState(() => {
         const saved = localStorage.getItem('acknowledgedUrgentBroadcasts');
@@ -455,7 +459,7 @@ const UrgentBroadcastPopup = ({ authToken, API_BASE_URL }) => {
                     </div>
                     <div className="ml-4 flex-1">
                         <h3 className={`text-xl font-bold ${textColor}`}>
-                            {isAlert ? <><AlertCircle size={18} className="inline-block align-middle mr-1" /> URGENT ALERT</> : <><AlertTriangle size={18} className="inline-block align-middle mr-1" /> Important Notice</>}
+                            {isAlert ? <><AlertCircle size={18} className="inline-block align-middle mr-1" /> {t('messaging.urgentAlert')}</> : <><AlertTriangle size={18} className="inline-block align-middle mr-1" /> {t('messaging.importantNotice')}</>}
                         </h3>
                         <h4 className={`text-lg font-semibold ${textColor} mt-2`}>
                             {urgentBroadcast.title || 'System Message'}
@@ -470,7 +474,7 @@ const UrgentBroadcastPopup = ({ authToken, API_BASE_URL }) => {
                             onClick={handleAcknowledge}
                             className={`mt-4 w-full ${btnColor} text-white font-semibold py-3 px-4 rounded-lg transition-colors`}
                         >
-                            I Understand
+                            {t('messaging.iUnderstand')}
                         </button>
                     </div>
                 </div>
