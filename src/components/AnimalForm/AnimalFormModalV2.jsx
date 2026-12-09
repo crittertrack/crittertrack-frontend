@@ -244,6 +244,7 @@ const ParentSearchModal = ({
     requiredGender,
     species
 }) => {
+    const { t } = useTranslation();
     const [searchTerm, setSearchTerm] = useState('');
     const [hasSearched, setHasSearched] = useState(false);
     const [localAnimals, setLocalAnimals] = useState([]);
@@ -300,7 +301,7 @@ const ParentSearchModal = ({
                 const localResponse = await apiClient.get(localUrl);
                 setLocalAnimals(localResponse.data.filter(a => a.id_public !== currentId));
             } catch (error) {
-                showModalMessage('Search Error', 'Failed to search your animals.');
+                showModalMessage(t('common.searchError'), t('common.failedToSearchYourAnimals'));
                 setLocalAnimals([]);
             } finally {
                 setLoadingLocal(false);
@@ -1514,14 +1515,14 @@ const AnimalFormModalV2 = ({
     
     // Section 2: Fertility Status
     const [currentReproductiveState, setCurrentReproductiveState] = useState({
-        fertilityStatus: animalToEdit?.fertilityStatus || 'Unknown'
+        fertilityStatus: animalToEdit?.fertilityStatus || 'Unknown',
     });
 
     // Section 3: Reproductive Cycle (conditional - hidden if spayed/neutered)
     const [reproductiveCycle, setReproductiveCycle] = useState({
         lastReproductiveEventDate: animalToEdit?.lastReproductiveEventDate || '',
         reproductiveEventCycleLength: animalToEdit?.reproductiveEventCycleLength || '',
-        currentReproductiveEventPhase: animalToEdit?.currentReproductiveEventPhase || 'Unknown'
+        currentReproductiveEventPhase: animalToEdit?.currentReproductiveEventPhase || 'Unknown',
     });
 
     // Section 4: Conception & Mating History (conditional)
@@ -1536,7 +1537,7 @@ const AnimalFormModalV2 = ({
         developmentPeriodStart: animalToEdit?.developmentPeriodStart || '',
         developmentPeriodLength: animalToEdit?.developmentPeriodLength || '',
         expectedDeliveryDate: animalToEdit?.expectedDeliveryDate || '',
-        developmentMethod: animalToEdit?.developmentMethod || 'Natural'
+        developmentMethod: animalToEdit?.developmentMethod || 'Natural',
     });
 
     // Section 6: Reproductive Outcomes & Nursing
@@ -1752,7 +1753,7 @@ const AnimalFormModalV2 = ({
     const handleSaveEnclosure = useCallback(async () => {
         setEnclosureSaving(true);
         if (!enclosureFormData.name?.trim()) {
-            showModalMessage('Validation Error', 'Enclosure name cannot be empty.');
+            showModalMessage(t('common.validationError'), t('common.enclosureNameEmpty'));
             setEnclosureSaving(false);
             return;
         }
@@ -1814,7 +1815,7 @@ const AnimalFormModalV2 = ({
             }
 
         } catch (err) {
-            showModalMessage('Error', err.response?.data?.message || 'Failed to save enclosure');
+            showModalMessage('Error', err.response?.data?.message || t('common.failedToSaveEnclosure'));
         } finally {
             setEnclosureSaving(false);
         }
@@ -1822,15 +1823,15 @@ const AnimalFormModalV2 = ({
 
     const handleDeleteEnclosure = useCallback(async () => {
         if (!editingEnclosureId) return;
-        if (!window.confirm('Are you sure you want to permanently delete this enclosure?')) return;
+        if (!window.confirm(t('common.confirmDeleteEnclosure'))) return;
 
         try {
             await apiClient.delete(`/enclosures/${editingEnclosureId}`);
-            showModalMessage('Success', 'Enclosure deleted.');
+            showModalMessage('Success', t('common.enclosureDeleted'));
             fetchEnclosures();
             handleCloseEnclosureModal();
         } catch (err) {
-            showModalMessage('Error', err.response?.data?.message || 'Failed to delete enclosure.');
+            showModalMessage('Error', err.response?.data?.message || t('common.failedToDeleteEnclosure'));
         }
     }, [editingEnclosureId, fetchEnclosures, handleCloseEnclosureModal, showModalMessage]);
 
@@ -1885,7 +1886,7 @@ const AnimalFormModalV2 = ({
             }
             fetchLocations();
         } catch (err) {
-            showModalMessage('Error', err.response?.data?.message || `Failed to save location: ${err.message}`);
+            showModalMessage('Error', err.response?.data?.message || `${t('common.failedToSaveLocation')} ${err.message}`);
         } finally {
             setLocationSaving(false);
         }
@@ -2293,7 +2294,7 @@ const AnimalFormModalV2 = ({
 
     const addShow = () => {
         if (!newShow.date || !newShow.showName) {
-            showModalMessage('Missing Data', 'Please enter at least a date and show name.');
+            showModalMessage(t('animalForm.validation.missingData'), t('animalForm.validation.dateAndShowNameRequired'));
             return;
         }
         const record = {
@@ -3155,7 +3156,7 @@ const AnimalFormModalV2 = ({
                 ]
             }));
         } catch (err) {
-            showModalMessage('Error', err.response?.data?.message || 'Failed to upload document. Allowed types: PDF, DOC, DOCX, Pages. Max size 10MB.');
+            showModalMessage('Error', err.response?.data?.message || t('common.failedToUploadDocument'));
         } finally {
             setUploadingDocument(false);
             e.target.value = '';
@@ -3642,7 +3643,7 @@ const AnimalFormModalV2 = ({
         if (formData.quarantineDetails?.status && formData.quarantineDetails.status !== 'None' && !formData.quarantineDetails?.startDate) missingFields.push('Quarantine Start Date (Health tab)');
 
         if (missingFields.length > 0) {
-            showModalMessage('Required Fields Missing', `Please fill in the following required fields:\n\n· ${missingFields.join('\n· ')}`);
+            showModalMessage(t('common.requiredFieldsMissing'), `Please fill in the following required fields:\n\n· ${missingFields.join('\n· ')}`);
             setLoading(false);
             return;
         }
@@ -3765,7 +3766,7 @@ const AnimalFormModalV2 = ({
                 : payloadToSave;
 
             if (animalToEdit && Object.keys(payloadForRequest).length === 0) {
-                showModalMessage('No changes to save', 'There are no edits to save for this animal.');
+                showModalMessage(t('common.noChangesToSave'), t('common.noEditsToSave'));
                 setLoading(false);
                 return;
             }

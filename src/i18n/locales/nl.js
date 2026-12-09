@@ -88,6 +88,7 @@
          errorOffspringUnlinked: 'Nakomeling is losgekoppeld, maar de nestoverzichten konden niet worden vernieuwd.',
          removeAnimalFromLitterConfirmation: 'Verwijder {{name}} uit dit nest? Het dierrecord wordt niet verwijderd.',
          failedToSearchYourAnimals: 'Zoeken in je dieren mislukt.',
+         searchError: 'Zoekfout',
      },
      qrCode: {
          title: 'QR-code',
@@ -1187,6 +1188,7 @@
          },
          validation: {
              missingData: 'Ontbrekende gegevens',
+             dateAndShowNameRequired: 'Voer minimaal een datum en een tentoonstellingsnaam in.',
          },
          appearance: {
              title: 'Uiterlijk',

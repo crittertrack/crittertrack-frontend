@@ -89,6 +89,7 @@ export default {
         errorOffspringUnlinked: 'Offspring was unlinked, but the litter views could not be refreshed.',
         removeAnimalFromLitterConfirmation: 'Remove {{name}} from this litter? The animal record will not be deleted.',
         failedToSearchYourAnimals: 'Failed to search your animals.',
+        searchError: 'Search Error',
     },
     qrCode: {
         title: 'QR Code',
@@ -1190,6 +1191,7 @@ export default {
         },
         validation: {
             missingData: 'Missing Data',
+            dateAndShowNameRequired: 'Please enter at least a date and show name.',
         },
         appearance: {
             title: 'Appearance',

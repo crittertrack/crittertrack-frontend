@@ -88,6 +88,7 @@ export default {
         errorOffspringUnlinked: 'Les descendants ont été détachés de la portée, mais les vues de la portée n\'ont pas été rafraîchies.',
         failedToSearchYourAnimals: 'Échec de la recherche de vos animaux.',
         removeAnimalFromLitterConfirmation: 'Retirer {{name}} de cette portée ? La fiche de l\'animal ne sera pas supprimée.',
+        searchError: 'Erreur de recherche',
     },
     qrCode: {
         title: 'Code QR',
@@ -1187,6 +1188,7 @@ export default {
         },
         validation: {
             missingData: 'Données manquantes',
+            dateAndShowNameRequired: 'Veuillez saisir au moins une date et un nom d\'exposition.',
         },
         appearance: {
             title: 'Apparence',
