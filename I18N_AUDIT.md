@@ -28,7 +28,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/ReportPage.jsx` | 58 | 3 | 38 | 5 | 12 | 627 | 0 |
 | [ ] | `components/Marketplace.jsx` | 56 | 3 | 52 | 1 | 0 | 882 | 0 |
 | [~] | `components/AnimalDetail/BreedingTabContent.jsx` | 55 | 46 | 9 | 0 | 0 | 191 | 18 |
-| [ ] | `components/Litter/OverviewPage.jsx` | 55 | 20 | 18 | 11 | 6 | 802 | 0 |
+| [x] | `components/Litter/OverviewPage.jsx` | 55 | 20 | 18 | 11 | 6 | 802 | 0 |
 | [x] | `components/SuppliesPage.jsx` | 54 | 8 | 37 | 1 | 8 | 484 | 0 |
 | [~] | `components/AnimalDetail/TimelineTabContent.jsx` | 46 | 0 | 0 | 0 | 46 | 561 | 5 |
 | [~] | `components/AnimalList/index.jsx` | 46 | 1 | 28 | 14 | 3 | 7479 | 603 |

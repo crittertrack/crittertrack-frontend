@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../i18n';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import LittersOverviewPage from './OverviewPage';
 import apiClient from '../../utils/apiClient';

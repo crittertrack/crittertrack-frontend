@@ -7,21 +7,10 @@ import { deriveStoredStatus, LITTER_STATUS_LABELS } from '../../utils/litterStat
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import InfoButton from '../shared/InfoButton';
 import AnimalImage from '../shared/AnimalImage';
+import { useTranslation } from 'react-i18next';
+import { getSpeciesDisplayName } from '../../utils/speciesUtils';
 
 const DEFAULT_SPECIES_OPTIONS = ['Fancy Mouse', 'Fancy Rat', 'Russian Dwarf Hamster', 'Campbells Dwarf Hamster', 'Chinese Dwarf Hamster', 'Syrian Hamster', 'Guinea Pig'];
-
-const getSpeciesDisplayName = (species) => {
-    const displayNames = {
-        'Fancy Mouse': 'Fancy Mice', 'Mouse': 'Fancy Mice',
-        'Fancy Rat': 'Fancy Rats', 'Rat': 'Fancy Rats',
-        'Russian Dwarf Hamster': 'Russian Dwarf Hamsters',
-        'Campbells Dwarf Hamster': 'Campbells Dwarf Hamsters',
-        'Chinese Dwarf Hamster': 'Chinese Dwarf Hamsters',
-        'Syrian Hamster': 'Syrian Hamsters', 'Hamster': 'Hamsters',
-        'Guinea Pig': 'Guinea Pigs'
-    };
-    return displayNames[species] || species;
-};
 
 // Runs `worker` over `items` with at most `limit` in flight at once. Firing one request per litter
 // simultaneously (1000+ litters) overwhelms the server/proxy and drops connections (502 / HTTP2 errors).
@@ -62,14 +51,16 @@ const STATUS_BADGE_BG = {
 const getStatusColor = (status) => STATUS_COLORS[status] || STATUS_COLORS.born;
 const getBadgeBg = (status) => STATUS_BADGE_BG[status] || STATUS_BADGE_BG.born;
 const QUICK_ACTIONS = {
-    planned: { action: 'mated', label: 'Mark as Mated', color: 'bg-sky-500 hover:bg-sky-600' },
-    mated: { action: 'pregnant', label: 'Mark as Pregnant', color: 'bg-pink-500 hover:bg-pink-600' },
-    pregnant: { action: 'born', label: 'Mark as Born', color: 'bg-gray-500 hover:bg-gray-600' },
-    born: { action: 'weaned', label: 'Mark as Weaned', color: 'bg-emerald-500 hover:bg-emerald-600' },
+    planned: { action: 'mated', labelKey: 'markMated', color: 'bg-sky-500 hover:bg-sky-600' },
+    mated: { action: 'pregnant', labelKey: 'markPregnant', color: 'bg-pink-500 hover:bg-pink-600' },
+    pregnant: { action: 'born', labelKey: 'markBorn', color: 'bg-gray-500 hover:bg-gray-600' },
+    born: { action: 'weaned', labelKey: 'markWeaned', color: 'bg-emerald-500 hover:bg-emerald-600' },
 };
 const getQuickAction = (status) => QUICK_ACTIONS[status] || null;
 
-const ParentPanel = ({ icon, label, animal, fallbackId, onView, align = 'left' }) => (
+const ParentPanel = ({ icon, label, animal, fallbackId, onView, align = 'left' }) => {
+    const { t } = useTranslation();
+    return (
     <div className={`min-w-0 flex-1 rounded-lg bg-gray-50 dark:bg-dark-surface border border-gray-100 dark:border-dark-border px-2.5 py-1.5 ${align === 'right' ? 'text-right' : 'text-left'}`}>
         <div className={`flex items-center gap-1 ${align === 'right' ? 'justify-end' : ''}`}>
             {icon}
@@ -91,10 +82,11 @@ const ParentPanel = ({ icon, label, animal, fallbackId, onView, align = 'left' }
                 </button>
             </div>
         ) : (
-            <span className="block text-sm text-gray-400 dark:text-dark-text-muted">Unknown</span>
+            <span className="block text-sm text-gray-400 dark:text-dark-text-muted">{t('litters.overview.unknown')}</span>
         )}
     </div>
-);
+    );
+};
 
 const Stat = ({ value, label }) => {
     // Display '-' if value is null, undefined, empty, or NaN
@@ -113,7 +105,6 @@ const Stat = ({ value, label }) => {
 };
 
 const isNum = (v) => v !== null && v !== undefined && v !== '' && !isNaN(Number(v));
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const LitterCard = ({
     litter,
@@ -129,6 +120,7 @@ const LitterCard = ({
     deleting = false,
     coiCalculating = false,
 }) => {
+    const { t } = useTranslation();
     const quick = getQuickAction(status);
     const coi = litter.inbreedingCoefficient;
     const hasBirth = status === 'born';
@@ -214,32 +206,32 @@ const LitterCard = ({
             if (d < 0) { m -= 1; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
             if (m < 0) { y -= 1; m += 12; }
             const parts = [];
-            if (y > 0) parts.push(`${y}y`);
-            if (m > 0) parts.push(`${m}m`);
-            if (d > 0 || parts.length === 0) parts.push(`${d}d`);
+            if (y > 0) parts.push(t('litters.overview.ageYears', { count: y }));
+            if (m > 0) parts.push(t('litters.overview.ageMonths', { count: m }));
+            if (d > 0 || parts.length === 0) parts.push(t('litters.overview.ageDays', { count: d }));
             return parts.join(' ');
         })()
         : null;
 
     const dateLabel = litter.birthDate
-        ? `Born ${formatDateShort(litter.birthDate)}${ageStr ? ` · ${ageStr}` : ''}`
+        ? `${t('litters.overview.bornOn', { date: formatDateShort(litter.birthDate) })}${ageStr ? ` · ${ageStr}` : ''}`
         : litter.birthDateUnknown
-            ? 'Born, date unknown'
+            ? t('litters.overview.bornUnknown')
             : status === 'lost'
-                ? `Pregnancy lost${litter.pregnancyLostReason ? ` · ${litter.pregnancyLostReason}` : ''}`
+                ? (litter.pregnancyLostReason ? t('litters.overview.lostReason', { reason: litter.pregnancyLostReason }) : t('litters.overview.lost'))
                 : litter.pregnancyDate
-                    ? `Pregnant since ${formatDateShort(litter.pregnancyDate)}`
+                    ? t('litters.overview.pregnantSince', { date: formatDateShort(litter.pregnancyDate) })
                     : litter.matingDate
-                        ? `${status === 'planned' ? 'Planned mating' : 'Mated'} ${formatDateShort(litter.matingDate)}`
-                        : 'No dates set';
+                        ? (status === 'planned' ? t('litters.overview.plannedMatingOn', { date: formatDateShort(litter.matingDate) }) : t('litters.overview.matedOn', { date: formatDateShort(litter.matingDate) }))
+                        : t('litters.overview.noDates');
 
     const emptyHint = status === 'lost'
-        ? `Pregnancy lost${litter.pregnancyLostReason ? ` — ${litter.pregnancyLostReason}` : ''} — no offspring recorded`
+        ? (litter.pregnancyLostReason ? t('litters.overview.emptyLostReason', { reason: litter.pregnancyLostReason }) : t('litters.overview.emptyLost'))
         : status === 'planned'
-            ? 'Planned — no offspring recorded yet'
+            ? t('litters.overview.emptyPlanned')
             : litter.expectedDueDate
-                ? `Due ${formatDateShort(litter.expectedDueDate)}`
-                : 'No offspring recorded yet';
+                ? t('litters.overview.emptyDue', { date: formatDateShort(litter.expectedDueDate) })
+                : t('litters.overview.emptyNone');
 
     // Born litters already confirmed as weaned, or past the 90-day nursing cutoff, have no further transition.
     const daysSinceBirth = litter.birthDate
@@ -269,8 +261,8 @@ const LitterCard = ({
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onTogglePublic(litter); }}
-                            title={litter.isDisplayLitter ? 'Public — click to hide' : 'Private — click to make public'}
-                            aria-label={litter.isDisplayLitter ? 'Public — click to hide' : 'Private — click to make public'}
+                            title={litter.isDisplayLitter ? t('litters.overview.publicHide') : t('litters.overview.privateShow')}
+                            aria-label={litter.isDisplayLitter ? t('litters.overview.publicHide') : t('litters.overview.privateShow')}
                             className={`shrink-0 p-1 -ml-1 rounded-md hover:bg-gray-100 dark:hover:bg-dark-surface ${litter.isDisplayLitter ? 'text-green-600 dark:text-green-500' : 'text-gray-500 dark:text-dark-text-muted'}`}
                         >
                             {litter.isDisplayLitter ? <Eye size={16} /> : <EyeOff size={16} />}
@@ -278,7 +270,7 @@ const LitterCard = ({
                         <div className="font-semibold text-gray-900 dark:text-dark-text truncate">
                             {litter.breedingPairCodeName
                                 ? litter.breedingPairCodeName
-                                : <span className="text-gray-400 dark:text-gray-500 font-light">Unnamed</span>}
+                                : <span className="text-gray-400 dark:text-gray-500 font-light">{t('litters.overview.unnamed')}</span>}
                         </div>
                     </div>
                     <div className="mt-1 text-xs text-gray-500 dark:text-dark-text-muted truncate">
@@ -286,7 +278,7 @@ const LitterCard = ({
                     </div>
                 </div>
                 <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${getBadgeBg(status)}`}>
-                    {LITTER_STATUS_LABELS[status] || status}
+                    {t(`litters.status.${status}`, { defaultValue: LITTER_STATUS_LABELS[status] || status })}
                 </span>
             </div>
 
@@ -294,9 +286,9 @@ const LitterCard = ({
             <div className="flex items-stretch gap-1.5">
                 <ParentPanel
                     icon={<MaleIcon size={12} />}
-                    label="SIRE" animal={litter.sire} fallbackId={litter.sireId_public} onView={onViewAnimal}
+                    label={t('litters.overview.sire')} animal={litter.sire} fallbackId={litter.sireId_public} onView={onViewAnimal}
                 />
-                <div className="shrink-0 flex flex-col items-center justify-center min-w-[3.25rem] text-center" title="Coefficient of inbreeding">
+                <div className="shrink-0 flex flex-col items-center justify-center min-w-[3.25rem] text-center" title={t('litters.overview.coiTitle')}>
                     <span className="text-[10px] font-semibold tracking-wider text-gray-400 dark:text-dark-text-muted">COI</span>
                     {coiCalculating ? (
                         <Loader2 size={12} className="animate-spin text-gray-500 dark:text-dark-text-muted" />
@@ -308,7 +300,7 @@ const LitterCard = ({
                 </div>
                 <ParentPanel
                     icon={<FemaleIcon size={12} />}
-                    label="DAM" animal={litter.dam} fallbackId={litter.damId_public} onView={onViewAnimal} align="right"
+                    label={t('litters.overview.dam')} animal={litter.dam} fallbackId={litter.damId_public} onView={onViewAnimal} align="right"
                 />
             </div>
 
@@ -317,17 +309,17 @@ const LitterCard = ({
                 <div className="space-y-2">
                     {statCount > 0 && (
                         <div className="flex items-start divide-x divide-gray-100 dark:divide-dark-border">
-                        {showBorn && <Stat value={viewTotalBorn} label="Total Born" />}
-                        {showLosses && <Stat value={totalLoss} label="Total Loss" />}
-                        {showSurviving && <Stat value={totalSurviving} label="Total Surviving" />}    
-                        {showLinked && <Stat value={linked} label="Total Linked" />}
+                        {showBorn && <Stat value={viewTotalBorn} label={t('litters.overview.totalBorn')} />}
+                        {showLosses && <Stat value={totalLoss} label={t('litters.overview.totalLoss')} />}
+                        {showSurviving && <Stat value={totalSurviving} label={t('litters.overview.totalSurviving')} />}    
+                        {showLinked && <Stat value={linked} label={t('litters.overview.totalLinked')} />}
                         </div>
                     )}
                     {showSex && (
                         <div className="flex items-center justify-center gap-4 text-xs text-gray-600 dark:text-dark-text-secondary">
-                            <span className="inline-flex items-center gap-1" title="Males"><MaleIcon size={13} />{plural(males, 'male', 'males')}</span>
-                            <span className="inline-flex items-center gap-1" title="Females"><FemaleIcon size={13} />{plural(females, 'female', 'females')}</span>
-                            <span className="inline-flex items-center gap-1" title="Unknown sex"><UnknownIcon size={13} />{unknown} unknown</span>
+                            <span className="inline-flex items-center gap-1" title={t('litters.overview.males')}><MaleIcon size={13} />{t('litters.overview.maleCount', { count: males })}</span>
+                            <span className="inline-flex items-center gap-1" title={t('litters.overview.females')}><FemaleIcon size={13} />{t('litters.overview.femaleCount', { count: females })}</span>
+                            <span className="inline-flex items-center gap-1" title={t('litters.overview.unknownSex')}><UnknownIcon size={13} />{t('litters.overview.unknownCount', { count: unknown })}</span>
                         </div>
                     )}
                 </div>
@@ -343,7 +335,7 @@ const LitterCard = ({
                         onClick={(e) => { e.stopPropagation(); onQuickAction(litter, quick.action); }}
                         className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white shadow-sm ${quick.color}`}
                     >
-                        {quick.label}
+                        {t(`litters.overview.${quick.labelKey}`)}
                     </button>
                 )}
                 <button
@@ -351,13 +343,13 @@ const LitterCard = ({
                     onClick={(e) => { e.stopPropagation(); onDetails(litter); }}
                     className={`${showPrimary ? '' : 'flex-1 justify-center'} px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-dark-text-secondary hover:bg-gray-100 dark:hover:bg-dark-surface flex items-center gap-1`}
                 >
-                    <BookOpen size={13} /> Details
+                    <BookOpen size={13} /> {t('litters.overview.details')}
                 </button>
                 <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onEdit(litter); }}
-                    title="Edit"
-                    aria-label="Edit litter"
+                    title={t('litters.overview.edit')}
+                    aria-label={t('litters.overview.editAria')}
                     className="p-1.5 rounded-lg text-gray-500 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface"
                 >
                     <Edit size={14} />
@@ -366,8 +358,8 @@ const LitterCard = ({
                     <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); onDelete(litter); }}
-                        title="Delete litter"
-                        aria-label="Delete litter"
+                        title={t('litters.overview.deleteLitter')}
+                        aria-label={t('litters.overview.deleteLitter')}
                         disabled={deleting}
                         className="p-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
                     >
@@ -396,6 +388,7 @@ const LittersOverviewPage = ({
     breedingLineDefs = [],
     animalBreedingLines = {},
 }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [litters, setLitters] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -426,7 +419,7 @@ const LittersOverviewPage = ({
         } catch (err) {
             console.error('[LittersOverviewPage] Failed to save automatic date preference:', err);
             updateProfile(previous);
-            showModalMessage('Error', 'Could not save that setting. Please try again.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.saveSettingFailed'));
         }
     };
 
@@ -507,7 +500,7 @@ const LittersOverviewPage = ({
             // No per-litter /offspring fan-out here: the cards only need the linked-offspring count,
             // which GET /litters already returns as offspringIds_public (see LitterCard).
         } catch (err) {
-            showModalMessage('Error', 'Failed to load litters.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.loadFailed'));
         } finally {
             setLoading(false);
         }
@@ -524,7 +517,7 @@ const LittersOverviewPage = ({
 
     const handleMarkAsMated = async (litter) => {
         if (!litter.sireId_public || !litter.damId_public) {
-            showModalMessage('Error', 'This litter needs both a sire and a dam before it can be marked as mated.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.needSireDam'));
             return;
         }
         const today = new Date().toISOString().split('T')[0];
@@ -533,13 +526,13 @@ const LittersOverviewPage = ({
             await fetchLitters();
             window.dispatchEvent(new Event('animals-changed'));
         } catch (err) {
-            showModalMessage('Error', 'Failed to mark as mated.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.markMatedFailed'));
         }
     };
 
     const handleMarkAsPregnant = async (litter) => {
         if (!litter.damId_public) {
-            showModalMessage('Error', 'This litter has no dam assigned.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.noDam'));
             return;
         }
         const today = new Date().toISOString().split('T')[0];
@@ -551,7 +544,7 @@ const LittersOverviewPage = ({
             await fetchLitters();
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: litter.damId_public, isPregnant: true, isInMating: false } }));
         } catch (err) {
-            showModalMessage('Error', 'Failed to mark dam as pregnant.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.markPregnantFailed'));
         }
     };
 
@@ -562,7 +555,7 @@ const LittersOverviewPage = ({
             try { await apiClient.put(`/animals/${litter.damId_public}`, { isPregnant: false, isNursing: true }); } catch {}
             await fetchLitters();
         } catch (err) {
-            showModalMessage('Error', 'Failed to mark as born.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.markBornFailed'));
         }
     };
 
@@ -572,7 +565,7 @@ const LittersOverviewPage = ({
             await apiClient.put(`/litters/${litter._id}`, { weaningDate: today, weaningConfirmed: true });
             await fetchLitters();
         } catch (err) {
-            showModalMessage('Error', 'Failed to mark as weaned.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.markWeanedFailed'));
         }
     };
 
@@ -581,13 +574,13 @@ const LittersOverviewPage = ({
         setLitters(prev => prev.map(l => l._id === litter._id ? { ...l, isDisplayLitter: newVal } : l));
         try { await apiClient.put(`/litters/${litter._id}`, { isDisplayLitter: newVal }); } catch (err) {
             setLitters(prev => prev.map(l => l._id === litter._id ? { ...l, isDisplayLitter: !newVal } : l));
-            showModalMessage('Error', 'Failed to update visibility.');
+            showModalMessage(t('common.error'), t('litters.overview.msg.visibilityFailed'));
         }
     };
 
     const deleteLitter = async (litter) => {
-        const label = litter.breedingPairCodeName || litter.litter_id_public || 'this litter';
-        if (!window.confirm(`Delete ${label}? This removes the litter record only; offspring animal records will not be deleted.`)) return;
+        const label = litter.breedingPairCodeName || litter.litter_id_public || t('litters.overview.msg.thisLitter');
+        if (!window.confirm(t('litters.overview.msg.deleteConfirm', { label }))) return;
 
         setDeletingLitterIds(previous => new Set(previous).add(litter._id));
         try {
@@ -601,14 +594,14 @@ const LittersOverviewPage = ({
             if (setCachedLitters) setCachedLitters(previous => (previous || []).filter(item => item._id !== litter._id));
             if (setLitterCacheTimestamp) setLitterCacheTimestamp(Date.now());
             showModalMessage(
-                response.queued ? 'Delete queued' : 'Success',
+                response.queued ? t('litters.overview.msg.deleteQueuedTitle') : t('common.success'),
                 response.queued
-                    ? `${label} will be deleted when your connection is restored.`
-                    : `${label} was deleted. Offspring animal records were not deleted.`
+                    ? t('litters.overview.msg.deleteQueued', { label })
+                    : t('litters.overview.msg.deleted', { label })
             );
         } catch (error) {
             console.error('[LittersOverviewPage] Failed to delete litter:', error);
-            showModalMessage('Error', error.response?.data?.message || `Failed to delete ${label}. Please try again.`);
+            showModalMessage(t('common.error'), error.response?.data?.message || t('litters.overview.msg.deleteFailed', { label }));
         } finally {
             setDeletingLitterIds(previous => {
                 const next = new Set(previous);
@@ -676,19 +669,19 @@ const LittersOverviewPage = ({
         <div className="bg-white dark:bg-dark-card-bg border border-transparent dark:border-dark-text-muted rounded-xl shadow-lg p-3 sm:p-6 space-y-4" data-testid="litters-container">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-dark-text">Litters</h1>
+                    <h1 className="text-3xl font-bold text-gray-900 dark:text-dark-text">{t('litters.overview.title')}</h1>
                     <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                        Record planned matings, track pregnancies, and log litters with offspring counts and details.
+                        {t('litters.overview.subtitle')}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
                     {autoCalcAvailable && (
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" aria-label="Automatic litter date calculations">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" aria-label={t('litters.overview.autoAria')}>
                             {[
-                                { key: 'autoCalcDueDate', label: 'Auto due date', checked: autoCalcDueDate, hint: 'Fills the expected due date from the mating date and species.' },
-                                { key: 'autoCalcWeaningDate', label: 'Auto weaning date', checked: autoCalcWeaningDate, hint: 'Fills the weaning date from the birth date and species.' },
+                                { key: 'autoCalcDueDate', label: t('litters.overview.autoDueDate'), checked: autoCalcDueDate, hint: t('litters.overview.autoDueDateHint') },
+                                { key: 'autoCalcWeaningDate', label: t('litters.overview.autoWeaningDate'), checked: autoCalcWeaningDate, hint: t('litters.overview.autoWeaningHint') },
                             ].map(({ key, label, checked, hint }) => (
-                                <label key={key} className="flex items-center gap-1.5 cursor-pointer select-none" title={`${hint} Dates you type yourself are never overwritten.`}>
+                                <label key={key} className="flex items-center gap-1.5 cursor-pointer select-none" title={`${hint} ${t('litters.overview.neverOverwritten')}`}>
                                     <input
                                         type="checkbox"
                                         role="switch"
@@ -699,10 +692,10 @@ const LittersOverviewPage = ({
                                     <span className={`font-semibold ${checked ? 'text-gray-700 dark:text-dark-text-secondary' : 'text-gray-400 dark:text-dark-text-muted'}`}>{label}</span>
                                 </label>
                             ))}
-                            <InfoButton title="Auto-calculated dates" lessonId="litter-auto-calculations">
-                                <p><span className="font-semibold">Auto due date</span> fills the expected due date from the mating date plus the species' gestation.</p>
-                                <p><span className="font-semibold">Auto weaning date</span> fills the weaning date from the birth date plus the species' weaning age.</p>
-                                <p>Dates you type yourself are never overwritten, and each option can be turned off on its own. Species without a known value get no automatic date.</p>
+                            <InfoButton title={t('litters.overview.infoTitle')} lessonId="litter-auto-calculations">
+                                <p><span className="font-semibold">{t('litters.overview.autoDueDate')}</span> {t('litters.overview.autoDueDateInfo')}</p>
+                                <p><span className="font-semibold">{t('litters.overview.autoWeaningDate')}</span> {t('litters.overview.autoWeaningInfo')}</p>
+                                <p>{t('litters.overview.autoInfoFooter')}</p>
                             </InfoButton>
                         </div>
                     )}
@@ -711,7 +704,7 @@ const LittersOverviewPage = ({
                         onClick={goNew}
                         className="px-4 py-2 rounded-lg bg-primary dark:bg-dark-primary text-black text-sm font-medium flex items-center gap-1 shadow-md"
                     >
-                        <Plus size={16} /> Add Entry
+                        <Plus size={16} /> {t('litters.overview.addEntry')}
                     </button>
                 </div>
             </div>
@@ -723,24 +716,24 @@ const LittersOverviewPage = ({
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search by ID, pair name, sire or dam…"
+                        placeholder={t('litters.overview.searchPlaceholder')}
                         className={`${selectClass} w-full pl-9`}
                     />
                 </div>
                 <select value={litterStatusFilter} onChange={(e) => setLitterStatusFilter(e.target.value)} className={selectClass}>
-                    <option value="all">All statuses</option>
+                    <option value="all">{t('litters.overview.allStatuses')}</option>
                     {Object.entries(LITTER_STATUS_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                        <option key={value} value={value}>{t(`litters.status.${value}`, { defaultValue: label })}</option>
                     ))}
                 </select>
                 <select value={speciesFilter} onChange={(e) => setSpeciesFilter(e.target.value)} className={selectClass}>
-                    <option value="">All species</option>
+                    <option value="">{t('litters.overview.allSpecies')}</option>
                     {availableSpeciesInLitters.map(s => (
                         <option key={s} value={s}>{getSpeciesDisplayName(s)}</option>
                     ))}
                 </select>
                 <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={selectClass}>
-                    <option value="">All years</option>
+                    <option value="">{t('litters.overview.allYears')}</option>
                     {availableYears.map(y => (
                         <option key={y} value={String(y)}>{y}</option>
                     ))}
@@ -751,27 +744,27 @@ const LittersOverviewPage = ({
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-700 dark:text-dark-text" data-testid="litter-stats">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
                         <BookOpen size={14} strokeWidth={2.5} className="shrink-0" />
-                        {litterStats.litters} {litterStats.litters === 1 ? 'litter' : 'litters'}
+                        {t('litters.overview.litterCount', { count: litterStats.litters })}
                     </span>
-                    <span className="inline-flex items-center gap-1.5" title="Males"><MaleIcon />{litterStats.males}</span>
-                    <span className="inline-flex items-center gap-1.5" title="Females"><FemaleIcon />{litterStats.females}</span>
-                    <span className="inline-flex items-center gap-1.5" title="Unknown sex"><UnknownIcon />{litterStats.unknown}</span>
+                    <span className="inline-flex items-center gap-1.5" title={t('litters.overview.males')}><MaleIcon />{litterStats.males}</span>
+                    <span className="inline-flex items-center gap-1.5" title={t('litters.overview.females')}><FemaleIcon />{litterStats.females}</span>
+                    <span className="inline-flex items-center gap-1.5" title={t('litters.overview.unknownSex')}><UnknownIcon />{litterStats.unknown}</span>
                 </div>
             )}
 
             {loading ? (
                 <div className="flex items-center justify-center py-16 text-gray-500 dark:text-dark-text-muted">
-                    <Loader2 className="animate-spin mr-2" size={20} /> Loading litters…
+                    <Loader2 className="animate-spin mr-2" size={20} /> {t('litters.overview.loading')}
                 </div>
             ) : litters.length === 0 ? (
                 <div className="text-center py-16 text-gray-500 dark:text-dark-text-muted">
-                    <p className="mb-3">You haven't added any litter entries yet.</p>
+                    <p className="mb-3">{t('litters.overview.noneYet')}</p>
                     <button type="button" onClick={goNew} className="px-4 py-2 rounded-lg bg-primary dark:bg-dark-primary text-black text-sm font-medium">
-                        Add your first entry
+                        {t('litters.overview.addFirst')}
                     </button>
                 </div>
             ) : filteredLitters.length === 0 ? (
-                <div className="text-center py-16 text-gray-500 dark:text-dark-text-muted">No litters match your filters.</div>
+                <div className="text-center py-16 text-gray-500 dark:text-dark-text-muted">{t('litters.overview.noMatch')}</div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredLitters.map(litter => (
