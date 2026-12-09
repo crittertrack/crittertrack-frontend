@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { User, MapPin, Users, ShoppingBag, HelpCircle, MessageSquare, Loader2, BookOpen } from 'lucide-react';
 
 const WelcomeGuideModal = ({ onClose }) => {
+    const { t } = useTranslation();
     const [isClosing, setIsClosing] = useState(false);
     const navigate = useNavigate();
 
@@ -42,8 +44,8 @@ const WelcomeGuideModal = ({ onClose }) => {
             <div className="bg-white dark:bg-dark-card-bg rounded-lg shadow-xl max-w-5xl w-full max-h-[95vh] sm:max-h-[90vh] flex flex-col">
                 {/* Header */}
                 <div className="bg-gradient-to-r from-accent to-primary dark:from-dark-accent dark:to-dark-primary text-white p-3 sm:p-4 rounded-t-lg flex-shrink-0">
-                    <h2 className="text-lg sm:text-xl font-bold">Welcome to CritterTrack! 🎉</h2>
-                    <p className="text-xs sm:text-sm text-white/90">Let's get your profile set up for success</p>
+                    <h2 className="text-lg sm:text-xl font-bold">{t('welcomeGuide.title')} 🎉</h2>
+                    <p className="text-xs sm:text-sm text-white/90">{t('welcomeGuide.subtitle')}</p>
                 </div>
 
                 {/* Content - Scrollable */}
@@ -51,7 +53,7 @@ const WelcomeGuideModal = ({ onClose }) => {
                     {/* Intro */}
                     <div className="bg-blue-50 dark:bg-dark-info-blue/20 border-l-4 border-blue-500 dark:border-dark-info-blue p-2.5 sm:p-3 rounded">
                         <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary">
-                            A few essentials worth knowing right away • each links to the related Help Center article.
+                            {t('welcomeGuide.intro')}
                         </p>
                     </div>
 
@@ -64,11 +66,11 @@ const WelcomeGuideModal = ({ onClose }) => {
                                 </div>
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">Breeder Name & Privacy</h3>
+                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">{t('welcomeGuide.privacyTitle')}</h3>
                                 <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-                                    Your <strong>Personal Name</strong> is public by default; your <strong>Breeder Name</strong> is hidden until you turn it on. Both can be shown, hidden, or fully anonymized in Settings → Profile.
+                                    <Trans i18nKey="welcomeGuide.privacyBody" components={{ strong: <strong /> }} />
                                 </p>
-                                <HelpArticleLink lessonId="settings-profile">Settings: Profile</HelpArticleLink>
+                                <HelpArticleLink lessonId="settings-profile">{t('welcomeGuide.linkSettingsProfile')}</HelpArticleLink>
                             </div>
                         </div>
 
@@ -79,11 +81,11 @@ const WelcomeGuideModal = ({ onClose }) => {
                                 </div>
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">Country Location</h3>
+                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">{t('welcomeGuide.countryTitle')}</h3>
                                 <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-                                    Set your <strong>Country</strong> in Settings so buyers can filter the Marketplace and Breeder Directory by location.
+                                    <Trans i18nKey="welcomeGuide.countryBody" components={{ strong: <strong /> }} />
                                 </p>
-                                <HelpArticleLink lessonId="settings-profile">Settings: Profile</HelpArticleLink>
+                                <HelpArticleLink lessonId="settings-profile">{t('welcomeGuide.linkSettingsProfile')}</HelpArticleLink>
                             </div>
                         </div>
 
@@ -94,11 +96,11 @@ const WelcomeGuideModal = ({ onClose }) => {
                                 </div>
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">Community Activity</h3>
+                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">{t('welcomeGuide.communityTitle')}</h3>
                                 <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-                                    The <strong>Community</strong> page shows recently active/new breeders, news, and your favorited animals & breeders in one place.
+                                    <Trans i18nKey="welcomeGuide.communityBody" components={{ strong: <strong /> }} />
                                 </p>
-                                <HelpArticleLink lessonId="community-overview">Community guide</HelpArticleLink>
+                                <HelpArticleLink lessonId="community-overview">{t('welcomeGuide.linkCommunity')}</HelpArticleLink>
                             </div>
                         </div>
 
@@ -109,11 +111,11 @@ const WelcomeGuideModal = ({ onClose }) => {
                                 </div>
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">Breeders Registry</h3>
+                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">{t('welcomeGuide.registryTitle')}</h3>
                                 <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-                                    In Settings → Directory, mark yourself Active/Retired Breeder per species you own to appear in the public <strong>Breeders</strong> registry.
+                                    <Trans i18nKey="welcomeGuide.registryBody" components={{ strong: <strong /> }} />
                                 </p>
-                                <HelpArticleLink lessonId="settings-directory">Settings: Directory</HelpArticleLink>
+                                <HelpArticleLink lessonId="settings-directory">{t('welcomeGuide.linkDirectory')}</HelpArticleLink>
                             </div>
                         </div>
                     </div>
@@ -125,11 +127,11 @@ const WelcomeGuideModal = ({ onClose }) => {
                                 <HelpCircle className="text-accent dark:text-dark-accent" size={18} />
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">Need Help Getting Started?</h3>
+                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">{t('welcomeGuide.helpTitle')}</h3>
                                 <p className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                    Help articles are available anytime • open the profile menu and select <strong>Help Center</strong>.
+                                    <Trans i18nKey="welcomeGuide.helpBody" components={{ strong: <strong /> }} />
                                 </p>
-                                <HelpArticleLink>Browse all help articles</HelpArticleLink>
+                                <HelpArticleLink>{t('welcomeGuide.linkBrowse')}</HelpArticleLink>
                             </div>
                         </div>
                     </div>
@@ -141,11 +143,11 @@ const WelcomeGuideModal = ({ onClose }) => {
                                 <MessageSquare className="text-purple-600 dark:text-dark-accent-purple" size={18} />
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">Feedback and Support</h3>
+                                <h3 className="font-semibold text-gray-800 dark:text-dark-text text-xs sm:text-sm mb-0.5 sm:mb-1">{t('welcomeGuide.feedbackTitle')}</h3>
                                 <p className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                    Click your <strong>profile image</strong> and select <strong>Report an Issue</strong> to report a problem or suggest an improvement.
+                                    <Trans i18nKey="welcomeGuide.feedbackBody" components={{ strong: <strong /> }} />
                                 </p>
-                                <HelpArticleLink lessonId="report-an-issue">How to report an issue</HelpArticleLink>
+                                <HelpArticleLink lessonId="report-an-issue">{t('welcomeGuide.linkReport')}</HelpArticleLink>
                             </div>
                         </div>
                     </div>
@@ -160,10 +162,10 @@ const WelcomeGuideModal = ({ onClose }) => {
                             {isClosing ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" />
-                                    <span>Saving...</span>
+                                    <span>{t('welcomeGuide.saving')}</span>
                                 </>
                             ) : (
-                                'Got it, let\'s get started!'
+                                t('welcomeGuide.gotIt')
                             )}
                         </button>
                     </div>
