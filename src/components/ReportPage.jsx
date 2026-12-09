@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../utils/apiClient';
 import { Loader2, X, Upload, Image as ImageIcon, AlertCircle, CheckCircle, Bug, Lightbulb, MessageSquare, ArrowLeft, Clock, XCircle } from 'lucide-react';
@@ -30,6 +31,7 @@ const getBrowserInfo = () => ({
 });
 
 export default function ReportPage({ authToken, userProfile, showModalMessage }) {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
 
@@ -69,7 +71,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
 
         // Check total images limit
         if (images.length + files.length > MAX_IMAGES) {
-            setError(`Maximum ${MAX_IMAGES} images allowed. You can add ${MAX_IMAGES - images.length} more.`);
+            setError(t('reports.page.errMaxImages', { max: MAX_IMAGES, left: MAX_IMAGES - images.length }));
             return;
         }
 
@@ -81,7 +83,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                 continue;
             }
             if (file.type === 'image/gif') {
-                setError('GIF images are not supported. Please use PNG or JPEG.');
+                setError(t('reports.ui.gifImagesAreNotSupported'));
                 continue;
             }
 
@@ -152,15 +154,15 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
 
         // Validate
         if (!category) {
-            setError('Please select a category.');
+            setError(t('reports.ui.pleaseSelectACategory'));
             return;
         }
         if (!description.trim()) {
-            setError('Please provide a description.');
+            setError(t('reports.ui.pleaseProvideADescription'));
             return;
         }
         if (description.length > 5000) {
-            setError('Description is too long (max 5000 characters).');
+            setError(t('reports.page.errTooLong'));
             return;
         }
 
@@ -253,7 +255,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
             >
-                Report New
+                {t('reports.ui.reportNew')}
             </button>
             <button
                 onClick={() => setActiveTab('mine')}
@@ -278,7 +280,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                         <div className="flex justify-center py-10"><Loader2 size={20} className="animate-spin text-gray-400" /></div>
                     ) : myReports.length === 0 ? (
                         <div className="text-center py-10 px-4 bg-white dark:bg-dark-card-bg rounded-lg border border-dashed border-gray-200 dark:border-dark-text-muted">
-                            <p className="text-sm text-gray-500 dark:text-gray-400">You haven't submitted any reports yet.</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">{t('reports.ui.youHavenTSubmittedAny')}</p>
                         </div>
                     ) : (
                         myReports.map(r => {
@@ -290,7 +292,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{r.category} <span className="font-normal text-gray-400 dark:text-gray-500">#{r._id.slice(-6).toUpperCase()}</span></span>
                                         <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-1 ${status.className}`}>
                                             <StatusIcon size={11} className={r.status === 'in-progress' || r.status === 'in_progress' ? 'animate-spin' : ''} />
-                                            {status.label}
+                                            {t(`reports.status.${r.status}`, { defaultValue: status.label })}
                                         </span>
                                     </div>
                                     {r.subjectLabel && (
@@ -302,7 +304,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                     <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words">{r.description}</p>
                                     {r.stepsToReproduce && (
                                         <div className="mt-2 pt-2 border-t border-gray-100 dark:border-dark-text-muted">
-                                            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Steps to Reproduce</p>
+                                            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{t('reports.ui.stepsToReproduce')}</p>
                                             <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words">{r.stepsToReproduce}</p>
                                         </div>
                                     )}
@@ -316,7 +318,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                         </div>
                                     )}
                                     {r.adminNotes && (
-                                        <p className="text-xs text-purple-600 dark:text-purple-400 mt-2 pt-2 border-t border-gray-100 dark:border-dark-text-muted"><strong>Response from Moderator:</strong> {r.adminNotes}</p>
+                                        <p className="text-xs text-purple-600 dark:text-purple-400 mt-2 pt-2 border-t border-gray-100 dark:border-dark-text-muted"><strong>{t('reports.ui.responseFromModerator')}</strong> {r.adminNotes}</p>
                                     )}
                                     <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">{new Date(r.createdAt).toLocaleDateString()}</p>
                                 </div>
@@ -338,25 +340,25 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full mb-4">
                         <CheckCircle size={32} className="text-green-600 dark:text-green-400" />
                     </div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-2">Thank You!</h2>
+                    <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-2">{t('reports.ui.thankYou')}</h2>
                     <p className="text-gray-600 dark:text-gray-400 mb-1">
-                        Your report has been submitted successfully.
+                        {t('reports.ui.yourReportHasBeenSubmitted')}
                     </p>
                     <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">
-                        Our team will review it and follow up if needed. Your feedback helps make CritterTrack better!
+                        {t('reports.ui.ourTeamWillReviewIt')}
                     </p>
                     <div className="flex gap-3 justify-center">
                         <button
                             onClick={handleReset}
                             className="px-6 py-2.5 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg hover:bg-primary/80 transition"
                         >
-                            Submit Another Report
+                            {t('reports.ui.submitAnotherReport')}
                         </button>
                         <button
                             onClick={() => navigate('/')}
                             className="px-6 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition"
                         >
-                            Back to Home
+                            {t('reports.ui.backToHome')}
                         </button>
                     </div>
                 </div>
@@ -375,19 +377,19 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                         <div>
                             <h1 className="text-xl font-bold text-white flex items-center gap-2">
                                 <MessageSquare size={20} />
-                                Report an Issue
-                                <InfoButton title="Report an Issue" variant="light" lessonId="report-an-issue">
-                                    <p>Report bugs, suggest new features, or share general feedback directly with the developer.</p>
+                                {t('reports.ui.reportAnIssue')}
+                                <InfoButton title={t('reports.ui.reportAnIssue')} variant="light" lessonId="report-an-issue">
+                                    <p>{t('reports.ui.reportBugsSuggestNewFeatures')}</p>
                                 </InfoButton>
                             </h1>
                             <p className="text-purple-100 text-sm mt-1">
-                                Help us improve CritterTrack by reporting bugs, suggesting features, or sharing feedback
+                                {t('reports.ui.helpUsImproveCrittertrackBy')}
                             </p>
                         </div>
                         <button
                             onClick={() => navigate(-1)}
                             className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition"
-                            title="Go back"
+                            title={t('reports.ui.goBack')}
                         >
                             <ArrowLeft size={20} />
                         </button>
@@ -416,9 +418,9 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                         category === opt.value ? 'text-purple-700 dark:text-purple-300' : 'text-gray-600 dark:text-gray-400'
                                     }`}>
                                         {opt.icon}
-                                        <span className="font-semibold text-sm">{opt.label}</span>
+                                        <span className="font-semibold text-sm">{t(`reports.category.${opt.value}`, { defaultValue: opt.label })}</span>
                                     </div>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">{opt.description}</p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">{t(`reports.categoryDesc.${opt.value}`, { defaultValue: opt.description })}</p>
                                 </button>
                             ))}
                         </div>
@@ -453,13 +455,13 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     {category === 'Bug' && (
                         <div>
                             <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
-                                Steps to Reproduce
+                                {t('reports.ui.stepsToReproduce')}
                                 <span className="text-gray-400 font-normal ml-1">(optional)</span>
                             </label>
                             <textarea
                                 value={stepsToReproduce}
                                 onChange={(e) => setStepsToReproduce(e.target.value)}
-                                placeholder="1. Go to...&#10;2. Click on...&#10;3. Scroll down to...&#10;4. See error..."
+                                placeholder={t('reports.ui.t1GoTo102')}
                                 rows={4}
                                 maxLength={2000}
                                 className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition bg-white dark:bg-dark-card-bg text-gray-800 dark:text-dark-text resize-none"
@@ -472,7 +474,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     {/* Reference ID (for follow-up reports) */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
-                            Reference ID
+                            {t('reports.ui.referenceId')}
                             <span className="text-gray-400 font-normal ml-1">(optional • include the code from a previous report if this is a follow-up)</span>
                         </label>
                         <input
@@ -489,11 +491,11 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     {/* Image Upload */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
-                            Attach Images
+                            {t('reports.ui.attachImages')}
                             <span className="text-gray-400 font-normal ml-1">(optional, max {MAX_IMAGES})</span>
                         </label>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                            Screenshots help us understand the issue better. Images will be compressed and uploaded securely.
+                            {t('reports.ui.screenshotsHelpUsUnderstandThe')}
                         </p>
 
                         {/* Image grid */}
@@ -540,7 +542,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                     >
                                         <div className="text-center">
                                             <ImageIcon size={20} className="mx-auto text-gray-400 group-hover:text-purple-500 mb-1" />
-                                            <span className="text-xs text-gray-400 group-hover:text-purple-500">Add Image</span>
+                                            <span className="text-xs text-gray-400 group-hover:text-purple-500">{t('reports.ui.addImage')}</span>
                                         </div>
                                     </button>
                                 )}
@@ -556,10 +558,10 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                 <div className="text-center">
                                     <Upload size={24} className="mx-auto text-gray-400 mb-1" />
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        Click to upload screenshots
+                                        {t('reports.ui.clickToUploadScreenshots')}
                                     </p>
                                     <p className="text-xs text-gray-400 dark:text-gray-500">
-                                        PNG or JPEG, max 5MB each
+                                        {t('reports.ui.pngOrJpegMax5mb')}
                                     </p>
                                 </div>
                             </div>
@@ -592,7 +594,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                             disabled={submitting}
                             className="flex-1 px-4 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition disabled:opacity-50"
                         >
-                            Cancel
+                            {t('reports.ui.cancel')}
                         </button>
                         <button
                             type="submit"
@@ -602,12 +604,12 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                             {submitting ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" />
-                                    Submitting...
+                                    {t('reports.ui.submitting')}
                                 </>
                             ) : (
                                 <>
                                     <MessageSquare size={16} />
-                                    Submit Report
+                                    {t('reports.ui.submitReport')}
                                 </>
                             )}
                         </button>
@@ -617,8 +619,8 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
 
             {/* Privacy note */}
             <p className="text-xs text-gray-400 dark:text-gray-500 text-center mt-4 px-6">
-                Your report includes your account information so we can follow up if needed.
-                We take your privacy seriously and will only use this information to improve CritterTrack.
+                {t('reports.ui.yourReportIncludesYourAccount')}
+                {t('reports.ui.weTakeYourPrivacySeriously')}
             </p>
         </div>
     );

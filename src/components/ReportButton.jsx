@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import ReportModal from './ReportModal';
 import './ReportButton.css';
 
@@ -10,6 +11,7 @@ export default function ReportButton({
     API_BASE_URL,
     tooltipText = 'Report this content'
 }) {
+    const { t } = useTranslation();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentUserId, setCurrentUserId] = useState(null);
     const [isOwner, setIsOwner] = useState(false);
@@ -54,10 +56,10 @@ export default function ReportButton({
                 className="report-button"
                 onClick={handleOpenReport}
                 title={tooltipText}
-                aria-label="Report this content"
+                aria-label={t('reports.ui.reportThisContent')}
             >
                 <span className="report-button-icon">⚠</span>
-                <span className="report-button-text">Report</span>
+                <span className="report-button-text">{t('reports.ui.report')}</span>
             </button>
 
             <ReportModal

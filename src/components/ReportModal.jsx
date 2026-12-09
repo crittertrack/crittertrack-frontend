@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './ReportModal.css';
 
 const CATEGORY_OPTIONS = [
@@ -45,6 +46,7 @@ export default function ReportModal({
     onClose,
     onSubmit
 }) {
+    const { t } = useTranslation();
     const [category, setCategory] = useState('');
     const [reportedField, setReportedField] = useState('');
     const [description, setDescription] = useState('');
@@ -63,25 +65,25 @@ export default function ReportModal({
         setLoading(true);
 
         if (!category) {
-            setError('Please select a report category');
+            setError(t('reports.ui.pleaseSelectAReportCategory'));
             setLoading(false);
             return;
         }
 
         if (!reportedField) {
-            setError('Please select what part was reported');
+            setError(t('reports.ui.pleaseSelectWhatPartWas'));
             setLoading(false);
             return;
         }
 
         if (!description.trim()) {
-            setError('Please provide a description');
+            setError(t('reports.ui.pleaseProvideADescription2'));
             setLoading(false);
             return;
         }
 
         if (description.length > 2000) {
-            setError('Description is too long (max 2000 characters)');
+            setError(t('reports.modal.errTooLong'));
             setLoading(false);
             return;
         }
@@ -89,7 +91,7 @@ export default function ReportModal({
         try {
             const token = authToken || localStorage.getItem('authToken');
             if (!token) {
-                setError('You must be logged in to submit a report');
+                setError(t('reports.ui.youMustBeLoggedIn'));
                 setLoading(false);
                 return;
             }
@@ -187,7 +189,7 @@ export default function ReportModal({
         <div className="report-modal-overlay" onClick={handleClose}>
             <div className="report-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="report-modal-header">
-                    <h2>Report Content</h2>
+                    <h2>{t('reports.ui.reportContent')}</h2>
                     <button className="report-modal-close" onClick={handleClose}>×</button>
                 </div>
 
@@ -195,40 +197,40 @@ export default function ReportModal({
                     {success ? (
                         <div className="report-success-message">
                             <div className="success-icon">✓</div>
-                            <p>Thank you for your report!</p>
-                            <p className="success-detail">Our moderation team will review this shortly.</p>
+                            <p>{t('reports.ui.thankYouForYourReport')}</p>
+                            <p className="success-detail">{t('reports.ui.ourModerationTeamWillReview')}</p>
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
-                                <label htmlFor="category">Why are you reporting this? *</label>
+                                <label htmlFor="category">{t('reports.ui.whyAreYouReportingThis')}</label>
                                 <select
                                     id="category"
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
                                     disabled={loading}
                                 >
-                                    <option value="">Select a reason...</option>
+                                    <option value="">{t('reports.ui.selectAReason')}</option>
                                     {categories.map(cat => (
                                         <option key={cat.value} value={cat.value}>
-                                            {cat.label}
+                                            {t(`reports.reason.${cat.value}`, { defaultValue: cat.label })}
                                         </option>
                                     ))}
                                 </select>
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="field">What specifically is problematic? *</label>
+                                <label htmlFor="field">{t('reports.ui.whatSpecificallyIsProblematic')}</label>
                                 <select
                                     id="field"
                                     value={reportedField}
                                     onChange={(e) => setReportedField(e.target.value)}
                                     disabled={loading}
                                 >
-                                    <option value="">Select the part that's problematic...</option>
+                                    <option value="">{t('reports.ui.selectThePartThatS')}</option>
                                     {fields.map((f) => (
                                         <option key={f.value} value={f.value}>
-                                            {f.label}
+                                            {t(`reports.field.${f.value}`, { defaultValue: f.label })}
                                         </option>
                                     ))}
                                 </select>
@@ -245,7 +247,7 @@ export default function ReportModal({
                                     id="description"
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
-                                    placeholder="Please explain why you're reporting this content..."
+                                    placeholder={t('reports.ui.pleaseExplainWhyYouRe')}
                                     rows="5"
                                     disabled={loading}
                                     maxLength="2000"
@@ -261,7 +263,7 @@ export default function ReportModal({
                                     onClick={handleClose}
                                     disabled={loading}
                                 >
-                                    Cancel
+                                    {t('reports.ui.cancel')}
                                 </button>
                                 <button
                                     type="submit"
