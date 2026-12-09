@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
 import UseSupplyFields from './UseSupplyFields';
 
@@ -21,7 +22,7 @@ export default function UseSupplyForm({ litterId, onDone, onCancel }) {
         let cancelled = false;
         apiClient.get('/supplies')
             .then(res => { if (!cancelled) setSupplies(Array.isArray(res.data) ? res.data : []); })
-            .catch(() => { if (!cancelled) setError(t('budget.loadSuppliesFailed')); })
+            .catch(() => { if (!cancelled) setError(i18n.t('budget.loadSuppliesFailed')); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
     }, []);

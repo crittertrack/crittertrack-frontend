@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Wallet } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import FinanceOverviewBody from './FinanceOverviewBody';
 import UseSupplyForm from './UseSupplyForm';
@@ -14,6 +15,7 @@ const buttonCls = 'text-xs px-2 py-1 rounded-lg border border-gray-300 dark:bord
 // bare: no outer border or "Finances" title (used where the page already has a Finances tab);
 // toolbarExtra: extra controls (e.g. a currency picker) shown at the right of the toolbar.
 export default function FinanceOverviewCard({ kind, id, className = '', bare = false, toolbarExtra = null }) {
+    const { t } = useTranslation();
     const [state, setState] = useState({ status: 'loading', data: null });
     const [attempt, setAttempt] = useState(0);
     const [showUseForm, setShowUseForm] = useState(false);
@@ -45,17 +47,17 @@ export default function FinanceOverviewCard({ kind, id, className = '', bare = f
         >
             <div className="flex flex-wrap items-center gap-2 mb-3">
                 {!bare && <Wallet size={18} className="text-gray-400 dark:text-dark-text-muted" />}
-                {!bare && <h3 className="font-semibold text-gray-900 dark:text-dark-text">Finances</h3>}
+                {!bare && <h3 className="font-semibold text-gray-900 dark:text-dark-text">{t('budget.financeCard.title')}</h3>}
                 {state.status === 'ready' && (
                     <div className={`${bare ? '' : 'ml-auto '}flex flex-wrap items-center gap-2`}>
                         {kind === 'litter' && !showUseForm && (
                             <button type="button" onClick={() => setShowUseForm(true)} className={buttonCls} data-testid="open-use-supply">
-                                Use supplies
+                                {t('budget.financeCard.useSupplies')}
                             </button>
                         )}
                         {kind === 'litter' && !showExpenseForm && (
                             <button type="button" onClick={() => setShowExpenseForm(true)} className={buttonCls} data-testid="open-manual-expense">
-                                Add expense
+                                {t('budget.financeCard.addExpense')}
                             </button>
                         )}
                     </div>
@@ -81,12 +83,12 @@ export default function FinanceOverviewCard({ kind, id, className = '', bare = f
                 </div>
             )}
             {state.status === 'loading' && (
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted">Loading finances...</p>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('budget.financeCard.loading')}</p>
             )}
             {state.status === 'error' && (
                 <div className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                    Couldn&apos;t load finances.{' '}
-                    <button type="button" className="underline" onClick={refresh}>Retry</button>
+                    {t('budget.financeCard.loadError')}{' '}
+                    <button type="button" className="underline" onClick={refresh}>{t('budget.retry')}</button>
                 </div>
             )}
             {state.status === 'ready' && <FinanceOverviewBody data={state.data} onChanged={refresh} />}

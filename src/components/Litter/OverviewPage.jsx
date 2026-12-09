@@ -8,6 +8,7 @@ import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import InfoButton from '../shared/InfoButton';
 import AnimalImage from '../shared/AnimalImage';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { getSpeciesDisplayName } from '../../utils/speciesUtils';
 
 const DEFAULT_SPECIES_OPTIONS = ['Fancy Mouse', 'Fancy Rat', 'Russian Dwarf Hamster', 'Campbells Dwarf Hamster', 'Chinese Dwarf Hamster', 'Syrian Hamster', 'Guinea Pig'];
@@ -500,7 +501,7 @@ const LittersOverviewPage = ({
             // No per-litter /offspring fan-out here: the cards only need the linked-offspring count,
             // which GET /litters already returns as offspringIds_public (see LitterCard).
         } catch (err) {
-            showModalMessage(t('common.error'), t('litters.overview.msg.loadFailed'));
+            showModalMessage(i18n.t('common.error'), i18n.t('litters.overview.msg.loadFailed'));
         } finally {
             setLoading(false);
         }

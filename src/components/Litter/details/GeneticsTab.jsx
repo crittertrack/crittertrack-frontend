@@ -273,7 +273,7 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
                     <h3 className="font-semibold text-gray-900 dark:text-dark-text mb-2">{t('litters.details.genetics.expectedTitle')}</h3>
                     {!offspringCalculationsSupported ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">
-                            Genetic calculations for this species are coming in a future release.
+                            {t('litters.details.genetics.calcSoon')}
                         </div>
                     ) : expectedTraits.length === 0 ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.details.genetics.noExpected')}</div>
@@ -294,7 +294,7 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
                     </p>
                     {!offspringCalculationsSupported ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">
-                            Genetic calculations for this species are coming in a future release.
+                            {t('litters.details.genetics.calcSoon')}
                         </div>
                     ) : confirmedTraits.length === 0 ? (
                         <div className="py-4 text-sm text-gray-500 dark:text-dark-text-muted">

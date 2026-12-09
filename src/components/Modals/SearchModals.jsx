@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { X, Search, Loader2, User, Cat } from 'lucide-react';
 import AnimalImage from '../shared/AnimalImage';
 import { getSpeciesLatinName } from '../../utils/speciesUtils';
 import { getDonationBadge, DonationBadge } from '../../utils/donationUtils';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
+
+// Stored animal status -> animalList.<key>; unknown values are shown as stored.
+const STATUS_KEYS = { Pet: 'pet', Growout: 'growout', Breeder: 'breeder', Available: 'available', Booked: 'booked', Retired: 'retired', Deceased: 'deceased', Culled: 'culled', Rehomed: 'rehomed', Unknown: 'unknown' };
+const GENDER_KEYS = { Male: 'male', Female: 'female', Intersex: 'intersex', Mixed: 'mixed', Unknown: 'unknown' };
+const showStatus = (t, s) => (STATUS_KEYS[s] ? t(`animalList.${STATUS_KEYS[s]}`, { defaultValue: s }) : s);
+const showGender = (t, g) => (GENDER_KEYS[g] ? t(`animalList.${GENDER_KEYS[g]}`, { defaultValue: g }) : g);
 
 // ==================== PARENT SEARCH MODAL ====================
 const ParentSearchModal = ({ 
@@ -23,6 +30,7 @@ const ParentSearchModal = ({
     birthDate,      // Filter: Date of the animal being bred
     species         // Filter: Species of the animal being bred
 }) => {
+    const { t } = useTranslation();
     const [searchTerm, setSearchTerm] = useState('');
     const [hasSearched, setHasSearched] = useState(false);
     const [localAnimals, setLocalAnimals] = useState([]);
@@ -52,7 +60,7 @@ const ParentSearchModal = ({
                     </p>
                     <p className="text-xs text-gray-500">{animal.id_public}</p>
                     <p className="text-sm text-gray-600">
-                        {animal.species} &bull; {animal.gender} &bull; {animal.status || 'Unknown'}
+                        {animal.species} &bull; {showGender(t, animal.gender)} &bull; {showStatus(t, animal.status || 'Unknown')}
                     </p>
                     {getSpeciesLatinName(animal.species) && (
                         <p className="text-xs italic text-gray-500">{getSpeciesLatinName(animal.species)}</p>
@@ -60,7 +68,7 @@ const ParentSearchModal = ({
                 </div>
                 
                 {/* Badge */}
-                {isGlobal && <span className="text-xs text-black bg-primary px-2 py-1 rounded-full flex-shrink-0">Global</span>}
+                {isGlobal && <span className="text-xs text-black bg-primary px-2 py-1 rounded-full flex-shrink-0">{t('searchModals.global')}</span>}
             </div>
         );
     };
@@ -72,7 +80,7 @@ const ParentSearchModal = ({
         if (!trimmedSearchTerm || trimmedSearchTerm.length < 1) {
             setLocalAnimals([]);
             setGlobalAnimals([]);
-            showModalMessage('Search Info', 'Please enter a name or ID to search.');
+            showModalMessage(t('searchModals.infoTitle'), t('searchModals.enterTerm'));
             return;
         }
 
@@ -118,7 +126,7 @@ const ParentSearchModal = ({
                 setLocalAnimals(filteredLocal);
             } catch (error) {
                 console.error('Local Search Error:', error);
-                showModalMessage('Search Error', 'Failed to search your animals.');
+                showModalMessage(t('searchModals.errTitle'), t('searchModals.errYours'));
                 setLocalAnimals([]);
             } finally {
                 setLoadingLocal(false);
@@ -165,25 +173,25 @@ const ParentSearchModal = ({
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] flex flex-col">
                 <div className="flex justify-between items-center border-b pb-3 mb-4">
-                    <h3 className="text-xl font-bold text-gray-800">{title} Selector</h3>
+                    <h3 className="text-xl font-bold text-gray-800">{title}</h3>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-800"><X size={24} /></button>
                 </div>
 
                 {/* Scope Toggle + Search Bar (Manual Search) */}
                 <div className="mb-3">
                     <div className="flex items-center space-x-2 mb-2">
-                        <span className="text-sm font-medium text-gray-600">Search Scope:</span>
+                        <span className="text-sm font-medium text-gray-600">{t('searchModals.scope')}</span>
                         {['local','global','both'].map(s => (
                             <button key={s} type="button" onClick={() => setScope(s)}
                                 className={`px-3 py-1.5 text-sm font-semibold rounded-lg transition duration-150 ${scope === s ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
-                                {s === 'both' ? 'Local + Global' : (s === 'local' ? 'Local' : 'Global')}
+                                {s === 'both' ? t('searchModals.both') : (s === 'local' ? t('searchModals.local') : t('searchModals.global'))}
                             </button>
                         ))}
                     </div>
                     <div className="flex space-x-2">
                         <input
                             type="text"
-                            placeholder={`Search by Name or ID (e.g., Minnie or CT2468)...`}
+                            placeholder={t('searchModals.placeholderBoth')}
                             value={searchTerm}
                             onChange={(e) => { setSearchTerm(e.target.value); setHasSearched(false); }}
                             className="flex-grow p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
@@ -201,24 +209,24 @@ const ParentSearchModal = ({
                 {/* Results Area */}
                 <div className="flex-grow overflow-y-auto space-y-4">
                     {/* Local Results */}
-                    {loadingLocal ? <div className="text-center text-gray-500">Searching your animals...</div> : localAnimals.length > 0 && (
+                    {loadingLocal ? <div className="text-center text-gray-500">{t('searchModals.searchingYours')}</div> : localAnimals.length > 0 && (
                         <div className="border p-3 rounded-lg bg-white shadow-sm">
-                            <h4 className="font-bold text-gray-700 mb-2 border-b pb-1">Your Animals ({localAnimals.length})</h4>
+                            <h4 className="font-bold text-gray-700 mb-2 border-b pb-1">{t('searchModals.yours', { count: localAnimals.length })}</h4>
                             {localAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={false} />)}
                         </div>
                     )}
                     
                     {/* Global Results */}
-                    {loadingGlobal ? <div className="text-center text-gray-500">Searching global animals...</div> : globalAnimals.length > 0 && (
+                    {loadingGlobal ? <div className="text-center text-gray-500">{t('searchModals.searchingGlobal')}</div> : globalAnimals.length > 0 && (
                         <div className="border p-3 rounded-lg bg-white shadow-sm">
-                            <h4 className="font-bold text-gray-700 mb-2 border-b pb-1">Global Display Animals ({globalAnimals.length})</h4>
+                            <h4 className="font-bold text-gray-700 mb-2 border-b pb-1">{t('searchModals.globalDisplay', { count: globalAnimals.length })}</h4>
                             {globalAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={true} />)}
                         </div>
                     )}
                     
                     {/* Updated no results check */}
                     {hasSearched && searchTerm.trim().length >= 1 && localAnimals.length === 0 && globalAnimals.length === 0 && !loadingLocal && !loadingGlobal && (
-                        <p className="text-center text-gray-500 py-4">No animals found matching your search term or filters.</p>
+                        <p className="text-center text-gray-500 py-4">{t('searchModals.noResults')}</p>
                     )}
                 </div>
 
@@ -227,7 +235,7 @@ const ParentSearchModal = ({
                         onClick={() => onSelect(null)} 
                         className="w-full text-sm text-gray-500 hover:text-red-500 transition"
                     >
-                        Clear {title} ID
+                        {t('searchModals.clear', { title })}
                     </button>
                 </div>
             </div>
@@ -237,6 +245,7 @@ const ParentSearchModal = ({
 
 // ==================== LOCAL ANIMAL SEARCH MODAL ====================
 const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken, showModalMessage, API_BASE_URL, genderFilter }) => {
+    const { t } = useTranslation();
     const [searchTerm, setSearchTerm] = useState('');
     const [hasSearched, setHasSearched] = useState(false);
     const [localAnimals, setLocalAnimals] = useState([]);
@@ -251,7 +260,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
             <div>
                 <p className="font-semibold text-gray-800">{animal.prefix} {animal.name}{animal.suffix && ` ${animal.suffix}`} ({animal.id_public})</p>
                 <p className="text-sm text-gray-600">
-                    {animal.species} | {animal.gender} | {animal.status}
+                    {animal.species} | {showGender(t, animal.gender)} | {showStatus(t, animal.status)}
                 </p>
                 {getSpeciesLatinName(animal.species) && (
                     <p className="text-xs italic text-gray-500">{getSpeciesLatinName(animal.species)}</p>
@@ -266,7 +275,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
         
         if (!trimmedSearchTerm || trimmedSearchTerm.length < 3) {
             setLocalAnimals([]);
-            showModalMessage('Search Info', 'Please enter at least 3 characters to search.');
+            showModalMessage(t('searchModals.infoTitle'), t('searchModals.enterMin3'));
             return;
         }
 
@@ -288,7 +297,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
             setLocalAnimals(filteredLocal);
         } catch (error) {
             console.error('Local Search Error:', error);
-            showModalMessage('Search Error', 'Failed to search your animals.');
+            showModalMessage(t('searchModals.errTitle'), t('searchModals.errYours'));
             setLocalAnimals([]);
         } finally {
             setLoadingLocal(false);
@@ -299,7 +308,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] flex flex-col">
                 <div className="flex justify-between items-center border-b pb-3 mb-4">
-                    <h3 className="text-xl font-bold text-gray-800">{title} Selector</h3>
+                    <h3 className="text-xl font-bold text-gray-800">{title}</h3>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-800"><X size={24} /></button>
                 </div>
 
@@ -307,7 +316,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
                 <div className="flex space-x-2 mb-4">
                     <input
                         type="text"
-                        placeholder="Search your animals by Name (min 3 chars)..."
+                        placeholder={t('searchModals.placeholderLocal')}
                         value={searchTerm}
                         onChange={(e) => { setSearchTerm(e.target.value); setHasSearched(false); }}
                         className="flex-grow p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
@@ -324,14 +333,14 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
                 {/* Results Area */}
                 <div className="flex-grow overflow-y-auto space-y-4">
                     {/* Local Results */}
-                    {loadingLocal ? <div className="text-center text-gray-500">Searching your animals...</div> : localAnimals.length > 0 ? (
+                    {loadingLocal ? <div className="text-center text-gray-500">{t('searchModals.searchingYours')}</div> : localAnimals.length > 0 ? (
                         <div className="border p-3 rounded-lg bg-white shadow-sm">
-                            <h4 className="font-bold text-gray-700 mb-2 border-b pb-1">Your Animals ({localAnimals.length})</h4>
+                            <h4 className="font-bold text-gray-700 mb-2 border-b pb-1">{t('searchModals.yours', { count: localAnimals.length })}</h4>
                             {localAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} />)}
                         </div>
                     ) : (
                         hasSearched && searchTerm.trim().length >= 3 && !loadingLocal && (
-                            <p className="text-center text-gray-500 py-4">No local animals found matching your search term.</p>
+                            <p className="text-center text-gray-500 py-4">{t('searchModals.noLocal')}</p>
                         )
                     )}
                 </div>
@@ -341,7 +350,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
                         onClick={() => onSelect(null)} 
                         className="w-full text-sm text-gray-500 hover:text-red-500 transition"
                     >
-                        Clear {title} ID
+                        {t('searchModals.clear', { title })}
                     </button>
                 </div>
             </div>
@@ -351,6 +360,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
 
 // ==================== USER SEARCH MODAL ====================
 const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL, modalTarget, userProfile }) => {
+    const { t } = useTranslation();
     const [searchTerm, setSearchTerm] = useState('');
     const [searchType, setSearchType] = useState('users'); // 'users' or 'animals'
     const [userResults, setUserResults] = useState([]);
@@ -425,7 +435,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
             }
         } catch (error) {
             console.error('Search error:', error);
-            showModalMessage('Search Error', 'Failed to search. Please try again.');
+            showModalMessage(t('searchModals.errTitle'), t('searchModals.errGeneric'));
             setUserResults([]);
             setAnimalResults([]);
         } finally {
@@ -450,7 +460,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
         } else if (showPersonalName && user.personalName) {
             displayName = user.personalName;
         } else {
-            displayName = 'Anonymous Breeder';
+            displayName = t('searchModals.anonymous');
         }
         
         return (
@@ -474,11 +484,11 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                             <DonationBadge badge={getDonationBadge(user)} size="sm" />
                         </p>
                         <p className="text-sm text-gray-600">
-                            Public ID: <span className="font-mono text-accent">{user.id_public}</span>
+                            {t('searchModals.publicId')} <span className="font-mono text-accent">{user.id_public}</span>
                         </p>
                         {memberSince && (
                             <p className="text-xs text-gray-500 mt-1">
-                                Member since {memberSince}
+                                {t('searchModals.memberSince', { date: memberSince })}
                             </p>
                         )}
                     </div>
@@ -508,12 +518,12 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                         </p>
                     </div>
                     <p className="text-sm text-gray-600">
-                        {animal.species} &bull; {animal.gender} &bull; <span className="font-mono">{animal.id_public}</span>
+                        {animal.species} &bull; {showGender(t, animal.gender)} &bull; <span className="font-mono">{animal.id_public}</span>
                     </p>
                     {animal.color && <p className="text-xs text-gray-500 mt-1">{animal.color}</p>}
                     {(animal.manualBreederName || animal.breederName) && (
                         <p className="text-xs text-gray-500 mt-1">
-                            Breeder: {animal.manualBreederName || animal.breederName}
+                            {t('searchModals.breeder', { name: animal.manualBreederName || animal.breederName })}
                         </p>
                     )}
                 </div>
@@ -527,7 +537,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] flex flex-col">
                 <div className="flex justify-between items-center border-b pb-3 mb-4">
-                    <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">Global Search <Search size={18} className="flex-shrink-0" /></h3>
+                    <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">{t('searchModals.globalTitle')} <Search size={18} className="flex-shrink-0" /></h3>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-800"><X size={24} /></button>
                 </div>
 
@@ -543,7 +553,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                             }`}
                         >
                             <User size={16} className="inline mr-2" />
-                            Users
+                            {t('searchModals.users')}
                         </button>
                         <button
                             onClick={() => { setSearchType('animals'); setUserResults([]); setAnimalResults([]); setHasSearched(false); }}
@@ -554,7 +564,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                             }`}
                         >
                             <Cat size={16} className="inline mr-2" />
-                            Animals
+                            {t('searchModals.animals')}
                         </button>
                     </div>
                 )}
@@ -563,8 +573,8 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                     <input
                         type="text"
                         placeholder={searchType === 'users' 
-                            ? "Search by Name or ID (e.g., CT2468)..." 
-                            : "Search by Name or ID (e.g., CT123)..."}
+                            ? t('searchModals.placeholderUsers') 
+                            : t('searchModals.placeholderAnimals')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="flex-grow p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
@@ -585,15 +595,15 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                     {modalTarget === 'breeder' && userProfile && (
                         <div className="border rounded-lg bg-white shadow-sm mb-4">
                             <h4 className="font-bold text-gray-700 p-3 bg-primary/20 border-b">
-                                Your Profile
+                                {t('searchModals.yourProfile')}
                             </h4>
                             <UserResultCard user={userProfile} />
                         </div>
                     )}
-                    {loading ? <div className="text-center text-gray-500">Searching...</div> : results.length > 0 ? (
+                    {loading ? <div className="text-center text-gray-500">{t('searchModals.searching')}</div> : results.length > 0 ? (
                         <div className="border rounded-lg bg-white shadow-sm">
                             <h4 className="font-bold text-gray-700 p-3 bg-gray-50 border-b">
-                                {searchType === 'users' ? `Users (${results.length})` : `Animals (${results.length})`}
+                                {searchType === 'users' ? t('searchModals.usersCount', { count: results.length }) : t('searchModals.animalsCount', { count: results.length })}
                             </h4>
                             {searchType === 'users' 
                                 ? results.map(user => <UserResultCard key={user.id_public} user={user} />)
@@ -602,11 +612,11 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                         </div>
                     ) : hasSearched && !loading ? (
                         <p className="text-center text-gray-500 py-4">
-                            No {searchType === 'users' ? 'users' : 'animals'} found matching your search.
+                            {searchType === 'users' ? t('searchModals.noUsers') : t('searchModals.noAnimals')}
                         </p>
                     ) : (
                         <p className="text-center text-gray-500 py-4">
-                            Enter a name or ID to search for {searchType === 'users' ? 'users' : 'animals'}.
+                            {searchType === 'users' ? t('searchModals.enterUsers') : t('searchModals.enterAnimals')}
                         </p>
                     )}
                 </div>
