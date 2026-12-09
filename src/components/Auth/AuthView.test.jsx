@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../i18n';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AuthView from './AuthView';
 import apiClient from '../../utils/apiClient';

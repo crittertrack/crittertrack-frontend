@@ -126,10 +126,14 @@ describe('computeExpectedOffspring', () => {
     expect(siamese.find((entry) => entry.trait === 'Siamese')).toMatchObject({ probability: 25, gene: 'ch/ch' });
     expect(siamese.find((entry) => entry.trait === 'Siamese (carrier)')).toMatchObject({ probability: 50, gene: 'C/ch' });
 
+    // C/cch x ch/ce gives C/ch, C/ce, cch/ch and cch/ce (25% each). cch is not recessive to ch, so
+    // cch/ch is a visible Burmese and cch/ce a visible Mock Chocolate: no Chinchilla carrier is possible.
     const mixed = computeExpectedOffspring('C/cch', 'ch/ce', 'Fancy Mouse', { includeGenes: true });
-    expect(mixed.find((entry) => entry.trait === 'Chinchilla (carrier)')).toMatchObject({ gene: 'C/cch' });
-    expect(mixed.find((entry) => entry.trait === 'Beige (carrier)')).toMatchObject({ gene: 'C/ce' });
-    expect(mixed.find((entry) => entry.trait === 'Siamese (carrier)')).toMatchObject({ gene: 'C/ch' });
+    expect(mixed.find((entry) => entry.trait === 'Chinchilla (carrier)')).toBeUndefined();
+    expect(mixed.find((entry) => entry.trait === 'Beige (carrier)')).toMatchObject({ probability: 25, gene: 'C/ce' });
+    expect(mixed.find((entry) => entry.trait === 'Siamese (carrier)')).toMatchObject({ probability: 25, gene: 'C/ch' });
+    expect(mixed.find((entry) => entry.trait === 'Burmese')).toMatchObject({ probability: 25, gene: 'cch/ch' });
+    expect(mixed.find((entry) => entry.trait === 'Mock Chocolate')).toMatchObject({ probability: 25, gene: 'cch/ce' });
 
     const albino = computeExpectedOffspring('C/c', 'C/c', 'Fancy Mouse', { includeGenes: true });
     expect(albino.find((entry) => entry.trait === 'Albino')).toMatchObject({ gene: 'c/c' });
@@ -137,19 +141,22 @@ describe('computeExpectedOffspring', () => {
   });
 
   it('shows Fancy Mouse C-locus compound genotypes (e.g. Burmese, Stone, Mock Chocolate)', () => {
-    // Burmese (ch/cch) from ch/cch x ch/cch
+    // Two Burmese (cch/ch) parents: 25% Chinchilla (cch/cch), 50% Burmese (cch/ch), 25% Siamese (ch/ch)
     const burmese = computeExpectedOffspring('ch/cch', 'ch/cch', 'Fancy Mouse', { includeGenes: true });
-    expect(burmese.find((entry) => entry.trait === 'Burmese')).toMatchObject({ probability: 100, gene: 'ch/cch' });
+    expect(burmese.find((entry) => entry.trait === 'Burmese')).toMatchObject({ probability: 50, gene: 'cch/ch' });
+    expect(burmese.find((entry) => entry.trait === 'Chinchilla')).toMatchObject({ probability: 25, gene: 'cch/cch' });
+    expect(burmese.find((entry) => entry.trait === 'Siamese')).toMatchObject({ probability: 25, gene: 'ch/ch' });
 
-    // Stone (cch/cch) from cch/cch x cch/cch
-    const stone = computeExpectedOffspring('cch/cch', 'cch/cch', 'Fancy Mouse', { includeGenes: true });
-    expect(stone.find((entry) => entry.trait === 'Stone')).toMatchObject({ probability: 100, gene: 'cch/cch' });
+    // cch/cch is a Chinchilla, and two of them can only produce Chinchilla
+    const chinchilla = computeExpectedOffspring('cch/cch', 'cch/cch', 'Fancy Mouse', { includeGenes: true });
+    expect(chinchilla.find((entry) => entry.trait === 'Chinchilla')).toMatchObject({ probability: 100, gene: 'cch/cch' });
 
-    // Mock Chocolate (cch/ce) from cch/ce x cch/ce
+    // Two Mock Chocolate (cch/ce) parents: 25% Chinchilla, 50% Mock Chocolate, 25% Beige (ce/ce)
     const mockChoc = computeExpectedOffspring('cch/ce', 'cch/ce', 'Fancy Mouse', { includeGenes: true });
-    expect(mockChoc.find((entry) => entry.trait === 'Mock Chocolate')).toMatchObject({ probability: 100, gene: 'cch/ce' });
+    expect(mockChoc.find((entry) => entry.trait === 'Mock Chocolate')).toMatchObject({ probability: 50, gene: 'cch/ce' });
+    expect(mockChoc.find((entry) => entry.trait === 'Chinchilla')).toMatchObject({ probability: 25, gene: 'cch/cch' });
+    expect(mockChoc.find((entry) => entry.trait === 'Beige')).toMatchObject({ probability: 25, gene: 'ce/ce' });
   });
-});
 
   it('shows Fancy Mouse dominant traits as X/- and carriers as -/x on multi-allele loci', () => {
     const result = computeExpectedOffspring('Ay/a', 'a/a', 'Fancy Mouse', { includeGenes: true });
