@@ -63,9 +63,10 @@ export default function OverviewTab({
 
     const milestoneLabel = eggLaying
         ? ({
-            Mating: 'Pairing',
-            'Birth due': 'Hatch due',
-            Weaning: 'Independence'
+            Mated: 'Paired',
+            Birth: 'Hatched',
+            Weaning: 'Independence',
+            Weaned: 'Independent'
         }[milestone?.label] || milestone?.label)
         : milestone?.label;
 

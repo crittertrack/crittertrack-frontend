@@ -97,9 +97,13 @@ describe('buildTimeline', () => {
 
 describe('nextMilestone', () => {
     const now = new Date('2026-05-10T12:00:00');
-    it('points at the due date for a mated litter', () => {
+    it('points at the due date once the pregnancy is confirmed', () => {
+        const m = nextMilestone({ matingDate: '2026-05-01', pregnancyDate: '2026-05-08', expectedDueDate: '2026-05-22' }, 'mated', now);
+        expect(m).toMatchObject({ label: 'Birth', days: 12 });
+    });
+    it('asks for the pregnancy first while a mated litter has no pregnancy date', () => {
         const m = nextMilestone({ matingDate: '2026-05-01', expectedDueDate: '2026-05-22' }, 'mated', now);
-        expect(m).toMatchObject({ label: 'Birth due', days: 12 });
+        expect(m).toMatchObject({ label: 'Pregnant', date: '2026-05-01' });
     });
     it('points at weaning for a born litter and ends once weaned', () => {
         expect(nextMilestone({ birthDate: '2026-04-20', weaningDate: '2026-05-15' }, 'born', now)).toMatchObject({ label: 'Weaning', days: 5 });
