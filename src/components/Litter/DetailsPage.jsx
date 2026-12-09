@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
 import { ArrowLeft, ArrowRight, Edit, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { deriveStoredStatus } from '../../utils/litterStatus';
@@ -12,26 +13,32 @@ const GalleryTab = React.lazy(() => import('./details/GalleryTab'));
 const FinanceOverviewCard = React.lazy(() => import('../shared/FinanceOverviewCard'));
 
 const TABS = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'genetics', label: 'Genetics & Compatibility' },
-    { id: 'offspring', label: 'Offspring' },
-    { id: 'pedigrees', label: 'Pedigrees' },
-    { id: 'gallery', label: 'Gallery' },
-    { id: 'finances', label: 'Finances' },
+    { id: 'overview' },
+    { id: 'genetics' },
+    { id: 'offspring' },
+    { id: 'pedigrees' },
+    { id: 'gallery' },
+    { id: 'finances' },
 ];
 
-const TabLoading = () => (
+const TabLoading = () => {
+    const { t } = useTranslation();
+    return (
     <div role="status" className="flex items-center justify-center py-10 text-sm text-gray-500 dark:text-dark-text-muted">
-        <Loader2 className="animate-spin mr-2" size={18} /> Loading tab…
+        <Loader2 className="animate-spin mr-2" size={18} /> {t('litters.details.page.loadingTab')}
     </div>
-);
+    );
+};
 
-const TabError = ({ message, onRetry }) => (
+const TabError = ({ message, onRetry }) => {
+    const { t } = useTranslation();
+    return (
     <div role="alert" className="py-8 text-center space-y-3">
         <p className="text-sm text-red-600 dark:text-red-400">{message}</p>
-        <button type="button" onClick={onRetry} className="px-3 py-1.5 rounded border text-sm">Retry</button>
+        <button type="button" onClick={onRetry} className="px-3 py-1.5 rounded border text-sm">{t('litters.details.page.retry')}</button>
     </div>
-);
+    );
+};
 
 const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, breedingLineDefs = [], animalBreedingLines = {}, speciesOptions = [] }) => {
     const { t } = useTranslation();
@@ -59,7 +66,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
         if (!nextLitter) return;
         // Keep the current tab (e.g. Finances) when stepping to the next litter.
         const tab = searchParams.get('tab');
-        const query = tab && TABS.some(t => t.id === tab) ? `?tab=${encodeURIComponent(tab)}` : '';
+        const query = tab && TABS.some(item => item.id === tab) ? `?tab=${encodeURIComponent(tab)}` : '';
         navigate(`/litters/${encodeURIComponent(nextLitter.litter_id_public || nextLitter._id)}${query}`, { state: { litterPreview: nextLitter, litterList } });
     };
     const hasLitterRef = React.useRef(!!litterPreview);
@@ -98,12 +105,12 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             await load();
             window.dispatchEvent(new Event('animals-changed'));
         } catch (err) {
-            if (showModalMessage) showModalMessage('Error', 'Failed to mark as mated.');
+            if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errMated'));
         }
     };
     const handleMarkAsPregnant = async (litter) => {
         if (!litter.damId_public) {
-            if (showModalMessage) showModalMessage('Error', 'This litter has no dam assigned.');
+            if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errNoDam'));
             return;
         }
         const today = new Date().toISOString().split('T')[0];
@@ -115,7 +122,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             await load();
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: litter.damId_public, isPregnant: true, isInMating: false } }));
         } catch (err) {
-            if (showModalMessage) showModalMessage('Error', 'Failed to mark dam as pregnant.');
+            if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errPregnant'));
         }
     };
     const handleMarkAsBorn = async (litter) => {
@@ -125,7 +132,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             try { await apiClient.put(`/animals/${litter.damId_public}`, { isPregnant: false, isNursing: true }); } catch {}
             await load();
         } catch (err) {
-            if (showModalMessage) showModalMessage('Error', 'Failed to mark as born.');
+            if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errBorn'));
         }
     };
     const handleMarkAsWeaned = async (litter) => {
@@ -134,7 +141,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             await apiClient.put(`/litters/${litter._id}`, { weaningDate: today, weaningConfirmed: true });
             await load();
         } catch (err) {
-            if (showModalMessage) showModalMessage('Error', 'Failed to mark as weaned.');
+            if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errWeaned'));
         }
     };
     const handleMarkWeaned = handleMarkAsWeaned;
@@ -157,7 +164,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
 
     const viewAnimal = onViewAnimal || handleViewAnimal;
     const requestedTab = searchParams.get('tab');
-    const activeTab = TABS.some(t => t.id === requestedTab) ? requestedTab : 'overview';
+    const activeTab = TABS.some(item => item.id === requestedTab) ? requestedTab : 'overview';
 
     const load = useCallback(async () => {
         if (!hasLitterRef.current) setLoading(true);
@@ -170,7 +177,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
         } catch (err) {
             console.error('[LitterDetailsPage] Failed to load litter:', err);
             if (err?.response?.status === 404) setNotFound(true);
-            else if (showModalMessage) showModalMessage('Error', 'Failed to load this litter.');
+            else if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errLoadLitter'));
             if (!hasLitterRef.current) setLitter(null);
             return false;
         } finally {
@@ -186,13 +193,13 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
         setOffspringError('');
         try {
             const res = await apiClient.get(`/litters/${encodeURIComponent(ctilid)}/offspring`);
-            if (!Array.isArray(res.data)) throw new Error('The offspring response was invalid.');
+            if (!Array.isArray(res.data)) throw new Error(i18n.t('litters.details.page.errOffspringInvalid'));
             setOffspring(res.data);
             setOffspringStatus('loaded');
             return true;
         } catch (err) {
             console.error('[LitterDetailsPage] Failed to load litter offspring:', err);
-            setOffspringError(err.response?.data?.message || 'Failed to load this litter’s offspring.');
+            setOffspringError(err.response?.data?.message || i18n.t('litters.details.page.errOffspring'));
             setOffspringStatus('error');
             return false;
         }
@@ -209,7 +216,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             return true;
         } catch (err) {
             console.error('[LitterDetailsPage] Failed to load genetics summary:', err);
-            setGeneticsError(err.response?.data?.message || 'Failed to load genetics data.');
+            setGeneticsError(err.response?.data?.message || i18n.t('litters.details.page.errGenetics'));
             setGeneticsStatus('error');
             return false;
         }
@@ -221,13 +228,13 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
         setGalleryError('');
         try {
             const res = await apiClient.get(`/litters/${encodeURIComponent(ctilid)}/gallery`);
-            if (!Array.isArray(res.data)) throw new Error('The gallery response was invalid.');
+            if (!Array.isArray(res.data)) throw new Error(i18n.t('litters.details.page.errGalleryInvalid'));
             setGalleryImages(res.data);
             setGalleryStatus('loaded');
             return true;
         } catch (err) {
             console.error('[LitterDetailsPage] Failed to load litter gallery:', err);
-            setGalleryError(err.response?.data?.message || 'Failed to load this litter’s photos.');
+            setGalleryError(err.response?.data?.message || i18n.t('litters.details.page.errGallery'));
             setGalleryStatus('error');
             return false;
         }
@@ -265,14 +272,14 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
             await apiClient.put(`/litters/${litter._id}`, { isDisplayLitter: next });
         } catch {
             setLitter(prev => ({ ...prev, isDisplayLitter: !next }));
-            if (showModalMessage) showModalMessage('Error', 'Failed to update visibility.');
+            if (showModalMessage) showModalMessage(i18n.t('litters.details.page.error'), i18n.t('litters.details.page.errVisibility'));
         }
     };
 
     const handleUnlinkOffspring = async (animal) => {
         const animalId = animal?.id_public;
         if (!animalId || !litter?._id) {
-            showModalMessage?.('Error', 'Could not unlink this animal because its ID or litter ID is missing.');
+            showModalMessage?.(t('litters.details.page.error'), t('litters.details.page.errUnlinkId'));
             return;
         }
         if (!window.confirm(t('common.removeAnimalFromLitterConfirmation', { name: animal.name || animalId }))) return;
@@ -282,23 +289,23 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                 offspringIds_public: (litter.offspringIds_public || []).filter(id => id !== animalId),
             });
             const refreshed = await refreshLitterAndOffspring();
-            if (refreshed) showModalMessage?.('Success', 'Offspring unlinked from the litter. The animal record was not deleted.');
-            else showModalMessage?.('Error', 'Offspring was unlinked, but the litter views could not be refreshed.');
+            if (refreshed) showModalMessage?.(t('litters.details.page.success'), t('litters.details.page.unlinked'));
+            else showModalMessage?.(t('litters.details.page.error'), t('litters.details.page.unlinkedNoRefresh'));
         } catch (err) {
             console.error('[LitterDetailsPage] Failed to unlink offspring:', err);
-            showModalMessage?.('Error', err.response?.data?.message || 'Failed to unlink offspring from this litter.');
+            showModalMessage?.(t('litters.details.page.error'), err.response?.data?.message || t('litters.details.page.errUnlink'));
         }
     };
 
     if (loading) {
-        return <div className="flex items-center justify-center py-20 text-gray-500"><Loader2 className="animate-spin mr-2" size={20} /> Loading litter…</div>;
+        return <div className="flex items-center justify-center py-20 text-gray-500"><Loader2 className="animate-spin mr-2" size={20} /> {t('litters.details.page.loadingLitter')}</div>;
     }
 
     if (notFound || !litter) {
         return (
             <div className="max-w-3xl mx-auto p-6 text-center space-y-3">
-                <p className="text-gray-700 dark:text-dark-text">{notFound ? 'This litter could not be found.' : 'This litter could not be loaded.'}</p>
-                <button type="button" onClick={() => navigate('/litters')} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-dark-border text-sm">Back to litters</button>
+                <p className="text-gray-700 dark:text-dark-text">{notFound ? t('litters.details.page.notFound') : t('litters.details.page.notLoaded')}</p>
+                <button type="button" onClick={() => navigate('/litters')} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-dark-border text-sm">{t('litters.details.page.backToLitters')}</button>
             </div>
         );
     }
@@ -313,7 +320,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                         onClick={() => navigate('/litters')}
                         className="shrink-0 px-3 py-2 rounded-lg border border-gray-300 dark:border-dark-border text-sm font-medium text-gray-700 dark:text-dark-text hover:bg-gray-50 dark:hover:bg-dark-surface flex items-center gap-1.5"
                     >
-                        <ArrowLeft size={16} /> Back to Overview
+                        <ArrowLeft size={16} /> {t('litters.details.page.backToOverview')}
                     </button>
                     <h1 className="min-w-0 truncate text-lg font-semibold text-gray-900 dark:text-dark-text" data-testid="litter-title">
                         {litter.breedingPairCodeName
@@ -325,44 +332,44 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                     <button
                         type="button"
                         onClick={toggleVisibility}
-                        title={litter.isDisplayLitter ? 'Public — click to make private' : 'Private — click to make public'}
+                        title={litter.isDisplayLitter ? t('litters.details.page.makePrivate') : t('litters.details.page.makePublic')}
                         className={`px-3 py-2 rounded-lg border text-sm font-medium flex items-center gap-1.5 hover:bg-gray-50 dark:hover:bg-dark-surface ${litter.isDisplayLitter ? 'border-green-300 dark:border-green-700 text-green-700 dark:text-green-500' : 'border-gray-300 dark:border-dark-border text-gray-600 dark:text-dark-text-secondary'}`}
                     >
                         {litter.isDisplayLitter ? <Eye size={16} /> : <EyeOff size={16} />}
-                        {litter.isDisplayLitter ? 'Public' : 'Private'}
+                        {litter.isDisplayLitter ? t('litters.details.page.public') : t('litters.details.page.private')}
                     </button>
                     <button
                         type="button"
                         onClick={() => navigate(`/litters/${encodeURIComponent(litter.litter_id_public)}/edit`)}
                         className="px-4 py-2 rounded-lg bg-primary dark:bg-dark-primary text-black text-sm font-medium flex items-center gap-1.5 shadow-sm"
                     >
-                        <Edit size={14} /> Edit litter
+                        <Edit size={14} /> {t('litters.details.page.edit')}
                     </button>
                     {nextLitter && (
                         <button
                             type="button"
                             onClick={goNext}
-                            title={`Next litter (${nextLitter.litter_id_public || ''})`}
-                            aria-label="Next litter"
+                            title={t('litters.details.page.nextTitle', { id: nextLitter.litter_id_public || '' })}
+                            aria-label={t('litters.details.page.next')}
                             className="shrink-0 px-3 py-2 rounded-lg border border-gray-300 dark:border-dark-border text-sm font-medium text-gray-700 dark:text-dark-text hover:bg-gray-50 dark:hover:bg-dark-surface flex items-center gap-1.5"
                         >
-                            Next litter <ArrowRight size={16} />
+                            {t('litters.details.page.next')} <ArrowRight size={16} />
                         </button>
                     )}
                 </div>
             </div>
 
             <div className="flex flex-wrap gap-1 border-b border-gray-200 dark:border-dark-border" role="tablist">
-                {TABS.map(t => (
+                {TABS.map(tab => (
                     <button
-                        key={t.id}
+                        key={tab.id}
                         type="button"
                         role="tab"
-                        aria-selected={activeTab === t.id}
-                        onClick={() => setTab(t.id)}
-                        className={`shrink-0 px-4 py-2 text-sm font-medium -mb-px border-b-2 ${activeTab === t.id ? 'border-primary dark:border-dark-primary text-gray-900 dark:text-dark-text' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700'}`}
+                        aria-selected={activeTab === tab.id}
+                        onClick={() => setTab(tab.id)}
+                        className={`shrink-0 px-4 py-2 text-sm font-medium -mb-px border-b-2 ${activeTab === tab.id ? 'border-primary dark:border-dark-primary text-gray-900 dark:text-dark-text' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700'}`}
                     >
-                        {t.label}
+                        {t(`litters.details.page.tab_${tab.id}`)}
                     </button>
                 ))}
             </div>
@@ -442,9 +449,9 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                             bare
                             toolbarExtra={(
                                 <div className="flex items-center gap-2">
-                                <button type="button" onClick={() => navigate('/reservations')} data-testid="go-to-reservations" className="text-xs px-2 py-1 rounded-lg border border-gray-300 dark:border-dark-text-muted text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover">Reservations</button>
+                                <button type="button" onClick={() => navigate('/reservations')} data-testid="go-to-reservations" className="text-xs px-2 py-1 rounded-lg border border-gray-300 dark:border-dark-text-muted text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover">{t('litters.details.page.reservations')}</button>
                                 <select
-                                    aria-label="Currency"
+                                    aria-label={t('litters.details.page.currency')}
                                     value={localStorage.getItem('budgetCurrency') || 'USD'}
                                     onChange={(e) => { localStorage.setItem('budgetCurrency', e.target.value); window.location.reload(); }}
                                     className="text-sm border rounded px-2 py-1 dark:bg-dark-surface dark:text-dark-text"
