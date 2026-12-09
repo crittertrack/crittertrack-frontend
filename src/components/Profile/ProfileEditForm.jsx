@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
+import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
 import { compressImageToMaxSize as compressImageToMaxSizeShared } from '../../utils/imageCompression';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -14,21 +16,24 @@ import { Capacitor } from '@capacitor/core';
 import { registerNativePush, isNativePushGranted } from '../../utils/nativePush';
 import { breedingLineTextStyle, breedingLineGlyph } from '../../utils/breedingLineColor';
 import { API_BASE_URL } from '../../utils/apiConfig';
+import { getCountryName, US_STATES, getStateName } from '../../utils/locationUtils';
 import { downloadBlob } from '../../utils/nativeDownload';
 import MedicationReminderSettings from './MedicationReminderSettings';
 
-// Short contextual hints for the Settings page-header info button, keyed by tab id.
+// Lesson ids for the Settings page-header info button, keyed by tab id. The visible hint text lives in the
+// profile.edit.tabInfo.<tabId> keys and is rendered inside the component, so it follows the language.
 const SETTINGS_TAB_INFO = {
-    'profile': { lessonId: 'settings-profile', body: <p>Edit your name, avatar, bio, and location. Toggle which name (breeder or personal) is shown publicly. You can also enable <strong>push notifications</strong> here to get real device alerts for messages, requests, and daily animal care/feeding/health reminders • even when the app isn't open.</p> },
-    'info-adoption': { lessonId: 'settings-info-adoption', body: <p>Add species-specific care info and adoption/rehoming policies shown on your public profile.</p> },
-    'directory': { lessonId: 'settings-directory', body: <p>Control whether you're listed in the public Breeder Directory and how you appear there.</p> },
-    'ratings': { lessonId: 'settings-ratings', body: <p>See ratings and reviews other users have left after transactions with you.</p> },
-    'breeding-lines': { lessonId: 'settings-breeding-lines', body: <p>Define and color-code your own breeding line names, used to tag and filter animals across the app.</p> },
-    'appearance-options': { lessonId: 'settings-appearance-options', body: <p>Manage the values you've typed into dropdown fields (like Color) on the Animal form • remove typos or ones you no longer use.</p> },
-    'data': { lessonId: 'settings-data-portability', body: <p>Export or import your CritterTrack data for backup or migration.</p> },
-    'account': { lessonId: 'settings-account', body: <p>Manage your login email, password, and account security settings.</p> },
+    'profile': { lessonId: 'settings-profile' },
+    'info-adoption': { lessonId: 'settings-info-adoption' },
+    'directory': { lessonId: 'settings-directory' },
+    'ratings': { lessonId: 'settings-ratings' },
+    'breeding-lines': { lessonId: 'settings-breeding-lines' },
+    'appearance-options': { lessonId: 'settings-appearance-options' },
+    'data': { lessonId: 'settings-data-portability' },
+    'account': { lessonId: 'settings-account' },
 };
 
+const COUNTRY_CODES = ['US','CA','GB','AU','NZ','DE','FR','IT','HU','ES','NL','SE','NO','DK','CH','BE','AT','PL','CZ','IE','PT','GR','RU','JP','KR','CN','IN','BR','MX','ZA','SG','HK','MY','TH'];
 const STATUS_OPTIONS = ['Pet', 'Growout', 'Breeder', 'Available', 'Booked', 'Retired', 'Deceased', 'Culled', 'Rehomed', 'Unknown']; 
 const DEFAULT_SPECIES_OPTIONS = ['Fancy Mouse', 'Fancy Rat', 'Russian Dwarf Hamster', 'Campbells Dwarf Hamster', 'Chinese Dwarf Hamster', 'Syrian Hamster', 'Guinea Pig'];
 
@@ -38,43 +43,6 @@ const getCountryFlag = (countryCode) => {
     return `fi fi-${countryCode.toLowerCase()}`;
 };
 
-// Get country name from code
-const getCountryName = (countryCode) => {
-    const countryNames = {
-        'US': 'United States', 'CA': 'Canada', 'GB': 'United Kingdom', 'AU': 'Australia',
-        'NZ': 'New Zealand', 'DE': 'Germany', 'FR': 'France', 'IT': 'Italy', 'HU': 'Hungary',
-        'ES': 'Spain', 'NL': 'Netherlands', 'SE': 'Sweden', 'NO': 'Norway',
-        'DK': 'Denmark', 'CH': 'Switzerland', 'BE': 'Belgium', 'AT': 'Austria',
-        'PL': 'Poland', 'CZ': 'Czech Republic', 'IE': 'Ireland', 'PT': 'Portugal',
-        'GR': 'Greece', 'RU': 'Russia', 'JP': 'Japan', 'KR': 'South Korea',
-        'CN': 'China', 'IN': 'India', 'BR': 'Brazil', 'MX': 'Mexico',
-        'ZA': 'South Africa', 'SG': 'Singapore', 'HK': 'Hong Kong', 'MY': 'Malaysia', 'TH': 'Thailand'
-    };
-    return countryNames[countryCode] || countryCode;
-};
-
-const US_STATES = [
-    {code:'AL',name:'Alabama'},{code:'AK',name:'Alaska'},{code:'AZ',name:'Arizona'},{code:'AR',name:'Arkansas'},
-    {code:'CA',name:'California'},{code:'CO',name:'Colorado'},{code:'CT',name:'Connecticut'},{code:'DE',name:'Delaware'},
-    {code:'FL',name:'Florida'},{code:'GA',name:'Georgia'},{code:'HI',name:'Hawaii'},{code:'ID',name:'Idaho'},
-    {code:'IL',name:'Illinois'},{code:'IN',name:'Indiana'},{code:'IA',name:'Iowa'},{code:'KS',name:'Kansas'},
-    {code:'KY',name:'Kentucky'},{code:'LA',name:'Louisiana'},{code:'ME',name:'Maine'},{code:'MD',name:'Maryland'},
-    {code:'MA',name:'Massachusetts'},{code:'MI',name:'Michigan'},{code:'MN',name:'Minnesota'},{code:'MS',name:'Mississippi'},
-    {code:'MO',name:'Missouri'},{code:'MT',name:'Montana'},{code:'NE',name:'Nebraska'},{code:'NV',name:'Nevada'},
-    {code:'NH',name:'New Hampshire'},{code:'NJ',name:'New Jersey'},{code:'NM',name:'New Mexico'},{code:'NY',name:'New York'},
-    {code:'NC',name:'North Carolina'},{code:'ND',name:'North Dakota'},{code:'OH',name:'Ohio'},{code:'OK',name:'Oklahoma'},
-    {code:'OR',name:'Oregon'},{code:'PA',name:'Pennsylvania'},{code:'RI',name:'Rhode Island'},{code:'SC',name:'South Carolina'},
-    {code:'SD',name:'South Dakota'},{code:'TN',name:'Tennessee'},{code:'TX',name:'Texas'},{code:'UT',name:'Utah'},
-    {code:'VT',name:'Vermont'},{code:'VA',name:'Virginia'},{code:'WA',name:'Washington'},{code:'WV',name:'West Virginia'},
-    {code:'WI',name:'Wisconsin'},{code:'WY',name:'Wyoming'},{code:'DC',name:'Washington D.C.'}
-];
-const getStateName = (stateCode) => {
-    if (!stateCode) return '';
-    const found = US_STATES.find(s => s.code === stateCode);
-    return found ? found.name : stateCode;
-};
-
-// Get currency symbol from currency code
 const getCurrencySymbol = (currencyCode) => {
     const currencySymbols = {
         'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'CNY': '¥', 'KRW': '₩',
@@ -100,7 +68,7 @@ const getDonationBadge = (user) => {
         return {
             type: 'diamond',
             icon: <Gem size={16} />,
-            title: 'Monthly Supporter',
+            title: i18n.t('profile.edit.monthlySupporter'),
             className: 'bg-gradient-to-r from-blue-400 to-pink-500 text-white'
         };
     }
@@ -114,7 +82,7 @@ const getDonationBadge = (user) => {
             return {
                 type: 'gift',
                 icon: <Flame size={16} />,
-                title: 'Recent Supporter',
+                title: i18n.t('profile.edit.recentSupporter'),
                 className: 'bg-gradient-to-r from-green-400 to-blue-500 text-white'
             };
         }
@@ -142,14 +110,16 @@ const DonationBadge = ({ user, badge: badgeProp, size = 'sm' }) => {
     );
 };
 
-const ProfileImagePlaceholder = ({ url, onFileChange, disabled }) => (
+const ProfileImagePlaceholder = ({ url, onFileChange, disabled }) => {
+    const { t } = useTranslation();
+    return (
     <div className="flex flex-col items-center space-y-3">
         <div 
             className="w-24 h-24 bg-gray-200 dark:bg-dark-surface rounded-lg flex items-center justify-center text-gray-500 dark:text-dark-text-muted overflow-hidden shadow-inner cursor-pointer" 
             onClick={() => !disabled && document.getElementById('profileImageInput').click()}
         >
             {url ? (
-                <img src={url} alt="Profile" className="w-full h-full object-cover" />
+                <img src={url} alt={t('profile.edit.profile')} className="w-full h-full object-cover" />
             ) : (
                 <User size={50} />
             )}
@@ -168,12 +138,14 @@ const ProfileImagePlaceholder = ({ url, onFileChange, disabled }) => (
             disabled={disabled}
             className="text-sm text-primary hover:text-primary-dark transition duration-150 disabled:opacity-50"
         >
-            {url ? "Change Image" : "Upload Image"}
+            {url ? t('profile.edit.changeImage') : t('profile.edit.uploadImage')}
         </button>
     </div>
-);
+    );
+};
 
 const FormattedTextarea = ({ value, onChange, rows, maxLength, placeholder, disabled, className }) => {
+    const { t } = useTranslation();
     const taRef = useRef(null);
     const applyFormat = (prefix, suffix) => {
         const ta = taRef.current;
@@ -195,12 +167,12 @@ const FormattedTextarea = ({ value, onChange, rows, maxLength, placeholder, disa
                 <button type="button" disabled={disabled}
                     onMouseDown={(e) => { e.preventDefault(); applyFormat('**', '**'); }}
                     className="px-2 py-0.5 text-xs font-bold border border-gray-300 dark:border-dark-text rounded bg-white dark:bg-dark-card-bg hover:bg-gray-100 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text disabled:opacity-40 transition leading-5"
-                    title="Bold (**text**)"
+                    title={t('profile.edit.boldText')}
                 >B</button>
                 <button type="button" disabled={disabled}
                     onMouseDown={(e) => { e.preventDefault(); applyFormat('*', '*'); }}
                     className="px-2 py-0.5 text-xs italic border border-gray-300 dark:border-dark-text rounded bg-white dark:bg-dark-card-bg hover:bg-gray-100 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text disabled:opacity-40 transition leading-5"
-                    title="Italic (*text*)"
+                    title={t('profile.edit.italicText')}
                 >I</button>
             </div>
             <textarea ref={taRef} value={value} onChange={onChange} rows={rows} maxLength={maxLength}
@@ -210,6 +182,7 @@ const FormattedTextarea = ({ value, onChange, rows, maxLength, placeholder, disa
 };
 
 const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCancel, authToken, breedingLineDefs = [], animalBreedingLines = {}, setAnimalBreedingLines, saveBreedingLineDefs, toggleAnimalBreedingLine, BL_PRESETS_APP = [] }) => {
+    const { t } = useTranslation();
     
     const [personalName, setPersonalName] = useState(userProfile.personalName);
     const [breederName, setBreederName] = useState(userProfile.breederName || '');
@@ -335,7 +308,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     const handleDeleteBreedingLine = async (lineId, idx) => {
         const line = localBLDefs.find(l => l.id === lineId);
         if (!line || !line.name) return;
-        if (!window.confirm(`Delete the "${line.name}" breeding line? This will permanently remove it and unassign it from every animal it's currently assigned to.`)) {
+        if (!window.confirm(t('profile.edit.deleteLineConfirm', { name: line.name }))) {
             return;
         }
         setBlDeletingId(lineId);
@@ -347,17 +320,17 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             await saveBreedingLineDefs(resetDefs, cleanedAssignments);
             setAnimalBreedingLines?.(cleanedAssignments);
             setLocalBLDefs(resetDefs);
-            showModalMessage?.('Success', `Breeding line "${line.name}" has been deleted and unassigned from all animals.`);
+            showModalMessage?.(t('profile.edit.success'), `Breeding line "${line.name}" has been deleted and unassigned from all animals.`);
         } catch (error) {
             console.error('Error deleting breeding line:', error);
-            showModalMessage?.('Error', 'Failed to delete breeding line.');
+            showModalMessage?.(t('profile.edit.error'), t('profile.edit.failedToDeleteBreedingLine'));
         } finally {
             setBlDeletingId(null);
         }
     };
 
     const handleDeleteAppearanceOption = async (option) => {
-        if (!window.confirm(`Remove "${option.value}" from your ${option.species} ${option.field} dropdown list? This does not change any animals already using this value.`)) {
+        if (!window.confirm(t('profile.edit.removeOptionConfirm', { value: option.value, species: option.species, field: option.field }))) {
             return;
         }
         setAppearanceOptionDeletingId(option._id);
@@ -365,7 +338,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             await apiClient.delete(`/appearance-options/${option._id}`);
             setAppearanceOptions(prev => prev.filter(o => o._id !== option._id));
         } catch (error) {
-            showModalMessage('Error', error.response?.data?.message || 'Failed to remove option.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToRemoveOption'));
         } finally {
             setAppearanceOptionDeletingId(null);
         }
@@ -429,7 +402,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                 setPushSubscribed(true);
             }
         } catch (err) {
-            showModalMessage('Error', err.message || 'Failed to update push notification settings.');
+            showModalMessage(t('profile.edit.error'), err.message || t('profile.edit.failedToUpdatePushNotification'));
         } finally {
             setPushBusy(false);
         }
@@ -441,7 +414,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             await apiClient.put('/push/preferences', { [categoryId]: value });
         } catch (err) {
             setPushPreferences(prev => ({ ...prev, [categoryId]: !value }));
-            showModalMessage('Error', 'Failed to save that preference.');
+            showModalMessage(t('profile.edit.error'), t('profile.edit.failedToSaveThatPreference'));
         }
     };
 
@@ -529,7 +502,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                 const ext = mime === 'image/png' ? '.png' : '.jpg';
                 const compressedFile = new File([compressedBlob], `${baseName}${ext}`, { type: mime });
                 if (compressedBlob.size > 200 * 1024) {
-                    showModalMessage('Image Compression', 'Image was compressed but remains larger than 200KB. Consider using a smaller image for faster uploads.');
+                    showModalMessage(t('profile.edit.imageCompression'), t('profile.edit.imageWasCompressedButRemains'));
                 }
                 setProfileImageFile(compressedFile);
                 setProfileImageURL(URL.createObjectURL(compressedFile));
@@ -592,7 +565,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     }
                 } catch (uploadErr) {
                     console.error('Profile image upload failed:', uploadErr?.response?.data || uploadErr.message);
-                    showModalMessage('Image Upload', 'Upload endpoint failed • will attempt fallback save (file included in profile PUT).');
+                    showModalMessage(t('profile.edit.imageUpload'), t('profile.edit.uploadFallback'));
                 }
             }
 
@@ -615,7 +588,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     if (onSaveSuccess) await onSaveSuccess(updatedUser);
                 } catch (fmErr) {
                     console.error('Profile multipart PUT failed:', fmErr?.response?.data || fmErr.message);
-                    showModalMessage('Error', 'Failed to save profile with image. See console/network logs for details.');
+                    showModalMessage(t('profile.edit.error'), t('profile.edit.failedToSaveProfileWith'));
                     throw fmErr;
                 }
             } else {
@@ -623,12 +596,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                 const updatedUser = resp?.data?.user || resp?.data || null;
                 if (onSaveSuccess) await onSaveSuccess(updatedUser);
             }
-            showModalMessage('Success', 'Profile information updated successfully.');
+            showModalMessage(t('profile.edit.success'), t('profile.edit.profileInformationUpdatedSuccessfully'));
             // If onSaveSuccess wasn't called with an updatedUser above, call it now without args
             if (onSaveSuccess) await onSaveSuccess(); 
         } catch (error) {
             console.error('Profile Update Error:', error.response?.data || error.message);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to update profile information.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToUpdateProfileInformation'));
         } finally {
             setProfileLoading(false);
         }
@@ -639,10 +612,10 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
         setBreederInfoLoading(true);
         try {
             await apiClient.put('/users/profile', { breederInfo });
-            showModalMessage('Success', 'Info & Adoption page saved successfully.');
+            showModalMessage(t('profile.edit.success'), t('profile.edit.infoAdoptionPageSavedSuccessfully'));
             if (onSaveSuccess) await onSaveSuccess();
         } catch (error) {
-            showModalMessage('Error', error.response?.data?.message || 'Failed to save Info & Adoption content.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToSaveInfoAdoption'));
         } finally {
             setBreederInfoLoading(false);
         }
@@ -651,13 +624,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     const handleEmailUpdate = async (e) => {
         e.preventDefault();
         if (email === userProfile.email) {
-            showModalMessage('Info', 'Email is already set to this value.');
+            showModalMessage(t('profile.edit.info'), t('profile.edit.emailIsAlreadySetTo'));
             return;
         }
         setSecurityLoading(true);
         try {
             await apiClient.put('/auth/change-email', { newEmail: email });
-            showModalMessage('Email Changed', 'Your email has been updated. You may need to log in again with the new email.');
+            showModalMessage(t('profile.edit.emailChanged'), t('profile.edit.yourEmailHasBeenUpdated'));
             setRecoveryEmailPending(false);
             setRecoveryEmailCode('');
             if (email.trim().toLowerCase() === recoveryEmail.trim().toLowerCase()) {
@@ -667,7 +640,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             await onSaveSuccess(); 
         } catch (error) {
             console.error('Email Update Error:', error.response?.data || error.message);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to update email address.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToUpdateEmailAddress'));
             setEmail(userProfile.email); 
         } finally {
             setSecurityLoading(false);
@@ -677,23 +650,23 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     const handlePasswordUpdate = async (e) => {
         e.preventDefault();
         if (!currentPassword || !newPassword || !confirmNewPassword) {
-            showModalMessage('Warning', 'All password fields are required to change your password.');
+            showModalMessage(t('profile.edit.warning'), t('profile.edit.allPasswordFieldsAreRequired'));
             return;
         }
         if (newPassword !== confirmNewPassword) {
-            showModalMessage('Warning', 'New password and confirmation do not match.');
+            showModalMessage(t('profile.edit.warning'), t('profile.edit.newPasswordAndConfirmationDo'));
             return;
         }
         setPasswordLoading(true);
         try {
             await apiClient.put('/auth/change-password', { currentPassword, newPassword });
-            showModalMessage('Success', 'Your password has been changed successfully. You will need to re-login with the new password.');
+            showModalMessage(t('profile.edit.success'), t('profile.edit.yourPasswordHasBeenChanged'));
             setCurrentPassword('');
             setNewPassword('');
             setConfirmNewPassword('');
         } catch (error) {
             console.error('Password Update Error:', error.response?.data || error.message);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to change password. Check your current password.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToChangePasswordCheck'));
         } finally {
             setPasswordLoading(false);
         }
@@ -710,10 +683,10 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setRecoveryEmailPending(true);
             setRecoveryEmailCode('');
             setRecoveryEmailPassword('');
-            showModalMessage('Verification Sent', response.data?.message || 'Check the recovery email address for a verification code.');
+            showModalMessage(t('profile.edit.verificationSent'), response.data?.message || t('profile.edit.checkTheRecoveryEmailAddress'));
         } catch (error) {
             console.error('Recovery email request error:', error.response?.data || error.message);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to send a recovery email verification code.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToSendARecovery'));
         } finally {
             setRecoveryEmailLoading(false);
         }
@@ -730,11 +703,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setRecoveryEmailPending(false);
             setRecoveryEmailPassword('');
             setRecoveryEmailCode('');
-            showModalMessage('Recovery Email Verified', 'Your recovery email is ready to use for sign-in email recovery.');
+            showModalMessage(t('profile.edit.recoveryEmailVerified'), t('profile.edit.yourRecoveryEmailIsReady'));
             if (onSaveSuccess) await onSaveSuccess({ recoveryEmail: verifiedEmail, recoveryEmailVerified: true });
         } catch (error) {
             console.error('Recovery email verification error:', error.response?.data || error.message);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to verify the recovery email.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToVerifyTheRecovery'));
         } finally {
             setRecoveryEmailLoading(false);
         }
@@ -749,13 +722,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
         setDeleteLoading(true);
         try {
             await apiClient.delete('/users/account');
-            showModalMessage('Account Deleted', 'Your account and all data have been permanently deleted.');
+            showModalMessage(t('profile.edit.accountDeleted'), t('profile.edit.yourAccountAndAllData'));
             // Clear token and redirect to home
             localStorage.removeItem('authToken');
             window.location.href = '/';
         } catch (error) {
             console.error('Account Deletion Error:', error.response?.data || error.message);
-            showModalMessage('Error', error.response?.data?.message || 'Failed to delete account.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToDeleteAccount'));
             setShowDeleteConfirm(false);
         } finally {
             setDeleteLoading(false);
@@ -791,7 +764,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             const filename = exportFormat === 'csv' ? `crittertrack_export_${ts}.zip` : exportFormat === 'xlsx' ? `crittertrack_export_${ts}.xlsx` : `crittertrack_export_${ts}.json`;
             await downloadBlob(blob, filename);
         } catch (err) {
-            showModalMessage('Export Failed', err.message);
+            showModalMessage(t('profile.edit.exportFailed'), err.message);
         } finally {
             setExportLoading(false);
         }
@@ -807,7 +780,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             const blob = await response.blob();
             await downloadBlob(blob, 'crittertrack_template.xlsx');
         } catch (err) {
-            showModalMessage('Template Download Failed', err.message);
+            showModalMessage(t('profile.edit.templateDownloadFailed'), err.message);
         } finally {
             setExportLoading(false);
         }
@@ -845,7 +818,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setImportSectionActions(sectionDefaults);
             setImportConflictsExpanded({});
         } catch (err) {
-            showModalMessage('Parse Failed', err.response?.data?.message || err.message);
+            showModalMessage(t('profile.edit.parseFailed'), err.response?.data?.message || err.message);
         } finally {
             setImportLoading(false);
         }
@@ -864,7 +837,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setImportPreview(null);
             setImportFile(null);
         } catch (err) {
-            showModalMessage('Import Failed', err.response?.data?.message || err.message);
+            showModalMessage(t('profile.edit.importFailed'), err.response?.data?.message || err.message);
         } finally {
             setImportConfirmLoading(false);
         }
@@ -909,7 +882,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setAppearanceOptions(prev => prev.map(o => o._id === option._id ? { ...o, value: res.data.value } : o));
             setEditingOptionId(null);
         } catch (error) {
-            showModalMessage('Error', error.response?.data?.message || 'Failed to rename option.');
+            showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToRenameOption'));
         } finally {
             setAppearanceOptionSavingId(null);
         }
@@ -920,10 +893,10 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             <div className="flex justify-between items-center mb-6 border-b dark:border-dark-text pb-4">
                 <h2 className="text-3xl font-bold text-gray-800 dark:text-dark-text flex items-center">
                     <Settings size={24} className="mr-3 text-primary-dark" />
-                    Edit Profile
+                    {t('profile.edit.editProfile')}
                     {SETTINGS_TAB_INFO[activeTab] && (
-                        <InfoButton title="Settings" lessonId={SETTINGS_TAB_INFO[activeTab].lessonId} className="ml-2">
-                            {SETTINGS_TAB_INFO[activeTab].body}
+                        <InfoButton title={t('profile.edit.settings')} lessonId={SETTINGS_TAB_INFO[activeTab].lessonId} className="ml-2">
+                            {activeTab === 'profile' ? <p>{t('profile.edit.tabInfo.profileBefore')} <strong>{t('profile.edit.tabInfo.profilePush')}</strong> {t('profile.edit.tabInfo.profileAfter')}</p> : <p>{t(`profile.edit.tabInfo.${activeTab}`)}</p>}
                         </InfoButton>
                     )}
                 </h2>
@@ -939,14 +912,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             {/* Settings Tabs */}
             <div className="flex flex-wrap border-b border-gray-200 dark:border-dark-border mb-6">
                 {[
-                    { id: 'profile',         label: 'Profile' },
-                    { id: 'info-adoption',   label: 'Info & Adoption' },
-                    { id: 'directory',       label: 'Breeder Settings' },
-                    { id: 'ratings',         label: 'Ratings' },
-                    { id: 'breeding-lines',  label: 'Breeding Lines' },
-                    { id: 'appearance-options', label: 'Dropdown Lists' },
-                    { id: 'data',            label: 'Data Portability' },
-                    { id: 'account',         label: 'Account' },
+                    { id: 'profile',         label: t('profile.edit.profile') },
+                    { id: 'info-adoption',   label: t('profile.edit.infoAdoption') },
+                    { id: 'directory',       label: t('profile.edit.breederSettings') },
+                    { id: 'ratings',         label: t('profile.edit.ratings') },
+                    { id: 'breeding-lines',  label: t('profile.edit.breedingLines') },
+                    { id: 'appearance-options', label: t('profile.edit.dropdownLists') },
+                    { id: 'data',            label: t('profile.edit.dataPortability') },
+                    { id: 'account',         label: t('profile.edit.account') },
                 ].map(tab => (
                     <NavLink 
                         key={tab.id} 
@@ -961,7 +934,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
             {activeTab === 'profile' && <>
             <form id="profile-info-form" onSubmit={handleProfileUpdate} className="space-y-6 mb-4 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Public Profile Information</h3>
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.publicProfileInformation')}</h3>
                 
                 <div data-tutorial-target="profile-image-upload">
                     <ProfileImagePlaceholder 
@@ -973,20 +946,20 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                 <div className="space-y-4 min-w-0">
                     <div data-tutorial-target="name-fields" className="space-y-4">
-                        <input type="text" name="personalName" placeholder="Personal Name *" value={personalName} onChange={(e) => setPersonalName(e.target.value)} required 
+                        <input type="text" name="personalName" placeholder={t('profile.edit.personalName')} value={personalName} onChange={(e) => setPersonalName(e.target.value)} required 
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={profileLoading} />
-                        <input type="text" name="breederName" placeholder="Breeder Name (Optional)" value={breederName} onChange={(e) => setBreederName(e.target.value)}
+                        <input type="text" name="breederName" placeholder={t('profile.edit.breederNameOptional')} value={breederName} onChange={(e) => setBreederName(e.target.value)}
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={profileLoading} />
                     </div>
                     <div data-tutorial-target="website-country-fields" className="space-y-4">
-                        <input type="url" name="websiteURL" placeholder="Website URL (Optional) e.g., https://example.com" value={websiteURL} onChange={(e) => setWebsiteURL(e.target.value)}
+                        <input type="url" name="websiteURL" placeholder={t('profile.edit.websiteUrlOptionalEG')} value={websiteURL} onChange={(e) => setWebsiteURL(e.target.value)}
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={profileLoading} />
-                        <input type="url" name="socialMediaURL" placeholder="Social Media Link (Optional) e.g., https://instagram.com/yourpage" value={socialMediaURL} onChange={(e) => setSocialMediaURL(e.target.value)}
+                        <input type="url" name="socialMediaURL" placeholder={t('profile.edit.socialMediaLinkOptionalE')} value={socialMediaURL} onChange={(e) => setSocialMediaURL(e.target.value)}
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={profileLoading} />
                     
                         <textarea 
                             name="bio" 
-                            placeholder="Bio (Optional) - Tell other breeders about yourself and your breeding program" 
+                            placeholder={t('profile.edit.bioOptionalTellOtherBreeders')} 
                             value={bio} 
                             onChange={(e) => {
                                 const val = e.target.value;
@@ -1002,47 +975,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                         <select value={country} onChange={(e) => { setCountry(e.target.value); if (e.target.value !== 'US') setUsState(''); }}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={profileLoading}>
-                        <option value="">Select Country (Optional)</option>
-                        <option value="US">United States</option>
-                        <option value="CA">Canada</option>
-                        <option value="GB">United Kingdom</option>
-                        <option value="AU">Australia</option>
-                        <option value="NZ">New Zealand</option>
-                        <option value="DE">Germany</option>
-                        <option value="FR">France</option>
-                        <option value="IT">Italy</option>
-                        <option value="HU">Hungary</option>
-                        <option value="ES">Spain</option>
-                        <option value="NL">Netherlands</option>
-                        <option value="SE">Sweden</option>
-                        <option value="NO">Norway</option>
-                        <option value="DK">Denmark</option>
-                        <option value="CH">Switzerland</option>
-                        <option value="BE">Belgium</option>
-                        <option value="AT">Austria</option>
-                        <option value="PL">Poland</option>
-                        <option value="CZ">Czech Republic</option>
-                        <option value="IE">Ireland</option>
-                        <option value="PT">Portugal</option>
-                        <option value="GR">Greece</option>
-                        <option value="RU">Russia</option>
-                        <option value="JP">Japan</option>
-                        <option value="KR">South Korea</option>
-                        <option value="CN">China</option>
-                        <option value="IN">India</option>
-                        <option value="BR">Brazil</option>
-                        <option value="MX">Mexico</option>
-                        <option value="ZA">South Africa</option>
-                        <option value="SG">Singapore</option>
-                        <option value="HK">Hong Kong</option>
-                        <option value="MY">Malaysia</option>
-                        <option value="TH">Thailand</option>
+                        <option value="">{t('profile.edit.selectCountryOptional')}</option>
+                        {COUNTRY_CODES.map(code => <option key={code} value={code}>{getCountryName(code)}</option>)}
                         </select>
 
                         {country === 'US' && (
                             <select value={usState} onChange={(e) => setUsState(e.target.value)}
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition box-border mt-2" disabled={profileLoading}>
-                                <option value="">Select State (Optional)</option>
+                                <option value="">{t('profile.edit.selectStateOptional')}</option>
                                 {US_STATES.map(s => (
                                     <option key={s.code} value={s.code}>{s.name}</option>
                                 ))}
@@ -1051,40 +991,40 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     </div>
 
                     <div data-tutorial-target="public-visibility-checkboxes" className="pt-2 space-y-2">
-                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text pt-2 border-t border-gray-200 dark:border-dark-border">Public Profile Visibility:</h4>
+                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text pt-2 border-t border-gray-200 dark:border-dark-border">{t('profile.edit.publicProfileVisibility')}</h4>
                         
                         <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                             <input type="checkbox" checked={showPersonalName} onChange={(e) => setShowPersonalName(e.target.checked)} 
                                 className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                            <span>Display <strong>Personal Name</strong> on your public profile card.</span>
+                            <span><Trans i18nKey="profile.edit.rich212" components={{ b: <strong /> }} /></span>
                         </label>
                         
                         {breederName && (
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                                 <input type="checkbox" checked={showBreederName} onChange={(e) => setShowBreederName(e.target.checked)} 
                                     className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                                <span>Display <strong>Breeder Name</strong> on your public profile card.</span>
+                                <span><Trans i18nKey="profile.edit.rich213" components={{ b: <strong /> }} /></span>
                             </label>
                         )}
                         
                         <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                             <input type="checkbox" checked={showEmailPublic} onChange={(e) => setShowEmailPublic(e.target.checked)} 
                                 className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                            <span>Display <strong>Email Address</strong> on your public profile card.</span>
+                            <span><Trans i18nKey="profile.edit.rich214" components={{ b: <strong /> }} /></span>
                         </label>
                         
                         {websiteURL && (
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                                 <input type="checkbox" checked={showWebsiteURL} onChange={(e) => setShowWebsiteURL(e.target.checked)} 
                                     className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                                <span>Display <strong>Website URL</strong> on your public profile card.</span>
+                                <span><Trans i18nKey="profile.edit.rich215" components={{ b: <strong /> }} /></span>
                             </label>
                         )}
                         {socialMediaURL && (
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                                 <input type="checkbox" checked={showSocialMediaURL} onChange={(e) => setShowSocialMediaURL(e.target.checked)} 
                                     className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                                <span>Display <strong>Social Media Link</strong> on your public profile card.</span>
+                                <span><Trans i18nKey="profile.edit.rich216" components={{ b: <strong /> }} /></span>
                             </label>
                         )}
                         
@@ -1092,34 +1032,34 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                                 <input type="checkbox" checked={showBio} onChange={(e) => setShowBio(e.target.checked)} 
                                     className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                                <span>Display <strong>Bio</strong> on your public profile card.</span>
+                                <span><Trans i18nKey="profile.edit.rich217" components={{ b: <strong /> }} /></span>
                             </label>
                         )}
                         <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                             <input type="checkbox" checked={showStatsTab} onChange={(e) => setShowStatsTab(e.target.checked)} 
                                 className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                            <span>Show <strong>Stats</strong> tab on your public profile.</span>
+                            <span><Trans i18nKey="profile.edit.rich218" components={{ b: <strong /> }} /></span>
                         </label>
                     </div>
 
                     <div data-tutorial-target="messaging-preferences" className="pt-4 space-y-2 border-t border-gray-200 dark:border-dark-border">
-                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text">Messaging Preferences:</h4>
+                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text">{t('profile.edit.messagingPreferences')}</h4>
                         
                         <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                             <input type="checkbox" checked={allowMessages} onChange={(e) => setAllowMessages(e.target.checked)} 
                                 className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
-                            <span>Allow other breeders to message me</span>
+                            <span>{t('profile.edit.allowOtherBreedersToMessage')}</span>
                         </label>
                     </div>
 
                     <div data-tutorial-target="push-notifications" className="pt-4 space-y-3 border-t border-gray-200 dark:border-dark-border">
-                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text">Push Notifications:</h4>
+                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text">{t('profile.edit.pushNotifications')}</h4>
                         {!pushSupported ? (
-                            <p className="text-sm text-gray-500 dark:text-dark-text-muted">Not supported in this browser. On iPhone/iPad, add CritterTrack to your Home Screen first (Share → Add to Home Screen), then try again from there.</p>
+                            <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('profile.edit.notSupportedInThisBrowser')}</p>
                         ) : (
                             <>
                                 {isNativePlatform && pushSubscribed ? (
-                                    <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Push notifications are enabled on this device. To disable them, use this device's system notification settings for CritterTrack.</p>
+                                    <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.pushNotificationsAreEnabledOn')}</p>
                                 ) : (
                                     <button
                                         type="button"
@@ -1127,12 +1067,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         disabled={pushBusy}
                                         className={`text-sm font-medium px-3 py-1.5 rounded-md ${pushSubscribed ? 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text hover:bg-gray-300' : 'bg-primary-dark text-white hover:bg-primary-darker'}`}
                                     >
-                                        {pushBusy ? 'Please wait…' : pushSubscribed ? 'Disable push notifications on this device' : 'Enable push notifications on this device'}
+                                        {pushBusy ? t('profile.edit.pleaseWait') : pushSubscribed ? t('profile.edit.disablePush') : t('profile.edit.enablePush')}
                                     </button>
                                 )}
                                 {pushSubscribed && (
                                     <div className="space-y-2 pl-2">
-                                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Choose what you want to be notified about:</p>
+                                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.chooseWhatYouWantTo')}</p>
                                         {pushCategories.map((cat) => (
                                             <label key={cat.id} className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                                                 <input type="checkbox" checked={pushPreferences[cat.id] !== false}
@@ -1149,8 +1089,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     </div>
 
                     <div data-tutorial-target="email-notifications" className="pt-4 space-y-3 border-t border-gray-200 dark:border-dark-border">
-                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text">Email Notifications:</h4>
-                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Choose what types of notifications to receive via email:</p>
+                        <h4 className="text-base font-medium text-gray-800 dark:text-dark-text">{t('profile.edit.emailNotifications')}</h4>
+                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.chooseWhatTypesOfNotifications')}</p>
                         
                         <div className="space-y-2 pl-2">
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
@@ -1163,7 +1103,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="text-primary-dark focus:ring-primary-dark" 
                                     disabled={profileLoading} 
                                 />
-                                <span><strong>None</strong> - Don't send me email notifications</span>
+                                <span><Trans i18nKey="profile.edit.rich219" components={{ b: <strong /> }} /></span>
                             </label>
                             
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
@@ -1176,7 +1116,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="text-primary-dark focus:ring-primary-dark" 
                                     disabled={profileLoading} 
                                 />
-                                <span><strong>Requests Only</strong> - Send breeder requests, transfers, and breeding requests</span>
+                                <span><Trans i18nKey="profile.edit.rich220" components={{ b: <strong /> }} /></span>
                             </label>
                             
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
@@ -1189,7 +1129,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="text-primary-dark focus:ring-primary-dark" 
                                     disabled={profileLoading} 
                                 />
-                                <span><strong>Messages Only</strong> - Send new messages from other breeders</span>
+                                <span><Trans i18nKey="profile.edit.rich221" components={{ b: <strong /> }} /></span>
                             </label>
                             
                             <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary dark:text-dark-text-secondary">
@@ -1202,7 +1142,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="text-primary-dark focus:ring-primary-dark" 
                                     disabled={profileLoading} 
                                 />
-                                <span><strong>All</strong> - Send all notifications by email</span>
+                                <span><Trans i18nKey="profile.edit.rich222" components={{ b: <strong /> }} /></span>
                             </label>
                         </div>
                     </div>
@@ -1214,24 +1154,24 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     className="bg-accent hover:bg-accent/90 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 flex items-center justify-center disabled:opacity-50"
                 >
                     {profileLoading ? <Loader2 className="animate-spin mr-2" size={20} /> : <Save size={20} className="mr-2" />}
-                    Save Profile Info
+                    {t('profile.edit.saveProfileInfo')}
                 </button>
             </div>
             </>}
 
             {activeTab === 'info-adoption' && <>
             <form onSubmit={handleBreederInfoSave} className="space-y-4 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Info &amp; Adoption</h3>
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted">Shown on your public profile under the <strong>Info &amp; Adoption</strong> tab. Leave fields blank to hide them.</p>
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.infoAdoption')}</h3>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted"><Trans i18nKey="profile.edit.shownOnProfile" components={{ b: <strong /> }} /></p>
                 {[
-                    { key: 'aboutProgram',       label: 'About My Program / Breeding Goals' },
-                    { key: 'adoptionRules',      label: 'Adoption / Rehoming Rules' },
-                    { key: 'enclosureCare',      label: 'Enclosure / Enclosure Care Requirements' },
-                    { key: 'routineCare',        label: 'Routine Care (Food, Medical, etc.)' },
-                    { key: 'healthGuarantee',    label: 'Health Guarantee' },
-                    { key: 'waitlistInfo',       label: 'Waitlist and Booking Info' },
-                    { key: 'pricingNotes',       label: 'Pricing / Fee Notes' },
-                    { key: 'contactPreferences', label: 'Contact Preferences' },
+                    { key: 'aboutProgram',       label: t('profile.edit.info_aboutProgram') },
+                    { key: 'adoptionRules',      label: t('profile.edit.info_adoptionRules') },
+                    { key: 'enclosureCare',      label: t('profile.edit.info_enclosureCare') },
+                    { key: 'routineCare',        label: t('profile.edit.info_routineCare') },
+                    { key: 'healthGuarantee',    label: t('profile.edit.info_healthGuarantee') },
+                    { key: 'waitlistInfo',       label: t('profile.edit.info_waitlistInfo') },
+                    { key: 'pricingNotes',       label: t('profile.edit.info_pricingNotes') },
+                    { key: 'contactPreferences', label: t('profile.edit.info_contactPreferences') },
                 ].map(({ key, label }) => (
                     <div key={key}>
                         <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{label}</label>
@@ -1252,8 +1192,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                 <div className="border-t border-gray-200 dark:border-dark-border pt-4">
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">Custom Fields</h4>
-                            <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-0.5">Add your own sections with custom titles. Up to 10 fields.</p>
+                            <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('profile.edit.customFields')}</h4>
+                            <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-0.5">{t('profile.edit.addYourOwnSectionsWith')}</p>
                         </div>
                         {breederInfo.customFields.length < 10 && (
                             <button
@@ -1281,7 +1221,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             setBreederInfo(v => ({ ...v, customFields: updated }));
                                         }}
                                         maxLength="100"
-                                        placeholder="Section title (e.g. Transport Policy)"
+                                        placeholder={t('profile.edit.sectionTitleEGTransport')}
                                         className="flex-1 p-2 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition box-border"
                                         disabled={breederInfoLoading}
                                     />
@@ -1293,7 +1233,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             setBreederInfo(v => ({ ...v, customFields: updated }));
                                         }}
                                         className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition rounded"
-                                        title="Remove field"
+                                        title={t('profile.edit.removeField')}
                                     >
                                         <X size={16} />
                                     </button>
@@ -1338,11 +1278,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
             {activeTab === 'ratings' && <>
             <div className="p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 mb-4">Ratings Received</h3>
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 mb-4">{t('profile.edit.ratingsReceived')}</h3>
                 {myReceivedRatingsLoading ? (
                     <div className="flex justify-center py-8"><Loader2 className="animate-spin" size={28} /></div>
                 ) : !myReceivedRatings || myReceivedRatings.count === 0 ? (
-                    <p className="text-gray-500 dark:text-dark-text-muted text-sm py-4 text-center">No ratings yet.</p>
+                    <p className="text-gray-500 dark:text-dark-text-muted text-sm py-4 text-center">{t('profile.edit.noRatingsYet')}</p>
                 ) : (
                     <>
                         <div className="flex items-center gap-4 mb-6 p-4 bg-white dark:bg-dark-card-bg rounded-lg border dark:border-dark-text">
@@ -1387,9 +1327,9 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
             {activeTab === 'breeding-lines' && (
                 <div className="p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface space-y-5">
-                    <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 flex items-center gap-1.5"><TableOfContents size={16} className="flex-shrink-0 text-gray-400 dark:text-dark-text-muted" /> Breeding Lines</h3>
+                    <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 flex items-center gap-1.5"><TableOfContents size={16} className="flex-shrink-0 text-gray-400 dark:text-dark-text-muted" /> {t('profile.edit.breedingLines')}</h3>
                     <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Define up to 10 personal breeding lines. These are private and only visible to you. Assign them to animals in the animal&apos;s detail view under the Identification tab.</p>
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">Toggle a line off to hide it everywhere without losing its assignments, or delete it to permanently remove it and unassign it from every animal.</p>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.edit.toggleALineOffTo')}</p>
                     <div className="space-y-3">
                         {localBLDefs.map((line, idx) => {
                             const isEnabled = line.enabled !== false;
@@ -1432,7 +1372,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             disabled={blDeletingId === line.id}
                                             onClick={() => handleDeleteBreedingLine(line.id, idx)}
                                             className="p-1.5 rounded-full text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 flex-shrink-0 disabled:opacity-50"
-                                            title="Delete line and unassign from all animals"
+                                            title={t('profile.edit.deleteLineAndUnassignFrom')}
                                         >
                                             {blDeletingId === line.id ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />}
                                         </button>
@@ -1456,7 +1396,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     setTimeout(() => setBlSaved(false), 3000);
                                 } catch (err) {
                                     setBlSaving(false);
-                                    showModalMessage?.('Error', err?.response?.data?.message || 'Failed to save breeding lines.');
+                                    showModalMessage?.(t('profile.edit.error'), err?.response?.data?.message || t('profile.edit.failedToSaveBreedingLines'));
                                 }
                             }}
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-5 rounded-lg shadow-md transition duration-150 flex items-center gap-2 disabled:opacity-50"
@@ -1471,17 +1411,15 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
             {activeTab === 'appearance-options' && (
                 <div className="p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface space-y-4">
-                    <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Dropdown Lists</h3>
+                    <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.dropdownLists')}</h3>
                     <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                        Values you've typed into dropdown-style fields (like Color) on the Animal form get saved here per species, so they're
-                        suggested again next time. Rename a typo to fix it everywhere (including any animals already using it), or remove a
-                        value you no longer want suggested.
+                        {t('profile.edit.valuesYouVeTypedInto')}
                     </p>
 
                     {appearanceOptionsLoading ? (
                         <div className="flex justify-center py-8"><Loader2 className="animate-spin" size={28} /></div>
                     ) : appearanceOptions.length === 0 ? (
-                        <p className="text-gray-500 dark:text-dark-text-muted text-sm py-4 text-center">No saved dropdown values yet.</p>
+                        <p className="text-gray-500 dark:text-dark-text-muted text-sm py-4 text-center">{t('profile.edit.noSavedDropdownValuesYet')}</p>
                     ) : (
                         <>
                             {/* Species/field pickers keep this to one small list at a time instead of dumping everything at once */}
@@ -1501,7 +1439,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     onChange={(e) => setAoField(e.target.value)}
                                     className="p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary"
                                 >
-                                    <option value="">All fields</option>
+                                    <option value="">{t('profile.edit.allFields')}</option>
                                     {aoFieldList.map(f => (
                                         <option key={f} value={f} className="capitalize">{f}</option>
                                     ))}
@@ -1510,13 +1448,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     type="text"
                                     value={aoSearch}
                                     onChange={(e) => setAoSearch(e.target.value)}
-                                    placeholder="Search values..."
+                                    placeholder={t('profile.edit.searchValues')}
                                     className="flex-1 min-w-[160px] p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg text-sm focus:ring-primary focus:border-primary"
                                 />
                             </div>
 
                             {filteredAppearanceOptions.length === 0 ? (
-                                <p className="text-gray-500 dark:text-dark-text-muted text-sm py-4 text-center">No values match your filters.</p>
+                                <p className="text-gray-500 dark:text-dark-text-muted text-sm py-4 text-center">{t('profile.edit.noValuesMatchYourFilters')}</p>
                             ) : (
                                 <div className="border dark:border-dark-border rounded-lg divide-y dark:divide-dark-border max-h-[28rem] overflow-y-auto">
                                     {filteredAppearanceOptions.map(opt => (
@@ -1544,23 +1482,23 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                     <>
                                                         <button type="button" disabled={appearanceOptionSavingId === opt._id}
                                                             onClick={() => handleRenameAppearanceOption(opt)}
-                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-green-600 transition disabled:opacity-50" title="Save">
+                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-green-600 transition disabled:opacity-50" title={t('profile.edit.save')}>
                                                             {appearanceOptionSavingId === opt._id ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
                                                         </button>
                                                         <button type="button" onClick={() => setEditingOptionId(null)}
-                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-600 transition" title="Cancel">
+                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-600 transition" title={t('profile.edit.cancel')}>
                                                             <X size={14} />
                                                         </button>
                                                     </>
                                                 ) : (
                                                     <>
                                                         <button type="button" onClick={() => { setEditingOptionId(opt._id); setEditingValue(opt.value); }}
-                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-primary transition" title="Rename">
+                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-primary transition" title={t('profile.edit.rename')}>
                                                             <Pencil size={14} />
                                                         </button>
                                                         <button type="button" disabled={appearanceOptionDeletingId === opt._id}
                                                             onClick={() => handleDeleteAppearanceOption(opt)}
-                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition disabled:opacity-50" title="Remove">
+                                                            className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition disabled:opacity-50" title={t('profile.edit.remove')}>
                                                             {appearanceOptionDeletingId === opt._id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
                                                         </button>
                                                     </>
@@ -1577,23 +1515,23 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
             {activeTab === 'account' && <>
             <form onSubmit={handleEmailUpdate} className="space-y-4 mb-8 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Change Email Address</h3>
-                <input type="email" placeholder="New Email Address *" value={email} onChange={(e) => setEmail(e.target.value)} required 
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.changeEmailAddress')}</h3>
+                <input type="email" placeholder={t('profile.edit.newEmailAddress')} value={email} onChange={(e) => setEmail(e.target.value)} required 
                     className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={securityLoading} />
                 <div className="flex justify-end pt-2">
                     <button type="submit" disabled={securityLoading} 
                         className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 flex items-center justify-center disabled:opacity-50"
                     >
                         {securityLoading ? <Loader2 className="animate-spin mr-2" size={20} /> : <Mail size={20} className="mr-2" />}
-                        Update Email
+                        {t('profile.edit.updateEmail')}
                     </button>
                 </div>
             </form>
 
             <section className="space-y-4 mb-8 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Recovery Email</h3>
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.recoveryEmail')}</h3>
                 <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                    Add a separate, verified email address to receive your sign-in email if you forget it.
+                    {t('profile.edit.addASeparateVerifiedEmail')}
                 </p>
                 {recoveryEmailVerified && !recoveryEmailPending && (
                     <p className="text-sm text-green-700 dark:text-green-400">Verified recovery email: {recoveryEmail}</p>
@@ -1609,7 +1547,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             autoComplete="one-time-code"
                             pattern="[0-9]{6}"
                             maxLength={6}
-                            placeholder="6-digit verification code *"
+                            placeholder={t('profile.edit.t6DigitVerificationCode')}
                             value={recoveryEmailCode}
                             onChange={(e) => setRecoveryEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                             required
@@ -1622,14 +1560,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         <button type="button" disabled={recoveryEmailLoading}
                             onClick={() => { setRecoveryEmailPending(false); setRecoveryEmailCode(''); }}
                             className="ml-3 text-sm text-accent dark:text-dark-accent disabled:opacity-50">
-                            Change address or request a new code
+                            {t('profile.edit.changeAddressOrRequestA')}
                         </button>
                     </form>
                 ) : (
                     <form onSubmit={handleRecoveryEmailRequest} className="space-y-4">
                         <input
                             type="email"
-                            placeholder="Recovery Email Address *"
+                            placeholder={t('profile.edit.recoveryEmailAddress')}
                             value={recoveryEmail}
                             onChange={(e) => setRecoveryEmail(e.target.value)}
                             required
@@ -1638,7 +1576,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         />
                         <input
                             type="password"
-                            placeholder="Current Password *"
+                            placeholder={t('profile.edit.currentPassword')}
                             value={recoveryEmailPassword}
                             onChange={(e) => setRecoveryEmailPassword(e.target.value)}
                             required
@@ -1647,26 +1585,26 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         />
                         <button type="submit" disabled={recoveryEmailLoading}
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg disabled:opacity-50">
-                            {recoveryEmailLoading ? 'Sending...' : recoveryEmailVerified ? 'Change Recovery Email' : 'Verify Recovery Email'}
+                            {recoveryEmailLoading ? t('profile.edit.sending') : recoveryEmailVerified ? t('profile.edit.changeRecoveryEmail') : t('profile.edit.verifyRecoveryEmail')}
                         </button>
                     </form>
                 )}
             </section>
 
             <form onSubmit={handlePasswordUpdate} className="space-y-4 p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Change Password</h3>
-                <input type="password" placeholder="Current Password *" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required 
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.changePassword')}</h3>
+                <input type="password" placeholder={t('profile.edit.currentPassword')} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required 
                     className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={passwordLoading} />
-                <input type="password" placeholder="New Password *" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required 
+                <input type="password" placeholder={t('profile.edit.newPassword')} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required 
                     className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={passwordLoading} />
-                <input type="password" placeholder="Confirm New Password *" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} required 
+                <input type="password" placeholder={t('profile.edit.confirmNewPassword')} value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} required 
                     className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={passwordLoading} />
                 <div className="flex justify-end pt-2">
                     <button type="submit" disabled={passwordLoading}
                         className="bg-primary-dark hover:bg-primary text-black font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 flex items-center justify-center disabled:opacity-50"
                     >
                         {passwordLoading ? <Loader2 className="animate-spin mr-2" size={20} /> : <Save size={20} className="mr-2" />}
-                        Set New Password
+                        {t('profile.edit.setNewPassword')}
                     </button>
                 </div>
             </form>
@@ -1674,14 +1612,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
             {activeTab === 'data' && <>
             <div className="p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface overflow-x-hidden space-y-6">
-                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">Data Portability</h3>
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted -mt-2">Export your records as a backup, or import data from a previous CritterTrack export or another service.</p>
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2">{t('profile.edit.dataPortability')}</h3>
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted -mt-2">{t('profile.edit.exportYourRecordsAsA')}</p>
 
                 {/* -- Export -------------------------------------------------- */}
                 <div>
-                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2"><Download size={16} /> Export</h4>
+                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2"><Download size={16} /> {t('profile.edit.export')}</h4>
 
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3">Select which sections to include:</p>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3">{t('profile.edit.selectWhichSectionsToInclude')}</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-2 mb-4">
                         {['animals','litters','enclosures','supplies','budget'].map(s => (
                             <label key={s} className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-dark-text-secondary cursor-pointer">
@@ -1692,7 +1630,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         ))}
                     </div>
 
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2">Format:</p>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2">{t('profile.edit.format')}</p>
                     <div className="flex gap-5 mb-4">
                         {[['json','JSON (single file)'],['csv','CSV (zip bundle)'],['xlsx','Excel (.xlsx)']].map(([val, label]) => (
                             <label key={val} className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-dark-text-secondary cursor-pointer">
@@ -1705,16 +1643,16 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     <div className="flex flex-wrap gap-x-5 gap-y-2 mb-4 text-sm text-gray-700 dark:text-dark-text-secondary">
                         <label className="flex items-center gap-1.5 cursor-pointer">
                             <input type="checkbox" checked={exportIncludeArchived} onChange={e => setExportIncludeArchived(e.target.checked)} className="rounded" />
-                            Include archived
+                            {t('profile.edit.includeArchived')}
                         </label>
                         <label className="flex items-center gap-1.5 cursor-pointer">
                             <input type="checkbox" checked={exportIncludeSold} onChange={e => setExportIncludeSold(e.target.checked)} className="rounded" />
-                            Include sold animals
+                            {t('profile.edit.includeSoldAnimals')}
                         </label>
                         {exportFormat === 'json' && (
                             <label className="flex items-center gap-1.5 cursor-pointer">
                                 <input type="checkbox" checked={exportEmbedImages} onChange={e => setExportEmbedImages(e.target.checked)} className="rounded" />
-                                Embed images (base64)
+                                {t('profile.edit.embedImagesBase64')}
                             </label>
                         )}
                     </div>
@@ -1725,7 +1663,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                     >
                         {exportLoading ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
-                        Export Data
+                        {t('profile.edit.exportData')}
                     </button>
                     <button
                         onClick={handleDownloadTemplate}
@@ -1738,8 +1676,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                 {/* -- Import -------------------------------------------------- */}
                 <div className="border-t dark:border-dark-border pt-5">
-                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2"><Upload size={16} /> Import</h4>
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3">Upload a <code>.json</code>, <code>.zip</code> (CSV bundle), or <code>.xlsx</code>/<code>.xls</code> file previously exported from CritterTrack or another pedigree app.</p>
+                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2"><Upload size={16} /> {t('profile.edit.import')}</h4>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3"><Trans i18nKey="profile.edit.uploadFileHelp" components={{ c: <code /> }} /></p>
 
                     {/* File picker */}
                     <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-dark-border rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover transition mb-4 relative">
@@ -1749,7 +1687,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             ? <p className="text-sm font-medium text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><FileText size={16} />{importFile.name}</p>
                             : <>
                                 <Upload size={22} className="text-gray-400 dark:text-dark-text-muted mb-1" />
-                                <p className="text-sm text-gray-500 dark:text-dark-text-muted">Click or drag to upload .json / .zip / .xlsx / .xls</p>
+                                <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('profile.edit.clickOrDragToUpload')}</p>
                               </>
                         }
                     </label>
@@ -1759,22 +1697,22 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                         >
                             {importLoading ? <Loader2 className="animate-spin" size={16} /> : <FileText size={16} />}
-                            Preview Import
+                            {t('profile.edit.previewImport')}
                         </button>
                     )}
 
                     {/* Import preview */}
                     {importPreview && (
                         <div className="space-y-4 mt-2">
-                            <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">Preview</h5>
+                            <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">{t('profile.edit.preview')}</h5>
                             <div className="overflow-x-auto rounded border dark:border-dark-border">
                                 <table className="min-w-full text-sm">
                                     <thead className="bg-gray-100 dark:bg-dark-surface">
                                         <tr>
-                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Section</th>
-                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Records</th>
-                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">New</th>
-                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Conflicts</th>
+                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.section')}</th>
+                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.records')}</th>
+                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.new')}</th>
+                                            <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.conflicts')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y dark:divide-dark-border">
@@ -1813,16 +1751,16 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                         onChange={e => handleSectionBulkAction(section, e.target.value, info.conflicts)}
                                                         className="text-xs border dark:border-dark-text rounded px-2 py-1 bg-white dark:bg-dark-card-bg dark:text-dark-text font-medium"
                                                     >
-                                                        <option value="skip">Skip all</option>
-                                                        <option value="overwrite">Overwrite all</option>
-                                                        <option value="createNew">Create all as new</option>
+                                                        <option value="skip">{t('profile.edit.skipAll')}</option>
+                                                        <option value="overwrite">{t('profile.edit.overwriteAll')}</option>
+                                                        <option value="createNew">{t('profile.edit.createAllAsNew')}</option>
                                                     </select>
                                                     <button
                                                         type="button"
                                                         onClick={() => setImportConflictsExpanded(prev => ({ ...prev, [section]: !prev[section] }))}
                                                         className="text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text flex items-center gap-0.5 whitespace-nowrap"
                                                     >
-                                                        {expanded ? 'Hide' : 'Override individually'}
+                                                        {expanded ? t('profile.edit.hide') : t('profile.edit.overrideIndividually')}
                                                         {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                                                     </button>
                                                 </div>
@@ -1843,9 +1781,9 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                         onChange={e => setConflictResolution(section, key, e.target.value)}
                                                                         className={`text-xs border rounded px-2 py-0.5 ${isOverridden ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-700/60 font-semibold dark:text-dark-text' : 'bg-white dark:bg-dark-card-bg dark:border-dark-text dark:text-dark-text'}`}
                                                                     >
-                                                                        <option value="skip">Skip</option>
-                                                                        <option value="overwrite">Overwrite</option>
-                                                                        <option value="createNew">Create as new</option>
+                                                                        <option value="skip">{t('profile.edit.skip')}</option>
+                                                                        <option value="overwrite">{t('profile.edit.overwrite')}</option>
+                                                                        <option value="createNew">{t('profile.edit.createAsNew')}</option>
                                                                     </select>
                                                                 </div>
                                                             );
@@ -1863,12 +1801,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                                 >
                                     {importConfirmLoading ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle size={16} />}
-                                    Confirm Import
+                                    {t('profile.edit.confirmImport')}
                                 </button>
                                 <button onClick={() => { setImportPreview(null); setImportFile(null); }}
                                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-medium rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t('profile.edit.cancel')}
                                 </button>
                             </div>
                         </div>
@@ -1877,7 +1815,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {/* Import result */}
                     {importResult && (
                         <div className="mt-3 p-4 rounded-lg border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700/60">
-                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> Import complete</p>
+                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> {t('profile.edit.importComplete')}</p>
                             {importResult.written && (
                                 <div className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5 mb-2">
                                     {Object.entries(importResult.written).map(([s, n]) => (
@@ -1895,7 +1833,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     </ul>
                                 </div>
                             )}
-                            <button onClick={() => setImportResult(null)} className="mt-3 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">Dismiss</button>
+                            <button onClick={() => setImportResult(null)} className="mt-3 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">{t('profile.edit.dismiss')}</button>
                         </div>
                     )}
                 </div>
@@ -1905,11 +1843,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/60 rounded-lg p-3 mb-5 flex gap-2.5">
                         <AlertTriangle size={16} className="text-amber-500 shrink-0 mt-0.5" />
                         <div className="text-xs text-amber-800 dark:text-amber-300 space-y-1">
-                            <p className="font-semibold">Important • please read before importing</p>
+                            <p className="font-semibold">{t('profile.edit.importantPleaseReadBeforeImporting')}</p>
                             <ul className="list-disc list-inside space-y-0.5">
-                                <li><strong>Images are not imported</strong> • ZooEasy, Kintraks, and SimpleBreed imports do not transfer any animal photos. You will need to upload images manually after importing.</li>
-                                <li><strong>Use at your own risk</strong> • importing may overwrite existing animal records, parent links, and other data. Always export a backup first.</li>
-                                <li><strong>Parent links may be inaccurate</strong> • parent names and relationships are matched by name and date; mismatches or missing links can occur and should be reviewed after import.</li>
+                                <li><Trans i18nKey="profile.edit.rich223" components={{ b: <strong /> }} /></li>
+                                <li><Trans i18nKey="profile.edit.rich224" components={{ b: <strong /> }} /></li>
+                                <li><Trans i18nKey="profile.edit.rich225" components={{ b: <strong /> }} /></li>
                             </ul>
                         </div>
                     </div>
@@ -1917,12 +1855,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                 {/* -- ZooEasy Import ------------------------------------------- */}
                 <div className="border-t dark:border-dark-border pt-5">
-                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-1 flex items-center gap-2"><Upload size={16} /> Import from ZooEasy</h4>
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-4">Export your animals and/or breeding pairs from ZooEasy as CSV, then upload them here. Duplicates are detected across all CritterTrack users by registration number and name + birth date.</p>
+                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-1 flex items-center gap-2"><Upload size={16} /> {t('profile.edit.importFromZooeasy')}</h4>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-4">{t('profile.edit.exportYourAnimalsAndOr')}</p>
 
                     {/* Species */}
                     <div className="mb-4">
-                        <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">Species <span className="text-red-500">*</span> (required when importing animals)</label>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{t('profile.edit.species')} <span className="text-red-500">*</span> {t('profile.edit.requiredWhenImporting')}</label>
                         <div className="flex items-center gap-2 max-w-xs">
                             <select
                                 value={zeSpecies}
@@ -1936,7 +1874,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             </select>
                             <button
                                 type="button"
-                                title="Add new species"
+                                title={t('profile.edit.addNewSpecies')}
                                 onClick={() => { setZeAddingSpecies(v => !v); setZeNewSpeciesName(''); }}
                                 className="p-2 rounded-lg border border-gray-300 dark:border-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary transition"
                             >
@@ -1947,7 +1885,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <div className="flex items-center gap-2 mt-2 max-w-xs">
                                 <input
                                     type="text"
-                                    placeholder="New species name"
+                                    placeholder={t('profile.edit.newSpeciesName')}
                                     value={zeNewSpeciesName}
                                     onChange={e => setZeNewSpeciesName(e.target.value)}
                                     className="flex-1 p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary"
@@ -1975,13 +1913,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 setZeSpecies(existing);
                                                 setZeAddingSpecies(false);
                                             } else {
-                                                showModalMessage('Error', err.response?.data?.message || 'Failed to add species.');
+                                                showModalMessage(t('profile.edit.error'), err.response?.data?.message || t('profile.edit.failedToAddSpecies'));
                                             }
                                         }
                                     }}
                                     className="px-3 py-2 bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black text-xs font-bold rounded-lg transition disabled:opacity-40"
                                 >
-                                    Add
+                                    {t('profile.edit.add')}
                                 </button>
                                 <button
                                     type="button"
@@ -2018,7 +1956,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         <button
                             onClick={async () => {
                                 if (zeAnimalsFile && !zeSpecies.trim()) {
-                                    showModalMessage('Species Required', 'Please enter a species name before previewing.');
+                                    showModalMessage(t('profile.edit.speciesRequired'), t('profile.edit.pleaseEnterASpeciesName'));
                                     return;
                                 }
                                 setZeLoading(true);
@@ -2046,7 +1984,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     }
                                     setZeConflictResolutions(defaults);
                                 } catch (err) {
-                                    showModalMessage('ZooEasy Preview Failed', err.response?.data?.message || err.message);
+                                    showModalMessage(t('profile.edit.zooeasyPreviewFailed'), err.response?.data?.message || err.message);
                                 } finally {
                                     setZeLoading(false);
                                 }
@@ -2055,7 +1993,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                         >
                             {zeLoading ? <Loader2 className="animate-spin" size={16} /> : <FileText size={16} />}
-                            Preview Import
+                            {t('profile.edit.previewImport')}
                         </button>
                     )}
 
@@ -2084,20 +2022,20 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         <div className="flex gap-2 text-xs flex-wrap">
                                             <button type="button"
                                                 onClick={() => setZeSelectedAnimals(new Set((zePreview.animals.items || []).map(a => a.zeRegNum).filter(Boolean)))}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">Select all</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.selectAll')}</button>
                                             <button type="button"
                                                 onClick={() => setZeSelectedAnimals(new Set())}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">Deselect all</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.deselectAll')}</button>
                                             <span className="border-l dark:border-dark-border mx-1"></span>
                                             <button type="button"
                                                 onClick={() => { const conflictRegs = new Set((zePreview.animals.conflicts || []).map(c => c.zeRegNum)); setZeSelectedAnimals(new Set((zePreview.animals.items || []).filter(a => !conflictRegs.has(a.zeRegNum)).map(a => a.zeRegNum).filter(Boolean))); }}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-green-700 dark:text-green-400">New only</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-green-700 dark:text-green-400">{t('profile.edit.newOnly')}</button>
                                             <button type="button"
                                                 onClick={() => { const dupRegs = new Set((zePreview.animals.conflicts || []).filter(c => c.confidence !== 'possible').map(c => c.zeRegNum)); setZeSelectedAnimals(new Set((zePreview.animals.items || []).filter(a => dupRegs.has(a.zeRegNum)).map(a => a.zeRegNum).filter(Boolean))); }}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-amber-700 dark:text-amber-400">Duplicates only</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-amber-700 dark:text-amber-400">{t('profile.edit.duplicatesOnly')}</button>
                                             <button type="button"
                                                 onClick={() => { const possRegs = new Set((zePreview.animals.conflicts || []).filter(c => c.confidence === 'possible').map(c => c.zeRegNum)); setZeSelectedAnimals(new Set((zePreview.animals.items || []).filter(a => possRegs.has(a.zeRegNum)).map(a => a.zeRegNum).filter(Boolean))); }}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-orange-700 dark:text-orange-400">Possible only</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-orange-700 dark:text-orange-400">{t('profile.edit.possibleOnly')}</button>
                                         </div>
                                     </div>
                                     <div className="border dark:border-dark-border rounded-lg overflow-hidden">
@@ -2106,15 +2044,15 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 <thead className="bg-gray-100 dark:bg-dark-surface sticky top-0 z-10">
                                                     <tr>
                                                         <th className="px-2 py-2 w-8"></th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Name</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Gender</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Born</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.name')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.gender')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.born')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Reg #</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Sire #</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Dam #</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Color</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Coat</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Status</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.color')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.coat')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y dark:divide-dark-border bg-white dark:bg-dark-card-bg">
@@ -2145,11 +2083,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                     <td className="px-2 py-1.5">
                                                                         {conflict
                                                                             ? conflict.confidence === 'possible'
-                                                                                ? <span className="px-1.5 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded text-xs font-medium">Possible match</span>
-                                                                                : <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">Duplicate</span>
+                                                                                ? <span className="px-1.5 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded text-xs font-medium">{t('profile.edit.possibleMatch')}</span>
+                                                                                : <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">{t('profile.edit.duplicate')}</span>
                                                                             : zeManualMappings[a.zeRegNum]
-                                                                                ? <span className="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">Mapped</span>
-                                                                                : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">New</span>}
+                                                                                ? <span className="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">{t('profile.edit.mapped')}</span>
+                                                                                : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">{t('profile.edit.new')}</span>}
                                                                     </td>
                                                                 </tr>
                                                                 {/* Manual mapping sub-row for New/Mapped rows */}
@@ -2161,14 +2099,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                 <div className="flex items-center gap-2 text-xs pt-1">
                                                                                     <span className="text-blue-700 dark:text-blue-400">&#x21AA; Mapped to <span className="font-mono font-semibold">{zeManualMappings[a.zeRegNum].id_public}</span> &mdash; {zeManualMappings[a.zeRegNum].name}</span>
                                                                                     <button type="button" onClick={() => setZeManualMappings(prev => { const n = { ...prev }; delete n[a.zeRegNum]; return n; })}
-                                                                                        className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title="Remove mapping"><X size={11} /></button>
+                                                                                        className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                                 </div>
                                                                             ) : (
                                                                                 <div className="pt-1">
                                                                                     {zeMappingSearch.regNum === a.zeRegNum ? (
                                                                                         <div className="flex flex-col gap-1.5">
                                                                                             <div className="flex items-center gap-1.5">
-                                                                                                <input autoFocus type="text" placeholder="Search CT animal by name?"
+                                                                                                <input autoFocus type="text" placeholder={t('profile.edit.searchCtAnimalByName')}
                                                                                                     value={zeMappingSearch.query}
                                                                                                     onChange={async e => {
                                                                                                         const q = e.target.value;
@@ -2244,8 +2182,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                     onChange={e => setZeConflictResolutions(prev => ({ ...prev, [a.zeRegNum]: e.target.value }))}
                                                                                     className="border dark:border-dark-border rounded px-2 py-0.5 bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text font-medium text-xs"
                                                                                 >
-                                                                                    <option value="use_existing">Use existing CT animal for parent links (skip import)</option>
-                                                                                    <option value="import_anyway">Import anyway as new entry</option>
+                                                                                    <option value="use_existing">{t('profile.edit.useExistingCtAnimalFor')}</option>
+                                                                                    <option value="import_anyway">{t('profile.edit.importAnywayAsNewEntry')}</option>
                                                                                 </select>
                                                                             </div>
                                                                         </td>
@@ -2277,8 +2215,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     <div className="flex items-center justify-between mb-2">
                                         <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">Litters &mdash; {zePreview.litters.total} total</h5>
                                         <div className="flex gap-2 text-xs">
-                                            <button type="button" onClick={() => setZeSelectedLitters(new Set(zePreview.litters.items.map(l => l.litterIndex)))} className="text-primary hover:underline">Select all</button>
-                                            <button type="button" onClick={() => setZeSelectedLitters(new Set())} className="text-gray-400 dark:text-dark-text-muted hover:underline">Deselect all</button>
+                                            <button type="button" onClick={() => setZeSelectedLitters(new Set(zePreview.litters.items.map(l => l.litterIndex)))} className="text-primary hover:underline">{t('profile.edit.selectAll')}</button>
+                                            <button type="button" onClick={() => setZeSelectedLitters(new Set())} className="text-gray-400 dark:text-dark-text-muted hover:underline">{t('profile.edit.deselectAll')}</button>
                                         </div>
                                     </div>
                                     <div className="border dark:border-dark-border rounded-lg overflow-hidden">
@@ -2287,13 +2225,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 <thead className="bg-gray-100 dark:bg-dark-surface sticky top-0">
                                                     <tr>
                                                         <th className="px-2 py-2"></th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Nest letter</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Mating date</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Birth date</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Sire</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Dam</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Born count</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Status</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.nestLetter')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.matingDate')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.birthDate')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.sire')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.dam')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.bornCount')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y dark:divide-dark-border bg-white dark:bg-dark-card-bg">
@@ -2326,8 +2264,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                 <td className="px-2 py-1.5 text-gray-600 dark:text-dark-text-secondary">{l.litterSizeBorn != null ? l.litterSizeBorn : '?'}</td>
                                                                 <td className="px-2 py-1.5">
                                                                     {l.isDuplicate
-                                                                        ? <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium" title={l.existingLitterId || ''}>Duplicate</span>
-                                                                        : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">New</span>}
+                                                                        ? <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium" title={l.existingLitterId || ''}>{t('profile.edit.duplicate')}</span>
+                                                                        : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">{t('profile.edit.new')}</span>}
                                                                 </td>
                                                             </tr>
                                                         );
@@ -2363,7 +2301,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             setZeAnimalsFile(null);
                                             setZePairsFile(null);
                                         } catch (err) {
-                                            showModalMessage('ZooEasy Import Failed', err.response?.data?.message || err.message);
+                                            showModalMessage(t('profile.edit.zooeasyImportFailed'), err.response?.data?.message || err.message);
                                         } finally {
                                             setZeConfirmLoading(false);
                                         }
@@ -2372,13 +2310,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                                 >
                                     {zeConfirmLoading ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle size={16} />}
-                                    Confirm Import
+                                    {t('profile.edit.confirmImport')}
                                 </button>
                                 <button
                                     onClick={() => { setZePreview(null); setZeAnimalsFile(null); setZePairsFile(null); setZeManualMappings({}); setZeMappingSearch({ regNum: null, query: '', results: [], loading: false }); setZeSelectedLitters(new Set()); }}
                                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-medium rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t('profile.edit.cancel')}
                                 </button>
                             </div>
                         </div>
@@ -2387,7 +2325,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {/* Result */}
                     {zeResult && (
                         <div className="mt-3 p-4 rounded-lg border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700/60">
-                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> ZooEasy import complete</p>
+                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> {t('profile.edit.zooeasyImportComplete')}</p>
                             <div className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5 mb-2">
                                 {zeResult.written && Object.entries(zeResult.written).map(([s, n]) => (
                                     <p key={s}><span className="capitalize font-medium">{s}</span>: {n} imported{zeResult.skipped?.[s] ? `, ${zeResult.skipped[s]} skipped (duplicates)` : ''}</p>
@@ -2403,19 +2341,19 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     </ul>
                                 </div>
                             )}
-                            <button onClick={() => setZeResult(null)} className="mt-3 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">Dismiss</button>
+                            <button onClick={() => setZeResult(null)} className="mt-3 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">{t('profile.edit.dismiss')}</button>
                         </div>
                     )}
                 </div>
 
                 {/* -- Kintraks Import --------------------------------------- */}
                 <div className="border-t dark:border-dark-border pt-5">
-                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-1 flex items-center gap-2"><Upload size={16} /> Import from Kintraks</h4>
-                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-4">Export your animals (Export) and breeding records (Breeding Record - All Records) from Kintraks as CSV, then upload them here.</p>
+                    <h4 className="font-semibold text-gray-700 dark:text-dark-text-secondary mb-1 flex items-center gap-2"><Upload size={16} /> {t('profile.edit.importFromKintraks')}</h4>
+                    <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-4">{t('profile.edit.exportYourAnimalsExportAnd')}</p>
 
                     {/* Species */}
                     <div className="mb-4">
-                        <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">Species <span className="text-red-500">*</span> (required when importing animals)</label>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{t('profile.edit.species')} <span className="text-red-500">*</span> {t('profile.edit.requiredWhenImporting')}</label>
                         <div className="flex items-center gap-2 max-w-xs">
                             <select
                                 value={ktkSpecies}
@@ -2429,7 +2367,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             </select>
                             <button
                                 type="button"
-                                title="Add new species"
+                                title={t('profile.edit.addNewSpecies')}
                                 onClick={() => { setKtkAddingSpecies(v => !v); setKtkNewSpeciesName(''); }}
                                 className="p-2 rounded-lg border border-gray-300 dark:border-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary transition"
                             >
@@ -2440,7 +2378,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <div className="flex items-center gap-2 mt-2 max-w-xs">
                                 <input
                                     type="text"
-                                    placeholder="New species name"
+                                    placeholder={t('profile.edit.newSpeciesName')}
                                     value={ktkNewSpeciesName}
                                     onChange={e => setKtkNewSpeciesName(e.target.value)}
                                     className="flex-1 p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary"
@@ -2467,13 +2405,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 setKtkSpecies(existing);
                                                 setKtkAddingSpecies(false);
                                             } else {
-                                                showModalMessage('Error', err.response?.data?.message || 'Failed to add species.');
+                                                showModalMessage(t('profile.edit.error'), err.response?.data?.message || t('profile.edit.failedToAddSpecies'));
                                             }
                                         }
                                     }}
                                     className="px-3 py-2 bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black text-xs font-bold rounded-lg transition disabled:opacity-40"
                                 >
-                                    Add
+                                    {t('profile.edit.add')}
                                 </button>
                                 <button type="button" onClick={() => setKtkAddingSpecies(false)} className="p-2 text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text transition">
                                     <X size={14} />
@@ -2503,7 +2441,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         <button
                             onClick={async () => {
                                 if (ktkAnimalsFile && !ktkSpecies.trim()) {
-                                    showModalMessage('Species Required', 'Please select a species before previewing.');
+                                    showModalMessage(t('profile.edit.speciesRequired'), t('profile.edit.pleaseSelectASpeciesBefore'));
                                     return;
                                 }
                                 setKtkLoading(true);
@@ -2528,7 +2466,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     }
                                     setKtkConflictResolutions(defaults);
                                 } catch (err) {
-                                    showModalMessage('Kintraks Preview Failed', err.response?.data?.message || err.message);
+                                    showModalMessage(t('profile.edit.kintraksPreviewFailed'), err.response?.data?.message || err.message);
                                 } finally {
                                     setKtkLoading(false);
                                 }
@@ -2537,7 +2475,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                         >
                             {ktkLoading ? <Loader2 className="animate-spin" size={16} /> : <FileText size={16} />}
-                            Preview Import
+                            {t('profile.edit.previewImport')}
                         </button>
                     )}
 
@@ -2566,20 +2504,20 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         <div className="flex gap-2 text-xs flex-wrap">
                                             <button type="button"
                                                 onClick={() => setKtkSelectedAnimals(new Set((ktkPreview.animals.items || []).map(a => a.registration || a.kintrakId).filter(Boolean)))}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">Select all</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.selectAll')}</button>
                                             <button type="button"
                                                 onClick={() => setKtkSelectedAnimals(new Set())}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">Deselect all</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.deselectAll')}</button>
                                             <span className="border-l dark:border-dark-border mx-1"></span>
                                             <button type="button"
                                                 onClick={() => { const conflictKtIds = new Set((ktkPreview.animals.conflicts || []).map(c => c.kintrakId)); setKtkSelectedAnimals(new Set((ktkPreview.animals.items || []).filter(a => !conflictKtIds.has(a.kintrakId)).map(a => a.registration || a.kintrakId).filter(Boolean))); }}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-green-700 dark:text-green-400">New only</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-green-700 dark:text-green-400">{t('profile.edit.newOnly')}</button>
                                             <button type="button"
                                                 onClick={() => { const dupKtIds = new Set((ktkPreview.animals.conflicts || []).filter(c => c.confidence !== 'possible').map(c => c.kintrakId)); setKtkSelectedAnimals(new Set((ktkPreview.animals.items || []).filter(a => dupKtIds.has(a.kintrakId)).map(a => a.registration || a.kintrakId).filter(Boolean))); }}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-amber-700 dark:text-amber-400">Duplicates only</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-amber-700 dark:text-amber-400">{t('profile.edit.duplicatesOnly')}</button>
                                             <button type="button"
                                                 onClick={() => { const possKtIds = new Set((ktkPreview.animals.conflicts || []).filter(c => c.confidence === 'possible').map(c => c.kintrakId)); setKtkSelectedAnimals(new Set((ktkPreview.animals.items || []).filter(a => possKtIds.has(a.kintrakId)).map(a => a.registration || a.kintrakId).filter(Boolean))); }}
-                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-orange-700 dark:text-orange-400">Possible only</button>
+                                                className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-orange-700 dark:text-orange-400">{t('profile.edit.possibleOnly')}</button>
                                         </div>
                                     </div>
                                     <div className="border dark:border-dark-border rounded-lg overflow-hidden">
@@ -2588,13 +2526,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 <thead className="bg-gray-100 dark:bg-dark-surface sticky top-0 z-10">
                                                     <tr>
                                                         <th className="px-2 py-2 w-8"></th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Name</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Gender</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Born</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.name')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.gender')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.born')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Reg #</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Color</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Coat</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Status</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.color')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.coat')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y dark:divide-dark-border bg-white dark:bg-dark-card-bg">
@@ -2624,11 +2562,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                     <td className="px-2 py-1.5">
                                                                         {conflict
                                                                             ? conflict.confidence === 'possible'
-                                                                                ? <span className="px-1.5 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded text-xs font-medium">Possible match</span>
-                                                                                : <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">Duplicate</span>
+                                                                                ? <span className="px-1.5 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded text-xs font-medium">{t('profile.edit.possibleMatch')}</span>
+                                                                                : <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">{t('profile.edit.duplicate')}</span>
                                                                             : ktkManualMappings[aKey]
-                                                                                ? <span className="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">Mapped</span>
-                                                                                : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">New</span>}
+                                                                                ? <span className="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">{t('profile.edit.mapped')}</span>
+                                                                                : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">{t('profile.edit.new')}</span>}
                                                                     </td>
                                                                 </tr>
                                                                 {/* Manual mapping sub-row for New/Mapped rows */}
@@ -2640,14 +2578,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                 <div className="flex items-center gap-2 text-xs pt-1">
                                                                                     <span className="text-blue-700 dark:text-blue-400">&#x21AA; Mapped to <span className="font-mono font-semibold">{ktkManualMappings[aKey].id_public}</span> &mdash; {ktkManualMappings[aKey].name}</span>
                                                                                     <button type="button" onClick={() => setKtkManualMappings(prev => { const n = { ...prev }; delete n[aKey]; return n; })}
-                                                                                        className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title="Remove mapping"><X size={11} /></button>
+                                                                                        className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                                 </div>
                                                                             ) : (
                                                                                 <div className="pt-1">
                                                                                     {ktkMappingSearch.registration === aKey ? (
                                                                                         <div className="flex flex-col gap-1.5">
                                                                                             <div className="flex items-center gap-1.5">
-                                                                                                <input autoFocus type="text" placeholder="Search CT animal by name?"
+                                                                                                <input autoFocus type="text" placeholder={t('profile.edit.searchCtAnimalByName')}
                                                                                                     value={ktkMappingSearch.query}
                                                                                                     onChange={async e => {
                                                                                                         const q = e.target.value;
@@ -2723,8 +2661,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                     onChange={e => setKtkConflictResolutions(prev => ({ ...prev, [aKey]: e.target.value }))}
                                                                                     className="border dark:border-dark-border rounded px-2 py-0.5 bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text font-medium text-xs"
                                                                                 >
-                                                                                    <option value="use_existing">Use existing CT animal for parent links (skip import)</option>
-                                                                                    <option value="import_anyway">Import anyway as new entry</option>
+                                                                                    <option value="use_existing">{t('profile.edit.useExistingCtAnimalFor')}</option>
+                                                                                    <option value="import_anyway">{t('profile.edit.importAnywayAsNewEntry')}</option>
                                                                                 </select>
                                                                             </div>
                                                                         </td>
@@ -2756,8 +2694,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     <div className="flex items-center justify-between mb-2">
                                         <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">Breeding Records &mdash; {ktkPreview.litters.total} total</h5>
                                         <div className="flex gap-2 text-xs">
-                                            <button type="button" onClick={() => setKtkSelectedLitters(new Set(ktkPreview.litters.items.map(l => l.litterIndex)))} className="text-primary hover:underline">Select all</button>
-                                            <button type="button" onClick={() => setKtkSelectedLitters(new Set())} className="text-gray-400 dark:text-dark-text-muted hover:underline">Deselect all</button>
+                                            <button type="button" onClick={() => setKtkSelectedLitters(new Set(ktkPreview.litters.items.map(l => l.litterIndex)))} className="text-primary hover:underline">{t('profile.edit.selectAll')}</button>
+                                            <button type="button" onClick={() => setKtkSelectedLitters(new Set())} className="text-gray-400 dark:text-dark-text-muted hover:underline">{t('profile.edit.deselectAll')}</button>
                                         </div>
                                     </div>
                                     <div className="border dark:border-dark-border rounded-lg overflow-hidden">
@@ -2766,14 +2704,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 <thead className="bg-gray-100 dark:bg-dark-surface sticky top-0">
                                                     <tr>
                                                         <th className="px-2 py-2"></th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Nest letter</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Mating date</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Birth date</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Weaning date</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Sire</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Dam</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Born count</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Status</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.nestLetter')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.matingDate')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.birthDate')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.weaningDate')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.sire')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.dam')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.bornCount')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y dark:divide-dark-border bg-white dark:bg-dark-card-bg">
@@ -2802,20 +2740,20 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                 <td className="px-2 py-1.5 text-gray-700 dark:text-dark-text-secondary">
                                                                     {l.sirePrefix && <span className="text-gray-400 dark:text-dark-text-muted mr-0.5">({l.sirePrefix})</span>}{l.sireName || '?'}
                                                                     {effectiveSireId && <span className="ml-1.5 px-1 py-0.5 text-xs font-mono bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">{effectiveSireId}</span>}
-                                                                    {!effectiveSireId && l.sireInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title="Will be linked after import">in this import</span>}
+                                                                    {!effectiveSireId && l.sireInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title={t('profile.edit.willBeLinkedAfterImport')}>in this import</span>}
                                                                     {!effectiveSireId && !l.sireInThisImport && l.sireName && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">no CT match</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5 text-gray-700 dark:text-dark-text-secondary">
                                                                     {l.damPrefix && <span className="text-gray-400 dark:text-dark-text-muted mr-0.5">({l.damPrefix})</span>}{l.damName || '?'}
                                                                     {effectiveDamId && <span className="ml-1.5 px-1 py-0.5 text-xs font-mono bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">{effectiveDamId}</span>}
-                                                                    {!effectiveDamId && l.damInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title="Will be linked after import">in this import</span>}
+                                                                    {!effectiveDamId && l.damInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title={t('profile.edit.willBeLinkedAfterImport')}>in this import</span>}
                                                                     {!effectiveDamId && !l.damInThisImport && l.damName && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">no CT match</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5 text-gray-600 dark:text-dark-text-secondary">{l.litterSizeBorn != null ? l.litterSizeBorn : '?'}</td>
                                                                 <td className="px-2 py-1.5">
                                                                     {l.isDuplicate
-                                                                        ? <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium" title={l.existingLitterId || ''}>Duplicate</span>
-                                                                        : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">New</span>}
+                                                                        ? <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium" title={l.existingLitterId || ''}>{t('profile.edit.duplicate')}</span>
+                                                                        : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">{t('profile.edit.new')}</span>}
                                                                 </td>
                                                             </tr>
                                                             {showSubRow && (
@@ -2825,16 +2763,16 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             {/* Sire mapping */}
                                                                             {((!l.maleCtId && !l.sireInThisImport && l.sireName) || lm.sire) && (
                                                                                 <div className="flex items-center gap-1.5 text-xs">
-                                                                                    <span className="font-medium text-gray-500 dark:text-dark-text-muted min-w-[28px]">Sire:</span>
+                                                                                    <span className="font-medium text-gray-500 dark:text-dark-text-muted min-w-[28px]">{t('profile.edit.sire2')}</span>
                                                                                     {lm.sire ? (
                                                                                         <>
                                                                                             <span className="text-blue-700 dark:text-blue-400">&#x21AA; <span className="font-mono font-semibold">{lm.sire.id_public}</span> &mdash; {lm.sire.name}</span>
-                                                                                            <button type="button" onClick={() => setKtkLitterMappings(prev => { const n = { ...prev }; const e = { ...n[l.litterIndex] }; delete e.sire; n[l.litterIndex] = e; return n; })} className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition" title="Remove mapping"><X size={11} /></button>
+                                                                                            <button type="button" onClick={() => setKtkLitterMappings(prev => { const n = { ...prev }; const e = { ...n[l.litterIndex] }; delete e.sire; n[l.litterIndex] = e; return n; })} className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                                         </>
                                                                                     ) : ktkLitterMappingSearch.litterIndex === l.litterIndex && ktkLitterMappingSearch.side === 'sire' ? (
                                                                                         <div className="flex flex-col gap-1">
                                                                                             <div className="flex items-center gap-1">
-                                                                                                <input autoFocus type="text" placeholder="Search CT animal?"
+                                                                                                <input autoFocus type="text" placeholder={t('profile.edit.searchCtAnimal')}
                                                                                                     value={ktkLitterMappingSearch.query}
                                                                                                     onChange={async e => {
                                                                                                         const q = e.target.value;
@@ -2883,16 +2821,16 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             {/* Dam mapping */}
                                                                             {((!l.femaleCtId && !l.damInThisImport && l.damName) || lm.dam) && (
                                                                                 <div className="flex items-center gap-1.5 text-xs">
-                                                                                    <span className="font-medium text-gray-500 dark:text-dark-text-muted min-w-[28px]">Dam:</span>
+                                                                                    <span className="font-medium text-gray-500 dark:text-dark-text-muted min-w-[28px]">{t('profile.edit.dam2')}</span>
                                                                                     {lm.dam ? (
                                                                                         <>
                                                                                             <span className="text-blue-700 dark:text-blue-400">&#x21AA; <span className="font-mono font-semibold">{lm.dam.id_public}</span> &mdash; {lm.dam.name}</span>
-                                                                                            <button type="button" onClick={() => setKtkLitterMappings(prev => { const n = { ...prev }; const e = { ...n[l.litterIndex] }; delete e.dam; n[l.litterIndex] = e; return n; })} className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition" title="Remove mapping"><X size={11} /></button>
+                                                                                            <button type="button" onClick={() => setKtkLitterMappings(prev => { const n = { ...prev }; const e = { ...n[l.litterIndex] }; delete e.dam; n[l.litterIndex] = e; return n; })} className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                                         </>
                                                                                     ) : ktkLitterMappingSearch.litterIndex === l.litterIndex && ktkLitterMappingSearch.side === 'dam' ? (
                                                                                         <div className="flex flex-col gap-1">
                                                                                             <div className="flex items-center gap-1">
-                                                                                                <input autoFocus type="text" placeholder="Search CT animal?"
+                                                                                                <input autoFocus type="text" placeholder={t('profile.edit.searchCtAnimal')}
                                                                                                     value={ktkLitterMappingSearch.query}
                                                                                                     onChange={async e => {
                                                                                                         const q = e.target.value;
@@ -2976,7 +2914,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             setKtkAnimalsFile(null);
                                             setKtkBreedingFile(null);
                                         } catch (err) {
-                                            showModalMessage('Kintraks Import Failed', err.response?.data?.message || err.message);
+                                            showModalMessage(t('profile.edit.kintraksImportFailed'), err.response?.data?.message || err.message);
                                         } finally {
                                             setKtkConfirmLoading(false);
                                         }
@@ -2985,13 +2923,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                                 >
                                     {ktkConfirmLoading ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle size={16} />}
-                                    Confirm Import
+                                    {t('profile.edit.confirmImport')}
                                 </button>
                                 <button
                                     onClick={() => { setKtkPreview(null); setKtkAnimalsFile(null); setKtkBreedingFile(null); setKtkManualMappings({}); setKtkMappingSearch({ registration: null, query: '', results: [], loading: false }); setKtkLitterMappings({}); setKtkLitterMappingSearch({ litterIndex: null, side: null, query: '', results: [], loading: false }); setKtkSelectedLitters(new Set()); }}
                                     className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-medium rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t('profile.edit.cancel')}
                                 </button>
                             </div>
                         </div>
@@ -3000,7 +2938,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {/* Result */}
                     {ktkResult && (
                         <div className="mt-3 p-4 rounded-lg border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700/60">
-                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> Kintraks import complete</p>
+                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> {t('profile.edit.kintraksImportComplete')}</p>
                             <div className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5 mb-2">
                                 {ktkResult.written && Object.entries(ktkResult.written).map(([s, n]) => (
                                     <p key={s}><span className="capitalize font-medium">{s}</span>: {n} imported{ktkResult.skipped?.[s] ? `, ${ktkResult.skipped[s]} skipped (duplicates)` : ''}</p>
@@ -3016,7 +2954,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     </ul>
                                 </div>
                             )}
-                            <button onClick={() => setKtkResult(null)} className="mt-3 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">Dismiss</button>
+                            <button onClick={() => setKtkResult(null)} className="mt-3 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">{t('profile.edit.dismiss')}</button>
                         </div>
                     )}
                 </div>
@@ -3027,21 +2965,21 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                 <div className="flex items-center gap-3 px-4 py-3 bg-sky-50 dark:bg-sky-900/20 border-b border-sky-200 dark:border-sky-700/60">
                     <Globe size={18} className="text-sky-600 dark:text-sky-400 flex-shrink-0" />
                     <div>
-                        <h3 className="font-semibold text-sky-800 dark:text-sky-300 text-sm">Import from SimpleBreed</h3>
-                        <p className="text-xs text-sky-600 dark:text-sky-400">Paste a SimpleBreed profile URL or username to import animals with parents, colour and status. Duplicates are detected across all CritterTrack users by SB ID and name + birth date. If a species can't be detected, you'll be prompted to pick one • the dropdown shows <span className="font-medium">only your starred species</span> (star them via the species selector when adding an animal).</p>
+                        <h3 className="font-semibold text-sky-800 dark:text-sky-300 text-sm">{t('profile.edit.importFromSimplebreed')}</h3>
+                        <p className="text-xs text-sky-600 dark:text-sky-400"><Trans i18nKey="profile.edit.pasteASimplebreedProfileUrl" components={{ b: <span className="font-medium" /> }} /></p>
                     </div>
                 </div>
                 <div className="p-4 space-y-3">
                     {/* URL input */}
                     {!sbPreview && !sbResult && (
                         <div className="space-y-2">
-                            <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">SimpleBreed profile URL or username</label>
+                            <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.simplebreedProfileUrlOrUsername')}</label>
                             <div className="flex gap-2">
                                 <input
                                     type="text"
                                     value={sbUrl}
                                     onChange={e => setSbUrl(e.target.value)}
-                                    placeholder="https://www.simplebreed.com/morningstardb"
+                                    placeholder={t('profile.edit.httpsWwwSimplebreedComMorningstardb')}
                                     className="flex-1 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-400"
                                     onKeyDown={async e => {
                                         if (e.key !== 'Enter' || sbPreviewLoading || !sbUrl.trim()) return;
@@ -3053,7 +2991,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             const defaults = {};
                                             for (const c of (r.data.conflicts || [])) defaults[c.sbId] = 'use_existing';
                                             setSbConflictResolutions(defaults);
-                                        } catch (err) { showModalMessage('SimpleBreed Preview Failed', err.response?.data?.message || err.message); }
+                                        } catch (err) { showModalMessage(t('profile.edit.simplebreedPreviewFailed'), err.response?.data?.message || err.message); }
                                         finally { setSbPreviewLoading(false); }
                                     }}
                                 />
@@ -3068,7 +3006,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             const defaults = {};
                                             for (const c of (r.data.conflicts || [])) defaults[c.sbId] = 'use_existing';
                                             setSbConflictResolutions(defaults);
-                                        } catch (err) { showModalMessage('SimpleBreed Preview Failed', err.response?.data?.message || err.message); }
+                                        } catch (err) { showModalMessage(t('profile.edit.simplebreedPreviewFailed'), err.response?.data?.message || err.message); }
                                         finally { setSbPreviewLoading(false); }
                                     }}
                                     disabled={!sbUrl.trim() || sbPreviewLoading}
@@ -3112,18 +3050,18 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     <div className="flex gap-2 text-xs flex-wrap">
                                         <button type="button"
                                             onClick={() => setSbSelectedIds(new Set(sbItems.filter(isNewAnimal).map(a => a.sbId)))}
-                                            className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">Select all new</button>
+                                            className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.selectAllNew')}</button>
                                         <button type="button"
                                             onClick={() => setSbSelectedIds(new Set())}
-                                            className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">Deselect all</button>
+                                            className="px-2 py-1 border dark:border-dark-border rounded bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.deselectAll')}</button>
                                     </div>
                                 </div>
 
                                 {/* Bulk species assign ? shown when any animal has no detected species */}
                                 {sbItems.some(a => !a.species || a.species === 'Unknown') && (
                                     <div className="flex items-center gap-2 text-xs bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700/60 rounded-lg px-3 py-2">
-                                        <span className="text-orange-700 dark:text-orange-300 font-medium shrink-0">Species not detected for some animals.</span>
-                                        <span className="text-orange-600 dark:text-orange-400 shrink-0">Set all to:</span>
+                                        <span className="text-orange-700 dark:text-orange-300 font-medium shrink-0">{t('profile.edit.speciesNotDetectedForSome')}</span>
+                                        <span className="text-orange-600 dark:text-orange-400 shrink-0">{t('profile.edit.setAllTo')}</span>
                                         <select
                                             defaultValue=""
                                             onChange={e => {
@@ -3140,7 +3078,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                         {Object.keys(sbSpeciesOverrides).length > 0 && (
-                                            <button type="button" onClick={() => setSbSpeciesOverrides({})} className="text-orange-400 hover:text-red-500 underline ml-1">Clear</button>
+                                            <button type="button" onClick={() => setSbSpeciesOverrides({})} className="text-orange-400 hover:text-red-500 underline ml-1">{t('profile.edit.clear')}</button>
                                         )}
                                     </div>
                                 )}
@@ -3151,11 +3089,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             <thead className="bg-gray-100 dark:bg-dark-surface sticky top-0 z-10">
                                                 <tr>
                                                     <th className="px-2 py-2 w-8"></th>
-                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Name</th>
-                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Born</th>
-                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">SB ID</th>
-                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Species</th>
-                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Status</th>
+                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.name')}</th>
+                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.born')}</th>
+                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.sbId')}</th>
+                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.species')}</th>
+                                                    <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y dark:divide-dark-border bg-white dark:bg-dark-card-bg">
@@ -3199,11 +3137,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                 <td className="px-2 py-1.5">
                                                                     {conflict
                                                                         ? conflict.confidence === 'possible'
-                                                                            ? <span className="px-1.5 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded text-xs font-medium">Possible match</span>
-                                                                            : <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">Duplicate</span>
+                                                                            ? <span className="px-1.5 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded text-xs font-medium">{t('profile.edit.possibleMatch')}</span>
+                                                                            : <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">{t('profile.edit.duplicate')}</span>
                                                                         : sbManualMappings[a.sbId]
-                                                                            ? <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">Duplicate</span>
-                                                                            : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">New</span>}
+                                                                            ? <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">{t('profile.edit.duplicate')}</span>
+                                                                            : <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">{t('profile.edit.new')}</span>}
                                                                 </td>
                                                             </tr>
                                                             {conflict && (
@@ -3234,8 +3172,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                 }}
                                                                                 className="border dark:border-dark-border rounded px-2 py-0.5 bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text font-medium text-xs"
                                                                             >
-                                                                                <option value="use_existing">Use existing CT animal for parent links (skip import)</option>
-                                                                                <option value="import_anyway">Import anyway as new entry</option>
+                                                                                <option value="use_existing">{t('profile.edit.useExistingCtAnimalFor')}</option>
+                                                                                <option value="import_anyway">{t('profile.edit.importAnywayAsNewEntry')}</option>
                                                                             </select>
                                                                         </div>
                                                                     </td>
@@ -3250,16 +3188,16 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             <div className="flex items-center gap-2 text-xs pt-1">
                                                                                 <span className="text-blue-700 dark:text-blue-400">&#x21AA; Mapped to <span className="font-mono font-semibold">{sbManualMappings[a.sbId].id_public}</span> &mdash; {sbManualMappings[a.sbId].name}</span>
                                                                                 <button type="button" onClick={() => setSbMappingSearch({ sbId: a.sbId, query: '', results: [], loading: false })}
-                                                                                    className="text-xs text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline ml-1">Change</button>
+                                                                                    className="text-xs text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline ml-1">{t('profile.edit.change')}</button>
                                                                                 <button type="button" onClick={() => { setSbManualMappings(prev => { const n = { ...prev }; delete n[a.sbId]; return n; }); setSbMappingSearch({ sbId: null, query: '', results: [], loading: false }); }}
-                                                                                    className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title="Remove mapping"><X size={11} /></button>
+                                                                                    className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                             </div>
                                                                         ) : (
                                                                             <div className="pt-1">
                                                                                 {sbMappingSearch.sbId === a.sbId ? (
                                                                                     <div className="flex flex-col gap-1.5">
                                                                                         <div className="flex items-center gap-1.5">
-                                                                                            <input autoFocus type="text" placeholder="Search by name or CT ID?"
+                                                                                            <input autoFocus type="text" placeholder={t('profile.edit.searchByNameOrCt')}
                                                                                                 value={sbMappingSearch.query}
                                                                                                 onChange={async e => {
                                                                                                     const q = e.target.value;
@@ -3375,7 +3313,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 setSbPreview(null);
                                                 if (typeof fetchAnimals === 'function') fetchAnimals(); // eslint-disable-line no-undef
                                             } catch (err) {
-                                                showModalMessage('Import Failed', err.response?.data?.message || err.message);
+                                                showModalMessage(t('profile.edit.importFailed'), err.response?.data?.message || err.message);
                                             } finally {
                                                 setSbImportLoading(false);
                                             }
@@ -3392,7 +3330,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         {sbImportLoading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
                                         {sbImportLoading ? 'Importing?' : selectedNewCount > 0 ? `Import ${selectedNewCount} Animal${selectedNewCount !== 1 ? 's' : ''}` : 'Confirm Stubs'}
                                     </button>
-                                    <button onClick={() => { setSbPreview(null); setSbSelectedIds(new Set()); setSbConflictResolutions({}); setSbManualMappings({}); setSbMappingSearch({ sbId: null, query: '', results: [], loading: false }); setSbSpeciesOverrides({}); }} className="text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text underline">Cancel</button>
+                                    <button onClick={() => { setSbPreview(null); setSbSelectedIds(new Set()); setSbConflictResolutions({}); setSbManualMappings({}); setSbMappingSearch({ sbId: null, query: '', results: [], loading: false }); setSbSpeciesOverrides({}); }} className="text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text underline">{t('profile.edit.cancel')}</button>
                                 </div>
                             </div>
                         );
@@ -3401,7 +3339,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {/* Result */}
                     {sbResult && (
                         <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700/60 rounded-lg text-sm space-y-1">
-                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1"><CheckCircle size={14} /> Import complete!</p>
+                            <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1"><CheckCircle size={14} /> {t('profile.edit.importComplete2')}</p>
                             <p className="text-green-700 dark:text-green-400">{sbResult.written?.animals ?? 0} animal{sbResult.written?.animals !== 1 ? 's' : ''} imported · {sbResult.skipped?.animals ?? 0} skipped · {sbResult.parentLinked ?? 0} parent link{sbResult.parentLinked !== 1 ? 's' : ''} set{sbResult.stubsLinked > 0 ? ` · ${sbResult.stubsLinked} stub${sbResult.stubsLinked !== 1 ? 's' : ''} linked` : ''}{sbResult.imagesUploaded > 0 ? ` · ${sbResult.imagesUploaded} image${sbResult.imagesUploaded !== 1 ? 's' : ''} uploaded` : ''}</p>
                             {sbResult.errors?.length > 0 && (
                                 <div>
@@ -3411,7 +3349,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     </ul>
                                 </div>
                             )}
-                            <button onClick={() => { setSbResult(null); setSbUrl(''); }} className="mt-2 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">Dismiss</button>
+                            <button onClick={() => { setSbResult(null); setSbUrl(''); }} className="mt-2 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text underline">{t('profile.edit.dismiss')}</button>
                         </div>
                     )}
                 </div>
@@ -3423,12 +3361,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                 <button type="button" onClick={() => setDangerZoneOpen(v => !v)}
                     className="w-full flex items-center justify-between p-4 sm:p-6 text-left hover:bg-red-100 dark:hover:bg-red-900/40 transition"
                 >
-                    <h3 className="text-xl font-semibold text-red-800 dark:text-red-300">Danger Zone</h3>
+                    <h3 className="text-xl font-semibold text-red-800 dark:text-red-300">{t('profile.edit.dangerZone')}</h3>
                     {dangerZoneOpen ? <ChevronUp size={20} className="text-red-400" /> : <ChevronDown size={20} className="text-red-400" />}
                 </button>
                 {dangerZoneOpen && <div className="px-4 sm:px-6 pb-6">
                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary mb-4">
-                    Deleting your account is permanent and cannot be undone. All your animals, litters, and profile data will be permanently deleted.
+                    {t('profile.edit.deletingYourAccountIsPermanent')}
                 </p>
                 {!showDeleteConfirm ? (
                     <button
@@ -3436,11 +3374,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition flex items-center gap-2"
                     >
                         <Trash2 size={18} />
-                        Delete Account
+                        {t('profile.edit.deleteAccount')}
                     </button>
                 ) : (
                     <div className="space-y-3">
-                        <p className="text-red-700 dark:text-red-400 font-semibold">Are you absolutely sure? This cannot be undone!</p>
+                        <p className="text-red-700 dark:text-red-400 font-semibold">{t('profile.edit.areYouAbsolutelySureThis')}</p>
                         <div className="flex gap-3">
                             <button
                                 onClick={handleDeleteAccount}
@@ -3448,14 +3386,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition flex items-center gap-2 disabled:opacity-50"
                             >
                                 {deleteLoading ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} />}
-                                Yes, Delete Everything
+                                {t('profile.edit.yesDeleteEverything')}
                             </button>
                             <button
                                 onClick={() => setShowDeleteConfirm(false)}
                                 disabled={deleteLoading}
                                 className="px-4 py-2 bg-gray-300 dark:bg-dark-surface hover:bg-gray-400 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text font-semibold rounded-lg transition"
                             >
-                                Cancel
+                                {t('profile.edit.cancel')}
                             </button>
                         </div>
                     </div>

@@ -1,22 +1,34 @@
+import i18n from '../i18n';
+
 // Helper function to get flag class from country code (for flag-icons library)
 export const getCountryFlag = (countryCode) => {
     if (!countryCode || countryCode.length !== 2) return '';
     return `fi fi-${countryCode.toLowerCase()}`;
 };
 
-// Get country name from code
+// Country names follow the app language: the browser's own region names (Intl.DisplayNames) are used
+// when available, and the English list below is the fallback. The stored value is always the 2-letter code.
+const EN_COUNTRY_NAMES = {
+    'US': 'United States', 'CA': 'Canada', 'GB': 'United Kingdom', 'AU': 'Australia',
+    'NZ': 'New Zealand', 'DE': 'Germany', 'FR': 'France', 'IT': 'Italy', 'HU': 'Hungary',
+    'ES': 'Spain', 'NL': 'Netherlands', 'SE': 'Sweden', 'NO': 'Norway',
+    'DK': 'Denmark', 'CH': 'Switzerland', 'BE': 'Belgium', 'AT': 'Austria',
+    'PL': 'Poland', 'CZ': 'Czech Republic', 'IE': 'Ireland', 'PT': 'Portugal',
+    'GR': 'Greece', 'RU': 'Russia', 'JP': 'Japan', 'KR': 'South Korea',
+    'CN': 'China', 'IN': 'India', 'BR': 'Brazil', 'MX': 'Mexico',
+    'ZA': 'South Africa', 'SG': 'Singapore', 'HK': 'Hong Kong', 'MY': 'Malaysia', 'TH': 'Thailand'
+};
+
 export const getCountryName = (countryCode) => {
-    const countryNames = {
-        'US': 'United States', 'CA': 'Canada', 'GB': 'United Kingdom', 'AU': 'Australia',
-        'NZ': 'New Zealand', 'DE': 'Germany', 'FR': 'France', 'IT': 'Italy', 'HU': 'Hungary',
-        'ES': 'Spain', 'NL': 'Netherlands', 'SE': 'Sweden', 'NO': 'Norway',
-        'DK': 'Denmark', 'CH': 'Switzerland', 'BE': 'Belgium', 'AT': 'Austria',
-        'PL': 'Poland', 'CZ': 'Czech Republic', 'IE': 'Ireland', 'PT': 'Portugal',
-        'GR': 'Greece', 'RU': 'Russia', 'JP': 'Japan', 'KR': 'South Korea',
-        'CN': 'China', 'IN': 'India', 'BR': 'Brazil', 'MX': 'Mexico',
-        'ZA': 'South Africa', 'SG': 'Singapore', 'HK': 'Hong Kong', 'MY': 'Malaysia', 'TH': 'Thailand'
-    };
-    return countryNames[countryCode] || countryCode;
+    if (!countryCode) return countryCode;
+    const lang = (i18n.language || 'en').split('-')[0];
+    if (lang !== 'en' && typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+        try {
+            const name = new Intl.DisplayNames([lang], { type: 'region' }).of(String(countryCode).toUpperCase());
+            if (name && name !== String(countryCode).toUpperCase()) return name;
+        } catch (e) { /* fall through to the English name */ }
+    }
+    return EN_COUNTRY_NAMES[countryCode] || countryCode;
 };
 
 export const US_STATES = [
@@ -38,7 +50,8 @@ export const US_STATES = [
 export const getStateName = (stateCode) => {
     if (!stateCode) return '';
     const found = US_STATES.find(s => s.code === stateCode);
-    return found ? found.name : stateCode;
+    if (!found) return stateCode;
+    return i18n.t(`usStates.${found.code}`, { defaultValue: found.name });
 };
 
 // Get currency symbol from currency code
