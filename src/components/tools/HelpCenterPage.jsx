@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, Bug, CalendarDays, ChevronRight, Download,
@@ -66,6 +67,9 @@ const TOPICS = [
     color: 'orange',
   },
 ];
+
+const topicName = (t, id, fallback) => t(`help.topic.${String(id).replace(/-/g, '_')}_title`, { defaultValue: fallback });
+const topicDesc = (t, id, fallback) => t(`help.topic.${String(id).replace(/-/g, '_')}_description`, { defaultValue: fallback });
 
 const TOPIC_CLASS_NAMES = {
   green: 'bg-emerald-50/70 border-emerald-100 text-emerald-800 dark:bg-emerald-950/20 dark:border-emerald-900 dark:text-emerald-200',
@@ -390,6 +394,7 @@ const POPULAR_ARTICLE_IDS = [
 ];
 
 const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
+    const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [activeTopicId, setActiveTopicId] = useState(null);
@@ -453,13 +458,13 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
         <div className="pointer-events-none absolute right-36 top-16 h-24 w-24 rounded-full border-[18px] border-emerald-100/50 dark:border-emerald-900/30" />
         <div className="relative mx-auto max-w-3xl text-center">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-dark dark:text-dark-primary">
-            CritterTrack Help Center
+            {t('help.crittertrackHelpCenter')}
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-dark-text sm:text-4xl">
-            How can we help?
+            {t('help.howCanWeHelp')}
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-gray-600 dark:text-dark-text-secondary sm:text-base">
-            Find clear answers and practical guides for getting the most out of CritterTrack.
+            {t('help.findClearAnswersAndPractical')}
           </p>
           <label className="mx-auto mt-5 flex max-w-2xl items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-left shadow-md transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 dark:border-dark-border dark:bg-dark-surface">
             <Search size={19} className="flex-shrink-0 text-gray-500 dark:text-dark-text-muted" />
@@ -471,8 +476,8 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
                 setSelectedArticleId(null);
                 if (searchParams.has('lesson') || searchParams.has('article')) setSearchParams({});
               }}
-              placeholder="Search help articles..."
-              aria-label="Search help articles"
+              placeholder={t('help.searchHelpArticles')}
+              aria-label={t('help.searchHelpArticles2')}
               className="min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400 dark:text-dark-text dark:placeholder:text-dark-text-muted"
             />
             {query && (
@@ -481,7 +486,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
                 onClick={() => setQuery('')}
                 className="text-xs font-semibold text-primary-dark hover:underline dark:text-dark-primary"
               >
-                Clear
+                {t('help.clear')}
               </button>
             )}
           </label>
@@ -515,7 +520,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-primary-dark dark:text-dark-primary">
-                {normalizedQuery ? 'Search results' : activeTopicId === 'all' ? 'Help library' : 'Browse by topic'}
+                {normalizedQuery ? t('help.searchResults') : activeTopicId === 'all' ? t('help.helpLibrary') : t('help.browseByTopic')}
               </p>
               <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-dark-text">
                 {normalizedQuery
@@ -543,16 +548,16 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
           ) : (
             <div className="rounded-xl border border-dashed border-gray-300 px-5 py-10 text-center dark:border-dark-border">
               <Search size={24} className="mx-auto text-gray-400" />
-              <h3 className="mt-3 font-semibold text-gray-800 dark:text-dark-text">No articles found</h3>
+              <h3 className="mt-3 font-semibold text-gray-800 dark:text-dark-text">{t('help.noArticlesFound')}</h3>
               <p className="mt-1 text-sm text-gray-500 dark:text-dark-text-muted">
-                Try different words or browse a topic.
+                {t('help.tryDifferentWordsOrBrowse')}
               </p>
               <button
                 type="button"
                 onClick={resetHome}
                 className="mt-4 text-sm font-semibold text-primary-dark hover:underline dark:text-dark-primary"
               >
-                Browse all topics
+                {t('help.browseAllTopics')}
               </button>
             </div>
           )}
@@ -562,7 +567,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
           <section className="px-5 py-6 sm:px-8">
             <div className="mb-4 flex items-center gap-2">
               <Sparkles size={17} className="text-primary-dark dark:text-dark-primary" />
-              <h2 className="text-lg font-bold text-gray-900 dark:text-dark-text">Browse by topic</h2>
+              <h2 className="text-lg font-bold text-gray-900 dark:text-dark-text">{t('help.browseByTopic')}</h2>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {TOPICS.map(({ id, title, description, Icon, color }) => (
@@ -575,10 +580,10 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
                   <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-full ${TOPIC_ICON_CLASS_NAMES[color]}`}>
                     <Icon size={20} />
                   </span>
-                  <span className="block font-bold">{title}</span>
-                  <span className="mt-1.5 block text-xs leading-relaxed opacity-80">{description}</span>
+                  <span className="block font-bold">{topicName(t, id, title)}</span>
+                  <span className="mt-1.5 block text-xs leading-relaxed opacity-80">{topicDesc(t, id, description)}</span>
                   <span className="mt-2 block text-[11px] font-semibold opacity-70">
-                    {ARTICLES.filter(article => article.topicId === id).length} guides
+                    {t('help.guidesCount', { count: ARTICLES.filter(article => article.topicId === id).length })}
                   </span>
                   <ArrowRight size={16} className="mt-3 transition-transform group-hover:translate-x-1" />
                 </button>
@@ -589,15 +594,15 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
           <section className="border-t border-gray-100 px-5 py-6 sm:px-8 dark:border-dark-border">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-primary-dark dark:text-dark-primary">A good place to start</p>
-                <h2 className="mt-1 text-lg font-bold text-gray-900 dark:text-dark-text">Popular guides</h2>
+                <p className="text-xs font-bold uppercase tracking-wider text-primary-dark dark:text-dark-primary">{t('help.aGoodPlaceToStart')}</p>
+                <h2 className="mt-1 text-lg font-bold text-gray-900 dark:text-dark-text">{t('help.popularGuides')}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTopicId('all')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary-dark hover:underline dark:text-dark-primary"
               >
-                View all articles <ArrowRight size={13} />
+                {t('help.viewAllArticles')} <ArrowRight size={13} />
               </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -612,7 +617,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
       <footer className="flex flex-col gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-4 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between sm:px-8 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-secondary">
         <span className="inline-flex items-center gap-2">
           <Bug size={16} />
-          Still need help?
+          {t('help.stillNeedHelp')}
         </span>
         <Link
           to="/report"
@@ -626,6 +631,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
 };
 
 const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVote, onBack, onSelectArticle, onSelectTopic, speciesOptions = [], showModalMessage }) => {
+    const { t } = useTranslation();
   const topic = topics.find(item => item.id === article.topicId);
   const relatedArticles = (article.relatedArticleIds || articles
     .filter(item => item.topicId === article.topicId && item.id !== article.id)
@@ -634,14 +640,14 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
     .filter(Boolean);
   const topicArticles = articles.filter(item => item.topicId === article.topicId);
   const sectionLinks = [
-    ...(article.prerequisites?.length ? [{ id: 'before-you-start', label: 'Before you start' }] : []),
-    { id: 'step-by-step-guide', label: 'Step-by-step guide' },
+    ...(article.prerequisites?.length ? [{ id: 'before-you-start', label: t('help.beforeYouStart') }] : []),
+    { id: 'step-by-step-guide', label: t('help.stepByStepGuide') },
     ...article.steps.map((step, index) => ({
       id: `article-step-${index + 1}`,
       label: step.title,
     })),
-    ...(article.tips?.length ? [{ id: 'helpful-tips', label: 'Helpful tips' }] : []),
-    ...(article.nextSteps?.length ? [{ id: 'next-steps', label: 'Next steps' }] : []),
+    ...(article.tips?.length ? [{ id: 'helpful-tips', label: t('help.helpfulTips') }] : []),
+    ...(article.nextSteps?.length ? [{ id: 'next-steps', label: t('help.nextSteps') }] : []),
   ];
 
   return (
@@ -657,9 +663,9 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
         </button>
         <div className="mb-2 flex items-center gap-2 px-2 text-sm font-bold text-gray-900 dark:text-dark-text">
           {topic && <topic.Icon size={17} className="text-primary-dark dark:text-dark-primary" />}
-          {topic?.title || article.topicTitle}
+          {topicName(t, article.topicId, topic?.title || article.topicTitle)}
         </div>
-        <nav aria-label={`${topic?.title || 'Help'} articles`} className="space-y-1">
+        <nav aria-label={t('help.topicArticles', { topic: topic ? topicName(t, topic.id, topic.title) : t('help.helpFallback') })} className="space-y-1">
           {topicArticles.map(item => (
             <button
               type="button"
@@ -678,9 +684,9 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
         </nav>
         <div className="my-4 border-t border-gray-200 dark:border-dark-border" />
         <p className="mb-2 px-2 text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-dark-text-muted">
-          Related topics
+          {t('help.relatedTopics')}
         </p>
-        <nav aria-label="Related topics" className="space-y-1">
+        <nav aria-label={t('help.relatedTopics')} className="space-y-1">
           {topics.filter(item => item.id !== topic?.id).slice(0, 4).map(item => (
             <button
               type="button"
@@ -706,7 +712,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
             {backLabel}
           </button>
           <ChevronRight size={13} />
-          <span>{topic?.title || article.topicTitle}</span>
+          <span>{topicName(t, article.topicId, topic?.title || article.topicTitle)}</span>
           <ChevronRight size={13} />
           <span className="font-semibold text-primary-dark dark:text-dark-primary">{article.title}</span>
         </div>
@@ -717,10 +723,10 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           </div>
           <div className="min-w-0">
             <p className="mb-1 text-[11px] font-semibold text-gray-500 dark:text-dark-text-muted">
-              {article.readTime} min read
+              {t('help.minRead', { count: article.readTime })}
               <span className="mx-2">·</span>
               <span className="rounded-full bg-primary/10 px-2 py-1 text-primary-dark dark:bg-dark-primary/10 dark:text-dark-primary">
-                {topic?.title || article.topicTitle}
+                {topicName(t, article.topicId, topic?.title || article.topicTitle)}
               </span>
             </p>
             <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-dark-text sm:text-3xl">
@@ -734,7 +740,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
 
         <div className="mb-5 lg:hidden">
           <label htmlFor="help-topic-article-select" className="mb-1 block text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">
-            More in {topic?.title || article.topicTitle}
+            {t('help.moreIn', { topic: topicName(t, article.topicId, topic?.title || article.topicTitle) })}
           </label>
           <select
             id="help-topic-article-select"
@@ -753,7 +759,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           <section id="before-you-start" className="mb-6 scroll-mt-5 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20">
             <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-dark-text">
               <Lightbulb size={17} className="text-emerald-700 dark:text-emerald-300" />
-              Before you start
+              {t('help.beforeYouStart')}
             </h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-gray-700 dark:text-dark-text-secondary">
               {article.prerequisites.map(item => <li key={item}>{item}</li>)}
@@ -762,7 +768,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
         )}
 
         <section id="step-by-step-guide" className="scroll-mt-5">
-          <h3 className="mb-1 text-lg font-bold text-gray-900 dark:text-dark-text">Step-by-step guide</h3>
+          <h3 className="mb-1 text-lg font-bold text-gray-900 dark:text-dark-text">{t('help.stepByStepGuide')}</h3>
           <ol className="divide-y divide-gray-100 dark:divide-dark-border">
             {article.steps.map((step, index) => (
               <li id={`article-step-${index + 1}`} key={`${article.id}-${index}`} className="flex scroll-mt-5 gap-3 py-4">
@@ -798,7 +804,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           <section id="helpful-tips" className="mt-3 scroll-mt-5 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20">
             <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-dark-text">
               <BookOpen size={16} className="text-emerald-700 dark:text-emerald-300" />
-              Helpful tips
+              {t('help.helpfulTips')}
             </h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-gray-700 dark:text-dark-text-secondary">
               {article.tips.map(item => <li key={item}>{item}</li>)}
@@ -810,9 +816,9 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           <section id="next-steps" className="mt-4 scroll-mt-5 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
             <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-dark-text">
               <Link2 size={16} className="text-indigo-700 dark:text-indigo-300" />
-              Next steps
+              {t('help.nextSteps')}
             </h3>
-            <p className="mt-1 text-xs text-gray-600 dark:text-dark-text-secondary">After you finish this guide, you may want to:</p>
+            <p className="mt-1 text-xs text-gray-600 dark:text-dark-text-secondary">{t('help.afterYouFinishThisGuide')}</p>
             <ul className="mt-2 space-y-1.5">
               {article.nextSteps.map(item => {
                 const nextArticle = articles.find(candidate => candidate.id === item.articleId);
@@ -833,10 +839,10 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
         )}
 
         <section className="mt-6 border-t border-gray-100 pt-4 dark:border-dark-border">
-          <p className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">Was this article helpful?</p>
+          <p className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{t('help.wasThisArticleHelpful')}</p>
           {helpfulVote && (
             <p className="mt-2 text-[11px] text-gray-500 dark:text-dark-text-muted">
-              Your response is selected for this visit.
+              {t('help.yourResponseIsSelectedFor')}
             </p>
           )}
           <div className="mt-2 flex gap-2">
@@ -853,8 +859,8 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
       <aside className="hidden border-l border-gray-100 p-4 dark:border-dark-border xl:block">
         <div className="sticky top-4 space-y-4">
           <section className="rounded-xl border border-gray-200 p-3 dark:border-dark-border">
-            <h3 className="text-xs font-bold text-gray-900 dark:text-dark-text">In this article</h3>
-            <nav className="mt-2 space-y-1" aria-label="In this article">
+            <h3 className="text-xs font-bold text-gray-900 dark:text-dark-text">{t('help.inThisArticle')}</h3>
+            <nav className="mt-2 space-y-1" aria-label={t('help.inThisArticle')}>
               {sectionLinks.map((item, index) => (
                 <a
                   key={item.id}
@@ -890,8 +896,8 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           )}
 
           <section className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
-            <h3 className="text-xs font-bold text-gray-900 dark:text-dark-text">Still need help?</h3>
-            <p className="mt-1 text-[11px] text-gray-600 dark:text-dark-text-secondary">Our support team is here for you.</p>
+            <h3 className="text-xs font-bold text-gray-900 dark:text-dark-text">{t('help.stillNeedHelp')}</h3>
+            <p className="mt-1 text-[11px] text-gray-600 dark:text-dark-text-secondary">{t('help.ourSupportTeamIsHere')}</p>
             <Link to="/report" className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:text-emerald-200 dark:hover:bg-emerald-900/40">
               Contact support <ArrowRight size={13} />
             </Link>
@@ -902,7 +908,9 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
   );
 };
 
-const ArticleCard = ({ article, onClick, compact = false }) => (
+const ArticleCard = ({ article, onClick, compact = false }) => {
+  const { t } = useTranslation();
+  return (
   <button
     type="button"
     onClick={onClick}
@@ -915,7 +923,7 @@ const ArticleCard = ({ article, onClick, compact = false }) => (
       <span className="block font-semibold leading-snug text-gray-900 dark:text-dark-text">{article.title}</span>
       {compact ? (
         <span className="mt-1 block text-xs text-gray-500 dark:text-dark-text-muted">
-          {article.topicTitle} · {article.readTime} min read
+          {topicName(t, article.topicId, article.topicTitle)} · {t('help.minRead', { count: article.readTime })}
         </span>
       ) : (
         <span className="mt-1.5 block text-sm leading-relaxed text-gray-600 dark:text-dark-text-secondary">
@@ -925,6 +933,7 @@ const ArticleCard = ({ article, onClick, compact = false }) => (
     </span>
     <ArrowRight size={15} className="mt-1 flex-shrink-0 text-primary-dark transition-transform group-hover:translate-x-0.5 dark:text-dark-primary" />
   </button>
-);
+  );
+};
 
 export default HelpCenterPage;
