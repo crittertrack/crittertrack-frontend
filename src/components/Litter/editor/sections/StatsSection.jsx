@@ -7,6 +7,7 @@ import {
     HeartCrack,
     Milk
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { n } from '../litterFormModel';
 
 import {
@@ -69,6 +70,7 @@ export default function StatsSection({
     species = '',
     speciesOptions = []
 }) {
+    const { t } = useTranslation();
     const minFor = (gender) => linkedCounts[gender] || 0;
 
     const belowLinked = (gender, value) =>
@@ -76,35 +78,14 @@ export default function StatsSection({
 
     const eggLaying = isEggLayingSpecies(species, speciesOptions);
 
-    const bornTitle = eggLaying
-        ? 'Clutch / hatchling counts'
-        : 'Born';
-
-    const bornSubtitle = eggLaying
-        ? 'Record the clutch or brood size and any hatchlings recorded.'
-        : 'Record the number of live born animals.';
-
-    const nonViableTitle = eggLaying
-        ? 'Unhatched / non-viable eggs'
-        : 'Stillborn';
-
-    const nonViableSubtitle = eggLaying
-        ? 'Record eggs that did not hatch or were not viable.'
-        : 'Record stillborn animals.';
-
-    const lossesTitle = 'Losses & Culls';
-
-    const lossDescription = eggLaying
-        ? 'Record losses after hatching (not unhatched eggs).'
-        : 'Record any losses after birth (not stillborn).';
-
-    const independentTitle = eggLaying
-        ? 'Fledged / independent'
-        : 'Weaned';
-
-    const independentDescription = eggLaying
-        ? 'Record how many young fledged or became independent.'
-        : 'Record how many animals were weaned from this litter.';
+    const bornTitle = eggLaying ? t('litters.stats.eggBornTitle') : t('litters.stats.bornTitle');
+    const bornSubtitle = eggLaying ? t('litters.stats.eggBornDesc') : t('litters.stats.bornDesc');
+    const nonViableTitle = eggLaying ? t('litters.stats.eggStillTitle') : t('litters.stats.stillTitle');
+    const nonViableSubtitle = eggLaying ? t('litters.stats.eggStillDesc') : t('litters.stats.stillDesc');
+    const lossesTitle = t('litters.stats.lossTitle');
+    const lossDescription = eggLaying ? t('litters.stats.eggLossDesc') : t('litters.stats.lossDesc');
+    const independentTitle = eggLaying ? t('litters.stats.eggWeanTitle') : t('litters.stats.weanTitle');
+    const independentDescription = eggLaying ? t('litters.stats.eggWeanDesc') : t('litters.stats.weanDesc');
 
     return (
         <div className="space-y-3">
@@ -117,12 +98,12 @@ export default function StatsSection({
 
                 <div>
                     <h1 className="text-[22px] font-bold text-[#111B35] dark:text-dark-text">
-                        Litter Counts
+                        {t('litters.stats.countsTitle')}
                     </h1>
                     <p className="text-[14px] text-[#7284A3] dark:text-dark-text-muted">
                         {eggLaying
-                            ? 'Enter clutch, hatchling, and offspring counts using the existing litter count fields.'
-                            : 'Enter the counts for this litter. Total born is the sum of males, females and unknown.'}
+                            ? t('litters.stats.eggCountsDesc')
+                            : t('litters.stats.countsDesc')}
                     </p>
                 </div>
             </div>
@@ -140,24 +121,24 @@ export default function StatsSection({
                         label={getLitterFieldLabel(
                             'litterSizeBorn',
                             species,
-                            'Total born',
+                            t('litters.stats.totalBorn'),
                             speciesOptions
                         )}
                         value={form.litterSizeBorn}
-                        hint="Auto-calculated from M + F + U"
+                        hint={t('litters.stats.autoMFU')}
                     />
 
                     {[
-                        ['maleCount', eggLaying ? 'Male hatchlings' : 'Males', 'Male'],
-                        ['femaleCount', eggLaying ? 'Female hatchlings' : 'Females', 'Female'],
-                        ['unknownCount', eggLaying ? 'Unknown hatchlings' : 'Unknown', 'Unknown']
+                        ['maleCount', eggLaying ? t('litters.stats.maleHatch') : t('litters.stats.males'), 'Male'],
+                        ['femaleCount', eggLaying ? t('litters.stats.femaleHatch') : t('litters.stats.females'), 'Female'],
+                        ['unknownCount', eggLaying ? t('litters.stats.unknownHatch') : t('litters.stats.unknown'), 'Unknown']
                     ].map(([key, label, gender]) => (
                         <FieldRow
                             key={key}
                             label={label}
                             error={
                                 belowLinked(gender, form[key])
-                                    ? `At least ${minFor(gender)} (linked animals).`
+                                    ? t('litters.stats.atLeast', { count: minFor(gender) })
                                     : undefined
                             }
                         >
@@ -199,8 +180,8 @@ export default function StatsSection({
                     <span>
                         <span className="font-medium">
                             {eggLaying
-                                ? 'Extract non-viable eggs from total born on overview'
-                                : 'Extract stillborn from total born on overview'}
+                                ? t('litters.stats.eggExtractStill')
+                                : t('litters.stats.extractStill')}
                         </span>
                     </span>
                 </label>
@@ -210,24 +191,22 @@ export default function StatsSection({
                         label={getLitterFieldLabel(
                             'stillbornCount',
                             species,
-                            'Total stillborn',
+                            t('litters.stats.totalStill'),
                             speciesOptions
                         )}
                         value={form.stillbornCount}
-                        hint="Auto-calculated"
+                        hint={t('litters.stats.auto')}
                     />
 
                     {[
-                        ['maleStillborn', 'Male'],
-                        ['femaleStillborn', 'Female'],
-                        ['unknownStillborn', 'Unknown']
-                    ].map(([key, label]) => (
+                        ['maleStillborn', t('litters.stats.maleStill'), t('litters.stats.maleEggStill')],
+                        ['femaleStillborn', t('litters.stats.femaleStill'), t('litters.stats.femaleEggStill')],
+                        ['unknownStillborn', t('litters.stats.unknownStill'), t('litters.stats.unknownEggStill')]
+                    ].map(([key, label, eggLabel]) => (
                         <FieldRow
                             key={key}
                             label={
-                                eggLaying
-                                    ? `${label} non-viable eggs`
-                                    : `${label} stillborn`
+                                eggLaying ? eggLabel : label
                             }
                         >
                             <NumberInput
@@ -266,7 +245,7 @@ export default function StatsSection({
 
                     <span>
                         <span className="font-medium">
-                            Extract losses & culls from total born on overview
+                            {t('litters.stats.extractLoss')}
                         </span>
                     </span>
                 </label>
@@ -274,19 +253,19 @@ export default function StatsSection({
                 {/* LOSSES */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <ReadOnlyTotal
-                        label="Total losses"
+                        label={t('litters.stats.totalLosses')}
                         value={form.lossesCount}
-                        hint="Auto-calculated"
+                        hint={t('litters.stats.auto')}
                     />
 
                     {[
-                        ['maleLosses', 'Male'],
-                        ['femaleLosses', 'Female'],
-                        ['unknownLosses', 'Unknown']
+                        ['maleLosses', t('litters.stats.maleLosses')],
+                        ['femaleLosses', t('litters.stats.femaleLosses')],
+                        ['unknownLosses', t('litters.stats.unknownLosses')]
                     ].map(([key, label]) => (
                         <FieldRow
                             key={key}
-                            label={`${label} losses`}
+                            label={label}
                         >
                             <NumberInput
                                 value={form[key]}
@@ -303,17 +282,17 @@ export default function StatsSection({
                 {/* CULLS - always visible */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <ReadOnlyTotal
-                        label="Total culls"
+                        label={t('litters.stats.totalCulls')}
                         value={form.cullsCount}
-                        hint="Auto-calculated"
+                        hint={t('litters.stats.auto')}
                     />
 
                     {['maleCulls', 'femaleCulls', 'unknownCulls'].map((key) => {
-                        const labelMap = { maleCulls: 'Male', femaleCulls: 'Female', unknownCulls: 'Unknown' };
+                        const labelMap = { maleCulls: t('litters.stats.maleCulls'), femaleCulls: t('litters.stats.femaleCulls'), unknownCulls: t('litters.stats.unknownCulls') };
                         return (
                             <FieldRow
                                 key={key}
-                                label={`${labelMap[key]} culls`}
+                                label={labelMap[key]}
                             >
                                 <NumberInput
                                     value={form[key]}
@@ -360,9 +339,9 @@ export default function StatsSection({
                                 }));
                             }}
                             className="px-3 py-1.5 rounded-lg text-xs font-medium text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-dark-surface focus:outline-none focus:ring-2 focus:ring-green-400"
-                            title="Fill weaned counts from surviving animals (M/F/U)"
+                            title={t('litters.stats.fillSurvivingTip')}
                         >
-                            <span className="align-middle">Fill from surviving</span>
+                            <span className="align-middle">{t('litters.stats.fillSurviving')}</span>
                         </button>
                     </div>
                 )}
@@ -371,24 +350,22 @@ export default function StatsSection({
                         label={getLitterFieldLabel(
                             'litterSizeWeaned',
                             species,
-                            'Total weaned',
+                            t('litters.stats.totalWeaned'),
                             speciesOptions
                         )}
                         value={form.litterSizeWeaned}
-                        hint="Auto-calculated"
+                        hint={t('litters.stats.auto')}
                     />
 
                     {[
-                        ['maleWeaned', 'Males'],
-                        ['femaleWeaned', 'Females'],
-                        ['unknownWeaned', 'Unknown']
-                    ].map(([key, label]) => (
+                        ['maleWeaned', t('litters.stats.maleWeaned'), t('litters.stats.maleFledged')],
+                        ['femaleWeaned', t('litters.stats.femaleWeaned'), t('litters.stats.femaleFledged')],
+                        ['unknownWeaned', t('litters.stats.unknownWeaned'), t('litters.stats.unknownFledged')]
+                    ].map(([key, label, eggLabel]) => (
                         <FieldRow
                             key={key}
                             label={
-                                eggLaying
-                                    ? `${label} fledged / independent`
-                                    : `${label} weaned`
+                                eggLaying ? eggLabel : label
                             }
                         >
                             <NumberInput
@@ -409,12 +386,12 @@ export default function StatsSection({
                     className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
                 >
                     <p className="font-semibold">
-                        Check these numbers (you can still save):
+                        {t('litters.stats.checkNumbers')}
                     </p>
 
                     <ul className="list-disc ml-5">
                         {warnings.map((w, index) => (
-                            <li key={index}>{w}</li>
+                            <li key={index}>{t(`litters.warn.${w.key}`, w.params)}</li>
                         ))}
                     </ul>
                 </div>

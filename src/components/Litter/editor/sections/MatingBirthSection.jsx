@@ -1,29 +1,23 @@
 ﻿import React from 'react';
 import { Heart, Link, Baby, Milk } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { optionList } from '../../../../utils/litterOptionLabels';
 import { Checkbox, FieldRow, Select, inputClass } from '../fields';
 import { getLitterFieldLabel, isEggLayingSpecies } from '../../../../utils/litterSpeciesPresentation';
 
-const METHODS = [
-    { value: 'Natural', label: 'Natural' },
-    { value: 'AI', label: 'Artificial Insemination' },
-    { value: 'Assisted', label: 'Assisted' },
-    { value: 'Unknown', label: 'Unknown' },
-];
+const METHODS = ['Natural', 'AI', 'Assisted', 'Unknown'];
 const CONDITIONS = ['Good', 'Okay', 'Poor'];
 const MATING_OUTCOMES = ['Successful', 'Unsuccessful', 'Unknown'];
-const LOSS_REASONS = [
-    { value: 'Cannibalized', label: 'Cannibalized (mom ate litter)' },
-    'All Stillborn',
-    'Reabsorbed',
-    'Unknown',
-];
+const LOSS_REASONS = ['Cannibalized', 'All Stillborn', 'Reabsorbed', 'Unknown'];
 const BIRTH_METHODS = ['Natural', 'C-Section', 'Assisted', 'Induced', 'Unknown'];
 const BIRTH_OUTCOMES = ['Healthy litter', 'Some losses', 'Dam complications', 'All lost', 'Unknown'];
 const WEANING_OUTCOMES = ['All weaned', 'Some losses', 'Early weaning', 'Late weaning', 'Unknown'];
 
 const cardClass = 'rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg p-5 space-y-4 shadow-sm';
 
-const SectionHeader = ({ icon: Icon, title, subtitle }) => (
+const SectionHeader = ({ icon: Icon, title, subtitle }) => {
+    const { t } = useTranslation();
+    return (
     <div className="flex items-start gap-3 mb-4">
         <div className="shrink-0 w-10 h-10 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
             <Icon size={20} />
@@ -31,43 +25,24 @@ const SectionHeader = ({ icon: Icon, title, subtitle }) => (
         <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-dark-text">
                 {title}{' '}
-                <span className="text-sm font-normal text-gray-400 dark:text-dark-text-muted">(optional)</span>
+                <span className="text-sm font-normal text-gray-400 dark:text-dark-text-muted">{t('litters.mating.optional')}</span>
             </h2>
             {subtitle && <p className="text-sm text-gray-500 dark:text-dark-text-muted">{subtitle}</p>}
         </div>
     </div>
-);
+    );
+};
 
 export default function MatingBirthSection({ form, setField, setFields, species = '', speciesOptions = [] }) {
+    const { t } = useTranslation();
     const eggLaying = isEggLayingSpecies(species, speciesOptions);
-    const lossReasons = LOSS_REASONS.map(reason => {
-        const option = typeof reason === 'string' ? { value: reason, label: reason } : reason;
-        if (!eggLaying) return option;
-        const label = {
-            Cannibalized: 'Eggs / clutch consumed',
-            'All Stillborn': 'No viable eggs / hatchlings',
-            Reabsorbed: 'Eggs reabsorbed',
-        }[option.value] || option.label;
-        return { ...option, label };
-    });
-    const birthMethods = eggLaying
-        ? BIRTH_METHODS.map(method => ({ value: method, label: method === 'C-Section' ? 'Surgical assistance' : method }))
-        : BIRTH_METHODS;
-    const birthOutcomes = eggLaying
-        ? BIRTH_OUTCOMES.map(outcome => ({ value: outcome, label: ({
-            'Healthy litter': 'Healthy clutch / brood',
-            'Dam complications': 'Parent complications',
-            'All lost': 'All eggs / clutch lost',
-        })[outcome] || outcome }))
-        : BIRTH_OUTCOMES;
-    const weaningOutcomes = eggLaying
-        ? WEANING_OUTCOMES.map(outcome => ({ value: outcome, label: ({
-            'All weaned': 'All fledged / independent',
-            'Some losses': 'Some failed to fledge / become independent',
-            'Early weaning': 'Early independence',
-            'Late weaning': 'Late independence',
-        })[outcome] || outcome }))
-        : WEANING_OUTCOMES;
+    const lossReasons = optionList('lossReason', LOSS_REASONS, eggLaying);
+    const birthMethods = optionList('birthMethod', BIRTH_METHODS, eggLaying);
+    const birthOutcomes = optionList('birthOutcome', BIRTH_OUTCOMES, eggLaying);
+    const weaningOutcomes = optionList('weaningOutcome', WEANING_OUTCOMES, eggLaying);
+    const methodOptions = optionList('method', METHODS);
+    const conditionOptions = optionList('condition', CONDITIONS);
+    const matingOutcomeOptions = optionList('matingOutcome', MATING_OUTCOMES);
 
     return (
         <>
@@ -76,22 +51,22 @@ export default function MatingBirthSection({ form, setField, setFields, species 
                     <Heart size={24} />
                 </div>
                 <div>
-                    <h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">{eggLaying ? 'Pairing, clutch & hatch' : 'Mating & birth'}</h1>
-                    <p className="text-sm text-gray-500 dark:text-dark-text-muted">{eggLaying ? 'Add optional details about pairing, egg laying, and hatching.' : 'Add optional details about how the mating and birth went.'}</p>
+                    <h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">{eggLaying ? t('litters.mating.eggTitle') : t('litters.mating.title')}</h1>
+                    <p className="text-sm text-gray-500 dark:text-dark-text-muted">{eggLaying ? t('litters.mating.eggSubtitle') : t('litters.mating.subtitle')}</p>
                 </div>
             </div>
 
             <div className={cardClass}>
-                <SectionHeader icon={Link} title={eggLaying ? 'Pairing information' : 'Mating information'} subtitle={eggLaying ? 'Details about the pairing and its outcome.' : 'Details about the mating and its outcome.'} />
+                <SectionHeader icon={Link} title={eggLaying ? t('litters.mating.eggMatingInfo') : t('litters.mating.matingInfo')} subtitle={eggLaying ? t('litters.mating.eggMatingInfoDesc') : t('litters.mating.matingInfoDesc')} />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <FieldRow label={eggLaying ? 'Pairing method' : 'Mating method'}>
-                        <Select value={form.breedingMethod || 'Unknown'} onChange={(v) => setField('breedingMethod', v)} options={METHODS} />
+                    <FieldRow label={eggLaying ? t('litters.mating.eggMatingMethod') : t('litters.mating.matingMethod')}>
+                        <Select value={form.breedingMethod || 'Unknown'} onChange={(v) => setField('breedingMethod', v)} options={methodOptions} />
                     </FieldRow>
-                    <FieldRow label={eggLaying ? 'Condition at pairing' : 'Condition at mating'}>
-                        <Select value={form.breedingConditionAtTime} onChange={(v) => setField('breedingConditionAtTime', v)} options={CONDITIONS} placeholder="Select condition..." />
+                    <FieldRow label={eggLaying ? t('litters.mating.condPairing') : t('litters.mating.condMating')}>
+                        <Select value={form.breedingConditionAtTime} onChange={(v) => setField('breedingConditionAtTime', v)} options={conditionOptions} placeholder={t('litters.mating.selectCondition')} />
                     </FieldRow>
-                    <FieldRow label={eggLaying ? 'Pairing outcome' : 'Outcome'}>
-                        <Select value={form.outcome || 'Unknown'} onChange={(v) => setField('outcome', v)} options={MATING_OUTCOMES} />
+                    <FieldRow label={eggLaying ? t('litters.mating.eggOutcome') : t('litters.mating.outcome')}>
+                        <Select value={form.outcome || 'Unknown'} onChange={(v) => setField('outcome', v)} options={matingOutcomeOptions} />
                     </FieldRow>
                 </div>
                 <Checkbox
@@ -101,15 +76,15 @@ export default function MatingBirthSection({ form, setField, setFields, species 
                         pregnancyLostReason: checked ? (form.pregnancyLostReason || 'Unknown') : null,
                         pregnancyLostNotes: checked ? form.pregnancyLostNotes : null,
                     })}
-                    label={getLitterFieldLabel('pregnancyLost', species, 'Pregnancy lost', speciesOptions)}
-                    hint={eggLaying ? 'Mark if the eggs or clutch failed or were lost.' : 'Mark if the dam did not become pregnant or lost the pregnancy.'}
+                    label={getLitterFieldLabel('pregnancyLost', species, t('litters.mating.lostLabel'), speciesOptions)}
+                    hint={eggLaying ? t('litters.mating.eggLostHint') : t('litters.mating.lostHint')}
                 />
                 {form.pregnancyLost && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <FieldRow label={eggLaying ? 'Clutch / egg loss reason' : 'Reason'}>
+                        <FieldRow label={eggLaying ? t('litters.mating.eggReason') : t('litters.mating.reason')}>
                             <Select value={form.pregnancyLostReason || 'Unknown'} onChange={(v) => setField('pregnancyLostReason', v)} options={lossReasons} />
                         </FieldRow>
-                        <FieldRow label="Notes">
+                        <FieldRow label={t('litters.mating.notes')}>
                             <input type="text" className={inputClass} value={form.pregnancyLostNotes || ''} onChange={(e) => setField('pregnancyLostNotes', e.target.value)} />
                         </FieldRow>
                     </div>
@@ -117,40 +92,40 @@ export default function MatingBirthSection({ form, setField, setFields, species 
             </div>
 
             <div className={cardClass}>
-                <SectionHeader icon={Baby} title={eggLaying ? 'Laying & hatch information' : 'Birth information'} subtitle={eggLaying ? 'Details about laying, hatching, and any assistance or complications.' : 'Details about the birth and any assistance or complications.'} />
+                <SectionHeader icon={Baby} title={eggLaying ? t('litters.mating.eggBirthInfo') : t('litters.mating.birthInfo')} subtitle={eggLaying ? t('litters.mating.eggBirthInfoDesc') : t('litters.mating.birthInfoDesc')} />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <FieldRow label={eggLaying ? 'Laying / hatch method' : 'Birth method'}>
-                        <Select value={form.birthMethod} onChange={(v) => setField('birthMethod', v)} options={birthMethods} placeholder="Select method..." />
+                    <FieldRow label={eggLaying ? t('litters.mating.eggBirthMethod') : t('litters.mating.birthMethod')}>
+                        <Select value={form.birthMethod} onChange={(v) => setField('birthMethod', v)} options={birthMethods} placeholder={t('litters.mating.selectMethod')} />
                     </FieldRow>
-                    <FieldRow label={eggLaying ? 'Clutch / hatch outcome' : 'Birth outcome'} hint={form.birthOutcome === 'All lost' ? (eggLaying ? 'Saving records that the clutch was lost.' : 'Saving will clear the dam’s pregnant / nursing status.') : undefined}>
-                        <Select value={form.birthOutcome} onChange={(v) => setField('birthOutcome', v)} options={birthOutcomes} placeholder="Select outcome..." />
+                    <FieldRow label={eggLaying ? t('litters.mating.eggBirthOutcome') : t('litters.mating.birthOutcome')} hint={form.birthOutcome === 'All lost' ? (eggLaying ? t('litters.mating.eggAllLostHint') : t('litters.mating.allLostHint')) : undefined}>
+                        <Select value={form.birthOutcome} onChange={(v) => setField('birthOutcome', v)} options={birthOutcomes} placeholder={t('litters.mating.selectOutcome')} />
                     </FieldRow>
-                    <FieldRow label="Assistance required">
+                    <FieldRow label={t('litters.mating.assistance')}>
                         <Select
                             value={form.assistanceRequired}
                             onChange={(v) => setField('assistanceRequired', v)}
-                            options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
-                            placeholder="Not recorded"
+                            options={[{ value: 'yes', label: t('litters.mating.yes') }, { value: 'no', label: t('litters.mating.no') }]}
+                            placeholder={t('litters.mating.notRecorded')}
                         />
                     </FieldRow>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FieldRow label={eggLaying ? 'Laying / hatch complications' : 'Complications'}>
+                    <FieldRow label={eggLaying ? t('litters.mating.eggComplications') : t('litters.mating.complications')}>
                         <textarea rows={3} className={inputClass} style={{ minHeight: '80px' }} value={form.birthComplications || ''} onChange={(e) => setField('birthComplications', e.target.value)} />
                     </FieldRow>
-                    <FieldRow label={eggLaying ? 'Clutch / hatch notes' : 'Birth notes'}>
+                    <FieldRow label={eggLaying ? t('litters.mating.eggBirthNotes') : t('litters.mating.birthNotes')}>
                         <textarea rows={3} className={inputClass} style={{ minHeight: '80px' }} value={form.birthNotes || ''} onChange={(e) => setField('birthNotes', e.target.value)} />
                     </FieldRow>
                 </div>
             </div>
 
             <div className={cardClass}>
-                <SectionHeader icon={Milk} title={eggLaying ? 'Fledging / independence information' : 'Weaning information'} subtitle={eggLaying ? 'Record when offspring become independent and any related observations.' : 'Record how weaning went and any observations about the litter.'} />
+                <SectionHeader icon={Milk} title={eggLaying ? t('litters.mating.eggWeaningInfo') : t('litters.mating.weaningInfo')} subtitle={eggLaying ? t('litters.mating.eggWeaningInfoDesc') : t('litters.mating.weaningInfoDesc')} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FieldRow label={getLitterFieldLabel('weaningOutcome', species, 'Weaning outcome', speciesOptions)}>
-                        <Select value={form.weaningOutcome} onChange={(v) => setField('weaningOutcome', v)} options={weaningOutcomes} placeholder="Select outcome..." />
+                    <FieldRow label={getLitterFieldLabel('weaningOutcome', species, t('litters.mating.weaningOutcome'), speciesOptions)}>
+                        <Select value={form.weaningOutcome} onChange={(v) => setField('weaningOutcome', v)} options={weaningOutcomes} placeholder={t('litters.mating.selectOutcome')} />
                     </FieldRow>
-                    <FieldRow label={getLitterFieldLabel('weaningNotes', species, 'Weaning notes', speciesOptions)}>
+                    <FieldRow label={getLitterFieldLabel('weaningNotes', species, t('litters.mating.weaningNotes'), speciesOptions)}>
                         <textarea rows={3} className={inputClass} style={{ minHeight: '80px' }} value={form.weaningNotes || ''} onChange={(e) => setField('weaningNotes', e.target.value)} />
                     </FieldRow>
                 </div>

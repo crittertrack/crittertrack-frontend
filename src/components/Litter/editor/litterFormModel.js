@@ -85,7 +85,8 @@ export const initialExtras = (litter) => ({
 
 /** Save-time reconciliation: correct totals, enforce minimums from linked animals, collect warnings. */
 export const reconcileLitterFormCounts = (form, linkedAnimals = []) => {
-    const fd = { ...form }; const warnings = [];
+    const fd = { ...form }; const warnings = []; const warningItems = [];
+    const warn = (key, params, text) => { warnings.push(text); warningItems.push({ key, params }); };
     const male = n(fd.maleCount), female = n(fd.femaleCount), unknown = n(fd.unknownCount);
     const genderSum = male + female + unknown;
     const manualTotal = n(fd.litterSizeBorn);
@@ -102,33 +103,33 @@ export const reconcileLitterFormCounts = (form, linkedAnimals = []) => {
     const stillborn = n(fd.stillbornCount), losses = n(fd.lossesCount), culls = n(fd.cullsCount);
     const weaned = n(fd.litterSizeWeaned);
     if (fd.litterSizeBorn && stillborn > fd.litterSizeBorn) {
-        warnings.push(`Stillborn (${stillborn}) exceeds Total Born (${fd.litterSizeBorn}).`);
+        warn('stillbornExceedsTotal', { stillborn, total: fd.litterSizeBorn }, `Stillborn (${stillborn}) exceeds Total Born (${fd.litterSizeBorn}).`);
     }
     if (fd.litterSizeBorn && fd.maleCount != null && n(fd.maleStillborn) > male) {
-        warnings.push(`Male stillborn (${n(fd.maleStillborn)}) exceeds Born males (${male}).`);
+        warn('maleStillbornExceeds', { count: n(fd.maleStillborn), born: male }, `Male stillborn (${n(fd.maleStillborn)}) exceeds Born males (${male}).`);
     }
     if (fd.litterSizeBorn && fd.femaleCount != null && n(fd.femaleStillborn) > female) {
-        warnings.push(`Female stillborn (${n(fd.femaleStillborn)}) exceeds Born females (${female}).`);
+        warn('femaleStillbornExceeds', { count: n(fd.femaleStillborn), born: female }, `Female stillborn (${n(fd.femaleStillborn)}) exceeds Born females (${female}).`);
     }
     if (fd.litterSizeBorn && fd.unknownCount != null && n(fd.unknownStillborn) > unknown) {
-        warnings.push(`Unknown stillborn (${n(fd.unknownStillborn)}) exceeds Born unknown (${unknown}).`);
+        warn('unknownStillbornExceeds', { count: n(fd.unknownStillborn), born: unknown }, `Unknown stillborn (${n(fd.unknownStillborn)}) exceeds Born unknown (${unknown}).`);
     }
     const liveBorn = Math.max(0, fd.litterSizeBorn - stillborn);
     if (fd.litterSizeBorn && losses > liveBorn) {
-        warnings.push(`Postnatal losses (${losses}) exceed live-born animals (${liveBorn}).`);
+        warn('lossesExceedLive', { losses, live: liveBorn }, `Postnatal losses (${losses}) exceed live-born animals (${liveBorn}).`);
     }
     // Surviving = live born minus ALL losses (including culls)
     const surviving = Math.max(0, liveBorn - losses - culls);
     if (fd.litterSizeBorn && surviving < 0) {
-        warnings.push('Surviving count would be negative.');
+        warn('survivingNegative', {}, 'Surviving count would be negative.');
     }
     if (fd.litterSizeBorn && weaned > surviving) {
-        warnings.push(`Weaned (${weaned}) exceeds Surviving (${surviving}).`);
+        warn('weanedExceeds', { weaned, surviving }, `Weaned (${weaned}) exceeds Surviving (${surviving}).`);
     }
     if (fd.litterSizeBorn && (stillborn + losses + weaned) > fd.litterSizeBorn) {
-        warnings.push(`Stillborn + Losses + Weaned (${stillborn + losses + weaned}) exceeds Total Born (${fd.litterSizeBorn}).`);
+        warn('sumExceeds', { sum: stillborn + losses + weaned, total: fd.litterSizeBorn }, `Stillborn + Losses + Weaned (${stillborn + losses + weaned}) exceeds Total Born (${fd.litterSizeBorn}).`);
     }
-    return { correctedCounts: fd, warnings };
+    return { correctedCounts: fd, warnings, warningItems };
 };
 /** Field-level validation. */
 export const validateLitterForm = (form, { sire, dam } = {}) => {

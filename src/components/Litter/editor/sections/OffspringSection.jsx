@@ -1,5 +1,6 @@
 ﻿import React from 'react';
 import { PawPrint, List } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { linkableOffspring, linkOffspring, unlinkOffspring } from '../litterFormModel';
 import { SectionTitle, cardClass, secondaryBtn } from '../fields';
 import CreatePlaceholdersCard from './CreatePlaceholdersCard';
@@ -13,8 +14,9 @@ export default function OffspringSection({
     isEdit = false, species = '', speciesOptions = [],
 
 }) {
+    const { t } = useTranslation();
     const eggLaying = isEggLayingSpecies(species, speciesOptions);
-    const birthDateLabel = getLitterFieldLabel('birthDate', species, 'Birth date', speciesOptions);
+    const birthDateLabel = getLitterFieldLabel('birthDate', species, t('litters.dates.birthDate'), speciesOptions);
     const hasParents = !!(form.sireId_public && form.damId_public);
     const candidates = linkableOffspring(myAnimals, form);
     const linkedCount = form.linkedOffspringIds?.length || 0;
@@ -24,7 +26,7 @@ export default function OffspringSection({
         const result = linkOffspring(form, animal);
         if (result.needsConfirm) {
             const { animalDate, litterDate } = result.needsConfirm;
-            const ok = window.confirm(`birth date differs ${animalDate} vs ${litterDate}. OK to update?`);
+            const ok = window.confirm(t('litters.offspring.confirmDate', { animalDate, litterDate }));
             if (!ok) return undefined;
             return setForm(linkOffspring(form, animal, { acceptDateChange: true }).form);
         }
@@ -36,10 +38,10 @@ export default function OffspringSection({
             <div className="space-y-4">
                 <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0"><PawPrint size={24} /></div>
-                    <div><h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">Offspring</h1><p className="text-sm text-gray-500 dark:text-dark-text-muted">Add and manage the individual animals belonging to this litter.</p></div>
+                    <div><h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">{t('litters.offspring.title')}</h1><p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.offspring.desc')}</p></div>
                 </div>
                 <div className={cardClass}>
-                    <p className="text-sm text-gray-500 dark:text-dark-text-muted">Choose a sire and dam first.</p>
+                    <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.offspring.needParents')}</p>
                 </div>
             </div>
         );
@@ -49,25 +51,25 @@ export default function OffspringSection({
         <div className="space-y-4 sm:space-y-5">
             <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0"><PawPrint size={24} /></div>
-                <div><h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">Offspring</h1><p className="text-sm text-gray-500 dark:text-dark-text-muted">Add and manage the individual animals belonging to this litter.</p></div>
+                <div><h1 className="text-xl font-semibold text-gray-900 dark:text-dark-text">{t('litters.offspring.title')}</h1><p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.offspring.desc')}</p></div>
             </div>
             <div className={cardClass}>
-                <p className="text-sm text-gray-500 dark:text-dark-text-muted bg-gray-50 dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg px-3 py-2">Offspring can be added now or later.</p>
-                <p className="text-xs text-gray-500 dark:text-dark-text-muted">To add animals: set {eggLaying ? 'male/female/unknown hatchling' : 'male/female/unknown'} counts in Litter counts, then create placeholders below; or check existing animals in the list to link them.</p>
-                {form.birthDate ? null : <p className="text-xs italic text-gray-500 dark:text-dark-text-muted">Set a {birthDateLabel.toLowerCase()} to enable placeholder creation.</p>}
+                <p className="text-sm text-gray-500 dark:text-dark-text-muted bg-gray-50 dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg px-3 py-2">{t('litters.offspring.laterNote')}</p>
+                <p className="text-xs text-gray-500 dark:text-dark-text-muted">{eggLaying ? t('litters.offspring.howToEgg') : t('litters.offspring.howTo')}</p>
+                {form.birthDate ? null : <p className="text-xs italic text-gray-500 dark:text-dark-text-muted">{t('litters.offspring.needDate', { label: birthDateLabel.toLowerCase() })}</p>}
                 {form.birthDate && <CreatePlaceholdersCard form={form} linkedCounts={linkedCounts} createCounts={createCounts} setCreateCounts={setCreateCounts} />}
                 <div className="flex gap-2">
-                    <button type="button" className={secondaryBtn} onClick={() => { setForm(fd => ({ ...fd, maleCount: (parseInt(fd.maleCount,10)||0)+1 })); setCreateCounts(c => ({ ...c, males: (parseInt(c?.males,10)||0)+1 })); }}>+ Male</button>
-                    <button type="button" className={secondaryBtn} onClick={() => { setForm(fd => ({ ...fd, femaleCount: (parseInt(fd.femaleCount,10)||0)+1 })); setCreateCounts(c => ({ ...c, females: (parseInt(c?.females,10)||0)+1 })); }}>+ Female</button>
+                    <button type="button" className={secondaryBtn} onClick={() => { setForm(fd => ({ ...fd, maleCount: (parseInt(fd.maleCount,10)||0)+1 })); setCreateCounts(c => ({ ...c, males: (parseInt(c?.males,10)||0)+1 })); }}>{t('litters.offspring.addMale')}</button>
+                    <button type="button" className={secondaryBtn} onClick={() => { setForm(fd => ({ ...fd, femaleCount: (parseInt(fd.femaleCount,10)||0)+1 })); setCreateCounts(c => ({ ...c, females: (parseInt(c?.females,10)||0)+1 })); }}>{t('litters.offspring.addFemale')}</button>
                 </div>
-                <p className="text-xs font-semibold text-cyan-600 dark:text-cyan-400">Total offspring currently added: {linkedCount + (createCounts?.males || 0) + (createCounts?.females || 0) + (createCounts?.unknown || 0)}</p>
+                <p className="text-xs font-semibold text-cyan-600 dark:text-cyan-400">{t('litters.offspring.total', { count: linkedCount + (createCounts?.males || 0) + (createCounts?.females || 0) + (createCounts?.unknown || 0) })}</p>
             </div>
             <div className={cardClass}>
-                <SectionTitle title="Offspring list" icon={List} iconBg="bg-cyan-100" iconColor="text-cyan-600" description="Review and manage the animals assigned to this litter." />
-                {!animalsLoaded ? <p className="text-sm text-gray-500">Loading your animals…</p> : (candidates.length === 0 && linkedCount === 0) ? (
+                <SectionTitle title={t('litters.offspring.listTitle')} icon={List} iconBg="bg-cyan-100" iconColor="text-cyan-600" description={t('litters.offspring.listDesc')} />
+                {!animalsLoaded ? <p className="text-sm text-gray-500">{t('litters.offspring.loading')}</p> : (candidates.length === 0 && linkedCount === 0) ? (
                     <div className="flex flex-col items-center gap-3 py-6 text-center">
                         <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-300"><PawPrint size={24} /></div>
-                        <p className="text-sm text-gray-500 dark:text-dark-text-muted">No offspring added yet. Add offspring to see them here.</p>
+                        <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('litters.offspring.empty')}</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
@@ -81,7 +83,7 @@ export default function OffspringSection({
                         </div>
                     </div>
                 )}
-                {form.linkedOffspringIds?.length > 0 && <p className="text-xs font-semibold text-green-600">Linked offspring: {form.linkedOffspringIds.length}. Unlinking does not delete the animal.</p>}
+                {form.linkedOffspringIds?.length > 0 && <p className="text-xs font-semibold text-green-600">{t('litters.offspring.linked', { count: form.linkedOffspringIds.length })}</p>}
             </div>
         </div>
     );
