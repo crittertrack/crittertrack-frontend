@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Search, Loader2, Info, ArrowLeftRight } from 'lucide-react';
 
 
@@ -24,6 +25,7 @@ const TransferAnimalModal = ({
     // authToken // Not directly used in this component, can be removed if not needed elsewhere
     bulkMode = false
 }) => {
+    const { t } = useTranslation();
 
     console.log({
   userQuery,
@@ -137,7 +139,7 @@ const TransferAnimalModal = ({
                                                     onSearchUsers();
                                                 }
                                             }}
-                                            placeholder="Search by name or ID (min 2 chars)..."
+                                            placeholder={t('modals.searchByNameOrId')}
                                             className="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
                                         />
                                         <button
@@ -167,7 +169,7 @@ const TransferAnimalModal = ({
                                     )}
                                     {userQuery.length >= 2 && userResults.length === 0 && searchPerformed && !searching && (
                                         <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 text-center text-gray-500">
-                                            No users found
+                                            {t('modals.noUsersFound')}
                                         </div>
                                     )}
                                 </>
@@ -178,7 +180,7 @@ const TransferAnimalModal = ({
                     {/* Price */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Sale Price (optional)
+                            {t('modals.salePriceOptional')}
                         </label>
                         <input
                             type="number"
@@ -194,12 +196,12 @@ const TransferAnimalModal = ({
                     {/* Notes */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Notes (optional)
+                            {t('modals.notesOptional')}
                         </label>
                         <textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            placeholder="Add any notes for the recipient..."
+                            placeholder={t('modals.addAnyNotesForThe')}
                             rows={3}
                             className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
                         />
@@ -212,7 +214,7 @@ const TransferAnimalModal = ({
                             <div className="text-xs text-green-800">
                                 <p className="font-semibold mb-1">🔄 Transfer Ownership</p>
                                 <p>
-                                    The recipient will receive a transfer request. Ownership will remain unchanged until they accept the request. Once accepted, you will retain view-only access and they will become the owner.
+                                    {t('modals.theRecipientWillReceiveA')}
                                 </p>
                             </div>
                         </div>
@@ -226,7 +228,7 @@ const TransferAnimalModal = ({
                         onClick={onClose}
                         className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition"
                     >
-                        Cancel
+                        {t('modals.cancel')}
                     </button>
 <button
                         type="button"
@@ -249,7 +251,7 @@ const TransferAnimalModal = ({
                         disabled={!selectedUser || (bulkMode ? !(animals && animals.length > 0) : !animal)}
                         className="flex-1 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold py-2 px-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        Send Transfer Request
+                        {t('modals.sendTransferRequest')}
                     </button>
                 </div>
             </div>

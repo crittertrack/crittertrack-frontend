@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 // Conflict Resolution Modal Component
 // Used when linking a breeding record to a litter with conflicting data
 const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => {
+    const { t } = useTranslation();
     const [resolutions, setResolutions] = useState({});
 
     useEffect(() => {
@@ -34,7 +36,7 @@ const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => 
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl max-h-96 overflow-y-auto">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xl font-bold text-gray-800">Resolve Data Conflicts</h3>
+                    <h3 className="text-xl font-bold text-gray-800">{t('modals.resolveDataConflicts')}</h3>
                     <button onClick={onCancel} className="text-gray-500 hover:text-gray-700">
                         <X size={24} />
                     </button>
@@ -42,10 +44,10 @@ const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => 
                 
                 <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                     <p className="text-yellow-800 text-sm">
-                        <strong>Linking to Litter:</strong> {litter.litter_id_public}
+                        <strong>{t('modals.linkingToLitter')}</strong> {litter.litter_id_public}
                     </p>
                     <p className="text-yellow-800 text-sm">
-                        Some data conflicts were found between your breeding record and the litter. Please choose which values to keep.
+                        {t('modals.someDataConflictsWereFound')}
                     </p>
                 </div>
 
@@ -64,7 +66,7 @@ const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => 
                                         className="text-blue-600"
                                     />
                                     <div className="flex-1">
-                                        <div className="text-sm font-medium text-blue-600">Keep Breeding Record Value</div>
+                                        <div className="text-sm font-medium text-blue-600">{t('modals.keepBreedingRecordValue')}</div>
                                         <div className="text-sm text-gray-600">{conflict.breedingValue}</div>
                                     </div>
                                 </label>
@@ -78,7 +80,7 @@ const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => 
                                         className="text-green-600"
                                     />
                                     <div className="flex-1">
-                                        <div className="text-sm font-medium text-green-600">Use Litter Value</div>
+                                        <div className="text-sm font-medium text-green-600">{t('modals.useLitterValue')}</div>
                                         <div className="text-sm text-gray-600">{conflict.litterValue}</div>
                                     </div>
                                 </label>
@@ -93,14 +95,14 @@ const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => 
                         onClick={onCancel}
                         className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg transition"
                     >
-                        Cancel
+                        {t('modals.cancel')}
                     </button>
                     <button 
                         type="button" 
                         onClick={handleResolve}
                         className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
                     >
-                        Resolve Conflicts & Link
+                        {t('modals.resolveConflictsLink')}
                     </button>
                 </div>
             </div>
@@ -113,6 +115,7 @@ const ConflictResolutionModal = ({ conflicts, litter, onResolve, onCancel }) => 
 // linked litter document. Lets the user pick the "truth" for each field; the
 // winning value is written to BOTH sides.
 const LitterSyncConflictModal = ({ items, onResolve, onSkip }) => {
+    const { t } = useTranslation();
     const [choices, setChoices] = useState({});
 
     useEffect(() => {
@@ -137,8 +140,8 @@ const LitterSyncConflictModal = ({ items, onResolve, onSkip }) => {
                         <span className="text-amber-600 text-xl">⚠</span>
                     </div>
                     <div>
-                        <h3 className="text-lg font-bold text-gray-900">Litter Sync Conflicts</h3>
-                        <p className="text-sm text-gray-500">Your breeding record and litter card have different values. Pick which is correct – it will be saved to both.</p>
+                        <h3 className="text-lg font-bold text-gray-900">{t('modals.litterSyncConflicts')}</h3>
+                        <p className="text-sm text-gray-500">{t('modals.yourBreedingRecordAndLitter')}</p>
                     </div>
                 </div>
 
@@ -171,7 +174,7 @@ const LitterSyncConflictModal = ({ items, onResolve, onSkip }) => {
                                                     className="mt-0.5 accent-blue-600"
                                                 />
                                                 <div>
-                                                    <div className={`text-xs font-semibold mb-1 ${chosen === 'record' ? 'text-blue-600' : 'text-gray-500'}`}>Breeding Record</div>
+                                                    <div className={`text-xs font-semibold mb-1 ${chosen === 'record' ? 'text-blue-600' : 'text-gray-500'}`}>{t('modals.breedingRecord')}</div>
                                                     <div className={`text-sm font-bold ${chosen === 'record' ? 'text-blue-800' : 'text-gray-700'}`}>{c.recordValue ?? '?'}</div>
                                                 </div>
                                             </label>
@@ -186,7 +189,7 @@ const LitterSyncConflictModal = ({ items, onResolve, onSkip }) => {
                                                     className="mt-0.5 accent-green-600"
                                                 />
                                                 <div>
-                                                    <div className={`text-xs font-semibold mb-1 ${chosen === 'litter' ? 'text-green-600' : 'text-gray-500'}`}>Litter Card</div>
+                                                    <div className={`text-xs font-semibold mb-1 ${chosen === 'litter' ? 'text-green-600' : 'text-gray-500'}`}>{t('modals.litterCard')}</div>
                                                     <div className={`text-sm font-bold ${chosen === 'litter' ? 'text-green-800' : 'text-gray-700'}`}>{c.litterValue ?? '?'}</div>
                                                 </div>
                                             </label>
@@ -205,14 +208,14 @@ const LitterSyncConflictModal = ({ items, onResolve, onSkip }) => {
                         onClick={onSkip}
                         className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 px-4 rounded-lg transition text-sm"
                     >
-                        Skip Litter Sync
+                        {t('modals.skipLitterSync')}
                     </button>
                     <button
                         type="button"
                         onClick={() => onResolve(choices)}
                         className="flex-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-lg transition text-sm"
                     >
-                        Save to Both Sides
+                        {t('modals.saveToBothSides')}
                     </button>
                 </div>
             </div>
