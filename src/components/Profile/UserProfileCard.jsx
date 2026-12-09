@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
 import { Flame, Gem, Star, User } from 'lucide-react';
 import { API_BASE_URL } from '../../utils/apiConfig';
@@ -13,7 +14,7 @@ const getDonationBadge = (user) => {
         return {
             type: 'diamond',
             icon: <Gem size={16} />,
-            title: 'Monthly Supporter',
+            title: i18n.t('profile.public.monthlySupporter'),
             className: 'bg-gradient-to-r from-blue-400 to-pink-500 text-white'
         };
     }
@@ -27,7 +28,7 @@ const getDonationBadge = (user) => {
             return {
                 type: 'gift',
                 icon: <Flame size={16} />,
-                title: 'Recent Supporter',
+                title: i18n.t('profile.public.recentSupporter'),
                 className: 'bg-gradient-to-r from-green-400 to-blue-500 text-white'
             };
         }

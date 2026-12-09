@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import i18n from '../../i18n';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Loader2, ZoomIn, ZoomOut, Home, Cat } from 'lucide-react';
 import dagre from 'dagre';
@@ -66,7 +68,7 @@ const getVarietyLabel = (animal = {}) => {
         .filter(Boolean)
         .join(' ');
 
-    return derived || 'Unknown variety';
+    return derived || i18n.t('misc.unknownVariety');
 };
 
 const FamilyTreeView = ({
@@ -77,6 +79,7 @@ const FamilyTreeView = ({
     graphMode = 'direct',
     selectedSpecies,
 }) => {
+    const { t } = useTranslation();
     const [lineageData, setLineageData] = useState({});
     const [lineageLoading, setLineageLoading] = useState(false);
     const [loadProgress, setLoadProgress] = useState({ found: 0, pending: 0 });
@@ -931,14 +934,14 @@ const FamilyTreeView = ({
                 <button onClick={() => {
                     const nextZoom = Math.max(MIN_ZOOM, zoomStateRef.current - 10);
                     scheduleViewUpdate(panStateRef.current, nextZoom);
-                }} className="p-2 hover:bg-gray-200 rounded transition" title="Zoom out (Ctrl+Scroll)">
+                }} className="p-2 hover:bg-gray-200 rounded transition" title={t('misc.zoomOutCtrlScroll')}>
                     <ZoomOut size={16} className="text-gray-600" />
                 </button>
                 <span className="text-xs font-medium text-gray-600 w-12 text-center">{zoom}%</span>
                 <button onClick={() => {
                     const nextZoom = Math.min(MAX_ZOOM, zoomStateRef.current + 10);
                     scheduleViewUpdate(panStateRef.current, nextZoom);
-                }} className="p-2 hover:bg-gray-200 rounded transition" title="Zoom in (Ctrl+Scroll)">
+                }} className="p-2 hover:bg-gray-200 rounded transition" title={t('misc.zoomInCtrlScroll')}>
                     <ZoomIn size={16} className="text-gray-600" />
                 </button>
                 <button
@@ -947,7 +950,7 @@ const FamilyTreeView = ({
                         setPan({ x: 24, y: 24 });
                     }}
                     className="p-2 hover:bg-gray-200 rounded transition"
-                    title="Reset view"
+                    title={t('misc.resetView')}
                 >
                     <Home size={16} className="text-gray-600" />
                 </button>
@@ -1053,7 +1056,7 @@ const FamilyTreeView = ({
                                         touchAction: 'manipulation',
                                     }}
                                     className={`text-left rounded-xl border-2 transition-all shadow-sm overflow-hidden ${active ? 'ring-2 ring-accent' : 'hover:border-accent hover:shadow-md'}`}
-                                    title="Click to open details."
+                                    title={t('misc.clickToOpenDetails')}
                                 >
                                     <div className="w-full h-[68px] bg-white/60 flex items-center justify-center">
                                         {imageSrc ? (

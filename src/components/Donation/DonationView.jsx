@@ -1,7 +1,9 @@
 import React from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { ArrowLeft, Heart } from 'lucide-react';
 
 const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
+    const { t } = useTranslation();
     // State and effects for PayPal subscriptions are no longer needed.
 
     return (
@@ -12,7 +14,7 @@ const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
                 className="flex items-center text-gray-600 hover:text-gray-800 font-medium mb-6 transition"
             >
                 <ArrowLeft size={20} className="mr-2" />
-                Back
+                {t('misc.back')}
             </button>
 
             {/* Header */}
@@ -21,21 +23,18 @@ const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
                     <Heart size={32} className="text-white fill-current" />
                 </div>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-800">Support CritterTrack</h1>
-                    <p className="text-gray-500 text-sm">Help keep this platform running</p>
+                    <h1 className="text-3xl font-bold text-gray-800">{t('misc.supportCrittertrack')}</h1>
+                    <p className="text-gray-500 text-sm">{t('misc.helpKeepThisPlatformRunning')}</p>
                 </div>
             </div>
 
             {/* Description */}
             <div className="bg-gradient-to-r from-primary/10 to-accent/10 border-2 border-primary/20 rounded-lg p-6 mb-6">
                 <p className="text-gray-700 leading-relaxed mb-4">
-                    CritterTrack is provided <strong>completely free of charge</strong> to all users. There are no premium tiers, 
-                    paywalls, or required subscriptions. However, hosting, maintaining, and improving this platform requires resources.
+                    <Trans i18nKey="misc.donFree" components={{ strong: <strong /> }} />
                 </p>
                 <p className="text-gray-700 leading-relaxed">
-                    If you find CritterTrack valuable for managing your breeding program, please consider supporting its 
-                    continued development with a voluntary donation. Every contribution, no matter the size, helps keep this 
-                    platform running and improving.
+                    {t('misc.donIfValuable')}
                 </p>
             </div>
 
@@ -43,17 +42,15 @@ const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
             <div className="bg-accent/10 border-2 border-accent/30 rounded-lg p-5 mb-6">
                 <p className="text-sm text-gray-700 font-semibold mb-2 flex items-center gap-2">
                     <Heart size={18} className="text-accent fill-current" />
-                    A note from the developer
+                    {t('misc.aNoteFromTheDeveloper')}
                 </p>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                    CritterTrack is developed and maintained by a single developer who is passionate about helping breeders 
-                    manage their programs effectively. Your support directly contributes to server costs, new features, 
-                    and ongoing maintenance. Thank you for being part of this community!
+                    {t('misc.donDeveloperNote')}
                 </p>
             </div>
 
             {/* Donation Options */}
-            <h2 className="text-xl font-bold text-gray-800 mb-4">How to Support</h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-4">{t('misc.howToSupport')}</h2>
             <div className="space-y-4">
                 {/* Support on Ko-fi */}
                 <div className="border-2 border-blue-500/30 rounded-lg p-6 bg-gradient-to-r from-blue-500/5 to-cyan-500/5 hover:shadow-md transition">
@@ -62,9 +59,9 @@ const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
                             <Heart size={24} className="text-blue-600" />
                         </div>
                         <div className="flex-1">
-                            <h3 className="font-bold text-lg text-gray-800 mb-2">Support on Ko-fi</h3>
+                            <h3 className="font-bold text-lg text-gray-800 mb-2">{t('misc.supportOnKoFi')}</h3>
                             <p className="text-sm text-gray-600 mb-4">
-                                Support CritterTrack with a one-time donation or become a monthly member on Ko-fi. Your support helps cover server costs, fund new features, and allows the platform to remain free for everyone.
+                                {t('misc.supportCrittertrackWithAOne')}
                             </p>
                             <a
                                 href="https://ko-fi.com/crittertrack"
@@ -73,7 +70,7 @@ const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
                                 className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold py-3 px-6 rounded-lg transition shadow-md flex items-center justify-center gap-2"
                             >
                                 <Heart size={18} />
-                                Support on Ko-fi
+                                {t('misc.supportOnKoFi')}
                             </a>
                         </div>
                     </div>
@@ -83,15 +80,14 @@ const DonationView = ({ onBack, authToken, userProfile, API_BASE_URL }) => {
             {/* Footer Note */}
             <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
                 <p className="text-xs text-gray-600 text-center leading-relaxed">
-                    All donations are processed securely through Ko-fi. You can use a credit card or PayPal account.
-                    Monthly subscriptions can be managed through your Ko-fi account.
+                    {t('misc.allDonationsAreProcessedSecurely')} {t('misc.monthlySubscriptionsCanBeManaged')}
                 </p>
             </div>
 
             {/* Thank You */}
             <div className="mt-6 text-center">
                 <p className="text-sm text-gray-500 italic">
-                    Thank you for considering supporting CritterTrack. Your generosity is deeply appreciated! 💚
+                    {t('misc.donThanks')} 💚
                 </p>
             </div>
         </div>

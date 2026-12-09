@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Pill, Check, Clock, SkipForward } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
@@ -15,6 +16,7 @@ const formatTime = (value) => {
 };
 
 const PendingDosesBar = ({ authToken }) => {
+    const { t } = useTranslation();
     const [doses, setDoses] = useState([]);
     const [maxSnoozes, setMaxSnoozes] = useState(3);
     const [busyId, setBusyId] = useState(null);
@@ -62,7 +64,7 @@ const PendingDosesBar = ({ authToken }) => {
             if (action === 'given') window.dispatchEvent(new CustomEvent('medication-dose-updated', { detail: { id: dose.id } }));
             await load();
         } catch (err) {
-            setError(err.response?.data?.message || 'That did not work. Please try again.');
+            setError(err.response?.data?.message || t('misc.thatDidNotWorkPlease'));
             await load();
         } finally {
             setBusyId(null);
@@ -76,7 +78,7 @@ const PendingDosesBar = ({ authToken }) => {
 
     // A snoozed dose stays in the list (dimmed) so it can still be marked given early.
     return (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-700 px-3 py-2" role="region" aria-label="Medication doses due">
+        <div className="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-700 px-3 py-2" role="region" aria-label={t('misc.medicationDosesDue')}>
             <div className="max-w-5xl mx-auto space-y-1.5">
                 {doses.map((dose) => {
                     const snoozed = dose.snoozedUntil && new Date(dose.snoozedUntil).getTime() > now;
@@ -86,24 +88,24 @@ const PendingDosesBar = ({ authToken }) => {
                         <div key={dose.id} className={`flex flex-wrap items-center gap-2 text-sm ${snoozed ? 'opacity-70' : ''}`}>
                             <Pill size={16} className="text-amber-600 dark:text-amber-400 flex-shrink-0" />
                             <span className="flex-1 min-w-[12rem] text-gray-800 dark:text-dark-text">
-                                <Link to="/animals?view=health" className="font-semibold hover:underline">{dose.animalName || 'Animal'}</Link>
-                                {': '}{dose.medicationName || 'Medication'}{dose.dose ? ` (${dose.dose})` : ''}
+                                <Link to="/animals?view=health" className="font-semibold hover:underline">{dose.animalName || t('misc.dose.animal')}</Link>
+                                {': '}{dose.medicationName || t('misc.dose.medication')}{dose.dose ? ` (${dose.dose})` : ''}
                                 <span className="text-gray-500 dark:text-dark-text-muted">
-                                    {' '}due {formatTime(dose.scheduledAt)}
-                                    {snoozed ? `, snoozed until ${formatTime(dose.snoozedUntil)}` : ''}
+                                    {' '}{t('misc.dose.due', { time: formatTime(dose.scheduledAt) })}
+                                    {snoozed ? t('misc.dose.snoozedUntil', { time: formatTime(dose.snoozedUntil) }) : ''}
                                 </span>
                             </span>
                             <button type="button" disabled={busy} onClick={() => act(dose, 'given')}
                                 className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
-                                <Check size={14} /> Given
+                                <Check size={14} /> {t('misc.dose.given')}
                             </button>
                             <button type="button" disabled={busy || !canSnooze} onClick={() => act(dose, 'snooze')}
-                                title={canSnooze ? `Remind me again in ${snoozeMinutes} minutes` : 'Snooze limit reached'}
+                                title={canSnooze ? t('misc.dose.remindAgain', { minutes: snoozeMinutes }) : t('misc.dose.snoozeLimit')}
                                 className={neutral}>
-                                <Clock size={14} /> Snooze {snoozeMinutes}m
+                                <Clock size={14} /> {t('misc.dose.snoozeBtn', { minutes: snoozeMinutes })}
                             </button>
                             <button type="button" disabled={busy} onClick={() => act(dose, 'skip')} className={neutral}>
-                                <SkipForward size={14} /> Skip
+                                <SkipForward size={14} /> {t('misc.dose.skip')}
                             </button>
                         </div>
                     );

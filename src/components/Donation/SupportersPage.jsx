@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Heart, Loader2, Gem, Flame } from 'lucide-react';
 
 // Public "credits" list of Ko-fi supporters who chose to be shown publicly, driven by the
 // backend's /kofi/supporters endpoint (see crittertrack-pedigree/routes/kofiRoutes.js).
 const SupportersPage = () => {
+    const { t } = useTranslation();
     const [supporters, setSupporters] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -16,7 +18,7 @@ const SupportersPage = () => {
                 setSupporters(Array.isArray(response.data) ? response.data : []);
             } catch (err) {
                 console.error('Failed to fetch supporters:', err);
-                setError('Failed to load supporters. Please try again later.');
+                setError(t('misc.failedToLoadSupportersPlease'));
             } finally {
                 setLoading(false);
             }
@@ -31,14 +33,13 @@ const SupportersPage = () => {
                     <Heart size={32} className="text-white fill-current" />
                 </div>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text">Our Supporters</h1>
-                    <p className="text-gray-500 dark:text-dark-text-muted text-sm">Everyone who's helped keep CritterTrack running</p>
+                    <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text">{t('misc.ourSupporters')}</h1>
+                    <p className="text-gray-500 dark:text-dark-text-muted text-sm">{t('misc.everyoneWhoSHelpedKeep')}</p>
                 </div>
             </div>
 
             <p className="text-gray-600 dark:text-dark-text-secondary text-sm mt-4 mb-6">
-                Thank you to every one of our supporters, whether listed here or not: this list only
-                includes supporters who chose to be shown publicly on Ko-fi.
+                {t('misc.supThanks')}
             </p>
 
             {loading && (
@@ -53,8 +54,8 @@ const SupportersPage = () => {
 
             {!loading && !error && supporters.length === 0 && (
                 <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted border-2 border-dashed border-gray-200 dark:border-dark-border rounded-lg">
-                    <p className="font-medium">No public supporters yet.</p>
-                    <p className="text-sm">Be the first to show up here!</p>
+                    <p className="font-medium">{t('misc.noPublicSupportersYet')}</p>
+                    <p className="text-sm">{t('misc.beTheFirstToShow')}</p>
                 </div>
             )}
 
@@ -77,7 +78,7 @@ const SupportersPage = () => {
                             <div className="min-w-0">
                                 <p className="font-semibold text-gray-800 dark:text-dark-text truncate">{supporter.name}</p>
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                    {supporter.isSubscription ? (supporter.tierName || 'Monthly Supporter') : 'One-time donation'}
+                                    {supporter.isSubscription ? (supporter.tierName || t('misc.monthlySupporter')) : t('misc.oneTimeDonation')}
                                 </p>
                             </div>
                         </li>
@@ -93,7 +94,7 @@ const SupportersPage = () => {
                     className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold py-3 px-6 rounded-lg transition shadow-md"
                 >
                     <Heart size={18} />
-                    Support on Ko-fi
+                    {t('misc.supportOnKoFi')}
                 </a>
             </div>
         </div>
