@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 import { Search, X, Filter, ChevronLeft, ChevronRight, DollarSign, Heart, Mail, MapPin, Loader2, ShoppingBag, Tag, MessageSquare, Send } from 'lucide-react';
 import apiClient from '../utils/apiClient';
 import 'flag-icons/css/flag-icons.min.css';
 import ViewAnimalModalV2 from './AnimalDetail/ViewAnimalModalV2';
 import { getCountryFlag, getCountryName, US_STATES, getStateName } from '../utils/locationUtils';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 import InfoButton from './shared/InfoButton';
 import { API_BASE_URL } from '../utils/apiConfig';
 import { formatAnimalDisplayName } from '../utils/animalDisplayName';
@@ -19,7 +22,7 @@ const currencySymbols = {
 };
 
 const formatPrice = (amount, currency) => {
-    if (!amount) return 'Contact for price';
+    if (!amount) return i18n.t('marketplace.contactForPrice');
     const symbol = currencySymbols[currency] || currency + ' ';
     return `${symbol}${amount.toLocaleString()}`;
 };
@@ -51,6 +54,7 @@ const calculateAge = (birthDate) => {
 };
 
 const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onStartConversation, showModalMessage }) => {
+    const { t } = useTranslation();
     const [animals, setAnimals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -139,7 +143,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             setPagination(response.data.pagination || { page: 1, total: 0, totalPages: 0 });
         } catch (err) {
             console.error('Failed to fetch marketplace:', err);
-            setError('Failed to load marketplace. Please try again.');
+            setError(i18n.t('marketplace.failedToLoadMarketplacePlease'));
             setAnimals([]);
         } finally {
             setLoading(false);
@@ -218,16 +222,16 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
     // Handle opening inquiry modal
     const handleOpenInquiry = (animal) => {
         if (!authToken) {
-            showModalMessage?.('Login Required', 'Please log in to contact sellers.');
+            showModalMessage?.(t('marketplace.loginRequired'), t('marketplace.pleaseLogInToContact'));
             return;
         }
         if (!userProfile) {
-            showModalMessage?.('Profile Required', 'Please complete your profile before contacting sellers.');
+            showModalMessage?.(t('marketplace.profileRequired'), t('marketplace.pleaseCompleteYourProfileBefore'));
             return;
         }
         // Check if trying to message own animal
         if (animal.ownerInfo?.id_public === userProfile?.id_public) {
-            showModalMessage?.('Info', 'This is your own listing.');
+            showModalMessage?.(t('marketplace.info'), t('marketplace.thisIsYourOwnListing'));
             return;
         }
         
@@ -252,12 +256,12 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             const ownerBackendId = ownerResponse.data.userId_backend;
             
             if (!ownerBackendId) {
-                throw new Error('Could not find seller information');
+                throw new Error(t('marketplace.sellerNotFound'));
             }
 
             // Check if owner allows messages
             if (ownerResponse.data.allowMessages === false) {
-                showModalMessage?.('Cannot Send', 'This seller has disabled messages.');
+                showModalMessage?.(t('marketplace.cannotSend'), t('marketplace.thisSellerHasDisabledMessages'));
                 setShowInquiryModal(false);
                 return;
             }
@@ -268,7 +272,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                 message: inquiryMessage.trim()
             });
 
-            showModalMessage?.('Success', 'Your inquiry has been sent! Check your messages for a reply.');
+            showModalMessage?.(t('marketplace.success'), t('marketplace.yourInquiryHasBeenSent'));
             setShowInquiryModal(false);
             setInquiryAnimal(null);
             setInquiryMessage('');
@@ -289,8 +293,8 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             }
         } catch (err) {
             console.error('Failed to send inquiry:', err);
-            const errorMsg = err.response?.data?.error || err.message || 'Failed to send inquiry';
-            showModalMessage?.('Error', errorMsg);
+            const errorMsg = err.response?.data?.error || err.message || t('marketplace.failedToSendInquiry');
+            showModalMessage?.(t('marketplace.error'), errorMsg);
         } finally {
             setSendingInquiry(false);
         }
@@ -302,13 +306,13 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                     <ShoppingBag className="text-accent" />
-                    Marketplace
-                    <InfoButton title="Marketplace" lessonId="marketplace-overview">
-                        <p>Browse animals other breeders have listed for sale or stud. Use the tabs to switch between listing types, and the filters to narrow by species or location.</p>
-                        <p>Click an animal to see details or message the seller directly.</p>
+                    {t('marketplace.marketplace')}
+                    <InfoButton title={t('marketplace.marketplace')} lessonId="marketplace-overview">
+                        <p>{t('marketplace.browseAnimalsOtherBreedersHave')}</p>
+                        <p>{t('marketplace.clickAnAnimalToSee')}</p>
                     </InfoButton>
                 </h1>
-                <p className="text-gray-600 dark:text-dark-text mt-1">Browse animals available for sale or stud services</p>
+                <p className="text-gray-600 dark:text-dark-text mt-1">{t('marketplace.browseAnimalsAvailableForSale')}</p>
             </div>
 
             {/* Listing Type Tabs */}
@@ -321,7 +325,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                             : 'bg-gray-100 dark:bg-dark-surface text-gray-700 dark:text-dark-text hover:bg-gray-200 dark:hover:bg-dark-surface-hover'
                     }`}
                 >
-                    All Listings
+                    {t('marketplace.allListings')}
                 </button>
                 <button
                     onClick={() => setListingType('sale')}
@@ -332,7 +336,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                     }`}
                 >
                     <Tag size={18} />
-                    For Sale
+                    {t('marketplace.forSale')}
                 </button>
                 <button
                     onClick={() => setListingType('stud')}
@@ -343,7 +347,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                     }`}
                 >
                     <Heart size={18} />
-                    For Stud
+                    {t('marketplace.forStud')}
                 </button>
             </div>
 
@@ -354,7 +358,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text" size={20} />
                         <input
                             type="text"
-                            placeholder="Search by name or ID..."
+                            placeholder={t('marketplace.searchByNameOrId')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="w-full pl-10 pr-4 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-surface text-gray-900 dark:text-dark-text dark:placeholder-dark-text"
@@ -364,7 +368,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         type="submit"
                         className="px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition"
                     >
-                        Search
+                        {t('marketplace.search')}
                     </button>
                     <button
                         type="button"
@@ -376,7 +380,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         }`}
                     >
                         <Filter size={18} />
-                        Filters
+                        {t('marketplace.filters')}
                         {hasActiveFilters && !showFilters && (
                             <span className="w-2 h-2 bg-red-500 rounded-full"></span>
                         )}
@@ -389,41 +393,41 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                 <div className="bg-gray-50 dark:bg-dark-card-bg rounded-lg p-4 mb-4 border dark:border-dark-text">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Species</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('marketplace.species')}</label>
                             <select
                                 value={selectedSpecies}
                                 onChange={(e) => setSelectedSpecies(e.target.value)}
                                 className="w-full px-3 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                             >
-                                <option value="">All Species</option>
+                                <option value="">{t('marketplace.allSpecies')}</option>
                                 {speciesOptions.map((species) => (
                                     <option key={species} value={species}>{species}</option>
                                 ))}
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Gender</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('marketplace.gender')}</label>
                             <select
                                 value={selectedGender}
                                 onChange={(e) => setSelectedGender(e.target.value)}
                                 className="w-full px-3 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                             >
-                                <option value="">Any Gender</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Intersex">Intersex</option>
-                                <option value="Mixed">Mixed</option>
-                                <option value="Unknown">Unknown</option>
+                                <option value="">{t('marketplace.anyGender')}</option>
+                                <option value="Male">{t('marketplace.male')}</option>
+                                <option value="Female">{t('marketplace.female')}</option>
+                                <option value="Intersex">{t('marketplace.intersex')}</option>
+                                <option value="Mixed">{t('marketplace.mixed')}</option>
+                                <option value="Unknown">{t('marketplace.unknown')}</option>
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Country</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('marketplace.country')}</label>
                             <select
                                 value={selectedCountry}
                                 onChange={(e) => { setSelectedCountry(e.target.value); if (e.target.value !== 'US') setSelectedState(''); }}
                                 className="w-full px-3 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                             >
-                                <option value="">All Countries</option>
+                                <option value="">{t('marketplace.allCountries')}</option>
                                 {countryOptions.map((country) => (
                                     <option key={country.code} value={country.code}>
                                         {country.flag} {country.name}
@@ -433,13 +437,13 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         </div>
                         {selectedCountry === 'US' && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">State</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('marketplace.state')}</label>
                                 <select
                                     value={selectedState}
                                     onChange={(e) => setSelectedState(e.target.value)}
                                     className="w-full px-3 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                                 >
-                                    <option value="">All States</option>
+                                    <option value="">{t('marketplace.allStates')}</option>
                                     {US_STATES.map((s) => (
                                         <option key={s.code} value={s.code}>{s.name}</option>
                                     ))}
@@ -453,7 +457,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                                     className="w-full px-4 py-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition flex items-center justify-center gap-2"
                                 >
                                     <X size={18} />
-                                    Clear Filters
+                                    {t('marketplace.clearFilters')}
                                 </button>
                             )}
                         </div>
@@ -486,7 +490,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         onClick={() => fetchAnimals(1)}
                         className="px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition"
                     >
-                        Try Again
+                        {t('marketplace.tryAgain')}
                     </button>
                 </div>
             )}
@@ -495,18 +499,18 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             {!loading && !error && animals.length === 0 && (
                 <div className="text-center py-12 bg-gray-50 dark:bg-dark-surface rounded-lg">
                     <ShoppingBag className="mx-auto text-gray-400 dark:text-dark-text mb-4" size={48} />
-                    <h3 className="text-lg font-medium text-gray-700 dark:text-dark-text mb-2">No listings found</h3>
+                    <h3 className="text-lg font-medium text-gray-700 dark:text-dark-text mb-2">{t('marketplace.noListingsFound')}</h3>
                     <p className="text-gray-500 dark:text-dark-text mb-4">
                         {hasActiveFilters 
-                            ? 'Try adjusting your filters or search terms' 
-                            : 'Check back later for new listings'}
+                            ? t('marketplace.tryAdjusting') 
+                            : t('marketplace.checkBackLater')}
                     </p>
                     {hasActiveFilters && (
                         <button
                             onClick={resetFilters}
                             className="px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition"
                         >
-                            Clear Filters
+                            {t('marketplace.clearFilters')}
                         </button>
                     )}
                 </div>
@@ -586,7 +590,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         <div className="p-4 border-b flex justify-between items-center">
                             <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
                                 <MessageSquare className="text-accent" size={20} />
-                                Contact Seller
+                                {t('marketplace.contactSeller')}
                             </h3>
                             <button 
                                 onClick={() => {
@@ -616,16 +620,16 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                                 )}
                                 <div className="flex-1">
                                     <h4 className="font-semibold text-gray-800">{inquiryAnimal.prefix && `${inquiryAnimal.prefix} `}{inquiryAnimal.name}{inquiryAnimal.suffix && ` ${inquiryAnimal.suffix}`}</h4>
-                                    <p className="text-sm text-gray-600">{inquiryAnimal.species} • {inquiryAnimal.id_public}</p>
+                                    <p className="text-sm text-gray-600">{getLocalizedSpeciesName(inquiryAnimal.species)} • {inquiryAnimal.id_public}</p>
                                     <div className="flex gap-2 mt-1">
                                         {inquiryAnimal.isForSale && (
                                             <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">
-                                                For Sale
+                                                {t('marketplace.forSale')}
                                             </span>
                                         )}
                                         {inquiryAnimal.availableForBreeding && (
                                             <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">
-                                                For Stud
+                                                {t('marketplace.forStud')}
                                             </span>
                                         )}
                                     </div>
@@ -633,7 +637,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                             </div>
                             {inquiryAnimal.ownerInfo && (
                                 <div className="mt-3 pt-3 border-t border-gray-200 text-sm text-gray-600">
-                                    <span className="font-medium">Seller:</span> {inquiryAnimal.ownerInfo.displayName}
+                                    <span className="font-medium">{t('marketplace.seller')}</span> {inquiryAnimal.ownerInfo.displayName}
                                     {inquiryAnimal.ownerInfo.country && (
                                         <span className="ml-2 text-gray-500">
                                             <MapPin size={12} className="inline mr-1" />
@@ -647,12 +651,12 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         {/* Message Input */}
                         <div className="p-4">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Your Message
+                                {t('marketplace.yourMessage')}
                             </label>
                             <textarea
                                 value={inquiryMessage}
                                 onChange={(e) => setInquiryMessage(e.target.value)}
-                                placeholder="Write your message to the seller..."
+                                placeholder={t('marketplace.writeYourMessageToThe')}
                                 className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent resize-none"
                                 rows={5}
                                 maxLength={1000}
@@ -672,7 +676,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                                 }}
                                 className="flex-1 py-2 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium"
                             >
-                                Cancel
+                                {t('marketplace.cancel')}
                             </button>
                             <button
                                 onClick={handleSendInquiry}
@@ -682,12 +686,12 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                                 {sendingInquiry ? (
                                     <>
                                         <Loader2 className="animate-spin" size={18} />
-                                        Sending...
+                                        {t('marketplace.sending')}
                                     </>
                                 ) : (
                                     <>
                                         <Send size={18} />
-                                        Send Inquiry
+                                        {t('marketplace.sendInquiry')}
                                     </>
                                 )}
                             </button>
@@ -714,6 +718,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
 
 // Animal Card Component
 const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwnListing, isLoggedIn }) => {
+    const { t } = useTranslation();
     const isForSale = animal.isForSale;
     const isForStud = animal.availableForBreeding;
 
@@ -744,13 +749,13 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                     {isForSale && (
                         <span className="bg-yellow-500 text-white text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
                             <Tag size={12} />
-                            For Sale
+                            {t('marketplace.forSale')}
                         </span>
                     )}
                     {isForStud && (
                         <span className="bg-purple-600 text-white text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
                             <Heart size={12} />
-                            For Stud
+                            {t('marketplace.forStud')}
                         </span>
                     )}
                 </div>
@@ -764,7 +769,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                             ? 'bg-pink-100 text-pink-800'
                             : 'bg-gray-100 text-gray-800'
                     }`}>
-                        {animal.gender}
+                        {t(`marketplace.${String(animal.gender).toLowerCase()}`, { defaultValue: animal.gender })}
                     </span>
                 )}
             </div>
@@ -786,7 +791,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                 
                 {/* Species and Age */}
                 <div className="text-sm text-gray-600 dark:text-dark-text mb-3">
-                    <span>{animal.species}</span>
+                    <span>{getLocalizedSpeciesName(animal.species)}</span>
                     {age && <span className="mx-1">•</span>}
                     {age && <span>{age} old</span>}
                     {(() => {
@@ -842,7 +847,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                             </span>
                             {isOwnListing && (
                                 <span className="ml-auto text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-                                    Your listing
+                                    {t('marketplace.yourListing')}
                                 </span>
                             )}
                         </div>
@@ -861,13 +866,13 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                         onClick={() => onViewAnimal && onViewAnimal(animal.id_public)}
                         className="flex-1 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition font-medium text-sm"
                     >
-                        View Details
+                        {t('marketplace.viewDetails')}
                     </button>
                     {!isOwnListing && (
                         <button
                             onClick={onContactOwner}
                             className="py-2 px-3 bg-primary dark:bg-dark-primary text-white rounded-lg hover:bg-primary-dark transition flex items-center gap-1"
-                            title={isLoggedIn ? "Contact seller" : "Log in to contact seller"}
+                            title={isLoggedIn ? t('marketplace.contactSellerTip') : t('marketplace.loginToContact')}
                         >
                             <MessageSquare size={16} />
                         </button>
