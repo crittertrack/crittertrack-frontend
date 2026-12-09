@@ -5,23 +5,26 @@ import {
     Venus,
     Circle
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Muted } from './ui';
 
 export const SEX = [
-    { key: 'male', label: 'Males', Icon: Mars, icon: 'text-primary', bar: 'bg-primary' },
-    { key: 'female', label: 'Females', Icon: Venus, icon: 'text-accent', bar: 'bg-accent' },
-    { key: 'unknown', label: 'Unknown', Icon: Circle, icon: 'text-gray-500', bar: 'bg-gray-400' },
+    { key: 'male', label: 'Males', tKey: 'sexMale', Icon: Mars, icon: 'text-primary', bar: 'bg-primary' },
+    { key: 'female', label: 'Females', tKey: 'sexFemale', Icon: Venus, icon: 'text-accent', bar: 'bg-accent' },
+    { key: 'unknown', label: 'Unknown', tKey: 'sexUnknown', Icon: Circle, icon: 'text-gray-500', bar: 'bg-gray-400' },
 ];
 
 /** Prominent number with a muted label. state: 'value' | 'pending' | 'missing'. */
-export const Big = ({ label, value, state = 'value', testId }) => (
+export const Big = ({ label, value, state = 'value', testId }) => {
+    const { t } = useTranslation();
+    return (
     <div className="text-center min-w-0" data-testid={testId}>
         <div className="text-2xl font-bold leading-tight text-gray-900 dark:text-dark-text">
             {state === 'value'
                 ? value
                 : (
                     <span className="text-base font-medium text-gray-400 dark:text-dark-text-muted">
-                        {state === 'pending' ? 'Pending' : '—'}
+                        {state === 'pending' ? t('litters.details.stats.pending') : '—'}
                     </span>
                 )}
         </div>
@@ -29,7 +32,8 @@ export const Big = ({ label, value, state = 'value', testId }) => (
             {label}
         </div>
     </div>
-);
+    );
+};
 
 /**
  * Breakdown row with an always-visible sex distribution bar.
@@ -41,6 +45,7 @@ export const BreakdownToggle = ({
     bySex = [null, null, null],
     note
 }) => {
+    const { t } = useTranslation();
     const safeBySex = Array.isArray(bySex) ? bySex : [null, null, null];
 
     const values = [0, 1, 2].map((index) => {
@@ -88,7 +93,7 @@ export const BreakdownToggle = ({
                         <div
                             className="flex h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-dark-border"
                             role="img"
-                            aria-label={`${title} sex distribution`}
+                            aria-label={t('litters.details.stats.sexBreakdownAria', { title })}
                         >
                             {SEX.map(({ key, bar }, index) => {
                                 const count = values[index] ?? 0;
@@ -107,7 +112,7 @@ export const BreakdownToggle = ({
                         </div>
 
                         <div className="mt-1 flex justify-between gap-2 text-[10px] text-gray-500 dark:text-dark-text-muted">
-                            {SEX.map(({ key, label, Icon, icon }, index) => (
+                            {SEX.map(({ key, tKey, Icon, icon }, index) => (
                                 <span
                                     key={key}
                                     className="inline-flex items-center gap-1 whitespace-nowrap"
@@ -117,7 +122,7 @@ export const BreakdownToggle = ({
                                         ? '0%'
                                         : `${Math.round((values[index] / sexTotal) * 100)}%`}
                                     <span className="hidden sm:inline">
-                                        {label.toLowerCase()}
+                                        {t(`litters.details.stats.${tKey}`)}
                                     </span>
                                 </span>
                             ))}
@@ -125,7 +130,7 @@ export const BreakdownToggle = ({
                     </>
                 ) : (
                     <p className="text-[11px] text-gray-400 dark:text-dark-text-muted">
-                        Sex breakdown is not recorded.
+                        {t('litters.details.stats.sexNotRecorded')}
                     </p>
                 )}
             </div>

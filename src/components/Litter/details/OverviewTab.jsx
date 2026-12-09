@@ -1,7 +1,8 @@
 
 import React from 'react';
 import { formatDate } from '../../../utils/dateFormatter';
-import { computeLitterStats, nextMilestone, relativeDaysLabel } from './helpers';
+import { useTranslation } from 'react-i18next';
+import { nextMilestone } from './helpers';
 import { Check } from 'lucide-react';
 import { Panel, Muted, isBlank } from './ui';
 import ParentPanel from './ParentPanel';
@@ -53,7 +54,7 @@ export default function OverviewTab({
     handleQuickAction,
     speciesOptions = [],
 }) {
-    const stats = computeLitterStats(litter, status);
+    const { t } = useTranslation();
     const milestone = nextMilestone(litter, status);
     const cycleComplete = litter.pregnancyLost || (status === 'born' && litter.weaningConfirmed);
     const coi = litter.inbreedingCoefficient;
@@ -61,19 +62,16 @@ export default function OverviewTab({
     const species = getLitterSpecies(litter);
     const eggLaying = isEggLayingSpecies(species, speciesOptions);
 
-    const milestoneLabel = eggLaying
-        ? ({
-            Mated: 'Paired',
-            Birth: 'Hatched',
-            Weaning: 'Independence',
-            Weaned: 'Independent'
-        }[milestone?.label] || milestone?.label)
-        : milestone?.label;
+    // helpers.js keeps English labels (its tests depend on them); translate by label here.
+    const milestoneLabel = milestone
+        ? t(eggLaying ? [`litters.details.overview.ms_${milestone.label}Egg`, `litters.details.overview.ms_${milestone.label}`] : [`litters.details.overview.ms_${milestone.label}`], { defaultValue: milestone.label })
+        : undefined;
+    const relativeLabel = (days) => (days === 0 ? t('litters.details.overview.today') : days > 0 ? t('litters.details.overview.inDays', { count: days }) : t('litters.details.overview.overdue', { count: Math.abs(days) }));
 
     const birth = litter.birthDate
         ? formatDate(litter.birthDate)
         : litter.birthDateUnknown
-            ? 'Date unknown'
+            ? t('litters.details.event.dateUnknown')
             : null;
 
     // Raw total born count (original entered value, before extraction toggles).
@@ -155,7 +153,7 @@ export default function OverviewTab({
             <div className="grid grid-cols-3 lg:grid-cols-7 gap-2 sm:gap-3">
 
                 <Summary
-                    label={getLitterFieldLabel('birthDate', species, 'Birth date', speciesOptions)}
+                    label={getLitterFieldLabel('birthDate', species, t('litters.dates.birthDate'), speciesOptions)}
                     testId="summary-birth"
                     className="min-w-0"
                 >
@@ -166,26 +164,26 @@ export default function OverviewTab({
                             : (
                                 <Muted>
                                     {status === 'born'
-                                        ? 'Not recorded'
+                                        ? t('litters.details.common.notRecorded')
                                         : eggLaying
-                                            ? 'Not laid or hatched yet'
-                                            : 'Not born yet'}
+                                            ? t('litters.details.overview.notLaidYet')
+                                            : t('litters.details.overview.notBornYet')}
                                 </Muted>
                             )}
                 </Summary>
 
                 <Summary
-                    label="Total born"
+                    label={t('litters.details.overview.totalBorn')}
                     testId="summary-total-born"
                     className="min-w-0"
                 >
                     {viewTotal === null
-                        ? <Muted>{status === 'born' ? 'Not recorded' : '—'}</Muted>
+                        ? <Muted>{status === 'born' ? t('litters.details.common.notRecorded') : '—'}</Muted>
                         : viewTotal}
                 </Summary>
 
                 <Summary
-                    label="Total loss"
+                    label={t('litters.details.overview.totalLoss')}
                     testId="summary-total-loss"
                     className="min-w-0"
                 >
@@ -193,7 +191,7 @@ export default function OverviewTab({
                 </Summary>
 
                 <Summary
-                    label="Total surviving"
+                    label={t('litters.details.overview.totalSurviving')}
                     testId="summary-total-surviving"
                     className="min-w-0"
                 >
@@ -201,7 +199,7 @@ export default function OverviewTab({
                 </Summary>
 
                 <Summary
-                    label="Total linked"
+                    label={t('litters.details.overview.totalLinked')}
                     testId="summary-total-linked"
                     className="min-w-0"
                 >
@@ -209,17 +207,17 @@ export default function OverviewTab({
                 </Summary>
 
                 <Summary
-                    label="COI"
+                    label={t('litters.details.overview.coi')}
                     testId="summary-coi"
                     className="min-w-0"
                 >
                     {isBlank(coi)
-                        ? <Muted>Not calculated</Muted>
+                        ? <Muted>{t('litters.details.overview.notCalculated')}</Muted>
                         : `${Number(coi).toFixed(2)}%`}
                 </Summary>
 
                 <Summary
-                    label="Next milestone"
+                    label={t('litters.details.overview.nextMilestone')}
                     testId="summary-milestone"
                     className="min-w-0 col-span-3 lg:col-span-1"
                 >
@@ -230,12 +228,12 @@ export default function OverviewTab({
                                     <span>{milestoneLabel}</span>
 
                                     <span className="block text-xs font-normal text-gray-500 dark:text-dark-text-muted">
-                                        {formatDate(milestone.date)} · {relativeDaysLabel(milestone.days)}
+                                        {formatDate(milestone.date)} · {relativeLabel(milestone.days)}
                                     </span>
                                 </>
                             ) : (
                                 <Muted>
-                                    {cycleComplete ? 'Complete' : ''}
+                                    {cycleComplete ? t('litters.details.overview.complete') : ''}
                                 </Muted>
                             )}
                         </div>
@@ -252,12 +250,14 @@ export default function OverviewTab({
                                 return null;
                             }
 
-                            const actionLabel =
+                            const actionKey =
                                 action === 'born' && eggLaying
                                     ? 'hatched'
                                     : action === 'weaned' && eggLaying
                                         ? 'independent'
                                         : action;
+                            const actionLabel = t(`litters.details.overview.act_${actionKey}`);
+                            const markLabel = t('litters.details.overview.markAs', { action: actionLabel });
 
                             return (
                                 <button
@@ -267,8 +267,8 @@ export default function OverviewTab({
                                         handleQuickAction(litter, action);
                                     }}
                                     className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
-                                    title={`Mark as ${actionLabel}`}
-                                    aria-label={`Mark as ${actionLabel}`}
+                                    title={markLabel}
+                                    aria-label={markLabel}
                                 >
                                     <Check size={14} />
                                 </button>
@@ -324,9 +324,9 @@ export default function OverviewTab({
             />
 
             {/* ADDITIONAL NOTES */}
-            <Panel title="Additional notes" testId="notes-panel">
+            <Panel title={t('litters.details.overview.notesTitle')} testId="notes-panel">
                 {isBlank(litter.notes)
-                    ? <Muted>No notes.</Muted>
+                    ? <Muted>{t('litters.details.overview.noNotes')}</Muted>
                     : (
                         <p className="text-sm text-gray-800 dark:text-dark-text whitespace-pre-wrap">
                             {litter.notes}
