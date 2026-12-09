@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { FileText, ClipboardList, Users, Plus, Edit, Trash2, Search, Loader2, Save, Check, CheckCircle, Undo2, RefreshCw, User, Phone, Tag, Mars, Venus, PawPrint, Home, DollarSign, Calendar, AlertTriangle, ArrowUp, ArrowDown, ChevronDown, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import AnimalImage from './shared/AnimalImage';
 import InfoButton from './shared/InfoButton';
@@ -44,6 +45,12 @@ const getGenderCounts = (req) => {
 };
 
 const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAnimal }) => {
+    const { t } = useTranslation();
+    // Stored statuses / genders stay English; only the shown text is translated (animalList.* keys).
+    const STATUS_KEYS = { Available: 'available', Booked: 'booked' };
+    const GENDER_KEYS = { Male: 'male', Female: 'female', Intersex: 'intersex', Mixed: 'mixed', Unknown: 'unknown' };
+    const statusText = (s) => (STATUS_KEYS[s] ? t(`animalList.${STATUS_KEYS[s]}`) : s);
+    const genderText = (g) => (GENDER_KEYS[g] ? t(`animalList.${GENDER_KEYS[g]}`) : g);
     const [activeTab, setActiveTab] = useState('animals');
     const [waitlistView, setWaitlistView] = useState('active'); // 'active' | 'history'
     // Waitlist sort preference: 'oldest' (entryDate ASC, default) | 'newest' (entryDate DESC)
@@ -307,7 +314,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             // Payment = the balance (price minus the deposit, which is part of the price).
             if (price > 0) addTo(currency, paymentDone ? 'paymentPaid' : 'paymentDue', Math.max(0, price - deposit));
         });
-        return Array.from(byCurrency.values()).filter(t => includeSettled || t.depositDue > 0 || t.paymentDue > 0);
+        return Array.from(byCurrency.values()).filter(row => includeSettled || row.depositDue > 0 || row.paymentDue > 0);
     };
 
     const computeEntryFulfillment = (entry) => {
@@ -377,7 +384,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
     // Stats across every Available / Booked animal (not narrowed by the filters above).
     const assignedForStats = baseSaleAnimals.filter(isAssigned);
     const dueTotals = computeEntryTotals(assignedForStats, true);
-    const dueList = (key) => dueTotals.filter(t => t[key] > 0).map(t => ({ currency: t.currency, amount: t[key] }));
+    const dueList = (key) => dueTotals.filter(row => row[key] > 0).map(row => ({ currency: row.currency, amount: row[key] }));
     const reservationStats = {
         assigned: assignedForStats.length,
         unassigned: baseSaleAnimals.length - assignedForStats.length,
@@ -484,16 +491,16 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             setResForms(prev => { const next = { ...prev }; delete next[animal.id_public]; return next; });
             setEditingAnimalId(null);
             window.dispatchEvent(new Event('animals-changed'));
-            showModalMessage?.('Success', 'Reservation saved');
+            showModalMessage?.(t('reservations.msg.success'), t('reservations.msg.saved'));
         } catch (err) {
             console.error('[saveReservation]', err);
-            showModalMessage?.('Error', err.response?.data?.message || 'Failed to save reservation');
+            showModalMessage?.(t('reservations.msg.error'), err.response?.data?.message || t('reservations.msg.saveFailed'));
         }
         setResSaving(false);
     };
 
     const handleClearReservation = async (animal) => {
-        if (!window.confirm(`Clear the reservation for ${animal.name || animal.id_public}?`)) return;
+        if (!window.confirm(t('reservations.msg.clearConfirm', { name: animal.name || animal.id_public }))) return;
         setResSaving(true);
         try {
             const payload = {
@@ -508,7 +515,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             window.dispatchEvent(new Event('animals-changed'));
         } catch (err) {
             console.error('[clearReservation]', err);
-            showModalMessage?.('Error', 'Failed to clear reservation');
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.clearFailed'));
         }
         setResSaving(false);
     };
@@ -524,10 +531,10 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                 ? { ...prev, [animal.id_public]: { ...prev[animal.id_public], paymentStatus: 'done' } }
                 : prev);
             window.dispatchEvent(new Event('animals-changed'));
-            showModalMessage?.('Success', `${animal.name || animal.id_public} marked as paid`);
+            showModalMessage?.(t('reservations.msg.success'), t('reservations.msg.markedPaid', { name: animal.name || animal.id_public }));
         } catch (err) {
             console.error('[markPaid]', err);
-            showModalMessage?.('Error', err.response?.data?.message || 'Failed to mark payment as done');
+            showModalMessage?.(t('reservations.msg.error'), err.response?.data?.message || t('reservations.msg.paidFailed'));
         }
         setPaidSavingId(null);
     };
@@ -545,7 +552,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             await downloadBlob(blob, filename);
         } catch (err) {
             console.error('[reservationInvoice]', err);
-            showModalMessage?.('Error', 'Could not create the invoice. Please try again.');
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.invoiceFailed'));
         }
         setInvoicingId(null);
     };
@@ -623,18 +630,18 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             const norm = (s) => String(s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
             const recipient = results.find(u => norm(u.id_public) === norm(ctuid)) || (results.length === 1 ? results[0] : null);
             if (!recipient?.userId_backend) return;
-            if (!window.confirm(`${buyer} is linked to CritterTrack account ${ctuid}. Send a true transfer of ${animal.name || animal.id_public} to their account? They must accept to take ownership.`)) return;
+            if (!window.confirm(t('reservations.msg.transferConfirm', { buyer, ctuid, name: animal.name || animal.id_public }))) return;
             await apiClient.post('/transfers', {
                 animalId_public: animal.id_public,
                 toUserId: recipient.userId_backend,
                 price: price ?? 0,
-                notes: `Recorded via Reservations (rehome sale to ${buyer})`,
+                notes: t('reservations.msg.transferNotes', { buyer }),
                 transferType: 'sale',
             });
-            showModalMessage?.('Success', `Transfer of ${animal.name || animal.id_public} to ${buyer} (${ctuid}) requested • they must accept to take ownership`);
+            showModalMessage?.(t('reservations.msg.success'), t('reservations.msg.transferRequested', { name: animal.name || animal.id_public, buyer, ctuid }));
         } catch (err) {
             console.error('[rehomeTransfer]', err);
-            showModalMessage?.('Error', `Rehomed, but the transfer to ${buyer} failed: ${err.response?.data?.message || err.message}`);
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.transferFailed', { buyer, reason: err.response?.data?.message || err.message }));
         }
     };
 
@@ -644,10 +651,10 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
         const resForm = getResForm(animal);
         const buyer = (resForm.buyerName?.trim() || animal.reservedBuyerName || '').trim();
         const price = resForm.price !== '' && resForm.price != null ? Number(resForm.price) : (animal.reservedPrice ?? null);
-        if (!buyer) { showModalMessage?.('Missing buyer', 'Assign a buyer/adoptee before rehoming.'); return; }
-        if (price == null || Number.isNaN(price)) { showModalMessage?.('Missing price', 'Enter the payment amount before rehoming.'); return; }
+        if (!buyer) { showModalMessage?.(t('reservations.msg.missingBuyerTitle'), t('reservations.msg.missingBuyer')); return; }
+        if (price == null || Number.isNaN(price)) { showModalMessage?.(t('reservations.msg.missingPriceTitle'), t('reservations.msg.missingPrice')); return; }
         const saleDate = resForm.date || (animal.reservedDate ? new Date(animal.reservedDate).toISOString().slice(0, 10) : todayStr());
-        if (!window.confirm(`Mark ${animal.name || animal.id_public} as Rehomed and record the sale to ${buyer}?`)) return;
+        if (!window.confirm(t('reservations.msg.rehomeConfirm', { name: animal.name || animal.id_public, buyer }))) return;
         // Prefer CTUID-linked ownership over free-text manualownerName.
         const linkedCtuid = findLinkedBuyerCtuid(animal, buyer);
         setRehomingId(animal.id_public);
@@ -672,12 +679,12 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             setEditingAnimalId(null);
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, status: 'Rehomed', archived: true } }));
             window.dispatchEvent(new Event('animals-changed'));
-            showModalMessage?.('Success', `${animal.name || animal.id_public} marked as Rehomed • sale logged to Budget`);
+            showModalMessage?.(t('reservations.msg.success'), t('reservations.msg.rehomedOk', { name: animal.name || animal.id_public }));
             await assignAnimalToBuyerContact(animal, buyer);
             if (linkedCtuid) await maybeSendTrueTransfer(animal, buyer, linkedCtuid, price);
         } catch (err) {
             console.error('[rehomeAnimal]', err);
-            showModalMessage?.('Error', err.response?.data?.message || 'Failed to rehome animal');
+            showModalMessage?.(t('reservations.msg.error'), err.response?.data?.message || t('reservations.msg.rehomeFailed'));
         }
         setRehomingId(null);
     };
@@ -702,10 +709,10 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
     };
 
     const handleWlSave = async () => {
-        if (!wlForm.name.trim()) { showModalMessage?.('Missing name', 'Enter the waitlist attendee name.'); return; }
+        if (!wlForm.name.trim()) { showModalMessage?.(t('reservations.msg.missingNameTitle'), t('reservations.msg.missingName')); return; }
         // At least one species row must be filled in.
         const validRows = wlForm.speciesRequests.filter(r => r.species?.trim());
-        if (validRows.length === 0) { showModalMessage?.('Missing species', 'Add at least one species request.'); return; }
+        if (validRows.length === 0) { showModalMessage?.(t('reservations.msg.missingSpeciesTitle'), t('reservations.msg.missingSpecies')); return; }
         setWlSaving(true);
         try {
             const payload = {
@@ -737,22 +744,22 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             setWlForm(createEmptyWaitlistForm());
             setEditingWlId(null);
             setWlFormVisible(false);
-            showModalMessage?.('Success', editingWlId ? 'Waitlist entry updated' : 'Added to waitlist');
+            showModalMessage?.(t('reservations.msg.success'), editingWlId ? t('reservations.msg.wlUpdated') : t('reservations.msg.wlAdded'));
         } catch (err) {
             console.error('[saveWaitlist]', err);
-            showModalMessage?.('Error', err.response?.data?.message || 'Failed to save waitlist entry');
+            showModalMessage?.(t('reservations.msg.error'), err.response?.data?.message || t('reservations.msg.wlSaveFailed'));
         }
         setWlSaving(false);
     };
 
     const handleWlDelete = async (id) => {
-        if (!window.confirm('Delete this waitlist entry?')) return;
+        if (!window.confirm(t('reservations.msg.wlDeleteConfirm'))) return;
         try {
             await apiClient.delete(`/waitlist/${id}`);
             setWaitlist(prev => prev.filter(e => e._id !== id));
         } catch (err) {
             console.error('[deleteWaitlist]', err);
-            showModalMessage?.('Error', 'Failed to delete waitlist entry');
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.wlDeleteFailed'));
         }
     };
 
@@ -765,9 +772,9 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
         });
 
         const rehomeNote = animalsToRehome.length > 0
-            ? `\n\n${animalsToRehome.length} assigned animal(s) will also be rehomed (sale logged to Budget).`
+            ? `\n\n${t('reservations.msg.finalizeRehomeNote', { count: animalsToRehome.length })}`
             : '';
-        if (!window.confirm(`Finalize ${entry.name}? This moves them to history.${rehomeNote}`)) return;
+        if (!window.confirm(`${t('reservations.msg.finalizeConfirm', { name: entry.name })}${rehomeNote}`)) return;
 
         try {
             // Finalize first so the assigned-animal snapshot is captured before reservation links are cleared.
@@ -817,12 +824,12 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             }
 
             const msg = animalsToRehome.length > 0
-                ? `${entry.name} moved to history • ${rehomedCount}/${animalsToRehome.length} animal(s) rehomed.`
-                : `${entry.name} moved to history`;
-            showModalMessage?.('Success', msg);
+                ? t('reservations.msg.finalizedRehomed', { name: entry.name, done: rehomedCount, total: animalsToRehome.length })
+                : t('reservations.msg.finalized', { name: entry.name });
+            showModalMessage?.(t('reservations.msg.success'), msg);
         } catch (err) {
             console.error('[finalizeWaitlist]', err);
-            showModalMessage?.('Error', 'Failed to finalize waitlist entry');
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.finalizeFailed'));
         }
     };
 
@@ -832,7 +839,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             setWaitlist(prev => prev.map(e => (e._id === entry._id ? { ...e, ...res.data } : e)));
         } catch (err) {
             console.error('[reactivateWaitlist]', err);
-            showModalMessage?.('Error', 'Failed to reactivate entry');
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.reactivateFailed'));
         }
     };
 
@@ -868,10 +875,10 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
             setWlSort('manual');
             localStorage.setItem('wlSort', 'manual');
             await fetchWaitlist();
-            showModalMessage?.('Success', 'Waitlist order updated');
+            showModalMessage?.(t('reservations.msg.success'), t('reservations.msg.reordered'));
         } catch (err) {
             console.error('[reorderWaitlist]', err);
-            showModalMessage?.('Error', 'Failed to reorder waitlist entry');
+            showModalMessage?.(t('reservations.msg.error'), t('reservations.msg.reorderFailed'));
         }
     };
 
@@ -884,30 +891,30 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                         <ClipboardList size={18} className="text-green-600 dark:text-green-400" />
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">Reservations</h3>
-                        <InfoButton title="Reservations" lessonId="reservations">
-                            <p>Track planned sales for Available / Booked animals: assign a buyer, record price, deposit and payment status, then rehome in one click.</p>
-                            <p>The Waitlist tab collects interested buyers; picking one on an animal links them, and finalizing archives them to history with their assigned animals.</p>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('reservations.title')}</h3>
+                        <InfoButton title={t('reservations.infoTitle')} lessonId="reservations">
+                            <p>{t('reservations.info1')}</p>
+                            <p>{t('reservations.info2')}</p>
                         </InfoButton>
                     </div>
                     <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-dark-text-muted">
-                        Currency:
+                        {t('reservations.currency')}
                         <select value={currency} onChange={e => handleCurrencyChange(e.target.value)}
                             className="border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-400 focus:border-green-400"
-                            title="Sets the currency across this page, including every reservation's currency dropdown">
+                            title={t('reservations.currencyTip')}>
                             {CURRENCIES.map(c => <option key={c} value={c}>{getCurrencySymbol(c)} {c}</option>)}
                         </select>
                     </label>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-dark-text-muted" data-testid="reservations-budget-note">Reservations are planned sales. A sale is only added to your Budget once it is finalized: when the animal is rehomed, or when its waitlist entry is finalized.</p>
+                <p className="text-xs text-gray-500 dark:text-dark-text-muted" data-testid="reservations-budget-note">{t('reservations.budgetNote')}</p>
 
                 {/* Tabs */}
                 <div className="flex gap-1 bg-gray-100 dark:bg-dark-surface rounded-xl p-1 w-fit">
-                    {[{ id: 'animals', label: 'Animals', icon: PawPrint }, { id: 'waitlist', label: 'Waitlist', icon: Users }].map(t => (
-                        <button key={t.id} onClick={() => setActiveTab(t.id)}
-                            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition ${activeTab === t.id ? 'bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow' : 'text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text'}`}>
-                            <t.icon size={14} /> {t.label}
-                            <span className="text-xs bg-gray-200 dark:bg-dark-surface-hover px-1.5 py-0.5 rounded-full">{t.id === 'animals' ? saleAnimals.length : activeWaitlist.length}</span>
+                    {[{ id: 'animals', label: t('reservations.tabAnimals'), icon: PawPrint }, { id: 'waitlist', label: t('reservations.tabWaitlist'), icon: Users }].map(tab => (
+                        <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition ${activeTab === tab.id ? 'bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow' : 'text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text'}`}>
+                            <tab.icon size={14} /> {tab.label}
+                            <span className="text-xs bg-gray-200 dark:bg-dark-surface-hover px-1.5 py-0.5 rounded-full">{tab.id === 'animals' ? saleAnimals.length : activeWaitlist.length}</span>
                         </button>
                     ))}
                 </div>
@@ -917,12 +924,12 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                         {/* Reservation stats */}
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" data-testid="reservation-stats">
                             {[
-                                ['Unassigned', String(reservationStats.unassigned), 'stat-unassigned'],
-                                ['Assigned', String(reservationStats.assigned), 'stat-assigned'],
-                                ['Deposits paid', formatDueTotals(reservationStats.depositPaid), 'stat-deposits-paid'],
-                                ['Deposits due', formatDueTotals(reservationStats.depositDue), 'stat-deposits-due'],
-                                ['Payments paid', formatDueTotals(reservationStats.paymentPaid), 'stat-payments-paid'],
-                                ['Payments due', formatDueTotals(reservationStats.paymentDue), 'stat-payments-due'],
+                                [t('reservations.statUnassigned'), String(reservationStats.unassigned), 'stat-unassigned'],
+                                [t('reservations.statAssigned'), String(reservationStats.assigned), 'stat-assigned'],
+                                [t('reservations.statDepositsPaid'), formatDueTotals(reservationStats.depositPaid), 'stat-deposits-paid'],
+                                [t('reservations.statDepositsDue'), formatDueTotals(reservationStats.depositDue), 'stat-deposits-due'],
+                                [t('reservations.statPaymentsPaid'), formatDueTotals(reservationStats.paymentPaid), 'stat-payments-paid'],
+                                [t('reservations.statPaymentsDue'), formatDueTotals(reservationStats.paymentDue), 'stat-payments-due'],
                             ].map(([label, value, testId]) => (
                                 <div key={testId} className="rounded-lg border border-gray-200 dark:border-dark-border bg-gray-50 dark:bg-dark-surface px-3 py-2" data-testid={testId}>
                                     <div className="text-xs text-gray-500 dark:text-dark-text-muted">{label}</div>
@@ -933,20 +940,20 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                         <div className={`${cardCls} p-2 sm:p-4 mb-4`}>
                             <div className="relative">
                                 <Search className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-dark-text-muted w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                                <input type="text" placeholder="Search animals, species, buyers..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                                <input type="text" placeholder={t('reservations.search')} value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
                                     className="w-full pl-8 sm:pl-10 pr-2 sm:pr-3 py-1.5 sm:py-2 text-sm border border-gray-300 dark:border-dark-text-muted bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary" />
                             </div>
                             <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 mt-2">
                                 {[
-                                    { label: 'Species', value: speciesFilter, set: setSpeciesFilter, all: 'All species', opts: filterSpeciesOptions.map(s => [s, s]) },
-                                    { label: 'Gender', value: genderFilter, set: setGenderFilter, all: 'All genders', opts: filterGenderOptions.map(g => [g, g]) },
-                                    { label: 'Status', value: statusFilter, set: setStatusFilter, all: 'Available & Booked', opts: [['Available', 'Available'], ['Booked', 'Booked']] },
-                                    { label: 'Assigned', value: assignedFilter, set: setAssignedFilter, all: null, opts: [['all', 'All'], ['assigned', 'Assigned'], ['unassigned', 'Unassigned']] },
-                                    { label: 'Payment', value: paymentFilter, set: setPaymentFilter, all: 'All payments', opts: [['due', 'Due'], ['done', 'Done']] },
+                                    { id: 'species', label: t('reservations.fSpecies'), aria: t('reservations.fSpeciesAria'), value: speciesFilter, set: setSpeciesFilter, all: t('reservations.allSpecies'), opts: filterSpeciesOptions.map(s => [s, s]) },
+                                    { id: 'gender', label: t('reservations.fGender'), aria: t('reservations.fGenderAria'), value: genderFilter, set: setGenderFilter, all: t('reservations.allGenders'), opts: filterGenderOptions.map(g => [g, genderText(g)]) },
+                                    { id: 'status', label: t('reservations.fStatus'), aria: t('reservations.fStatusAria'), value: statusFilter, set: setStatusFilter, all: t('reservations.availableBooked'), opts: [['Available', statusText('Available')], ['Booked', statusText('Booked')]] },
+                                    { id: 'assigned', label: t('reservations.fAssigned'), aria: t('reservations.fAssignedAria'), value: assignedFilter, set: setAssignedFilter, all: null, opts: [['all', t('reservations.all')], ['assigned', t('reservations.statAssigned')], ['unassigned', t('reservations.statUnassigned')]] },
+                                    { id: 'payment', label: t('reservations.fPayment'), aria: t('reservations.fPaymentAria'), value: paymentFilter, set: setPaymentFilter, all: t('reservations.allPayments'), opts: [['due', t('reservations.due')], ['done', t('reservations.done')]] },
                                 ].map(f => (
-                                    <label key={f.label} className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted">
+                                    <label key={f.id} className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted">
                                         {f.label}
-                                        <select aria-label={`${f.label} filter`} value={f.value} onChange={e => f.set(e.target.value)} className={`${inputCls} w-full mt-0.5`}>
+                                        <select aria-label={f.aria} value={f.value} onChange={e => f.set(e.target.value)} className={`${inputCls} w-full mt-0.5`}>
                                             {f.all && <option value="">{f.all}</option>}
                                             {f.opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                                         </select>
@@ -955,19 +962,19 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                             </div>
                             {filtersActive && (
                                 <div className="flex items-center justify-between mt-2 text-xs text-gray-500 dark:text-dark-text-muted">
-                                    <span>Showing {saleAnimals.length} of {baseSaleAnimals.length} animals</span>
-                                    <button type="button" onClick={clearFilters} className="text-green-600 dark:text-green-400 hover:underline">Clear filters</button>
+                                    <span>{t('reservations.showing', { shown: saleAnimals.length, total: baseSaleAnimals.length })}</span>
+                                    <button type="button" onClick={clearFilters} className="text-green-600 dark:text-green-400 hover:underline">{t('reservations.clearFilters')}</button>
                                 </div>
                             )}
                         </div>
 
                         {animalsLoading ? (
-                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /> Loading animals...</div>
+                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /> {t('reservations.loadingAnimals')}</div>
                         ) : saleAnimals.length === 0 ? (
                             <div className={`${cardCls} text-center py-8 sm:py-12 text-gray-500 dark:text-dark-text-muted`}>
                                 <PawPrint className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-gray-300 dark:text-dark-border" />
-                                <p className="text-base sm:text-lg font-medium">No animals for sale</p>
-                                <p className="text-xs sm:text-sm mt-1">Mark animals as Available or Booked to reserve them here</p>
+                                <p className="text-base sm:text-lg font-medium">{t('reservations.noAnimals')}</p>
+                                <p className="text-xs sm:text-sm mt-1">{t('reservations.noAnimalsHint')}</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
@@ -994,7 +1001,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                             <div className="p-3 sm:p-4 space-y-3">
                                                 <div className="flex items-start gap-3">
                                                     <button type="button" onClick={() => onViewAnimal?.(animal)} disabled={!onViewAnimal}
-                                                        aria-label={`Open ${animal.name || animal.id_public}`} title="Open full animal details"
+                                                        aria-label={t('reservations.openAnimal', { name: animal.name || animal.id_public })} title={t('reservations.openAnimalTip')}
                                                         className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-dark-surface flex items-center justify-center ring-0 hover:ring-2 hover:ring-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 transition cursor-pointer disabled:cursor-default">
                                                         <AnimalImage src={imgSrc} alt={animal.name} className="w-full h-full object-cover" iconSize={22} />
                                                     </button>
@@ -1006,40 +1013,40 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                             <div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono shrink-0">{animal.id_public}</div>
                                                         </div>
                                                         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${STATUS_PILL[animal.status] || STATUS_PILL.Available}`}>{animal.status}</span>
-                                                            <span className="text-[11px] text-gray-500 dark:text-dark-text-muted">{[animal.species, animal.gender].filter(Boolean).join(' • ')}</span>
+                                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${STATUS_PILL[animal.status] || STATUS_PILL.Available}`}>{statusText(animal.status)}</span>
+                                                            <span className="text-[11px] text-gray-500 dark:text-dark-text-muted">{[animal.species, genderText(animal.gender)].filter(Boolean).join(' • ')}</span>
                                                         </div>
                                                     </div>
-                                                    <button onClick={fetchAnimals} title="Refresh" className="text-gray-400 hover:text-gray-600 dark:hover:text-dark-text transition"><RefreshCw size={13} /></button>
+                                                    <button onClick={fetchAnimals} title={t('reservations.refresh')} className="text-gray-400 hover:text-gray-600 dark:hover:text-dark-text transition"><RefreshCw size={13} /></button>
                                                 </div>
 
                                                 {/* Reservation summary (read mode) */}
                                                 {!isEditing && (
                                                     <div className="text-xs sm:text-sm space-y-1 bg-gray-50 dark:bg-dark-surface rounded-lg p-2.5">
                                                         <div className="flex justify-between gap-2 items-start">
-                                                            <span className="text-gray-500 dark:text-dark-text-muted flex items-center gap-1 shrink-0"><User size={11} /> Buyer</span>
+                                                            <span className="text-gray-500 dark:text-dark-text-muted flex items-center gap-1 shrink-0"><User size={11} /> {t('reservations.buyer')}</span>
                                                             {/* A long buyer name wraps onto a second line inside its own
                                                                 column the label stays put instead of the row jumping. */}
-                                                            <span className="font-medium text-gray-800 dark:text-dark-text text-right min-w-0 break-words">{animal.reservedBuyerName || <span className="text-gray-400 dark:text-dark-text-muted font-normal">Unassigned</span>}</span>
+                                                            <span className="font-medium text-gray-800 dark:text-dark-text text-right min-w-0 break-words">{animal.reservedBuyerName || <span className="text-gray-400 dark:text-dark-text-muted font-normal">{t('reservations.unassigned')}</span>}</span>
                                                         </div>
-                                                        {showWlName && <div className="flex justify-between gap-2 items-start"><span className="text-gray-500 dark:text-dark-text-muted shrink-0">via Waitlist</span><span className="font-medium text-gray-800 dark:text-dark-text text-right min-w-0 break-words">{wlName}</span></div>}
+                                                        {showWlName && <div className="flex justify-between gap-2 items-start"><span className="text-gray-500 dark:text-dark-text-muted shrink-0">{t('reservations.viaWaitlist')}</span><span className="font-medium text-gray-800 dark:text-dark-text text-right min-w-0 break-words">{wlName}</span></div>}
                                                         <div className="flex justify-between gap-2">
                                                             {/* "Full price" is the total price of the animal the deposit is
                                                                 part of it, not on top of it. */}
-                                                            <span className="text-gray-500 dark:text-dark-text-muted flex items-center gap-1"><DollarSign size={11} /> Full price</span>
+                                                            <span className="text-gray-500 dark:text-dark-text-muted flex items-center gap-1"><DollarSign size={11} /> {t('reservations.fullPrice')}</span>
                                                             <span className="font-medium text-gray-800 dark:text-dark-text">{animal.reservedPrice != null ? `${getCurrencySymbol(animal.reservedPriceCurrency || currency)}${animal.reservedPrice}` : <span className="text-gray-400 dark:text-dark-text-muted font-normal">•</span>}</span>
                                                         </div>
                                                         <div className="flex justify-between gap-2 items-center">
-                                                            <span className="text-gray-500 dark:text-dark-text-muted">Deposit{depositAmt > 0 ? ` (${getCurrencySymbol(animal.reservedPriceCurrency || currency)}${animal.reservedDeposit})` : ''}</span>
+                                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('reservations.deposit')}{depositAmt > 0 ? ` (${getCurrencySymbol(animal.reservedPriceCurrency || currency)}${animal.reservedDeposit})` : ''}</span>
                                                             {/* Due/Done only means something when a deposit is actually charged */}
                                                             {depositAmt > 0 ? (
-                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${DUE_DONE(animal.reservedDepositStatus)}`}>{animal.reservedDepositStatus === 'done' ? 'Done' : 'Due'}</span>
+                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${DUE_DONE(animal.reservedDepositStatus)}`}>{animal.reservedDepositStatus === 'done' ? t('reservations.done') : t('reservations.due')}</span>
                                                             ) : (
                                                                 <span className="text-gray-400 dark:text-dark-text-muted font-normal">•</span>
                                                             )}
                                                         </div>
                                                         <div className="flex justify-between gap-2 items-center">
-                                                            <span className="text-gray-500 dark:text-dark-text-muted">Payment</span>
+                                                            <span className="text-gray-500 dark:text-dark-text-muted">{t('reservations.payment')}</span>
                                                             <span className="flex items-center gap-1.5">
                                                                 {/* The balance still to pay: the full price minus the deposit. */}
                                                                 {paymentBalance > 0 && (
@@ -1047,10 +1054,10 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                         {getCurrencySymbol(animal.reservedPriceCurrency || currency)}{paymentBalance}
                                                                     </span>
                                                                 )}
-                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${DUE_DONE(animal.reservedPaymentStatus)}`}>{animal.reservedPaymentStatus === 'done' ? 'Done' : 'Due'}</span>
+                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${DUE_DONE(animal.reservedPaymentStatus)}`}>{animal.reservedPaymentStatus === 'done' ? t('reservations.done') : t('reservations.due')}</span>
                                                             </span>
                                                         </div>
-                                                        {animal.reservedDate && <div className="flex justify-between gap-2"><span className="text-gray-500 dark:text-dark-text-muted flex items-center gap-1"><Calendar size={11} /> Date</span><span className="font-medium text-gray-800 dark:text-dark-text">{formatDate(animal.reservedDate)}</span></div>}
+                                                        {animal.reservedDate && <div className="flex justify-between gap-2"><span className="text-gray-500 dark:text-dark-text-muted flex items-center gap-1"><Calendar size={11} /> {t('reservations.date')}</span><span className="font-medium text-gray-800 dark:text-dark-text">{formatDate(animal.reservedDate)}</span></div>}
                                                     </div>
                                                 )}
 
@@ -1060,7 +1067,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                         <div>
                                                             {/* Buyer / adoptee picker: only show waitlist entries that fit this animal's
                                                                 species + genders. Falls back to manual entry when nothing fits. */}
-                                                            <label htmlFor={`wlBuyerPicker-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Buyer / Adoptee (from waitlist or manual)</label>
+                                                            <label htmlFor={`wlBuyerPicker-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.buyerPicker')}</label>
                                                             {(() => {
                                                                 const fitting = activeWaitlist.filter(e => entryFitsAnimal(e, animal));
                                                                 const entryLabel = (e) => {
@@ -1070,26 +1077,26 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                 };
                                                                 return (
                                                                     <select id={`wlBuyerPicker-${animal.id_public}`} value={f.waitlistEntryId} onChange={e => setResField(animal, 'waitlistEntryId', e.target.value)} className={inputCls}>
-                                                                        <option value="">Manual entry…</option>
-                                                                        {fitting.length > 0 ? fitting.map(e => <option key={e._id} value={e._id}>{entryLabel(e)}</option>) : <option value="" disabled className="text-gray-400">No matching waitlist entries</option>}
+                                                                        <option value="">{t('reservations.manualEntry')}</option>
+                                                                        {fitting.length > 0 ? fitting.map(e => <option key={e._id} value={e._id}>{entryLabel(e)}</option>) : <option value="" disabled className="text-gray-400">{t('reservations.noMatchingEntries')}</option>}
                                                                     </select>
                                                                 );
                                                             })()}
-                                                            <input type="text" value={f.buyerName} onChange={e => setResField(animal, 'buyerName', e.target.value)} placeholder="Buyer name" className={`${inputCls} mt-1.5`} />
-                                                            <input type="text" value={f.buyerContact} onChange={e => setResField(animal, 'buyerContact', e.target.value)} placeholder="Phone, email, or address" className={`${inputCls} mt-1.5`} />
+                                                            <input type="text" value={f.buyerName} onChange={e => setResField(animal, 'buyerName', e.target.value)} placeholder={t('reservations.buyerName')} className={`${inputCls} mt-1.5`} />
+                                                            <input type="text" value={f.buyerContact} onChange={e => setResField(animal, 'buyerContact', e.target.value)} placeholder={t('reservations.buyerContact')} className={`${inputCls} mt-1.5`} />
                                                         </div>
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Price ({getCurrencySymbol(f.priceCurrency)})</label>
+                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.priceLabel', { symbol: getCurrencySymbol(f.priceCurrency) })}</label>
                                                                 <input type="number" min="0" step="0.01" value={f.price} onChange={e => setResField(animal, 'price', e.target.value)} placeholder="0.00" className={inputCls} />
                                                             </div>
                                                             <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Deposit</label>
+                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.depositLabel')}</label>
                                                                 <input type="number" min="0" step="0.01" value={f.deposit} onChange={e => setResField(animal, 'deposit', e.target.value)} placeholder="0.00" className={inputCls} />
                                                             </div>
                                                         </div>
                                                         <p className="text-[11px] text-gray-500 dark:text-dark-text-muted -mt-1" data-testid="price-includes-deposit-note">
-                                                            Price is the full price, including the deposit. The deposit is part of it, not an extra.
+                                                            {t('reservations.priceNote')}
                                                         </p>
 
                                                         {/* Payment status sits under Price, Deposit status under Deposit so each
@@ -1097,38 +1104,38 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                             deposit is actually charged (> 0) "Due" means nothing without one. */}
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <div>
-                                                                <label htmlFor={`payStatus-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Payment status</label>
+                                                                <label htmlFor={`payStatus-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.paymentStatus')}</label>
                                                                 <select id={`payStatus-${animal.id_public}`} value={f.paymentStatus} onChange={e => setResField(animal, 'paymentStatus', e.target.value)} className={inputCls}>
-                                                                    <option value="due">Due</option>
-                                                                    <option value="done">Done</option>
+                                                                    <option value="due">{t('reservations.due')}</option>
+                                                                    <option value="done">{t('reservations.done')}</option>
                                                                 </select>
                                                             </div>
                                                             {(parseFloat(f.deposit) || 0) > 0 && (
                                                                 <div>
-                                                                    <label htmlFor={`depStatus-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Deposit status</label>
+                                                                    <label htmlFor={`depStatus-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.depositStatus')}</label>
                                                                     <select id={`depStatus-${animal.id_public}`} value={f.depositStatus} onChange={e => setResField(animal, 'depositStatus', e.target.value)} className={inputCls}>
-                                                                        <option value="due">Due</option>
-                                                                        <option value="done">Done</option>
+                                                                        <option value="due">{t('reservations.due')}</option>
+                                                                        <option value="done">{t('reservations.done')}</option>
                                                                     </select>
                                                                 </div>
                                                             )}
                                                         </div>
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Date</label>
+                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.dateLabel')}</label>
                                                                 <input type="date" value={f.date} onChange={e => setResField(animal, 'date', e.target.value)} className={inputCls} />
                                                             </div>
                                                             <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Currency</label>
+                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.currencyLabel')}</label>
                                                                 <select value={f.priceCurrency} onChange={e => setResField(animal, 'priceCurrency', e.target.value)} className={inputCls}>
                                                                     {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                                                                 </select>
                                                             </div>
                                                         </div>
                                                         <div className="flex gap-2 justify-end pt-1">
-                                                            <button onClick={() => { setEditingAnimalId(null); setResForms(prev => { const n = { ...prev }; delete n[animal.id_public]; return n; }); }} className="px-2.5 py-1 text-xs text-gray-600 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg transition">Cancel</button>
+                                                            <button onClick={() => { setEditingAnimalId(null); setResForms(prev => { const n = { ...prev }; delete n[animal.id_public]; return n; }); }} className="px-2.5 py-1 text-xs text-gray-600 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg transition">{t('reservations.cancel')}</button>
                                                             <button onClick={() => handleSaveReservation(animal)} disabled={resSaving} className="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg font-medium transition disabled:opacity-50 flex items-center gap-1">
-                                                                {resSaving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />} Save
+                                                                {resSaving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />} {t('reservations.save')}
                                                             </button>
                                                         </div>
                                                     </div>
@@ -1136,28 +1143,28 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
 
                                                 <div className="flex gap-2 justify-end flex-wrap">
                                                     {!isEditing && (
-                                                        <button onClick={() => setEditingAnimalId(animal.id_public)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1 rounded-lg transition"><Edit size={11} /> {hasReservation ? 'Edit' : 'Assign'}</button>
+                                                        <button onClick={() => setEditingAnimalId(animal.id_public)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1 rounded-lg transition"><Edit size={11} /> {hasReservation ? t('reservations.edit') : t('reservations.assign')}</button>
                                                     )}
                                                     {hasReservation && !isEditing && (
-                                                        <button onClick={() => handleClearReservation(animal)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1 rounded-lg transition"><Undo2 size={11} /> Clear</button>
+                                                        <button onClick={() => handleClearReservation(animal)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1 rounded-lg transition"><Undo2 size={11} /> {t('reservations.clear')}</button>
                                                     )}
                                                     {/* Quick "Paid" only while the payment is still outstanding. */}
                                                     {hasReservation && !isEditing && animal.reservedPaymentStatus !== 'done' && (
-                                                        <button onClick={() => handleMarkPaid(animal)} disabled={paidSavingId === animal.id_public} title="Mark payment as done"
+                                                        <button onClick={() => handleMarkPaid(animal)} disabled={paidSavingId === animal.id_public} title={t('reservations.markPaidTip')}
                                                             className="flex items-center gap-1 text-xs text-green-700 dark:text-green-400 border border-green-500/60 hover:bg-green-50 dark:hover:bg-green-900/20 px-2 py-1 rounded-lg transition font-medium disabled:opacity-50">
-                                                            {paidSavingId === animal.id_public ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />} Paid
+                                                            {paidSavingId === animal.id_public ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />} {t('reservations.paid')}
                                                         </button>
                                                     )}
                                                     {/* Invoice needs a price to bill; it is a download only and never touches the Budget. */}
                                                     {hasReservation && !isEditing && Number(animal.reservedPrice) > 0 && (
-                                                        <button onClick={() => handleInvoice(animal)} disabled={invoicingId === animal.id_public} title="Download an invoice PDF (not added to your Budget until finalized)" data-testid={`invoice-${animal.id_public}`}
+                                                        <button onClick={() => handleInvoice(animal)} disabled={invoicingId === animal.id_public} title={t('reservations.invoiceTip')} data-testid={`invoice-${animal.id_public}`}
                                                             className="flex items-center gap-1 text-xs text-gray-600 dark:text-dark-text-secondary border border-gray-300 dark:border-dark-text-muted hover:bg-gray-50 dark:hover:bg-dark-surface-hover px-2 py-1 rounded-lg transition font-medium disabled:opacity-50">
-                                                            {invoicingId === animal.id_public ? <Loader2 size={11} className="animate-spin" /> : <FileText size={11} />} Invoice
+                                                            {invoicingId === animal.id_public ? <Loader2 size={11} className="animate-spin" /> : <FileText size={11} />} {t('reservations.invoice')}
                                                         </button>
                                                     )}
                                                     <button onClick={() => handleRehome(animal)} disabled={rehomingId === animal.id_public}
                                                         className="flex items-center gap-1 text-xs text-white bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 px-2.5 py-1 rounded-lg transition font-medium disabled:opacity-50">
-                                                        {rehomingId === animal.id_public ? <Loader2 size={11} className="animate-spin" /> : <Home size={11} />} Rehomed
+                                                        {rehomingId === animal.id_public ? <Loader2 size={11} className="animate-spin" /> : <Home size={11} />} {t('reservations.rehomed')}
                                                     </button>
                                                 </div>
                                             </div>
@@ -1173,7 +1180,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                     <>
                         <div className="flex items-center justify-between flex-wrap gap-2">
                             <div className="flex gap-1 bg-gray-100 dark:bg-dark-surface rounded-xl p-1 w-fit">
-                                {[['active', `Active (${activeWaitlist.length})`], ['history', `History (${historyWaitlist.length})`]].map(([id, label]) => (
+                                {[['active', t('reservations.wl.active', { count: activeWaitlist.length })], ['history', t('reservations.wl.history', { count: historyWaitlist.length })]].map(([id, label]) => (
                                     <button key={id} onClick={() => setWaitlistView(id)}
                                         className={`px-4 py-1.5 text-sm font-medium rounded-lg transition ${waitlistView === id ? 'bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow' : 'text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text'}`}>
                                         {label}
@@ -1182,64 +1189,64 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                             </div>
                             <div className="flex gap-1 bg-gray-100 dark:bg-dark-surface rounded-xl p-1 w-fit">
                                 {[
-                                    ['oldest', 'Oldest → Newest'],
-                                    ['newest', 'Newest → Oldest'],
-                                    ['manual', 'Custom order'],
+                                    ['oldest', t('reservations.wl.oldest')],
+                                    ['newest', t('reservations.wl.newest')],
+                                    ['manual', t('reservations.wl.custom')],
                                 ].map(([id, label]) => (
                                     <button key={id} onClick={() => { setWlSort(id); localStorage.setItem('wlSort', id); }}
                                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${wlSort === id ? 'bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow' : 'text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text'}`}
-                                        title={id === 'manual' ? 'Use the order you set with the chevrons on each card' : `Sort waitlist ${label.toLowerCase()}`}>
+                                        title={id === 'manual' ? t('reservations.wl.customTip') : t('reservations.wl.sortTip', { label: label.toLowerCase() })}>
                                         {label}
                                     </button>
                                 ))}
                             </div>
                             <button onClick={() => openWlForm(null)}
                                 className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg font-medium transition">
-                                <Plus size={14} /> Add to Waitlist
+                                <Plus size={14} /> {t('reservations.wl.add')}
                             </button>
                         </div>
 
                         {wlFormVisible && (
                             <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-700/40 rounded-xl p-4 space-y-3">
-                                <h4 className="text-sm font-semibold text-green-800 dark:text-green-300">{editingWlId ? 'Edit Waitlist Entry' : 'New Waitlist Entry'}</h4>
+                                <h4 className="text-sm font-semibold text-green-800 dark:text-green-300">{editingWlId ? t('reservations.wl.editEntry') : t('reservations.wl.newEntry')}</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Name *</label>
-                                        <input type="text" value={wlForm.name} onChange={e => setWlForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Jane Doe" className={inputCls} />
+                                        <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.wl.name')}</label>
+                                        <input type="text" value={wlForm.name} onChange={e => setWlForm(f => ({ ...f, name: e.target.value }))} placeholder={t('reservations.wl.namePlaceholder')} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Contact Info</label>
-                                        <input type="text" value={wlForm.contactInfo} onChange={e => setWlForm(f => ({ ...f, contactInfo: e.target.value }))} placeholder="Phone, email, or address" className={inputCls} />
+                                        <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.wl.contactInfo')}</label>
+                                        <input type="text" value={wlForm.contactInfo} onChange={e => setWlForm(f => ({ ...f, contactInfo: e.target.value }))} placeholder={t('reservations.buyerContact')} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">Entry Date</label>
+                                        <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.wl.entryDate')}</label>
                                         <input type="date" value={wlForm.entryDate || ''} onChange={e => setWlForm(f => ({ ...f, entryDate: e.target.value }))} className={inputCls} />
                                     </div>
                                 {/* Assigned contact: pick an existing Contacts record, or unlink the current one. */}
                                 <div className="mt-2">
-                                    <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-1">Assigned Contact</label>
+                                    <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-1">{t('reservations.wl.assignedContact')}</label>
                                     {wlForm.contactId ? (
                                         <div className="flex items-center justify-between gap-2 p-2.5 border border-green-200 dark:border-green-700/40 rounded-lg bg-white/60 dark:bg-dark-surface/40">
                                             <div className="min-w-0">
-                                                <p className="text-sm font-medium text-gray-800 dark:text-dark-text truncate">{wlForm.contactName || 'Linked contact'}</p>
+                                                <p className="text-sm font-medium text-gray-800 dark:text-dark-text truncate">{wlForm.contactName || t('reservations.wl.linkedContact')}</p>
                                                 {wlForm.contactInfo && <p className="text-[11px] text-gray-500 dark:text-dark-text-muted truncate">{wlForm.contactInfo}</p>}
                                             </div>
                                             <div className="flex items-center gap-1 shrink-0">
-                                                <button type="button" onClick={() => setWlContactModalOpen(true)} className="px-2 py-1 text-xs text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition">Change</button>
-                                                <button type="button" title="Unlink contact" onClick={() => setWlForm(f => ({ ...f, contactId: null, contactName: '' }))} className="px-2 py-1 text-xs text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition">Unlink</button>
+                                                <button type="button" onClick={() => setWlContactModalOpen(true)} className="px-2 py-1 text-xs text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition">{t('reservations.wl.change')}</button>
+                                                <button type="button" title={t('reservations.wl.unlinkTip')} onClick={() => setWlForm(f => ({ ...f, contactId: null, contactName: '' }))} className="px-2 py-1 text-xs text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition">{t('reservations.wl.unlink')}</button>
                                             </div>
                                         </div>
                                     ) : (
                                         <button type="button" onClick={() => setWlContactModalOpen(true)} className="w-full text-left p-2.5 border border-dashed border-green-300 dark:border-green-700/40 rounded-lg text-sm text-gray-500 dark:text-dark-text-muted hover:border-green-500 dark:hover:border-green-500 transition">
-                                            Click to assign a contact
+                                            {t('reservations.wl.clickAssign')}
                                         </button>
                                     )}
                                 </div>
                                 {/* Species requests: one row per species with its own amount + genders */}
                                 <div className="space-y-2 mt-2">
                                     <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-1 flex items-center justify-between">
-                                        Species requests
-                                        <button type="button" onClick={addWlSpeciesRow} className="text-xs text-green-600 dark:text-green-400 hover:underline px-1">+ Add species</button>
+                                        {t('reservations.wl.speciesRequests')}
+                                        <button type="button" onClick={addWlSpeciesRow} className="text-xs text-green-600 dark:text-green-400 hover:underline px-1">{t('reservations.wl.addSpecies')}</button>
                                     </label>
                                     {wlForm.speciesRequests.map((req, i) => {
                                         const total = GENDER_CHOICES.reduce((s, g) => s + (parseInt(req.counts?.[g], 10) || 0), 0);
@@ -1247,34 +1254,34 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                         return (
                                             <div key={i} className="border border-green-200 dark:border-green-700/40 rounded-lg p-2.5 space-y-2 bg-white/60 dark:bg-dark-surface/40">
                                                 <div className="relative">
-                                                    <label className="text-[10px] font-medium text-gray-600 dark:text-dark-text-secondary block mb-1">Species {i + 1}</label>
-                                                    <input type="text" value={req.species} onChange={e => setWlSpeciesField(i, 'species', e.target.value)} onFocus={() => setWlSpeciesFocus(i)} onBlur={() => setTimeout(() => setWlSpeciesFocus(null), 150)} placeholder="e.g. Fancy Mouse" className={inputCls + ' w-full'} />
+                                                    <label className="text-[10px] font-medium text-gray-600 dark:text-dark-text-secondary block mb-1">{t('reservations.wl.speciesN', { n: i + 1 })}</label>
+                                                    <input type="text" value={req.species} onChange={e => setWlSpeciesField(i, 'species', e.target.value)} onFocus={() => setWlSpeciesFocus(i)} onBlur={() => setTimeout(() => setWlSpeciesFocus(null), 150)} placeholder={t('reservations.wl.speciesPlaceholder')} className={inputCls + ' w-full'} />
                                                     {wlSpeciesFocus === i && speciesOptions.length > 0 && (
                                                         <div className="absolute z-20 w-full bg-white dark:bg-dark-card-bg border border-gray-300 dark:border-dark-text rounded-lg mt-1 max-h-48 overflow-y-auto shadow-lg">
                                                             {filteredSpecies.slice(0, 8).map(s => (
                                                                 <button key={s} type="button" onClick={() => { setWlSpeciesField(i, 'species', s); setWlSpeciesFocus(null); }} className="w-full text-left text-xs px-3 py-2 text-gray-800 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover transition">{s}</button>
                                                             ))}
-                                                            {filteredSpecies.length === 0 && <div className="text-xs text-gray-400 dark:text-dark-text-muted px-3 py-2">No matching species</div>}
+                                                            {filteredSpecies.length === 0 && <div className="text-xs text-gray-400 dark:text-dark-text-muted px-3 py-2">{t('reservations.wl.noMatchingSpecies')}</div>}
                                                         </div>
                                                     )}
                                                 </div>
                                                 <div>
-                                                    <label className="text-[10px] font-medium text-gray-600 dark:text-dark-text-secondary block mb-1">How many of each gender? (leave blank for none)</label>
+                                                    <label className="text-[10px] font-medium text-gray-600 dark:text-dark-text-secondary block mb-1">{t('reservations.wl.howMany')}</label>
                                                     <div className="grid grid-cols-3 gap-2">
                                                         {GENDER_CHOICES.map(g => (
                                                             <div key={g}>
                                                                 <div className="flex items-center gap-1 text-[10px] text-gray-500 dark:text-dark-text-muted mb-0.5">
-                                                                    {g === 'Male' ? <Mars size={10} /> : g === 'Female' ? <Venus size={10} /> : <Users size={10} />} {g === 'Any' ? 'Any gender' : g}
+                                                                    {g === 'Male' ? <Mars size={10} /> : g === 'Female' ? <Venus size={10} /> : <Users size={10} />} {g === 'Any' ? t('reservations.wl.anyGender') : t(`reservations.wl.gender_${g}`)}
                                                                 </div>
-                                                                <input type="number" min="0" value={req.counts?.[g] ?? ''} onChange={e => setWlCount(i, g, e.target.value)} placeholder="0" aria-label={g + ' count'} className={inputCls + ' w-full'} />
+                                                                <input type="number" min="0" value={req.counts?.[g] ?? ''} onChange={e => setWlCount(i, g, e.target.value)} placeholder="0" aria-label={t('reservations.wl.countAria', { gender: t(`reservations.wl.gender_${g}`) })} className={inputCls + ' w-full'} />
                                                             </div>
                                                         ))}
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center justify-between">
-                                                    <span className="text-[11px] text-gray-500 dark:text-dark-text-muted">Total: <span className="font-semibold">{total || 1}</span></span>
+                                                    <span className="text-[11px] text-gray-500 dark:text-dark-text-muted">{t('reservations.wl.total')} <span className="font-semibold">{total || 1}</span></span>
                                                     {wlForm.speciesRequests.length > 1 && (
-                                                        <button type="button" onClick={() => removeWlSpeciesRow(i)} className="text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1 rounded-lg transition" title="Remove species"><Trash2 size={14} /></button>
+                                                        <button type="button" onClick={() => removeWlSpeciesRow(i)} className="text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1 rounded-lg transition" title={t('reservations.wl.removeSpecies')}><Trash2 size={14} /></button>
                                                     )}
                                                 </div>
                                             </div>
@@ -1282,14 +1289,14 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                     })}
                                 </div>
                                 <div className="mt-2">
-                                    <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-1">Notes</label>
-                                    <input type="text" value={wlForm.notes} onChange={e => setWlForm(f => ({ ...f, notes: e.target.value }))} placeholder="Preferences, timing, etc." className={inputCls} />
+                                    <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-1">{t('reservations.wl.notes')}</label>
+                                    <input type="text" value={wlForm.notes} onChange={e => setWlForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('reservations.wl.notesPlaceholder')} className={inputCls} />
                                 </div>
                                 </div>
                                 <div className="flex gap-2 justify-end">
-                                    <button onClick={() => { setWlFormVisible(false); setEditingWlId(null); setWlForm(createEmptyWaitlistForm()); }} className="px-3 py-1.5 text-sm text-gray-600 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg transition">Cancel</button>
+                                    <button onClick={() => { setWlFormVisible(false); setEditingWlId(null); setWlForm(createEmptyWaitlistForm()); }} className="px-3 py-1.5 text-sm text-gray-600 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg transition">{t('reservations.cancel')}</button>
                                     <button onClick={handleWlSave} disabled={wlSaving} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg font-medium transition disabled:opacity-50 flex items-center gap-1">
-                                        {wlSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} {editingWlId ? 'Update' : 'Add'}
+                                        {wlSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} {editingWlId ? t('reservations.wl.update') : t('reservations.wl.addBtn')}
                                     </button>
                                 </div>
                             </div>
@@ -1321,12 +1328,12 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                         )}
 
                         {waitlistLoading ? (
-                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /> Loading waitlist...</div>
+                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /> {t('reservations.wl.loading')}</div>
                         ) : shownWaitlist.length === 0 ? (
                             <div className={`${cardCls} text-center py-8 sm:py-12 text-gray-500 dark:text-dark-text-muted`}>
                                 <Users className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-gray-300 dark:text-dark-border" />
-                                <p className="text-base sm:text-lg font-medium">{waitlistView === 'active' ? 'Waitlist is empty' : 'No history yet'}</p>
-                                <p className="text-xs sm:text-sm mt-1">{waitlistView === 'active' ? 'Add interested buyers so you can assign them to animals' : 'Finalized entries will show here with their assigned animals'}</p>
+                                <p className="text-base sm:text-lg font-medium">{waitlistView === 'active' ? t('reservations.wl.emptyActive') : t('reservations.wl.emptyHistory')}</p>
+                                <p className="text-xs sm:text-sm mt-1">{waitlistView === 'active' ? t('reservations.wl.emptyActiveHint') : t('reservations.wl.emptyHistoryHint')}</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3">
@@ -1353,11 +1360,11 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0">
-                                                    {waitlistView === 'history' && <span className="text-[11px] bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted px-2 py-0.5 rounded-full">History</span>}
+                                                    {waitlistView === 'history' && <span className="text-[11px] bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted px-2 py-0.5 rounded-full">{t('reservations.wl.historyBadge')}</span>}
                                                     {waitlistView === 'active' && (
                                                         <>
-                                                            <button onClick={() => idx > 0 && handleWlMoveUp(entry)} disabled={idx === 0} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition disabled:opacity-40" title="Move up"><ArrowUp size={12} /></button>
-                                                            <button onClick={() => idx < sortedWaitlist.length - 1 && handleWlMoveDown(entry)} disabled={idx === sortedWaitlist.length - 1} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition disabled:opacity-40" title="Move down"><ArrowDown size={12} /></button>
+                                                            <button onClick={() => idx > 0 && handleWlMoveUp(entry)} disabled={idx === 0} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition disabled:opacity-40" title={t('reservations.wl.moveUp')}><ArrowUp size={12} /></button>
+                                                            <button onClick={() => idx < sortedWaitlist.length - 1 && handleWlMoveDown(entry)} disabled={idx === sortedWaitlist.length - 1} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition disabled:opacity-40" title={t('reservations.wl.moveDown')}><ArrowDown size={12} /></button>
                                                         </>
                                                     )}
                                                 </div>
@@ -1368,10 +1375,10 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                     // The attendee name is replaced with the contact's display name when a
                                                     // contact is assigned, so only show the linked contact when it adds
                                                     // information (e.g. the attendee name was edited afterwards).
-                                                    (entry.contactName || entry.contactId?.personalName || 'Linked contact') !== entry.name && (
+                                                    (entry.contactName || entry.contactId?.personalName || t('reservations.wl.linkedContact')) !== entry.name && (
                                                         <span className="flex items-center gap-1 text-green-700 dark:text-green-400">
                                                             <User size={10} />
-                                                            {entry.contactName || (entry.contactId?.personalName || 'Linked contact')}
+                                                            {entry.contactName || (entry.contactId?.personalName || t('reservations.wl.linkedContact'))}
                                                         </span>
                                                     )
                                                 )}
@@ -1379,12 +1386,12 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                             <div className="bg-gray-50 dark:bg-dark-surface rounded-lg p-2.5 border border-gray-100 dark:border-dark-border">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     {ful.isFulfilled && (
-                                                        <span className="inline-flex items-center gap-1 text-[10px] bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-full font-medium"><Check size={9} /> Fulfilled</span>
+                                                        <span className="inline-flex items-center gap-1 text-[10px] bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-full font-medium"><Check size={9} /> {t('reservations.wl.fulfilled')}</span>
                                                     )}
                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                        <span className="text-xs font-medium text-gray-700 dark:text-dark-text">Species:</span>
+                                                        <span className="text-xs font-medium text-gray-700 dark:text-dark-text">{t('reservations.wl.species')}</span>
                                                         <span className="text-xs text-gray-600 dark:text-dark-text-muted">
-                                                            {entry.speciesRequests?.map(r => r.species).filter(Boolean).join(', ') || 'No species requested'}
+                                                            {entry.speciesRequests?.map(r => r.species).filter(Boolean).join(', ') || t('reservations.wl.noSpecies')}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -1394,20 +1401,20 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                     card, so they are shown as two separate figures. */}
                                                 {ful.totals.length > 0 && (
                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 pt-2 border-t border-gray-100 dark:border-dark-border">
-                                                        {ful.totals.map(t => (
-                                                            <span key={t.currency} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
-                                                                {t.depositDue > 0 && (
+                                                        {ful.totals.map(tot => (
+                                                            <span key={tot.currency} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+                                                                {tot.depositDue > 0 && (
                                                                     <span className="inline-flex items-center gap-1">
                                                                         <DollarSign size={9} className="text-amber-600 dark:text-amber-400" />
-                                                                        <span className="font-medium text-amber-700 dark:text-amber-300">{getCurrencySymbol(t.currency)}{t.depositDue}</span>
-                                                                        <span className="text-gray-500 dark:text-dark-text-muted">deposit due</span>
+                                                                        <span className="font-medium text-amber-700 dark:text-amber-300">{getCurrencySymbol(tot.currency)}{tot.depositDue}</span>
+                                                                        <span className="text-gray-500 dark:text-dark-text-muted">{t('reservations.wl.depositDue')}</span>
                                                                     </span>
                                                                 )}
-                                                                {t.paymentDue > 0 && (
+                                                                {tot.paymentDue > 0 && (
                                                                     <span className="inline-flex items-center gap-1">
                                                                         <DollarSign size={9} className="text-amber-600 dark:text-amber-400" />
-                                                                        <span className="font-medium text-amber-700 dark:text-amber-300">{getCurrencySymbol(t.currency)}{t.paymentDue}</span>
-                                                                        <span className="text-gray-500 dark:text-dark-text-muted">payment due</span>
+                                                                        <span className="font-medium text-amber-700 dark:text-amber-300">{getCurrencySymbol(tot.currency)}{tot.paymentDue}</span>
+                                                                        <span className="text-gray-500 dark:text-dark-text-muted">{t('reservations.wl.paymentDue')}</span>
                                                                     </span>
                                                                 )}
                                                             </span>
@@ -1457,9 +1464,9 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                                 return (
                                                                                     <span key={c.gender}
                                                                                         data-testid={`wl-counter-${g.key}-${c.gender}`}
-                                                                                        aria-label={`${c.gender} ${c.matched} of ${c.requested}`}
+                                                                                        aria-label={t('reservations.wl.counterAria', { gender: t(`reservations.wl.gender_${c.gender}`), matched: c.matched, requested: c.requested })}
                                                                                         className={`inline-flex items-center gap-0.5 text-[11px] font-medium px-1.5 py-0.5 rounded-md ${cls}`}
-                                                                                        title={`${c.gender}: ${c.matched} assigned of ${c.requested} requested${over ? ' (over-assigned)' : ''}`}>
+                                                                                        title={t('reservations.wl.counterTip', { gender: t(`reservations.wl.gender_${c.gender}`), matched: c.matched, requested: c.requested }) + (over ? t('reservations.wl.counterOver') : '')}>
                                                                                         <Icon size={9} />
                                                                                         {c.matched}/{c.requested}
                                                                                     </span>
@@ -1470,7 +1477,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                     {isOpen && (
                                                                         <div className="px-2.5 pb-2 space-y-1">
                                                                             {g.assigned.length === 0 ? (
-                                                                                <div className="text-[10px] text-gray-400 dark:text-dark-text-muted pl-5">No assigned animals</div>
+                                                                                <div className="text-[10px] text-gray-400 dark:text-dark-text-muted pl-5">{t('reservations.wl.noAssigned')}</div>
                                                                             ) : g.assigned.map(a => (
                                                                                 <div key={a.id_public} className="flex items-center gap-1.5 pl-5 py-0.5">
                                                                                     {a.gender === 'Male' ? <Mars size={9} className="text-blue-500 shrink-0" /> : a.gender === 'Female' ? <Venus size={9} className="text-pink-500 shrink-0" /> : <Check size={9} className="text-green-600 dark:text-green-400 shrink-0" />}
@@ -1491,7 +1498,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
 
                                             {waitlistView === 'history' && (
                                                 <div className="pt-2 border-t border-gray-100 dark:border-dark-border mt-2">
-                                                        <div className="text-gray-500 dark:text-dark-text-muted mb-0.5 text-[10px]">Assigned animals</div>
+                                                        <div className="text-gray-500 dark:text-dark-text-muted mb-0.5 text-[10px]">{t('reservations.wl.assignedAnimals')}</div>
                                                         {ful.assigned.length > 0 ? (
                                                             <div className="flex flex-wrap gap-1">
                                                                 {ful.assigned.map((a, i) => (
@@ -1499,9 +1506,9 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                 ))}
                                                             </div>
                                                         ) : (
-                                                            <div className="text-gray-400 dark:text-dark-text-muted italic text-[11px]">None assigned via picker</div>
+                                                            <div className="text-gray-400 dark:text-dark-text-muted italic text-[11px]">{t('reservations.wl.noneAssigned')}</div>
                                                         )}
-                                                        {entry.finalizedAt && <div className="text-[11px] text-gray-400 dark:text-dark-text-muted mt-1">Finalized {formatDate(entry.finalizedAt)}</div>}
+                                                        {entry.finalizedAt && <div className="text-[11px] text-gray-400 dark:text-dark-text-muted mt-1">{t('reservations.wl.finalizedOn', { date: formatDate(entry.finalizedAt) })}</div>}
                                                     </div>
                                                 )}
                                             </div>
@@ -1517,14 +1524,14 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                     <div className="flex flex-wrap items-center justify-end gap-1 ml-auto">
                                                         {waitlistView === 'active' ? (
                                                             <>
-                                                                <button onClick={() => openWlForm(entry)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition"><Edit size={11} /> Edit</button>
-                                                                <button onClick={() => handleWlDelete(entry._id)} className="flex items-center gap-1 text-xs text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1.5 rounded-lg transition"><Trash2 size={11} /> Delete</button>
-                                                                <button onClick={() => handleWlFinalize(entry)} className="flex items-center gap-1 text-xs font-medium text-white bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded-lg transition"><CheckCircle size={11} /> Finalize</button>
+                                                                <button onClick={() => openWlForm(entry)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition"><Edit size={11} /> {t('reservations.wl.edit')}</button>
+                                                                <button onClick={() => handleWlDelete(entry._id)} className="flex items-center gap-1 text-xs text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1.5 rounded-lg transition"><Trash2 size={11} /> {t('reservations.wl.delete')}</button>
+                                                                <button onClick={() => handleWlFinalize(entry)} className="flex items-center gap-1 text-xs font-medium text-white bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded-lg transition"><CheckCircle size={11} /> {t('reservations.wl.finalize')}</button>
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <button onClick={() => handleWlReactivate(entry)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition"><Undo2 size={11} /> Reactivate</button>
-                                                                <button onClick={() => handleWlDelete(entry._id)} className="flex items-center gap-1 text-xs text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1.5 rounded-lg transition"><Trash2 size={11} /> Delete</button>
+                                                                <button onClick={() => handleWlReactivate(entry)} className="flex items-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover px-2 py-1.5 rounded-lg transition"><Undo2 size={11} /> {t('reservations.wl.reactivate')}</button>
+                                                                <button onClick={() => handleWlDelete(entry._id)} className="flex items-center gap-1 text-xs text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1.5 rounded-lg transition"><Trash2 size={11} /> {t('reservations.wl.delete')}</button>
                                                             </>
                                                         )}
                                                     </div>

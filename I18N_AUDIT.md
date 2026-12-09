@@ -21,7 +21,7 @@ Status key: `[ ]` todo, `[~]` partially converted (already has `t()` calls, stil
 | [ ] | `components/tools/HelpCenterPage.jsx` | 101 | 4 | 36 | 0 | 61 | 931 | 0 |
 | [ ] | `components/GeneticsCalculator.jsx` | 92 | 10 | 54 | 7 | 21 | 3609 | 0 |
 | [ ] | `components/PublicProfile/PublicProfileView.jsx` | 84 | 26 | 42 | 1 | 15 | 1842 | 0 |
-| [ ] | `components/ReservationsPage.jsx` | 84 | 17 | 55 | 5 | 7 | 1547 | 0 |
+| [x] | `components/ReservationsPage.jsx` | 84 | 17 | 55 | 5 | 7 | 1547 | 0 |
 | [x] | `components/BudgetingTab.jsx` | 81 | 9 | 62 | 10 | 0 | 1012 | 0 |
 | [x] | `components/CalendarPage/index.jsx` | 76 | 41 | 14 | 0 | 21 | 900 | 0 |
 | [ ] | `PublicPages.jsx` | 75 | 1 | 74 | 0 | 0 | 555 | 0 |
