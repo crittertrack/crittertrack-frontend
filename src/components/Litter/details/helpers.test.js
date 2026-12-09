@@ -34,7 +34,12 @@ describe('computeLitterStats', () => {
 
     it('reports weaning as pending until confirmed, and computes survival once weaned', () => {
         expect(computeLitterStats({ litterSizeBorn: 8 }, 'born').weanedState).toBe('pending');
-        const s = computeLitterStats({ litterSizeBorn: 8, stillbornCount: 0, litterSizeWeaned: 6, weaningConfirmed: true }, 'born');
+        // Weaned counts are read from the per-sex fields (3 + 2 + 1 = 6), as the litter editor saves them.
+        const s = computeLitterStats({
+            litterSizeBorn: 8, stillbornCount: 0, litterSizeWeaned: 6,
+            maleWeaned: 3, femaleWeaned: 2, unknownWeaned: 1, weaningConfirmed: true,
+        }, 'born');
+        expect(s.weaned).toBe(6);
         expect(s.weanedState).toBe('value');
         expect(s.survivalPct).toBe(75);
     });
