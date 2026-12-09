@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Scale, Dna, Loader2, Search, Info, Network, ScrollText, X } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
@@ -13,6 +14,7 @@ const PAIRING_PREVIEW_ID = '__coi_pairing_preview__';
 
 // A simplified animal selector for the calculator
 const AnimalSelector = ({ animals, selectedAnimal, onSelect, title, disabled }) => {
+    const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const getFullName = (animal) => formatAnimalDisplayName(animal);
   const filteredAnimals = animals.filter(a => 
@@ -26,7 +28,7 @@ const AnimalSelector = ({ animals, selectedAnimal, onSelect, title, disabled }) 
       <div className="relative">
         <input
           type="text"
-          placeholder={disabled ? 'Select a species above first...' : 'Search by name or ID...'}
+          placeholder={disabled ? t('tools.selectSpeciesFirst') : t('tools.searchByNameOrId')}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           disabled={disabled}
@@ -54,6 +56,7 @@ const AnimalSelector = ({ animals, selectedAnimal, onSelect, title, disabled }) 
  * A dedicated page for calculating the Coefficient of Inbreeding (COI).
  */
 const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDefs = [], animalBreedingLines = {}, onViewAnimal }) => {
+    const { t } = useTranslation();
   const [sire, setSire] = useState(null);
   const [dam, setDam] = useState(null);
   const [coiResult, setCoiResult] = useState(null);
@@ -89,7 +92,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
     if (!sire || !dam) return myAnimals || [];
     const previewNode = {
       id_public: PAIRING_PREVIEW_ID,
-      name: 'Expected Offspring',
+      name: t('tools.expectedOffspring'),
       prefix: '',
       suffix: '',
       species: sire.species || dam.species,
@@ -98,7 +101,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
       damId_public: dam.id_public,
     };
     return [...(myAnimals || []), previewNode];
-  }, [myAnimals, sire, dam]);
+  }, [myAnimals, sire, dam, t]);
 
   const handleFamilyTreeNodeClick = (node) => {
     const clickedAnimal = node?.data?.animal;
@@ -108,7 +111,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
 
   const handleCalculate = async () => {
     if (!sire || !dam) {
-      setError('Please select both a sire and a dam.');
+      setError(t('tools.pleaseSelectBothASire'));
       return;
     }
     setError('');
@@ -134,7 +137,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
       setCoiResult(normalizedResult);
     } catch (err) {
       console.error("COI Calculation Error:", err);
-      setError(err.response?.data?.message || 'Failed to calculate COI. The backend endpoint may not be available.');
+      setError(err.response?.data?.message || t('tools.failedToCalculateCoiThe'));
     } finally {
       setIsLoading(false);
     }
@@ -148,12 +151,12 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
           <Scale size={32} className="text-primary flex-shrink-0" />
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
-              COI Calculator
-              <InfoButton title="COI Calculator" lessonId="coi-calculator">
-                <p>Calculates the predicted Coefficient of Inbreeding for offspring from a chosen sire and dam pairing, based on shared ancestors.</p>
+              {t('tools.coiCalculator')}
+              <InfoButton title={t('tools.coiCalculator')} lessonId="coi-calculator">
+                <p>{t('tools.calculatesThePredictedCoefficientOf')}</p>
               </InfoButton>
             </h2>
-            <p className="text-gray-600 dark:text-dark-text-secondary text-xs sm:text-sm mt-1">Calculate the Coefficient of Inbreeding for a potential pairing.</p>
+            <p className="text-gray-600 dark:text-dark-text-secondary text-xs sm:text-sm mt-1">{t('tools.calculateTheCoefficientOfInbreeding')}</p>
           </div>
         </div>
       </div>
@@ -163,7 +166,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
             <label htmlFor="species-selector" className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">
-              Filter by Species
+              {t('tools.filterBySpecies')}
             </label>
             <select
               id="species-selector"
@@ -182,16 +185,16 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
               ))}
             </select>
             <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">
-              Select a species to narrow down the animal lists below.
+              {t('tools.selectASpeciesToNarrow')}
             </p>
             {!isSpeciesSupported && selectedSpecies !== 'All' && (
               <div className="mt-4 p-3 bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text rounded-lg text-sm">
-                <p>COI calculation is currently available for Fancy Mouse and Fancy Rat. Support for other species is in development!</p>
+                <p>{t('tools.coiCalculationIsCurrentlyAvailable')}</p>
               </div>
             )}
             {selectedSpecies === 'All' && (
               <div className="mt-4 p-3 bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text rounded-lg text-sm">
-                <p>Select a specific species above to enable the sire/dam search fields below.</p>
+                <p>{t('tools.selectASpecificSpeciesAbove')}</p>
               </div>
             )}
 
@@ -202,14 +205,14 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
               animals={filteredAnimals.filter(a => a.gender === 'Male')}
               selectedAnimal={sire}
               onSelect={setSire}
-              title="Select Sire"
+              title={t('tools.selectSire')}
               disabled={isLoading || !isSpeciesSupported}
             />
             <AnimalSelector
               animals={filteredAnimals.filter(a => a.gender === 'Female')}
               selectedAnimal={dam}
               onSelect={setDam}
-              title="Select Dam"
+              title={t('tools.selectDam')}
               disabled={isLoading || !isSpeciesSupported}
             />
           </div>
@@ -248,12 +251,12 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
               {isLoading ? (
                 <>
                   <Loader2 size={20} className="animate-spin" />
-                  Calculating...
+                  {t('tools.calculating')}
                 </>
               ) : (
                 <>
                   <Dna size={20} />
-                  Calculate COI
+                  {t('tools.calculateCoi')}
                 </>
               )}
             </button>
@@ -266,14 +269,14 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                 className="px-4 py-2 text-sm bg-white dark:bg-dark-card-bg border border-gray-300 dark:border-dark-text rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-dark-surface-hover transition flex items-center gap-2 font-semibold text-gray-700 dark:text-dark-text"
               >
                 <Network size={16} />
-                See Entire Expected Family Tree
+                {t('tools.seeEntireExpectedFamilyTree')}
               </button>
               <button
                 onClick={() => setShowPedigreeChart(true)}
                 className="px-4 py-2 text-sm bg-white dark:bg-dark-card-bg border border-gray-300 dark:border-dark-text rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-dark-surface-hover transition flex items-center gap-2 font-semibold text-gray-700 dark:text-dark-text"
               >
                 <ScrollText size={16} />
-                See Combined 4 Generations
+                {t('tools.seeCombined4Generations')}
               </button>
             </div>
           )}
@@ -286,13 +289,13 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
 
           {coiResult && (
             <div className="bg-gray-50 dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-6">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4 text-center">Calculation Result</h3>
+              <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4 text-center">{t('tools.calculationResult')}</h3>
               <div className="text-center">
-                <p className="text-gray-600 dark:text-dark-text-secondary">The predicted Coefficient of Inbreeding (COI) for offspring from:</p>
+                <p className="text-gray-600 dark:text-dark-text-secondary">{t('tools.thePredictedCoefficientOfInbreeding')}</p>
                 <p className="font-semibold my-2 dark:text-dark-text">{getFullName(sire)} &times; {getFullName(dam)}</p>
                 <div className="my-4 p-6 bg-white dark:bg-dark-card-bg border-2 border-primary rounded-full w-40 h-40 mx-auto flex flex-col items-center justify-center shadow-lg">
                   <span className="text-4xl font-bold text-primary">{(coiResult.inbreedingCoefficient ?? 0).toFixed(2)}%</span>
-                  <span className="text-sm text-gray-500 dark:text-dark-text-muted">COI</span>
+                  <span className="text-sm text-gray-500 dark:text-dark-text-muted">{t('tools.coi')}</span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-2">Calculated over {coiResult.generations} generations.</p>
               </div>
@@ -317,12 +320,12 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                       {ancestors.map((ancestor, index) => (
                         <div key={ancestor.id_public || index} className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-3 text-sm">
                           <p className="font-bold text-gray-800 dark:text-dark-text">{getFullName(ancestor)} ({ancestor.id_public})</p>
-                          <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-0.5">Contribution: <span className="font-semibold">{(ancestor.contribution * 100).toFixed(4)}%</span></p>
+                          <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-0.5">{t('tools.contribution')} <span className="font-semibold">{(ancestor.contribution * 100).toFixed(4)}%</span></p>
                           {/* Paths are not available in the current API response, so they are hidden. */}
                           {(ancestor.sirePath || ancestor.damPath) &&
                             <div className="mt-2 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              <div><p className="font-semibold text-blue-700 dark:text-blue-400">Path from Sire:</p><p className="text-gray-600 dark:text-dark-text-secondary">{(ancestor.sirePath || []).join(' → ')}</p></div>
-                              <div><p className="font-semibold text-pink-700 dark:text-pink-400">Path from Dam:</p><p className="text-gray-600 dark:text-dark-text-secondary">{(ancestor.damPath || []).join(' → ')}</p></div>
+                              <div><p className="font-semibold text-blue-700 dark:text-blue-400">{t('tools.pathFromSire')}</p><p className="text-gray-600 dark:text-dark-text-secondary">{(ancestor.sirePath || []).join(' → ')}</p></div>
+                              <div><p className="font-semibold text-pink-700 dark:text-pink-400">{t('tools.pathFromDam')}</p><p className="text-gray-600 dark:text-dark-text-secondary">{(ancestor.damPath || []).join(' → ')}</p></div>
                             </div>
                           }
                         </div>
@@ -337,8 +340,8 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
           {!coiResult && !isLoading && (
              <div className="text-center text-gray-400 dark:text-dark-text-muted mt-8">
                 <Scale size={48} className="mx-auto mb-4 opacity-50" />
-                <p className="text-lg font-medium">Select a sire and dam to begin.</p>
-                <p className="text-sm mt-2">The calculator will determine the inbreeding coefficient based on their shared ancestors.</p>
+                <p className="text-lg font-medium">{t('tools.selectASireAndDam')}</p>
+                <p className="text-sm mt-2">{t('tools.theCalculatorWillDetermineThe')}</p>
               </div>
           )}
         </div>
@@ -352,7 +355,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                 <Network size={18} className="flex-shrink-0" />
                 <span className="truncate">Expected Family Tree • {getFullName(sire)} &times; {getFullName(dam)}</span>
               </h3>
-              <button onClick={() => setShowFamilyTree(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg flex-shrink-0" aria-label="Close">
+              <button onClick={() => setShowFamilyTree(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg flex-shrink-0" aria-label={t('tools.close')}>
                 <X size={20} className="text-gray-600 dark:text-dark-text-secondary" />
               </button>
             </div>

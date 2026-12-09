@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { BookOpen, Search, ExternalLink, X, Loader2, Tag, ChevronDown, ChevronUp, Send } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
 
 const ResourcesPage = ({ API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const [resources, setResources] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -25,7 +27,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                 setResources(Array.isArray(res.data) ? res.data : []);
             } catch (err) {
                 console.error('Failed to fetch resources:', err);
-                setError('Failed to load resources. Please try again later.');
+                setError(t('tools.failedToLoadResourcesPlease'));
             } finally {
                 setLoading(false);
             }
@@ -142,12 +144,12 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                 <div>
                     <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                         <BookOpen className="text-accent" />
-                        Helpful Resources
-                        <InfoButton title="Helpful Resources" lessonId="helpful-resources">
-                            <p>A curated directory of external links for care, health, genetics, and more. Filter by species, subject, or tag, and use "Suggest a Resource" to recommend additions.</p>
+                        {t('tools.helpfulResources')}
+                        <InfoButton title={t('tools.helpfulResources')} lessonId="helpful-resources">
+                            <p>{t('tools.aCuratedDirectoryOfExternal')}</p>
                         </InfoButton>
                     </h1>
-                    <p className="text-gray-600 dark:text-dark-text-secondary mt-1">A curated directory of external links for care, health, genetics, and more.</p>
+                    <p className="text-gray-600 dark:text-dark-text-secondary mt-1">{t('tools.aCuratedDirectoryOfExternal2')}</p>
                 </div>
                 {authToken && (
                     <button
@@ -156,7 +158,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                         className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent dark:bg-dark-accent hover:bg-accent/80 dark:hover:bg-dark-accent/80 text-white rounded-lg text-sm font-medium transition whitespace-nowrap"
                     >
                         <Send size={16} />
-                        Suggest a Resource
+                        {t('tools.suggestAResource')}
                     </button>
                 )}
             </div>
@@ -164,14 +166,14 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
             {authToken && showSuggestForm && (
                 <div className="mb-6 -mt-3 p-3 border border-gray-200 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface">
                     <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1.5">
-                        Paste a link (or describe a resource) and we'll review it for the directory.
+                        {t('tools.pasteALinkOrDescribe')}
                     </label>
                     <div className="flex flex-wrap gap-2">
                         <input
                             type="text"
                             value={suggestText}
                             onChange={e => setSuggestText(e.target.value)}
-                            placeholder="https://..."
+                            placeholder={t('tools.https')}
                             className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg dark:text-dark-text focus:ring-2 focus:ring-primary focus:border-transparent"
                         />
                         <button
@@ -183,8 +185,8 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                             {suggestStatus === 'sending' ? <Loader2 size={16} className="animate-spin" /> : 'Send'}
                         </button>
                     </div>
-                    {suggestStatus === 'sent' && <p className="text-xs text-green-600 mt-1.5">Thanks! Your suggestion was submitted.</p>}
-                    {suggestStatus === 'error' && <p className="text-xs text-red-500 mt-1.5">Something went wrong. Please try again.</p>}
+                    {suggestStatus === 'sent' && <p className="text-xs text-green-600 mt-1.5">{t('tools.thanksYourSuggestionWasSubmitted')}</p>}
+                    {suggestStatus === 'error' && <p className="text-xs text-red-500 mt-1.5">{t('tools.somethingWentWrongPleaseTry')}</p>}
                 </div>
             )}
 
@@ -193,7 +195,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-dark-text-muted" />
                 <input
                     type="text"
-                    placeholder="Search resources..."
+                    placeholder={t('tools.searchResources')}
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted focus:ring-2 focus:ring-primary focus:border-transparent"
@@ -204,7 +206,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
             <div className="relative mb-3">
                 <input
                     type="text"
-                    placeholder="Filter by species..."
+                    placeholder={t('tools.filterBySpecies2')}
                     value={speciesQuery}
                     onChange={e => setSpeciesQuery(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted focus:ring-2 focus:ring-primary focus:border-transparent"
@@ -246,7 +248,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                             onChange={e => setSelectedSubject(e.target.value)}
                             className="px-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg dark:text-dark-text focus:ring-2 focus:ring-primary focus:border-transparent"
                         >
-                            <option value="">All Subjects</option>
+                            <option value="">{t('tools.allSubjects')}</option>
                             {allSubjects.map(subject => (
                                 <option key={subject} value={subject}>{subject}</option>
                             ))}
@@ -258,7 +260,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                             onChange={e => setSelectedLanguage(e.target.value)}
                             className="px-3 py-2 border border-gray-300 dark:border-dark-text-muted rounded-lg text-sm bg-white dark:bg-dark-card-bg dark:text-dark-text focus:ring-2 focus:ring-primary focus:border-transparent"
                         >
-                            <option value="">All Languages</option>
+                            <option value="">{t('tools.allLanguages')}</option>
                             {allLanguages.map(language => (
                                 <option key={language} value={language}>{language}</option>
                             ))}
@@ -288,7 +290,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
 
             {hasActiveFilters && (
                 <button onClick={clearFilters} className="text-xs text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text mb-4 underline">
-                    Clear all filters
+                    {t('tools.clearAllFilters')}
                 </button>
             )}
 
@@ -303,7 +305,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                 <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted">
                     <BookOpen size={48} className="mx-auto mb-3 text-gray-300 dark:text-dark-border" />
                     <p className="text-sm font-medium">
-                        {resources.length === 0 ? 'No resources have been added yet.' : 'No resources match your filters.'}
+                        {resources.length === 0 ? t('tools.noResourcesYet') : t('tools.noResourcesMatch')}
                     </p>
                 </div>
             ) : (
@@ -339,7 +341,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                                         className="flex items-center gap-1 text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text mt-1.5"
                                     >
                                         {expandedIds.has(r._id) ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                                        {expandedIds.has(r._id) ? 'Hide description' : 'Show description'}
+                                        {expandedIds.has(r._id) ? t('tools.hideDescription') : t('tools.showDescription')}
                                     </button>
                                     {expandedIds.has(r._id) && (
                                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary mt-1">{r.description}</p>
