@@ -6624,76 +6624,6 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <span className="font-medium hidden sm:inline">{t('animalList.findDuplicates')}</span>
                             </button>
                         )}
-                        {/* Lite mode: just the Owned/All toggle + Archive button, no counters, standing in for the full dashboard grid */}
-                        {isLite && isListLikeView && (
-                            <>
-                                <div className="flex rounded-lg overflow-hidden shrink-0 shadow-sm" data-tutorial-target="ownership-visibility-filter">
-                                    <button
-                                        onClick={() => {
-                                            if (!liteBulkTransferMode) {
-                                                setLiteBulkTransferMode(true);
-                                                setLiteTransferSelectedIds(new Set());
-                                                return;
-                                            }
-                                            const selected = animals.filter(
-                                                animal => liteTransferSelectedIds.has(animal.id_public)
-                                                    && animal.isOwned !== false
-                                                    && !animal.pendingTransferId,
-                                            );
-                                            if (selected.length) onBulkTransferSelected?.(selected);
-                                            setLiteBulkTransferMode(false);
-                                            setLiteTransferSelectedIds(new Set());
-                                        }}
-                                        disabled={liteBulkTransferMode && liteTransferSelectedIds.size === 0}
-                                        className="btn btn-ghost btn-sm flex items-center rounded-md bg-white p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 dark:btn-ghost-active disabled:opacity-50"
-                                        title={t(liteBulkTransferMode ? 'animalHome.transferSelectedAction' : 'animalList.transfer')}
-                                    >
-                                        <ArrowLeftRight className="h-4 w-4" />
-                                        <span className="text-xs">
-                                            {liteBulkTransferMode
-                                                ? t('animalHome.transferSelected', { count: liteTransferSelectedIds.size })
-                                                : t('animalList.transfer')}
-                                        </span>
-                                    </button>
-                                    {liteBulkTransferMode && (
-                                        <button
-                                            onClick={() => {
-                                                setLiteBulkTransferMode(false);
-                                                setLiteTransferSelectedIds(new Set());
-                                            }}
-                                            className="btn btn-ghost btn-sm rounded-md p-1.5"
-                                            title={t('animalHome.cancel')}
-                                        >
-                                            <X className="h-4 w-4" />
-                                        </button>
-                                    )}
-                                    <button
-                                        onClick={() => setOwnedFilterMode('owned')}
-                                        className={`px-2.5 sm:px-3 py-1 sm:py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 ${ownedFilterMode === 'owned' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
-                                        title={t('animalList.showOwned')}
-                                    >
-                                        <Heart size={14} /> {t('animalList.owned')}
-                                    </button>
-                                    <button
-                                        onClick={() => setOwnedFilterMode('all')}
-                                        className={`px-2.5 sm:px-3 py-1 sm:py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 border-l border-gray-300 dark:border-dark-text-muted ${ownedFilterMode === 'all' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
-                                        title={t('animalList.showAll')}
-                                    >
-                                        {t('animalList.all')}
-                                    </button>
-                                </div>
-                                {!showDuplicatesScreen && (
-                                    <button
-                                        onClick={() => { setShowArchiveScreen(v => !v); }}
-                                        className={`flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm ${showArchiveScreen ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'}`}
-                                        title={t('animalList.archive')}
-                                    >
-                                        <Archive size={14} className="sm:w-4 sm:h-4" />
-                                        <span>{t('animalList.archive')}</span>
-                                    </button>
-                                )}
-                            </>
-                        )}
                         {/* Add Enclosure button */}
                         {animalView === 'reproduction' ? (
                             <button onClick={() => routerNavigate('/litters/new')} className="flex bg-accent dark:bg-dark-accent hover:bg-accent/90 dark:hover:bg-dark-accent/90 text-white font-semibold py-1.5 sm:py-2 px-3 rounded-lg transition duration-150 shadow-md items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-sm" title={t('reproduction.addPlannedMating')}>
@@ -6762,6 +6692,81 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     renderFeedingDashboard()
                 ) : (
                     renderDashboard()
+                )}
+                {/* Lite mode controls: own wrapping row under the title row so Transfer / Owned / All /
+                    Archive can never overlap the title or Add Animal on narrow screens. */}
+                {isLite && isListLikeView && (
+                    <div className="flex flex-wrap items-center gap-1.5 w-full mb-4">
+                        <div className="flex rounded-lg overflow-hidden shrink-0 shadow-sm" data-tutorial-target="ownership-visibility-filter">
+                            <button
+                                onClick={() => setOwnedFilterMode('owned')}
+                                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 ${ownedFilterMode === 'owned' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
+                                title={t('animalList.showOwned')}
+                            >
+                                <Heart size={14} /> {t('animalList.owned')}
+                            </button>
+                            <button
+                                onClick={() => setOwnedFilterMode('all')}
+                                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 transition duration-150 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 border-l border-gray-300 dark:border-dark-text-muted ${ownedFilterMode === 'all' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-900/50' : 'bg-gray-100 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-dark-surface-hover'}`}
+                                title={t('animalList.showAll')}
+                            >
+                                {t('animalList.all')}
+                            </button>
+                        </div>
+                        {!showDuplicatesScreen && (
+                            <button
+                                onClick={() => { setShowArchiveScreen(v => !v); }}
+                                className={`flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm shrink-0 ${showArchiveScreen ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'}`}
+                                title={t('animalList.archive')}
+                            >
+                                <Archive size={14} className="sm:w-4 sm:h-4" />
+                                <span>{t('animalList.archive')}</span>
+                            </button>
+                        )}
+                        {!showArchiveScreen && (
+                            <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                    onClick={() => {
+                                        if (!liteBulkTransferMode) {
+                                            setLiteBulkTransferMode(true);
+                                            setLiteTransferSelectedIds(new Set());
+                                            return;
+                                        }
+                                        const selected = animals.filter(
+                                            animal => liteTransferSelectedIds.has(animal.id_public)
+                                                && animal.isOwned !== false
+                                                && !animal.pendingTransferId,
+                                        );
+                                        if (selected.length) onBulkTransferSelected?.(selected);
+                                        setLiteBulkTransferMode(false);
+                                        setLiteTransferSelectedIds(new Set());
+                                    }}
+                                    disabled={liteBulkTransferMode && liteTransferSelectedIds.size === 0}
+                                    className={`flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 shadow-sm disabled:opacity-50 ${liteBulkTransferMode ? 'bg-accent text-white hover:bg-accent/90' : 'bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-100 dark:hover:bg-dark-surface-hover'}`}
+                                    title={t(liteBulkTransferMode ? 'animalHome.transferSelectedAction' : 'animalList.transfer')}
+                                >
+                                    <ArrowLeftRight size={14} className="sm:w-4 sm:h-4" />
+                                    <span>
+                                        {liteBulkTransferMode
+                                            ? t('animalHome.transferSelected', { count: liteTransferSelectedIds.size })
+                                            : t('animalList.transfer')}
+                                    </span>
+                                </button>
+                                {liteBulkTransferMode && (
+                                    <button
+                                        onClick={() => {
+                                            setLiteBulkTransferMode(false);
+                                            setLiteTransferSelectedIds(new Set());
+                                        }}
+                                        className="flex items-center justify-center p-1.5 rounded-lg bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary hover:bg-gray-100 dark:hover:bg-dark-surface-hover shadow-sm"
+                                        title={t('animalHome.cancel')}
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 )}
 
                 {/* View Toggle: My Animals / Collections / Enclosures / Reproduction / Health / Feeding & Care / Supplies
