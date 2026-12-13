@@ -23,6 +23,7 @@ export const getSpeciesDisplayName = (species) => {
         'Rat': 'Fancy Rats', // Backwards compatibility
         'Russian Dwarf Hamster': 'Russian Dwarf Hamsters',
         'Campbells Dwarf Hamster': 'Campbells Dwarf Hamsters',
+        'Roborovski Dwarf Hamster': 'Roborovski Dwarf Hamsters',
         'Chinese Dwarf Hamster': 'Chinese Dwarf Hamsters',
         'Syrian Hamster': 'Syrian Hamsters',
         'Hamster': 'Hamsters', // Backwards compatibility
@@ -40,7 +41,8 @@ export const getSpeciesLatinName = (species) => {
         'Rat': 'Rattus norvegicus',
         'Russian Dwarf Hamster': 'Phodopus sungorus',
         'Campbells Dwarf Hamster': 'Phodopus campbelli',
-        'Chinese Dwarf Hamster': 'Cricetulus barabensis',
+        'Roborovski Dwarf Hamster': 'Phodopus roborovskii',
+        'Chinese Dwarf Hamster': 'Cricetulus griseus',
         'Syrian Hamster': 'Mesocricetus auratus',
         'Guinea Pig': 'Cavia porcellus'
     };

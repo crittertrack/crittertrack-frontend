@@ -6,6 +6,8 @@ import { matchFancyRatPhenotype, RAT_GENE_LOCI, RAT_POSSIBLE_HET_LOCI } from '..
 import { matchSyrianHamsterPhenotype, SYRIAN_HAMSTER_GENE_LOCI, SYRIAN_HAMSTER_POSSIBLE_HET_LOCI } from '../data/syrianHamsterPhenotypeRules';
 import { matchCampbellsDwarfHamsterPhenotype, CAMPBELLS_DWARF_HAMSTER_GENE_LOCI, CAMPBELLS_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/campbellsDwarfHamsterPhenotypeRules';
 import { matchRussianDwarfHamsterPhenotype, RUSSIAN_DWARF_HAMSTER_GENE_LOCI, RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/russianDwarfHamsterPhenotypeRules';
+import { matchRoborovskiDwarfHamsterPhenotype, ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI, ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/roborovskiDwarfHamsterPhenotypeRules';
+import { matchChineseDwarfHamsterPhenotype, CHINESE_DWARF_HAMSTER_GENE_LOCI, CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/chineseDwarfHamsterPhenotypeRules';
 import { matchBallPythonPhenotype, BALL_PYTHON_GENE_LOCI, getBallPythonComboLabel, parseBallPythonGeneticCode, BALL_PYTHON_POSSIBLE_HET_LOCI } from '../data/ballPythonPhenotypeRules';
 
 // Shared "Possible Hets" (unconfirmed/probability-based carrier) editor used across every species'
@@ -173,6 +175,54 @@ function buildRussianDwarfGeneticCode(genotype) {
     .join(' ');
 }
 
+const ROBOROVSKI_DWARF_GENE_ORDER = ['d', 'b', 'h', 'wf', 's', 'ds'];
+
+export function parseRoborovskiDwarfGeneticCode(codeString) {
+  if (!codeString) return {};
+  const genotype = {};
+  codeString.trim().split(/[\s,]+/).forEach(part => {
+    if (!part.match(/^[A-Za-z]+\/[A-Za-z]+$/)) return;
+    const [a, b] = part.split('/');
+    const reversed = `${b}/${a}`;
+    for (const [locus, data] of Object.entries(ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI)) {
+      if (data.combinations.includes(part)) { genotype[locus] = part; return; }
+      if (data.combinations.includes(reversed)) { genotype[locus] = reversed; return; }
+    }
+  });
+  return genotype;
+}
+
+function buildRoborovskiDwarfGeneticCode(genotype) {
+  return ROBOROVSKI_DWARF_GENE_ORDER
+    .filter(locus => genotype[locus] && genotype[locus] !== '')
+    .map(locus => genotype[locus])
+    .join(' ');
+}
+
+const CHINESE_DWARF_GENE_ORDER = ['d', 'ds'];
+
+export function parseChineseDwarfGeneticCode(codeString) {
+  if (!codeString) return {};
+  const genotype = {};
+  codeString.trim().split(/[\s,]+/).forEach(part => {
+    if (!part.match(/^[A-Za-z]+\/[A-Za-z]+$/)) return;
+    const [a, b] = part.split('/');
+    const reversed = `${b}/${a}`;
+    for (const [locus, data] of Object.entries(CHINESE_DWARF_HAMSTER_GENE_LOCI)) {
+      if (data.combinations.includes(part)) { genotype[locus] = part; return; }
+      if (data.combinations.includes(reversed)) { genotype[locus] = reversed; return; }
+    }
+  });
+  return genotype;
+}
+
+function buildChineseDwarfGeneticCode(genotype) {
+  return CHINESE_DWARF_GENE_ORDER
+    .filter(locus => genotype[locus] && genotype[locus] !== '')
+    .map(locus => genotype[locus])
+    .join(' ');
+}
+
 const BALL_PYTHON_GENE_ORDER = ['cinBp', 'ban', 'cg', 'pas', 'en', 'fi', 'cho', 'van', 'pin', 'puz', 'wom', 'sab', 'od', 'yb', 'grv', 'spc', 'ob', 'rus', 'spe', 'mys', 'chn', 'hon', 'bam', 'sch', 'spn', 'asp', 'jol', 'lor', 'raz', 'bon', 'huf', 'cyp', 'gra', 'jav', 'bld', 'cal', 'dst', 'dsc', 'bh', 'spk', 'jag', 'krg', 'ahi', 'dot', 'web', 'acd', 'bng', 'caf', 'gob', 'grm', 'jed', 'nov', 'bad', 'bgo', 'blz', 'blt', 'crm', 'gnx', 'nya', 'orb', 'pxl', 'qke', 'sat', 'hur', 'cpr', 'fsn', 'ksm', 'rpr', 'stc', 'trj', 'wke', 'zwd', 'mar', 'pch', 'rvn', 'sgr', 'vdo', 'mos', 'rgn', 'rhd', 'stk', 'tar', 'mck', 'stg', 'nny', 'lmb', 'cha', 'sp', 'les', 'moj', 'but', 'pha', 'dad', 'pi', 'cl', 'gs', 'albCdy', 'lacGhi', 'ax', 'hy', 'cml', 'dg', 'sun', 'rax', 'tof', 'lav', 'ult', 'leo', 'cry', 'mig', 'vnt', 'zbr', 'shr', 'rbw', 'snt', 'spd', 'pnt'];
 
 function buildBallPythonGeneticCode(genotype) {
@@ -301,6 +351,12 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
   const [showRussianDwarfBuilderModal, setShowRussianDwarfBuilderModal] = useState(false);
   const [russianDwarfMode, setRussianDwarfMode] = useState('visual');
   const [russianDwarfGenotype, setRussianDwarfGenotype] = useState(() => parseRussianDwarfGeneticCode(value));
+  const [showRoborovskiDwarfBuilderModal, setShowRoborovskiDwarfBuilderModal] = useState(false);
+  const [roborovskiDwarfMode, setRoborovskiDwarfMode] = useState('visual');
+  const [roborovskiDwarfGenotype, setRoborovskiDwarfGenotype] = useState(() => parseRoborovskiDwarfGeneticCode(value));
+  const [showChineseDwarfBuilderModal, setShowChineseDwarfBuilderModal] = useState(false);
+  const [chineseDwarfMode, setChineseDwarfMode] = useState('visual');
+  const [chineseDwarfGenotype, setChineseDwarfGenotype] = useState(() => parseChineseDwarfGeneticCode(value));
   const [showBallPythonBuilderModal, setShowBallPythonBuilderModal] = useState(false);
   const [ballPythonMode, setBallPythonMode] = useState('visual');
   const [ballPythonGenotype, setBallPythonGenotype] = useState(() => parseBallPythonGeneticCode(value));
@@ -310,6 +366,8 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
   const [hamsterPossibleHets, setHamsterPossibleHets] = useState(() => possibleHets || []);
   const [campbellsPossibleHets, setCampbellsPossibleHets] = useState(() => possibleHets || []);
   const [russianDwarfPossibleHets, setRussianDwarfPossibleHets] = useState(() => possibleHets || []);
+  const [roborovskiDwarfPossibleHets, setRoborovskiDwarfPossibleHets] = useState(() => possibleHets || []);
+  const [chineseDwarfPossibleHets, setChineseDwarfPossibleHets] = useState(() => possibleHets || []);
 
   // Get valid combinations for a locus based on gender
   const getValidCombinations = (locus) => {
@@ -1461,6 +1519,438 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                         <Info size={18} className="flex-shrink-0 mt-0.5" />
                         <div>
                           {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">a/a d/d Ma/ma</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // For Roborovski Dwarf Hamster: full visual builder (mirrors Russian Dwarf Hamster)
+  if (species === 'Roborovski Dwarf Hamster') {
+    const ROBOROVSKI_DWARF_GENE_GROUPS = [
+      { label: 'Color Genes',    loci: ['d', 'b'] },
+      { label: 'Marking Genes',  loci: ['h', 'wf', 's', 'ds'] },
+    ];
+
+    const handleRoborovskiDwarfGeneChange = (locus, combination) => {
+      setRoborovskiDwarfGenotype(prev => ({ ...prev, [locus]: combination }));
+    };
+
+    const handleRoborovskiDwarfSave = () => {
+      onChange(buildRoborovskiDwarfGeneticCode(roborovskiDwarfGenotype));
+      if (onPossibleHetsChange) onPossibleHetsChange(roborovskiDwarfPossibleHets);
+      setShowRoborovskiDwarfBuilderModal(false);
+    };
+
+    const handleRoborovskiDwarfManualChange = (e) => {
+      setRoborovskiDwarfGenotype(parseRoborovskiDwarfGeneticCode(e.target.value));
+    };
+
+    return (
+      <>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
+          <div className="flex gap-2">
+            <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowRoborovskiDwarfBuilderModal(true)}
+              className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
+            >
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
+            </button>
+          </div>
+          {value && (() => {
+            const result = matchRoborovskiDwarfHamsterPhenotype(parseRoborovskiDwarfGeneticCode(value));
+            const breakdown = result.breakdown || {};
+            const hetNotes = roborovskiDwarfPossibleHets
+              .filter(h => h && h.locus && h.percent)
+              .map(h => ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI.find(l => l.locus === h.locus)?.name || h.locus);
+            if (!result.phenotype && (!result.carriers || result.carriers.length === 0) && hetNotes.length === 0) return null;
+            return (
+              <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
+                {result.phenotype && (
+                  <div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
+                    <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
+                  </div>
+                )}
+                {result.carriers && result.carriers.length > 0 && (
+                  <div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                  </div>
+                )}
+                {hetNotes.length > 0 && (
+                  <div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
+                  </div>
+                )}
+                {renderSeedAppearanceButton(breakdown, (result.carriers || []).join(', '))}
+              </div>
+            );
+          })()}
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
+        </div>
+
+        {showRoborovskiDwarfBuilderModal && (
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col">
+
+              {/* Header */}
+              <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRoborovskiDwarfMode(roborovskiDwarfMode === 'visual' ? 'manual' : 'visual')}
+                    className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
+                  >
+                    {roborovskiDwarfMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowRoborovskiDwarfBuilderModal(false)}
+                    className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
+                  >
+                    {t('animalForm.cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRoborovskiDwarfSave}
+                    className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
+                  >
+                    {t('animalForm.appearance.genetics.saveGenetics')}
+                  </button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {roborovskiDwarfMode === 'visual' ? (
+                  <div className="space-y-6">
+
+                    {/* Phenotype preview */}
+                    <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-4 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-2">
+                      {(() => {
+                        const roborovskiDwarfCode = buildRoborovskiDwarfGeneticCode(roborovskiDwarfGenotype);
+                        const result = roborovskiDwarfCode ? matchRoborovskiDwarfHamsterPhenotype(roborovskiDwarfGenotype) : null;
+                        return (
+                          <>
+                            {result?.phenotype && (
+                              <div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
+                                <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
+                              </div>
+                            )}
+                            <div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{roborovskiDwarfCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
+                            </div>
+                            {result?.carriers && result.carriers.length > 0 && (
+                              <div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
+
+                    <PossibleHetsEditor
+                      possibleHets={roborovskiDwarfPossibleHets}
+                      lociList={ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI}
+                      title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
+                      onAdd={() => addPossibleHetEntry(setRoborovskiDwarfPossibleHets, ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI)}
+                      onChange={(index, field, val) => changePossibleHetEntry(setRoborovskiDwarfPossibleHets, index, field, val)}
+                      onRemove={(index) => removePossibleHetEntry(setRoborovskiDwarfPossibleHets, index)}
+                    />
+
+                    {/* Gene groups */}
+                    {ROBOROVSKI_DWARF_GENE_GROUPS.map(group => (
+                      <div key={group.label}>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                          {group.loci.map(locus => (
+                            <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
+                              <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-1">
+                                {ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].name} ({locus})
+                              </label>
+                              {ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].description && (
+                                <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
+                                  {ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].description}
+                                </p>
+                              )}
+                              <select
+                                value={roborovskiDwarfGenotype[locus] || ''}
+                                onChange={(e) => handleRoborovskiDwarfGeneChange(locus, e.target.value)}
+                                className="w-full p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent mt-auto"
+                              >
+                                <option value="">•</option>
+                                {ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].combinations.map(combo => (
+                                  <option key={combo} value={combo}>{combo}</option>
+                                ))}
+                              </select>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-4 rounded text-sm text-blue-800 dark:text-blue-300">
+                      <div className="flex items-start gap-2">
+                        <Info size={18} className="flex-shrink-0 mt-0.5" />
+                        <div>
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
+                      <textarea
+                        value={buildRoborovskiDwarfGeneticCode(roborovskiDwarfGenotype)}
+                        onChange={handleRoborovskiDwarfManualChange}
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'd/d b/b Ds/ds' })}
+                        className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
+                        rows="4"
+                      />
+                    </div>
+                    <div className="bg-amber-50 dark:bg-amber-900/20 p-4 rounded text-sm text-amber-800 dark:text-amber-300">
+                      <div className="flex items-start gap-2">
+                        <Info size={18} className="flex-shrink-0 mt-0.5" />
+                        <div>
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">d/d b/b Ds/ds</code>
+                          <br />{t('animalForm.appearance.genetics.manualVisualHint')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // For Chinese Dwarf Hamster: full visual builder (mirrors Russian Dwarf Hamster)
+  if (species === 'Chinese Dwarf Hamster') {
+    const CHINESE_DWARF_GENE_GROUPS = [
+      { label: 'Color Genes',    loci: ['d'] },
+      { label: 'Marking Genes',  loci: ['ds'] },
+    ];
+
+    const handleChineseDwarfGeneChange = (locus, combination) => {
+      setChineseDwarfGenotype(prev => ({ ...prev, [locus]: combination }));
+    };
+
+    const handleChineseDwarfSave = () => {
+      onChange(buildChineseDwarfGeneticCode(chineseDwarfGenotype));
+      if (onPossibleHetsChange) onPossibleHetsChange(chineseDwarfPossibleHets);
+      setShowChineseDwarfBuilderModal(false);
+    };
+
+    const handleChineseDwarfManualChange = (e) => {
+      setChineseDwarfGenotype(parseChineseDwarfGeneticCode(e.target.value));
+    };
+
+    return (
+      <>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.appearance.genetics.geneticCode')}</label>
+          <div className="flex gap-2">
+            <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
+              {value || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.notSet')}</span>}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowChineseDwarfBuilderModal(true)}
+              className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap"
+            >
+              {value ? t('animalForm.appearance.genetics.editGenes') : t('animalForm.appearance.genetics.add')}
+            </button>
+          </div>
+          {value && (() => {
+            const result = matchChineseDwarfHamsterPhenotype(parseChineseDwarfGeneticCode(value));
+            const breakdown = result.breakdown || {};
+            const hetNotes = chineseDwarfPossibleHets
+              .filter(h => h && h.locus && h.percent)
+              .map(h => CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI.find(l => l.locus === h.locus)?.name || h.locus);
+            if (!result.phenotype && (!result.carriers || result.carriers.length === 0) && hetNotes.length === 0) return null;
+            return (
+              <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
+                {result.phenotype && (
+                  <div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
+                    <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
+                  </div>
+                )}
+                {result.carriers && result.carriers.length > 0 && (
+                  <div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                  </div>
+                )}
+                {hetNotes.length > 0 && (
+                  <div>
+                    <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.possibleCarriedGenes')}:</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{hetNotes.join(', ')}</div>
+                  </div>
+                )}
+                {renderSeedAppearanceButton(breakdown, (result.carriers || []).join(', '))}
+              </div>
+            );
+          })()}
+          <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('animalForm.appearance.genetics.clickVisual')}</p>
+        </div>
+
+        {showChineseDwarfBuilderModal && (
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col">
+
+              {/* Header */}
+              <div className="flex justify-between items-center border-b dark:border-dark-border p-6">
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{t('animalForm.appearance.genetics.builderTitle')}</h2>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setChineseDwarfMode(chineseDwarfMode === 'visual' ? 'manual' : 'visual')}
+                    className="px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
+                  >
+                    {chineseDwarfMode === 'visual' ? t('animalForm.appearance.genetics.switchToManual') : t('animalForm.appearance.genetics.switchToVisual')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowChineseDwarfBuilderModal(false)}
+                    className="px-4 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition"
+                  >
+                    {t('animalForm.cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleChineseDwarfSave}
+                    className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition"
+                  >
+                    {t('animalForm.appearance.genetics.saveGenetics')}
+                  </button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {chineseDwarfMode === 'visual' ? (
+                  <div className="space-y-6">
+
+                    {/* Phenotype preview */}
+                    <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-4 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-2">
+                      {(() => {
+                        const chineseDwarfCode = buildChineseDwarfGeneticCode(chineseDwarfGenotype);
+                        const result = chineseDwarfCode ? matchChineseDwarfHamsterPhenotype(chineseDwarfGenotype) : null;
+                        return (
+                          <>
+                            {result?.phenotype && (
+                              <div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
+                                <div className="text-base font-semibold text-blue-800 dark:text-blue-200">{result.phenotype}</div>
+                              </div>
+                            )}
+                            <div>
+                              <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.genotype')}:</div>
+                              <div className="font-mono text-base text-blue-800 dark:text-blue-200">{chineseDwarfCode || t('animalForm.appearance.genetics.selectGenesBelow')}</div>
+                            </div>
+                            {result?.carriers && result.carriers.length > 0 && (
+                              <div>
+                                <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
+
+                    <PossibleHetsEditor
+                      possibleHets={chineseDwarfPossibleHets}
+                      lociList={CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI}
+                      title={t('animalForm.appearance.genetics.possibleCarriedGenes')}
+                      onAdd={() => addPossibleHetEntry(setChineseDwarfPossibleHets, CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI)}
+                      onChange={(index, field, val) => changePossibleHetEntry(setChineseDwarfPossibleHets, index, field, val)}
+                      onRemove={(index) => removePossibleHetEntry(setChineseDwarfPossibleHets, index)}
+                    />
+
+                    {/* Gene groups */}
+                    {CHINESE_DWARF_GENE_GROUPS.map(group => (
+                      <div key={group.label}>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{localizedGeneGroupLabel(group.label)}</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                          {group.loci.map(locus => (
+                            <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border h-48 flex flex-col">
+                              <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-1">
+                                {CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].name} ({locus})
+                              </label>
+                              {CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].description && (
+                                <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
+                                  {CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].description}
+                                </p>
+                              )}
+                              <select
+                                value={chineseDwarfGenotype[locus] || ''}
+                                onChange={(e) => handleChineseDwarfGeneChange(locus, e.target.value)}
+                                className="w-full p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent mt-auto"
+                              >
+                                <option value="">•</option>
+                                {CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].combinations.map(combo => (
+                                  <option key={combo} value={combo}>{combo}</option>
+                                ))}
+                              </select>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-4 rounded text-sm text-blue-800 dark:text-blue-300">
+                      <div className="flex items-start gap-2">
+                        <Info size={18} className="flex-shrink-0 mt-0.5" />
+                        <div>
+                          <strong>{t('animalForm.appearance.genetics.tip')}:</strong> {t('animalForm.appearance.genetics.selectGenotypeTip')} {t('animalForm.appearance.genetics.generatedTip')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{t('animalForm.appearance.genetics.manualEntry')}</label>
+                      <textarea
+                        value={buildChineseDwarfGeneticCode(chineseDwarfGenotype)}
+                        onChange={handleChineseDwarfManualChange}
+                        placeholder={t('animalForm.appearance.genetics.exampleCode', { code: 'd/d Ds/ds' })}
+                        className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
+                        rows="4"
+                      />
+                    </div>
+                    <div className="bg-amber-50 dark:bg-amber-900/20 p-4 rounded text-sm text-amber-800 dark:text-amber-300">
+                      <div className="flex items-start gap-2">
+                        <Info size={18} className="flex-shrink-0 mt-0.5" />
+                        <div>
+                          {t('animalForm.appearance.genetics.manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">d/d Ds/ds</code>
                           <br />{t('animalForm.appearance.genetics.manualVisualHint')}
                         </div>
                       </div>

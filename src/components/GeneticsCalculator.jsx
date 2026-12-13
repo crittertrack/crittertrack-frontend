@@ -7,6 +7,8 @@ import { matchFancyRatPhenotype, getFancyRatCarriers, RAT_GENE_LOCI, RAT_POSSIBL
 import { matchSyrianHamsterPhenotype, getSyrianHamsterCarriers, SYRIAN_HAMSTER_GENE_LOCI, SYRIAN_HAMSTER_POSSIBLE_HET_LOCI } from '../data/syrianHamsterPhenotypeRules';
 import { matchCampbellsDwarfHamsterPhenotype, getCampbellsDwarfHamsterCarriers, CAMPBELLS_DWARF_HAMSTER_GENE_LOCI, CAMPBELLS_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/campbellsDwarfHamsterPhenotypeRules';
 import { matchRussianDwarfHamsterPhenotype, getRussianDwarfHamsterCarriers, RUSSIAN_DWARF_HAMSTER_GENE_LOCI, RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/russianDwarfHamsterPhenotypeRules';
+import { matchRoborovskiDwarfHamsterPhenotype, getRoborovskiDwarfHamsterCarriers, ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI, ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/roborovskiDwarfHamsterPhenotypeRules';
+import { matchChineseDwarfHamsterPhenotype, getChineseDwarfHamsterCarriers, CHINESE_DWARF_HAMSTER_GENE_LOCI, CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/chineseDwarfHamsterPhenotypeRules';
 import { matchBallPythonPhenotype, getBallPythonCarriers, BALL_PYTHON_GENE_LOCI, getBallPythonComboLabel, getBallPythonDisplayPhenotype, BALL_PYTHON_POSSIBLE_HET_LOCI } from '../data/ballPythonPhenotypeRules';
 import PunnettSquare from './PunnettSquare';
 import { combineAlleles, createCombinedPunnettSquare } from '../utils/punnettSquare';
@@ -270,6 +272,8 @@ const POSSIBLE_HET_LOCI_BY_SPECIES = {
   'Syrian Hamster': SYRIAN_HAMSTER_POSSIBLE_HET_LOCI,
   'Campbells Dwarf Hamster': CAMPBELLS_DWARF_HAMSTER_POSSIBLE_HET_LOCI,
   'Russian Dwarf Hamster': RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI,
+  'Roborovski Dwarf Hamster': ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI,
+  'Chinese Dwarf Hamster': CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI,
   'Ball Python': BALL_PYTHON_POSSIBLE_HET_LOCI,
 };
 
@@ -2015,8 +2019,8 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
   React.useEffect(() => {
     const fetchGeneticsData = async () => {
       // For Fancy Mouse, Fancy Rat, Syrian Hamster, Campbell's Dwarf Hamster, Russian Dwarf Hamster, and Ball Python, use hardcoded data (fast, reliable, reviewed rule engines)
-      if (selectedSpecies === 'Fancy Mouse' || selectedSpecies === 'Fancy Rat' || selectedSpecies === 'Syrian Hamster' || selectedSpecies === 'Campbells Dwarf Hamster' || selectedSpecies === 'Russian Dwarf Hamster' || selectedSpecies === 'Ball Python') {
-        const loci = selectedSpecies === 'Fancy Mouse' ? GENE_LOCI : selectedSpecies === 'Fancy Rat' ? RAT_GENE_LOCI : selectedSpecies === 'Syrian Hamster' ? SYRIAN_HAMSTER_GENE_LOCI : selectedSpecies === 'Campbells Dwarf Hamster' ? CAMPBELLS_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Russian Dwarf Hamster' ? RUSSIAN_DWARF_HAMSTER_GENE_LOCI : BALL_PYTHON_GENE_LOCI;
+      if (selectedSpecies === 'Fancy Mouse' || selectedSpecies === 'Fancy Rat' || selectedSpecies === 'Syrian Hamster' || selectedSpecies === 'Campbells Dwarf Hamster' || selectedSpecies === 'Russian Dwarf Hamster' || selectedSpecies === 'Roborovski Dwarf Hamster' || selectedSpecies === 'Chinese Dwarf Hamster' || selectedSpecies === 'Ball Python') {
+        const loci = selectedSpecies === 'Fancy Mouse' ? GENE_LOCI : selectedSpecies === 'Fancy Rat' ? RAT_GENE_LOCI : selectedSpecies === 'Syrian Hamster' ? SYRIAN_HAMSTER_GENE_LOCI : selectedSpecies === 'Campbells Dwarf Hamster' ? CAMPBELLS_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Russian Dwarf Hamster' ? RUSSIAN_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Roborovski Dwarf Hamster' ? ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Chinese Dwarf Hamster' ? CHINESE_DWARF_HAMSTER_GENE_LOCI : BALL_PYTHON_GENE_LOCI;
         setGeneLoci(loci);
         const newDefaults = {};
         Object.keys(loci).forEach(locus => {
@@ -2544,6 +2548,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               ? matchCampbellsDwarfHamsterPhenotype(partialGenotype)
               : selectedSpecies === 'Russian Dwarf Hamster'
                 ? matchRussianDwarfHamsterPhenotype(partialGenotype)
+                : selectedSpecies === 'Roborovski Dwarf Hamster'
+                ? matchRoborovskiDwarfHamsterPhenotype(partialGenotype)
+                : selectedSpecies === 'Chinese Dwarf Hamster'
+                ? matchChineseDwarfHamsterPhenotype(partialGenotype)
                 : selectedSpecies === 'Ball Python'
                   ? matchBallPythonPhenotype(partialGenotype)
                   : calculatePhenotypeDynamic(partialGenotype, geneLoci);
@@ -2629,6 +2637,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               ? matchCampbellsDwarfHamsterPhenotype(parent1)
               : selectedSpecies === 'Russian Dwarf Hamster'
                 ? matchRussianDwarfHamsterPhenotype(parent1)
+                : selectedSpecies === 'Roborovski Dwarf Hamster'
+                ? matchRoborovskiDwarfHamsterPhenotype(parent1)
+                : selectedSpecies === 'Chinese Dwarf Hamster'
+                ? matchChineseDwarfHamsterPhenotype(parent1)
                 : selectedSpecies === 'Ball Python'
                   ? matchBallPythonPhenotype(parent1)
                   : calculatePhenotypeDynamic(parent1, geneLoci))
@@ -2644,6 +2656,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               ? matchCampbellsDwarfHamsterPhenotype(parent2)
               : selectedSpecies === 'Russian Dwarf Hamster'
                 ? matchRussianDwarfHamsterPhenotype(parent2)
+                : selectedSpecies === 'Roborovski Dwarf Hamster'
+                ? matchRoborovskiDwarfHamsterPhenotype(parent2)
+                : selectedSpecies === 'Chinese Dwarf Hamster'
+                ? matchChineseDwarfHamsterPhenotype(parent2)
                 : selectedSpecies === 'Ball Python'
                   ? matchBallPythonPhenotype(parent2)
                   : calculatePhenotypeDynamic(parent2, geneLoci))
@@ -2935,8 +2951,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 <option value="Syrian Hamster">{t('genetics.syrianHamster')}</option>
                 <option value="Campbells Dwarf Hamster">{t('genetics.campbellsDwarfHamster')}</option>
                 <option value="Russian Dwarf Hamster">{t('genetics.russianDwarfHamster')}</option>
+                <option value="Roborovski Dwarf Hamster">{t('genetics.roborovskiDwarfHamster')}</option>
+                <option value="Chinese Dwarf Hamster">{t('genetics.chineseDwarfHamster')}</option>
                 <option value="Ball Python">{t('genetics.ballPython')}</option>
-                {availableSpecies.filter(s => s !== 'Fancy Mouse' && s !== 'Fancy Rat' && s !== 'Syrian Hamster' && s !== 'Campbells Dwarf Hamster' && s !== 'Russian Dwarf Hamster' && s !== 'Ball Python').map(species => (
+                {availableSpecies.filter(s => s !== 'Fancy Mouse' && s !== 'Fancy Rat' && s !== 'Syrian Hamster' && s !== 'Campbells Dwarf Hamster' && s !== 'Russian Dwarf Hamster' && s !== 'Roborovski Dwarf Hamster' && s !== 'Chinese Dwarf Hamster' && s !== 'Ball Python').map(species => (
                   <option key={species} value={species}>{species}</option>
                 ))}
               </select>
@@ -3033,7 +3051,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
           {possibleHetLoci.length > 0 && (
             <div className="mt-2 p-2 bg-white dark:bg-dark-card-bg rounded-lg border border-blue-300 dark:border-blue-700/60">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster'].includes(selectedSpecies) ? 'Possible Carried Genes' : 'Possible Hets'}</span>
+                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster', 'Roborovski Dwarf Hamster', 'Chinese Dwarf Hamster'].includes(selectedSpecies) ? 'Possible Carried Genes' : 'Possible Hets'}</span>
                 <button
                   type="button"
                   onClick={() => addPossibleHet(setParent1PossibleHets, possibleHetLoci)}
@@ -3159,7 +3177,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
           {possibleHetLoci.length > 0 && (
             <div className="mt-2 p-2 bg-white dark:bg-dark-card-bg rounded-lg border border-pink-300 dark:border-pink-700/60">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster'].includes(selectedSpecies) ? 'Possible Carried Genes' : 'Possible Hets'}</span>
+                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster', 'Roborovski Dwarf Hamster', 'Chinese Dwarf Hamster'].includes(selectedSpecies) ? 'Possible Carried Genes' : 'Possible Hets'}</span>
                 <button
                   type="button"
                   onClick={() => addPossibleHet(setParent2PossibleHets, possibleHetLoci)}

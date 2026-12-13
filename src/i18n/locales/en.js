@@ -6191,6 +6191,8 @@ export default {
         syrianHamster: 'Syrian Hamster',
         campbellsDwarfHamster: 'Campbells Dwarf Hamster',
         russianDwarfHamster: 'Russian Dwarf Hamster',
+        roborovskiDwarfHamster: 'Roborovski Dwarf Hamster',
+        chineseDwarfHamster: 'Chinese Dwarf Hamster',
         ballPython: 'Ball Python',
         loading: 'Loading...',
         resetCalculatorToEmptyState: 'Reset calculator to empty state',

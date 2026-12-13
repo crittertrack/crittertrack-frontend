@@ -233,6 +233,50 @@ describe('computeExpectedOffspring', () => {
     ]));
   });
 
+  it('calculates phenotypes and carrier traits for Roborovski Dwarf Hamsters', () => {
+    expect(computeExpectedOffspring(
+      'b/b',
+      'B/b',
+      'Roborovski Dwarf Hamster',
+    )).toEqual(expect.arrayContaining([
+      { trait: 'Agouti', probability: 50 },
+      { trait: 'Cinnamon', probability: 50 },
+      { trait: 'Cinnamon (carrier)', probability: 50 },
+    ]));
+  });
+
+  it('flags the homozygous Dominant Spot Roborovski outcome as lethal', () => {
+    expect(computeExpectedOffspring(
+      'Ds/ds',
+      'Ds/ds',
+      'Roborovski Dwarf Hamster',
+    )).toEqual(expect.arrayContaining([
+      { trait: 'LETHAL (Ds/Ds)', probability: 25 },
+    ]));
+  });
+
+  it('calculates Chinese Dwarf Hamster Dominant Spot outcomes including Black Eyed White', () => {
+    expect(computeExpectedOffspring(
+      'Ds/ds',
+      'Ds/ds',
+      'Chinese Dwarf Hamster',
+    )).toEqual(expect.arrayContaining([
+      { trait: 'Black Eyed White', probability: 25 },
+      { trait: 'Agouti Dominant Spot', probability: 50 },
+      { trait: 'Agouti', probability: 25 },
+    ]));
+  });
+
+  it('includes the Sapphire carrier trait for Chinese Dwarf Hamsters', () => {
+    expect(computeExpectedOffspring(
+      'D/D',
+      'D/d',
+      'Chinese Dwarf Hamster',
+    )).toEqual(expect.arrayContaining([
+      { trait: 'Sapphire (carrier)', probability: 50 },
+    ]));
+  });
+
   it('uses the species rules to predict rat phenotypes', () => {
     expect(computeExpectedOffspring(
       { C: 'c/c' },
@@ -566,6 +610,22 @@ describe('computeConfirmedOffspringTraits', () => {
       'Russian Dwarf Hamster',
       [{ color: 'Agouti' }],
     )).toEqual([{ trait: 'Russian Blue', percentage: 100 }]);
+  });
+
+  it('uses a Roborovski Dwarf Hamster offspring genotype before its appearance fields', () => {
+    expect(computeConfirmedOffspringTraits(
+      ['d/d b/b'],
+      'Roborovski Dwarf Hamster',
+      [{ color: 'Agouti' }],
+    )).toEqual([{ trait: 'Lilac', percentage: 100 }]);
+  });
+
+  it('uses a Chinese Dwarf Hamster offspring genotype before its appearance fields', () => {
+    expect(computeConfirmedOffspringTraits(
+      ['d/d Ds/ds'],
+      'Chinese Dwarf Hamster',
+      [{ color: 'Agouti' }],
+    )).toEqual([{ trait: 'Sapphire Dominant Spot', percentage: 100 }]);
   });
 
   it('does not replace recorded mouse genotypes with appearance fallback traits', () => {

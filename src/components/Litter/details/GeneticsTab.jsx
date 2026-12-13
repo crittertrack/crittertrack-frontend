@@ -152,6 +152,8 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
         'syrianhamster',
         'campbellsdwarfhamster',
         'russiandwarfhamster',
+        'roborovskidwarfhamster',
+        'chinesedwarfhamster',
         'ballpython',
     ].includes(speciesKey);
     const geneticDiscoveriesSupported = offspringCalculationsSupported;

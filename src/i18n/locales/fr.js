@@ -6188,6 +6188,8 @@ export default {
         syrianHamster: 'Hamster syrien',
         campbellsDwarfHamster: 'Hamster nain de Campbell',
         russianDwarfHamster: 'Hamster nain russe',
+        roborovskiDwarfHamster: 'Hamster de Roborovski',
+        chineseDwarfHamster: 'Hamster chinois',
         ballPython: 'Python royal',
         loading: 'Chargement...',
         resetCalculatorToEmptyState: 'Réinitialiser le calculateur à zéro',
