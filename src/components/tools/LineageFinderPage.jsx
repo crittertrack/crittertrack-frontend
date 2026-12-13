@@ -5,7 +5,8 @@ import apiClient from '../../utils/apiClient';
 import InfoButton from '../shared/InfoButton';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
-const GENERATION_OPTIONS = [4, 6, 8, 12];
+const GENERATION_OPTIONS = [4, 6, 8, 12, 20, 30];
+const ALL_KNOWN_GENERATIONS = 30; // matches MAX_GENERATIONS on the backend
 
 const getFullName = (a) => [a?.prefix, a?.name, a?.suffix].filter(Boolean).join(' ');
 const getProfileLabel = (p) => p?.breederName || p?.personalName || p?.id_public || '';
@@ -271,7 +272,7 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
                             onChange={(e) => setGenerations(Number(e.target.value))}
                             className="w-full py-2.5 px-3 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-primary"
                         >
-                            {GENERATION_OPTIONS.map((g) => <option key={g} value={g}>{t('lineageFinder.depthOption', { count: g })}</option>)}
+                            {GENERATION_OPTIONS.map((g) => <option key={g} value={g}>{g === ALL_KNOWN_GENERATIONS ? t('lineageFinder.depthAll') : t('lineageFinder.depthOption', { count: g })}</option>)}
                         </select>
                     </div>
                 </div>

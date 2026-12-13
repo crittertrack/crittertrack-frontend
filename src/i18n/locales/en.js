@@ -3146,6 +3146,7 @@ export default {
         scopeGlobalHint: 'Looks through public animals of all users (only animals set to public are included).',
         depthLabel: 'Pedigree depth',
         depthOption: '{{count}} generations',
+        depthAll: 'All known generations',
         search: 'Search',
         prompt: 'Choose a breeder or an animal above to start.',
         error: 'The search failed. Please try again.',

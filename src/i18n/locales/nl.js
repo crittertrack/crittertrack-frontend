@@ -3143,6 +3143,7 @@
         scopeGlobalHint: 'Zoekt in openbare dieren van alle gebruikers (alleen dieren die openbaar zijn gemaakt).',
         depthLabel: 'Stamboomdiepte',
         depthOption: '{{count}} generaties',
+        depthAll: 'Alle bekende generaties',
         search: 'Zoeken',
         prompt: 'Kies hierboven een fokker of een dier om te beginnen.',
         error: 'Zoeken is mislukt. Probeer het opnieuw.',

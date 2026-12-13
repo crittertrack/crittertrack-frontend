@@ -3143,6 +3143,7 @@ export default {
         scopeGlobalHint: 'Parcourt les animaux publics de tous les utilisateurs (seuls les animaux rendus publics sont inclus).',
         depthLabel: 'Profondeur du pedigree',
         depthOption: '{{count}} générations',
+        depthAll: 'Toutes les générations connues',
         search: 'Rechercher',
         prompt: 'Choisissez un éleveur ou un animal ci-dessus pour commencer.',
         error: 'La recherche a échoué. Veuillez réessayer.',
