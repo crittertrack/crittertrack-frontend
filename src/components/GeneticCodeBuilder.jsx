@@ -229,7 +229,7 @@ export function parseGerbilGeneticCode(codeString) {
   if (!codeString) return {};
   const genotype = {};
 codeString.trim().split(/[\s,]+/).forEach(part => {
-    if (!part.match(/^[A-Za-z]+\\/[A-Za-z]+$/)) return;
+    if (!part.match(/^[A-Za-z]+\\\\\\\\\\\\\/[A-Za-z]+$/)) return;
     const [a, b] = part.split('/');
     const reversed = `${b}/${a}`;
     for (const [locus, data] of Object.entries(GERBIL_GENE_LOCI)) {
@@ -251,7 +251,7 @@ export function parseMastomysGeneticCode(codeString) {
   if (!codeString) return {};
   const genotype = {};
   codeString.trim().split(/[\\s,]+/).forEach(part => {
-    if (!part.match(/^[A-Za-z]+\\/[A-Za-z]+$/)) return;
+    if (!part.match(/^[A-Za-z]+\\\\\\\\\\\\\/[A-Za-z]+$/)) return;
     const [a, b] = part.split('/');
     const reversed = `${b}/${a}`;
     for (const [locus, data] of Object.entries(MASTOMYS_GENE_LOCI)) {
