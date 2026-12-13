@@ -32,6 +32,7 @@ const LiteNotificationsPage = lazy(() => import('./components/Notifications/Lite
 const COICalculatorPage = lazy(() => import('./components/tools/COICalculatorPage'));
 const TargetOutcomePage = lazy(() => import('./components/tools/TargetOutcomePage'));
 const FamilyTreePage = lazy(() => import('./components/tools/FamilyTreePage'));
+const LineageFinderPage = lazy(() => import('./components/tools/LineageFinderPage'));
 const ReportPage = lazy(() => import('./components/ReportPage'));
 
 
@@ -747,6 +748,11 @@ export function AppRoutes({
           userProfile={userProfile}
           onViewAnimal={handleViewAnimal}
         />
+      } />
+
+      {/* Lineage Finder */}
+      <Route path="/lineage" element={
+        <LineageFinderPage onViewAnimal={handleViewAnimal} speciesOptions={speciesOptions || []} />
       } />
 
       {/* Report Page */}

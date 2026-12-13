@@ -65,9 +65,19 @@ export const imageErrorMessage = (err, fallback) => err?.response?.data?.message
 
 /** Create the placeholder animals; failures are reported, not thrown, so the litter still saves. */
 const createOffspringAnimals = async (bodies) => {
-    const results = await Promise.allSettled(bodies.map(b => apiClient.post('/animals', b)));
-    const ids = results.filter(r => r.status === 'fulfilled').map(r => r.value.data.id_public);
-    return { ids, failed: results.length - ids.length };
+    // Sequential (not Promise.all) so IDs are issued, and the litter lists them, in body order.
+    const ids = [];
+    let failed = 0;
+    for (const body of bodies) {
+        try {
+            const res = await apiClient.post('/animals', body);
+            ids.push(res.data.id_public);
+        } catch (err) {
+            failed += 1;
+            console.warn('Failed to create placeholder animal:', err?.response?.data?.message || err?.message);
+        }
+    }
+    return { ids, failed };
 };
 
 // Each warning is translated from its key/params; the English text is only the fallback.

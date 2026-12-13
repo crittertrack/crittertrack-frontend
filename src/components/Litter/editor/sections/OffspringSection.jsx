@@ -10,7 +10,7 @@ const animalLabel = (a) =>
     `${a.prefix ? `${a.prefix} ` : ''}${a.name}${a.suffix ? ` ${a.suffix}` : ''} - ${a.id_public} (${a.gender}${a.birthDate ? `, ${new Date(a.birthDate).toLocaleDateString()}` : ''})`;
 
 export default function OffspringSection({
-    form, setForm, myAnimals, animalsLoaded, linkedCounts, createCounts, setCreateCounts,
+    form, setForm, myAnimals, animalsLoaded, linkedCounts, createCounts, setCreateCounts, takenIds,
     isEdit = false, species = '', speciesOptions = [],
 
 }) {
@@ -18,7 +18,7 @@ export default function OffspringSection({
     const eggLaying = isEggLayingSpecies(species, speciesOptions);
     const birthDateLabel = getLitterFieldLabel('birthDate', species, t('litters.dates.birthDate'), speciesOptions);
     const hasParents = !!(form.sireId_public && form.damId_public);
-    const candidates = linkableOffspring(myAnimals, form);
+    const candidates = linkableOffspring(myAnimals, form, takenIds);
     const linkedCount = form.linkedOffspringIds?.length || 0;
 
     const toggle = (animal, checked) => {

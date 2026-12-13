@@ -183,8 +183,11 @@ export const isFormDirty = (current, baseline) => JSON.stringify(current) !== JS
 const dayOnly = (d) => (d ? String(d).split('T')[0] : '');
 
 /** Animals the user owns that match this litter's parents (and birth date, when both have one). */
-export const linkableOffspring = (animals, fd) =>
+export const linkableOffspring = (animals, fd, takenIds = new Set()) =>
     animals.filter((a) => {
+        // Already in a different litter: an animal can only belong to one. (Ones linked to THIS
+        // litter are never in takenIds - callers pass only other litters' offspring.)
+        if (takenIds.has(a.id_public)) return false;
         const matchesParents = a.sireId_public === fd.sireId_public && a.damId_public === fd.damId_public;
         if (!matchesParents) return false;
         if (fd.birthDate && a.birthDate) return dayOnly(fd.birthDate) === dayOnly(a.birthDate);
@@ -360,9 +363,11 @@ export const buildNewOffspringBodies = ({ counts, species, birthDate, sireId, da
         breederId_public: breederId,
         creatorId_public: breederId,
     }));
+    // Order matters: they are created one after another in this order, so the litter lists
+    // them F1, F2, F3, M1, M2 ... U1 (never F4 before M1).
     return [
-        ...make('M', 'Male', parseInt(counts.males || 0, 10)),
         ...make('F', 'Female', parseInt(counts.females || 0, 10)),
+        ...make('M', 'Male', parseInt(counts.males || 0, 10)),
         ...make('U', 'Unknown', parseInt(counts.unknown || 0, 10)),
     ];
 };

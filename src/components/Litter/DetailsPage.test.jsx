@@ -242,7 +242,8 @@ describe('Litter details page', () => {
         fireEvent.click(screen.getByRole('tab', { name: 'Offspring' }));
         fireEvent.click(await screen.findByText('+ Add offspring'));
         fireEvent.click(screen.getByRole('button', { name: 'Quick Link' }));
-        fireEvent.click(await screen.findByText('Link'));
+        fireEvent.click(await screen.findByRole('checkbox'));
+        fireEvent.click(screen.getByRole('button', { name: 'Link 1 selected' }));
 
         await waitFor(() => expect(apiClient.put).toHaveBeenNthCalledWith(1, '/animals/CTC3', {
             sireId_public: 'CTC1',

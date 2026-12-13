@@ -83,6 +83,24 @@ export default function EditorShell({
     const autoCalcDueDate = userProfile?.uiPreferences?.autoCalcDueDate !== false;
     const autoCalcWeaningDate = userProfile?.uiPreferences?.autoCalcWeaningDate !== false;
 
+    // Animals already linked to a different litter can't be linked here.
+    const [takenIds, setTakenIds] = useState(() => new Set());
+    useEffect(() => {
+        let cancelled = false;
+        apiClient.get('/litters')
+            .then(r => {
+                if (cancelled || !Array.isArray(r.data)) return;
+                const ids = new Set();
+                r.data.forEach(l => {
+                    if (litter?._id && l._id === litter._id) return;
+                    (l.offspringIds_public || []).forEach(id => ids.add(id));
+                });
+                setTakenIds(ids);
+            })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, [litter?._id]);
+
     useEffect(() => {
         let cancelled = false;
         apiClient.get('/animals')
@@ -300,7 +318,7 @@ export default function EditorShell({
             case 'offspring':
                 return (
                     <OffspringSection
-                        form={form} setForm={setForm} myAnimals={myAnimals} animalsLoaded={animalsLoaded}
+                        form={form} setForm={setForm} myAnimals={myAnimals} animalsLoaded={animalsLoaded} takenIds={takenIds}
                         linkedCounts={linkedCounts} createCounts={createCounts} setCreateCounts={setCreateCounts}
                         isEdit={isEdit} species={form?.species ?? ''} speciesOptions={speciesOptions}
                     />

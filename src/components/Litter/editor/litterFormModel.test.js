@@ -194,8 +194,8 @@ describe('buildNewOffspringBodies', () => {
             counts: { males: 2, females: 1, unknown: 1 }, species: 'Fancy Rat', birthDate: '2026-01-01',
             sireId: 'CTC1', damId: 'CTC2', breederId: 'CTU7',
         });
-        expect(bodies.map(b => b.name)).toEqual(['M1', 'M2', 'F1', 'U1']);
-        expect(bodies[0]).toMatchObject({ gender: 'Male', species: 'Fancy Rat', sireId_public: 'CTC1', damId_public: 'CTC2', breederId_public: 'CTU7', creatorId_public: 'CTU7', isOwned: true, status: 'Pet' });
+        expect(bodies.map(b => b.name)).toEqual(['F1', 'M1', 'M2', 'U1']);
+        expect(bodies[1]).toMatchObject({ gender: 'Male', species: 'Fancy Rat', sireId_public: 'CTC1', damId_public: 'CTC2', breederId_public: 'CTU7', creatorId_public: 'CTU7', isOwned: true, status: 'Pet' });
     });
     it('returns nothing when no counts are set', () => {
         expect(buildNewOffspringBodies({ counts: { males: 0, females: '', unknown: null }, species: 'x', birthDate: 'd', sireId: 'a', damId: 'b', breederId: 'c' })).toEqual([]);

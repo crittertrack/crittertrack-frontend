@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Calculator, Dna, Target, TreeDeciduous } from 'lucide-react';
+import { Calculator, Dna, Target, TreeDeciduous, ScanSearch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const toolLinks = [
@@ -23,6 +23,11 @@ const toolLinks = [
     href: '/pedigree',
     labelKey: 'nav.familyTree',
     icon: <TreeDeciduous size={16} className="mr-2" />,
+  },
+  {
+    href: '/lineage',
+    labelKey: 'nav.lineageFinder',
+    icon: <ScanSearch size={16} className="mr-2" />,
   },
 ];
 
