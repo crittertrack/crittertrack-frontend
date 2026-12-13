@@ -6184,6 +6184,7 @@
         offspringCalculator: 'Nakomelingen-calculator',
         predictPossibleOffspringOutcomesAnd: 'Voorspel mogelijke uitkomsten voor de jongen (en hun kansen) door de genetische eigenschappen van vader en moeder te kiezen.',
         fancyMouse: 'Kleurmuis',
+        fancyRat: 'Tamme Rat',
         syrianHamster: 'Syrische hamster',
         campbellsDwarfHamster: 'Campbelli dwerghamster',
         russianDwarfHamster: 'Russische dwerghamster',

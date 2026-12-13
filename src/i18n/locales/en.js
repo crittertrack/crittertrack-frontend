@@ -6187,6 +6187,7 @@ export default {
         offspringCalculator: 'Offspring Calculator',
         predictPossibleOffspringOutcomesAnd: 'Predict possible offspring outcomes (and their probabilities) by selecting a sire and dam\'s genetic traits.',
         fancyMouse: 'Fancy Mouse',
+        fancyRat: 'Fancy Rat',
         syrianHamster: 'Syrian Hamster',
         campbellsDwarfHamster: 'Campbells Dwarf Hamster',
         russianDwarfHamster: 'Russian Dwarf Hamster',

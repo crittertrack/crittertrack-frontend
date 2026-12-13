@@ -6184,6 +6184,7 @@ export default {
         offspringCalculator: 'Calculateur de descendance',
         predictPossibleOffspringOutcomesAnd: 'Prédisez les résultats possibles pour les petits (et leurs probabilités) en choisissant les caractères génétiques du père et de la mère.',
         fancyMouse: 'Souris fantaisie',
+        fancyRat: 'Rat',
         syrianHamster: 'Hamster syrien',
         campbellsDwarfHamster: 'Hamster nain de Campbell',
         russianDwarfHamster: 'Hamster nain russe',

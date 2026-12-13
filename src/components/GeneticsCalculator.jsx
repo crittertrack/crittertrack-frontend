@@ -2931,11 +2931,12 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 disabled={loadingGenetics}
               >
                 <option value="Fancy Mouse">{t('genetics.fancyMouse')}</option>
+                <option value="Fancy Rat">{t('genetics.fancyRat')}</option>
                 <option value="Syrian Hamster">{t('genetics.syrianHamster')}</option>
                 <option value="Campbells Dwarf Hamster">{t('genetics.campbellsDwarfHamster')}</option>
                 <option value="Russian Dwarf Hamster">{t('genetics.russianDwarfHamster')}</option>
                 <option value="Ball Python">{t('genetics.ballPython')}</option>
-                {availableSpecies.filter(s => s !== 'Fancy Mouse' && s !== 'Syrian Hamster' && s !== 'Campbells Dwarf Hamster' && s !== 'Russian Dwarf Hamster' && s !== 'Ball Python').map(species => (
+                {availableSpecies.filter(s => s !== 'Fancy Mouse' && s !== 'Fancy Rat' && s !== 'Syrian Hamster' && s !== 'Campbells Dwarf Hamster' && s !== 'Russian Dwarf Hamster' && s !== 'Ball Python').map(species => (
                   <option key={species} value={species}>{species}</option>
                 ))}
               </select>
