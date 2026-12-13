@@ -1867,7 +1867,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 onChange={e => setZeSpecies(e.target.value)}
                                 className="flex-1 p-2 border border-gray-300 dark:border-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary bg-white dark:bg-dark-card-bg dark:text-dark-text"
                             >
-                                <option value="">-- select species --</option>
+                                <option value="">{t('uiLeftovers.selectSpecies')}</option>
                                 {(zeSpeciesList || []).map(s => (
                                     <option key={s.name} value={s.name}>{s.name}</option>
                                 ))}
@@ -2047,9 +2047,9 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.name')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.gender')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.born')}</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Reg #</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Sire #</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Dam #</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('uiLeftovers.regNo')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('uiLeftovers.sireNo')}</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('uiLeftovers.damNo')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.color')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.coat')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
@@ -2254,12 +2254,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                 <td className="px-2 py-1.5 text-gray-700 dark:text-dark-text-secondary" title={l.maleRegNum || ''}>
                                                                     {l.maleName || l.maleRegNum || '?'}
                                                                     {l.maleCtId && <span className="ml-1.5 px-1 py-0.5 text-xs font-mono bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">{l.maleCtId}</span>}
-                                                                    {!l.maleCtId && l.maleRegNum && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">no CT match</span>}
+                                                                    {!l.maleCtId && l.maleRegNum && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">{t('uiLeftovers.noCtMatch')}</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5 text-gray-700 dark:text-dark-text-secondary" title={l.femaleRegNum || ''}>
                                                                     {l.femaleName || l.femaleRegNum || '?'}
                                                                     {l.femaleCtId && <span className="ml-1.5 px-1 py-0.5 text-xs font-mono bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">{l.femaleCtId}</span>}
-                                                                    {!l.femaleCtId && l.femaleRegNum && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">no CT match</span>}
+                                                                    {!l.femaleCtId && l.femaleRegNum && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">{t('uiLeftovers.noCtMatch')}</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5 text-gray-600 dark:text-dark-text-secondary">{l.litterSizeBorn != null ? l.litterSizeBorn : '?'}</td>
                                                                 <td className="px-2 py-1.5">
@@ -2360,7 +2360,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 onChange={e => setKtkSpecies(e.target.value)}
                                 className="flex-1 p-2 border border-gray-300 dark:border-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary bg-white dark:bg-dark-card-bg dark:text-dark-text"
                             >
-                                <option value="">-- select species --</option>
+                                <option value="">{t('uiLeftovers.selectSpecies')}</option>
                                 {(zeSpeciesList || []).map(s => (
                                     <option key={s.name} value={s.name}>{s.name}</option>
                                 ))}
@@ -2529,7 +2529,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.name')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.gender')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.born')}</th>
-                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">Reg #</th>
+                                                        <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('uiLeftovers.regNo')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.color')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.coat')}</th>
                                                         <th className="px-2 py-2 text-left font-medium text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.status')}</th>
@@ -2740,14 +2740,14 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                 <td className="px-2 py-1.5 text-gray-700 dark:text-dark-text-secondary">
                                                                     {l.sirePrefix && <span className="text-gray-400 dark:text-dark-text-muted mr-0.5">({l.sirePrefix})</span>}{l.sireName || '?'}
                                                                     {effectiveSireId && <span className="ml-1.5 px-1 py-0.5 text-xs font-mono bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">{effectiveSireId}</span>}
-                                                                    {!effectiveSireId && l.sireInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title={t('profile.edit.willBeLinkedAfterImport')}>in this import</span>}
-                                                                    {!effectiveSireId && !l.sireInThisImport && l.sireName && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">no CT match</span>}
+                                                                    {!effectiveSireId && l.sireInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title={t('profile.edit.willBeLinkedAfterImport')}>{t('uiLeftovers.inThisImport')}</span>}
+                                                                    {!effectiveSireId && !l.sireInThisImport && l.sireName && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">{t('uiLeftovers.noCtMatch')}</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5 text-gray-700 dark:text-dark-text-secondary">
                                                                     {l.damPrefix && <span className="text-gray-400 dark:text-dark-text-muted mr-0.5">({l.damPrefix})</span>}{l.damName || '?'}
                                                                     {effectiveDamId && <span className="ml-1.5 px-1 py-0.5 text-xs font-mono bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">{effectiveDamId}</span>}
-                                                                    {!effectiveDamId && l.damInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title={t('profile.edit.willBeLinkedAfterImport')}>in this import</span>}
-                                                                    {!effectiveDamId && !l.damInThisImport && l.damName && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">no CT match</span>}
+                                                                    {!effectiveDamId && l.damInThisImport && <span className="ml-1.5 px-1 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded" title={t('profile.edit.willBeLinkedAfterImport')}>{t('uiLeftovers.inThisImport')}</span>}
+                                                                    {!effectiveDamId && !l.damInThisImport && l.damName && <span className="ml-1.5 px-1 py-0.5 text-xs bg-gray-100 dark:bg-dark-surface text-gray-400 dark:text-dark-text-muted rounded">{t('uiLeftovers.noCtMatch')}</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5 text-gray-600 dark:text-dark-text-secondary">{l.litterSizeBorn != null ? l.litterSizeBorn : '?'}</td>
                                                                 <td className="px-2 py-1.5">
@@ -2814,7 +2814,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                             )}
                                                                                         </div>
                                                                                     ) : (
-                                                                                        <button type="button" onClick={() => setKtkLitterMappingSearch({ litterIndex: l.litterIndex, side: 'sire', query: '', results: [], loading: false })} className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline">+ Map to CT animal</button>
+                                                                                        <button type="button" onClick={() => setKtkLitterMappingSearch({ litterIndex: l.litterIndex, side: 'sire', query: '', results: [], loading: false })} className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline">{t('uiLeftovers.mapToCtAnimal')}</button>
                                                                                     )}
                                                                                 </div>
                                                                             )}
@@ -2872,7 +2872,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                             )}
                                                                                         </div>
                                                                                     ) : (
-                                                                                        <button type="button" onClick={() => setKtkLitterMappingSearch({ litterIndex: l.litterIndex, side: 'dam', query: '', results: [], loading: false })} className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline">+ Map to CT animal</button>
+                                                                                        <button type="button" onClick={() => setKtkLitterMappingSearch({ litterIndex: l.litterIndex, side: 'dam', query: '', results: [], loading: false })} className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline">{t('uiLeftovers.mapToCtAnimal')}</button>
                                                                                     )}
                                                                                 </div>
                                                                             )}
@@ -3074,7 +3074,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             }}
                                             className="border border-orange-300 dark:border-orange-700/60 rounded px-2 py-0.5 bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text font-medium"
                                         >
-                                            <option value="">• pick species •</option>
+                                            <option value="">{t('uiLeftovers.pickSpecies')}</option>
                                             {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                         {Object.keys(sbSpeciesOverrides).length > 0 && (
@@ -3129,7 +3129,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             onChange={e => setSbSpeciesOverrides(prev => ({ ...prev, [a.sbId]: e.target.value }))}
                                                                             className={`border rounded px-1 py-0.5 text-xs font-medium ${sbSpeciesOverrides[a.sbId] ? 'bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text border-gray-300 dark:border-dark-text' : 'bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 border-orange-300 dark:border-orange-700/60'}`}
                                                                           >
-                                                                            <option value="">• pick •</option>
+                                                                            <option value="">{t('uiLeftovers.pick')}</option>
                                                                             {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{s}</option>)}
                                                                           </select>
                                                                         : <span className="text-gray-500 dark:text-dark-text-muted">{a.species}</span>}

@@ -82,7 +82,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
                                             )}
                                         </div>
                                         <span className={styles.text}>{option.text}</span>
-                                        {hasUserVote && <span className="ml-2 text-green-600 text-xs font-medium">(Your vote)</span>}
+                                        {hasUserVote && <span className="ml-2 text-green-600 text-xs font-medium">{t('uiLeftovers.yourVote')}</span>}
                                     </div>
                                     {(hasVoted || hasEnded) && (
                                         <div className="flex items-center gap-2">

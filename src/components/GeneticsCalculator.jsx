@@ -2456,7 +2456,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
       const selectedColorGenes = selectedLoci.filter(locus => colorGenes.includes(locus));
       const selectedMarkingGenes = selectedLoci.filter(locus => markingGenes.includes(locus));
       if (selectedColorGenes.length === 1 && !selectedColorGenes.includes('A') && selectedMarkingGenes.length === 0) {
-        alert('Additional color loci are needed for full phenotype calculation. Please select A-locus along with other color genes (B, C, D, E, P) for complete results.');
+        alert(t('uiLeftovers.needMoreColorLoci'));
         return;
       }
     }

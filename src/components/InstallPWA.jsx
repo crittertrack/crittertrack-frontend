@@ -2,6 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Share, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
+import i18n from '../i18n';
+
+// Fills a translated sentence that contains placeholders for the Share icon (\u0001) and the bold
+// "Add to Home Screen" label (\u0002), so word order can differ per language.
+const renderWithBold = (text) => String(text).split(/(\u0001|\u0002)/).map((part, i) => {
+  if (part === '\u0001') return <Share key={i} size={14} className="inline-block align-middle mx-0.5 text-blue-500" />;
+  if (part === '\u0002') return <strong key={i}>{i18n.t('auth.installAddToHomeScreen')}</strong>;
+  return part;
+});
 
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isSafari = () => /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
@@ -88,15 +97,15 @@ const InstallPWA = ({ compact = false, compactLabel, compactClassName = '' }) =>
         <ol className="space-y-3 text-sm text-gray-700">
           <li className="flex items-start gap-2">
             <span className="bg-purple-100 text-purple-700 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">1</span>
-            <span>Tap the <Share size={14} className="inline-block align-middle mx-0.5 text-blue-500" /> <strong>{t('auth.installAddToHomeScreen')}</strong> button at the bottom of your browser</span>
+            <span>{renderWithBold(t('uiLeftovers.installIos1', { share: '\u0001', label: '\u0002' }))}</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="bg-purple-100 text-purple-700 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">2</span>
-            <span>Scroll down and tap <strong>{t('auth.installAddToHomeScreen')}</strong></span>
+            <span>{renderWithBold(t('uiLeftovers.installIos2', { label: '\u0002' }))}</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="bg-purple-100 text-purple-700 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">3</span>
-            <span>Tap <strong>{t('auth.installAddToHomeScreen')}</strong> in the top right corner</span>
+            <span>{renderWithBold(t('uiLeftovers.installIos3', { label: '\u0002' }))}</span>
           </li>
         </ol>
         <p className="text-xs text-gray-400 mt-3">{t('auth.installCreateIcon')}</p>

@@ -11,14 +11,14 @@ const STATUS_OPTIONS = [
 const BATCH_LIMIT = 100;
 
 const ROW_FIELDS = [
-  { key: 'prefix', label: 'Prefix', type: 'text' },
-  { key: 'name', label: 'Name', type: 'text', required: true },
-  { key: 'suffix', label: 'Suffix', type: 'text' },
-  { key: 'gender', label: 'Gender', type: 'select', options: GENDER_OPTIONS },
-  { key: 'status', label: 'Status', type: 'select', options: STATUS_OPTIONS },
-  { key: 'birthDate', label: 'Birth date', type: 'date' },
-  { key: 'color', label: 'Color', type: 'text' },
-  { key: 'coat', label: 'Coat', type: 'text' },
+  { key: 'prefix', labelKey: 'animalForm.prefix', type: 'text' },
+  { key: 'name', labelKey: 'animals.ui.name', type: 'text', required: true },
+  { key: 'suffix', labelKey: 'animalForm.suffix', type: 'text' },
+  { key: 'gender', labelKey: 'animalList.gender', type: 'select', options: GENDER_OPTIONS },
+  { key: 'status', labelKey: 'animalList.status', type: 'select', options: STATUS_OPTIONS },
+  { key: 'birthDate', labelKey: 'litters.dates.birthDate', type: 'date' },
+  { key: 'color', labelKey: 'animalList.color', type: 'text' },
+  { key: 'coat', labelKey: 'animalDetail.appearance.fields.coat', type: 'text' },
 ];
 
 const createEmptyRow = () => ({
@@ -35,17 +35,19 @@ const createEmptyRow = () => ({
 const createEmptyRows = (n) => Array.from({ length: n }, createEmptyRow);
 
 const Field = ({ label, value, onChange, options, required, rowIndex, fieldKey, type = 'text' }) => {
+  const { t } = useTranslation();
+  const ariaLabel = t('uiLeftovers.bulkRowAria', { label, row: rowIndex + 1 });
   const commonClass = 'w-full min-w-[105px] px-2 py-1.5 rounded-md border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
   if (options) {
     return (
       <select
-        aria-label={`${label} for animal ${rowIndex + 1}`}
+        aria-label={ariaLabel}
         value={value ?? ''}
         onChange={(e) => onChange(rowIndex, fieldKey, e.target.value)}
         className={commonClass}
       >
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        {options.map((option) => <option key={option} value={option}>{t(`animalList.${String(option).toLowerCase()}`, { defaultValue: option })}</option>)}
       </select>
     );
   }
@@ -53,7 +55,7 @@ const Field = ({ label, value, onChange, options, required, rowIndex, fieldKey, 
   return (
     <input
       type={type}
-      aria-label={`${label} for animal ${rowIndex + 1}`}
+      aria-label={ariaLabel}
       value={value ?? ''}
       onChange={(e) => onChange(rowIndex, fieldKey, e.target.value)}
       placeholder={type === 'date' ? undefined : label}
@@ -190,7 +192,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
                     <th className="py-2 text-left font-semibold text-gray-500 dark:text-dark-text-secondary">#</th>
                     {ROW_FIELDS.map((field) => (
                       <th key={field.key} className="py-2 text-left font-semibold text-gray-500 dark:text-dark-text-secondary">
-                        {field.label} {field.required && <span className="text-red-500">*</span>}
+                        {t(field.labelKey)} {field.required && <span className="text-red-500">*</span>}
                       </th>
                     ))}
                   </tr>
@@ -202,7 +204,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
                       {ROW_FIELDS.map((field) => (
                         <td key={field.key} className="py-1.5">
                           <Field
-                            label={field.label}
+                            label={t(field.labelKey)}
                             value={row[field.key]}
                             onChange={handleRowChange}
                             options={field.options}

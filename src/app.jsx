@@ -1,6 +1,7 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿// CritterTrack Frontend Application
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿// CritterTrack Frontend Application
 import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from './i18n';
 import { useParams, useNavigate, useLocation, useSearchParams, Routes, Route, Link as RouterLink } from 'react-router-dom';
 import apiClient from './utils/apiClient';
 import { resolveLiteMode } from './utils/liteMode';
@@ -99,6 +100,7 @@ const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes in milliseconds
 
 // ==================== PARENT CARD COMPONENT ====================
 const ParentCard = ({ parentId, parentType, authToken, API_BASE_URL, onViewAnimal }) => {
+    const { t } = useTranslation();
     const [parentData, setParentData] = React.useState(null);
     const [loading, setLoading] = React.useState(false);
     const [notFound, setNotFound] = React.useState(false);
@@ -206,11 +208,11 @@ const ParentCard = ({ parentId, parentType, authToken, API_BASE_URL, onViewAnima
                     <p className="text-xs text-gray-500">{parentData.id_public}</p>
                     {/* Icon row */}
                     <div className="flex items-center space-x-2 mt-1">
-                        {parentData.isOwned ? <Heart size={12} className="text-black" title="Owned" /> : <HeartOff size={12} className="text-black" title="Not Owned" />}
-                        {parentData.isDisplay ? <Eye size={12} className="text-black" title="Public" /> : <EyeOff size={12} className="text-black" title="Private" />}
-                        {parentData.isInMating && <Hourglass size={12} className="text-black" title="In Mating" />}
-                        {parentData.isPregnant && <ScanHeart size={12} className="text-black" title="Pregnant" />}
-                        {parentData.isNursing && <Droplet size={12} className="text-black" title="Nursing" />}
+                        {parentData.isOwned ? <Heart size={12} className="text-black" title={t('animalList.ownedAnimal')} /> : <HeartOff size={12} className="text-black" title={t('animalDetail.notOwned')} />}
+                        {parentData.isDisplay ? <Eye size={12} className="text-black" title={t('animalList.publicAnimal')} /> : <EyeOff size={12} className="text-black" title={t('animalList.privateAnimal')} />}
+                        {parentData.isInMating && <Hourglass size={12} className="text-black" title={t('animalList.inMating')} />}
+                        {parentData.isPregnant && <ScanHeart size={12} className="text-black" title={t('animalList.pregnant')} />}
+                        {parentData.isNursing && <Droplet size={12} className="text-black" title={t('animalList.nursing')} />}
                     </div>
                 </div>
             </div>
@@ -1100,12 +1102,12 @@ const App = () => {
                     // Maintenance mode just activated
                     currentMaintenanceMode = true;
                     setMaintenanceMode(true);
-                    setMaintenanceMessage(data.message || 'System Maintenance in Progress');
+                    setMaintenanceMessage(data.message || i18n.t('uiLeftovers.maintenanceInProgress'));
                     
                     // Show urgent notification to user about maintenance
                     setUrgentNotificationData({
-                        title: 'SYSTEM MAINTENANCE ACTIVATED',
-                        content: data.message || 'The system is going into maintenance mode. You will be logged out shortly.'
+                        title: i18n.t('uiLeftovers.maintenanceTitle'),
+                        content: data.message || i18n.t('uiLeftovers.maintenanceLogout')
                     });
                     setShowUrgentNotification(true);
                     

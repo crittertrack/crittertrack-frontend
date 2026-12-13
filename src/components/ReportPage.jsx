@@ -456,7 +456,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                         <div>
                             <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
                                 {t('reports.ui.stepsToReproduce')}
-                                <span className="text-gray-400 font-normal ml-1">(optional)</span>
+                                <span className="text-gray-400 font-normal ml-1">{t('uiLeftovers.optional')}</span>
                             </label>
                             <textarea
                                 value={stepsToReproduce}
@@ -475,7 +475,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
                             {t('reports.ui.referenceId')}
-                            <span className="text-gray-400 font-normal ml-1">(optional • include the code from a previous report if this is a follow-up)</span>
+                            <span className="text-gray-400 font-normal ml-1">{t('uiLeftovers.optionalFollowUp')}</span>
                         </label>
                         <input
                             type="text"
@@ -492,7 +492,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
                             {t('reports.ui.attachImages')}
-                            <span className="text-gray-400 font-normal ml-1">(optional, max {MAX_IMAGES})</span>
+                            <span className="text-gray-400 font-normal ml-1">{t('uiLeftovers.optionalMaxImages', { max: MAX_IMAGES })}</span>
                         </label>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
                             {t('reports.ui.screenshotsHelpUsUnderstandThe')}

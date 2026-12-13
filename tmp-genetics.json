@@ -1,0 +1,984 @@
+{
+ "mouse": {
+  "A": {
+   "name": "Agouti",
+   "description": "Multiple alleles controlling base color with complex dominance. e.g. Black (a/a), Agouti (A/-), Tan (at/-), White-Bellied Agouti/Agouti Fox (Aw/-), Brindle (Avy/-), Dom. Red (Ay/-)"
+  },
+  "B": {
+   "name": "Brown",
+   "description": "Recessive. Turns black pigment brown. e.g. Chocolate (b/b), Cinnamon (b/b + Agouti)"
+  },
+  "C": {
+   "name": "Albino",
+   "description": "Recessive. Dilutes pigment. e.g. Albino (c/c), Siamese (ch/ch), Burmese (ch/cch), Chinchilla (cch/cch)"
+  },
+  "D": {
+   "name": "Dilution",
+   "description": "Recessive. Dilutes pigment. e.g. Blue (d/d on black), Blue Agouti (d/d on agouti)"
+  },
+  "E": {
+   "name": "Extension",
+   "description": "Recessive. Controls pigment expression. e.g. Recessive Red (e/e)"
+  },
+  "Ln": {
+   "name": "Leaden",
+   "description": "Recessive. Dilutes black pigment to a blue-grey (leaden) colour, independent of the D locus."
+  },
+  "P": {
+   "name": "Pink-eye",
+   "description": "Recessive. Dilutes pigment with pink eyes. e.g. Dove (p/p on black), Argente (p/p on agouti)"
+  },
+  "S": {
+   "name": "Pied",
+   "description": "Recessive. White spotting patterns. e.g. Pied (s/s), Hereford (s/s+), Dutch (s/s+). The + represents polygenic modifiers that affect spotting pattern specifics."
+  },
+  "Bt": {
+   "name": "Belted",
+   "description": "Recessive. White belt of spotting across the back, often joining the belly spot to circle the body. e.g. Belted (bt/bt). Separate gene from Pied (S locus) • Adamts20, chr15. Het Bt/bt is usually solid, occasionally a belly spot."
+  },
+  "U": {
+   "name": "Umbrous",
+   "description": "Dominant darkening modifier. Contributes to Sable when combined with Tan (at/-)"
+  },
+  "W": {
+   "name": "Dominant Spotting",
+   "description": "Dominant. White spotting patterns. e.g. Banded (W/w), Variegated (Wsh/-), Rumpwhite (Rw/-)"
+  },
+  "Spl": {
+   "name": "Splashed",
+   "description": "Dominant. White facial/body patches. e.g. Splashed (Spl/-). Tricolor = Splashed + Pied"
+  },
+  "Rn": {
+   "name": "Roan/Merle",
+   "description": "Recessive. Intermingled white hairs. e.g. Roan (rn/rn - evenly intermingled white hairs), Merle (rn/rn - intermingled white hairs + solid patches of original color)"
+  },
+  "Si": {
+   "name": "Silvered",
+   "description": "Recessive. Silvering/ticking on coat. e.g. Pearl, Silvered. Not to be confused with the separate \"Silver\" phenotype (a/a d/d p/p)."
+  },
+  "Mobr": {
+   "name": "xbrindle",
+   "description": "Sex-linked brindle • X-linked dominant gene. Females (Mobr/mobr) express brindling due to mosaic X-inactivation; Mobr/Mobr does not occur (always lethal). Males (Mobr/Y) also express it with copper deficiency but only survive ~2 weeks, so they can never sire offspring."
+  },
+  "Go": {
+   "name": "Shorthair",
+   "description": "Controls base coat length. Go/Go (wildtype) is shorthaired; go is the recessive longhair mutation. e.g. Shorthair (Go/-), Longhair (go/go)"
+  },
+  "Re": {
+   "name": "Astrex",
+   "description": "Dominant. Curly coat. e.g. Astrex (Re/-), Texel = Astrex + Longhair (Re/- go/go)"
+  },
+  "Sa": {
+   "name": "Satin",
+   "description": "High-sheen silky coat. Satin is recessive; only sa/sa shows the satin phenotype."
+  },
+  "Rst": {
+   "name": "Rosette",
+   "description": "Whorls/rosettes in coat. Also called Abyssinian. Recessive; rst/rst shows rosette phenotype."
+  },
+  "Fz": {
+   "name": "Fuzz",
+   "description": "Recessive. Short fuzzy coat (fz/fz). Combined with other coat genes (e.g. Satin, Astrex) it creates unique textures."
+  },
+  "Nu": {
+   "name": "Nude/Hairless",
+   "description": "Causes hairlessness. Dominant gene; Nu/- removes all coat expression, overriding other coat genes."
+  }
+ },
+ "rat": {
+  "A": {
+   "name": "Agouti",
+   "description": "A/- = Agouti, a/a = Black"
+  },
+  "B": {
+   "name": "Brown",
+   "description": "b/b = Chocolate (Black) or Chocolate Agouti"
+  },
+  "Be": {
+   "name": "Black-Eyed",
+   "description": "Dominant, hypostatic to C-locus. Be/be or Be/Be = \"Black Eyed\" prefix on the base phenotype (Be + c/c = Ivory instead)."
+  },
+  "Bu": {
+   "name": "Burmese",
+   "description": "Requires restrictive C to express. Bu/bu = Burmese, Bu/Bu = Sable"
+  },
+  "C": {
+   "name": "C-locus",
+   "description": "c/c = Albino, ch/ch = Siamese, ch/c = Himalayan, cm/* = Marten, ct/* = Tonkinese"
+  },
+  "D": {
+   "name": "Dilute (Russian Blue)",
+   "description": "d/d = Russian Blue (Black) or Russian Blue Agouti"
+  },
+  "G": {
+   "name": "Gray (American Blue)",
+   "description": "g/g = American Blue (Black) or Opal (Agouti)"
+  },
+  "M": {
+   "name": "Mink",
+   "description": "m/m = Mink (Black) or Cinnamon (Agouti). Required for Pearl/Merle to express."
+  },
+  "Mo": {
+   "name": "Mock Mink",
+   "description": "Recessive, separate locus from Mink (M). mo/mo is visually identical to Mink/Cinnamon but does not complement with M — a non-carrier at M paired with mo/mo still shows Mink/Cinnamon."
+  },
+  "P": {
+   "name": "Pink-eyed Dilution",
+   "description": "p/p = Champagne (Black) or Amber (Agouti)"
+  },
+  "Pe": {
+   "name": "Pearl",
+   "description": "Pe/pe appends Pearl when m/m present. Pe/Pe is lethal."
+  },
+  "R": {
+   "name": "Red-eye Dilution",
+   "description": "r/r = Beige (Black) or Topaz (Agouti)"
+  },
+  "Me": {
+   "name": "Merle",
+   "description": "Me/me appends Merle when m/m present. Me/Me appends Extreme Merle (not lethal, per AFRMA)."
+  },
+  "Dal": {
+   "name": "Dalmatian",
+   "description": "Dominant. Dal/dal = Dalmatian. Dal/Dal is lethal."
+  },
+  "Dw": {
+   "name": "Downunder",
+   "description": "Dominant. Dw/dw or Dw/Dw = Downunder; combines with certain H-locus genotypes for a specific compound name."
+  },
+  "H": {
+   "name": "Hooded",
+   "description": "Multi-allele. H/H = Self (no marking), h/h = Hooded. Hre/Hre (Double Essex) is assumed homozygous lethal."
+  },
+  "Hs": {
+   "name": "Headspot",
+   "description": "Recessive, separate from H-locus. hs/hs combines with the H-locus genotype to produce a specific pattern name."
+  },
+  "Ma": {
+   "name": "Marble",
+   "description": "Dominant. Ma/ma = Marble. Ma/Ma is possibly lethal/problematic."
+  },
+  "Ro": {
+   "name": "Roan",
+   "description": "Recessive. ro/ro = Roan (progressive white hairs)."
+  },
+  "Sf": {
+   "name": "Snowflake",
+   "description": "Recessive. sf/sf = Snowflake, simply appended to whatever marking phenotype already exists."
+  },
+  "Wh": {
+   "name": "Whiteside",
+   "description": "Recessive. wh/wh = Whiteside (both white flanks)."
+  },
+  "Ws": {
+   "name": "Dominant White Spotting",
+   "description": "Dominant. Ws/w = White Spot. Ws/Ws is lethal."
+  },
+  "Re": {
+   "name": "Rex",
+   "description": "Dominant. Re/re = Rex, Re/Re = Double Rex."
+  },
+  "Ve": {
+   "name": "Velveteen",
+   "description": "Dominant. Ve/ve = Velveteen, Ve/Ve = Double Velveteen. Official genetic code unknown."
+  },
+  "Sm": {
+   "name": "Silvermane",
+   "description": "Dominant. Sm/sm = Silvermane, Sm/Sm = Extreme Silvermane. Sm/Sm is suspected lethal in utero."
+  },
+  "Lu": {
+   "name": "Lux",
+   "description": "Dominant. Lu/lu = Lux, Lu/Lu = Extreme Lux. Lu/Lu carries a very high risk of deformities."
+  },
+  "Sy": {
+   "name": "Silky",
+   "description": "Dominant. Sy/sy = Silky, Sy/Sy = Double Silky (stronger expression). Longer, softer/silkier coat."
+  },
+  "Sk": {
+   "name": "Silk",
+   "description": "Dominant. Sk/sk = Silk, Sk/Sk = Double Silk (distinct stronger expression). Fine, lustrous/satin-like coat."
+  },
+  "hr": {
+   "name": "Hairless",
+   "description": "Recessive. hr/hr = Hairless (Rhino, no coat)."
+  },
+  "hrl": {
+   "name": "Harley",
+   "description": "Recessive. hrl/hrl = Harley (patchy coat). Official genetic code unknown."
+  },
+  "sa": {
+   "name": "Satin",
+   "description": "Recessive. sa/sa = Satin (shiny coat)."
+  },
+  "nz": {
+   "name": "Angora",
+   "description": "Recessive. nz/nz = Angora (long coat). New Zealand lines only."
+  },
+  "fz": {
+   "name": "Fuzz",
+   "description": "Recessive. fz/fz = Fuzz (Nude)."
+  },
+  "pw": {
+   "name": "Werewolf",
+   "description": "Recessive. pw/pw = Werewolf (Patchwork)."
+  },
+  "Du": {
+   "name": "Dumbo",
+   "description": "Recessive. du/du = Dumbo (low-set ears)."
+  },
+  "dr": {
+   "name": "Dwarf",
+   "description": "Recessive. dr/dr = Dwarf (small body size)."
+  },
+  "Mx": {
+   "name": "Manx",
+   "description": "Dominant, tailless. Mx/mx = Manx. Mx/Mx is homozygous lethal."
+  }
+ },
+ "syrian": {
+  "a": {
+   "name": "Agouti",
+   "description": "A/- = (Golden) Agouti, a/a = Black"
+  },
+  "b": {
+   "name": "Rust",
+   "description": "Recessive. b/b = Rust (Agouti) or Chocolate (Black)."
+  },
+  "cd": {
+   "name": "Dark Eared White",
+   "description": "Recessive, epistatic. cd/cd = Dark-Eared White regardless of base (Red Eyed White with p/p)."
+  },
+  "ce": {
+   "name": "Extreme Dilute",
+   "description": "Recessive. ce/ce = Extreme Dilute Black (Black) or Extreme Dilute Golden (Agouti)."
+  },
+  "d": {
+   "name": "Blue (Dilution)",
+   "description": "Recessive. d/d = Blue (Black) or Golden Dilute (Agouti)."
+  },
+  "dg": {
+   "name": "Dark Grey",
+   "description": "Recessive. dg/dg = Dingy Black (Black), Dark Grey (Agouti), Ivory (Black Eyed Cream)."
+  },
+  "e": {
+   "name": "Black Eyed Cream",
+   "description": "Recessive, epistatic. e/e = Black Eyed Cream regardless of A-locus base."
+  },
+  "p": {
+   "name": "Cinnamon",
+   "description": "Recessive. p/p = Cinnamon (Agouti) or Dove (Black)."
+  },
+  "sg": {
+   "name": "Silver Grey",
+   "description": "Incomplete Dominant. Sg/sg = Silver Grey (Agouti, dosage-independent) or Dingy Black (Black). Sg/Sg = Silver Black (Black) — dosage matters on Black/Cream bases only."
+  },
+  "lg": {
+   "name": "Light Grey",
+   "description": "Incomplete Dominant, homozygous lethal. Lg/lg = Light Grey (Agouti) or Dingy Black (Black)."
+  },
+  "u": {
+   "name": "Umbrous",
+   "description": "Dominant. U/u = U/U = Umbrous (same name regardless of dosage) — Mahogany (Black) or Golden Umbrous (Agouti)."
+  },
+  "ba": {
+   "name": "Banded",
+   "description": "Dominant. Ba/ba = Ba/Ba = Banded (same name regardless of dosage). Folds into Tricolor with To/to."
+  },
+  "ds": {
+   "name": "Dominant Spot",
+   "description": "Incomplete Dominant, homozygous lethal in utero. Ds/ds = Dominant Spot. Folds into Tricolor with To/to."
+  },
+  "wh": {
+   "name": "Roan",
+   "description": "Incomplete Dominant, homozygous lethal. Wh/wh = Roan (on e/e base) or White Bellied (on other bases)."
+  },
+  "s": {
+   "name": "Pied",
+   "description": "Recessive. s/s = Pied. Folds into Tricolor with To/to."
+  },
+  "rd": {
+   "name": "Recessive Dappled",
+   "description": "Recessive. rd/rd = Recessive Dappled (Tortoiseshell Recessive Dappled with To/to)."
+  },
+  "hr": {
+   "name": "Hairless",
+   "description": "Recessive. hr/hr = Hairless."
+  },
+  "l": {
+   "name": "Longhair",
+   "description": "Recessive. l/l = Longhair. l/l + rx/rx = Longhair Rex."
+  },
+  "rx": {
+   "name": "Rex",
+   "description": "Recessive. rx/rx = Rex. l/l + rx/rx = Longhair Rex."
+  },
+  "sa": {
+   "name": "Satin",
+   "description": "Incomplete Dominant, not lethal but homozygote is high-risk. Sa/sa = Satin. Sa/Sa = Super Satin (high risk of complications)."
+  },
+  "to": {
+   "name": "Yellow",
+   "description": "Sex-linked (X-linked) Dominant. Males (To/Y) and homozygous females (To/To) share the \"solid\" name; heterozygous females (To/to) show a \"Tortoiseshell\" variant."
+  }
+ },
+ "russian": {
+  "a": {
+   "name": "Black/Agouti",
+   "description": "A/- = Agouti, a/a = Black."
+  },
+  "d": {
+   "name": "Sapphire (Dilution)",
+   "description": "Recessive. d/d = Sapphire (Agouti base) or Russian Blue (Black base)."
+  },
+  "p": {
+   "name": "Dove (Pink Eye Dilute)",
+   "description": "Recessive. p/p = Yellow Agouti (Agouti base) or Dove (Black base)."
+  },
+  "m": {
+   "name": "Chocolate",
+   "description": "Recessive. m/m = Brown (Agouti base) or Chocolate (Black base)."
+  },
+  "ma": {
+   "name": "Mandarin",
+   "description": "Dominant. Ma/ma or Ma/Ma overrides the base color entirely with its own named series (Mandarin, Camel, Pink Eyed Mandarin, etc.), regardless of A/a."
+  },
+  "pe": {
+   "name": "Pearl",
+   "description": "Dominant. Pe/pe or Pe/Pe = \" Pearl\" suffix onto the base color."
+  },
+  "me": {
+   "name": "Merle",
+   "description": "Dominant. Me/me or Me/Me = \" Merle\" suffix onto the base color."
+  },
+  "u": {
+   "name": "Umbrous",
+   "description": "Dominant, dosage-independent. U/u or U/U = \" Umbrous\" suffix."
+  },
+  "mi": {
+   "name": "Ruby Eyed Mottled",
+   "description": "Dominant, homozygous lethal, hybrid/shared gene with Campbells. Mi/mi = \" Ruby Eyed Mottled\" suffix."
+  },
+  "s": {
+   "name": "Pied",
+   "description": "Recessive. s/s = \" Pied\" suffix."
+  },
+  "wh": {
+   "name": "Imperial",
+   "description": "Incomplete dominant, homozygous lethal, hybrid/shared gene with Syrian Hamster. Wh/wh = \" Imperial\" suffix."
+  },
+  "rx": {
+   "name": "Rex",
+   "description": "Recessive coat texture. rx/rx = Rex."
+  },
+  "sa": {
+   "name": "Satin",
+   "description": "Recessive coat texture. sa/sa = Satin."
+  },
+  "wa": {
+   "name": "Wavy",
+   "description": "Recessive coat texture. wa/wa = Wavy."
+  }
+ },
+ "campbells": {
+  "a": {
+   "name": "Black/Agouti",
+   "description": "A/- = Agouti, a/a = Black."
+  },
+  "b": {
+   "name": "Chocolate",
+   "description": "Recessive. b/b = Chocolate (Black base) or Black Eyed Argente (Agouti base)."
+  },
+  "d": {
+   "name": "Blue (Dilution)",
+   "description": "Recessive. d/d = Blue (Black base) or Opal (Agouti base)."
+  },
+  "p": {
+   "name": "Pink Eye Dilute",
+   "description": "Recessive. p/p = Dove (Black base) or Argente (Agouti base)."
+  },
+  "c": {
+   "name": "Albino",
+   "description": "Recessive, fully epistatic for color. c/c = Albino regardless of other color loci (still shows pattern/coat suffixes)."
+  },
+  "di": {
+   "name": "Dilute",
+   "description": "Recessive. di/di prefixes \"Dilute \" onto the computed color (e.g. Dilute Platinum). Does not affect Albino."
+  },
+  "dg": {
+   "name": "Dark Grey",
+   "description": "Recessive, own independent color mutation — overrides b/d/p entirely. dg/dg = Dark Grey (Black base) or Dark Grey Agouti (Agouti base)."
+  },
+  "u": {
+   "name": "Umbrous",
+   "description": "Recessive. u/u = Umbrous (suffix)."
+  },
+  "mo": {
+   "name": "Mottled",
+   "description": "Dominant. Mo/mo or Mo/Mo = Mottled. Mo/Mo is viable (just more mottling)."
+  },
+  "mi": {
+   "name": "Ruby Eyed Mottled",
+   "description": "Dominant, homozygous lethal. Mi/mi = Ruby Eyed Mottled. Distinct gene from Mo — together they produce \"Double (Ruby Eyed) Mottled\"."
+  },
+  "si": {
+   "name": "Platinum",
+   "description": "Dominant, homozygous lethal. Si/si = Platinum, overrides A/B/D/P base color (still combines with Dilute prefix and pattern/coat suffixes)."
+  },
+  "rx": {
+   "name": "Rex",
+   "description": "Recessive coat texture. rx/rx = Rex."
+  },
+  "sa": {
+   "name": "Satin",
+   "description": "Recessive coat texture. sa/sa = Satin."
+  },
+  "wa": {
+   "name": "Wavy",
+   "description": "Recessive coat texture. wa/wa = Wavy."
+  }
+ },
+ "ballpython": {
+  "pi": {
+   "name": "Piebald",
+   "description": "Recessive. pi/pi = Piebald."
+  },
+  "cl": {
+   "name": "Clown",
+   "description": "Recessive. cl/cl = Clown. Cl + Cry combo = \"Crypton\"; Cl + Mig combo = \"Mixer\"."
+  },
+  "gs": {
+   "name": "Genetic Stripe",
+   "description": "Recessive. gs/gs = Genetic Stripe."
+  },
+  "ax": {
+   "name": "Axanthic",
+   "description": "Recessive. ax/ax = Axanthic. Real-world Axanthic has several distinct lines (VPI, TSK, Joppa, etc.); simplified here as one locus."
+  },
+  "hy": {
+   "name": "Hypo (Ghost)",
+   "description": "Recessive. hy/hy = Hypomelanistic (\"Hypo\"/\"Ghost\")."
+  },
+  "cml": {
+   "name": "Caramel",
+   "description": "Recessive. cml/cml = Caramel."
+  },
+  "dg": {
+   "name": "Desert Ghost",
+   "description": "Recessive. dg/dg = Desert Ghost."
+  },
+  "sun": {
+   "name": "Sunset",
+   "description": "Recessive. sun/sun = Sunset."
+  },
+  "rax": {
+   "name": "Red Axanthic",
+   "description": "Recessive. rax/rax = Red Axanthic. A distinct, non-complementary line from standard Axanthic."
+  },
+  "tof": {
+   "name": "Toffee",
+   "description": "Recessive. tof/tof = Toffee."
+  },
+  "lav": {
+   "name": "Lavender Albino",
+   "description": "Recessive. lav/lav = Lavender Albino. A distinct, non-complementary line from Albino/Candy."
+  },
+  "ult": {
+   "name": "Ultramel",
+   "description": "Recessive. ult/ult = Ultramel. A distinct hypo/albino-adjacent line."
+  },
+  "leo": {
+   "name": "Leopard",
+   "description": "Recessive. leo/leo = Leopard."
+  },
+  "cry": {
+   "name": "Cryptic",
+   "description": "Recessive. cry/cry = Cryptic (striped neck, missing eye stripes). Cry + Cl combo = \"Crypton\"."
+  },
+  "mig": {
+   "name": "Migraine",
+   "description": "Recessive. mig/mig = Migraine, a distinct line from Cryptic. Mig + Cl combo = \"Mixer\"."
+  },
+  "vnt": {
+   "name": "Vanta",
+   "description": "Recessive. vnt/vnt = Vanta (reduced pattern, darker appearance). Resembles Zebra but is genetically distinct."
+  },
+  "zbr": {
+   "name": "Zebra",
+   "description": "Recessive. zbr/zbr = Zebra (reduced pattern, darker appearance). Distinct from Vanta."
+  },
+  "shr": {
+   "name": "Sahara",
+   "description": "Recessive. shr/shr = Sahara (a bright morph that gets better looking/brighter with age). Similar to Desert Ghost but kept as its own locus."
+  },
+  "rbw": {
+   "name": "Rainbow",
+   "description": "Recessive. rbw/rbw = Rainbow (\"a type of albino\" with orange/purple tones). Modeled as its own standalone locus, separate from Albino/Candy."
+  },
+  "pnt": {
+   "name": "Paint",
+   "description": "Recessive. pnt/pnt = Paint (dark morph, strong dorsal striping, pixelated alien heads, intense blushings)."
+  },
+  "snt": {
+   "name": "Sentinel",
+   "description": "Recessive. snt/snt = Sentinel (dark morph, strong dorsal striping, pixelated alien heads, intense blushings)."
+  },
+  "spd": {
+   "name": "Speckled",
+   "description": "Recessive. spd/spd = Speckled (dark morph, strong dorsal striping, pixelated alien heads, intense blushings)."
+  },
+  "pas": {
+   "name": "Pastel",
+   "description": "Incomplete Dominant. Pas/pas = Pastel, Pas/Pas = Super Pastel."
+  },
+  "en": {
+   "name": "Enchi",
+   "description": "Incomplete Dominant. En/en = Enchi, En/En = Super Enchi. En + Jol combo = \"Enchi Jolt\"."
+  },
+  "fi": {
+   "name": "Fire",
+   "description": "Incomplete Dominant. Fi/fi = Fire, Fi/Fi = Black Fire."
+  },
+  "cho": {
+   "name": "Chocolate",
+   "description": "Incomplete Dominant. Cho/cho = Chocolate, Cho/Cho = Super Chocolate. Cho + Sab combo = \"Saar Sable\"; Bon + Cho combo = \"Bongo Saar\"."
+  },
+  "van": {
+   "name": "Vanilla",
+   "description": "Incomplete Dominant. Van/van = Vanilla, Van/Van = Super Vanilla."
+  },
+  "yb": {
+   "name": "Yellow Belly",
+   "description": "Incomplete Dominant. Yb/yb = Yellow Belly, Yb/Yb = Super Yellow Belly. Yb + Spk combo = \"Puma\"."
+  },
+  "grv": {
+   "name": "Gravel",
+   "description": "Incomplete Dominant. Grv/grv = Gravel, Grv/Grv = Super Gravel — visually similar to Yellow Belly but genetically distinct. Grv + Yb combo = \"Highway\"."
+  },
+  "spc": {
+   "name": "Special",
+   "description": "Incomplete Dominant. Spc/spc = Special, Spc/Spc = Super Special. Spc + Rus combo = \"The Diamond\"."
+  },
+  "ob": {
+   "name": "Orange Belly",
+   "description": "Incomplete Dominant. Ob/ob = Orange Belly (intense flaming/blushing, related to Yellow Belly), Ob/Ob = Super Orange Belly. Ob + Rhd combo = \"Ob Redhead\"."
+  },
+  "rus": {
+   "name": "Russo",
+   "description": "Incomplete Dominant. Rus/rus = Russo, Rus/Rus = Super Russo. Rus + Pha combo = \"Opal Diamond\"; Rus + Hon combo = \"Cassandra\"."
+  },
+  "spe": {
+   "name": "Specter",
+   "description": "Incomplete Dominant. Spe/spe = Specter, Spe/Spe = Super Specter. Spe + Yb combo = \"Super Stripe\"."
+  },
+  "mys": {
+   "name": "Mystic",
+   "description": "Incomplete Dominant. Mys/mys = Mystic, Mys/Mys = Super Mystic. Mys + Moj combo = \"Mystic Potion\"."
+  },
+  "chn": {
+   "name": "Chino",
+   "description": "Incomplete Dominant. Chn/chn = Chino, Chn/Chn = Super Chino (described as looking like a brighter Phantom)."
+  },
+  "hon": {
+   "name": "Honey",
+   "description": "Incomplete Dominant. Hon/hon = Honey, Hon/Hon = Super Honey. Hon + Rus combo = \"Cassandra\"; Hon + Pha combo = \"Leche\"; Hon + Moj combo = \"Mohoney\"."
+  },
+  "bam": {
+   "name": "Bamboo",
+   "description": "Incomplete Dominant. Bam/bam = Bamboo, Bam/Bam = Super Bamboo. Tends to dominate the look of most other morphs it's combined with."
+  },
+  "sch": {
+   "name": "Scaleless Head",
+   "description": "Incomplete Dominant. Sch/sch = Scaleless Head (missing scales between the eyes, divided anal scale, reduced pattern); Sch/Sch = Scaleless (full-body scaleless)."
+  },
+  "spn": {
+   "name": "Spotnose",
+   "description": "Incomplete Dominant. Spn/spn = Spotnose, Spn/Spn = Super Spotnose."
+  },
+  "asp": {
+   "name": "Asphalt",
+   "description": "Incomplete Dominant. Asp/asp = Asphalt (looks almost normal except extensive flaming), Asp/Asp = Super Asphalt."
+  },
+  "jol": {
+   "name": "Jolt",
+   "description": "Incomplete Dominant. Jol/jol = Jolt, Jol/Jol = Super Jolt. Jol + Lor combo = \"Jolt Lori\"; Jol + Raz combo = \"Jolt Razor\"; En + Jol combo = \"Enchi Jolt\"."
+  },
+  "lor": {
+   "name": "Lori",
+   "description": "Incomplete Dominant. Lor/lor = Lori (genetic black back, increased pigmentation, darker look), Lor/Lor = Super Lori. Lor + Raz combo = \"Lori Razor\"."
+  },
+  "raz": {
+   "name": "Razor",
+   "description": "Incomplete Dominant. Raz/raz = Razor (high contrast, black background, gold/rust patterning), Raz/Raz = Super Razor."
+  },
+  "bon": {
+   "name": "Bongo",
+   "description": "Incomplete Dominant. Bon/bon = Bongo (black back, slightly darker overall color, reduced alien heads), Bon/Bon = Super Bongo. Bon + Cho combo = \"Bongo Saar\"."
+  },
+  "huf": {
+   "name": "Huffman",
+   "description": "Incomplete Dominant. Huf/huf = Huffman (genetic black back, increased pigmentation, overall darker look), Huf/Huf = Super Huffman. Huf + Jol combo = \"Huffman Jolt\"; Huf + Lor combo = \"Huffman Lori\"."
+  },
+  "cyp": {
+   "name": "Cypress",
+   "description": "Incomplete Dominant. Cyp/cyp = Cypress (orange, chocolate brown tones, completely striped back), Cyp/Cyp = Super Cypress. Cyp + Cho combo = \"Cypress Saar\"; Cyp + Bh combo = \"Black Head Cypress\"; Cyp + Wke combo = \"Cypress Wookie\"."
+  },
+  "gra": {
+   "name": "Granite",
+   "description": "Incomplete Dominant. Gra/gra = Granite (orange behind the head, striped neck, dots behind the head), Gra/Gra = Super Granite. Gra + Wom + Les + Nov + Pas combo = \"Soul Reaper\"."
+  },
+  "jav": {
+   "name": "Java",
+   "description": "Incomplete Dominant. Jav/jav = Java (darker, more pigmented animals with a busy pattern), Jav/Jav = Super Java."
+  },
+  "bld": {
+   "name": "Blade",
+   "description": "Incomplete Dominant. Bld/bld = Blade (significantly reduced pattern, no impact on overall color), Bld/Bld = Super Blade."
+  },
+  "cal": {
+   "name": "Calico",
+   "description": "Dominant, with a distinct Super form. Cal/cal = Calico (genetic black back, white speckling especially combined with Pastel), Cal/Cal = Super Calico."
+  },
+  "dst": {
+   "name": "Desert",
+   "description": "Dominant, with a distinct Super form. Dst/dst = Desert, Dst/Dst = Super Desert. Genetically distinct from Desert Ghost despite the similar name."
+  },
+  "dsc": {
+   "name": "Disco",
+   "description": "Incomplete Dominant. Dsc/dsc = Disco (subtle Fire-like appearance, less bright than Fire), Dsc/Dsc = Super Disco."
+  },
+  "bh": {
+   "name": "Black Head",
+   "description": "Incomplete Dominant. Bh/bh = Black Head (dark appearance; reduces the neurological \"wobble\" in severe Spider-complex combinations), Bh/Bh = Super Black Head."
+  },
+  "spk": {
+   "name": "Spark",
+   "description": "Incomplete Dominant. Spk/spk = Spark (near-indistinguishable from Yellow Belly but with more flames and a yellow checkerboard belly pattern), Spk/Spk = Super Spark. Spk + Yb combo = \"Puma\"."
+  },
+  "jag": {
+   "name": "Jaguar",
+   "description": "Incomplete Dominant. Jag/jag = Jaguar (bright golden tone, reduced pattern), Jag/Jag = Super Jaguar."
+  },
+  "krg": {
+   "name": "Krg",
+   "description": "Dominant, with a distinct Super form (\"Kalabash Reduction Gene\"). Krg/krg = Krg, Krg/Krg = Super Krg."
+  },
+  "ahi": {
+   "name": "Ahi",
+   "description": "Dominant. Ahi/ahi = Ahi, Ahi/Ahi = Super Ahi."
+  },
+  "dot": {
+   "name": "Dot",
+   "description": "Incomplete Dominant. Dot/dot = Dot (typical Granite-like appearance), Dot/Dot = Super Dot."
+  },
+  "web": {
+   "name": "Web",
+   "description": "Dominant, with a distinct Super form. Web/web = Web (golden color, reduced pattern), Web/Web = Super Web."
+  },
+  "acd": {
+   "name": "Acid",
+   "description": "Dominant, with a distinct Super form. Acd/acd = Acid (a granite-like morph), Acd/Acd = Super Acid."
+  },
+  "bng": {
+   "name": "Bang",
+   "description": "Incomplete Dominant. Bng/bng = Bang (brighter orange, Orange-Dream-like appearance), Bng/Bng = Super Bang."
+  },
+  "caf": {
+   "name": "Cafe",
+   "description": "Dominant, with a distinct Super form. Caf/caf = Cafe (darker animal, white flames, high contrast), Caf/Caf = Super Cafe."
+  },
+  "gob": {
+   "name": "Gobi",
+   "description": "Incomplete Dominant. Gob/gob = Gobi (reduced, bright morph), Gob/Gob = Super Gobi."
+  },
+  "grm": {
+   "name": "Grim",
+   "description": "Incomplete Dominant. Grm/grm = Grim (Granite-like, orange behind the head, striped neck, dots behind the head), Grm/Grm = Super Grim (aka \"Grim Reaper\")."
+  },
+  "jed": {
+   "name": "Jedi",
+   "description": "Incomplete Dominant. Jed/jed = Jedi (striped appearance, more reduced, excessive flames), Jed/Jed = Super Jedi."
+  },
+  "nov": {
+   "name": "Nova",
+   "description": "Dominant, with a distinct Super form. Nov/nov = Nova (darker morph, reduced alien heads, white speckles in the flames), Nov/Nov = Super Nova."
+  },
+  "bad": {
+   "name": "Black Adder",
+   "description": "Dominant. Bad/bad = Black Adder (genetic black back), Bad/Bad = Super Black Adder."
+  },
+  "bgo": {
+   "name": "Bingo",
+   "description": "Dominant. Bgo/bgo = Bingo (Y-shaped marking behind the head, significant tail/neck stripe, irregular body patterning), Bgo/Bgo = Super Bingo."
+  },
+  "blz": {
+   "name": "Blaze",
+   "description": "Dominant. Blz/blz = Blaze (a highlighter gene that makes most combos brighter), Blz/Blz = Super Blaze."
+  },
+  "blt": {
+   "name": "Blitz",
+   "description": "Incomplete Dominant. Blt/blt = Blitz (broken-up alien heads that swirl around like a hurricane), Blt/Blt = Super Blitz."
+  },
+  "crm": {
+   "name": "Creme",
+   "description": "Incomplete Dominant. Crm/crm = Creme (significantly reduced appearance, clean sides, striped back), Crm/Crm = Super Creme."
+  },
+  "gnx": {
+   "name": "Genex",
+   "description": "Incomplete Dominant. Gnx/gnx = Genex (a highlighter gene mostly used in piebald combinations), Gnx/Gnx = Super Genex."
+  },
+  "nya": {
+   "name": "Nyala",
+   "description": "Dominant, with a distinct Super form. Nya/nya = Nyala (darker appearance, intensive flaming, dorsal stripe, faded orange color at the start of the neck), Nya/Nya = Super Nyala."
+  },
+  "orb": {
+   "name": "Orbit",
+   "description": "Incomplete Dominant. Orb/orb = Orbit (granite-type morph, orange right behind the head, striped neck, dots behind the head), Orb/Orb = Super Orbit."
+  },
+  "pxl": {
+   "name": "Pixel",
+   "description": "Incomplete Dominant. Pxl/pxl = Pixel (granite-type morph, orange right behind the head, striped neck, dots behind the head), Pxl/Pxl = Super Pixel."
+  },
+  "qke": {
+   "name": "Quake",
+   "description": "Incomplete Dominant. Qke/qke = Quake (genetic black back, increased pigmentation, overall darker look), Qke/Qke = Super Quake."
+  },
+  "sat": {
+   "name": "Satin",
+   "description": "Incomplete Dominant. Sat/sat = Satin (black back, additional spotting, overall darker appearance), Sat/Sat = Super Satin."
+  },
+  "hur": {
+   "name": "Hurricane",
+   "description": "Incomplete Dominant. Hur/hur = Hurricane (increased pigmentation, disturbed alien heads, swirls resembling a hurricane), Hur/Hur = Super Hurricane (aka \"Hayabusa\")."
+  },
+  "cpr": {
+   "name": "Copper",
+   "description": "Incomplete Dominant. Cpr/cpr = Copper (similar in appearance to Mahogany, granite-like alien heads, darker appearance), Cpr/Cpr = Super Copper."
+  },
+  "fsn": {
+   "name": "Fusion",
+   "description": "Incomplete Dominant. Fsn/fsn = Fusion (a highlighter gene), Fsn/Fsn = Super Fusion."
+  },
+  "ksm": {
+   "name": "Kosmos",
+   "description": "Incomplete Dominant. Ksm/ksm = Kosmos (extreme Granite-like morph, orange behind the head, striped neck, dots behind the head, extreme pigmentation in the alien heads), Ksm/Ksm = Super Kosmos."
+  },
+  "rpr": {
+   "name": "Reaper",
+   "description": "Incomplete Dominant. Rpr/rpr = Reaper (granite-type morph, orange behind the head, striped neck, dots behind the head), Rpr/Rpr = Super Reaper."
+  },
+  "stc": {
+   "name": "Static",
+   "description": "Dominant, with a distinct Super form. Stc/stc = Static (a granite-like morph), Stc/Stc = Super Static."
+  },
+  "trj": {
+   "name": "Trojan",
+   "description": "Incomplete Dominant. Trj/trj = Trojan (alien heads, intense orange color), Trj/Trj = Super Trojan."
+  },
+  "wke": {
+   "name": "Wookie",
+   "description": "Incomplete Dominant. Wke/wke = Wookie (dark appearance, reduced alien heads, smaller size, intense flaming), Wke/Wke = Super Wookie."
+  },
+  "zwd": {
+   "name": "Zuwadi",
+   "description": "Incomplete Dominant. Zwd/zwd = Zuwadi (striped neck, dots behind the head, pixilated alien heads), Zwd/Zwd = Super Zuwadi."
+  },
+  "mar": {
+   "name": "Mario",
+   "description": "Incomplete Dominant. Mar/mar = Mario (golden colour, sharp flames, white lining around flames), Mar/Mar = Super Mario."
+  },
+  "pch": {
+   "name": "Peach",
+   "description": "Incomplete Dominant. Pch/pch = Peach (more orange appearance, reduction of the alien heads), Pch/Pch = Super Peach."
+  },
+  "rvn": {
+   "name": "Raven",
+   "description": "Incomplete Dominant. Rvn/rvn = Raven (black back, additional spotting, overall darker appearance), Rvn/Rvn = Super Raven."
+  },
+  "sgr": {
+   "name": "Sugar",
+   "description": "Dominant. Sgr/sgr = Sugar (genetic black back, white speckling on the sides especially combined with Pastel), Sgr/Sgr = Super Sugar."
+  },
+  "vdo": {
+   "name": "Vudoo",
+   "description": "Incomplete Dominant. Vdo/vdo = Vudoo (striped neck, dots behind the head, pixilated alien heads), Vdo/Vdo = Super Vudoo."
+  },
+  "mos": {
+   "name": "Mosaic",
+   "description": "Incomplete Dominant. Mos/mos = Mosaic (dorsal stripe, brighter appearance, alien heads outlined with dark black and white lined flames), Mos/Mos = Super Mosaic."
+  },
+  "rgn": {
+   "name": "Red Gene",
+   "description": "Dominant, with a distinct Super form. Rgn/rgn = Red Gene (darker orange look, often pops up in Black Head combos), Rgn/Rgn = Super Red Gene."
+  },
+  "rhd": {
+   "name": "Redhead",
+   "description": "Incomplete Dominant. Rhd/rhd = Redhead (high contrast, black background, gold/rust patterning, white lines around alien heads, granite-like neck pattern), Rhd/Rhd = Super Redhead."
+  },
+  "stk": {
+   "name": "Striker",
+   "description": "Incomplete Dominant. Stk/stk = Striker (stretched out alien heads), Stk/Stk = Super Striker."
+  },
+  "tar": {
+   "name": "Taronja",
+   "description": "Incomplete Dominant. Tar/tar = Taronja (reduced pattern, black back, intense orange color), Tar/Tar = Super Taronja."
+  },
+  "mck": {
+   "name": "Mckenzie",
+   "description": "Incomplete Dominant. Mck/mck = Mckenzie (brighter look, typical Fire headstamp), Mck/Mck = Super Mckenzie."
+  },
+  "stg": {
+   "name": "Stranger",
+   "description": "Dominant, with a distinct Super form. Stg/stg = Stranger (dark appearance, large white pixilated alien heads, dorsal stripe), Stg/Stg = Super Stranger."
+  },
+  "nny": {
+   "name": "Nanny",
+   "description": "Incomplete Dominant. Nny/nny = Nanny (a granite type morph), Nny/Nny = Super Nanny."
+  },
+  "lmb": {
+   "name": "Lemonback",
+   "description": "Incomplete Dominant. Lmb/lmb = Lemonback, Lmb/Lmb = Super Lemonback. Part of a \"Black Eyed Leucistic\" complex, distinct from this engine's Blue-Eyed Leucistic BEL complex (Lesser/Mojave/Butter/Phantom/Het Daddy)."
+  },
+  "dad": {
+   "name": "Het Daddy",
+   "description": "Incomplete Dominant, 5th member of the BEL complex (with Lesser/Mojave/Butter/Phantom). Dad/dad = Het Daddy, Dad/Dad = Super Het Daddy."
+  },
+  "pin": {
+   "name": "Pinstripe",
+   "description": "Incomplete Dominant. Pin/pin = Pinstripe, Pin/Pin = Super Pinstripe."
+  },
+  "puz": {
+   "name": "Puzzle",
+   "description": "Incomplete Dominant. Puz/puz = Puzzle, Puz/Puz = Super Puzzle."
+  },
+  "wom": {
+   "name": "Woma",
+   "description": "Incomplete Dominant. Wom/wom = Woma, Wom/Wom = Super Woma."
+  },
+  "sab": {
+   "name": "Sable",
+   "description": "Incomplete Dominant. Sab/sab = Sable, Sab/Sab = Super Sable. Cho + Sab combo = \"Saar Sable\"."
+  },
+  "od": {
+   "name": "Orange Dream",
+   "description": "Incomplete Dominant. Od/od = Orange Dream, Od/Od = Super Orange Dream."
+  },
+  "cha": {
+   "name": "Champagne",
+   "description": "Incomplete Dominant, homozygous lethal. Cha/cha = Champagne. Cha/Cha is not viable and excluded from combinations."
+  },
+  "sp": {
+   "name": "Spider",
+   "description": "Dominant. Sp/sp = Spider; Sp/Sp shows the same phenotype (no distinct homozygous form). Associated with a neurological \"wobble\" condition."
+  },
+  "les": {
+   "name": "Lesser",
+   "description": "Incomplete Dominant, member of the BEL complex (with Mojave/Butter/Phantom/Het Daddy). Les/Les = Super Lesser. Combining with a different BEL member gives the shared \"Blue-Eyed Leucistic\" name."
+  },
+  "moj": {
+   "name": "Mojave",
+   "description": "Incomplete Dominant, member of the BEL complex (with Lesser/Butter/Phantom/Het Daddy). Moj/Moj = Super Mojave. Combining with a different BEL member gives the shared \"Blue-Eyed Leucistic\" name. Hon + Moj combo = \"Mohoney\"."
+  },
+  "but": {
+   "name": "Butter",
+   "description": "Incomplete Dominant, member of the BEL complex (with Lesser/Mojave/Phantom/Het Daddy). But/But = Super Butter. Combining with a different BEL member gives the shared \"Blue-Eyed Leucistic\" name."
+  },
+  "pha": {
+   "name": "Phantom",
+   "description": "Incomplete Dominant, member of the BEL complex (with Lesser/Mojave/Butter/Het Daddy). Pha/Pha = Super Phantom. Rus + Pha combo = \"Opal Diamond\"; Hon + Pha combo = \"Leche\"."
+  },
+  "cinBp": {
+   "name": "Cinnamon / Black Pastel",
+   "description": "True multi-allelic locus — Cinnamon and Black Pastel are different alleles of the same gene. Cin/Cin = Super Cinnamon, Bp/Bp = Super Black Pastel, Cin/Bp = Cinnamon Black Pastel compound (neither super form)."
+  },
+  "albCdy": {
+   "name": "Albino / Candy",
+   "description": "True multi-allelic locus — Albino and Candy are different alleles of the same recessive gene. A single copy of either allele (Alb/n or Cdy/n) is an invisible carrier, not a visible trait. Alb/Alb = Albino, Cdy/Cdy = Candy, Alb/Cdy = Candino."
+  },
+  "lacGhi": {
+   "name": "Lace / GHI",
+   "description": "True multi-allelic locus — Lace and GHI are different alleles of the same gene, both visible with a single copy. Lac/n = Lace, Ghi/n = GHI, Lac/Lac = Super Lace, Ghi/Ghi = Super Ghi, Ghi/Lac = Lace Ghi compound."
+  },
+  "ban": {
+   "name": "Banana",
+   "description": "Incomplete Dominant. Ban/ban = Banana, Ban/Ban = Super Banana."
+  },
+  "cg": {
+   "name": "Coral Glow",
+   "description": "Incomplete Dominant. Cg/cg = Coral Glow, Cg/Cg = Super Coral Glow."
+  }
+ },
+ "mouseHets": [
+  {
+   "locus": "B",
+   "name": "Chocolate"
+  },
+  {
+   "locus": "C:c",
+   "name": "Albino"
+  },
+  {
+   "locus": "C:ch",
+   "name": "Siamese"
+  },
+  {
+   "locus": "C:ce",
+   "name": "Beige"
+  },
+  {
+   "locus": "C:cch",
+   "name": "Chinchilla"
+  },
+  {
+   "locus": "D",
+   "name": "Blue"
+  },
+  {
+   "locus": "E",
+   "name": "Recessive Red"
+  },
+  {
+   "locus": "Ln",
+   "name": "Leaden"
+  },
+  {
+   "locus": "P",
+   "name": "Pink-eye"
+  },
+  {
+   "locus": "S",
+   "name": "Pied"
+  },
+  {
+   "locus": "Bt",
+   "name": "Belted"
+  },
+  {
+   "locus": "Spl",
+   "name": "Splashed"
+  },
+  {
+   "locus": "Go",
+   "name": "Longhair"
+  },
+  {
+   "locus": "Sa",
+   "name": "Satin"
+  },
+  {
+   "locus": "Rst",
+   "name": "Rosette"
+  },
+  {
+   "locus": "Fz",
+   "name": "Fuzz"
+  },
+  {
+   "locus": "Rn",
+   "name": "Merle"
+  },
+  {
+   "locus": "Si",
+   "name": "Silvered"
+  }
+ ]
+}
