@@ -225,6 +225,50 @@ function buildChineseDwarfGeneticCode(genotype) {
     .join(' ');
 }
 
+export function parseGerbilGeneticCode(codeString) {
+  if (!codeString) return {};
+  const genotype = {};
+codeString.trim().split(/[\s,]+/).forEach(part => {
+    if (!part.match(/^[A-Za-z]+\\/[A-Za-z]+$/)) return;
+    const [a, b] = part.split('/');
+    const reversed = `${b}/${a}`;
+    for (const [locus, data] of Object.entries(GERBIL_GENE_LOCI)) {
+      if (data.combinations.includes(part)) { genotype[locus] = part; return; }
+      if (data.combinations.includes(reversed)) { genotype[locus] = reversed; return; }
+    }
+  });
+  return genotype;
+}
+
+function buildGerbilGeneticCode(genotype) {
+  return GERBIL_GENE_ORDER
+    .filter(locus => genotype[locus] && genotype[locus] !== '')
+    .map(locus => genotype[locus])
+    .join(' ');
+}
+
+export function parseMastomysGeneticCode(codeString) {
+  if (!codeString) return {};
+  const genotype = {};
+  codeString.trim().split(/[\\s,]+/).forEach(part => {
+    if (!part.match(/^[A-Za-z]+\\/[A-Za-z]+$/)) return;
+    const [a, b] = part.split('/');
+    const reversed = `${b}/${a}`;
+    for (const [locus, data] of Object.entries(MASTOMYS_GENE_LOCI)) {
+      if (data.combinations.includes(part)) { genotype[locus] = part; return; }
+      if (data.combinations.includes(reversed)) { genotype[locus] = reversed; return; }
+    }
+  });
+  return genotype;
+}
+
+function buildMastomysGeneticCode(genotype) {
+  return MASTOMYS_GENE_ORDER
+    .filter(locus => genotype[locus] && genotype[locus] !== '')
+    .map(locus => genotype[locus])
+    .join(' ');
+}
+
 const BALL_PYTHON_GENE_ORDER = ['cinBp', 'ban', 'cg', 'pas', 'en', 'fi', 'cho', 'van', 'pin', 'puz', 'wom', 'sab', 'od', 'yb', 'grv', 'spc', 'ob', 'rus', 'spe', 'mys', 'chn', 'hon', 'bam', 'sch', 'spn', 'asp', 'jol', 'lor', 'raz', 'bon', 'huf', 'cyp', 'gra', 'jav', 'bld', 'cal', 'dst', 'dsc', 'bh', 'spk', 'jag', 'krg', 'ahi', 'dot', 'web', 'acd', 'bng', 'caf', 'gob', 'grm', 'jed', 'nov', 'bad', 'bgo', 'blz', 'blt', 'crm', 'gnx', 'nya', 'orb', 'pxl', 'qke', 'sat', 'hur', 'cpr', 'fsn', 'ksm', 'rpr', 'stc', 'trj', 'wke', 'zwd', 'mar', 'pch', 'rvn', 'sgr', 'vdo', 'mos', 'rgn', 'rhd', 'stk', 'tar', 'mck', 'stg', 'nny', 'lmb', 'cha', 'sp', 'les', 'moj', 'but', 'pha', 'dad', 'pi', 'cl', 'gs', 'albCdy', 'lacGhi', 'ax', 'hy', 'cml', 'dg', 'sun', 'rax', 'tof', 'lav', 'ult', 'leo', 'cry', 'mig', 'vnt', 'zbr', 'shr', 'rbw', 'snt', 'spd', 'pnt'];
 
 function buildBallPythonGeneticCode(genotype) {
