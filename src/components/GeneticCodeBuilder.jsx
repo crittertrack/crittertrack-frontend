@@ -8,6 +8,8 @@ import { matchCampbellsDwarfHamsterPhenotype, CAMPBELLS_DWARF_HAMSTER_GENE_LOCI,
 import { matchRussianDwarfHamsterPhenotype, RUSSIAN_DWARF_HAMSTER_GENE_LOCI, RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/russianDwarfHamsterPhenotypeRules';
 import { matchRoborovskiDwarfHamsterPhenotype, ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI, ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/roborovskiDwarfHamsterPhenotypeRules';
 import { matchChineseDwarfHamsterPhenotype, CHINESE_DWARF_HAMSTER_GENE_LOCI, CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/chineseDwarfHamsterPhenotypeRules';
+import { matchGerbilPhenotype, GERBIL_GENE_LOCI, GERBIL_POSSIBLE_HET_LOCI } from '../data/gerbilPhenotypeRules';
+import { matchMastomysPhenotype, MASTOMYS_GENE_LOCI, MASTOMYS_POSSIBLE_HET_LOCI } from '../data/mastomysPhenotypeRules';
 import { matchBallPythonPhenotype, BALL_PYTHON_GENE_LOCI, getBallPythonComboLabel, parseBallPythonGeneticCode, BALL_PYTHON_POSSIBLE_HET_LOCI } from '../data/ballPythonPhenotypeRules';
 
 // Shared "Possible Hets" (unconfirmed/probability-based carrier) editor used across every species'

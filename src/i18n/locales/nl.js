@@ -6190,6 +6190,8 @@
         russianDwarfHamster: 'Russische dwerghamster',
         roborovskiDwarfHamster: 'Roborovski dwerghamster',
         chineseDwarfHamster: 'Chinese dwerghamster',
+        gerbil: 'Gerbil',
+        mastomys: 'Mastomys',
         ballPython: 'Koningspython',
         loading: 'Laden...',
         resetCalculatorToEmptyState: 'Calculator terugzetten naar lege toestand',

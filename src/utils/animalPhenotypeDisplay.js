@@ -1,13 +1,15 @@
 // Resolve a friendly phenotype/carrier summary for an animal's geneticCode, across all species.
 // Used for read-only "view" displays (e.g. the Appearance tab) never mutates or replaces the raw geneticCode.
 import { calculatePhenotype, MOUSE_POSSIBLE_HET_LOCI } from '../components/GeneticsCalculator';
-import { parseMouseGeneticCode, parseRatGeneticCode, parseHamsterGeneticCode, parseCampbellsGeneticCode, parseRussianDwarfGeneticCode, parseRoborovskiDwarfGeneticCode, parseChineseDwarfGeneticCode } from '../components/GeneticCodeBuilder';
+import { parseMouseGeneticCode, parseRatGeneticCode, parseHamsterGeneticCode, parseCampbellsGeneticCode, parseRussianDwarfGeneticCode, parseRoborovskiDwarfGeneticCode, parseChineseDwarfGeneticCode, parseGerbilGeneticCode, parseMastomysGeneticCode } from '../components/GeneticCodeBuilder';
 import { matchFancyRatPhenotype, RAT_POSSIBLE_HET_LOCI } from '../data/fancyRatPhenotypeRules';
 import { matchSyrianHamsterPhenotype, SYRIAN_HAMSTER_POSSIBLE_HET_LOCI } from '../data/syrianHamsterPhenotypeRules';
 import { matchCampbellsDwarfHamsterPhenotype, CAMPBELLS_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/campbellsDwarfHamsterPhenotypeRules';
 import { matchRussianDwarfHamsterPhenotype, RUSSIAN_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/russianDwarfHamsterPhenotypeRules';
 import { matchRoborovskiDwarfHamsterPhenotype, ROBOROVSKI_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/roborovskiDwarfHamsterPhenotypeRules';
 import { matchChineseDwarfHamsterPhenotype, CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI } from '../data/chineseDwarfHamsterPhenotypeRules';
+import { matchGerbilPhenotype, getGerbilCarriers, GERBIL_POSSIBLE_HET_LOCI } from '../data/gerbilPhenotypeRules';
+import { matchMastomysPhenotype, getMastomysCarriers, MASTOMYS_POSSIBLE_HET_LOCI } from '../data/mastomysPhenotypeRules';
 import { parseBallPythonGeneticCode, matchBallPythonPhenotype, getBallPythonDisplayPhenotype } from '../data/ballPythonPhenotypeRules';
 
 const EMPTY = { phenotype: '', carriers: [], possibleCarriers: [] };
@@ -94,6 +96,26 @@ export function getAnimalPhenotypeDisplay(animal) {
           phenotype: result?.phenotype || '',
           carriers: result?.carriers || [],
           possibleCarriers: possibleHetLabels(animal.possibleHets, CHINESE_DWARF_HAMSTER_POSSIBLE_HET_LOCI)
+        };
+      }
+      case 'Gerbil': {
+        const g = parseGerbilGeneticCode(animal.geneticCode);
+        if (Object.keys(g).length === 0) return EMPTY;
+        const result = matchGerbilPhenotype(g);
+        return {
+          phenotype: result?.phenotype || '',
+          carriers: result?.carriers || [],
+          possibleCarriers: possibleHetLabels(animal.possibleHets, GERBIL_POSSIBLE_HET_LOCI)
+        };
+      }
+      case 'Mastomys': {
+        const g = parseMastomysGeneticCode(animal.geneticCode);
+        if (Object.keys(g).length === 0) return EMPTY;
+        const result = matchMastomysPhenotype(g);
+        return {
+          phenotype: result?.phenotype || '',
+          carriers: result?.carriers || [],
+          possibleCarriers: possibleHetLabels(animal.possibleHets, MASTOMYS_POSSIBLE_HET_LOCI)
         };
       }
       case 'Ball Python': {

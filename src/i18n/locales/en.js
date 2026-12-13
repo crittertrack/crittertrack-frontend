@@ -6193,6 +6193,8 @@ export default {
         russianDwarfHamster: 'Russian Dwarf Hamster',
         roborovskiDwarfHamster: 'Roborovski Dwarf Hamster',
         chineseDwarfHamster: 'Chinese Dwarf Hamster',
+        gerbil: 'Gerbil',
+        mastomys: 'Mastomys',
         ballPython: 'Ball Python',
         loading: 'Loading...',
         resetCalculatorToEmptyState: 'Reset calculator to empty state',

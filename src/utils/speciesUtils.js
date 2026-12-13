@@ -25,6 +25,8 @@ export const getSpeciesDisplayName = (species) => {
         'Campbells Dwarf Hamster': 'Campbells Dwarf Hamsters',
         'Roborovski Dwarf Hamster': 'Roborovski Dwarf Hamsters',
         'Chinese Dwarf Hamster': 'Chinese Dwarf Hamsters',
+        'Gerbil': 'Gerbils',
+        'Mastomys': 'Mastomys',
         'Syrian Hamster': 'Syrian Hamsters',
         'Hamster': 'Hamsters', // Backwards compatibility
         'Guinea Pig': 'Guinea Pigs'
@@ -43,6 +45,8 @@ export const getSpeciesLatinName = (species) => {
         'Campbells Dwarf Hamster': 'Phodopus campbelli',
         'Roborovski Dwarf Hamster': 'Phodopus roborovskii',
         'Chinese Dwarf Hamster': 'Cricetulus griseus',
+        'Gerbil': 'Meriones unguiculatus',
+        'Mastomys': 'Mastomys natalensis',
         'Syrian Hamster': 'Mesocricetus auratus',
         'Guinea Pig': 'Cavia porcellus'
     };
