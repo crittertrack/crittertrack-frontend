@@ -1,21 +1,12 @@
+import i18n from '../i18n';
 // Pure builder for the content of a Budget receipt (no PDF or network code, so it can be
 // unit-tested). receiptPdf.js draws the result.
 
-const TYPE_LABELS = {
-    sale: 'Animal sale',
-    purchase: 'Animal purchase',
-    expense: 'Expense',
-    income: 'Income',
-    gift: 'Gift',
-};
+const TYPE_KEYS = ['sale', 'purchase', 'expense', 'income', 'gift'];
+const typeLabel = (type) => (TYPE_KEYS.includes(type) ? i18n.t(`receipts.types.${type}`) : '');
 
-const CATEGORY_LABELS = {
-    food: 'Food & supplies',
-    housing: 'Housing & bedding',
-    medical: 'Medical & veterinary',
-    equipment: 'Equipment & setup',
-    other: 'Other',
-};
+const CATEGORY_KEYS = ['food', 'housing', 'medical', 'equipment', 'other'];
+const categoryLabel = (category) => (CATEGORY_KEYS.includes(category) ? i18n.t(`receipts.categories.${category}`) : '');
 
 export const formatReceiptAmount = (value, symbol = '$') => {
     const n = Number(value);
@@ -31,35 +22,35 @@ const formatReceiptDate = (value) => {
 
 // Who the money went from and to, from the point of view of the user issuing the receipt.
 export const getReceiptParties = (transaction, issuerName) => {
-    const me = issuerName || 'Seller';
+    const me = issuerName || i18n.t('receipts.seller');
     switch (transaction.type) {
         case 'sale':
-            return { fromLabel: 'Received from', from: transaction.buyer || '', toLabel: 'Issued by', to: me };
+            return { fromLabel: i18n.t('receipts.receivedFrom'), from: transaction.buyer || '', toLabel: i18n.t('receipts.issuedBy'), to: me };
         case 'purchase':
-            return { fromLabel: 'Paid to', from: transaction.seller || '', toLabel: 'Paid by', to: me };
+            return { fromLabel: i18n.t('receipts.paidTo'), from: transaction.seller || '', toLabel: i18n.t('receipts.paidBy'), to: me };
         case 'income':
-            return { fromLabel: 'Received by', from: me, toLabel: '', to: '' };
+            return { fromLabel: i18n.t('receipts.receivedBy'), from: me, toLabel: '', to: '' };
         default:
-            return { fromLabel: 'Paid by', from: me, toLabel: '', to: '' };
+            return { fromLabel: i18n.t('receipts.paidBy'), from: me, toLabel: '', to: '' };
     }
 };
 
 export const buildReceiptContent = ({ transaction, issuerName = '', currencySymbol = '$' }) => {
     const isAnimal = transaction.type === 'sale' || transaction.type === 'purchase';
     const description = isAnimal
-        ? [transaction.animalName, transaction.animalId ? `(${transaction.animalId})` : ''].filter(Boolean).join(' ') || 'Animal'
-        : (transaction.description || TYPE_LABELS[transaction.type] || 'Item');
+        ? [transaction.animalName, transaction.animalId ? `(${transaction.animalId})` : ''].filter(Boolean).join(' ') || i18n.t('receipts.animal')
+        : (transaction.description || typeLabel(transaction.type) || i18n.t('receipts.item'));
 
     const details = [];
-    if (!isAnimal && transaction.category) details.push(['Category', CATEGORY_LABELS[transaction.category] || transaction.category]);
-    if (transaction.litterId) details.push(['Litter', transaction.litterId]);
-    if (transaction.notes) details.push(['Notes', transaction.notes]);
+    if (!isAnimal && transaction.category) details.push([i18n.t('receipts.category'), categoryLabel(transaction.category) || transaction.category]);
+    if (transaction.litterId) details.push([i18n.t('receipts.litter'), transaction.litterId]);
+    if (transaction.notes) details.push([i18n.t('receipts.notes'), transaction.notes]);
 
     return {
-        title: transaction.type === 'sale' || transaction.type === 'income' ? 'Receipt' : 'Payment record',
+        title: transaction.type === 'sale' || transaction.type === 'income' ? i18n.t('receipts.receipt') : i18n.t('receipts.paymentRecord'),
         number: transaction.receiptNumber || '',
         date: formatReceiptDate(transaction.date),
-        typeLabel: TYPE_LABELS[transaction.type] || 'Transaction',
+        typeLabel: typeLabel(transaction.type) || i18n.t('receipts.transaction'),
         description,
         parties: getReceiptParties(transaction, issuerName),
         details,

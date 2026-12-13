@@ -1,5 +1,6 @@
 import React from 'react';
 import { Flame, Gem } from 'lucide-react';
+import i18n from '../i18n';
 
 // Helper function to get donation badge metadata for a user
 export const getDonationBadge = (user) => {
@@ -12,7 +13,7 @@ export const getDonationBadge = (user) => {
         return {
             type: 'diamond',
             icon: <Gem size={16} />,
-            title: 'Monthly Supporter',
+            title: i18n.t('globalSearch.monthlySupporter'),
             className: 'bg-gradient-to-r from-blue-400 to-pink-500 text-white'
         };
     }
@@ -26,7 +27,7 @@ export const getDonationBadge = (user) => {
             return {
                 type: 'gift',
                 icon: <Flame size={16} />,
-                title: 'Recent Supporter',
+                title: i18n.t('globalSearch.recentSupporter'),
                 className: 'bg-gradient-to-r from-green-400 to-blue-500 text-white'
             };
         }

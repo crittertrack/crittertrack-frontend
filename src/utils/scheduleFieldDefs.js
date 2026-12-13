@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // Canonical Grooming/Special Care & Training schedule field defs ({ lastDoneDate, frequencyDays }
 // shape) — single source shared by AnimalList's Feeding & Care tab UI and the global
 // NotificationBar's overdue-schedule alert computation, so the two never drift apart.
@@ -23,3 +24,6 @@ export const TRAINING_SCHEDULE_DEFS = [
     { key: 'reactivityTrainingSchedule', label: 'Reactivity Training' },
     { key: 'flightRiskTrainingSchedule', label: 'Flight Risk Training' },
 ];
+
+// Localized label for a schedule definition (falls back to the English label).
+export const getScheduleLabel = (def) => i18n.t(`feedingCare.scheduleLabels.${def.key}`, { defaultValue: def.label });

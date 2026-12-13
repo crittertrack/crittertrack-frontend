@@ -7,7 +7,7 @@ import {
     Scissors, Dumbbell, HeartPulse, Filter, ChevronDown,
 } from 'lucide-react';
 import { parseLocalDate } from '../../utils/dateFormatter';
-import { GROOMING_SCHEDULE_DEFS, TRAINING_SCHEDULE_DEFS } from '../../utils/scheduleFieldDefs';
+import { GROOMING_SCHEDULE_DEFS, TRAINING_SCHEDULE_DEFS, getScheduleLabel } from '../../utils/scheduleFieldDefs';
 import { getUserKey } from '../../utils/userKey';
 import InfoButton from '../shared/InfoButton';
 import { useTranslation } from 'react-i18next';
@@ -308,7 +308,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             const dn = nextDueDate(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays);
             if (dn) addAnimalEvent(dn, 'grooming', {
                 ...a,
-                _calLabel: def.label,
+                _calLabel: getScheduleLabel(def),
                 _calDetail: a.name || a.id_public,
                 _calSubject: '',
             });
@@ -318,7 +318,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             const dn = nextDueDate(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays);
             if (dn) addAnimalEvent(dn, 'training', {
                 ...a,
-                _calLabel: def.label,
+                _calLabel: getScheduleLabel(def),
                 _calDetail: a.name || a.id_public,
                 _calSubject: '',
             });

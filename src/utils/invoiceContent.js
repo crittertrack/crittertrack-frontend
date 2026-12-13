@@ -1,6 +1,7 @@
+import i18n from '../i18n';
 import { buildReceiptContent } from './receiptContent';
 
-const STATUS_LABELS = { paid: 'Paid', partial: 'Partially paid', unpaid: 'Unpaid' };
+const statusLabel = (status) => i18n.t(`receipts.status.${status}`);
 
 // Same rules as the server (utils/paymentStatus.js): a deposit only counts once it is marked done,
 // recorded payments are added to it, and the total is never more than the price.
@@ -17,17 +18,17 @@ export const buildInvoiceContent = ({ transaction, issuerName, currencySymbol })
     else if (totalPaid <= 0) status = 'unpaid';
 
     // An invoice asks the buyer to pay, so it says "Billed to" rather than "Received from".
-    const parties = transaction.type === 'sale' ? { ...base.parties, fromLabel: 'Billed to' } : base.parties;
+    const parties = transaction.type === 'sale' ? { ...base.parties, fromLabel: i18n.t('receipts.billedTo') } : base.parties;
     const fallbackName = transaction.animalId ? `invoice-${transaction.animalId}` : 'invoice';
     return {
         ...base,
-        title: 'Invoice',
+        title: i18n.t('receipts.invoice'),
         parties,
         payments,
         totalPaid: `${currencySymbol}${totalPaid.toFixed(2)}`,
         balanceDue: `${currencySymbol}${balance.toFixed(2)}`,
         status,
-        statusLabel: STATUS_LABELS[status],
+        statusLabel: statusLabel(status),
         filename: `${transaction.receiptNumber || fallbackName}.pdf`,
     };
 };

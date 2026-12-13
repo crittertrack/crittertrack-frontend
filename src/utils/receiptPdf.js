@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { buildReceiptContent } from './receiptContent';
 
 // Draws a simple one-page A5 receipt and returns it as a PDF Blob.
@@ -16,7 +17,7 @@ export const generateReceiptPdf = async ({ transaction, issuerName, currencySymb
     doc.text(content.title, left, y);
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    if (content.number) doc.text(`No. ${content.number}`, right, y, { align: 'right' });
+    if (content.number) doc.text(i18n.t('receipts.number', { number: content.number }), right, y, { align: 'right' });
     y += 7;
     if (content.date) doc.text(content.date, left, y);
     doc.text(content.typeLabel, right, y, { align: 'right' });
@@ -39,8 +40,8 @@ export const generateReceiptPdf = async ({ transaction, issuerName, currencySymb
     y += 4;
 
     doc.setFont('helvetica', 'bold');
-    doc.text('Description', left, y);
-    doc.text('Amount', right, y, { align: 'right' });
+    doc.text(i18n.t('receipts.description'), left, y);
+    doc.text(i18n.t('receipts.amount'), right, y, { align: 'right' });
     y += 2;
     doc.line(left, y, right, y);
     y += 6;
@@ -62,7 +63,7 @@ export const generateReceiptPdf = async ({ transaction, issuerName, currencySymb
     y += 8;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
-    doc.text('Total', left, y);
+    doc.text(i18n.t('receipts.total'), left, y);
     doc.text(content.total, right, y, { align: 'right' });
 
     return { blob: doc.output('blob'), filename: content.filename };

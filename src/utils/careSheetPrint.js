@@ -1,4 +1,8 @@
+import i18n from '../i18n';
 import { getLocalizedSpeciesName } from './speciesUtils';
+
+const tt = (key, options) => i18n.t(`careSheetDoc.${key}`, options);
+const unitLabel = (unit) => (unit ? i18n.t(`careSheetDoc.units.${String(unit).toLowerCase()}`, { defaultValue: String(unit) }) : '');
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;',
@@ -37,11 +41,11 @@ const medicationLabel = (record) => {
     const details = [
         record.dose || record.dosage,
         record.intervalValue && record.intervalUnit
-            ? `every ${record.intervalValue} ${record.intervalUnit}`
+            ? tt('every', { value: record.intervalValue, unit: unitLabel(record.intervalUnit) })
             : record.frequency,
         record.reason,
         record.notes,
-        record.stopDate ? `through ${formatDate(record.stopDate)}` : '',
+        record.stopDate ? tt('through', { date: formatDate(record.stopDate) }) : '',
     ].filter(Boolean);
     return [name, ...details].join(' — ');
 };
@@ -59,12 +63,12 @@ const activeMedications = (animal) => {
 
 const taskLabel = (task) => {
     const schedule = task.frequencyDays
-        ? `every ${task.frequencyDays} day${task.frequencyDays === 1 ? '' : 's'}`
+        ? tt('everyDays', { count: Number(task.frequencyDays) })
         : '';
     return [task.taskName, schedule, task.notes].filter(Boolean).join(' — ');
 };
 
-const formatAnimalName = (animal) => [animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ') || 'Unnamed animal';
+const formatAnimalName = (animal) => [animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ') || tt('unnamed');
 
 const animalSections = (animal, enclosureInfo) => {
     const dietSupplies = parseRecords(animal.dietSupplies).map(item =>
@@ -76,65 +80,65 @@ const animalSections = (animal, enclosureInfo) => {
     const careTasks = parseRecords(animal.animalCareTasks).map(taskLabel).filter(Boolean);
     const medications = activeMedications(animal).map(medicationLabel).filter(Boolean);
     const allergies = parseRecords(animal.allergies).map(item =>
-        [item.allergen || item.name, item.reaction ? `Reaction: ${item.reaction}` : '', item.notes].filter(Boolean).join(' — ')
+        [item.allergen || item.name, item.reaction ? tt('reaction', { reaction: item.reaction }) : '', item.notes].filter(Boolean).join(' — ')
     ).filter(Boolean);
     const conditions = parseRecords(animal.medicalConditions).map(item =>
         [item.condition || item.name, item.severity, item.notes].filter(Boolean).join(' — ')
     ).filter(Boolean);
 
     return [
-        makeSection('Feeding & Water', [
-            ['Diet', animal.dietType],
-            ['Schedule', animal.feedingSchedule],
-            ['Portion', animal.portionSize],
-            ['Method', animal.feedingMethod],
-            ['Feeding location', animal.feedingLocation],
-            ['Water access', animal.waterAccess],
-            ['Diet supplies', dietSupplies.length ? dietSupplies.join('; ') : ''],
-            ['Supplements', animal.supplements],
-            ['Supplement details', supplements.length ? supplements.join('; ') : ''],
-            ['Dietary restrictions', animal.dietaryRestrictions],
-            ['Dietary preferences', animal.dietaryPreferences],
-            ['Feeding notes', animal.feedingBehaviorNotes],
+        makeSection(tt('s.feeding'), [
+            [tt('f.diet'), animal.dietType],
+            [tt('f.schedule'), animal.feedingSchedule],
+            [tt('f.portion'), animal.portionSize],
+            [tt('f.method'), animal.feedingMethod],
+            [tt('f.feedingLocation'), animal.feedingLocation],
+            [tt('f.waterAccess'), animal.waterAccess],
+            [tt('f.dietSupplies'), dietSupplies.length ? dietSupplies.join('; ') : ''],
+            [tt('f.supplements'), animal.supplements],
+            [tt('f.supplementDetails'), supplements.length ? supplements.join('; ') : ''],
+            [tt('f.dietaryRestrictions'), animal.dietaryRestrictions],
+            [tt('f.dietaryPreferences'), animal.dietaryPreferences],
+            [tt('f.feedingNotes'), animal.feedingBehaviorNotes],
         ]),
-        makeSection('Daily & Routine Care', [
-            ['Special care needs', animal.specialCareNeeds],
-            ['Additional requirements', animal.additionalSpecialRequirements],
-            ['Care tasks', careTasks.length ? careTasks.join('; ') : ''],
-            ['Exercise', animal.exerciseRequirements],
-            ['Grooming', animal.groomingNeeds],
-            ['Cleaning schedule', animal.spotCleaningFrequency || animal.deepCleaningFrequency
-                ? [animal.spotCleaningFrequency && `Spot clean: ${animal.spotCleaningFrequency}`, animal.deepCleaningFrequency && `Deep clean: ${animal.deepCleaningFrequency}`].filter(Boolean).join('; ')
+        makeSection(tt('s.routine'), [
+            [tt('f.specialCare'), animal.specialCareNeeds],
+            [tt('f.additionalReq'), animal.additionalSpecialRequirements],
+            [tt('f.careTasks'), careTasks.length ? careTasks.join('; ') : ''],
+            [tt('f.exercise'), animal.exerciseRequirements],
+            [tt('f.grooming'), animal.groomingNeeds],
+            [tt('f.cleaningSchedule'), animal.spotCleaningFrequency || animal.deepCleaningFrequency
+                ? [animal.spotCleaningFrequency && tt('spotClean', { value: animal.spotCleaningFrequency }), animal.deepCleaningFrequency && tt('deepClean', { value: animal.deepCleaningFrequency })].filter(Boolean).join('; ')
                 : ''],
-            ['Handling', animal.handlingTolerance],
-            ['Behavior notes', [animal.temperament, animal.behavioralIssues, animal.reactivityNotes, animal.escapeBehavior].filter(Boolean).join('; ')],
-            ['Environment notes', animal.environmentNotes],
+            [tt('f.handling'), animal.handlingTolerance],
+            [tt('f.behavior'), [animal.temperament, animal.behavioralIssues, animal.reactivityNotes, animal.escapeBehavior].filter(Boolean).join('; ')],
+            [tt('f.environmentNotes'), animal.environmentNotes],
         ]),
-        makeSection('Health & Medication', [
-            ['Health status', animal.healthStatusOverride || animal.healthStatus],
-            ['Medications', medications.length ? medications.join('; ') : ''],
-            ['Allergies', allergies.length ? allergies.join('; ') : ''],
-            ['Medical conditions', conditions.length ? conditions.join('; ') : ''],
-            ['Quarantine', animal.quarantineStatus?.active
-                ? [animal.quarantineStatus.reason, animal.quarantineStatus.endDate && `Until ${formatDate(animal.quarantineStatus.endDate)}`].filter(Boolean).join('; ') || 'Active'
+        makeSection(tt('s.health'), [
+            [tt('f.healthStatus'), animal.healthStatusOverride || animal.healthStatus],
+            [tt('f.medications'), medications.length ? medications.join('; ') : ''],
+            [tt('f.allergies'), allergies.length ? allergies.join('; ') : ''],
+            [tt('f.conditions'), conditions.length ? conditions.join('; ') : ''],
+            [tt('f.quarantine'), animal.quarantineStatus?.active
+                ? [animal.quarantineStatus.reason, animal.quarantineStatus.endDate && tt('until', { date: formatDate(animal.quarantineStatus.endDate) })].filter(Boolean).join('; ') || tt('active')
                 : ''],
-            ['Primary veterinarian', animal.primaryVet],
+            [tt('f.vet'), animal.primaryVet],
         ]),
-        makeSection('Housing & Environment', [
-            ['Assigned enclosure', enclosureInfo?.name],
-            ['Housing type', animal.housingType],
-            ['Bedding / substrate', enclosureInfo?.bedding || animal.bedding],
-            ['Temperature', enclosureInfo?.tempMin != null || enclosureInfo?.tempMax != null
+        makeSection(tt('s.housing'), [
+            [tt('f.enclosure'), enclosureInfo?.name],
+            [tt('f.housingType'), animal.housingType],
+            [tt('f.bedding'), enclosureInfo?.bedding || animal.bedding],
+            [tt('f.temperature'), enclosureInfo?.tempMin != null || enclosureInfo?.tempMax != null
                 ? `${enclosureInfo.tempMin ?? '?'}–${enclosureInfo.tempMax ?? '?'}°${enclosureInfo.temperatureUnit || 'C'}`
                 : animal.temperatureRange],
-            ['Humidity', enclosureInfo?.humidityMin != null || enclosureInfo?.humidityMax != null
+            [tt('f.humidity'), enclosureInfo?.humidityMin != null || enclosureInfo?.humidityMax != null
                 ? `${enclosureInfo.humidityMin ?? '?'}–${enclosureInfo.humidityMax ?? '?'}%`
                 : animal.humidity],
-            ['Lighting', enclosureInfo?.lightsOnTime && enclosureInfo?.lightsOffTime
+            [tt('f.lighting'), enclosureInfo?.lightsOnTime && enclosureInfo?.lightsOffTime
                 ? `${enclosureInfo.lightsOnTime}–${enclosureInfo.lightsOffTime}`
                 : animal.lighting || enclosureInfo?.lightingType],
-            ['Enrichment', enclosureInfo?.enrichment || animal.enrichment],
-            ['Other enclosure notes', enclosureInfo?.notes],
+            [tt('f.enrichment'), enclosureInfo?.enrichment || animal.enrichment],
+            [tt('f.otherNotes'), enclosureInfo?.notes],
         ]),
     ].filter(section => section.items.length > 0);
 };
@@ -142,46 +146,46 @@ const animalSections = (animal, enclosureInfo) => {
 const enclosureSections = (enclosure) => {
     const tasks = parseRecords(enclosure.cleaningTasks).map(task => {
         const supplies = parseRecords(task.assignedSupplies).map(supply =>
-            `${supply.quantity ?? 1}${supply.unit ? ` ${supply.unit}` : ''} × ${supply.supplyName || supply.name || 'supply'}`
+            `${supply.quantity ?? 1}${supply.unit ? ` ${supply.unit}` : ''} × ${supply.supplyName || supply.name || tt('supply')}`
         );
         return [
             task.type,
             task.taskName,
-            task.frequency ? `every ${task.frequency} ${task.frequencyUnit || 'days'}` : '',
-            task.lastDoneDate ? `last done ${formatDate(task.lastDoneDate)}` : '',
-            supplies.length ? `supplies: ${supplies.join(', ')}` : '',
+            task.frequency ? tt('every', { value: task.frequency, unit: unitLabel(task.frequencyUnit || 'days') }) : '',
+            task.lastDoneDate ? tt('lastDone', { date: formatDate(task.lastDoneDate) }) : '',
+            supplies.length ? tt('suppliesList', { list: supplies.join(', ') }) : '',
             task.notes,
         ].filter(Boolean).join(' — ');
     }).filter(Boolean);
 
     return [
-        makeSection('Enclosure Details', [
-            ['Type', enclosure.enclosureType],
-            ['Purpose', enclosure.purposeDescription || enclosure.purpose],
-            ['Location', enclosure.locationName || enclosure.location],
-            ['Capacity', enclosure.capacity],
-            ['Dimensions', enclosure.dimensions
+        makeSection(tt('s.enclosure'), [
+            [tt('f.type'), enclosure.enclosureType],
+            [tt('f.purpose'), enclosure.purposeDescription || enclosure.purpose],
+            [tt('f.location'), enclosure.locationName || enclosure.location],
+            [tt('f.capacity'), enclosure.capacity],
+            [tt('f.dimensions'), enclosure.dimensions
                 ? [enclosure.dimensions.length, enclosure.dimensions.width, enclosure.dimensions.height].filter(value => value != null).join(' × ') +
                   (enclosure.dimensions.unit ? ` ${enclosure.dimensions.unit}` : '')
                 : ''],
-            ['Suitable species', Array.isArray(enclosure.speciesLabels) ? enclosure.speciesLabels.map(getLocalizedSpeciesName).join(', ') : ''],
+            [tt('f.species'), Array.isArray(enclosure.speciesLabels) ? enclosure.speciesLabels.map(getLocalizedSpeciesName).join(', ') : ''],
         ]),
-        makeSection('Environment & Setup', [
-            ['Temperature', enclosure.tempMin != null || enclosure.tempMax != null
+        makeSection(tt('s.setup'), [
+            [tt('f.temperature'), enclosure.tempMin != null || enclosure.tempMax != null
                 ? `${enclosure.tempMin ?? '?'}–${enclosure.tempMax ?? '?'}°${enclosure.temperatureUnit || 'C'}`
                 : ''],
-            ['Humidity', enclosure.humidityMin != null || enclosure.humidityMax != null
+            [tt('f.humidity'), enclosure.humidityMin != null || enclosure.humidityMax != null
                 ? `${enclosure.humidityMin ?? '?'}–${enclosure.humidityMax ?? '?'}%`
                 : ''],
-            ['Lighting schedule', enclosure.lightsOnTime && enclosure.lightsOffTime
+            [tt('f.lightingSchedule'), enclosure.lightsOnTime && enclosure.lightsOffTime
                 ? `${enclosure.lightsOnTime}–${enclosure.lightsOffTime}`
                 : enclosure.lightingSchedule || ''],
-            ['Lighting type', enclosure.lightingType],
-            ['Bedding / substrate', enclosure.bedding],
-            ['Enrichment', enclosure.enrichment],
-            ['Notes', enclosure.notes],
+            [tt('f.lightingType'), enclosure.lightingType],
+            [tt('f.bedding'), enclosure.bedding],
+            [tt('f.enrichment'), enclosure.enrichment],
+            [tt('f.notes'), enclosure.notes],
         ]),
-        makeSection('Cleaning & Maintenance Tasks', [['Tasks', tasks.length ? tasks.join('; ') : '']]),
+        makeSection(tt('s.cleaning'), [[tt('f.tasks'), tasks.length ? tasks.join('; ') : '']]),
     ].filter(section => section.items.length > 0);
 };
 
@@ -208,7 +212,7 @@ const renderAnimalOccupants = (animals = []) => animals.map(animal => {
     const details = animalSections(animal, null)
         .map(section => ({
             ...section,
-            items: section.items.filter(([label]) => label !== 'Health status'),
+            items: section.items.filter(([label]) => label !== tt('f.healthStatus')),
         }))
         .filter(section => section.items.length > 0);
     return `
@@ -223,7 +227,7 @@ const renderAnimalOccupants = (animals = []) => animals.map(animal => {
 export const buildAnimalCareSheet = (animal, enclosureInfo) => {
     const name = formatAnimalName(animal);
     return {
-        title: `Care Sheet — ${name}`,
+        title: tt('title', { name }),
         subtitle: [animal.species, animal.id_public, animal.gender, animal.status].filter(Boolean).join(' · '),
         sections: animalSections(animal, enclosureInfo),
         occupants: '',
@@ -231,7 +235,7 @@ export const buildAnimalCareSheet = (animal, enclosureInfo) => {
 };
 
 export const buildEnclosureCareSheet = (enclosure, animals = []) => ({
-    title: `Care Sheet — ${enclosure.name || 'Enclosure'}`,
+    title: tt('title', { name: enclosure.name || tt('enclosureFallback') }),
     subtitle: [enclosure.enclosureType, enclosure.locationName || enclosure.location].filter(Boolean).join(' · '),
     sections: enclosureSections(enclosure),
     occupants: renderAnimalOccupants(animals),
@@ -239,7 +243,7 @@ export const buildEnclosureCareSheet = (enclosure, animals = []) => ({
 
 export const buildCareSheetHtml = ({ title, subtitle, sections, occupants = '' }) => `
 <!doctype html>
-<html>
+<html lang="${escapeHtml(i18n.resolvedLanguage || 'en')}">
 <head>
     <meta charset="utf-8">
     <title>${escapeHtml(title)}</title>
@@ -279,26 +283,26 @@ export const buildCareSheetHtml = ({ title, subtitle, sections, occupants = '' }
     <header>
         <h1>${escapeHtml(title)}</h1>
         ${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}
-        <p class="generated">Prepared ${escapeHtml(new Date().toLocaleString())} · CritterTrack</p>
+        <p class="generated">${escapeHtml(tt('prepared', { date: new Date().toLocaleString() }))}</p>
     </header>
     ${renderSections(sections)}
-    ${occupants ? `<section><h2>Animals in this Enclosure</h2>${occupants}</section>` : ''}
+    ${occupants ? `<section><h2>${escapeHtml(tt('s.occupants'))}</h2>${occupants}</section>` : ''}
     <section class="checklist">
-        <h2>Caregiver Checklist</h2>
+        <h2>${escapeHtml(tt('checklistTitle'))}</h2>
         <div class="checklist-grid">
-            ${['Food provided as directed', 'Fresh water checked / refreshed', 'Medication given as directed', 'Enclosure secure and clean', 'Animals checked and accounted for', 'Concerns recorded for owner'].map(item => `<div class="check"><span class="box"></span><span>${escapeHtml(item)}</span></div>`).join('')}
+            ${['food', 'water', 'medication', 'enclosure', 'animals', 'concerns'].map(k => tt(`checklist.${k}`)).map(item => `<div class="check"><span class="box"></span><span>${escapeHtml(item)}</span></div>`).join('')}
         </div>
     </section>
     <section class="write-lines">
-        <h2>Caregiver & Emergency Contacts</h2>
-        <p>Owner / primary contact: _____________________________________  Phone: _________________________</p>
-        <p>Veterinarian / emergency clinic: _____________________________  Phone: _________________________</p>
-        <p>Emergency instructions:</p>
+        <h2>${escapeHtml(tt('contactsTitle'))}</h2>
+        <p>${escapeHtml(tt('ownerContact'))} _____________________________________  ${escapeHtml(tt('phone'))} _________________________</p>
+        <p>${escapeHtml(tt('vet'))} _____________________________  ${escapeHtml(tt('phone'))} _________________________</p>
+        <p>${escapeHtml(tt('emergency'))}</p>
         <div class="line"></div><div class="line"></div>
-        <p>Care notes / observations:</p>
+        <p>${escapeHtml(tt('careNotes'))}</p>
         <div class="line"></div><div class="line"></div>
     </section>
-    <footer>This sheet reflects information recorded in CritterTrack when printed. Confirm current instructions and medication directions with the animal's owner.</footer>
+    <footer>${escapeHtml(tt('footer'))}</footer>
     <script>window.onload = () => { window.focus(); window.print(); };</script>
 </body>
 </html>
@@ -306,7 +310,7 @@ export const buildCareSheetHtml = ({ title, subtitle, sections, occupants = '' }
 
 export const printCareSheet = (sheet) => {
     const printWindow = window.open('', '_blank');
-    if (!printWindow) throw new Error('Allow pop-ups to print the care sheet.');
+    if (!printWindow) throw new Error(tt('popupBlocked'));
     printWindow.opener = null;
     printWindow.document.write(buildCareSheetHtml(sheet));
     printWindow.document.close();

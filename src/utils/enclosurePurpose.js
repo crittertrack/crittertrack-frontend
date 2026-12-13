@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // Canonical enclosure "purpose" options.
 //
 // This list used to be duplicated inline in every enclosure form and had drifted out of sync
@@ -35,7 +36,7 @@ export const normalizeEnclosurePurpose = (value) => {
 /** Human-readable label for a stored purpose, e.g. 'quarantine' -> 'Quarantine'. */
 export const getEnclosurePurposeLabel = (value) => {
     const normalized = normalizeEnclosurePurpose(value);
-    return ENCLOSURE_PURPOSE_OPTIONS.find((o) => o.value === normalized)?.label ?? 'General';
+    return i18n.t(`enclosures.purposes.${normalized}`, { defaultValue: ENCLOSURE_PURPOSE_OPTIONS.find((o) => o.value === normalized)?.label ?? 'General' });
 };
 
 export const isHealthEnclosurePurpose = (value) =>
