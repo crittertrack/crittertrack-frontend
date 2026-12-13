@@ -3151,6 +3151,8 @@ export default {
         truncated: 'Il y a plus de correspondances que ce qui peut être affiché. Affinez votre recherche.',
         noResults: 'Aucun animal avec une correspondance dans son pedigree.',
         closest: 'Correspondance la plus proche',
+        expand: 'Afficher les correspondances',
+        collapse: 'Masquer les correspondances',
         moreMatches: '+ {{count}} autre(s) correspondance(s)',
         gen: {
             self: 'Cet animal',

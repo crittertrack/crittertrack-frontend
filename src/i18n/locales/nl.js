@@ -3151,6 +3151,8 @@
         truncated: 'Er zijn meer resultaten dan getoond kunnen worden. Verfijn je zoekopdracht.',
         noResults: 'Geen dieren gevonden met een overeenkomst in hun stamboom.',
         closest: 'Dichtstbijzijnde overeenkomst',
+        expand: 'Overeenkomsten tonen',
+        collapse: 'Overeenkomsten verbergen',
         moreMatches: '+ {{count}} andere overeenkomst(en)',
         gen: {
             self: 'Dit dier',

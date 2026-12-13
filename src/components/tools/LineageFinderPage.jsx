@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, X, Loader2, User, PawPrint, Network } from 'lucide-react';
+import { Search, X, Loader2, User, PawPrint, Network, ChevronRight, ChevronDown } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
 import InfoButton from '../shared/InfoButton';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
@@ -106,6 +106,13 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [data, setData] = useState(null);
+    const [expanded, setExpanded] = useState(() => new Set()); // result ids whose matches are shown
+
+    const toggleExpanded = (id) => setExpanded((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id); else next.add(id);
+        return next;
+    });
 
     const fetchBreeders = useCallback(async (q) => {
         const res = await apiClient.get('/public/profiles/search', { params: { query: q, limit: 8 } });
@@ -139,6 +146,7 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
         setLoading(true);
         setError('');
         setData(null);
+        setExpanded(new Set()); // every new search starts collapsed
         try {
             const params = { scope, generations };
             if (mode === 'breeder') {
@@ -305,6 +313,16 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
                                     <div>
                                         <button
                                             type="button"
+                                            onClick={() => toggleExpanded(r.id_public)}
+                                            aria-expanded={expanded.has(r.id_public)}
+                                            aria-label={expanded.has(r.id_public) ? t('lineageFinder.collapse') : t('lineageFinder.expand')}
+                                            title={expanded.has(r.id_public) ? t('lineageFinder.collapse') : t('lineageFinder.expand')}
+                                            className="inline-flex align-middle mr-1 p-0.5 rounded text-gray-500 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover"
+                                        >
+                                            {expanded.has(r.id_public) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                                        </button>
+                                        <button
+                                            type="button"
                                             onClick={() => onViewAnimal && onViewAnimal(r)}
                                             className="font-semibold text-gray-900 dark:text-dark-text hover:underline text-left"
                                         >
@@ -318,7 +336,8 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
                                         {t('lineageFinder.closest')}: {relationLabel(r.closestGeneration, data.scope === 'global')}
                                     </span>
                                 </div>
-                                <ul className="mt-2 space-y-1 text-sm text-gray-700 dark:text-dark-text-secondary">
+                                {expanded.has(r.id_public) && (
+                                <ul className="mt-2 ml-6 space-y-1 text-sm text-gray-700 dark:text-dark-text-secondary">
                                     {r.matches.map((m) => (
                                         <li key={m.id_public} className="flex flex-wrap items-center gap-x-2">
                                             <span className="text-xs px-1.5 rounded bg-gray-100 dark:bg-dark-surface">{relationLabel(m.generation, data.scope === 'global')}</span>
@@ -330,6 +349,7 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
                                         <li className="text-xs text-gray-500 dark:text-dark-text-muted">{t('lineageFinder.moreMatches', { count: r.matchCount - r.matches.length })}</li>
                                     )}
                                 </ul>
+                                )}
                             </li>
                         ))}
                     </ul>

@@ -3154,6 +3154,8 @@ export default {
         truncated: 'There are more matches than can be shown. Narrow your search to see the rest.',
         noResults: 'No animals found with a match in their pedigree.',
         closest: 'Closest match',
+        expand: 'Show matches',
+        collapse: 'Hide matches',
         moreMatches: '+ {{count}} more match(es)',
         gen: {
             self: 'This animal',
