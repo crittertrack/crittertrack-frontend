@@ -20,7 +20,7 @@ const MorningstarPage = ({ API_BASE_URL }) => {
                             Morningstar
                         </h1>
                         <p className="text-gray-600 dark:text-dark-text-secondary mt-1">
-                            Morningstar resources and tools coming soon.
+                            Morningstar resources and tools coming soon. TESTING
                         </p>
                     </div>
                 </div>
