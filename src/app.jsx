@@ -1797,6 +1797,7 @@ if (!isPublicRoute) {
                                 <BookOpen size={16} className="mr-1" /> {t('auth.resources')}
                             </button>
                             <button 
+                                onClick={() => navigate('/morningstar')}
                                 className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                             >
                                 <BookOpen size={16} className="mr-1" /> Morningstar
