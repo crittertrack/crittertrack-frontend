@@ -766,6 +766,11 @@ export function AppRoutes({
       } />
 
       {/* Resources Page  public, unauthenticated route */}
+
+      {/* Morningstar Page  public, unauthenticated route */}
+      <Route path="/morningstar" element={<MorningstarPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
+
+      {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
       
 

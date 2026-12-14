@@ -5837,6 +5837,7 @@
             supportCrittertrackOnKoFi: 'Steun CritterTrack op Ko-fi! Met jouw steun kunnen we naar iOS!',
             reportABugOrIssue: 'Een bug of probleem melden',
             helpfulResources: 'Handige bronnen',
+            morningstarResources: 'Morgenrood Resources',
             seeAllSupporters: 'Alle supporters bekijken',
         },
     },

@@ -5840,6 +5840,7 @@ export default {
             supportCrittertrackOnKoFi: 'Support CritterTrack on Ko-fi! Your support can bring us to iOS!',
             reportABugOrIssue: 'Report a Bug or Issue',
             helpfulResources: 'Helpful Resources',
+            morningstarResources: 'Morningstar Resources',
             seeAllSupporters: 'See All Supporters',
         },
     },
