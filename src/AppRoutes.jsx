@@ -26,7 +26,6 @@ const BulkAnimalCreatePage = lazy(() => import('./components/AnimalForm/BulkAnim
 
 const HelpCenterPage = lazy(() => import('./components/tools/HelpCenterPage'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
-const MorningstarPage = lazy(() => import('./components/tools/MorningstarPage'));
 const SuppliesPage = lazy(() => import('./components/SuppliesPage'));
 const ReservationsPage = lazy(() => import('./components/ReservationsPage'));
 
@@ -765,11 +764,6 @@ export function AppRoutes({
           showModalMessage={showModalMessage}
         />
       } />
-
-      {/* Resources Page  public, unauthenticated route */}
-
-      {/* Morningstar Page  public, unauthenticated route */}
-      <Route path="/morningstar" element={<MorningstarPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
 
       {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
