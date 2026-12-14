@@ -22,10 +22,14 @@ import Contact from './Contact';
 
 const menuItems = [
   { label: 'Home', href: '/', icon: <Home size={16} />, children: null },
-  { label: 'About me', href: '/about-me', icon: <User size={16} />, children: null },
-  { label: 'Adoption process', href: '/adoption-process', icon: <UserPlus size={16} />, children: null },
   {
-    label: 'Our breeding', href: '#', icon: <PawPrint size={16} />,
+    label: 'About', href: '#', icon: <User size={16} />,
+    children: [
+      { label: 'About me', href: '/about-me' },
+      { label: 'Adoption process', href: '/adoption-process' },
+    ],
+  },
+  { label: 'Our breeding', href: '#', icon: <PawPrint size={16} />,
     children: [
       { label: 'Breeding objectives', href: '/breeding-objectives' },
       { label: 'Breeding lines', href: '/breeding-lines' },
