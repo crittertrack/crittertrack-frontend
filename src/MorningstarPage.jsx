@@ -38,7 +38,7 @@ const MorningstarPage = () => {
                 {/* First image placeholder */}
                 <div className="h-64 w-full bg-gray-200 dark:bg-gray-700 rounded-t-lg mb-6 flex items-center justify-center">
                     <div className="text-gray-400 dark:text-gray-500 text-sm">
-                        <img src="/placeholder-morningstar1.jpg" alt="Morningstar header image" className="max-w-full max-h-full object-cover" />
+                        <img src="/mouserymorningstar-logo.jpg" alt="Mousery Morningstar logo" className="max-w-full max-h-full object-contain" />
                         <br />
                         <span>Image placeholder 1</span>
                     </div>
@@ -49,7 +49,7 @@ const MorningstarPage = () => {
                 {/* Second image placeholder */}
                 <div className="h-64 w-full bg-gray-200 dark:bg-gray-700 rounded-b-lg mb-8 flex items-center justify-center">
                     <div className="text-gray-400 dark:text-gray-500 text-sm">
-                        <img src="/placeholder-morningstar2.jpg" alt="Morningstar secondary image" className="max-w-full max-h-full object-cover" />
+                        <img src="/showcase-image.png" alt="Morningstar showcase image" className="max-w-full max-h-full object-contain" />
                         <br />
                         <span>Image placeholder 2</span>
                     </div>
@@ -58,7 +58,11 @@ const MorningstarPage = () => {
 
             {/* Main content */}
             <div className="w-full max-w-2xl text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-                <p dangerouslySetInnerHTML={{ __html: `
+                <p>Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding and keeping of fancy mice.</p>
+                        <div className="bg-white p-6 rounded border border-gray-300 dark:border-dark-border">
+                          <p>
+                          Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding and keeping of fancy mice.
+                        </p>````={{ __html: `
                     <p>
                         Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding and keeping of fancy mice.
                     </p>
@@ -73,55 +77,10 @@ const MorningstarPage = () => {
                     </p>
                     <p>
                         Thank you for visiting Mousery Morningstar!
+                      </div>
                     </p>
-                ` }} />
+                ` }}
             </div>
-
- {/* Breeding Lines section */}
-            <div className="w-full mb-12 pt-8 border-t border-gray-200 dark:border-dark-border">
-                <h2 className="text-xl font-medium text-gray-600 dark:text-dark-text mb-6">
-                    Breeding Lines
-                </h2>
-                <div className="grid md:grid-cols-2 gap-6">
-                    <div className="bg-white dark:bg-dark-card-bg rounded-lg p-6 shadow-sm">
-                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-3">Sample Line 1</h3>
-                        <div className="grid grid-cols-2 gap-4 text-gray-600 dark:text-gray-300 text-sm">
-                            <div>
-                                <strong>Origins:</strong> Originated from European fancy mouse lines, contributed by various breeders
-                            </div>
-                            <div>
-                                <strong>Background:</strong> Wide variety of coat colours including Agouti, Black, and Blue
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4 text-gray-600 dark:text-gray-300 text-sm">
-                            <div>
-                                <strong>Breeding focus:</strong> Establishing healthy temperament and diverse colour patterns
-                            </div>
-                            <div>
-                                <strong>Development:</strong> Developed over 3 generations with selective breeding for type and colour
-                            </div>
-                        </div>
-                    </div>
-                    <div className="bg-white dark:bg-dark-card-bg rounded-lg p-6 shadow-sm">
-                        <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-3">Sample Line 2</h3>
-                        <div className="grid grid-cols-2 gap-4 text-gray-600 dark:text-gray-300 text-sm">
-                            <div>
-                                <strong>Origins:</strong> Imported lines from Netherlands and Germany
-                            </div>
-                            <div>
-                                <strong>Background:</strong> Focus on specific colour varieties and genetic traits
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4 text-gray-600 dark:text-gray-300 text-sm">
-                            <div>
-                                <strong>Breeding focus:</strong> Preserving rare colour patterns while maintaining health
-                            </div>
-                            <div>
-                                <strong>Development:</strong> Established 2023, line stabilized after 5 generations
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
              {/* Menu section - visible at the bottom */}
