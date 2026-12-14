@@ -1705,12 +1705,6 @@ if (!isPublicRoute) {
                             >
                                 <LogIn size={18} className="mr-1" /> {t('auth.login')}
                             </button>
-                            <button
-                                onClick={() => navigate('/resources')}
-                                className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
-                            >
-                                <BookOpen size={18} className="mr-1" /> {t('tools.helpfulResources')}
-                            </button>
                         </div>
                     </header>
 

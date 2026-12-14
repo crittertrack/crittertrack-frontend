@@ -161,6 +161,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                         {t('tools.suggestAResource')}
                     </button>
                 )}
+
             </div>
 
             {authToken && showSuggestForm && (
