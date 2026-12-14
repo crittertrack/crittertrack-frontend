@@ -36,6 +36,7 @@ const TargetOutcomePage = lazy(() => import('./components/tools/TargetOutcomePag
 const FamilyTreePage = lazy(() => import('./components/tools/FamilyTreePage'));
 const LineageFinderPage = lazy(() => import('./components/tools/LineageFinderPage'));
 const ReportPage = lazy(() => import('./components/ReportPage'));
+const HomePage = lazy(() => import('./components/pages/home/HomePage'));
 
 // Mousery Morningstar public home pages (lazy-loaded)
 const AboutMePage = lazy(() => import('./components/pages/home/AboutMe'));
@@ -785,7 +786,7 @@ export function AppRoutes({
 
       {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
-      <Route path="/morningstar" element={<MorningstarPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
+      <Route path="/morningstar" element={<HomePage />} />
 
       {/* Mousery Morningstar public home pages */}
       <Route path="/about-me" element={<AboutMePage />} />

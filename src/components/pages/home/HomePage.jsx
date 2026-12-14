@@ -22,43 +22,43 @@ import Contact from './Contact';
 
 const menuItems = [
   { label: 'Home', href: '/', icon: <Home size={16} />, children: null },
-  { label: 'Over mij', href: '/about-me', icon: <User size={16} />, children: null },
-  { label: 'Adoptieproces', href: '/adoption-process', icon: <UserPlus size={16} />, children: null },
+  { label: 'About me', href: '/about-me', icon: <User size={16} />, children: null },
+  { label: 'Adoption process', href: '/adoption-process', icon: <UserPlus size={16} />, children: null },
   {
-    label: 'Onze fokkerij', href: '#', icon: <PawPrint size={16} />,
+    label: 'Our breeding', href: '#', icon: <PawPrint size={16} />,
     children: [
-      { label: 'Fokdoelstellingen', href: '/breeding-objectives' },
-      { label: 'Foklijnen', href: '/breeding-lines' },
+      { label: 'Breeding objectives', href: '/breeding-objectives' },
+      { label: 'Breeding lines', href: '/breeding-lines' },
     ],
   },
   {
-    label: 'Onze muizen', href: '#', icon: <Mouse size={16} />,
+    label: 'Our mice', href: '#', icon: <Mouse size={16} />,
     children: [
-      { label: 'Fokreuen', href: '/breeding-males' },
-      { label: 'Fokmussen', href: '/breeding-females' },
+      { label: 'Breeding males', href: '/breeding-males' },
+      { label: 'Breeding females', href: '/breeding-females' },
     ],
   },
   {
-    label: 'Worpen', href: '#', icon: <Layers size={16} />,
+    label: 'Litters', href: '#', icon: <Layers size={16} />,
     children: [
-      { label: 'Geplande worpen', href: '/planned-litters' },
-      { label: 'Huidige worpen', href: '/current-litters' },
-      { label: 'Eerdere worpen', href: '/past-litters' },
+      { label: 'Planned litters', href: '/planned-litters' },
+      { label: 'Current litters', href: '/current-litters' },
+      { label: 'Past litters', href: '/past-litters' },
     ],
   },
   {
-    label: 'Beschikbare muizen', href: '#', icon: <Egg size={16} />,
+    label: 'Available mice', href: '#', icon: <Egg size={16} />,
     children: [
-      { label: 'Klaar voor adoptie', href: '/ready-for-adoption' },
-      { label: 'Beschikbaar voor reservering', href: '/available-for-reservation' },
+      { label: 'Ready for adoption', href: '/ready-for-adoption' },
+      { label: 'Available for reservation', href: '/available-for-reservation' },
     ],
   },
   {
-    label: 'Informatie', href: '#', icon: <Shield size={16} />,
+    label: 'Information', href: '#', icon: <Shield size={16} />,
     children: [
-      { label: 'Verzorgingsrichtlijnen', href: '/care-guidelines' },
-      { label: 'Adoptievoorwaarden', href: '/adoption-policies' },
-      { label: 'Veelgestelde vragen', href: '/faq' },
+      { label: 'Keeping & care guidelines', href: '/care-guidelines' },
+      { label: 'Adoption policies', href: '/adoption-policies' },
+      { label: 'Frequently asked questions', href: '/faq' },
     ],
   },
   { label: 'Contact', href: '/contact', icon: <Mail size={16} />, children: null },
@@ -145,7 +145,7 @@ export default function HomePage() {
         <aside className="w-full md:w-72 bg-white dark:bg-dark-card-bg border-r border-gray-200 dark:border-dark-border flex flex-col z-10">
           <div className="p-4 border-b border-gray-200 dark:border-dark-border">
             <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider">
-              Navigatie
+              Navigation
             </h2>
           </div>
           <nav className="flex-1 overflow-y-auto p-2">

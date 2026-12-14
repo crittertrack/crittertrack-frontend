@@ -11,12 +11,12 @@ export default function AvailableForReservation() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Beschikbaar voor reservering</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Available for reservation</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Muizen die gereserveerd kunnen worden voor toekomstige adoptie.
+            Mice that can be reserved for future adoption.
           </p>
           <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-            Er zijn momenteel geen muizen beschikbaar voor reservering.
+            There are currently no mice available for reservation.
           </p>
         </div>
       </div>

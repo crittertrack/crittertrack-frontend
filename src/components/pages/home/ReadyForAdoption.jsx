@@ -11,12 +11,12 @@ export default function ReadyForAdoption() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Klaar voor adoptie</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Ready for adoption</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Muizen die direct beschikbaar zijn voor adoptie naar een nieuw thuis.
+            Mice that are directly available for adoption to a new home.
           </p>
           <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-            Er zijn momenteel geen muizen beschikbaar voor adoptie.
+            There are currently no mice available for adoption.
           </p>
         </div>
       </div>

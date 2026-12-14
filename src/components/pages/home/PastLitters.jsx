@@ -11,12 +11,12 @@ export default function PastLitters() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Eerdere worpen</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Past litters</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Een overzicht van alle eerdere worpen uit onze fokkerij.
+            An overview of all previous litters from our mousery.
           </p>
           <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-            Er zijn momenteel geen eerdere worpen geregistreerd.
+            There are currently no previous litters registered.
           </p>
         </div>
       </div>

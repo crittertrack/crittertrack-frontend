@@ -11,18 +11,18 @@ export default function AdoptionProcess() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Adoptieproces</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Adoption process</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Ben je geïnteresseerd in het adopteren van een van onze muizen? Hieronder vind je hoe het proces eruitziet.
+            Interested in adopting one of our mice? Here's how the process works.
           </p>
           <ol className="list-decimal list-inside text-gray-700 dark:text-dark-text-secondary leading-relaxed space-y-3 mb-6">
-            <li>Neem contact op via de <NavLink to="/contact">contactpagina</NavLink> of stuur een berichtje.</li>
-            <li>We bespreken samen welke muis het beste bij jou past.</li>
-            <li>Je maakt een afspraak om de muizen persoonlijk te ontmoeten.</li>
-            <li>Na goedkeuring kun je de muis adopteren en meenemen naar huis.</li>
+            <li>Contact us via the <NavLink to="/contact">contact page</NavLink> or send us a message.</li>
+            <li>We'll discuss together which mouse suits you best.</li>
+            <li>Make an appointment to meet the mice in person.</li>
+            <li>After approval, you can adopt the mouse and take it home.</li>
           </ol>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-            Alle muizen worden geadopteerd met een adoptieovereenkomst en zijn gewend aan omgang met mensen.
+            All mice are adopted with an adoption agreement and are accustomed to being handled by people.
           </p>
         </div>
       </div>

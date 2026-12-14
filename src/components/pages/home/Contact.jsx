@@ -13,11 +13,11 @@ export default function Contact() {
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Contact</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Heb je een vraag, wil je een muis adopteren of gewoon hallo zeggen? Neem gerust contact met ons op.
+            Got a question, want to adopt a mouse, or just say hello? Feel free to contact us.
           </p>
           <div className="space-y-4">
-            <p className="text-gray-700 dark:text-dark-text-secondary"><strong>E-mail:</strong> info@mouserymorningstar.nl</p>
-            <p className="text-gray-700 dark:text-dark-text-secondary"><strong>Locatie:</strong> Nederland</p>
+            <p className="text-gray-700 dark:text-dark-text-secondary"><strong>Email:</strong> info@mouserymorningstar.nl</p>
+            <p className="text-gray-700 dark:text-dark-text-secondary"><strong>Location:</strong> Netherlands</p>
           </div>
         </div>
       </div>

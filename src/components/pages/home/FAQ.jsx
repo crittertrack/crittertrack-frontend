@@ -15,16 +15,16 @@ export default function FAQ() {
           <div className="space-y-4">
             {[
               {
-                q: 'Hoe oud moet een muis zijn voordat hij kan worden geadopteerd?',
-                a: 'Muizen zijn vanaf ongeveer 6-8 weken oud klaar voor adoptie.'
+                q: 'How old does a mouse need to be before it can be adopted?',
+                a: 'Mice are ready for adoption from about 6-8 weeks old.'
               },
               {
-                q: 'Kan ik maar één muis adopteren?',
-                a: 'Muizen zijn sociale dieren en worden bij voorkeur in koppels of kleine groepjes geadopteerd.'
+                q: 'Can I adopt just one mouse?',
+                a: 'Mice are social animals and are preferably adopted in pairs or small groups.'
               },
               {
-                q: 'Moet ik een adoptieovereenkomst tekenen?',
-                a: 'Ja, elke adoptie gaat gepaard met een adoptieovereenkomst.'
+                q: 'Do I need to sign an adoption agreement?',
+                a: 'Yes, every adoption comes with an adoption agreement.'
               },
             ].map((item, i) => (
               <div key={i} className="p-4 border border-gray-200 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface">

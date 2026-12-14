@@ -11,12 +11,12 @@ export default function CurrentLitters() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Huidige worpen</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Current litters</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Muizen die momenteel bij ons zijn of kortgeleden zijn geboren.
+            Mice that are currently with us or were born recently.
           </p>
           <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-            Er zijn momenteel geen actieve worpen.
+            There are currently no active litters.
           </p>
         </div>
       </div>

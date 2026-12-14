@@ -11,12 +11,12 @@ export default function PlannedLitters() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Geplande worpen</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Planned litters</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Hieronder vind je een overzicht van de worpen die we op de planning hebben staan.
+            Below you'll find an overview of the litters we have planned.
           </p>
           <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-            Er zijn momenteel geen geplande worpen. Houd deze pagina in de gaten voor updates!
+            There are currently no planned litters. Keep an eye on this page for updates!
           </p>
         </div>
       </div>

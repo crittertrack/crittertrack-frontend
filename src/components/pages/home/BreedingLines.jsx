@@ -11,19 +11,19 @@ export default function BreedingLines() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Foklijnen</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Breeding lines</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Onze foklijnen worden zorgvuldig onderhouden en gedocumenteerd.
+            Our breeding lines are carefully maintained and documented.
           </p>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">
-            Elke lijn heeft zijn eigen kenmerken, kleuren en eigenschappen. Hieronder vind je meer informatie over
-            onze actieve foklijnen.
+            Each line has its own characteristics, colours and traits. Below you'll find more information about
+            our active breeding lines.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
-              { name: 'Lijn A', desc: 'Sterrenkwaliteit, zilverkleuren' },
-              { name: 'Lijn B', desc: 'Gekleurde fokmuizen, vriendelijk karakter' },
-              { name: 'Lijn C', desc: 'Zeldzame mutaties, gezonde nakomelingen' },
+              { name: 'Line A', desc: 'Stellar quality, silver colours' },
+              { name: 'Line B', desc: 'Coloured breeding mice, friendly temperament' },
+              { name: 'Line C', desc: 'Rare mutations, healthy offspring' },
             ].map((line, i) => (
               <div key={i} className="p-4 border border-gray-200 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface">
                 <h3 className="font-semibold text-gray-800 dark:text-dark-text">{line.name}</h3>

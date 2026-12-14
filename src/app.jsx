@@ -1775,15 +1775,6 @@ if (!isPublicRoute) {
         }
 
         
-        // Home page for unauthenticated users
-        if (currentView === 'list') {
-            return (
-                <Suspense fallback={<LoadingSpinner />}>
-                    <HomePage />
-                </Suspense>
-            );
-        }
-
         // Default auth view with search button
         return (
             <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center justify-center p-6 font-sans">

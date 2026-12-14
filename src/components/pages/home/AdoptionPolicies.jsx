@@ -11,15 +11,15 @@ export default function AdoptionPolicies() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Adoptievoorwaarden</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Adoption policies</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Voorwaarden voor het adopteren van een muis uit onze fokkerij.
+            Conditions for adopting a mouse from our mousery.
           </p>
           <ul className="list-disc list-inside text-gray-700 dark:text-dark-text-secondary leading-relaxed space-y-2">
-            <li>Minimale leeftijd van de adopter: 16 jaar (of met ouderlijk toestemming)</li>
-            <li>Geschikte behuizing aanwezig voor adoptie</li>
-            <li>Adoptieovereenkomst ondertekenen</li>
-            <li>Controle na adoptie is mogelijk</li>
+            <li>Minimum adopter age: 16 years (or with parental consent)</li>
+            <li>Suitable housing must be in place for adoption</li>
+            <li>Sign the adoption agreement</li>
+            <li>Follow-up checks after adoption are possible</li>
           </ul>
         </div>
       </div>

@@ -11,14 +11,14 @@ export default function AboutMe() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Over mij</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">About me</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Welkom bij Mousery Morningstar. Ik ben een gepassioneerde muizenfokker met een liefde voor
-            sterrenkwaliteit en gezonde, weloverwogen foklijnen.
+            Welcome to Mousery Morningstar. I am a passionate mouse breeder with a love for
+            stellar quality and healthy, well-considered breeding lines.
           </p>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-            Mijn doel is om muizen te fokken met een prachtig karakter, mooie kleuren en sterke gezondheid,
-            altijd met respect voor het dier en met oog voor de toekomst van het hobbyfokken.
+            My goal is to breed mice with a wonderful character, beautiful colours and strong health,
+            always with respect for the animal and with an eye to the future of hobby breeding.
           </p>
         </div>
       </div>

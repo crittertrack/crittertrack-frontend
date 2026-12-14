@@ -11,18 +11,18 @@ export default function BreedingObjectives() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Fokdoelstellingen</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Breeding objectives</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Bij Mousery Morningstar fokken we met duidelijke doelstellingen voorop.
+            At Mousery Morningstar we breed with clear objectives in mind.
           </p>
           <ul className="list-disc list-inside text-gray-700 dark:text-dark-text-secondary leading-relaxed space-y-2 mb-6">
-            <li>Gezonde en sterke muizen met een goed imunsysteem</li>
-            <li>Mooie, zuivere kleuren en sterrenkwaliteit</li>
-            <li>Vriendelijk en nieuwsgierig karakter</li>
-            <li>Verantwoordelijke fokpraktijken met oog voor genetische diversiteit</li>
+            <li>Healthy and strong mice with a good immune system</li>
+            <li>Beautiful, pure colours and stellar quality</li>
+            <li>Friendly and curious temperament</li>
+            <li>Responsible breeding practices with attention to genetic diversity</li>
           </ul>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-            We fokken niet voor kwantiteit, maar voor kwaliteit. Elke worf wordt met zorg en aandacht opgevoed.
+            We don't breed for quantity, but for quality. Every litter is raised with care and attention.
           </p>
         </div>
       </div>

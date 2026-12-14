@@ -11,15 +11,15 @@ export default function CareGuidelines() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Richtlijnen voor verzorging</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Keeping & care guidelines</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Alles wat je moet weten over het verzorgen van je muizen.
+            Everything you need to know about caring for your mice.
           </p>
           <ul className="list-disc list-inside text-gray-700 dark:text-dark-text-secondary leading-relaxed space-y-2">
-            <li>Geschikte behuizing en bodembedekking</li>
-            <li>Voeding en vers water</li>
-            <li>Socialisatie en omgang</li>
-            <li>Gezondheid en hygiëne</li>
+            <li>Suitable housing and bedding</li>
+            <li>Food and fresh water</li>
+            <li>Socialisation and handling</li>
+            <li>Health and hygiene</li>
           </ul>
         </div>
       </div>

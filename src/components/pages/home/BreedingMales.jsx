@@ -11,20 +11,20 @@ export default function BreedingMales() {
           </NavLink>
         </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Fokreuen</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Breeding males</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Onze fokreuen worden zorgvuldig geselecteerd op gezondheid, karakter en uiterlijk.
+            Our breeding males are carefully selected for health, temperament and appearance.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { name: 'Reu 1', color: 'Zwart', age: '6 maanden' },
-              { name: 'Reu 2', color: 'Wit', age: '8 maanden' },
-              { name: 'Reu 3', color: 'Agouti', age: '5 maanden' },
+              { name: 'Male 1', color: 'Black', age: '6 months' },
+              { name: 'Male 2', color: 'White', age: '8 months' },
+              { name: 'Male 3', color: 'Agouti', age: '5 months' },
             ].map((mouse, i) => (
               <div key={i} className="p-4 border border-gray-200 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface flex flex-col">
                 <h3 className="font-semibold text-gray-800 dark:text-dark-text">{mouse.name}</h3>
-                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Kleur: {mouse.color}</p>
-                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Leeftijd: {mouse.age}</p>
+                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Colour: {mouse.color}</p>
+                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Age: {mouse.age}</p>
               </div>
             ))}
           </div>
