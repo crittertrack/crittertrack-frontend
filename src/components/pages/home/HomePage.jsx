@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowRight, ChevronDown, Home, User, UserPlus, PawPrint, Mouse,
-  Nest, Egg, Shield, Mail,
+  Layers, Egg, Shield, Mail,
 } from 'lucide-react';
 
 import AboutMe from './AboutMe';
@@ -39,7 +39,7 @@ const menuItems = [
     ],
   },
   {
-    label: 'Worpen', href: '#', icon: <Nest size={16} />,
+    label: 'Worpen', href: '#', icon: <Layers size={16} />,
     children: [
       { label: 'Geplande worpen', href: '/planned-litters' },
       { label: 'Huidige worpen', href: '/current-litters' },
@@ -116,6 +116,28 @@ export default function HomePage() {
             alt="Showcase"
             className="w-full max-w-md h-auto object-contain mt-6"
           />
+          <section className="mt-8 text-center max-w-2xl px-4">
+            <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg">
+              Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding
+              and keeping of fancy mice.
+            </p>
+            <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
+              My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
+              prioritising health, temperament and responsible breeding. Every mouse is raised with care and
+              attention, with the aim of producing healthy, well-socialised animals with wonderful personalities.
+            </p>
+            <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
+              Here, you'll find information about my mice, breeding lines, planned litters and available
+              youngsters, as well as a little insight into the work and passion behind the mousery.
+            </p>
+            <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
+              Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
+              little animals, you're very welcome here!
+            </p>
+            <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
+              Thank you for visiting Mousery Morningstar!
+            </p>
+          </section>
         </div>
       </header>
 
