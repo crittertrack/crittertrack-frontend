@@ -12,9 +12,10 @@ module.exports = {
   theme: {
     extend: {
       colors: themeColors,
-    },
-    fontFamily: {
-      sans: ['Inter', 'sans-serif'],
+      fontFamily: {
+        parisian: ['"Parisienne"', 'cursive'],
+        sans: ['Inter', 'sans-serif'],
+      },
     },
   },
   plugins: [],

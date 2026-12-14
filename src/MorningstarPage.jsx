@@ -43,7 +43,7 @@ const MorningstarPage = () => {
                         <span>Image placeholder 1</span>
                     </div>
                 </div>
-                <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
+                <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2 font-parisian">
                     For passion, love, &amp; star quality, in every little face!
                 </h1>
                 {/* Second image placeholder */}
