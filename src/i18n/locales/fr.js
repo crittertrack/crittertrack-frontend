@@ -5837,7 +5837,6 @@ export default {
             supportCrittertrackOnKoFi: 'Soutenez CritterTrack sur Ko-fi ! Votre soutien peut nous amener sur iOS !',
             reportABugOrIssue: 'Signaler un bug ou un problème',
             helpfulResources: 'Ressources utiles',
-            morningstarResources: 'Ressources du matin',
             seeAllSupporters: 'Voir tous les soutiens',
         },
     },
