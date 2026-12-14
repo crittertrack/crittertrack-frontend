@@ -1251,7 +1251,7 @@ const App = () => {
             localStorage.removeItem('authToken');
             setUserProfile(null);
             // Only redirect to home if not on a public route. Note: /calculator is the Offspring Calculator.
-            const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'morningstar', 'resources', 'supporters'];
+            const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'resources', 'supporters'];
             const currentPath = location.pathname.split('/')[1] || '';
             const isPublicRoute = publicRoutes.includes(currentPath);
 if (!isPublicRoute) {
@@ -1771,7 +1771,6 @@ if (!isPublicRoute) {
                             </button>
                         </div>
                     </header>
-                )}
 
                 {showUserSearchModal && (
                     <UserSearchModal 
@@ -2143,22 +2142,11 @@ if (!isPublicRoute) {
                                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                         <BookOpen size={15} /> {t('nav.helpCenter')}
                                     </button>
-                                    {userProfile && userProfile.role === 'ctu2' && (
-                                        <button onClick={() => { navigate('/morningstar'); setShowProfileMenu(false); }}
-                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <Star size={15} /> Morningstar
-                                        </button>
-                                    )}
+
                                     <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
                                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                         <MessageSquare size={15} /> {t('nav.reportIssue')}
                                     </button>
-                                    {true && (
-                                        <button onClick={() => { navigate('/morningstar'); setShowProfileMenu(false); }}
-                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <Star size={15} /> Morningstar
-                                        </button>
-                                    )}
                                     {['admin', 'moderator'].includes(userProfile?.role) && (
                                         <button onClick={() => { inModeratorMode ? setShowAdminPanel(!showAdminPanel) : setShowModerationAuthModal(true); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
@@ -2262,10 +2250,6 @@ if (!isPublicRoute) {
                                         <button onClick={() => { navigate('/help'); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                             <BookOpen size={15} /> {t('nav.helpCenter')}
-                                        </button>
-                                        <button onClick={() => { navigate('/morningstar'); setShowProfileMenu(false); }}
-                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <Star size={15} /> Morningstar
                                         </button>
                                         {true && (
                                             <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
