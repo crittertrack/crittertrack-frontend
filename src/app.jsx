@@ -1251,7 +1251,7 @@ const App = () => {
             localStorage.removeItem('authToken');
             setUserProfile(null);
             // Only redirect to home if not on a public route. Note: /calculator is the Offspring Calculator.
-            const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'resources', 'supporters'];
+            const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'morningstar', 'resources', 'supporters'];
             const currentPath = location.pathname.split('/')[1] || '';
             if (!publicRoutes.includes(currentPath)) {
                 navigate('/');
