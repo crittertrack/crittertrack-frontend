@@ -116,7 +116,7 @@ const MorningstarPage = () => {
                     />
                 </div>
 
-                <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-6 font-parisian">
+                <h1 className="text-3xl text-gray-800 dark:text-dark-text mb-6 font-parisian">
                     For passion, love, &amp; star quality, in every little face!
                 </h1>
 

@@ -1748,28 +1748,30 @@ const App = () => {
                     <NewsTickerBanner authToken={null} API_BASE_URL={API_BASE_URL} />
                 </div>
 
-                {/* Public navigation header */}
-                <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
-                    <div className="flex-shrink-0">
-                        <CustomAppLogo size="w-8 h-8" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <ThemeToggle />
-                        <LanguageSwitcher compact />
-                        <button 
-                            onClick={() => navigate('/resources')}
-                            className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
-                        >
-                            <BookOpen size={16} className="mr-1" /> {t('auth.resources')}
-                        </button>
-                        <button 
-                            onClick={() => navigate('/calculator')}
-                            className="px-2.5 py-1.5 text-sm bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-semibold rounded-lg transition flex items-center"
-                        >
-                            <Cat size={16} className="mr-1" /> {t('auth.calculator')}
-                        </button>
-                    </div>
-                </header>
+                {/* Public navigation header - vanishes on /morningstar routes */}
+                {currentView !== 'morningstar' && (
+                    <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
+                        <div className="flex-shrink-0">
+                            <CustomAppLogo size="w-8 h-8" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <ThemeToggle />
+                            <LanguageSwitcher compact />
+                            <button 
+                                onClick={() => navigate('/resources')}
+                                className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
+                            >
+                                <BookOpen size={16} className="mr-1" /> {t('auth.resources')}
+                            </button>
+                            <button 
+                                onClick={() => navigate('/calculator')}
+                                className="px-2.5 py-1.5 text-sm bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-semibold rounded-lg transition flex items-center"
+                            >
+                                <Cat size={16} className="mr-1" /> {t('auth.calculator')}
+                            </button>
+                        </div>
+                    </header>
+                )}
 
                 {showUserSearchModal && (
                     <UserSearchModal 
