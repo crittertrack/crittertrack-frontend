@@ -2141,10 +2141,20 @@ const App = () => {
                                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                         <BookOpen size={15} /> {t('nav.helpCenter')}
                                     </button>
-                                    {true && (
-                                        <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
+                                    {userProfile && userProfile.role === 'ctu2' && (
+                                        <button onClick={() => { navigate('/morningstar'); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
-                                            <MessageSquare size={15} /> {t('nav.reportIssue')}
+                                            <Star size={15} /> Morningstar
+                                        </button>
+                                    )}}
+                                    <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
+                                        className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <MessageSquare size={15} /> {t('nav.reportIssue')}
+                                    </button>
+                                    {true && (
+                                        <button onClick={() => { navigate('/morningstar'); setShowProfileMenu(false); }}
+                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
+                                            <Star size={15} /> Morningstar
                                         </button>
                                     )}
                                     {['admin', 'moderator'].includes(userProfile?.role) && (
@@ -2163,8 +2173,7 @@ const App = () => {
                                         </>
                                     )}
                                 </div>
-                            )}
-                        </div>
+                            )}                        </div>
                     </div>
                 </div>
 
@@ -2251,6 +2260,10 @@ const App = () => {
                                         <button onClick={() => { navigate('/help'); setShowProfileMenu(false); }}
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                             <BookOpen size={15} /> {t('nav.helpCenter')}
+                                        </button>
+                                        <button onClick={() => { navigate('/morningstar'); setShowProfileMenu(false); }}
+                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
+                                            <Star size={15} /> Morningstar
                                         </button>
                                         {true && (
                                             <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}

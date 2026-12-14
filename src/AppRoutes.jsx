@@ -766,6 +766,18 @@ export function AppRoutes({
 
       {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
+      <Route path="/morningstar" element={<MorningstarPage />} />
+      <Route path="/morningstar/about" element={<MorningstarAbout />} />
+      <Route path="/morningstar/our-mice" element={<MorningstarOurMice />} />
+      <Route path="/morningstar/our-breeding" element={<MorningstarOurBreeding />} />
+<Route path="/morningstar/our-mice/males" element={<MorningstarOurMales />} />
+      <Route path="/morningstar/our-mice/females" element={<MorningstarOurFemales />} />
+      <Route path="/morningstar/our-mice/litters" element={<MorningstarLitters />} />
+      <Route path="/morningstar/available-mice" element={<MorningstarAvailableMice />} />
+      <Route path="/morningstar/information" element={<MorningstarInformation />} />
+<Route path="/morningstar/available-mice/adoption" element={<MorningstarAvailableAdoption />} />
+      <Route path="/morningstar/available-mice/reservation" element={<MorningstarAvailableReservation />} />
+      <Route path="/morningstar/contact" element={<MorningstarContact />} />
 
     </Routes>
     </Suspense>
