@@ -1254,7 +1254,7 @@ const App = () => {
             const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'morningstar', 'resources', 'supporters'];
             const currentPath = location.pathname.split('/')[1] || '';
             // Explicitly allow morningstar route - it is a public-facing page
-const isPublicRoute = publicRoutes.includes(currentPath) || currentPath === 'morningstar';
+const isPublicRoute = publicRoutes.includes(currentPath);
 if (!isPublicRoute) {
     navigate('/');
 }
