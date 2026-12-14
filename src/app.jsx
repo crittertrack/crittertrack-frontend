@@ -1253,8 +1253,7 @@ const App = () => {
             // Only redirect to home if not on a public route. Note: /calculator is the Offspring Calculator.
             const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'morningstar', 'resources', 'supporters'];
             const currentPath = location.pathname.split('/')[1] || '';
-            // Explicitly allow morningstar route - it is a public-facing page
-const isPublicRoute = publicRoutes.includes(currentPath);
+            const isPublicRoute = publicRoutes.includes(currentPath);
 if (!isPublicRoute) {
     navigate('/');
 }
