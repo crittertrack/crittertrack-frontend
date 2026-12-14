@@ -2146,7 +2146,7 @@ const App = () => {
                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                             <Star size={15} /> Morningstar
                                         </button>
-                                    )}}
+                                    )}
                                     <button onClick={() => { navigate('/report'); setShowProfileMenu(false); }}
                                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-700">
                                         <MessageSquare size={15} /> {t('nav.reportIssue')}
