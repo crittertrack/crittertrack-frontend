@@ -87,6 +87,7 @@ import { App as CapacitorApp } from '@capacitor/app';
 const GeneticsCalculator = lazy(() => import('./components/GeneticsCalculator'));
 const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
+const MorningstarPage = lazy(() => import('./components/tools/MorningstarPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
@@ -1715,6 +1716,38 @@ if (!isPublicRoute) {
 
                     <Suspense fallback={<LoadingSpinner />}>
                         <ResourcesPage API_BASE_URL={API_BASE_URL} />
+                    </Suspense>
+                </div>
+            );
+        }
+
+        // Morningstar page for non-logged-in users
+        if (currentView === 'morningstar') {
+            return (
+                <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center p-6 font-sans">
+                    {showModal && <ModalMessage title={modalMessage.title} message={modalMessage.message} onClose={() => setShowModal(false)} />}
+
+                    <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
+                        <CustomAppLogo size="w-10 h-10" />
+                        <div className="flex items-center gap-2">
+                            <LanguageSwitcher compact />
+                            <button
+                                onClick={() => navigate('/')}
+                                className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
+                            >
+                                <LogIn size={18} className="mr-1" /> {t('auth.login')}
+                            </button>
+                            <button
+                                onClick={() => navigate('/morningstar')}
+                                className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
+                            >
+                                <BookOpen size={18} className="mr-1" /> Morningstar
+                            </button>
+                        </div>
+                    </header>
+
+                    <Suspense fallback={<LoadingSpinner />}>
+                        <MorningstarPage API_BASE_URL={API_BASE_URL} />
                     </Suspense>
                 </div>
             );
