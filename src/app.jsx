@@ -1750,9 +1750,7 @@ if (!isPublicRoute) {
                     <NewsTickerBanner authToken={null} API_BASE_URL={API_BASE_URL} />
                 </div>
 
-                {/* Public navigation header - vanishes on /morningstar routes */}
-                {currentView !== 'morningstar' && (
-                    <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
+                <header className="w-full max-w-7xl bg-white dark:bg-dark-card-bg p-4 rounded-xl shadow-lg mb-6 flex justify-between items-center">
                         <div className="flex-shrink-0">
                             <CustomAppLogo size="w-8 h-8" />
                         </div>
