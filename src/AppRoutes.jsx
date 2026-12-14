@@ -37,6 +37,23 @@ const FamilyTreePage = lazy(() => import('./components/tools/FamilyTreePage'));
 const LineageFinderPage = lazy(() => import('./components/tools/LineageFinderPage'));
 const ReportPage = lazy(() => import('./components/ReportPage'));
 
+// Mousery Morningstar public home pages (lazy-loaded)
+const AboutMePage = lazy(() => import('./components/pages/home/AboutMe'));
+const AdoptionProcessPage = lazy(() => import('./components/pages/home/AdoptionProcess'));
+const BreedingObjectivesPage = lazy(() => import('./components/pages/home/BreedingObjectives'));
+const BreedingLinesPage = lazy(() => import('./components/pages/home/BreedingLines'));
+const BreedingMalesPage = lazy(() => import('./components/pages/home/BreedingMales'));
+const BreedingFemalesPage = lazy(() => import('./components/pages/home/BreedingFemales'));
+const PlannedLittersPage = lazy(() => import('./components/pages/home/PlannedLitters'));
+const CurrentLittersPage = lazy(() => import('./components/pages/home/CurrentLitters'));
+const PastLittersPage = lazy(() => import('./components/pages/home/PastLitters'));
+const ReadyForAdoptionPage = lazy(() => import('./components/pages/home/ReadyForAdoption'));
+const AvailableForReservationPage = lazy(() => import('./components/pages/home/AvailableForReservation'));
+const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidelines'));
+const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
+const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
+const ContactPage = lazy(() => import('./components/pages/home/Contact'));
+
 
 // New Contact pages for refactor
 const ContactsListPage = lazy(() => import('./components/Contacts/ContactsListPage'));
@@ -769,6 +786,23 @@ export function AppRoutes({
       {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
       <Route path="/morningstar" element={<MorningstarPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
+
+      {/* Mousery Morningstar public home pages */}
+      <Route path="/about-me" element={<AboutMePage />} />
+      <Route path="/adoption-process" element={<AdoptionProcessPage />} />
+      <Route path="/breeding-objectives" element={<BreedingObjectivesPage />} />
+      <Route path="/breeding-lines" element={<BreedingLinesPage />} />
+      <Route path="/breeding-males" element={<BreedingMalesPage />} />
+      <Route path="/breeding-females" element={<BreedingFemalesPage />} />
+      <Route path="/planned-litters" element={<PlannedLittersPage />} />
+      <Route path="/current-litters" element={<CurrentLittersPage />} />
+      <Route path="/past-litters" element={<PastLittersPage />} />
+      <Route path="/ready-for-adoption" element={<ReadyForAdoptionPage />} />
+      <Route path="/available-for-reservation" element={<AvailableForReservationPage />} />
+      <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
+      <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
+      <Route path="/faq" element={<FAQPage />} />
+      <Route path="/contact" element={<ContactPage />} />
       
 
 

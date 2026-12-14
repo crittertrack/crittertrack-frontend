@@ -89,6 +89,7 @@ const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const MorningstarPage = lazy(() => import('./components/tools/MorningstarPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
+const HomePage = lazy(() => import('./components/pages/home/HomePage'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
@@ -1774,6 +1775,15 @@ if (!isPublicRoute) {
         }
 
         
+        // Home page for unauthenticated users
+        if (currentView === 'list') {
+            return (
+                <Suspense fallback={<LoadingSpinner />}>
+                    <HomePage />
+                </Suspense>
+            );
+        }
+
         // Default auth view with search button
         return (
             <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center justify-center p-6 font-sans">
