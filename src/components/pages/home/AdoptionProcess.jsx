@@ -498,7 +498,7 @@ export default function AdoptionProcess() {
                         type="button"
                         onClick={() => toggleStage(stage.number)}
                         aria-expanded={isOpen}
-                        className="mt-5 self-start inline-flex items-center gap-2 rounded-lg px-4 py-2.5 bg-page-bg dark:bg-dark-bg text-primary font-semibold hover:bg-pink-100 dark:hover:bg-gray-700 transition-colors"
+                       className="mt-5 self-start inline-flex items-center gap-2 rounded-lg px-4 py-2.5 bg-page-bg dark:bg-dark-bg text-black dark:text-dark-text font-semibold hover:bg-pink-100 dark:hover:bg-gray-700 transition-colors"
                       >
                         {isOpen ? 'Show less' : 'Read more'}
                         <span

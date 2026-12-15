@@ -307,7 +307,7 @@ export default function BreedingObjectives() {
                         {section.summary}
                       </p>
 
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary mt-3">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-black mt-3">
                         {isExpanded ? 'Read less' : 'Read more'}
                         <ChevronDown
                           size={16}
