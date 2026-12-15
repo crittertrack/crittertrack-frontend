@@ -230,11 +230,19 @@ export default function HomePage() {
 
         <aside className="w-full md:w-72 md:shrink-0 bg-white dark:bg-dark-card-bg border-r border-gray-200 dark:border-dark-border flex flex-col z-10">
 
-          <div className="p-4 border-b border-gray-200 dark:border-dark-border">
-            <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider">
-              Navigation
-            </h2>
-          </div>
+          
+<div className="p-4 border-b border-gray-200 dark:border-dark-border flex flex-col items-center">
+  <img
+    src="/mouserymorningstar-logo.jpg"
+    alt="Mousery Morningstar Logo"
+    className="w-24 h-24 object-contain mb-2"
+  />
+
+  <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider">
+    Navigation
+  </h2>
+</div>
+
 
           <nav className="flex-1 overflow-y-auto p-2">
 
