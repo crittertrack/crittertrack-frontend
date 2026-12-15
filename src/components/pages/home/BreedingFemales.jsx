@@ -1,6 +1,4 @@
 ﻿import React, { useState, useEffect } from 'react'
-
-import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import apiClient from '../../../utils/apiClient';
