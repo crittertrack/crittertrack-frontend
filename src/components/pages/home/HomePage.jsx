@@ -341,23 +341,27 @@ export default function HomePage() {
 
         <div className="flex-1 min-w-0 flex flex-col">
 
-          {/* Header */}
+          
+        {/* Homepage header - only visible on Home */}
 
+        {activePage === '/' && (
           <header className="w-full py-8 bg-white dark:bg-dark-card-bg shadow-sm border-b border-gray-200 dark:border-dark-border">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
 
               <img
                 src="/mouserymorningstar-logo.jpg"
                 alt="Mousery Morningstar Logo"
-                className="w-64 h-64 object-contain mb-8"
+                className="w-80 h-80 object-contain mb-2 -mt-4 inline-block"
               />
 
-              <h1 className="text-4xl md:text-6xl text-gray-800 dark:text-dark-text italic mb-2 leading-tight text-center">
+              <h1 className="text-lg text-gray-800 dark:text-dark-text italic mb-2 leading-tight text-center">
                 For passion, love &amp; stellar quality, in every little snout!
               </h1>
 
             </div>
           </header>
+        )}
+
 
           {/* Page content */}
 
