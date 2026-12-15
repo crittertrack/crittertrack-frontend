@@ -3,13 +3,16 @@ import { NavLink } from 'react-router-dom';
 
 export default function ReadyForAdoption() {
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg p-6 font-sans">
-      <div className="max-w-3xl mx-auto">
-        <nav className="mb-6">
-          <NavLink to="/morningstar" className="text-sm text-gray-500 hover:text-primary flex items-center gap-1">
-            <span>←</span> Terug naar Home
-          </NavLink>
-        </nav>
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-2 pb-6 font-sans">
+          <div className="max-w-3xl mx-auto">
+            <nav className="mb-4">
+              <NavLink
+                to="/morningstar"
+                className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              >
+                <span>←</span> Back to Home
+              </NavLink>
+            </nav>
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Ready for adoption</h1>
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
