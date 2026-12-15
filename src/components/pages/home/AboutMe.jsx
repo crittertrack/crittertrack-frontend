@@ -64,7 +64,7 @@ export default function AboutMe() {
                       href="https://www.boekscout.nl/shop2/boek/9789465285009"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary font-medium hover:underline transition-colors"
+                     className="text-[#D27096] font-bold hover:underline transition-colors"
                     >
                       a book on mouse genetics
                     </a>
