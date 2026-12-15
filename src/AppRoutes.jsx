@@ -805,7 +805,7 @@ export function AppRoutes({
       <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
       <Route path="/faq" element={<FAQPage />} />
       <Route path="/contact" element={<ContactPage />} />
-      <Route path="/introducing-mice" element={<IntroducingMice />} />
+      <Route path="/morningstar/introducing-mice" element={<IntroducingMice />} />
       
 
 

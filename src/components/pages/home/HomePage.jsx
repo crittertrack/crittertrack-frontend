@@ -99,6 +99,7 @@ const menuItems = [
       { label: 'Keeping & care guidelines', href: '/care-guidelines' },
       { label: 'Adoption policies', href: '/adoption-policies' },
       { label: 'Frequently asked questions', href: '/faq' },
+      { label: 'Introducing mice', href: '/morningstar/introducing-mice' },
     ],
   },
   {
