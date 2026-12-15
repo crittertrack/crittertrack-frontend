@@ -788,7 +788,7 @@ export function AppRoutes({
       {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
       <Route path="/morningstar" element={<HomePage />}>
-        <Route path="/introducing-mice" element={<IntroducingMice />} />
+        <Route path="introducing-mice" element={<IntroducingMice />} />
       </Route>
 
       {/* Mousery Morningstar public home pages */}
