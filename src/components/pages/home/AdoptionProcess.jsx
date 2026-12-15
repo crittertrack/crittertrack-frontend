@@ -30,7 +30,7 @@ const stages = [
           consider whether you can provide them with a suitable and permanent home.
         </p>
         <NavLink
-          to="/adoption-policies"
+          to="/morningstar/adoption-policies"
           className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-5 py-2.5 font-medium hover:opacity-90 transition"
         >
           Read the Adoption Policy
@@ -73,7 +73,7 @@ const stages = [
             Please contact me beforehand to enquire about the possibility.
           </p>
           <NavLink
-            to="/contact"
+            to="/morningstar/contact"
             className="inline-flex items-center gap-2 mt-3 font-semibold text-primary hover:underline"
           >
             Get in touch <span aria-hidden="true">→</span>
@@ -161,7 +161,7 @@ const stages = [
         </p>
 
         <NavLink
-          to="/adoption-policies"
+          to="/morningstar/adoption-policies"
           className="inline-flex items-center gap-2 mt-4 font-semibold text-primary hover:underline"
         >
           Read the full Adoption Policy <span aria-hidden="true">→</span>
@@ -217,7 +217,7 @@ const stages = [
             before attempting it.
           </p>
           <NavLink
-            to="/introducing-mice"
+            to="/morningstar/introducing-mice"
             className="inline-flex items-center gap-2 mt-3 font-semibold text-primary hover:underline"
           >
             Learn about introducing mice <span aria-hidden="true">→</span>
@@ -323,7 +323,7 @@ const stages = [
           Adoption Policy and applicable health guarantee apply.
         </p>
         <NavLink
-          to="/adoption-policies"
+          to="/morningstar/adoption-policies"
           className="inline-flex items-center gap-2 mt-3 font-semibold text-primary hover:underline"
         >
           Read the Adoption Policy <span aria-hidden="true">→</span>
@@ -394,7 +394,7 @@ const stages = [
           unfamiliar mice directly into an established group's enclosure.
         </p>
         <NavLink
-          to="/introducing-mice"
+          to="/morningstar/introducing-mice"
           className="inline-flex items-center gap-2 mb-5 font-semibold text-primary hover:underline"
         >
           Read about introducing mice <span aria-hidden="true">→</span>
