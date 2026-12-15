@@ -359,10 +359,10 @@ export default function HomePage() {
               <img
                 src="/mouserymorningstar-logo.jpg"
                 alt="Mousery Morningstar Logo"
-                className="w-80 h-80 object-contain mb-2 -mt-4 inline-block"
+                className="w-80 h-80 object-contain mb-0 -mt-8 inline-block"
               />
 
-              <h1 className="text-lg text-gray-800 dark:text-dark-text italic mb-2 leading-tight text-center">
+              <h1 className="text-lg text-gray-800 dark:text-dark-text italic mb-0 -mt-4 leading-tight text-center">
                 For passion, love &amp; stellar quality, in every little snout!
               </h1>
 
