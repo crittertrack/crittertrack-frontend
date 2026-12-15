@@ -128,6 +128,7 @@ const SubpageMap = {
   '/care-guidelines': CareGuidelines,
   '/adoption-policies': AdoptionPolicies,
   '/faq': FAQ,
+  '/introducing-mice': IntroducingMice,
   '/contact': Contact,
 };
 
