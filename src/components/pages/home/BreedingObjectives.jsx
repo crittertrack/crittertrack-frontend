@@ -18,11 +18,11 @@ export default function BreedingObjectives() {
       number: '01',
       title: 'Health & longevity',
       summary:
-        'Natural resistance, resilience and longevity form the foundation of my breeding programme. I prioritise animals that are naturally robust and capable of recovering from health challenges.',
+        'Natural resistance, resilience and longevity form the foundation of my breeding program. I prioritise animals that are naturally robust and capable of recovering from health challenges.',
       content: (
         <>
           <p>
-            Health is the highest priority within my breeding programme.
+            Health is the highest priority within my breeding program.
             This includes longevity, general resistance, resilience and
             the ability to recover from illness and environmental stressors.
             I value animals that are naturally robust, rather than relying
@@ -91,7 +91,7 @@ export default function BreedingObjectives() {
             Some skittishness, lower confidence or increased stress
             sensitivity can be accepted in breeding animals,
             depending on their overall value and what they can
-            contribute to the programme. In exceptional cases,
+            contribute to the program. In exceptional cases,
             these characteristics may be weighed against otherwise
             valuable qualities that would be difficult to obtain
             elsewhere.
@@ -167,11 +167,11 @@ export default function BreedingObjectives() {
       number: '04',
       title: 'Colours & varieties',
       summary:
-        'I have a particular appreciation for merle and rosette varieties, but I do not restrict my programme to specific colours or coat types. Breeding value always comes before appearance.',
+        'I have a particular appreciation for merle and rosette varieties, but I do not restrict my program to specific colours or coat types. Breeding value always comes before appearance.',
       content: (
         <>
           <p>
-            Although I do not restrict my breeding programme to
+            Although I do not restrict my breeding program to
             specific colours or varieties, I naturally have personal
             interests and preferences. I have a particular appreciation
             for merle in black, chocolate and pied, as well as rosette
@@ -222,11 +222,11 @@ export default function BreedingObjectives() {
       number: '06',
       title: 'Continuous improvement',
       summary:
-        'A breeding programme is never finished. Every generation provides new information that helps shape future decisions and gradually improve the quality of my lines.',
+        'A breeding program is never finished. Every generation provides new information that helps shape future decisions and gradually improve the quality of my lines.',
       content: (
         <>
           <p>
-            A breeding programme is never truly finished. My objectives
+            A breeding program is never truly finished. My objectives
             continue to evolve as I gain experience, evaluate offspring,
             gather information about established lines and gain access
             to new genetic material.
@@ -263,12 +263,12 @@ export default function BreedingObjectives() {
           </h1>
 
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">
-            At Mousery Morningstar, my breeding programme is focused on the
+            At Mousery Morningstar, my breeding program is focused on the
             gradual improvement of the fancy mouse as a whole. Health,
             temperament and sound conformation are the foundation of my
             selection. I have deliberately chosen not to restrict my breeding
-            programme to one particular colour or variety. Although I have
-            personal preferences, an animal's contribution to the programme
+            program to one particular colour or variety. Although I have
+            personal preferences, an animal's contribution to the program
             matters far more than its appearance.
           </p>
 
