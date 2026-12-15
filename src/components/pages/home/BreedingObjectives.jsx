@@ -193,7 +193,7 @@ export default function BreedingObjectives() {
             </h2>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">
-              Although I do not restrict my breeding programme to
+              Although I do not restrict my breeding program to
               specific colours or varieties, I naturally have personal
               interests and preferences. I have a particular appreciation
               for merle in black, chocolate and pied, as well as rosette
