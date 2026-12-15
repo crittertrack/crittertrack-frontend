@@ -16,7 +16,7 @@ const merleHistory = [
     label: 'Later genetic introductions',
     description: 'Additional backgrounds that helped expand and develop the project.',
     mice: [
-      { name: 'TnS Emiko', image: null },
+     { name: 'TnS Emiko', image: 'merle-introduction-emiko.jpg' },
       { name: 'MM Ambrosia', image: 'merle-introduction-ambrosia.jpg' },
       { name: 'TnS Black Belle', image: 'merle-introduction-black-belle.jpg' },
       { name: 'CWR Melano', image: 'merle-introduction-melano.jpg' },
