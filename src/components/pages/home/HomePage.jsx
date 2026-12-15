@@ -382,8 +382,14 @@ export default function HomePage() {
                 />
 
                 <h1 className="text-xl sm:text-2xl text-gray-800 dark:text-dark-text italic leading-relaxed text-center sm:text-left">
-                  For passion, love &amp; stellar quality, in every little snout!
-                </h1>
+  For{' '}
+  <span style={{ color: '#72ddf1' }}>passion</span>
+  ,{' '}
+  <span style={{ color: '#f8c5d8' }}>love</span>
+  {' & '}
+  <span style={{ color: '#fed964' }}>stellar quality</span>
+  , in every little snout!
+</h1>
 
               </div>
 
