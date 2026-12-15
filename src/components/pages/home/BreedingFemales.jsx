@@ -1,4 +1,6 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react'
+
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import apiClient from '../../../utils/apiClient';
@@ -11,6 +13,8 @@ import {
   PawPrint,
   Image as ImageIcon,
 } from 'lucide-react';
+
+export default function BreedingFemales({ userProfile }) {
 
 // --------------------------------------------------
 // Data will be fetched from CritterTrack API
@@ -95,14 +99,14 @@ export default function BreedingMales() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userProfile]);
 
-  // CTU2 is the current user/breeder ID for this gallery
-  const CTU2 = 'CTU2';
+  // Current user breeder ID for filtering animals
+  const currentUserId = userProfile?.id;
 
   const filteredAnimals = animals.filter(
     (animal) =>
-      animal.creatorId_public === CTU2 &&
+      animal.creatorId_public === currentUserId &&
       animal.soldStatus !== 'sold' &&
       animal.status === 'Breeder' &&
       animal.sex === 'Female'
@@ -421,7 +425,7 @@ export default function BreedingMales() {
           {/* Animal count */}
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-gray-500 dark:text-dark-text-secondary">
-              {projectFilteredAnimals.length} males
+              {projectFilteredAnimals.length} females
             </p>
           </div>
 
@@ -431,7 +435,7 @@ export default function BreedingMales() {
 
               {projectFilteredAnimals.map((male) => (
                 <button
-                  key={animal.id_public}
+                  key={male.id_public}
                   onClick={() => openMale(male)}
                   className="text-left group min-w-0"
                 >

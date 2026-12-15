@@ -65,7 +65,7 @@ function SectionHeading({ icon: Icon, children }) {
 // MAIN PAGE
 // --------------------------------------------------
 
-export default function BreedingMales() {
+export default function BreedingMales({ userProfile }) {
   const [selectedProject, setSelectedProject] = useState('All');
   const [selectedMale, setSelectedMale] = useState(null);
 
@@ -95,14 +95,14 @@ export default function BreedingMales() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userProfile]);
 
-  // CTU2 is the current user/breeder ID for this gallery
-  const CTU2 = 'CTU2';
+  // Current user breeder ID for filtering animals
+  const currentUserId = userProfile?.id;
 
   const filteredAnimals = animals.filter(
     (animal) =>
-      animal.creatorId_public === CTU2 &&
+      animal.creatorId_public === currentUserId &&
       animal.soldStatus !== 'sold' &&
       animal.status === 'Breeder' &&
       animal.sex === 'Male'
@@ -431,7 +431,7 @@ export default function BreedingMales() {
 
               {projectFilteredAnimals.map((male) => (
                 <button
-                  key={animal.id_public}
+                  key={male.id_public}
                   onClick={() => openMale(male)}
                   className="text-left group min-w-0"
                 >
