@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -244,25 +243,27 @@ export default function HomePage() {
 
         <aside className="w-full md:w-72 md:shrink-0 bg-transparent flex flex-col z-10 p-3 gap-3">
 
-          {/* Sidebar logo and navigation title */}
+          {/* Sidebar logo */}
 
           <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 flex flex-col items-center">
 
             <img
               src="/mouserymorningstar-logo.jpg"
               alt="Mousery Morningstar Logo"
-              className="w-24 h-24 object-contain mb-2"
+              className="w-24 h-24 object-contain"
             />
-
-            <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider">
-              Navigation
-            </h2>
 
           </div>
 
           {/* Navigation links */}
 
           <nav className="flex-1 overflow-y-auto bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-2">
+
+            {/* Navigation title */}
+
+            <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider px-4 pt-3 pb-3">
+              Navigation
+            </h2>
 
             {menuItems.map((item) => {
               const hasChildren = item.children && item.children.length > 0;
