@@ -532,7 +532,7 @@ export default function AdoptionProcess() {
               like to enquire about available mice, feel free to get in touch.
             </p>
             <NavLink
-              to="/contact"
+              to="/morningstar/contact"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-white px-6 py-3 font-semibold hover:opacity-90 transition"
             >
               Contact Me <span aria-hidden="true">→</span>
