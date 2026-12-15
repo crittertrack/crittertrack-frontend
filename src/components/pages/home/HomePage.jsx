@@ -136,30 +136,28 @@ const SubpageMap = {
 function HomeContent() {
   return (
     <section className="max-w-4xl mx-auto">
-      <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg">
-        Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding
+<div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
+             Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding
         and keeping of fancy mice.
-      </p>
-
-      <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
-        My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
+          </p>
+          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+             My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
         prioritising health, temperament and responsible breeding. Every mouse is raised with care and
         attention, with the aim of producing healthy, well-socialised animals with wonderful personalities.
-      </p>
-
-      <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
-        Here, you'll find information about my mice, breeding lines, planned litters and available
+          </p>
+           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+             Here, you'll find information about my mice, breeding lines, planned litters and available
         youngsters, as well as a little insight into the work and passion behind the mousery.
-      </p>
-
-      <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
-        Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
+          </p>
+          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+             Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
         little animals, you're very welcome here!
-      </p>
-
-      <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed text-lg mt-4">
-        Thank you for visiting Mousery Morningstar!
-      </p>
+          </p>
+          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+              Thank you for visiting Mousery Morningstar!
+          </p>
+        </div>
     </section>
   );
 }
