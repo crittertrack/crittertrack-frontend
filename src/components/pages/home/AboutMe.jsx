@@ -74,9 +74,17 @@ export default function AboutMe() {
               One of the aspects I find most fascinating is the science behind mouse genetics.
               I dedicate a considerable amount of time to studying inheritance, coat colours,
               patterns and genetic variations, combining research and practical breeding
-              experience to deepen my understanding. This passion has also led me to write
-              a book on mouse genetics, bringing together knowledge and information to make
-              this complex subject more accessible to others.
+              experience to deepen my understanding. This passion has also led me to write{' '}
+<a
+  href="https://www.boekscout.nl/shop2/boek/9789465285009"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="text-primary font-medium hover:underline transition-colors"
+>
+  a book on mouse genetics
+</a>
+, bringing together knowledge and information to make
+this complex subject more accessible to others.
             </p>
 
           </section>
