@@ -136,28 +136,34 @@ const SubpageMap = {
 function HomeContent() {
   return (
     <section className="max-w-4xl mx-auto">
-<div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-             Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding
-        and keeping of fancy mice.
-          </p>
-          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-             My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
-        prioritising health, temperament and responsible breeding. Every mouse is raised with care and
-        attention, with the aim of producing healthy, well-socialised animals with wonderful personalities.
-          </p>
-           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-             Here, you'll find information about my mice, breeding lines, planned litters and available
-        youngsters, as well as a little insight into the work and passion behind the mousery.
-          </p>
-          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-             Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
-        little animals, you're very welcome here!
-          </p>
-          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              Thank you for visiting Mousery Morningstar!
-          </p>
-        </div>
+      <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
+          Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding
+          and keeping of fancy mice.
+        </p>
+
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+          My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
+          prioritising health, temperament and responsible breeding. Every mouse is raised with care and
+          attention, with the aim of producing healthy, well-socialised animals with wonderful personalities.
+        </p>
+
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+          Here, you'll find information about my mice, breeding lines, planned litters and available
+          youngsters, as well as a little insight into the work and passion behind the mousery.
+        </p>
+
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+          Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
+          little animals, you're very welcome here!
+        </p>
+
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+          Thank you for visiting Mousery Morningstar!
+        </p>
+
+      </div>
     </section>
   );
 }
@@ -220,7 +226,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg font-sans">
 
-      {/* Main layout: Sidebar starts at the very top */}
+      {/* Main layout */}
 
       <div className="flex flex-col md:flex-row min-h-screen">
 
@@ -228,19 +234,23 @@ export default function HomePage() {
 
         <aside className="w-full md:w-72 md:shrink-0 bg-white dark:bg-dark-card-bg border-r border-gray-200 dark:border-dark-border flex flex-col z-10">
 
-          
-<div className="p-4 border-b border-gray-200 dark:border-dark-border flex flex-col items-center">
-  <img
-    src="/mouserymorningstar-logo.jpg"
-    alt="Mousery Morningstar Logo"
-    className="w-24 h-24 object-contain mb-2"
-  />
+          {/* Sidebar logo and navigation title */}
 
-  <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider">
-    Navigation
-  </h2>
-</div>
+          <div className="p-4 border-b border-gray-200 dark:border-dark-border flex flex-col items-center">
 
+            <img
+              src="/mouserymorningstar-logo.jpg"
+              alt="Mousery Morningstar Logo"
+              className="w-24 h-24 object-contain mb-2"
+            />
+
+            <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider">
+              Navigation
+            </h2>
+
+          </div>
+
+          {/* Navigation links */}
 
           <nav className="flex-1 overflow-y-auto p-2">
 
@@ -347,27 +357,27 @@ export default function HomePage() {
 
         <div className="flex-1 min-w-0 flex flex-col">
 
-          
-        {/* Homepage header - only visible on Home */}
+          {/* Homepage header - only visible on Home */}
 
-        {activePage === '/' && (
-          <header className="w-full py-8 bg-white dark:bg-dark-card-bg shadow-sm border-b border-gray-200 dark:border-dark-border">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+          {activePage === '/' && (
+            <header className="w-full bg-white dark:bg-dark-card-bg shadow-sm border-b border-gray-200 dark:border-dark-border py-4">
 
-              <img
-                src="/mouserymorningstar-logo.jpg"
-                alt="Mousery Morningstar Logo"
-                className="w-80 h-80 object-contain mb-0 -mt-8 inline-block"
-              />
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
 
-              <h1 className="text-lg text-gray-800 dark:text-dark-text italic mb-0 -mt-4 leading-tight text-center">
-                For passion, love &amp; stellar quality, in every little snout!
-              </h1>
+                <img
+                  src="/mouserymorningstar-logo.jpg"
+                  alt="Mousery Morningstar Logo"
+                  className="w-40 h-40 sm:w-48 sm:h-48 object-contain shrink-0"
+                />
 
-            </div>
-          </header>
-        )}
+                <h1 className="text-xl sm:text-2xl text-gray-800 dark:text-dark-text italic leading-relaxed text-center sm:text-left">
+                  For passion, love &amp; stellar quality, in every little snout!
+                </h1>
 
+              </div>
+
+            </header>
+          )}
 
           {/* Page content */}
 
