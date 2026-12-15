@@ -30,7 +30,7 @@ const stages = [
           consider whether you can provide them with a suitable and permanent home.
         </p>
         <NavLink
-          to="/adoption-policy"
+          to="/adoption-policies"
           className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-5 py-2.5 font-medium hover:opacity-90 transition"
         >
           Read the Adoption Policy
@@ -161,7 +161,7 @@ const stages = [
         </p>
 
         <NavLink
-          to="/adoption-policy"
+          to="/adoption-policies"
           className="inline-flex items-center gap-2 mt-4 font-semibold text-primary hover:underline"
         >
           Read the full Adoption Policy <span aria-hidden="true">→</span>
@@ -323,7 +323,7 @@ const stages = [
           Adoption Policy and applicable health guarantee apply.
         </p>
         <NavLink
-          to="/adoption-policy"
+          to="/adoption-policies"
           className="inline-flex items-center gap-2 mt-3 font-semibold text-primary hover:underline"
         >
           Read the Adoption Policy <span aria-hidden="true">→</span>
