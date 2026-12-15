@@ -242,11 +242,11 @@ export default function HomePage() {
 
         {/* Sidebar */}
 
-        <aside className="w-full md:w-72 md:shrink-0 bg-white dark:bg-dark-card-bg border-r border-gray-200 dark:border-dark-border flex flex-col z-10">
+        <aside className="w-full md:w-72 md:shrink-0 bg-transparent flex flex-col z-10 p-3 gap-3">
 
           {/* Sidebar logo and navigation title */}
 
-          <div className="p-4 border-b border-gray-200 dark:border-dark-border flex flex-col items-center">
+          <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 flex flex-col items-center">
 
             <img
               src="/mouserymorningstar-logo.jpg"
@@ -262,7 +262,7 @@ export default function HomePage() {
 
           {/* Navigation links */}
 
-          <nav className="flex-1 overflow-y-auto p-2">
+          <nav className="flex-1 overflow-y-auto bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-2">
 
             {menuItems.map((item) => {
               const hasChildren = item.children && item.children.length > 0;
@@ -370,7 +370,7 @@ export default function HomePage() {
           {/* Homepage header - only visible on Home */}
 
           {activePage === '/' && (
-            <header className="w-full bg-white dark:bg-dark-card-bg shadow-sm border-b border-gray-200 dark:border-dark-border py-4">
+            <header className="mx-3 mt-3 bg-white dark:bg-dark-card-bg rounded-xl shadow-lg border border-gray-200 dark:border-dark-border py-4">
 
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
 
