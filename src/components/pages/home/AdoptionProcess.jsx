@@ -30,7 +30,7 @@ const stages = [
           consider whether you can provide them with a suitable and permanent home.
         </p>
         <NavLink
-          to="/adoption-policies"
+          to="morningstar/adoption-policies"
           className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-5 py-2.5 font-medium hover:opacity-90 transition"
         >
           Read the Adoption Policy
