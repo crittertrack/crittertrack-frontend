@@ -6,7 +6,7 @@ export default function PastLitters() {
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg p-6 font-sans">
       <div className="max-w-3xl mx-auto">
         <nav className="mb-6">
-          <NavLink to="/" className="text-sm text-gray-500 hover:text-primary flex items-center gap-1">
+          <NavLink to="/morningstar" className="text-sm text-gray-500 hover:text-primary flex items-center gap-1">
             <span>←</span> Terug naar Home
           </NavLink>
         </nav>

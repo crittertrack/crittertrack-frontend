@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronDown,
@@ -166,9 +167,31 @@ function HomeContent() {
 
 export default function HomePage() {
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
-  const [activePage, setActivePage] = useState('/');
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Determine the active Morningstar page from the current URL.
+
+  const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+
+  const activePage =
+    currentPath === '/morningstar'
+      ? '/'
+      : currentPath.startsWith('/morningstar/')
+        ? currentPath.slice('/morningstar'.length)
+        : '/';
+
+  // Generate URLs that always stay within the Morningstar section.
+
+  const getMorningstarUrl = (path) => {
+    return path === '/'
+      ? '/morningstar'
+      : `/morningstar${path}`;
+  };
 
   // Toggle only the selected dropdown.
+
   const toggleDropdown = (id) => {
     setOpenDropdowns((prev) => {
       const next = new Set(prev);
@@ -183,10 +206,14 @@ export default function HomePage() {
     });
   };
 
+  // Navigate to a page and close all dropdowns.
+
   const navigateTo = (href) => {
-    setActivePage(href);
+    navigate(getMorningstarUrl(href));
     setOpenDropdowns(new Set());
   };
+
+  // Select the correct page component.
 
   const PageComponent =
     activePage === '/'
@@ -233,7 +260,8 @@ export default function HomePage() {
             {menuItems.map((item) => {
               const hasChildren = item.children && item.children.length > 0;
               const isOpen = openDropdowns.has(item.id);
-              const isActive = activePage === item.href;
+
+              const isActive = item.href !== '#' && activePage === item.href;
 
               // Items without dropdowns
 
@@ -241,7 +269,7 @@ export default function HomePage() {
                 return (
                   <a
                     key={item.id}
-                    href={item.href}
+                    href={getMorningstarUrl(item.href)}
                     onClick={(e) => {
                       e.preventDefault();
                       navigateTo(item.href);
@@ -261,6 +289,10 @@ export default function HomePage() {
 
               // Dropdown items
 
+              const childIsActive = item.children.some(
+                (child) => activePage === child.href
+              );
+
               return (
                 <div key={item.id} className="group">
 
@@ -270,7 +302,7 @@ export default function HomePage() {
                     aria-expanded={isOpen}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition
                       ${
-                        isActive
+                        childIsActive
                           ? 'bg-primary dark:bg-dark-primary text-black shadow-sm'
                           : 'text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover'
                       }`}
@@ -296,7 +328,7 @@ export default function HomePage() {
                         return (
                           <a
                             key={child.href}
-                            href={child.href}
+                            href={getMorningstarUrl(child.href)}
                             onClick={(e) => {
                               e.preventDefault();
                               navigateTo(child.href);
