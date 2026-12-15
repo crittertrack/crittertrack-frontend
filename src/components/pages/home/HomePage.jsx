@@ -31,7 +31,6 @@ import FAQ from './FAQ';
 import Contact from './Contact';
 
 // Navigation menu
-// Each item has a unique ID to keep dropdowns independent.
 
 const menuItems = [
   {
@@ -182,7 +181,7 @@ export default function HomePage() {
         ? currentPath.slice('/morningstar'.length)
         : '/';
 
-  // Generate URLs that always stay within the Morningstar section.
+  // Generate URLs within the Morningstar section.
 
   const getMorningstarUrl = (path) => {
     return path === '/'
@@ -223,27 +222,9 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg font-sans">
 
-      {/* Header */}
+      {/* Main layout: Sidebar starts at the very top */}
 
-      <header className="w-full py-8 bg-white dark:bg-dark-card-bg shadow-sm border-b border-gray-200 dark:border-dark-border">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
-
-          <img
-            src="/mouserymorningstar-logo.jpg"
-            alt="Mousery Morningstar Logo"
-            className="w-64 h-64 object-contain mb-8"
-          />
-
-          <h1 className="text-4xl md:text-6xl text-gray-800 dark:text-dark-text italic mb-2 leading-tight text-center">
-            For passion, love &amp; stellar quality, in every little snout!
-          </h1>
-
-        </div>
-      </header>
-
-      {/* Main layout */}
-
-      <div className="flex flex-col md:flex-row min-h-[calc(100vh-140px)]">
+      <div className="flex flex-col md:flex-row min-h-screen">
 
         {/* Sidebar */}
 
@@ -356,11 +337,35 @@ export default function HomePage() {
           </nav>
         </aside>
 
-        {/* Page content */}
+        {/* Right side: Header and page content */}
 
-        <main className="flex-1 min-w-0 overflow-y-auto p-6 md:p-8 bg-page-bg dark:bg-dark-bg">
-          <PageComponent />
-        </main>
+        <div className="flex-1 min-w-0 flex flex-col">
+
+          {/* Header */}
+
+          <header className="w-full py-8 bg-white dark:bg-dark-card-bg shadow-sm border-b border-gray-200 dark:border-dark-border">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+
+              <img
+                src="/mouserymorningstar-logo.jpg"
+                alt="Mousery Morningstar Logo"
+                className="w-64 h-64 object-contain mb-8"
+              />
+
+              <h1 className="text-4xl md:text-6xl text-gray-800 dark:text-dark-text italic mb-2 leading-tight text-center">
+                For passion, love &amp; stellar quality, in every little snout!
+              </h1>
+
+            </div>
+          </header>
+
+          {/* Page content */}
+
+          <main className="flex-1 min-w-0 p-6 md:p-8 bg-page-bg dark:bg-dark-bg">
+            <PageComponent />
+          </main>
+
+        </div>
 
       </div>
     </div>
