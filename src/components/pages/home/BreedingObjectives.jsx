@@ -3,9 +3,10 @@ import { NavLink } from 'react-router-dom';
 
 export default function BreedingObjectives() {
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-2 pb-6 font-sans">
-          <div className="max-w-3xl mx-auto">
-            <nav className="mb-4">
+     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
+      <div className="max-w-3xl mx-auto">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+          <nav className="mb-3">
               <NavLink
                 to="/morningstar"
                 className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
@@ -29,6 +30,7 @@ export default function BreedingObjectives() {
           </p>
         </div>
       </div>
+    </div>
     </div>
   );
 }
