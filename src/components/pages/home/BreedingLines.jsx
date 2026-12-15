@@ -299,7 +299,7 @@ export default function BreedingLines() {
               className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:opacity-75 transition-opacity"
             >
               <ArrowLeft size={16} />
-              Back to Morningstar
+              Back to Home
             </NavLink>
           </div>
         </div>
