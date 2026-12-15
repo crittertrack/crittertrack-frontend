@@ -1,40 +1,484 @@
-import React from 'react';
+﻿import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
+import apiClient from '../../utils/apiClient';
+import {
+  ArrowLeft,
+  CalendarDays,
+  Dna,
+  Heart,
+  Users,
+  PawPrint,
+  Image as ImageIcon,
+} from 'lucide-react';
 
-export default function BreedingMales() {
+// --------------------------------------------------
+// Data will be fetched from CritterTrack API
+// Project associations and About remain manually set.
+// --------------------------------------------------
+
+// --------------------------------------------------
+// REUSABLE COMPONENTS
+// --------------------------------------------------
+
+function AnimalImage({ image, name, className = '' }) {
   return (
-     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <nav className="mb-3">
-              <NavLink
-                to="/morningstar"
-                className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
-              >
-                <span>←</span> Back to Home
-              </NavLink>
-            </nav>
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">Breeding males</h1>
-          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-            Our breeding males are carefully selected for health, temperament and appearance.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { name: 'Male 1', color: 'Black', age: '6 months' },
-              { name: 'Male 2', color: 'White', age: '8 months' },
-              { name: 'Male 3', color: 'Agouti', age: '5 months' },
-            ].map((mouse, i) => (
-              <div key={i} className="p-4 border border-gray-200 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface flex flex-col">
-                <h3 className="font-semibold text-gray-800 dark:text-dark-text">{mouse.name}</h3>
-                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Colour: {mouse.color}</p>
-                <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Age: {mouse.age}</p>
-              </div>
-            ))}
-          </div>
+    <div
+      className={`relative overflow-hidden bg-page-bg dark:bg-dark-surface ${className}`}
+    >
+      {image ? (
+        <img
+          src={image}
+          alt={name}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
+          <ImageIcon size={34} strokeWidth={1.3} />
+          <span className="text-xs mt-2">Animal photograph</span>
         </div>
-      </div>
-    </div>
+      )}
     </div>
   );
 }
+
+function ProjectBadge({ project }) {
+  return (
+    <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-page-bg dark:bg-dark-bg text-gray-700 dark:text-dark-text-secondary">
+      {project}
+    </span>
+  );
+}
+
+function SectionHeading({ icon: Icon, children }) {
+  return (
+    <div className="flex items-center gap-2 mb-4">
+      <Icon size={19} className="text-primary" />
+      <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">
+        {children}
+      </h3>
+    </div>
+  );
+}
+
+// --------------------------------------------------
+// MAIN PAGE
+// --------------------------------------------------
+
+export default function BreedingMales() {
+  const [selectedProject, setSelectedProject] = useState('All');
+  const [selectedMale, setSelectedMale] = useState(null);
+
+  const [animals, setAnimals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAnimals = async () => {
+      try {
+        const res = await apiClient.get('/animals', {
+          params: { slim: 'true' },
+        });
+        setAnimals(res.data || []);
+      } catch (err) {
+        setError('Failed to load animals');
+        console.error('[BreedingMales] Error fetching animals:', err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadAnimals();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // CTU2 is the current user/breeder ID for this gallery
+  const CTU2 = 'CTU2';
+
+  const filteredAnimals = animals.filter(
+    (animal) =>
+      animal.creatorId_public === CTU2 &&
+      animal.soldStatus !== 'sold' &&
+      animal.status === 'Breeder' &&
+      animal.sex === 'Male'
+  );
+
+  const projectFilteredAnimals =
+    selectedProject === 'All'
+      ? filteredAnimals
+      : filteredAnimals.filter((animal) =>
+          animal.projects.includes(selectedProject)
+        );
+
+  const openMale = (male) => {
+    setSelectedMale(male);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openOffspring = (offspring) => {
+    setSelectedMale({
+      ...offspring,
+      projects: [],
+      sex: '',
+      dateOfBirth: '',
+      age: '',
+      breeder: '',
+      coatType: '',
+      genetics: '',
+      parents: null,
+      about: '',
+      offspring: [],
+      isOffspring: true,
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const backToGallery = () => {
+    setSelectedMale(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // ------------------------------------------------
+  // INDIVIDUAL ANIMAL PROFILE
+  // ------------------------------------------------
+
+  if (selectedMale) {
+    const male = selectedMale;
+
+    return (
+      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-8 font-sans">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+
+            <button
+              onClick={backToGallery}
+              className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors mb-6"
+            >
+              <ArrowLeft size={16} />
+              Back to breeding males
+            </button>
+
+            {/* Main profile */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-start">
+
+              <AnimalImage
+                image={male.image}
+                name={male.name}
+                className="w-full aspect-square rounded-xl"
+              />
+
+              <div>
+                <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">
+                  {male.isOffspring ? 'Offspring' : 'Breeding male'}
+                </p>
+
+                <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
+                  {male.name}
+                </h1>
+
+                {male.projects?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    {male.projects.map((project) => (
+                      <ProjectBadge key={project} project={project} />
+                    ))}
+                  </div>
+                )}
+
+                <div className="space-y-3 text-sm text-gray-700 dark:text-dark-text-secondary">
+
+                  {male.variety && (
+                    <div className="flex items-center gap-3">
+                      <PawPrint size={17} className="text-primary" />
+                      <span>{male.variety}</span>
+                    </div>
+                  )}
+
+                  {male.coatType && (
+                    <div className="flex items-center gap-3">
+                      <Dna size={17} className="text-primary" />
+                      <span>{male.coatType}</span>
+                    </div>
+                  )}
+
+                  {male.dateOfBirth && (
+                    <div className="flex items-center gap-3">
+                      <CalendarDays size={17} className="text-primary" />
+                      <span>Born {male.dateOfBirth}</span>
+                    </div>
+                  )}
+
+                  {male.age && (
+                    <div className="flex items-center gap-3">
+                      <Heart size={17} className="text-primary" />
+                      <span>{male.age}</span>
+                    </div>
+                  )}
+
+                  {male.breeder && (
+                    <div className="flex items-center gap-3">
+                      <Users size={17} className="text-primary" />
+                      <span>{male.breeder}</span>
+                    </div>
+                  )}
+
+                </div>
+              </div>
+            </div>
+
+            {/* About - manually maintained */}
+            {male.about && (
+              <div className="mt-9">
+                <SectionHeading icon={Heart}>
+                  About {male.name}
+                </SectionHeading>
+
+                <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+                  {male.about}
+                </p>
+              </div>
+            )}
+
+            {/* Characteristics */}
+            {(male.variety || male.coatType || male.genetics) && (
+              <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
+                <SectionHeading icon={Dna}>
+                  Characteristics & genetics
+                </SectionHeading>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                  {[
+                    ['Variety', male.variety],
+                    ['Coat type', male.coatType],
+                    ['Genetic information', male.genetics],
+                  ]
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <div
+                        key={label}
+                        className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4"
+                      >
+                        <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
+                          {label}
+                        </p>
+                        <p className="text-sm font-medium text-gray-800 dark:text-dark-text">
+                          {value}
+                        </p>
+                      </div>
+                    ))}
+
+                </div>
+              </div>
+            )}
+
+            {/* Family */}
+            {male.parents && (male.parents.mother || male.parents.father) && (
+              <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
+                <SectionHeading icon={Users}>
+                  Family & pedigree
+                </SectionHeading>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                  {male.parents.mother && (
+                    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
+                        Mother
+                      </p>
+                      <p className="font-medium text-gray-800 dark:text-dark-text">
+                        {male.parents.mother}
+                      </p>
+                    </div>
+                  )}
+
+                  {male.parents.father && (
+                    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
+                        Father
+                      </p>
+                      <p className="font-medium text-gray-800 dark:text-dark-text">
+                        {male.parents.father}
+                      </p>
+                    </div>
+                  )}
+
+                </div>
+
+                <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-3">
+                  Full pedigree information will be connected through CritterTrack.
+                </p>
+              </div>
+            )}
+
+            {/* Direct offspring */}
+            {male.offspring?.length > 0 && (
+              <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
+
+                <div className="flex items-center justify-between mb-5">
+                  <SectionHeading icon={PawPrint}>
+                    {male.name}'s offspring
+                  </SectionHeading>
+
+                  <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
+                    {male.offspring.length} animals
+                  </span>
+                </div>
+
+                <div className="flex gap-4 overflow-x-auto pb-3">
+
+                  {male.offspring.map((offspring) => (
+                    <button
+                      key={offspring.id}
+                      onClick={() => openOffspring(offspring)}
+                      className="flex-shrink-0 w-32 text-left group"
+                    >
+                      <AnimalImage
+                        image={offspring.image}
+                        name={offspring.name}
+                        className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity"
+                      />
+
+                      <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors">
+                        {offspring.name}
+                      </p>
+
+                      {offspring.variety && (
+                        <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                          {offspring.variety}
+                        </p>
+                      )}
+                    </button>
+                  ))}
+
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------
+  // BREEDING MALES GALLERY
+  // ------------------------------------------------
+
+  return (
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-8 font-sans">
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+
+          <nav className="mb-5">
+            <NavLink
+              to="/morningstar"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+            >
+              <ArrowLeft size={16} />
+              Back to Home
+            </NavLink>
+          </nav>
+
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
+            Breeding males
+          </h1>
+
+          <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-7">
+            Meet the males currently part of my breeding programme. Select an
+            animal to learn more about him, his background and his contribution
+            to my breeding projects.
+          </p>
+
+          {/* Project filters */}
+          <div className="mb-7">
+            <p className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-3">
+              Breeding project
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {['All', 'Merle', 'Red & Rosette'].map((project) => (
+                <button
+                  key={project}
+                  onClick={() => setSelectedProject(project)}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                    selectedProject === project
+                      ? 'bg-primary text-gray-900'
+                      : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  {project}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Animal count */}
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-sm text-gray-500 dark:text-dark-text-secondary">
+              {projectFilteredAnimals.length} males
+            </p>
+          </div>
+
+          {/* Gallery */}
+          {projectFilteredAnimals.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5">
+
+              {projectFilteredAnimals.map((male) => (
+                <button
+                  key={animal.id_public}
+                  onClick={() => openMale(male)}
+                  className="text-left group min-w-0"
+                >
+                  <AnimalImage
+                    image={male.image}
+                    name={male.name}
+                    className="w-full aspect-square rounded-xl group-hover:opacity-85 transition-opacity"
+                  />
+
+                  <div className="pt-3">
+                    <h3 className="font-semibold text-gray-800 dark:text-dark-text group-hover:text-primary transition-colors">
+                      {male.name}
+                    </h3>
+
+                    <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                      {male.variety}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {male.projects.map((project) => (
+                        <span
+                          key={project}
+                          className="text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary"
+                        >
+                          {project}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+              ))}
+
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <PawPrint size={32} className="mx-auto text-primary mb-3" />
+              <p className="text-gray-700 dark:text-dark-text font-medium">
+                No males in this project yet.
+              </p>
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
