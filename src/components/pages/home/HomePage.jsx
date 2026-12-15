@@ -143,18 +143,28 @@ function HomeContent() {
           and keeping of fancy mice.
         </p>
 
-        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+        {/* Showcase image */}
+
+        <div className="flex justify-center mb-6">
+          <img
+            src="/showcase-image.png"
+            alt="Mousery Morningstar showcase"
+            className="w-full max-w-2xl h-auto object-contain rounded-lg"
+          />
+        </div>
+
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
           My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
           prioritising health, temperament and responsible breeding. Every mouse is raised with care and
           attention, with the aim of producing healthy, well-socialised animals with wonderful personalities.
         </p>
 
-        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
           Here, you'll find information about my mice, breeding lines, planned litters and available
           youngsters, as well as a little insight into the work and passion behind the mousery.
         </p>
 
-        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+        <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
           Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
           little animals, you're very welcome here!
         </p>
