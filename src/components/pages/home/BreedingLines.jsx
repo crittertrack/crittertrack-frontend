@@ -199,7 +199,7 @@ export default function BreedingLines() {
               Breeding lines
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">
-              At Mousery Morningstar, my breeding programme is centred around
+              At Mousery Morningstar, my breeding program is centred around
               two main projects: Merle and Red & Rosette. Each has its own
               history, genetic background and direction for development.
             </p>
@@ -207,7 +207,7 @@ export default function BreedingLines() {
               These projects are not restricted to particular coat types or
               varieties. I am open to incorporating different genetic
               backgrounds, coat lengths and textures, including Texel, whenever
-              they can contribute something valuable to the breeding programme.
+              they can contribute something valuable to the breeding program.
               The focus remains on the individual animal and the qualities it
               can bring to future generations.
             </p>
@@ -285,7 +285,7 @@ export default function BreedingLines() {
               Both projects continue to evolve through carefully considered
               pairings, the introduction of new genetic backgrounds and the
               evaluation of each generation. Historical origins remain an
-              important part of the breeding programme, but they do not
+              important part of the breeding program, but they do not
               determine an animal's contribution on their own. Individual
               qualities, family background and breeding results all play a
               role in deciding how each animal can contribute to the future
