@@ -15,6 +15,7 @@ import {
 
 import AboutMe from './AboutMe';
 import AdoptionProcess from './AdoptionProcess';
+import IntroducingMice from './IntroducingMice';
 import BreedingObjectives from './BreedingObjectives';
 import BreedingLines from './BreedingLines';
 import BreedingMales from './BreedingMales';
