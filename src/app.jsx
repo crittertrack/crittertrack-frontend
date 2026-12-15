@@ -87,7 +87,6 @@ import { App as CapacitorApp } from '@capacitor/app';
 const GeneticsCalculator = lazy(() => import('./components/GeneticsCalculator'));
 const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
-const MorningstarPage = lazy(() => import('./components/tools/MorningstarPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const HomePage = lazy(() => import('./components/pages/home/HomePage'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
@@ -1742,8 +1741,8 @@ if (!isPublicRoute) {
                     </header>
 
                     <Suspense fallback={<LoadingSpinner />}>
-                        <MorningstarPage API_BASE_URL={API_BASE_URL} />
-                    </Suspense>
+    <HomePage />
+</Suspense>
                 </div>
             );
         }
