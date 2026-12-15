@@ -109,7 +109,7 @@ export default function AboutMe() {
               <img
                 src="/aboutme-image.png"
                 alt="Dani - Mousery Morningstar"
-                className="w-full max-w-md h-auto object-contain rounded-xl"
+                className="w-full max-w-sm h-auto object-contain rounded-xl"
               />
             </div>
 
