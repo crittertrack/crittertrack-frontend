@@ -462,8 +462,8 @@ export default function BreedingMales() {
                       className="text-left group min-w-0"
                     >
                       <AnimalImage
-                        image={male.image}
-                        name={male.name}
+                        image={male.imageUrl || male.photoUrl}
+                        name={formatAnimalDisplayName(male)}
                         className="w-full aspect-square rounded-xl group-hover:opacity-85 transition-opacity"
                       />
 
