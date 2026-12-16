@@ -596,7 +596,7 @@ export default function BreedingMales() {
   </div>
 )}
 
-{geneticCode && (
+{male.geneticCode && (
   <div className="flex items-center gap-3">
     <Dna
       size={17}
