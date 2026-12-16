@@ -134,14 +134,21 @@ export default function BreedingFemales() {
   // --------------------------------------------------
 
   const openFemale = async (female) => {
-    // Fetch the full animal details from the API to ensure all fields are available
+    // Try to fetch full animal details from the public API (same endpoint used by public animal pages)
+    // This works without authentication, allowing public visitors to view animal details
     try {
-      const res = await apiClient.get(`/animals/${female.id_public}`);
-      const fullAnimal = Array.isArray(res.data) ? res.data[0] : res.data;
-      setSelectedFemale(fullAnimal);
+      const res = await apiClient.get(`/public/global/animals?id_public=${female.id_public}`);
+      if (res.data?.[0]) {
+        const found = res.data[0];
+        // Use formatAnimalDisplayName to show prefix/suffix (kennel names, flag emojis, etc.)
+        setSelectedFemale({ ...female, ...found, displayName: formatAnimalDisplayName(found) });
+      } else {
+        // Not found in public data, fall back to gallery data
+        setSelectedFemale(female);
+      }
     } catch (err) {
-      console.error('[BreedingFemales] Error fetching animal details:', err);
-      // Fallback: use the original female object if fetch fails
+      // If fetch fails for any reason, fall back to the gallery animal object
+      console.warn('[BreedingFemales] Could not fetch public animal details, using gallery data');
       setSelectedFemale(female);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
