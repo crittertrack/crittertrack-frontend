@@ -89,6 +89,7 @@ export default function BreedingFemales() {
             ...animal,
             variety: animal.variety || [animal.color, animal.markings, animal.coat].filter(Boolean).join(' '),
             gender: animal.gender ?? animal.sex,
+            dateOfBirth: animal.dateOfBirth || animal.birthDate,
           })));
         }
       } catch (err) {
@@ -138,80 +139,77 @@ export default function BreedingFemales() {
   // PROFILE NAVIGATION
   // --------------------------------------------------
 
+  const normalizeAnimal = (animal, fallback = {}) => {
+    const source = { ...fallback, ...(animal || {}) };
+    const varietyParts = [source.color, source.markings, source.coat].filter(Boolean);
+
+    return {
+      ...source,
+      variety: source.variety || (varietyParts.length ? varietyParts.join(' ') : fallback.variety || ''),
+      dateOfBirth: source.dateOfBirth || source.birthDate || fallback.dateOfBirth || fallback.birthDate || null,
+      gender: source.gender ?? source.sex ?? fallback.gender ?? fallback.sex ?? null,
+      breeder: source.breederName || fallback.breederName || null,
+      geneticCode: source.geneticCode || fallback.geneticCode || null,
+      projects: Array.isArray(source.projects)
+        ? source.projects
+        : (Array.isArray(fallback.projects) ? fallback.projects : []),
+    };
+  };
+
   const openFemale = async (female) => {
     try {
       const found = await breedingAnimalsApi.fetchPublicAnimalById(female.id_public);
 
-      if (!found) {
-        console.warn('[BreedingFemales] Animal not found in public data:', female.id_public);
-        setSelectedFemale(female);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
+      // Keep the gallery record as a fallback, but let actual database detail fields win.
+      // normalizeAnimal prevents missing API properties from erasing values already available.
+      const detail = normalizeAnimal(found, female);
 
-      // Resolve parent public IDs to their actual animal records.
-      // fetchPublicAnimalById uses the existing public global animal lookup.
+      // Resolve parent IDs to animal records so the profile shows registered names.
       const [sireRecord, damRecord] = await Promise.all([
-        found.sireId_public
-          ? breedingAnimalsApi.fetchPublicAnimalById(found.sireId_public).catch(() => null)
+        detail.sireId_public
+          ? breedingAnimalsApi.fetchPublicAnimalById(detail.sireId_public).catch(() => null)
           : Promise.resolve(null),
-        found.damId_public
-          ? breedingAnimalsApi.fetchPublicAnimalById(found.damId_public).catch(() => null)
+        detail.damId_public
+          ? breedingAnimalsApi.fetchPublicAnimalById(detail.damId_public).catch(() => null)
           : Promise.resolve(null),
       ]);
 
-      const animalName = (animal, fallbackId) =>
-        animal ? formatAnimalDisplayName(animal) : (fallbackId || '');
-
-      // The public list endpoint currently returns CTU2's animals. Use it to
-      // supplement any offspring already returned by the individual endpoint.
-      // This avoids duplicate cards while retaining offspring from the API.
-      const offspringFromList = animals.filter((animal) =>
-        animal.sireId_public === female.id_public ||
-        animal.damId_public === female.id_public
-      );
-
-      const offspringById = new Map();
-      [...(Array.isArray(found.offspring) ? found.offspring : []), ...offspringFromList]
-        .filter(Boolean)
-        .forEach((offspring) => {
-          const key = offspring.id_public || offspring.id;
-          if (key) offspringById.set(key, offspring);
-        });
-
-      const normalizeAnimal = (animal) => ({
-        ...animal,
-        variety: animal.variety || [animal.color, animal.markings, animal.coat].filter(Boolean).join(' '),
-        dateOfBirth: animal.dateOfBirth || animal.birthDate,
-        gender: animal.gender ?? animal.sex,
-      });
-
-      const normalizedOffspring = Array.from(offspringById.values()).map(normalizeAnimal);
-
-      const mapped = {
-        variety: [found.color, found.markings, found.coat].filter(Boolean).join(' '),
-        dateOfBirth: found.birthDate || found.dateOfBirth,
-        about: female.about,
-        gender: found.gender ?? found.sex,
-        // breederName is the breeder's actual name; creatorId_public is a separate account identifier.
-        breeder: found.breederName || female.breederName || null,
-        geneticCode: found.geneticCode,
-        sire: animalName(sireRecord, found.sireId_public),
-        dam: animalName(damRecord, found.damId_public),
-        sireId_public: found.sireId_public,
-        damId_public: found.damId_public,
-        projects: Array.isArray(found.projects) ? found.projects : (female.projects || []),
-        offspring: normalizedOffspring,
+      const getAnimalName = (record, fallbackName, fallbackId) => {
+        if (record) return formatAnimalDisplayName(record);
+        return fallbackName || fallbackId || null;
       };
 
-      const mergedFemale = { ...female, ...mapped };
+      // The public creator list contains CTU2 animals. Merge matching offspring from
+      // that list with offspring explicitly supplied by the individual-animal endpoint.
+      const offspringFromList = animals.filter((animal) =>
+        animal.sireId_public === detail.id_public || animal.damId_public === detail.id_public
+      );
+      const offspringById = new Map();
+      const apiOffspring = Array.isArray(detail.offspring) ? detail.offspring : [];
+
+      [...apiOffspring, ...offspringFromList].filter(Boolean).forEach((offspring, index) => {
+        const key = offspring.id_public || offspring.id || `offspring-${index}`;
+        offspringById.set(key, normalizeAnimal(offspring));
+      });
+
+      const profile = {
+        ...detail,
+        // Preserve manually written gallery text unless the detail endpoint has its own value.
+        about: detail.about || female.about || null,
+        breeder: detail.breederName || female.breederName || null,
+        sire: getAnimalName(sireRecord, detail.sire, detail.sireId_public),
+        dam: getAnimalName(damRecord, detail.dam, detail.damId_public),
+        offspring: Array.from(offspringById.values()),
+      };
+
       setSelectedFemale({
-        ...mergedFemale,
-        displayName: formatAnimalDisplayName(mergedFemale),
+        ...profile,
+        displayName: formatAnimalDisplayName(profile),
       });
     } catch (err) {
       console.error('[BreedingFemales] Error fetching public animal details:', err);
-      setSelectedFemale(female);
+      // Do not show a blank profile if the detail request fails.
+      setSelectedFemale(normalizeAnimal(female));
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -219,10 +217,7 @@ export default function BreedingFemales() {
 
   const openOffspring = (offspring) => {
     setSelectedFemale({
-      ...offspring,
-      variety: offspring.variety || [offspring.color, offspring.markings, offspring.coat].filter(Boolean).join(' '),
-      dateOfBirth: offspring.dateOfBirth || offspring.birthDate,
-      gender: offspring.gender ?? offspring.sex,
+      ...normalizeAnimal(offspring),
       projects: [],
       isOffspring: true,
     });

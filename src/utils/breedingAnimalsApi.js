@@ -1,42 +1,59 @@
+
 // Breeding Animals Public API
 // Provides animal data from the database directly, without auth guard.
-// Used by BreedingMales and BreedingFemales pages to display Mousery Morningstar's animals
-// regardless of whether a user is logged in or not.
 
 import apiClient from './apiClient';
 
-// Fixed breeder identity — these galleries always show Mousery Morningstar's (CTU2) animals,
-// independent of whoever is logged in.
+// Fixed breeder identity
 export const FIXED_CREATOR_ID = 'CTU2';
 
-/**
- * Fetches all animals from the public database endpoint for the fixed creator ID.
- * Works without authentication — suitable for public visitors and breeding galleries.
- *
- * @param creatorId The creator ID to fetch animals for (default: 'CTU2' for Mousery Morningstar)
- * @returns Promise resolving to array of animal objects
- */
-export const fetchPublicBreedingAnimals = async (creatorId = FIXED_CREATOR_ID) => {
-  const res = await apiClient.get(`/public/animals/${creatorId}`);
+// Normalize API responses into an array.
+const unwrapList = (payload) => {
+  if (Array.isArray(payload)) return payload;
 
-  if (!res.data) return [];
+  if (!payload || typeof payload !== 'object') return [];
 
-  return Array.isArray(res.data) ? res.data : [res.data];
+  if (Array.isArray(payload.animals)) return payload.animals;
+  if (Array.isArray(payload.results)) return payload.results;
+  if (Array.isArray(payload.data)) return payload.data;
+
+  if (payload.animal && typeof payload.animal === 'object') {
+    return unwrapList(payload.animal);
+  }
+
+  if (payload.data && typeof payload.data === 'object') {
+    return unwrapList(payload.data);
+  }
+
+  if (payload.result && typeof payload.result === 'object') {
+    return unwrapList(payload.result);
+  }
+
+  return [payload];
 };
 
-/**
- * Fetches full animal details from the public global database by ID.
- * Works without authentication — suitable for public visitors viewing animal profiles.
- *
- * @param idPublic The public ID of the animal to fetch
- * @returns Promise resolving to animal object data
- */
+// Fetch all public breeding animals.
+export const fetchPublicBreedingAnimals = async (
+  creatorId = FIXED_CREATOR_ID
+) => {
+  const res = await apiClient.get(
+    `/public/animals/${encodeURIComponent(creatorId)}`
+  );
+
+  return unwrapList(res.data);
+};
+
+// Fetch one animal by public ID.
 export const fetchPublicAnimalById = async (idPublic) => {
-  const res = await apiClient.get(`/public/global/animals?id_public=${idPublic}`);
+  if (!idPublic) return null;
 
-  if (!res.data || !res.data[0]) return null;
+  const res = await apiClient.get(
+    `/public/global/animals?id_public=${encodeURIComponent(idPublic)}`
+  );
 
-  return res.data[0];
+  const animals = unwrapList(res.data);
+
+  return animals[0] || null;
 };
 
 export default {
