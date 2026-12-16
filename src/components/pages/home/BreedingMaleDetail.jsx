@@ -7,6 +7,7 @@ import {
   Dna,
   Heart,
   Users,
+  User,
   PawPrint,
   Image as ImageIcon,
   ShieldCheck,
@@ -15,6 +16,7 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 
@@ -315,6 +317,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [male, setMale] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
+  const [ownerName, setOwnerName] = useState(null);
 
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
@@ -398,6 +401,61 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       cancelled = true;
     };
   }, [id_public]);
+
+  // ------------------------------------------------
+  // RESOLVE OWNER NAME FROM OWNER PROFILE
+  // ------------------------------------------------
+
+  useEffect(() => {
+    if (!male?.ownerId_public) {
+      setOwnerName(male.manualOwnerName || null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveOwnerName = async () => {
+      try {
+        const ownerResponse = await apiClient.get(
+          `/public/profiles/search?query=${encodeURIComponent(male.ownerId_public)}&limit=1`
+        );
+
+        if (cancelled) return;
+
+        const owners = ownerResponse?.data || ownerResponse?.data?.data || [];
+        const owner = Array.isArray(owners) ? owners[0] : null;
+
+        if (owner) {
+          const showPersonalName = owner.showPersonalName ?? false;
+          const showBreederName = owner.showBreederName ?? false;
+
+          if (showPersonalName && owner.personalName && owner.breederName) {
+            setOwnerName(`${owner.personalName} (${owner.breederName})`);
+          } else if (showBreederName && owner.breederName) {
+            setOwnerName(owner.breederName);
+          } else if (showPersonalName && owner.personalName) {
+            setOwnerName(owner.personalName);
+          } else {
+            setOwnerName(null);
+          }
+        } else {
+          setOwnerName(male.manualOwnerName || null);
+        }
+      } catch (err) {
+        console.error(
+          '[BreedingMaleDetail] Error resolving owner name:',
+          err
+        );
+        if (!cancelled) setOwnerName(male.manualOwnerName || null);
+      }
+    };
+
+    resolveOwnerName();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [male, male.ownerId_public]);
 
   // ------------------------------------------------
   // LOADING / NOT FOUND
