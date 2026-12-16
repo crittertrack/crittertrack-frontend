@@ -795,59 +795,29 @@ export default function BreedingMales() {
 
 
               {/* BREEDING INFORMATION — BOTTOM LEFT */}
-              <ProfileSection
-                icon={Baby}
-                title="Breeding information"
-              >
-                {hasBreedingInformation ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<ProfileSection
+  icon={Baby}
+  title="Breeding information"
+>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
-                    <InfoCard
-                      label="Available for breeding"
-                      value={male.availableForBreeding}
-                    />
+    <InfoCard
+  label="Breeding status"
+  value={Number(male.offspringCount || 0) > 0 ? "Proven" : "Not yet proven"}
+/>
 
-                    <InfoCard
-                      label="Breeding role"
-                      value={male.breedingRole}
-                    />
+    <InfoCard
+      label="Amount of litters"
+      value={male.litterCount ?? 0}
+    />
 
-                    <InfoCard
-                      label="Fertility status"
-                      value={male.fertilityStatus}
-                    />
+    <InfoCard
+      label="Amount of offspring"
+      value={male.offspringCount ?? 0}
+    />
 
-                    <InfoCard
-                      label="Successful matings"
-                      value={male.successfulMatings}
-                    />
-
-                    <InfoCard
-                      label="Litter count"
-                      value={male.litterCount}
-                    />
-
-                    <InfoCard
-                      label="Recorded offspring"
-                      value={male.offspringCount}
-                    />
-
-                    {hasValue(male.breedingRestrictions) && (
-                      <div className="sm:col-span-2">
-                        <InfoCard
-                          label="Breeding restrictions"
-                          value={male.breedingRestrictions}
-                        />
-                      </div>
-                    )}
-
-                  </div>
-                ) : (
-                  <EmptyMessage>
-                    No breeding information has been recorded yet.
-                  </EmptyMessage>
-                )}
-              </ProfileSection>
+  </div>
+</ProfileSection>
 
 
               {/* HEALTH — BOTTOM RIGHT */}
