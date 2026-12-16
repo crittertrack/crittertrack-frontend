@@ -813,14 +813,14 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                                   <div className="flex items-center gap-3">
                                     <Users
                                       size={17}
-                                      className="text-accent shrink-0"
+                                      className="text-primary shrink-0"
                                     />
                 
                                     <span className="font-semibold">
                                       Bred by
                                     </span>
                 
-                                    <span>{breederName}</span>
+                                    <p>{breederName}</p>
                                   </div>
                                 )}
 
@@ -828,14 +828,14 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   <div className="flex items-center gap-3">
                     <User
                       size={17}
-                      className="text-accent shrink-0"
+                      className="text-primary shrink-0"
                     />
 
                     <span className="font-semibold">
                       Owned by
                     </span>
 
-                    <span>{ownerName}</span>
+                    <p>{ownerName}</p>
                   </div>
                 )}
 
@@ -860,12 +860,12 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                     <div className="flex items-center gap-3">
                       <Users
                         size={17}
-                        className="text-primary shrink-0"
+                        className="text-accent shrink-0"
                       />
                       <span className="font-semibold">Bred by</span>
-                      <span>
+                      <p>
                       {male.breederName}
-                      </span>
+                      </p>
                     </div>
                   )}
 
