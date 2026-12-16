@@ -435,14 +435,14 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             setOwnerName(null);
           }
         } else {
-          setOwnerName(animal.manualOwnerName || null);
+          setOwnerName(animal?.manualOwnerName || null);
         }
       } catch (err) {
         console.error(
           '[GeneralAnimalDetail] Error resolving owner name:',
           err
         );
-        if (!cancelled) setOwnerName(animal.manualOwnerName || null);
+        if (!cancelled) setOwnerName(animal?.manualOwnerName || null);
       }
     };
 
@@ -451,7 +451,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     return () => {
       cancelled = true;
     };
-  }, [animal, animal.ownerId_public]);
+  }, [animal, animal?.ownerId_public]);
 
   // ------------------------------------------------
   // LOADING / NOT FOUND
@@ -770,7 +770,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     />
 
                     <span className="font-semibold">
-                      Owner
+                      Owned by
                     </span>
 
                     <span>{ownerName}</span>

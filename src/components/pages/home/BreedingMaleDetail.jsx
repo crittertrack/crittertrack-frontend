@@ -408,7 +408,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
   useEffect(() => {
     if (!male?.ownerId_public) {
-      setOwnerName(male.manualOwnerName || null);
+      setOwnerName(male?.manualOwnerName || null);
       return;
     }
 
@@ -439,14 +439,14 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             setOwnerName(null);
           }
         } else {
-          setOwnerName(male.manualOwnerName || null);
+          setOwnerName(male?.manualOwnerName || null);
         }
       } catch (err) {
         console.error(
           '[BreedingMaleDetail] Error resolving owner name:',
           err
         );
-        if (!cancelled) setOwnerName(male.manualOwnerName || null);
+        if (!cancelled) setOwnerName(male?.manualOwnerName || null);
       }
     };
 
@@ -455,7 +455,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     return () => {
       cancelled = true;
     };
-  }, [male, male.ownerId_public]);
+  }, [male, male?.ownerId_public]);
 
   // ------------------------------------------------
   // LOADING / NOT FOUND
@@ -774,7 +774,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                     />
 
                     <span className="font-semibold">
-                      Owner
+                      Owned by
                     </span>
 
                     <span>{ownerName}</span>

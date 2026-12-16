@@ -509,7 +509,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
     return () => {
       cancelled = true;
     };
-  }, [female, female.ownerId_public]);
+  }, [female, female?.ownerId_public]);
 
   // ------------------------------------------------
   // LOADING / NOT FOUND
@@ -817,7 +817,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                     <span>{breederName}</span>
                   </div>
                 )}
-                
+
                 {ownerName && !isDeadStatus(female.status) && (
                   <div className="flex items-center gap-3">
                     <User
@@ -826,7 +826,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                     />
 
                     <span className="font-semibold">
-                      Owner
+                      Owned by
                     </span>
 
                     <span>{ownerName}</span>
