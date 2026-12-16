@@ -7,6 +7,7 @@ import {
   Dna,
   Heart,
   Users,
+  User,
   PawPrint,
   Image as ImageIcon,
   ShieldCheck,
@@ -15,7 +16,9 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
+import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 
 // --------------------------------------------------
 // HELPERS
@@ -312,6 +315,8 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   const [female, setFemale] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
+  const [breederName, setBreederName] = useState(null);
+  const [ownerName, setOwnerName] = useState(null);
 
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
@@ -395,6 +400,116 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
       cancelled = true;
     };
   }, [id_public]);
+
+  // ------------------------------------------------
+  // RESOLVE BREEDER NAME FROM BREEDER PROFILE
+  // ------------------------------------------------
+
+  useEffect(() => {
+    if (!female?.breederId_public) {
+      setBreederName(female?.manualBreederName || null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveBreederName = async () => {
+      try {
+        const breederResponse = await apiClient.get(
+          `/public/profiles/search?query=${encodeURIComponent(female.breederId_public)}&limit=1`
+        );
+
+        if (cancelled) return;
+
+        const breeders = breederResponse?.data || breederResponse?.data?.data || [];
+        const breeder = Array.isArray(breeders) ? breeders[0] : null;
+
+        if (breeder) {
+          const showPersonalName = breeder.showPersonalName ?? false;
+          const showBreederName = breeder.showBreederName ?? false;
+
+          if (showBreederName && showPersonalName && breeder.personalName && breeder.breederName) {
+            setBreederName(`${breeder.personalName} (${breeder.breederName})`);
+          } else if (showBreederName && breeder.breederName) {
+            setBreederName(breeder.breederName);
+          } else if (showPersonalName && breeder.personalName) {
+            setBreederName(breeder.personalName);
+          } else {
+            setBreederName(null);
+          }
+        } else {
+          setBreederName(female.manualBreederName || null);
+        }
+      } catch (err) {
+        console.error(
+          '[BreedingFemaleDetail] Error resolving breeder name:',
+          err
+        );
+        if (!cancelled) setBreederName(female.manualBreederName || null);
+      }
+    };
+
+    resolveBreederName();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [female], []);
+
+  // ------------------------------------------------
+  // RESOLVE OWNER NAME FROM OWNER PROFILE
+  // ------------------------------------------------
+
+  useEffect(() => {
+    if (!female?.ownerId_public) {
+      setOwnerName(female?.manualOwnerName || null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveOwnerName = async () => {
+      try {
+        const ownerResponse = await apiClient.get(
+          `/public/profiles/search?query=${encodeURIComponent(female.ownerId_public)}&limit=1`
+        );
+
+        if (cancelled) return;
+
+        const owners = ownerResponse?.data || ownerResponse?.data?.data || [];
+        const owner = Array.isArray(owners) ? owners[0] : null;
+
+        if (owner) {
+          const showPersonalName = owner.showPersonalName ?? false;
+          const showBreederName = owner.showBreederName ?? false;
+
+          if (showPersonalName && owner.personalName && owner.breederName) {
+            setOwnerName(`${owner.personalName} (${owner.breederName})`);
+          } else if (showBreederName && owner.breederName) {
+            setOwnerName(owner.breederName);
+          } else if (showPersonalName && owner.personalName) {
+            setOwnerName(owner.personalName);
+          } else {
+            setOwnerName(null);
+          }
+        } else {
+          setOwnerName(female.manualOwnerName || null);
+        }
+      } catch (err) {
+        console.error(
+          '[BreedingFemaleDetail] Error resolving owner name:',
+          err
+        );
+        if (!cancelled) setOwnerName(female.manualOwnerName || null);
+      }
+    };
+
+    resolveOwnerName();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [female, female.ownerId_public]);
 
   // ------------------------------------------------
   // LOADING / NOT FOUND
@@ -488,8 +603,6 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   const breedingStatus = offspringCount > 0
     ? 'Proven'
     : 'Unproven';
-
-  const breederName = female.breederName || female.manualBreederName;
 
   // ------------------------------------------------
   // PROFILE
@@ -662,26 +775,35 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                       </div>
                     )}
 
-                    {female.possibleHets && (
-                      <div className="flex items-start gap-3">
-                        <Dna
-                          size={17}
-                          className="text-accent shrink-0 mt-0.5"
-                        />
+                    {(() => {
+                      const { possibleCarriers } = getAnimalPhenotypeDisplay(female);
+                      // Fall back to raw locus codes if geneticCode is not available
+                      const displayValues = possibleCarriers.length > 0
+                        ? possibleCarriers
+                        : (female.possibleHets || [])
+                            .filter(h => h && h.locus && h.percent)
+                            .map(h => h.locus);
+                      return displayValues.length > 0 ? (
+                        <div className="flex items-start gap-3">
+                          <Dna
+                            size={17}
+                            className="text-accent shrink-0 mt-0.5"
+                          />
 
-                        <div>
-                          <span className="font-semibold">
-                            Possible hets
-                          </span>
+                          <div>
+                            <span className="font-semibold">
+                              Possible hets
+                            </span>
 
-                          <p>{formatArrayOfObjects(female.possibleHets)}</p>
+                            <p>{displayValues.join(', ')}</p>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      ) : null;
+                    })()}
                   </>
                 )}
 
-                {female.breederName && (
+                {breederName && (
                   <div className="flex items-center gap-3">
                     <Users
                       size={17}
@@ -692,9 +814,25 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                       Bred by
                     </span>
 
-                    <span>{female.breederName}</span>
+                    <span>{breederName}</span>
                   </div>
                 )}
+                
+                {ownerName && !isDeadStatus(female.status) && (
+                  <div className="flex items-center gap-3">
+                    <User
+                      size={17}
+                      className="text-accent shrink-0"
+                    />
+
+                    <span className="font-semibold">
+                      Owner
+                    </span>
+
+                    <span>{ownerName}</span>
+                  </div>
+                )}
+
 
                 {female.breederAssignedId && (
                   <div className="flex items-start gap-3">
@@ -713,18 +851,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                 {(female.breederName) && (
-                    <div className="flex items-center gap-3">
-                      <Users
-                        size={17}
-                        className="text-primary shrink-0"
-                      />
-                      <span className="font-semibold">Bred by</span>
-                      <span>
-                      {female.breederName}
-                      </span>
-                    </div>
-                  )}
+
 
               </div>
             </div>

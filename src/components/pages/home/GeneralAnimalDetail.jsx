@@ -16,6 +16,7 @@ import {
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import { isDeadStatus } from '../../../utils/constants';
+import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 
 // --------------------------------------------------
 // HELPERS
@@ -660,22 +661,31 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       </div>
                     )}
 
-                    {animal.possibleHets && (
-                      <div className="flex items-start gap-3">
-                        <Dna
-                          size={17}
-                          className="text-accent-purple shrink-0 mt-0.5"
-                        />
+                    {(() => {
+                      const { possibleCarriers } = getAnimalPhenotypeDisplay(animal);
+                      // Fall back to raw locus codes if geneticCode is not available
+                      const displayValues = possibleCarriers.length > 0
+                        ? possibleCarriers
+                        : (animal.possibleHets || [])
+                            .filter(h => h && h.locus && h.percent)
+                            .map(h => h.locus);
+                      return displayValues.length > 0 ? (
+                        <div className="flex items-start gap-3">
+                          <Dna
+                            size={17}
+                            className="text-accent-purple shrink-0 mt-0.5"
+                          />
 
-                        <div>
-                          <span className="font-semibold">
-                            Possible hets
-                          </span>
+                          <div>
+                            <span className="font-semibold">
+                              Possible hets
+                            </span>
 
-                          <p>{formatArrayOfObjects(animal.possibleHets)}</p>
+                            <p>{displayValues.join(', ')}</p>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      ) : null;
+                    })()}
                   </>
                 )}
 
@@ -691,6 +701,21 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     </span>
 
                     <span>{animal.breederName}</span>
+                  </div>
+                )}
+
+                 {ownerName && !isDeadStatus(female.status) && (
+                  <div className="flex items-center gap-3">
+                    <User
+                      size={17}
+                      className="text-accent shrink-0"
+                    />
+
+                    <span className="font-semibold">
+                      Owner
+                    </span>
+
+                    <span>{ownerName}</span>
                   </div>
                 )}
 
