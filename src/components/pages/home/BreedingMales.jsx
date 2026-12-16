@@ -591,8 +591,20 @@ export default function BreedingMales() {
     />
     <div>
     <span className="font-semibold">Birth Date</span>
-      <p>{birthDate}</p>
-      {age && ` ~ ${age}`}
+      <p>{birthDate} {age && ` ~ ${age}`}</p>
+    </div>
+  </div>
+)}
+
+{geneticCode && (
+  <div className="flex items-center gap-3">
+    <Dna
+      size={17}
+      className="text-primary shrink-0"
+    />
+    <div>
+    <span className="font-semibold">Genetics</span>
+      <p>{geneticCode}</p>
     </div>
   </div>
 )}
