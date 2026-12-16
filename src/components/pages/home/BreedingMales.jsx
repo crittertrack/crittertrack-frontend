@@ -658,6 +658,19 @@ export default function BreedingMales() {
                     </div>
                   )}
 
+                  {male.breederAssignedId && (
+                    <div className="flex items-start gap-3">
+                      <Dna
+                        size={17}
+                        className="text-primary shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <span className="font-semibold">Identification</span>
+                        <p>{male.breederAssignedId}</p>
+                      </div>
+                    </div>
+                  )}
+
                 </div>
               </div>
             </div>
