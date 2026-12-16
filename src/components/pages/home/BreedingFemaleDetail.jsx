@@ -1,71 +1,1008 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Dna, Heart, Users, PawPrint, Image as ImageIcon, ShieldCheck, Baby } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  Dna,
+  Heart,
+  Users,
+  PawPrint,
+  Image as ImageIcon,
+  ShieldCheck,
+  Baby,
+} from 'lucide-react';
+
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
-export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
-  const params = useParams();
-  const id_public = propIdPublic || params.id_public;
-  const navigate = useNavigate();
-  const [male, setMale] = useState(null);
-  const [loading, setLoading] = useState(true);
+// --------------------------------------------------
+// HELPERS
+// --------------------------------------------------
 
-  useEffect(() => {
-    const loadAnimal = async () => {
-      try {
-        const allAnimals = await breedingAnimalsApi.fetchAllAnimalsPublic();
-        const detail = allAnimals.find(a => a.id_public === id_public); if (!detail) { setMale(null); return; }
-        const [mother, father] = await Promise.all([
-          detail.damId_public ? allAnimals.find(a => a.id_public === detail.damId_public) : null,
-          detail.sireId_public ? allAnimals.find(a => a.id_public === detail.sireId_public) : null
-        ]);
-        setMale({ ...detail, parents: { mother, father } });
-      } catch (err) {
-        console.error(err);
-        setMale(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (id_public) loadAnimal();
-  }, [id_public]);
+function getVariety(animal) {
+  return [
+    animal?.color,
+    animal?.markings,
+    animal?.coat,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 
-  if (loading) return <div className="p-8 text-center"><PawPrint size={32} className="mx-auto text-primary mb-3" /><p>Loading...</p></div>;
-  if (!male) return <div className="p-8 text-center"><p>Not found</p><button onClick={() => navigate('/morningstar/breeding-females')} className="mt-4 text-primary">Back</button></div>;
+function getImageUrl(image) {
+  if (!image) return null;
 
-  const displayName = formatAnimalDisplayName(male);
-  const variety = [male?.color, male?.markings, male?.coat].filter(Boolean).join(' ');
+  if (typeof image === 'string') return image;
 
+  if (typeof image === 'object') {
+    return (
+      image.url ||
+      image.imageUrl ||
+      image.photoUrl ||
+      image.src ||
+      null
+    );
+  }
+
+  return null;
+}
+
+function getAnimalImages(animal) {
+  const images = [
+    animal?.imageUrl,
+    animal?.photoUrl,
+    ...(Array.isArray(animal?.extraImages) ? animal.extraImages : []),
+  ]
+    .map(getImageUrl)
+    .filter(Boolean);
+
+  return [...new Set(images)];
+}
+
+function parseBirthDate(value) {
+  if (!value) return null;
+
+  // Handle date-only values without timezone shifting.
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+    if (match) {
+      const [, year, month, day] = match;
+
+      const date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day)
+      );
+
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value) {
+  const date = parseBirthDate(value);
+
+  if (!date) return null;
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+
+  return `${day}/${month}/${year}`;
+}
+
+function calculateAge(birthDate) {
+  const birth = parseBirthDate(birthDate);
+
+  if (!birth) return null;
+
+  const today = new Date();
+
+  if (birth > today) return null;
+
+  let years = today.getFullYear() - birth.getFullYear();
+  let months = today.getMonth() - birth.getMonth();
+  let days = today.getDate() - birth.getDate();
+
+  if (days < 0) {
+    months--;
+
+    const previousMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      0
+    );
+
+    days += previousMonth.getDate();
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  const parts = [];
+
+  if (years > 0) {
+    parts.push(`${years} year${years === 1 ? '' : 's'}`);
+  }
+
+  if (months > 0) {
+    parts.push(`${months} month${months === 1 ? '' : 's'}`);
+  }
+
+  if (days > 0 || parts.length === 0) {
+    parts.push(`${days} day${days === 1 ? '' : 's'}`);
+  }
+
+  return parts.join(', ');
+}
+
+function hasValue(value) {
+  if (value === null || value === undefined || value === '') {
+    return false;
+  }
+
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+
+  return true;
+}
+
+function formatValue(value) {
+  if (Array.isArray(value)) {
+    return value.filter(Boolean).join(', ');
+  }
+
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No';
+  }
+
+  if (typeof value === 'object') {
+    return null;
+  }
+
+  return value;
+}
+
+function hasAnyValue(values) {
+  return values.some(hasValue);
+}
+
+// --------------------------------------------------
+// REUSABLE COMPONENTS
+// --------------------------------------------------
+
+function AnimalImage({ image, name, className = '' }) {
   return (
-    <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
-      <button onClick={() => navigate('/morningstar/breeding-females')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary mb-7"><ArrowLeft size={16} />Back to Breeding females</button>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-        <div>
-          {male.imageUrl ? <img src={male.imageUrl} alt={displayName} className="w-full aspect-square rounded-xl object-cover" /> : <div className="w-full aspect-square rounded-xl bg-gray-100 flex items-center justify-center"><ImageIcon size={48} className="text-gray-400" /></div>}
+    <div
+      className={`relative overflow-hidden bg-page-bg dark:bg-dark-surface ${className}`}
+    >
+      {image ? (
+        <img
+          src={image}
+          alt={name || 'Animal'}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
+          <ImageIcon size={34} strokeWidth={1.3} />
+          <span className="text-xs mt-2">Animal photograph</span>
         </div>
-        <div>
-          <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">Breeding female</p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">{displayName}</h1>
-          <div className="h-1 w-full rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent mb-5" />
-          {male.projects?.length > 0 && <div className="flex flex-wrap gap-2 mb-5">{male.projects.map(p => <span key={p} className="px-3 py-1 text-xs rounded-full bg-page-bg text-gray-700">{p}</span>)}</div>}
-          <div className="space-y-3 text-sm">
-            {variety && <div className="flex gap-3"><PawPrint size={17} className="text-primary mt-0.5" /><div><span className="font-semibold">Variety</span><p>{variety}</p></div></div>}
-            {male.carrierTraits && <div className="flex gap-3"><Dna size={17} className="text-primary mt-0.5" /><div><span className="font-semibold">Carried genes</span><p>{male.carrierTraits}</p></div></div>}
-            {male.birthDate && <div className="flex gap-3"><CalendarDays size={17} className="text-primary mt-0.5" /><div><span className="font-semibold">Birthdate</span><p>{new Date(male.birthDate).toLocaleDateString()}</p></div></div>}
-            {male.geneticCode && <div className="flex gap-3"><Dna size={17} className="text-primary mt-0.5" /><div><span className="font-semibold">Genetic Code</span><p>{male.geneticCode}</p></div></div>}
-          </div>
-        </div>
-      </div>
-      <div className="h-1 w-full rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent mt-10 mb-7" />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="rounded-2xl border-2 border-primary bg-white p-5"><div className="flex items-center gap-2 mb-4"><Users size={19} className="text-primary" /><h3 className="text-lg font-semibold">Family & pedigree</h3></div>{male.parents?.mother || male.parents?.father ? <div className="grid grid-cols-2 gap-4">{male.parents.mother && <div className="rounded-lg bg-gray-50 p-4"><p className="text-xs text-gray-500 mb-2">Mother</p><p className="font-semibold text-sm">{formatAnimalDisplayName(male.parents.mother)}</p></div>}{male.parents.father && <div className="rounded-lg bg-gray-50 p-4"><p className="text-xs text-gray-500 mb-2">Father</p><p className="font-semibold text-sm">{formatAnimalDisplayName(male.parents.father)}</p></div>}</div> : <p className="text-sm text-gray-500 italic">No parent information recorded.</p>}</div>
-        <div className="rounded-2xl border-2 border-primary bg-white p-5"><div className="flex items-center gap-2 mb-4"><Heart size={19} className="text-primary" /><h3 className="text-lg font-semibold">About {displayName}</h3></div>{male.about ? <p className="text-sm leading-relaxed">{male.about}</p> : <p className="text-sm text-gray-500 italic">No introduction added yet.</p>}</div>
-        <div className="rounded-2xl border-2 border-primary bg-white p-5"><div className="flex items-center gap-2 mb-4"><Baby size={19} className="text-primary" /><h3 className="text-lg font-semibold">Breeding information</h3></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg bg-gray-50 p-4"><p className="text-xs text-gray-500 mb-1">Status</p><p className="text-sm font-medium">{(male.offspringCount || 0) > 0 ? 'Proven' : 'Not yet proven'}</p></div><div className="rounded-lg bg-gray-50 p-4"><p className="text-xs text-gray-500 mb-1">Litters</p><p className="text-sm font-medium">{male.litterCount ?? 0}</p></div><div className="rounded-lg bg-gray-50 p-4"><p className="text-xs text-gray-500 mb-1">Offspring</p><p className="text-sm font-medium">{male.offspringCount ?? 0}</p></div></div></div>
-        <div className="rounded-2xl border-2 border-primary bg-white p-5"><div className="flex items-center gap-2 mb-4"><ShieldCheck size={19} className="text-primary" /><h3 className="text-lg font-semibold">Health information</h3></div>{male.healthStatus ? <div className="space-y-2">{male.healthStatus && <div className="rounded-lg bg-gray-50 p-4"><p className="text-xs text-gray-500 mb-1">Health status</p><p className="text-sm font-medium">{male.healthStatus}</p></div>}</div> : <p className="text-sm text-gray-500 italic">No health information recorded.</p>}</div>
-      </div>
+      )}
     </div>
   );
 }
 
+function ProjectBadge({ project }) {
+  return (
+    <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-page-bg dark:bg-dark-bg text-gray-700 dark:text-dark-text-secondary">
+      {project}
+    </span>
+  );
+}
+
+function SectionHeading({ icon: Icon, children }) {
+  return (
+    <div className="flex items-center gap-2 mb-4">
+      <Icon size={19} className="text-primary shrink-0" />
+
+      <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">
+        {children}
+      </h3>
+    </div>
+  );
+}
+
+function InfoCard({ label, value }) {
+  if (!hasValue(value)) return null;
+
+  const displayValue = formatValue(value);
+
+  if (displayValue === null || displayValue === '') return null;
+
+  return (
+    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
+        {label}
+      </p>
+
+      <p className="text-sm font-medium text-gray-800 dark:text-dark-text whitespace-pre-line">
+        {displayValue}
+      </p>
+    </div>
+  );
+}
+
+function EmptyMessage({
+  children = 'No information has been added yet.',
+}) {
+  return (
+    <p className="text-sm text-gray-500 dark:text-dark-text-secondary italic py-2">
+      {children}
+    </p>
+  );
+}
+
+function ProfileSection({ icon, title, children, className = '' }) {
+  return (
+    <section
+      className={`rounded-2xl border-2 border-primary dark:border-primary/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}
+    >
+      <SectionHeading icon={icon}>
+        {title}
+      </SectionHeading>
+
+      {children}
+    </section>
+  );
+}
+
+// --------------------------------------------------
+// MAIN PROFILE COMPONENT
+// --------------------------------------------------
+
+export default function BreedingMaleDetail({ id_public: propIdPublic }) {
+  const params = useParams();
+  const id_public = propIdPublic || params.id_public;
+  const navigate = useNavigate();
+
+  const [male, setMale] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activePhoto, setActivePhoto] = useState(null);
+
+  // ------------------------------------------------
+  // FETCH ANIMAL AND RELATED INFORMATION
+  // ------------------------------------------------
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAnimal = async () => {
+      setLoading(true);
+      setFemale(null);
+      setActivePhoto(null);
+
+      try {
+        if (!id_public) {
+          throw new Error('No animal ID provided.');
+        }
+
+        const allAnimals = await breedingAnimalsApi.fetchAllAnimalsPublic();
+        const detail = allAnimals.find(a => a.id_public === id_public);
+
+        if (!detail) {
+          if (!cancelled) {
+            setFemale(null);
+          }
+          return;
+        }
+
+        const mother = detail.damId_public ? allAnimals.find(a => a.id_public === detail.damId_public) : null;
+        const father = detail.sireId_public ? allAnimals.find(a => a.id_public === detail.sireId_public) : null;
+
+        // Find direct offspring using recorded parent relationships.
+        const directOffspring = allAnimals.filter((candidate) => {
+          if (
+            !candidate.id_public ||
+            candidate.id_public === detail.id_public
+          ) {
+            return false;
+          }
+
+          return (
+            candidate.sireId_public === detail.id_public ||
+            candidate.damId_public === detail.id_public
+          );
+        });
+
+        const profile = {
+          ...detail,
+          parents: {
+            mother,
+            father,
+          },
+          offspring: directOffspring,
+        };
+
+        if (!cancelled) {
+          setFemale(profile);
+
+          const photos = getAnimalImages(profile);
+          setActivePhoto(photos[0] || null);
+        }
+      } catch (err) {
+        console.error(
+          '[BreedingFemaleDetail] Error loading animal:',
+          err
+        );
+
+        if (!cancelled) {
+          setFemale(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadAnimal();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id_public]);
+
+  // ------------------------------------------------
+  // LOADING / NOT FOUND
+  // ------------------------------------------------
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-10 pb-8 font-sans">
+        <div className="max-w-4xl mx-auto text-center py-16">
+          <PawPrint
+            size={32}
+            className="mx-auto text-primary mb-3"
+          />
+
+          <p className="text-gray-600 dark:text-dark-text-secondary">
+            Loading animal profile...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!male) {
+    return (
+      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-10 pb-8 font-sans">
+        <div className="max-w-4xl mx-auto text-center py-16">
+          <PawPrint
+            size={32}
+            className="mx-auto text-primary mb-3"
+          />
+
+          <p className="text-gray-600 dark:text-dark-text-secondary">
+            No animal found.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate('/morningstar/breeding-females')}
+            className="mt-4 text-primary hover:underline"
+          >
+            Back to breeding females
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------
+  // ANIMAL DATA
+  // ------------------------------------------------
+
+  const displayName = formatAnimalDisplayName(male);
+  const variety = getVariety(male);
+  const photos = getAnimalImages(male);
+
+  const mainPhoto = activePhoto || photos[0] || null;
+
+  const birthDate = formatDate(female.birthDate);
+  const age = calculateAge(female.birthDate);
+
+  const mother = female.parents?.mother;
+  const father = female.parents?.father;
+
+  const hasGenetics = hasAnyValue([
+    female.geneticCode,
+    female.possibleHets,
+    female.carrierTraits,
+  ]);
+
+  const hasBreedingInformation = hasAnyValue([
+    female.availableForBreeding,
+    female.breedingRole,
+    female.breedingRestrictions,
+    female.fertilityStatus,
+    female.successfulMatings,
+    female.litterCount,
+    female.offspringCount,
+  ]);
+
+  const hasHealthInformation = hasAnyValue([
+    female.healthStatus,
+    female.healthClearances,
+    female.geneticTestResults,
+    female.cardiacClearance,
+    female.chronicConditions,
+    female.healthMonitoringNotes,
+  ]);
+
+  const offspringCount = Number(female.offspringCount || 0);
+
+  const breedingStatus = offspringCount > 0
+    ? 'Proven'
+    : 'Unproven';
+
+  const breederName = female.breederName || female.manualBreederName;
+
+  // ------------------------------------------------
+  // PROFILE
+  // ------------------------------------------------
+
+  return (
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-8 font-sans">
+      <div className="max-w-5xl mx-auto">
+
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+
+          {/* BACK */}
+
+          <button
+            type="button"
+            onClick={() => navigate('/morningstar/breeding-females')}
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors mb-7"
+          >
+            <ArrowLeft size={16} />
+            Back to breeding females
+          </button>
+
+          {/* ======================================
+              MAIN PROFILE
+          ====================================== */}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-start">
+
+            {/* MAIN PHOTOGRAPH AND GALLERY */}
+
+            <div>
+              <AnimalImage
+                image={mainPhoto}
+                name={displayName}
+                className="w-full aspect-square rounded-xl"
+              />
+
+              {photos.length > 1 && (
+                <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
+                  {photos.map((photo, index) => (
+                    <button
+                      key={`${photo}-${index}`}
+                      type="button"
+                      onClick={() => setActivePhoto(photo)}
+                      aria-label={`View photograph ${index + 1}`}
+                      className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${
+                        mainPhoto === photo
+                          ? 'border-primary'
+                          : 'border-transparent'
+                      }`}
+                    >
+                      <img
+                        src={photo}
+                        alt={`${displayName} photograph ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* MAIN DETAILS */}
+
+            <div>
+              <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">
+                {female.isOffspring ? 'Offspring' : 'Breeding female'}
+              </p>
+
+              <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">
+                {displayName}
+              </h1>
+
+              {/* DECORATIVE DIVIDER */}
+
+              <div className="flex items-center gap-3 mb-5">
+                <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
+
+                <span className="w-2 h-2 rounded-full bg-primary/80" />
+
+                <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
+              </div>
+
+              {/* PROJECTS */}
+
+              {female.projects?.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-5">
+                  {female.projects.map((project) => (
+                    <ProjectBadge
+                      key={project}
+                      project={project}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* ANIMAL DETAILS */}
+
+              <div className="space-y-3 text-sm text-gray-700 dark:text-dark-text-secondary">
+
+                {variety && (
+                  <div className="flex items-start gap-3">
+                    <PawPrint
+                      size={17}
+                      className="text-primary shrink-0 mt-0.5"
+                    />
+
+                    <div>
+                      <span className="font-semibold">
+                        Variety
+                      </span>
+
+                      <p>{variety}</p>
+                    </div>
+                  </div>
+                )}
+
+                {female.carrierTraits && (
+                  <div className="flex items-start gap-3">
+                    <Dna
+                      size={17}
+                      className="text-primary shrink-0 mt-0.5"
+                    />
+
+                    <div>
+                      <span className="font-semibold">
+                        Carried genes
+                      </span>
+
+                      <p>{formatValue(female.carrierTraits)}</p>
+                    </div>
+                  </div>
+                )}
+
+                {birthDate && (
+                  <div className="flex items-center gap-3">
+                    <CalendarDays
+                      size={17}
+                      className="text-primary shrink-0"
+                    />
+
+                    <div>
+                      <span className="font-semibold">
+                        Birthdate & Age
+                      </span>
+
+                      <p>
+                        {birthDate}
+                        {age && ` ~ ${age}`}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {hasGenetics && (
+                  <>
+                    {female.geneticCode && (
+                      <div className="flex items-start gap-3">
+                        <Dna
+                          size={17}
+                          className="text-primary shrink-0 mt-0.5"
+                        />
+
+                        <div>
+                          <span className="font-semibold">
+                            Genetic Code
+                          </span>
+
+                          <p>{female.geneticCode}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {female.possibleHets && (
+                      <div className="flex items-start gap-3">
+                        <Dna
+                          size={17}
+                          className="text-primary shrink-0 mt-0.5"
+                        />
+
+                        <div>
+                          <span className="font-semibold">
+                            Possible hets
+                          </span>
+
+                          <p>{formatValue(female.possibleHets)}</p>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {breederName && (
+                  <div className="flex items-center gap-3">
+                    <Users
+                      size={17}
+                      className="text-primary shrink-0"
+                    />
+
+                    <span className="font-semibold">
+                      Bred by
+                    </span>
+
+                    <span>{breederName}</span>
+                  </div>
+                )}
+
+                {female.breederAssignedId && (
+                  <div className="flex items-start gap-3">
+                    <Dna
+                      size={17}
+                      className="text-primary shrink-0 mt-0.5"
+                    />
+
+                    <div>
+                      <span className="font-semibold">
+                        Identification
+                      </span>
+
+                      <p>{female.breederAssignedId}</p>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          </div>
+
+          {/* DIVIDER BETWEEN MAIN PROFILE AND INFORMATION */}
+
+          <div className="flex items-center gap-3 mt-10 mb-7">
+            <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
+
+            <span className="w-2 h-2 rounded-full bg-primary/80" />
+
+            <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
+          </div>
+
+          {/* ======================================
+              FOUR PROFILE SECTIONS
+              Row 1: Family | About
+              Row 2: Breeding | Health
+          ====================================== */}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            {/* FAMILY & PEDIGREE — TOP LEFT */}
+
+            <ProfileSection
+              icon={Users}
+              title="Family & pedigree"
+            >
+              {mother || father ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                  {/* MOTHER */}
+
+                  {mother ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mother.id_public) {
+                          navigate(`/morningstar/animal/${mother.id_public}`);
+                        }
+                      }}
+                      disabled={!mother.id_public}
+                      className="text-left rounded-lg bg-gray-50 dark:bg-dark-surface p-4 hover:ring-1 hover:ring-primary transition-all disabled:cursor-default disabled:hover:ring-0"
+                    >
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-2">
+                        Mother
+                      </p>
+
+                      <div className="flex items-center gap-3">
+                        <AnimalImage
+                          image={getAnimalImages(mother)[0]}
+                          name={formatAnimalDisplayName(mother)}
+                          className="w-16 h-16 rounded-lg shrink-0"
+                        />
+
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-gray-800 dark:text-dark-text">
+                            {formatAnimalDisplayName(mother)}
+                          </p>
+
+                          {getVariety(mother) && (
+                            <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                              {getVariety(mother)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-2">
+                        Mother
+                      </p>
+
+                      <EmptyMessage>
+                        No mother recorded.
+                      </EmptyMessage>
+                    </div>
+                  )}
+
+                  {/* FATHER */}
+
+                  {father ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (father.id_public) {
+                          navigate(`/morningstar/animal/${father.id_public}`);
+                        }
+                      }}
+                      disabled={!father.id_public}
+                      className="text-left rounded-lg bg-gray-50 dark:bg-dark-surface p-4 hover:ring-1 hover:ring-primary transition-all disabled:cursor-default disabled:hover:ring-0"
+                    >
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-2">
+                        Father
+                      </p>
+
+                      <div className="flex items-center gap-3">
+                        <AnimalImage
+                          image={getAnimalImages(father)[0]}
+                          name={formatAnimalDisplayName(father)}
+                          className="w-16 h-16 rounded-lg shrink-0"
+                        />
+
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-gray-800 dark:text-dark-text">
+                            {formatAnimalDisplayName(father)}
+                          </p>
+
+                          {getVariety(father) && (
+                            <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                              {getVariety(father)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-2">
+                        Father
+                      </p>
+
+                      <EmptyMessage>
+                        No father recorded.
+                      </EmptyMessage>
+                    </div>
+                  )}
+
+                </div>
+              ) : (
+                <EmptyMessage>
+                  No parent or pedigree information has been recorded yet.
+                </EmptyMessage>
+              )}
+
+              <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-4">
+                Parent information is retrieved from the recorded CritterTrack parent relationships.
+              </p>
+            </ProfileSection>
+
+            {/* ABOUT — TOP RIGHT */}
+
+            <ProfileSection
+              icon={Heart}
+              title={`About ${displayName}`}
+            >
+              {female.about ? (
+                <p className="text-sm text-gray-700 dark:text-dark-text-secondary leading-relaxed whitespace-pre-line">
+                  {female.about}
+                </p>
+              ) : (
+                <EmptyMessage>
+                  No introduction has been added for this animal yet.
+                </EmptyMessage>
+              )}
+            </ProfileSection>
+
+            {/* BREEDING INFORMATION — BOTTOM LEFT */}
+
+            <ProfileSection
+              icon={Baby}
+              title="Breeding information"
+            >
+              {hasBreedingInformation ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                  <InfoCard
+                    label="Breeding status"
+                    value={breedingStatus}
+                  />
+
+                  <InfoCard
+                    label="Available for breeding"
+                    value={female.availableForBreeding}
+                  />
+
+                  <InfoCard
+                    label="Breeding role"
+                    value={female.breedingRole}
+                  />
+
+                  <InfoCard
+                    label="Breeding restrictions"
+                    value={female.breedingRestrictions}
+                  />
+
+                  <InfoCard
+                    label="Fertility status"
+                    value={female.fertilityStatus}
+                  />
+
+                  <InfoCard
+                    label="Successful matings"
+                    value={female.successfulMatings}
+                  />
+
+                  <InfoCard
+                    label="Amount of litters"
+                    value={female.litterCount ?? 0}
+                  />
+
+                  <InfoCard
+                    label="Amount of offspring"
+                    value={female.offspringCount ?? 0}
+                  />
+
+                </div>
+              ) : (
+                <EmptyMessage>
+                  No breeding information has been recorded yet.
+                </EmptyMessage>
+              )}
+            </ProfileSection>
+
+            {/* HEALTH — BOTTOM RIGHT */}
+
+            <ProfileSection
+              icon={ShieldCheck}
+              title="Health information"
+            >
+              {hasHealthInformation ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                  <InfoCard
+                    label="Health status"
+                    value={female.healthStatus}
+                  />
+
+                  <InfoCard
+                    label="Health clearances"
+                    value={female.healthClearances}
+                  />
+
+                  <InfoCard
+                    label="Genetic test results"
+                    value={female.geneticTestResults}
+                  />
+
+                  <InfoCard
+                    label="Cardiac clearance"
+                    value={female.cardiacClearance}
+                  />
+
+                  <InfoCard
+                    label="Chronic conditions"
+                    value={female.chronicConditions}
+                  />
+
+                  {hasValue(female.healthMonitoringNotes) && (
+                    <div className="sm:col-span-2">
+                      <InfoCard
+                        label="Health monitoring notes"
+                        value={female.healthMonitoringNotes}
+                      />
+                    </div>
+                  )}
+
+                </div>
+              ) : (
+                <EmptyMessage>
+                  No health information has been recorded yet.
+                </EmptyMessage>
+              )}
+            </ProfileSection>
+
+          </div>
+
+          {/* ======================================
+              DIRECT OFFSPRING
+          ====================================== */}
+
+          {female.offspring?.length > 0 && (
+            <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7">
+
+              <div className="flex items-center justify-between mb-5">
+                <SectionHeading icon={PawPrint}>
+                  {displayName}'s offspring
+                </SectionHeading>
+
+                <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
+                  {female.offspring.length} animals
+                </span>
+              </div>
+
+              <div className="flex gap-4 overflow-x-auto pb-3">
+
+                {female.offspring.map((offspring) => (
+                  <button
+                    key={offspring.id_public || offspring._id}
+                    type="button"
+                    onClick={() => {
+                      if (offspring.id_public) {
+                        navigate(`/morningstar/animal/${offspring.id_public}`);
+                      }
+                    }}
+                    disabled={!offspring.id_public}
+                    className="flex-shrink-0 w-32 text-left group disabled:cursor-default"
+                  >
+                    <AnimalImage
+                      image={getAnimalImages(offspring)[0]}
+                      name={formatAnimalDisplayName(offspring)}
+                      className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity"
+                    />
+
+                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors">
+                      {formatAnimalDisplayName(offspring)}
+                    </p>
+
+                    {getVariety(offspring) && (
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                        {getVariety(offspring)}
+                      </p>
+                    )}
+                  </button>
+                ))}
+
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}
 
