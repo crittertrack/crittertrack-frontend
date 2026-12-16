@@ -118,25 +118,25 @@ function formatDate(value) {
   return `${day}/${month}/${year}`;
 }
 
-function calculateAge(birthDate) {
+function calculateAge(birthDate, deceasedDate = null) {
   const birth = parseBirthDate(birthDate);
 
   if (!birth) return null;
 
-  const today = new Date();
+  const endDate = deceasedDate ? parseBirthDate(deceasedDate) : new Date();
 
-  if (birth > today) return null;
+  if (!endDate || birth > endDate) return null;
 
-  let years = today.getFullYear() - birth.getFullYear();
-  let months = today.getMonth() - birth.getMonth();
-  let days = today.getDate() - birth.getDate();
+  let years = endDate.getFullYear() - birth.getFullYear();
+  let months = endDate.getMonth() - birth.getMonth();
+  let days = endDate.getDate() - birth.getDate();
 
   if (days < 0) {
     months--;
 
     const previousMonth = new Date(
-      today.getFullYear(),
-      today.getMonth(),
+      endDate.getFullYear(),
+      endDate.getMonth(),
       0
     );
 
@@ -541,9 +541,11 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             {/* MAIN DETAILS */}
 
             <div>
-              <p className="text-xs uppercase tracking-widest text-accent-purple font-semibold mb-2">
-                {animal.isOffspring ? 'Offspring' : 'Animal'}
-              </p>
+              {animal.isOffspring && (
+                <p className="text-xs uppercase tracking-widest text-accent-purple font-semibold mb-2">
+                  Offspring
+                </p>
+              )}
 
               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">
                 {displayName}
