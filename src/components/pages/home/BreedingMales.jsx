@@ -247,7 +247,7 @@ function EmptyMessage({ children = 'No information has been added yet.' }) {
 function ProfileSection({ icon, title, children, className = '' }) {
   return (
     <section
-    className={`rounded-2xl border-[3px] border-primary dark:border-primary/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}
+    className={`rounded-2xl border-2 border-primary dark:border-primary/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}
     >
       <SectionHeading icon={icon}>
         {title}
