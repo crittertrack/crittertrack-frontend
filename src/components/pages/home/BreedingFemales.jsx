@@ -121,8 +121,17 @@ export default function BreedingFemales() {
   // --------------------------------------------------
 
   const filteredAnimals = animals.filter(
-    (animal) =>
-      animal.creatorId_public === FIXED_CREATOR_ID  // Just: CTU2
+    (animal) => {
+      const creatorId = animal.creatorId_public;
+      const idMatches =
+        creatorId &&
+        (String(creatorId) === FIXED_CREATOR_ID ||  // 'CTU2'
+          String(creatorId) === '2' ||             // numeric 2
+          String(creatorId).toUpperCase() === FIXED_CREATOR_ID.toUpperCase() ||  // case-insensitive
+          (typeof creatorId === 'string' && String(creatorId).startsWith('CTU'))  // starts with CTU
+        );
+      return idMatches;
+    }
   );
 
   // --------------------------------------------------
