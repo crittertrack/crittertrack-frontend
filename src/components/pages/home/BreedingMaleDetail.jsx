@@ -4,8 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 
-export default function BreedingMaleDetail() {
-  const { id_public } = useParams();
+export default function BreedingMaleDetail({ id_public: propIdPublic }) { const params = useParams(); const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();
   const [animal, setAnimal] = useState(null);
   const [loading, setLoading] = useState(true);

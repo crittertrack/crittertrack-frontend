@@ -236,15 +236,25 @@ export default function HomePage() {
   // Handle dynamic animal detail routes with URL parameters
   
   let PageComponent;
+  let routeParams = {};
   
   if (activePage === '/') {
     PageComponent = HomeContent;
   } else if (activePage.startsWith('/animal/male/')) {
     PageComponent = BreedingMaleDetail;
+    // Extract ID from /animal/male/CTC2649
+    const id = activePage.replace('/animal/male/', '');
+    routeParams = { id_public: id };
   } else if (activePage.startsWith('/animal/female/')) {
     PageComponent = BreedingFemaleDetail;
+    // Extract ID from /animal/female/CTC2649
+    const id = activePage.replace('/animal/female/', '');
+    routeParams = { id_public: id };
   } else if (activePage.startsWith('/animal/')) {
     PageComponent = GeneralAnimalDetail;
+    // Extract ID from /animal/CTC2649
+    const id = activePage.replace('/animal/', '');
+    routeParams = { id_public: id };
   } else {
     PageComponent = SubpageMap[activePage] || HomeContent;
   }
@@ -416,7 +426,7 @@ export default function HomePage() {
           {/* Page content */}
 
           <main className="flex-1 min-w-0 p-6 md:p-8 bg-page-bg dark:bg-dark-bg">
-            <PageComponent />
+            <PageComponent {...routeParams} />
           </main>
 
         </div>
