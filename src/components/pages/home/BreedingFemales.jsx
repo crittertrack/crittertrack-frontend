@@ -1,7 +1,6 @@
 ﻿
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import apiClient from '../../../utils/apiClient';
 import {
   ArrowLeft,
   CalendarDays,
@@ -10,6 +9,7 @@ import {
   Users,
   PawPrint,
   Image as ImageIcon,
+  User,
 } from 'lucide-react';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
@@ -85,7 +85,11 @@ export default function BreedingFemales() {
         const animals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
 
         if (!cancelled) {
-          setAnimals(animals);
+          setAnimals(animals.map((animal) => ({
+            ...animal,
+            variety: animal.variety || [animal.color, animal.markings, animal.coat].filter(Boolean).join(' '),
+            gender: animal.gender ?? animal.sex,
+          })));
         }
       } catch (err) {
         if (!cancelled) {
@@ -135,41 +139,90 @@ export default function BreedingFemales() {
   // --------------------------------------------------
 
   const openFemale = async (female) => {
-    // Fetch full animal details from the public database endpoint
-    // This works without authentication, allowing public visitors to view animal details
     try {
       const found = await breedingAnimalsApi.fetchPublicAnimalById(female.id_public);
-      // Debug: log what was fetched and key field names
-      console.log('[BreedingFemales] fetchPublicAnimalById result for', female.id_public, ':', found ? Object.keys(found).length + ' keys' : 'null');
-      if (found) {
-        // Debug: log key field names to see if UI fields exist
-        const keys = Object.keys(found);
-        console.log('[BreedingFemales] API has keys:', keys.slice(0, 30));
-        console.log('[BreedingFemales] API has variety:', 'variety' in found);
-        console.log('[BreedingFemales] API has coatType:', 'coatType' in found);
-        console.log('[BreedingFemales] API has dateOfBirth:', 'dateOfBirth' in found);
-        console.log('[BreedingFemales] API has age:', 'age' in found);
-        console.log('[BreedingFemales] API has about:', 'about' in found);
-        console.log('[BreedingFemales] API has parents:', 'parents' in found);
-        console.log('[BreedingFemales] API has offspring:', 'offspring' in found);
-        // Use formatAnimalDisplayName to show prefix/suffix (kennel names, flag emojis, etc.)
-        setSelectedFemale({ ...female, ...found, displayName: formatAnimalDisplayName(found) });
-      } else {
-        // Not found in public data, fall back to gallery data
-        console.warn('[BreedingFemales] Animal not found in public data, using gallery data for', female.id_public);
+
+      if (!found) {
+        console.warn('[BreedingFemales] Animal not found in public data:', female.id_public);
         setSelectedFemale(female);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
       }
+
+      // Resolve parent public IDs to their actual animal records.
+      // fetchPublicAnimalById uses the existing public global animal lookup.
+      const [sireRecord, damRecord] = await Promise.all([
+        found.sireId_public
+          ? breedingAnimalsApi.fetchPublicAnimalById(found.sireId_public).catch(() => null)
+          : Promise.resolve(null),
+        found.damId_public
+          ? breedingAnimalsApi.fetchPublicAnimalById(found.damId_public).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+
+      const animalName = (animal, fallbackId) =>
+        animal ? formatAnimalDisplayName(animal) : (fallbackId || '');
+
+      // The public list endpoint currently returns CTU2's animals. Use it to
+      // supplement any offspring already returned by the individual endpoint.
+      // This avoids duplicate cards while retaining offspring from the API.
+      const offspringFromList = animals.filter((animal) =>
+        animal.sireId_public === female.id_public ||
+        animal.damId_public === female.id_public
+      );
+
+      const offspringById = new Map();
+      [...(Array.isArray(found.offspring) ? found.offspring : []), ...offspringFromList]
+        .filter(Boolean)
+        .forEach((offspring) => {
+          const key = offspring.id_public || offspring.id;
+          if (key) offspringById.set(key, offspring);
+        });
+
+      const normalizeAnimal = (animal) => ({
+        ...animal,
+        variety: animal.variety || [animal.color, animal.markings, animal.coat].filter(Boolean).join(' '),
+        dateOfBirth: animal.dateOfBirth || animal.birthDate,
+        gender: animal.gender ?? animal.sex,
+      });
+
+      const normalizedOffspring = Array.from(offspringById.values()).map(normalizeAnimal);
+
+      const mapped = {
+        variety: [found.color, found.markings, found.coat].filter(Boolean).join(' '),
+        dateOfBirth: found.birthDate || found.dateOfBirth,
+        about: female.about,
+        gender: found.gender ?? found.sex,
+        // breederName is the breeder's actual name; creatorId_public is a separate account identifier.
+        breeder: found.breederName || female.breederName || null,
+        geneticCode: found.geneticCode,
+        sire: animalName(sireRecord, found.sireId_public),
+        dam: animalName(damRecord, found.damId_public),
+        sireId_public: found.sireId_public,
+        damId_public: found.damId_public,
+        projects: Array.isArray(found.projects) ? found.projects : (female.projects || []),
+        offspring: normalizedOffspring,
+      };
+
+      const mergedFemale = { ...female, ...mapped };
+      setSelectedFemale({
+        ...mergedFemale,
+        displayName: formatAnimalDisplayName(mergedFemale),
+      });
     } catch (err) {
-      // If fetch fails for any reason, fall back to the gallery animal object
       console.error('[BreedingFemales] Error fetching public animal details:', err);
       setSelectedFemale(female);
     }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openOffspring = (offspring) => {
     setSelectedFemale({
       ...offspring,
+      variety: offspring.variety || [offspring.color, offspring.markings, offspring.coat].filter(Boolean).join(' '),
+      dateOfBirth: offspring.dateOfBirth || offspring.birthDate,
+      gender: offspring.gender ?? offspring.sex,
       projects: [],
       isOffspring: true,
     });
@@ -237,10 +290,38 @@ export default function BreedingFemales() {
                     </div>
                   )}
 
-                  {female.coatType && (
+                  {female.gender && (
+                    <div className="flex items-center gap-3">
+                      <User size={17} className="text-primary" />
+                      <span>{female.gender}</span>
+                    </div>
+                  )}
+
+                  {female.breeder && (
+                    <div className="flex items-center gap-3">
+                      <Users size={17} className="text-primary" />
+                      <span>{female.breeder}</span>
+                    </div>
+                  )}
+
+                  {female.geneticCode && (
                     <div className="flex items-center gap-3">
                       <Dna size={17} className="text-primary" />
-                      <span>{female.coatType}</span>
+                      <span>{female.geneticCode}</span>
+                    </div>
+                  )}
+
+                  {female.sire && (
+                    <div className="flex items-center gap-3">
+                      <User size={17} className="text-primary" />
+                      <span>Sire: {female.sire}</span>
+                    </div>
+                  )}
+
+                  {female.dam && (
+                    <div className="flex items-center gap-3">
+                      <User size={17} className="text-primary" />
+                      <span>Dam: {female.dam}</span>
                     </div>
                   )}
 
@@ -251,17 +332,12 @@ export default function BreedingFemales() {
                     </div>
                   )}
 
-                  {female.age && (
+                  {female.dateOfBirth && !Number.isNaN(new Date(female.dateOfBirth).getTime()) && (
                     <div className="flex items-center gap-3">
                       <Heart size={17} className="text-primary" />
-                      <span>{female.age}</span>
-                    </div>
-                  )}
-
-                  {female.breeder && (
-                    <div className="flex items-center gap-3">
-                      <Users size={17} className="text-primary" />
-                      <span>{female.breeder}</span>
+                      <span>
+                        {Math.floor((Date.now() - new Date(female.dateOfBirth).getTime()) / 31557600000)} years old
+                      </span>
                     </div>
                   )}
 
@@ -283,7 +359,7 @@ export default function BreedingFemales() {
             )}
 
             {/* Characteristics */}
-            {(female.variety || female.coatType || female.genetics) && (
+            {(female.variety || female.geneticCode) && (
               <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
                 <SectionHeading icon={Dna}>
                   Characteristics & genetics
@@ -292,8 +368,7 @@ export default function BreedingFemales() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     ['Variety', female.variety],
-                    ['Coat type', female.coatType],
-                    ['Genetic information', female.genetics],
+                    ['Genetic information', female.geneticCode],
                   ]
                     .filter(([, value]) => value)
                     .map(([label, value]) => (
@@ -314,42 +389,37 @@ export default function BreedingFemales() {
             )}
 
             {/* Family */}
-            {female.parents &&
-              (female.parents.mother || female.parents.father) && (
-                <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
-                  <SectionHeading icon={Users}>
-                    Family & pedigree
-                  </SectionHeading>
+            {(female.sire || female.dam) && (
+              <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
+                <SectionHeading icon={Users}>
+                  Family & pedigree
+                </SectionHeading>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {female.parents.mother && (
-                      <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
-                        <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
-                          Mother
-                        </p>
-                        <p className="font-medium text-gray-800 dark:text-dark-text">
-                          {female.parents.mother}
-                        </p>
-                      </div>
-                    )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {female.dam && (
+                    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
+                        Mother
+                      </p>
+                      <p className="font-medium text-gray-800 dark:text-dark-text">
+                        {female.dam}
+                      </p>
+                    </div>
+                  )}
 
-                    {female.parents.father && (
-                      <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
-                        <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
-                          Father
-                        </p>
-                        <p className="font-medium text-gray-800 dark:text-dark-text">
-                          {female.parents.father}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-3">
-                    Full pedigree information will be connected through CritterTrack.
-                  </p>
+                  {female.sire && (
+                    <div className="rounded-lg bg-gray-50 dark:bg-dark-surface p-4">
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-1">
+                        Father
+                      </p>
+                      <p className="font-medium text-gray-800 dark:text-dark-text">
+                        {female.sire}
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
 
             {/* Direct offspring */}
             {female.offspring?.length > 0 && (

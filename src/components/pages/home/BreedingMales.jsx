@@ -164,8 +164,19 @@ export default function BreedingMales() {
         console.log('[BreedingMales] API has about:', 'about' in found);
         console.log('[BreedingMales] API has parents:', 'parents' in found);
         console.log('[BreedingMales] API has offspring:', 'offspring' in found);
+        // Map API field names to UI expected names.
+        // - variety: mapped from API's 'color' (user requires variety from API/database)
+        // - coatType: mapped from API's 'coat'
+        // - dateOfBirth: mapped from API's 'birthDate'
+        // - about: preserved from gallery (manually entered, NOT from API)
+        const mapped = {
+          variety: found.color,       // API 'color' → UI 'variety' (color/markings/coats)
+          coatType: found.coat,       // API 'coat' → UI 'coatType'
+          dateOfBirth: found.birthDate, // API 'birthDate' → UI 'dateOfBirth'
+          about: male.about,          // Preserve gallery's manually entered about
+        };
         // Use formatAnimalDisplayName to show prefix/suffix (kennel names, flag emojis, etc.)
-        setSelectedMale({ ...male, ...found, displayName: formatAnimalDisplayName(found) });
+        setSelectedMale({ ...male, ...mapped, displayName: formatAnimalDisplayName(mapped) });
       } else {
         // Not found in public data, fall back to gallery data
         console.warn('[BreedingMales] Animal not found in public data, using gallery data for', male.id_public);
