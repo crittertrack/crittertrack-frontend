@@ -17,6 +17,8 @@ import AboutMe from './AboutMe';
 import AdoptionProcess from './AdoptionProcess';
 import IntroducingMice from './IntroducingMice';
 import GeneralAnimalDetail from './GeneralAnimalDetail';
+import BreedingMaleDetail from './BreedingMaleDetail';
+import BreedingFemaleDetail from './BreedingFemaleDetail';
 import BreedingObjectives from './BreedingObjectives';
 import BreedingLines from './BreedingLines';
 import BreedingMales from './BreedingMales';
@@ -231,11 +233,21 @@ export default function HomePage() {
   };
 
   // Select the correct page component.
-
-  const PageComponent =
-    activePage === '/'
-      ? HomeContent
-      : SubpageMap[activePage] || HomeContent;
+  // Handle dynamic animal detail routes with URL parameters
+  
+  let PageComponent;
+  
+  if (activePage === '/') {
+    PageComponent = HomeContent;
+  } else if (activePage.startsWith('/animal/male/')) {
+    PageComponent = BreedingMaleDetail;
+  } else if (activePage.startsWith('/animal/female/')) {
+    PageComponent = BreedingFemaleDetail;
+  } else if (activePage.startsWith('/animal/')) {
+    PageComponent = GeneralAnimalDetail;
+  } else {
+    PageComponent = SubpageMap[activePage] || HomeContent;
+  }
 
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg font-sans">
