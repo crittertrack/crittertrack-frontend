@@ -557,25 +557,20 @@ export default function BreedingMales() {
                     </div>
                   )}
 
-                  {birthDate && (
-                    <div className="flex items-center gap-3">
-                      <CalendarDays
-                        size={17}
-                        className="text-primary shrink-0"
-                      />
-                      <span>Born {birthDate}</span>
-                    </div>
-                  )}
+                  
+{birthDate && (
+  <div className="flex items-center gap-3">
+    <CalendarDays
+      size={17}
+      className="text-primary shrink-0"
+    />
+    <span>
+      {birthDate}
+      {age && ` ~ ${age}`}
+    </span>
+  </div>
+)}
 
-                  {age && (
-                    <div className="flex items-center gap-3">
-                      <Heart
-                        size={17}
-                        className="text-primary shrink-0"
-                      />
-                      <span>{age}</span>
-                    </div>
-                  )}
 
                   {(male.manualBreederName || male.breeder) && (
                     <div className="flex items-center gap-3">
