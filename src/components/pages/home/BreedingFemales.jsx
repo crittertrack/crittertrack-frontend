@@ -122,10 +122,7 @@ export default function BreedingFemales() {
 
   const filteredAnimals = animals.filter(
     (animal) =>
-      animal.creatorId_public === FIXED_CREATOR_ID &&
-      animal.isOwned !== false &&
-      animal.status === 'Breeder' &&
-      (animal.gender ?? animal.sex) === 'Female'
+      animal.creatorId_public === FIXED_CREATOR_ID  // Just: CTU2
   );
 
   // --------------------------------------------------
