@@ -290,12 +290,12 @@ function ProfileSection({ icon, title, children, className = '' }) {
 // MAIN PROFILE COMPONENT
 // --------------------------------------------------
 
-export default function BreedingMaleDetail({ id_public: propIdPublic }) {
+export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();
 
-  const [male, setMale] = useState(null);
+  const [female, setFemale] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
 
@@ -403,7 +403,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     );
   }
 
-  if (!male) {
+  if (!female) {
     return (
       <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-10 pb-8 font-sans">
         <div className="max-w-4xl mx-auto text-center py-16">
@@ -432,9 +432,9 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   // ANIMAL DATA
   // ------------------------------------------------
 
-  const displayName = formatAnimalDisplayName(male);
-  const variety = getVariety(male);
-  const photos = getAnimalImages(male);
+  const displayName = formatAnimalDisplayName(female);
+  const variety = getVariety(female);
+  const photos = getAnimalImages(female);
 
   const mainPhoto = activePhoto || photos[0] || null;
 
