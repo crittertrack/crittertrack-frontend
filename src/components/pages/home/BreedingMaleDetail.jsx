@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Baby,
+  Fingerprint,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -318,6 +319,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
   const [ownerName, setOwnerName] = useState(null);
+  const [breederName, setBreederName] = useState(null);
 
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
@@ -550,7 +552,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     ? 'Proven'
     : 'Unproven';
 
-  const breederName = male.breederName || male.manualBreederName;
+  // breederName is resolved from breederId_public via state (see breeder useEffect above).
 
   // ------------------------------------------------
   // PROFILE
@@ -675,7 +677,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                         className="text-primary shrink-0 mt-0.5"
                       />
                       <div>
-                        <span className="font-semibold">Carried genes</span>
+                        <span className="font-semibold">Carried Genes</span>
                         <p>{male.carrierTraits}</p>
                       </div>
                     </div>
@@ -740,7 +742,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
                           <div>
                             <span className="font-semibold">
-                              Possible hets
+                              Possible Carried Genes
                             </span>
 
                             <p>{displayValues.join(', ')}</p>
@@ -783,7 +785,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
                 {male.breederAssignedId && (
                   <div className="flex items-start gap-3">
-                    <Dna
+                    <Fingerprint
                       size={17}
                       className="text-primary shrink-0 mt-0.5"
                     />

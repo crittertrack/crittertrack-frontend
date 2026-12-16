@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Baby,
+Fingerprint,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -314,6 +315,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
   const [ownerName, setOwnerName] = useState(null);
+  const [breederName, setBreederName] = useState(null);
 
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
@@ -454,6 +456,61 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
   }, [animal, animal?.ownerId_public]);
 
   // ------------------------------------------------
+  // RESOLVE BREEDER NAME FROM BREEDER PROFILE
+  // ------------------------------------------------
+
+  useEffect(() => {
+    if (!animal?.breederId_public) {
+      setBreederName(animal?.manualBreederName || null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveBreederName = async () => {
+      try {
+        const breederResponse = await apiClient.get(
+          `/public/profiles/search?query=${encodeURIComponent(animal.breederId_public)}&limit=1`
+        );
+
+        if (cancelled) return;
+
+        const breeders = breederResponse?.data || breederResponse?.data?.data || [];
+        const breeder = Array.isArray(breeders) ? breeders[0] : null;
+
+        if (breeder) {
+          const showPersonalName = breeder.showPersonalName ?? false;
+          const showBreederName = breeder.showBreederName ?? false;
+
+          if (showBreederName && showPersonalName && breeder.personalName && breeder.breederName) {
+            setBreederName(`${breeder.personalName} (${breeder.breederName})`);
+          } else if (showBreederName && breeder.breederName) {
+            setBreederName(breeder.breederName);
+          } else if (showPersonalName && breeder.personalName) {
+            setBreederName(breeder.personalName);
+          } else {
+            setBreederName(null);
+          }
+        } else {
+          setBreederName(animal?.manualBreederName || null);
+        }
+      } catch (err) {
+        console.error(
+          '[GeneralAnimalDetail] Error resolving breeder name:',
+          err
+        );
+        if (!cancelled) setBreederName(animal?.manualBreederName || null);
+      }
+    };
+
+    resolveBreederName();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [animal, animal?.breederId_public]);
+
+  // ------------------------------------------------
   // LOADING / NOT FOUND
   // ------------------------------------------------
 
@@ -546,7 +603,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     ? 'Proven'
     : 'Unproven';
 
-  const breederName = animal.breederName || animal.manualBreederName;
+  // breederName is resolved from breederId_public via state (see breeder useEffect above).
 
   // ------------------------------------------------
   // PROFILE
@@ -673,7 +730,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                         className="text-primary shrink-0 mt-0.5"
                       />
                       <div>
-                        <span className="font-semibold">Carried genes</span>
+                        <span className="font-semibold">Carried Genes</span>
                         <p>{animal.carrierTraits}</p>
                       </div>
                     </div>
@@ -736,7 +793,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                           <div>
                             <span className="font-semibold">
-                              Possible hets
+                              Possible Carried Genes
                             </span>
 
                             <p>{displayValues.join(', ')}</p>
@@ -779,7 +836,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {animal.breederAssignedId && (
                   <div className="flex items-start gap-3">
-                    <Dna
+                    <Fingerprint
                       size={17}
                       className="text-accent-purple shrink-0 mt-0.5"
                     />

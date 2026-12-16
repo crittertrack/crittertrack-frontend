@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Baby,
+  Fingerprint,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -727,7 +728,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                         className="text-accent shrink-0 mt-0.5"
                       />
                       <div>
-                        <span className="font-semibold">Carried genes</span>
+                        <span className="font-semibold">Carried Genes</span>
                         <p>{female.carrierTraits}</p>
                       </div>
                     </div>
@@ -792,7 +793,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                           <div>
                             <span className="font-semibold">
-                              Possible hets
+                              Possible Carried Genes
                             </span>
 
                             <p>{displayValues.join(', ')}</p>
@@ -836,7 +837,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                 {female.breederAssignedId && (
                   <div className="flex items-start gap-3">
-                    <Dna
+                    <Fingerprint
                       size={17}
                       className="text-accent shrink-0 mt-0.5"
                     />
