@@ -139,16 +139,19 @@ export default function BreedingFemales() {
     // This works without authentication, allowing public visitors to view animal details
     try {
       const found = await breedingAnimalsApi.fetchPublicAnimalById(female.id_public);
+      // Debug: log what was fetched
+      console.log('[BreedingFemales] fetchPublicAnimalById result for', female.id_public, ':', found ? Object.keys(found).length + ' keys' : 'null');
       if (found) {
         // Use formatAnimalDisplayName to show prefix/suffix (kennel names, flag emojis, etc.)
         setSelectedFemale({ ...female, ...found, displayName: formatAnimalDisplayName(found) });
       } else {
         // Not found in public data, fall back to gallery data
+        console.warn('[BreedingFemales] Animal not found in public data, using gallery data for', female.id_public);
         setSelectedFemale(female);
       }
     } catch (err) {
       // If fetch fails for any reason, fall back to the gallery animal object
-      console.warn('[BreedingFemales] Could not fetch public animal details, using gallery data');
+      console.error('[BreedingFemales] Error fetching public animal details:', err);
       setSelectedFemale(female);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
