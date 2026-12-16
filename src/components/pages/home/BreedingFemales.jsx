@@ -121,28 +121,11 @@ export default function BreedingFemales() {
   // --------------------------------------------------
 
   const filteredAnimals = animals.filter(
-    (animal) => {
-      const creatorId = animal.creatorId_public;
-      const idMatches =
-        creatorId &&
-        (String(creatorId) === FIXED_CREATOR_ID ||  // 'CTU2'
-          String(creatorId) === '2' ||             // numeric 2
-          String(creatorId).toUpperCase() === FIXED_CREATOR_ID.toUpperCase() ||  // case-insensitive
-          (typeof creatorId === 'string' && String(creatorId).startsWith('CTU'))  // starts with CTU
-        );
-      
-      // Only show animals that are:
-      // 1. Created by CTU2 (Mousery Morningstar)
-      // 2. Still in possession (isOwned === true or not explicitly false - handles undefined/null)
-      // 3. Active breeding females (status === 'Breeder')
-      // 4. Female gender
-      return (
-        idMatches &&
-        animal.isOwned !== false &&  // Show if true, undefined, or null (only exclude if explicitly false)
-        animal.status === 'Breeder' &&
-        (animal.gender === 'Female' || animal.sex === 'Female')
-      );
-    }
+    (animal) =>
+      animal.creatorId_public === FIXED_CREATOR_ID &&
+      animal.isOwned !== false &&
+      animal.status === 'Breeder' &&
+      (animal.gender === 'Female' || animal.sex === 'Female')
   );
 
   // --------------------------------------------------
