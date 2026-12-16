@@ -147,12 +147,11 @@ export default function BreedingMales() {
   // ------------------------------------------------
 
   const openMale = async (male) => {
-    // Try to fetch full animal details from the public API (same endpoint used by public animal pages)
+    // Fetch full animal details from the public database endpoint
     // This works without authentication, allowing public visitors to view animal details
     try {
-      const res = await apiClient.get(`/public/global/animals?id_public=${male.id_public}`);
-      if (res.data?.[0]) {
-        const found = res.data[0];
+      const found = await breedingAnimalsApi.fetchPublicAnimalById(male.id_public);
+      if (found) {
         // Use formatAnimalDisplayName to show prefix/suffix (kennel names, flag emojis, etc.)
         setSelectedMale({ ...male, ...found, displayName: formatAnimalDisplayName(found) });
       } else {
