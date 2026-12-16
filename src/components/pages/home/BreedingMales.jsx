@@ -247,7 +247,7 @@ function EmptyMessage({ children = 'No information has been added yet.' }) {
 function ProfileSection({ icon, title, children, className = '' }) {
   return (
     <section
-      className={`rounded-xl border border-gray-100 dark:border-dark-border p-5 sm:p-6 ${className}`}
+     className={`rounded-2xl border-2 border-primary/20 dark:border-dark-border bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}
     >
       <SectionHeading icon={icon}>
         {title}
@@ -612,7 +612,7 @@ export default function BreedingMales() {
                         className="text-primary shrink-0"
                       />
                       <div>
-                        <span className="font-semibold">Birth Date & Age</span>
+                        <span className="font-semibold">Birthdate & Age</span>
                         <p>
                           {birthDate} {age && ` ~ ${age}`}
                         </p>
@@ -650,13 +650,20 @@ export default function BreedingMales() {
             </div>
 
 
-            {/* ======================================
-                FOUR PROFILE SECTIONS
-                Row 1: Family | About
-                Row 2: Breeding | Health
-            ====================================== */}
+            {/* Divider between the main profile and information columns */}
+<div className="flex items-center gap-3 mt-10 mb-7">
+  <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
+  <span className="w-2 h-2 rounded-full bg-primary/80" />
+  <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
+</div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10">
+{/* ======================================
+    FOUR PROFILE SECTIONS
+    Row 1: Family | About
+    Row 2: Breeding | Health
+====================================== */}
+
+<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
               {/* FAMILY & PEDIGREE — TOP LEFT */}
               <ProfileSection
