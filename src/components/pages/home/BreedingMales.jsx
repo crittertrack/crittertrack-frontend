@@ -604,7 +604,7 @@ export default function BreedingMales() {
     />
     <div>
     <span className="font-semibold">Genetics</span>
-      <p>{geneticCode}</p>
+      <p>{male.geneticCode}</p>
     </div>
   </div>
 )}
