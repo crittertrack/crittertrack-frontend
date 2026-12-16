@@ -607,22 +607,18 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                {animal.carrierTraits && (
-                  <div className="flex items-start gap-3">
-                    <Dna
-                      size={17}
-                      className="text-accent-purple shrink-0 mt-0.5"
-                    />
-
-                    <div>
-                      <span className="font-semibold">
-                        Carried genes
-                      </span>
-
-                      <p>{formatArrayOfObjects(animal.carrierTraits)}</p>
+                 {animal.carrierTraits && (
+                    <div className="flex items-start gap-3">
+                      <Dna
+                        size={17}
+                        className="text-primary shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <span className="font-semibold">Carried genes</span>
+                        <p>{animal.carrierTraits}</p>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {birthDate && (
                   <div className="flex items-center gap-3">
@@ -683,7 +679,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   </>
                 )}
 
-                {breederName && (
+                {animal.breederName && (
                   <div className="flex items-center gap-3">
                     <Users
                       size={17}
@@ -694,7 +690,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       Bred by
                     </span>
 
-                    <span>{breederName}</span>
+                    <span>{animal.breederName}</span>
                   </div>
                 )}
 

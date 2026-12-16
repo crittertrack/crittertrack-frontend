@@ -609,22 +609,18 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                {male.carrierTraits && (
-                  <div className="flex items-start gap-3">
-                    <Dna
-                      size={17}
-                      className="text-primary shrink-0 mt-0.5"
-                    />
-
-                    <div>
-                      <span className="font-semibold">
-                        Carried genes
-                      </span>
-
-                      <p>{formatArrayOfObjects(male.carrierTraits)}</p>
+                 {male.carrierTraits && (
+                    <div className="flex items-start gap-3">
+                      <Dna
+                        size={17}
+                        className="text-primary shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <span className="font-semibold">Carried genes</span>
+                        <p>{male.carrierTraits}</p>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {birthDate && (
                   <div className="flex items-center gap-3">
@@ -687,7 +683,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   </>
                 )}
 
-                {breederName && (
+                {male.breederName && (
                   <div className="flex items-center gap-3">
                     <Users
                       size={17}
@@ -698,7 +694,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       Bred by
                     </span>
 
-                    <span>{breederName}</span>
+                    <span>{male.breederName}</span>
                   </div>
                 )}
 
