@@ -415,7 +415,7 @@ export default function BreedingMales() {
           </h1>
 
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-7">
-            Meet the males currently part of my breeding programme. Select an
+            Meet the males currently part of my breeding program. Select an
             animal to learn more about him, his background and his contribution
             to my breeding projects.
           </p>

@@ -133,8 +133,17 @@ export default function BreedingFemales() {
   // PROFILE NAVIGATION
   // --------------------------------------------------
 
-  const openFemale = (female) => {
-    setSelectedFemale(female);
+  const openFemale = async (female) => {
+    // Fetch the full animal details from the API to ensure all fields are available
+    try {
+      const res = await apiClient.get(`/animals/${female.id_public}`);
+      const fullAnimal = Array.isArray(res.data) ? res.data[0] : res.data;
+      setSelectedFemale(fullAnimal);
+    } catch (err) {
+      console.error('[BreedingFemales] Error fetching animal details:', err);
+      // Fallback: use the original female object if fetch fails
+      setSelectedFemale(female);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -394,7 +403,7 @@ export default function BreedingFemales() {
           </h1>
 
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-7">
-            Meet the females currently part of my breeding programme. Select an
+            Meet the females currently part of my breeding program. Select an
             animal to learn more about her, her background and her contribution
             to my breeding projects.
           </p>

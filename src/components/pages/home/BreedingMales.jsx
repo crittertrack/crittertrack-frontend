@@ -145,8 +145,17 @@ export default function BreedingMales() {
   // PROFILE NAVIGATION
   // ------------------------------------------------
 
-  const openMale = (male) => {
-    setSelectedMale(male);
+  const openMale = async (male) => {
+    // Fetch the full animal details from the API to ensure all fields are available
+    try {
+      const res = await apiClient.get(`/animals/${male.id_public}`);
+      const fullAnimal = Array.isArray(res.data) ? res.data[0] : res.data;
+      setSelectedMale(fullAnimal);
+    } catch (err) {
+      console.error('[BreedingMales] Error fetching animal details:', err);
+      // Fallback: use the original male object if fetch fails
+      setSelectedMale(male);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -408,7 +417,7 @@ export default function BreedingMales() {
           </h1>
 
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-7">
-            Meet the males currently part of my breeding programme. Select an
+            Meet the males currently part of my breeding program. Select an
             animal to learn more about him, his background and his contribution
             to my breeding projects.
           </p>
