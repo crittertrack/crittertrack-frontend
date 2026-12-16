@@ -16,11 +16,7 @@ import {
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
-// --------------------------------------------------
-// HELPERS
-// --------------------------------------------------
-
-function getVariety(animal) {
+// --------------------------------------------------\r\n// HELPERS\r\n// --------------------------------------------------\r\n\r\nconst FIXED_CREATOR_ID = 'CTU2';\r\n\r\nfunction getAnimalRoute(animal) {\r\n  if (!animal?.id_public) return null;\r\n  \r\n  const isOurBreeder = animal.creatorId_public === FIXED_CREATOR_ID && \r\n                       animal.isOwned !== false && \r\n                       animal.status === 'Breeder';\r\n  \r\n  if (isOurBreeder) {\r\n    const gender = animal.gender ?? animal.sex;\r\n    if (gender === 'Male') {\r\n      return `/morningstar/animal/male/${animal.id_public}`;\r\n    } else if (gender === 'Female') {\r\n      return `/morningstar/animal/female/${animal.id_public}`;\r\n    }\r\n  }\r\n  \r\n  return `/morningstar/animal/${animal.id_public}`;\r\n}\r\n\r\nfunction getVariety(animal) {
   return [
     animal?.color,
     animal?.markings,
@@ -717,7 +713,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       type="button"
                       onClick={() => {
                         if (mother.id_public) {
-                          navigate(`/morningstar/animal/${mother.id_public}`);
+                          const route = getAnimalRoute(mother); if (route) navigate(route);
                         }
                       }}
                       disabled={!mother.id_public}
@@ -766,7 +762,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       type="button"
                       onClick={() => {
                         if (father.id_public) {
-                          navigate(`/morningstar/animal/${father.id_public}`);
+                          const route = getAnimalRoute(father); if (route) navigate(route);
                         }
                       }}
                       disabled={!father.id_public}
@@ -1005,5 +1001,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     </div>
   );
 }
+
 
 

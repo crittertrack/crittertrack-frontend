@@ -20,6 +20,29 @@ import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 // HELPERS
 // --------------------------------------------------
 
+const FIXED_CREATOR_ID = 'CTU2';
+
+function getAnimalRoute(animal) {
+  if (!animal?.id_public) return null;
+  
+  // Check if it's our breeder and currently owned
+  const isOurBreeder = animal.creatorId_public === FIXED_CREATOR_ID && 
+                       animal.isOwned !== false && 
+                       animal.status === 'Breeder';
+  
+  if (isOurBreeder) {
+    const gender = animal.gender ?? animal.sex;
+    if (gender === 'Male') {
+      return `/morningstar/animal/male/${animal.id_public}`;
+    } else if (gender === 'Female') {
+      return `/morningstar/animal/female/${animal.id_public}`;
+    }
+  }
+  
+  // Default to general animal detail
+  return `/morningstar/animal/${animal.id_public}`;
+}
+
 function getVariety(animal) {
   return [
     animal?.color,
@@ -716,9 +739,8 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                     <button
                       type="button"
                       onClick={() => {
-                        if (mother.id_public) {
-                          navigate(`/morningstar/animal/${mother.id_public}`);
-                        }
+                        const route = getAnimalRoute(mother);
+                        if (route) navigate(route);
                       }}
                       disabled={!mother.id_public}
                       className="text-left rounded-lg bg-gray-50 dark:bg-dark-surface p-4 hover:ring-1 hover:ring-primary transition-all disabled:cursor-default disabled:hover:ring-0"
@@ -765,9 +787,8 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                     <button
                       type="button"
                       onClick={() => {
-                        if (father.id_public) {
-                          navigate(`/morningstar/animal/${father.id_public}`);
-                        }
+                        const route = getAnimalRoute(father);
+                        if (route) navigate(route);
                       }}
                       disabled={!father.id_public}
                       className="text-left rounded-lg bg-gray-50 dark:bg-dark-surface p-4 hover:ring-1 hover:ring-primary transition-all disabled:cursor-default disabled:hover:ring-0"
