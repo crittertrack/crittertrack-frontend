@@ -715,7 +715,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                 {(male.breederName) && (
+                 {(animal.breederName) && (
                     <div className="flex items-center gap-3">
                       <Users
                         size={17}
@@ -723,7 +723,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       />
                       <span className="font-semibold">Bred by</span>
                       <span>
-                      {male.breederName}
+                      {animal.breederName}
                       </span>
                     </div>
                   )}

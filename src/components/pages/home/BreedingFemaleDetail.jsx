@@ -717,7 +717,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                 {(male.breederName) && (
+                 {(female.breederName) && (
                     <div className="flex items-center gap-3">
                       <Users
                         size={17}
@@ -725,7 +725,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                       />
                       <span className="font-semibold">Bred by</span>
                       <span>
-                      {male.breederName}
+                      {female.breederName}
                       </span>
                     </div>
                   )}
