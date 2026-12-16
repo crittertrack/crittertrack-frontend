@@ -400,7 +400,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             onClick={() => navigate('/morningstar/animals')}
             className="mt-4 text-accent-purple hover:underline"
           >
-            Back to animals
+            Back to home
           </button>
         </div>
       </div>
@@ -474,7 +474,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             className="flex items-center gap-2 text-sm text-gray-500 hover:text-accent-purple transition-colors mb-7"
           >
             <ArrowLeft size={16} />
-            Back to animals
+            Back to home
           </button>
 
           {/* ======================================
@@ -1005,6 +1005,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     </div>
   );
 }
+
 
 
 
