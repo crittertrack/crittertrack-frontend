@@ -806,19 +806,13 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                 )}
 
                {breederName && (
-               <div className="flex items-center gap-3">
-                <Users
-                 size={17}
-                  className="text-accent-purple shrink-0"
-                />
-               
-                 <span className="font-semibold">
-                  Bred by
-                </span>
-               
-                 <p>{breederName}</p>
-                 </div>
-                 )}
+  <div className="flex flex-col items-center gap-2">
+    <Users size={17} className="text-accent-purple shrink-0" />
+    <span className="font-semibold text-xs">Bred by</span>
+    <span>{breederName}</span>
+  </div>
+)}
+
 
                  {ownerName && !isDeadStatus(animal.status) && (
                   <div className="flex items-center gap-3">

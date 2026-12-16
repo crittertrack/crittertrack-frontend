@@ -810,19 +810,13 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                 )}
 
                 {breederName && (
-                                  <div className="flex items-center gap-3">
-                                    <Users
-                                      size={17}
-                                      className="text-primary shrink-0"
-                                    />
-                
-                                    <span className="font-semibold">
-                                      Bred by
-                                    </span>
-                
-                                    <p>{breederName}</p>
-                                  </div>
-                                )}
+  <div className="flex flex-col items-center gap-2">
+    <Users size={17} className="text-primary shrink-0" />
+    <span className="font-semibold text-xs">Bred by</span>
+    <span>{breederName}</span>
+  </div>
+)}
+
 
                  {ownerName && !isDeadStatus(male.status) && (
                   <div className="flex items-center gap-3">
