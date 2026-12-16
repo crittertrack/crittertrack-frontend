@@ -49,9 +49,9 @@ export default function DatesReproductionSection({ form, setField, setFields, er
                         </FieldRow>
                         <div className="mt-2">
                             <Checkbox
-                                checked={!form.matingDate && form.matingDate === '' ? false : false}
-                                onChange={() => {}}
-                                label={t('litters.dates.noMatingYet')}
+                                checked={!form.matingDate}
+                                onChange={(checked) => setField('matingDate', checked ? '' : form.matingDate)}
+                                label={t('litters.dates.noMatingYet', { defaultValue: 'No mating date yet' })}
                             />
                         </div>
                     </div>

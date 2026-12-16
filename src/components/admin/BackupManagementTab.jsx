@@ -110,21 +110,64 @@ const BackupManagementTab = ({ authToken }) => {
     };
 
     const downloadBackup = async (backupId) => {
+        setDownloadingCollection(backupId);
+        setError(null);
         try {
-            const response = await fetch(`${API_BASE_URL}/api/admin/backups/${backupId}/download`, {
-                headers: { Authorization: `Bearer ${authToken}` }
-            });
+            // Find the backup to discover which collections it contains
+            const backup = backups.find(b => b.id === backupId);
+            const statKeys = backup?.stats ? Object.keys(backup.stats) : [];
+            const collections = statKeys.map(key => statKeyToCollection(key));
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || errorData.message || `Failed to download backup (${response.status})`);
+            const fullBackup = {};
+            let downloadedCollections = 0;
+            let failedCollections = [];
+
+            // Download each collection individually so NOTHING is left out
+            for (const collection of collections) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/admin/export/${collection}`, {
+                        headers: { Authorization: `Bearer ${authToken}` }
+                    });
+
+                    if (!response.ok) {
+                        failedCollections.push(collection);
+                        continue;
+                    }
+
+                    const data = await response.json();
+                    fullBackup[collection] = data;
+                    downloadedCollections++;
+                } catch (err) {
+                    console.warn(`Failed to export collection ${collection}:`, err);
+                    failedCollections.push(collection);
+                }
             }
 
-            const blob = await response.blob();
-            await downloadBlob(blob, `${backupId}.json`);
+            if (downloadedCollections === 0) {
+                throw new Error('No collections could be downloaded from this backup.');
+            }
+
+            const backupPayload = {
+                backupId,
+                downloadedAt: new Date().toISOString(),
+                collections: downloadedCollections,
+                failedCollections: failedCollections.length > 0 ? failedCollections : undefined,
+                data: fullBackup,
+            };
+
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            await downloadBlob(blob, `${backupId}-full.json`);
+
+            const warning = failedCollections.length > 0
+                ? `Downloaded ${downloadedCollections} collection(s). Failed: ${failedCollections.join(', ')}`
+                : `Downloaded all ${downloadedCollections} collection(s).`;
+            setSuccess(warning);
+            setTimeout(() => setSuccess(null), 5000);
         } catch (err) {
             console.error('Download backup error:', err);
             setError(err.message || 'Failed to download backup');
+        } finally {
+            setDownloadingCollection(null);
         }
     };
 
@@ -525,8 +568,9 @@ const BackupManagementTab = ({ authToken }) => {
                                             onClick={(e) => { e.stopPropagation(); downloadBackup(backup.id); }}
                                             className="btn-icon"
                                             title="Download Backup"
+                                            disabled={downloadingCollection === backup.id}
                                         >
-                                            <Download size={18} />
+                                            {downloadingCollection === backup.id ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                                         </button>
                                         <button 
                                             onClick={(e) => { e.stopPropagation(); setShowRestoreConfirm(backup.id); }}

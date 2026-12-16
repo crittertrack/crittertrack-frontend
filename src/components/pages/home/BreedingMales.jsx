@@ -12,6 +12,10 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 
+// Fixed breeder identity — these galleries always show Mousery Morningstar's (CTU2) animals,
+// independent of whoever is logged in.
+const FIXED_CREATOR_ID = 'CTU2';
+
 // --------------------------------------------------
 // DATA
 // Data is fetched from CritterTrack API.
@@ -66,7 +70,7 @@ function SectionHeading({ icon: Icon, children }) {
 // MAIN PAGE
 // --------------------------------------------------
 
-export default function BreedingMales({ userProfile }) {
+export default function BreedingMales() {
   const [selectedProject, setSelectedProject] = useState('All');
   const [selectedMale, setSelectedMale] = useState(null);
 
@@ -76,6 +80,8 @@ export default function BreedingMales({ userProfile }) {
 
   // ------------------------------------------------
   // FETCH ANIMALS
+  // Fetched from the public endpoint so the gallery works for every visitor,
+  // logged in or not. No userProfile/auth dependency.
   // ------------------------------------------------
 
   useEffect(() => {
@@ -86,9 +92,7 @@ export default function BreedingMales({ userProfile }) {
       setError(null);
 
       try {
-        const res = await apiClient.get('/animals', {
-          params: { slim: 'true' },
-        });
+        const res = await apiClient.get(`/public/animals/${FIXED_CREATOR_ID}`);
 
         if (!cancelled) {
           setAnimals(Array.isArray(res.data) ? res.data : []);
@@ -110,20 +114,23 @@ export default function BreedingMales({ userProfile }) {
     return () => {
       cancelled = true;
     };
-  }, [userProfile]);
+  }, []);
 
   // ------------------------------------------------
   // FILTER MALE BREEDING ANIMALS
+  // Eligibility:
+  //   - creator ID is CTU2 (Mousery Morningstar)
+  //   - not transferred to another keeper (isOwned !== false)
+  //   - breeder status is 'Breeder'
+  //   - sex is Male
   // ------------------------------------------------
-
-  const currentUserId = userProfile?.id;
 
   const filteredAnimals = animals.filter(
     (animal) =>
-      animal.creatorId_public === currentUserId &&
-      animal.soldStatus !== 'sold' &&
+      animal.creatorId_public === FIXED_CREATOR_ID &&
+      animal.isOwned !== false &&
       animal.status === 'Breeder' &&
-      animal.sex === 'Male'
+      (animal.gender ?? animal.sex) === 'Male'
   );
 
   const projectFilteredAnimals =

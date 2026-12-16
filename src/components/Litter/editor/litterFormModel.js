@@ -34,7 +34,7 @@ export const EMPTY_LITTER_FORM = {
 
 export const formFromLitter = (litter) => ({
     sireId_public: litter.sireId_public || '', damId_public: litter.damId_public || '',
-    species: litter.species || '', notes: litter.notes || '',
+    species: litter.species || '', notes: litter.notes || '', pairingNotes: litter.pairingNotes || '',
     matingDate: toDateInput(litter.matingDate || litter.pairingDate || ''),
     pregnancyDate: toDateInput(litter.pregnancyDate),
     expectedDueDate: toDateInput(litter.expectedDueDate),

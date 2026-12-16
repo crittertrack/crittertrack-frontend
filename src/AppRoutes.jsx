@@ -795,8 +795,8 @@ export function AppRoutes({
       <Route path="/adoption-process" element={<AdoptionProcessPage />} />
       <Route path="/breeding-objectives" element={<BreedingObjectivesPage />} />
       <Route path="/breeding-lines" element={<BreedingLinesPage />} />
-      <Route path="/breeding-males" element={<BreedingMalesPage userProfile={userProfile} />} />
-      <Route path="/breeding-females" element={<BreedingFemalesPage userProfile={userProfile} />} />
+      <Route path="/breeding-males" element={<BreedingMalesPage />} />
+      <Route path="/breeding-females" element={<BreedingFemalesPage />} />
       <Route path="/planned-litters" element={<PlannedLittersPage />} />
       <Route path="/current-litters" element={<CurrentLittersPage />} />
       <Route path="/past-litters" element={<PastLittersPage />} />
