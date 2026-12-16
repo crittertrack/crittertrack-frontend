@@ -192,7 +192,7 @@ function AnimalImage({ image, name, className = '' }) {
           className="w-full h-full object-cover"
         />
       ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
+        <div className="w-full h-full flex flex-col items-center justify-center text-accent/70">
           <ImageIcon size={34} strokeWidth={1.3} />
           <span className="text-xs mt-2">Animal photograph</span>
         </div>
@@ -212,7 +212,7 @@ function ProjectBadge({ project }) {
 function SectionHeading({ icon: Icon, children }) {
   return (
     <div className="flex items-center gap-2 mb-4">
-      <Icon size={19} className="text-primary shrink-0" />
+      <Icon size={19} className="text-accent shrink-0" />
 
       <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">
         {children}
@@ -254,7 +254,7 @@ function EmptyMessage({
 function ProfileSection({ icon, title, children, className = '' }) {
   return (
     <section
-      className={`rounded-2xl border-2 border-primary dark:border-primary/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}
+      className={`rounded-2xl border-2 border-accent dark:border-accent/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}
     >
       <SectionHeading icon={icon}>
         {title}
@@ -371,7 +371,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
         <div className="max-w-4xl mx-auto text-center py-16">
           <PawPrint
             size={32}
-            className="mx-auto text-primary mb-3"
+            className="mx-auto text-accent mb-3"
           />
 
           <p className="text-gray-600 dark:text-dark-text-secondary">
@@ -388,7 +388,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
         <div className="max-w-4xl mx-auto text-center py-16">
           <PawPrint
             size={32}
-            className="mx-auto text-primary mb-3"
+            className="mx-auto text-accent mb-3"
           />
 
           <p className="text-gray-600 dark:text-dark-text-secondary">
@@ -398,7 +398,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           <button
             type="button"
             onClick={() => navigate('/morningstar/breeding-females')}
-            className="mt-4 text-primary hover:underline"
+            className="mt-4 text-accent hover:underline"
           >
             Back to breeding females
           </button>
@@ -471,7 +471,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           <button
             type="button"
             onClick={() => navigate('/morningstar/breeding-females')}
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors mb-7"
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-accent transition-colors mb-7"
           >
             <ArrowLeft size={16} />
             Back to breeding females
@@ -502,7 +502,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       aria-label={`View photograph ${index + 1}`}
                       className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${
                         mainPhoto === photo
-                          ? 'border-primary'
+                          ? 'border-accent'
                           : 'border-transparent'
                       }`}
                     >
@@ -520,7 +520,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             {/* MAIN DETAILS */}
 
             <div>
-              <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">
+              <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-2">
                 {female.isOffspring ? 'Offspring' : 'Breeding female'}
               </p>
 
@@ -533,7 +533,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               <div className="flex items-center gap-3 mb-5">
                 <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
 
-                <span className="w-2 h-2 rounded-full bg-primary/80" />
+                <span className="w-2 h-2 rounded-full bg-accent/80" />
 
                 <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
               </div>
@@ -559,7 +559,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   <div className="flex items-start gap-3">
                     <PawPrint
                       size={17}
-                      className="text-primary shrink-0 mt-0.5"
+                      className="text-accent shrink-0 mt-0.5"
                     />
 
                     <div>
@@ -576,7 +576,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   <div className="flex items-start gap-3">
                     <Dna
                       size={17}
-                      className="text-primary shrink-0 mt-0.5"
+                      className="text-accent shrink-0 mt-0.5"
                     />
 
                     <div>
@@ -593,7 +593,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   <div className="flex items-center gap-3">
                     <CalendarDays
                       size={17}
-                      className="text-primary shrink-0"
+                      className="text-accent shrink-0"
                     />
 
                     <div>
@@ -615,7 +615,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       <div className="flex items-start gap-3">
                         <Dna
                           size={17}
-                          className="text-primary shrink-0 mt-0.5"
+                          className="text-accent shrink-0 mt-0.5"
                         />
 
                         <div>
@@ -632,7 +632,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       <div className="flex items-start gap-3">
                         <Dna
                           size={17}
-                          className="text-primary shrink-0 mt-0.5"
+                          className="text-accent shrink-0 mt-0.5"
                         />
 
                         <div>
@@ -651,7 +651,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   <div className="flex items-center gap-3">
                     <Users
                       size={17}
-                      className="text-primary shrink-0"
+                      className="text-accent shrink-0"
                     />
 
                     <span className="font-semibold">
@@ -666,7 +666,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   <div className="flex items-start gap-3">
                     <Dna
                       size={17}
-                      className="text-primary shrink-0 mt-0.5"
+                      className="text-accent shrink-0 mt-0.5"
                     />
 
                     <div>
@@ -688,7 +688,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           <div className="flex items-center gap-3 mt-10 mb-7">
             <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
 
-            <span className="w-2 h-2 rounded-full bg-primary/80" />
+            <span className="w-2 h-2 rounded-full bg-accent/80" />
 
             <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
           </div>
@@ -984,7 +984,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity"
                     />
 
-                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors">
+                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-accent transition-colors">
                       {formatAnimalDisplayName(offspring)}
                     </p>
 
@@ -1005,4 +1005,5 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     </div>
   );
 }
+
 
