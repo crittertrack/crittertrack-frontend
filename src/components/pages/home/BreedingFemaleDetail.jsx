@@ -816,7 +816,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                       Bred by
                     </span>
 
-                    <span>{breederName}</span>
+                    <p>{breederName}</p>
                   </div>
                 )}
 
@@ -831,7 +831,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                       Owned by
                     </span>
 
-                    <span>{ownerName}</span>
+                    <p>{ownerName}</p>
                   </div>
                 )}
 

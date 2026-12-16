@@ -856,19 +856,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                 {(male.breederName) && (
-                    <div className="flex items-center gap-3">
-                      <Users
-                        size={17}
-                        className="text-accent shrink-0"
-                      />
-                      <span className="font-semibold">Bred by</span>
-                      <p>
-                      {male.breederName}
-                      </p>
-                    </div>
-                  )}
-
               </div>
             </div>
           </div>
