@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Baby,
   Fingerprint,
+  Pipette,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -672,7 +673,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
                  {male.carrierTraits && (
                     <div className="flex items-start gap-3">
-                      <Dna
+                      <Pipette
                         size={17}
                         className="text-primary shrink-0 mt-0.5"
                       />

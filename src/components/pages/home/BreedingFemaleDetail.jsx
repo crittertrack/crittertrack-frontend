@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Baby,
   Fingerprint,
+  Pipette,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
