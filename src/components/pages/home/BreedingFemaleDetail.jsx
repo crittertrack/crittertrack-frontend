@@ -724,7 +724,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                  {female.carrierTraits && (
                     <div className="flex items-start gap-3">
-                      <Dna
+                      <Pipette
                         size={17}
                         className="text-accent shrink-0 mt-0.5"
                       />
