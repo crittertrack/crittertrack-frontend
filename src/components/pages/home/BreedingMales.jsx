@@ -256,7 +256,7 @@ export default function BreedingMales() {
                   {male.variety && (
                     <div className="flex items-center gap-3">
                       <PawPrint size={17} className="text-primary" />
-                      <span>{male.variety}</span>
+                      <span>{male.variety} {male.coatType}</span>
                     </div>
                   )}
 
@@ -306,7 +306,7 @@ export default function BreedingMales() {
             )}
 
             {/* Characteristics */}
-            {(male.variety || male.coatType || male.genetics) && (
+            {(male.variety || male.coatType || male.geneticcode) && (
               <div className="mt-9 border-t border-gray-200 dark:border-dark-border pt-7">
                 <SectionHeading icon={Dna}>
                   Characteristics & genetics
@@ -316,7 +316,7 @@ export default function BreedingMales() {
                   {[
                     ['Variety', male.variety],
                     ['Coat type', male.coatType],
-                    ['Genetic information', male.genetics],
+                    ['Genetic information', male.geneticcode],
                   ]
                     .filter(([, value]) => value)
                     .map(([label, value]) => (
