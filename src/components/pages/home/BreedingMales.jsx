@@ -646,19 +646,6 @@ export default function BreedingMales() {
                     </div>
                   )}
 
-                  {male.possibleHets && (
-                    <div className="flex items-start gap-3">
-                      <Dna
-                        size={17}
-                        className="text-primary shrink-0 mt-0.5"
-                      />
-                      <div>
-                        <span className="font-semibold">Possible Hets</span>
-                        <p>{male.possibleHets}</p>
-                      </div>
-                    </div>
-                  )}
-
                   {(male.manualBreederName || male.breeder) && (
                     <div className="flex items-center gap-3">
                       <Users
