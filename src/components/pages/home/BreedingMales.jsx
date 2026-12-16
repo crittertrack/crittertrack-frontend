@@ -614,8 +614,7 @@ export default function BreedingMales() {
                       <div>
                         <span className="font-semibold">Birth Date & Age</span>
                         <p>
-                          {birthDate}
-                          {age && ` ~ ${age}`}
+                          {birthDate} {age && ` ~ ${age}`}
                         </p>
                       </div>
                     </div>
