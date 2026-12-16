@@ -12,10 +12,11 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
 // Fixed breeder identity — these galleries always show Mousery Morningstar's (CTU2) animals,
 // independent of whoever is logged in.
-const FIXED_CREATOR_ID = 'CTU2';
+const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
 
 // --------------------------------------------------
 // DATA
@@ -93,10 +94,10 @@ export default function BreedingMales() {
       setError(null);
 
       try {
-        const res = await apiClient.get(`/public/animals/${FIXED_CREATOR_ID}`);
+        const animals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
 
         if (!cancelled) {
-          setAnimals(Array.isArray(res.data) ? res.data : []);
+          setAnimals(animals);
         }
       } catch (err) {
         if (!cancelled) {
