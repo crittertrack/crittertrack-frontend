@@ -15,6 +15,7 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import { isDeadStatus } from '../../../utils/constants';
 
 // --------------------------------------------------
 // HELPERS
@@ -177,9 +178,20 @@ function hasValue(value) {
   return true;
 }
 
+// Format an array of genetic "possible het"/"carrier traits" entries as plain trait names.
+// Each entry is expected to have a `locus` field (mapped to a trait name) or a `name` field,
+// falling back to `percent` if neither exists.
+function formatArrayOfObjects(items) {
+  if (!Array.isArray(items)) return '';
+  return items
+    .filter(Boolean)
+    .map(item => (typeof item === 'object' && item !== null ? (item.locus || item.name || item.percent || '') : String(item)))
+    .join(', ');
+}
+
 function formatValue(value) {
   if (Array.isArray(value)) {
-    return value.filter(Boolean).join(', ');
+    return formatArrayOfObjects(value);
   }
 
   if (typeof value === 'boolean') {
@@ -607,7 +619,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                         Carried genes
                       </span>
 
-                      <p>{formatValue(animal.carrierTraits)}</p>
+                      <p>{formatArrayOfObjects(animal.carrierTraits)}</p>
                     </div>
                   </div>
                 )}
@@ -620,15 +632,16 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     />
 
                     <div>
-                      <span className="font-semibold">
-                        Birthdate & Age
-                      </span>
+                      <span className="font-semibold">Birthdate & Age</span>
 
                       <p>
                         {birthDate}
-                        {age && ` ~ ${age}`}
+                        {!isDeadStatus(animal.status) && age && ` ~ ${age}`}
                       </p>
                     </div>
+                    {isDeadStatus(animal.status) && (
+                      <span className="text-accent-purple text-xs ml-1">†</span>
+                    )}
                   </div>
                 )}
 
@@ -663,7 +676,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                             Possible hets
                           </span>
 
-                          <p>{formatValue(animal.possibleHets)}</p>
+                          <p>{formatArrayOfObjects(animal.possibleHets)}</p>
                         </div>
                       </div>
                     )}
