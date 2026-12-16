@@ -16,7 +16,32 @@ import {
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
-// --------------------------------------------------\r\n// HELPERS\r\n// --------------------------------------------------\r\n\r\nconst FIXED_CREATOR_ID = 'CTU2';\r\n\r\nfunction getAnimalRoute(animal) {\r\n  if (!animal?.id_public) return null;\r\n  \r\n  const isOurBreeder = animal.creatorId_public === FIXED_CREATOR_ID && \r\n                       animal.isOwned !== false && \r\n                       animal.status === 'Breeder';\r\n  \r\n  if (isOurBreeder) {\r\n    const gender = animal.gender ?? animal.sex;\r\n    if (gender === 'Male') {\r\n      return `/morningstar/animal/male/${animal.id_public}`;\r\n    } else if (gender === 'Female') {\r\n      return `/morningstar/animal/female/${animal.id_public}`;\r\n    }\r\n  }\r\n  \r\n  return `/morningstar/animal/${animal.id_public}`;\r\n}\r\n\r\nfunction getVariety(animal) {
+// --------------------------------------------------
+// HELPERS
+// --------------------------------------------------
+
+const FIXED_CREATOR_ID = 'CTU2';
+
+function getAnimalRoute(animal) {
+  if (!animal?.id_public) return null;
+  
+  const isOurBreeder = animal.creatorId_public === FIXED_CREATOR_ID && 
+                       animal.isOwned !== false && 
+                       animal.status === 'Breeder';
+  
+  if (isOurBreeder) {
+    const gender = animal.gender ?? animal.sex;
+    if (gender === 'Male') {
+      return `/morningstar/animal/male/${animal.id_public}`;
+    } else if (gender === 'Female') {
+      return `/morningstar/animal/female/${animal.id_public}`;
+    }
+  }
+  
+  return `/morningstar/animal/${animal.id_public}`;
+}
+
+function getVariety(animal) {
   return [
     animal?.color,
     animal?.markings,
@@ -977,4 +1002,32 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     <AnimalImage
                       image={getAnimalImages(offspring)[0]}
                       name={formatAnimalDisplayName(offspring)}
-                      className="w-full aspect-square rounded-lg group
+                      className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity"
+                    />
+
+                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-accent-purple transition-colors">
+                      {formatAnimalDisplayName(offspring)}
+                    </p>
+
+                    {getVariety(offspring) && (
+                      <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                        {getVariety(offspring)}
+                      </p>
+                    )}
+                  </button>
+                ))}
+
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+
+
