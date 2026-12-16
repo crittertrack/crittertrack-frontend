@@ -16,6 +16,7 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import apiClient from '../../../utils/apiClient';
 
 // Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
@@ -353,13 +354,49 @@ export default function BreedingMales() {
       const detail = found || animal;
 
       // Preserve manually maintained information from the gallery.
+      // Also preserve breeding-specific fields from the API detail.
       const merged = {
         ...animal,
         ...detail,
         projects: animal.projects || [],
         about: animal.about || detail.about || '',
         isOffspring,
+        // Preserve breeding count fields from API detail (may be missing from gallery data)
+        offspringCount: detail.offspringCount ?? animal.offspringCount,
+        litterCount: detail.litterCount ?? animal.litterCount,
+        availableForBreeding: detail.availableForBreeding ?? animal.availableForBreeding,
+        breedingRole: detail.breedingRole ?? animal.breedingRole,
+        fertilityStatus: detail.fertilityStatus ?? animal.fertilityStatus,
+        successfulMatings: detail.successfulMatings ?? animal.successfulMatings,
       };
+
+      // Compute breeder name from breeder profile if breederId_public is available.
+      let breederName;
+      if (detail.breederId_public) {
+        try {
+          const breederResponse = await apiClient.get(
+            `/public/profiles/search?query=${detail.breederId_public}&limit=1`
+          );
+          if (breederResponse.data && breederResponse.data.length > 0) {
+            const breeder = breederResponse.data[0];
+            const showPersonalName = breeder.showPersonalName ?? false;
+            const showBreederName = breeder.showBreederName ?? false;
+            if (showBreederName && showPersonalName && breeder.personalName && breeder.breederName) {
+              breederName = `${breeder.personalName} (${breeder.breederName})`;
+            } else if (showBreederName && breeder.breederName) {
+              breederName = breeder.breederName;
+            } else if (showPersonalName && breeder.personalName) {
+              breederName = breeder.personalName;
+            } else {
+              breederName = 'Anonymous Breeder';
+            }
+          }
+        } catch (error) {
+          console.error('[BreedingMales] Error fetching breeder profile:', error);
+        }
+      } else if (detail.manualBreederName) {
+        breederName = detail.manualBreederName;
+      }
 
       // Retrieve parents using their actual public IDs.
       const [mother, father] = await Promise.all([
@@ -394,6 +431,7 @@ export default function BreedingMales() {
 
       const profile = {
         ...merged,
+        breederName,
         parents: {
           mother,
           father,
