@@ -421,7 +421,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
         if (cancelled) return;
 
-        const owners = ownerResponse?.data || ownerResponse?.data?.data || [];
+        const owners = ownerResponse?.data || [];
         const owner = Array.isArray(owners) ? owners[0] : null;
 
         if (owner) {
@@ -476,7 +476,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
         if (cancelled) return;
 
-        const breeders = breederResponse?.data || breederResponse?.data?.data || [];
+        const breeders = breederResponse?.data || [];
         const breeder = Array.isArray(breeders) ? breeders[0] : null;
 
         if (breeder) {

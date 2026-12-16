@@ -425,7 +425,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
         if (cancelled) return;
 
-        const owners = ownerResponse?.data || ownerResponse?.data?.data || [];
+        const owners = ownerResponse?.data || [];
         const owner = Array.isArray(owners) ? owners[0] : null;
 
         if (owner) {
@@ -459,6 +459,61 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       cancelled = true;
     };
   }, [male, male?.ownerId_public]);
+
+  // ------------------------------------------------
+  // RESOLVE BREEDER NAME FROM BREEDER PROFILE
+  // ------------------------------------------------
+
+  useEffect(() => {
+    if (!male?.breederId_public) {
+      setBreederName(male?.manualBreederName || male?.breederName || null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const resolveBreederName = async () => {
+      try {
+        const breederResponse = await apiClient.get(
+          `/public/profiles/search?query=${encodeURIComponent(male.breederId_public)}&limit=1`
+        );
+
+        if (cancelled) return;
+
+        const breeders = breederResponse?.data || [];
+        const breeder = Array.isArray(breeders) ? breeders[0] : null;
+
+        if (breeder) {
+          const showPersonalName = breeder.showPersonalName ?? false;
+          const showBreederName = breeder.showBreederName ?? false;
+
+          if (showBreederName && showPersonalName && breeder.personalName && breeder.breederName) {
+            setBreederName(`${breeder.personalName} (${breeder.breederName})`);
+          } else if (showBreederName && breeder.breederName) {
+            setBreederName(breeder.breederName);
+          } else if (showPersonalName && breeder.personalName) {
+            setBreederName(breeder.personalName);
+          } else {
+            setBreederName(null);
+          }
+        } else {
+          setBreederName(male?.manualBreederName || male?.breederName || null);
+        }
+      } catch (err) {
+        console.error(
+          '[BreedingMaleDetail] Error resolving breeder name:',
+          err
+        );
+        if (!cancelled) setBreederName(male?.manualBreederName || male?.breederName || null);
+      }
+    };
+
+    resolveBreederName();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [male, male?.breederId_public]);
 
   // ------------------------------------------------
   // LOADING / NOT FOUND
