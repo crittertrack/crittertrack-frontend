@@ -14,11 +14,11 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   useEffect(() => {
     const loadAnimal = async () => {
       try {
-        const detail = await breedingAnimalsApi.fetchAnimalAllFields(id_public);
-        if (!detail) { setMale(null); return; }
+        const allAnimals = await breedingAnimalsApi.fetchAllAnimalsPublic();
+        const detail = allAnimals.find(a => a.id_public === id_public); if (!detail) { setMale(null); return; }
         const [mother, father] = await Promise.all([
-          detail.damId_public ? breedingAnimalsApi.fetchAnimalAllFields(detail.damId_public).catch(() => null) : null,
-          detail.sireId_public ? breedingAnimalsApi.fetchAnimalAllFields(detail.sireId_public).catch(() => null) : null
+          detail.damId_public ? allAnimals.find(a => a.id_public === detail.damId_public) : null,
+          detail.sireId_public ? allAnimals.find(a => a.id_public === detail.sireId_public) : null
         ]);
         setMale({ ...detail, parents: { mother, father } });
       } catch (err) {
@@ -67,4 +67,5 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
     </div>
   );
 }
+
 
