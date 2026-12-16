@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Baby,
+  DnaIcon,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -620,6 +621,19 @@ export default function BreedingMales() {
                     </div>
                   )}
 
+                  {male.geneticCode && (
+                    <div className="flex items-start gap-3">
+                      <Dna
+                        size={17}
+                        className="text-primary shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <span className="font-semibold">Genetic Code</span>
+                        <p>{male.geneticCode}</p>
+                      </div>
+                    </div>
+                  )}
+
                   {(male.manualBreederName || male.breeder) && (
                     <div className="flex items-center gap-3">
                       <Users
@@ -634,47 +648,6 @@ export default function BreedingMales() {
 
                 </div>
               </div>
-            </div>
-
-
-            {/* ======================================
-                CHARACTERISTICS & GENETICS
-            ====================================== */}
-
-            <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7">
-              <SectionHeading icon={Dna}>
-                Characteristics & genetics
-              </SectionHeading>
-
-              {variety || hasGenetics ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-                  <InfoCard
-                    label="Variety"
-                    value={variety}
-                  />
-
-                  <InfoCard
-                    label="Genetic information"
-                    value={male.geneticCode}
-                  />
-
-                  <InfoCard
-                    label="Possible hets"
-                    value={male.possibleHets}
-                  />
-
-                  <InfoCard
-                    label="Carrier traits"
-                    value={male.carrierTraits}
-                  />
-
-                </div>
-              ) : (
-                <EmptyMessage>
-                  No characteristics or genetic information has been added yet.
-                </EmptyMessage>
-              )}
             </div>
 
 
