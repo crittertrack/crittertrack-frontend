@@ -295,9 +295,8 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           throw new Error('No animal ID provided.');
         }
 
-        const detail = await breedingAnimalsApi.fetchAnimalAllFields(
-          id_public
-        );
+        const allAnimals = await breedingAnimalsApi.fetchAllAnimalsPublic();
+        const detail = allAnimals.find(a => a.id_public === id_public);
 
         if (!detail) {
           if (!cancelled) {
@@ -306,47 +305,23 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           return;
         }
 
-        // Fetch parents and public animals for direct offspring.
-        const [mother, father, publicAnimals] = await Promise.all([
-          detail.damId_public
-            ? breedingAnimalsApi
-                .fetchAnimalAllFields(detail.damId_public)
-                .catch(() => null)
-            : Promise.resolve(null),
-
-          detail.sireId_public
-            ? breedingAnimalsApi
-                .fetchAnimalAllFields(detail.sireId_public)
-                .catch(() => null)
-            : Promise.resolve(null),
-
-          breedingAnimalsApi
-            .fetchAllAnimalsPublic()
-            .catch((err) => {
-              console.error(
-                '[BreedingMaleDetail] Error fetching public animals:',
-                err
-              );
-              return [];
-            }),
-        ]);
+        const mother = detail.damId_public ? allAnimals.find(a => a.id_public === detail.damId_public) : null;
+        const father = detail.sireId_public ? allAnimals.find(a => a.id_public === detail.sireId_public) : null;
 
         // Find direct offspring using recorded parent relationships.
-        const directOffspring = Array.isArray(publicAnimals)
-          ? publicAnimals.filter((candidate) => {
-              if (
-                !candidate.id_public ||
-                candidate.id_public === detail.id_public
-              ) {
-                return false;
-              }
+        const directOffspring = allAnimals.filter((candidate) => {
+          if (
+            !candidate.id_public ||
+            candidate.id_public === detail.id_public
+          ) {
+            return false;
+          }
 
-              return (
-                candidate.sireId_public === detail.id_public ||
-                candidate.damId_public === detail.id_public
-              );
-            })
-          : [];
+          return (
+            candidate.sireId_public === detail.id_public ||
+            candidate.damId_public === detail.id_public
+          );
+        });
 
         const profile = {
           ...detail,
