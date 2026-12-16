@@ -66,38 +66,55 @@ function getAnimalImages(animal) {
   return [...new Set(images)];
 }
 
-function formatDate(value) {
+function parseBirthDate(value) {
   if (!value) return null;
 
-  const date = new Date(value);
+  // Parse YYYY-MM-DD as a local calendar date to avoid timezone shifts.
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-  if (Number.isNaN(date.getTime())) {
-    return typeof value === 'string' ? value : null;
-  }
+  const date = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
 
-  return date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  if (Number.isNaN(date.getTime())) return null;
+
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function formatDate(value) {
+  const date = parseBirthDate(value);
+  if (!date) return null;
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+
+  return `${day}/${month}/${year}`;
 }
 
 function calculateAge(birthDate) {
-  if (!birthDate) return null;
-
-  const birth = new Date(birthDate);
-
-  if (Number.isNaN(birth.getTime())) return null;
+  const birth = parseBirthDate(birthDate);
+  if (!birth) return null;
 
   const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   if (birth > today) return null;
 
   let years = today.getFullYear() - birth.getFullYear();
   let months = today.getMonth() - birth.getMonth();
+  let days = today.getDate() - birth.getDate();
 
-  if (today.getDate() < birth.getDate()) {
+  if (days < 0) {
     months--;
+
+    const previousMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      0
+    );
+
+    days += previousMonth.getDate();
   }
 
   if (months < 0) {
@@ -105,19 +122,21 @@ function calculateAge(birthDate) {
     months += 12;
   }
 
-  if (years > 0 && months > 0) {
-    return `${years} year${years === 1 ? '' : 's'} and ${months} month${months === 1 ? '' : 's'} old`;
-  }
+  const parts = [];
 
   if (years > 0) {
-    return `${years} year${years === 1 ? '' : 's'} old`;
+    parts.push(`${years} year${years !== 1 ? 's' : ''}`);
   }
 
   if (months > 0) {
-    return `${months} month${months === 1 ? '' : 's'} old`;
+    parts.push(`${months} month${months !== 1 ? 's' : ''}`);
   }
 
-  return 'Less than a month old';
+  if (days > 0 || parts.length === 0) {
+    parts.push(`${days} day${days !== 1 ? 's' : ''}`);
+  }
+
+  return parts.join(', ');
 }
 
 function hasValue(value) {
@@ -527,9 +546,15 @@ export default function BreedingMales() {
                   {male.isOffspring ? 'Offspring' : 'Breeding male'}
                 </p>
 
-                <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-4">
-                  {displayName}
-                </h1>
+               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">
+  {displayName}
+</h1>
+
+<div className="flex items-center gap-3 mb-5">
+  <div className="h-px flex-1 bg-gradient-to-r from-primary/60 via-primary/30 to-transparent" />
+  <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+  <div className="h-px flex-1 bg-gradient-to-l from-primary/60 via-primary/30 to-transparent" />
+</div>
 
                 {male.projects?.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-5">
@@ -564,10 +589,11 @@ export default function BreedingMales() {
       size={17}
       className="text-primary shrink-0"
     />
-    <span>
+    <div>
+    <span className="font-semibold">Birth Date</span>
       {birthDate}
       {age && ` ~ ${age}`}
-    </span>
+    </div>
   </div>
 )}
 
