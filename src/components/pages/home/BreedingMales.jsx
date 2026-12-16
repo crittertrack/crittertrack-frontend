@@ -16,7 +16,6 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
-import apiClient from '../../../utils/apiClient';
 
 // Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
@@ -293,7 +292,14 @@ export default function BreedingMales() {
           );
 
         if (!cancelled) {
-          setAnimals(Array.isArray(result) ? result : []);
+          setAnimals(
+            Array.isArray(result)
+              ? result.map((a) => ({
+                  ...a,
+                  gender: a.gender ?? a.sex,
+                }))
+              : []
+          );
         }
       } catch (err) {
         if (!cancelled) {
@@ -347,7 +353,7 @@ export default function BreedingMales() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     try {
-      const found = await breedingAnimalsApi.fetchPublicAnimalById(
+      const found = await breedingAnimalsApi.fetchAnimalAllFields(
         animal.id_public
       );
 
@@ -402,13 +408,13 @@ export default function BreedingMales() {
       const [mother, father] = await Promise.all([
         detail.damId_public
           ? breedingAnimalsApi
-              .fetchPublicAnimalById(detail.damId_public)
+              .fetchAnimalAllFields(detail.damId_public)
               .catch(() => null)
           : Promise.resolve(null),
 
         detail.sireId_public
           ? breedingAnimalsApi
-              .fetchPublicAnimalById(detail.sireId_public)
+              .fetchAnimalAllFields(detail.sireId_public)
               .catch(() => null)
           : Promise.resolve(null),
       ]);
@@ -447,12 +453,15 @@ export default function BreedingMales() {
     } catch (err) {
       console.error('[BreedingMales] Error loading animal profile:', err);
 
-      // Fall back to the information already available in the gallery.
+      // Fall back to the information already available in the gallery,
+      // preserving breeding count fields so the profile shows correct data.
       setSelectedMale({
         ...animal,
         parents: {},
         offspring: [],
         isOffspring,
+        offspringCount: animal.offspringCount,
+        litterCount: animal.litterCount,
       });
 
       const photos = getAnimalImages(animal);

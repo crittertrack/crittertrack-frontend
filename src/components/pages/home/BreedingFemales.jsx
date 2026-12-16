@@ -158,7 +158,7 @@ export default function BreedingFemales() {
 
   const openFemale = async (female) => {
     try {
-      const found = await breedingAnimalsApi.fetchPublicAnimalById(female.id_public);
+      const found = await breedingAnimalsApi.fetchAnimalAllFields(female.id_public);
 
       // Keep the gallery record as a fallback, but let actual database detail fields win.
       // normalizeAnimal prevents missing API properties from erasing values already available.
@@ -167,10 +167,10 @@ export default function BreedingFemales() {
       // Resolve parent IDs to animal records so the profile shows registered names.
       const [sireRecord, damRecord] = await Promise.all([
         detail.sireId_public
-          ? breedingAnimalsApi.fetchPublicAnimalById(detail.sireId_public).catch(() => null)
+          ? breedingAnimalsApi.fetchAnimalAllFields(detail.sireId_public).catch(() => null)
           : Promise.resolve(null),
         detail.damId_public
-          ? breedingAnimalsApi.fetchPublicAnimalById(detail.damId_public).catch(() => null)
+          ? breedingAnimalsApi.fetchAnimalAllFields(detail.damId_public).catch(() => null)
           : Promise.resolve(null),
       ]);
 

@@ -43,7 +43,7 @@ export const fetchPublicBreedingAnimals = async (
   return unwrapList(res.data);
 };
 
-// Fetch one animal by public ID.
+// Fetch one animal by public ID (public endpoint - returns public fields only).
 export const fetchPublicAnimalById = async (idPublic) => {
   if (!idPublic) return null;
 
@@ -56,8 +56,23 @@ export const fetchPublicAnimalById = async (idPublic) => {
   return animals[0] || null;
 };
 
+// Fetch one animal by public ID with all fields available from the main animal endpoint.
+// This uses the standard /animals/${idPublic} endpoint which the server may return
+// additional fields compared to the public/global endpoint. Requests without an auth
+// token will be served as anonymous access; the server determines which fields are visible.
+export const fetchAnimalAllFields = async (idPublic) => {
+  if (!idPublic) return null;
+
+  const res = await apiClient.get(`/animals/${encodeURIComponent(idPublic)}`);
+
+  const animals = unwrapList(res.data);
+
+  return animals[0] || null;
+};
+
 export default {
   FIXED_CREATOR_ID,
   fetchPublicBreedingAnimals,
   fetchPublicAnimalById,
+  fetchAnimalAllFields,
 };
