@@ -551,9 +551,9 @@ export default function BreedingMales() {
 </h1>
 
 <div className="flex items-center gap-3 mb-5">
-  <div className="h-px flex-1 bg-gradient-to-r from-primary/60 via-primary/30 to-transparent" />
-  <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-  <div className="h-px flex-1 bg-gradient-to-l from-primary/60 via-primary/30 to-transparent" />
+  <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
+  <span className="w-2 h-2 rounded-full bg-primary/80" />
+  <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
 </div>
 
                 {male.projects?.length > 0 && (
@@ -591,7 +591,7 @@ export default function BreedingMales() {
     />
     <div>
     <span className="font-semibold">Birth Date</span>
-      {birthDate}
+      <p>{birthDate}</p>
       {age && ` ~ ${age}`}
     </div>
   </div>
@@ -619,7 +619,7 @@ export default function BreedingMales() {
                 ABOUT
             ====================================== */}
 
-            {male.about && (
+            {male.about ? (
               <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7">
                 <SectionHeading icon={Heart}>
                   About {displayName}
@@ -627,6 +627,16 @@ export default function BreedingMales() {
 
                 <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed whitespace-pre-line">
                   {male.about}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7">
+                <SectionHeading icon={Heart}>
+                  About {displayName}
+                </SectionHeading>
+
+                <p className="text-gray-500 dark:text-dark-text-secondary text-sm leading-relaxed whitespace-pre-line">
+                  No about information available. Add details about this animal's background, lineage, or characteristics to this section.
                 </p>
               </div>
             )}
