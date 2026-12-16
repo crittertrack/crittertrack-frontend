@@ -139,9 +139,19 @@ export default function BreedingFemales() {
     // This works without authentication, allowing public visitors to view animal details
     try {
       const found = await breedingAnimalsApi.fetchPublicAnimalById(female.id_public);
-      // Debug: log what was fetched
+      // Debug: log what was fetched and key field names
       console.log('[BreedingFemales] fetchPublicAnimalById result for', female.id_public, ':', found ? Object.keys(found).length + ' keys' : 'null');
       if (found) {
+        // Debug: log key field names to see if UI fields exist
+        const keys = Object.keys(found);
+        console.log('[BreedingFemales] API has keys:', keys.slice(0, 30));
+        console.log('[BreedingFemales] API has variety:', 'variety' in found);
+        console.log('[BreedingFemales] API has coatType:', 'coatType' in found);
+        console.log('[BreedingFemales] API has dateOfBirth:', 'dateOfBirth' in found);
+        console.log('[BreedingFemales] API has age:', 'age' in found);
+        console.log('[BreedingFemales] API has about:', 'about' in found);
+        console.log('[BreedingFemales] API has parents:', 'parents' in found);
+        console.log('[BreedingFemales] API has offspring:', 'offspring' in found);
         // Use formatAnimalDisplayName to show prefix/suffix (kennel names, flag emojis, etc.)
         setSelectedFemale({ ...female, ...found, displayName: formatAnimalDisplayName(found) });
       } else {
