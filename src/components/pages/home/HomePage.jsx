@@ -131,6 +131,7 @@ const SubpageMap = {
   '/faq': FAQ,
   '/introducing-mice': IntroducingMice,
   '/contact': Contact,
+  '/morningstar/animal': GeneralAnimalDetail,
 };
 
 // Homepage introduction

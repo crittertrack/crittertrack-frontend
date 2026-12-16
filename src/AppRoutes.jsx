@@ -796,6 +796,9 @@ export function AppRoutes({
       <Route path="/breeding-lines" element={<BreedingLinesPage />} />
       <Route path="/breeding-males" element={<BreedingMalesPage />} />
       <Route path="/breeding-females" element={<BreedingFemalesPage />} />
+      <Route path="/morningstar/animal/:id_public" element={<GeneralAnimalDetail />} />
+      <Route path="/morningstar/animal/male/:id_public" element={<BreedingMaleDetail />} />
+      <Route path="/morningstar/animal/female/:id_public" element={<BreedingFemaleDetail />} />
       <Route path="/planned-litters" element={<PlannedLittersPage />} />
       <Route path="/current-litters" element={<CurrentLittersPage />} />
       <Route path="/past-litters" element={<PastLittersPage />} />
