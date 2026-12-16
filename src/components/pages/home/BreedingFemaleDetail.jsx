@@ -15,6 +15,7 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import { isDeadStatus } from '../../../utils/constants';
 
 // --------------------------------------------------
 // HELPERS
@@ -177,8 +178,21 @@ function hasValue(value) {
   return true;
 }
 
+function formatArrayOfObjects(items) {
+  if (!Array.isArray(items)) return '';
+  return items
+    .filter(Boolean)
+    .map(item => item.locus || item.name || item.percent || '')
+    .filter(Boolean)
+    .join(', ');
+}
+
 function formatValue(value) {
   if (Array.isArray(value)) {
+    // Delegate to formatArrayOfObjects for arrays of objects
+    if (value.length > 0 && typeof value[0] === 'object') {
+      return formatArrayOfObjects(value);
+    }
     return value.filter(Boolean).join(', ');
   }
 
@@ -605,7 +619,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                         Carried genes
                       </span>
 
-                      <p>{formatValue(female.carrierTraits)}</p>
+                      <p>{formatArrayOfObjects(female.carrierTraits)}</p>
                     </div>
                   </div>
                 )}
@@ -624,8 +638,11 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                       <p>
                         {birthDate}
-                        {age && ` ~ ${age}`}
+                        {!isDeadStatus(female.status) && age && ` ~ ${age}`}
                       </p>
+                      {isDeadStatus(female.status) && (
+                        <span className="text-accent text-xs ml-1">†</span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -661,7 +678,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                             Possible hets
                           </span>
 
-                          <p>{formatValue(female.possibleHets)}</p>
+                          <p>{formatArrayOfObjects(female.possibleHets)}</p>
                         </div>
                       </div>
                     )}

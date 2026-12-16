@@ -15,6 +15,7 @@ import {
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import { isDeadStatus } from '../../../utils/constants';
 
 // --------------------------------------------------
 // HELPERS
@@ -179,8 +180,21 @@ function hasValue(value) {
   return true;
 }
 
+function formatArrayOfObjects(items) {
+  if (!Array.isArray(items)) return '';
+  return items
+    .filter(Boolean)
+    .map(item => item.locus || item.name || item.percent || '')
+    .filter(Boolean)
+    .join(', ');
+}
+
 function formatValue(value) {
   if (Array.isArray(value)) {
+    // Delegate to formatArrayOfObjects for arrays of objects
+    if (value.length > 0 && typeof value[0] === 'object') {
+      return formatArrayOfObjects(value);
+    }
     return value.filter(Boolean).join(', ');
   }
 
@@ -607,7 +621,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                         Carried genes
                       </span>
 
-                      <p>{formatValue(male.carrierTraits)}</p>
+                      <p>{formatArrayOfObjects(male.carrierTraits)}</p>
                     </div>
                   </div>
                 )}
@@ -626,8 +640,11 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
                       <p>
                         {birthDate}
-                        {age && ` ~ ${age}`}
+                        {!isDeadStatus(male.status) && age && ` ~ ${age}`}
                       </p>
+                      {isDeadStatus(male.status) && (
+                        <span className="text-primary text-xs ml-1">†</span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -663,7 +680,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                             Possible hets
                           </span>
 
-                          <p>{formatValue(male.possibleHets)}</p>
+                          <p>{formatArrayOfObjects(male.possibleHets)}</p>
                         </div>
                       </div>
                     )}
