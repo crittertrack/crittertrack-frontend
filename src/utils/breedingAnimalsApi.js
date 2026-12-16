@@ -3,6 +3,8 @@
 // Provides animal data from the database directly, without auth guard.
 
 import apiClient from './apiClient';
+import axios from 'axios';
+import { API_BASE_URL } from './apiConfig';
 
 // Fixed breeder identity
 export const FIXED_CREATOR_ID = 'CTU2';
@@ -73,10 +75,11 @@ export const fetchAnimalAllFields = async (idPublic) => {
 // **NEW**: Fetch ALL animals from the database without authentication.
 // This endpoint is specifically for breeding galleries (breeding males, breeding females,
 // offspring, and litters) that need to display data publicly without requiring user login.
+// Makes a direct axios call (without the auth interceptor) since the
+// /animals/public-all endpoint on the server is designed for unauthenticated public access.
 export const fetchAllAnimalsPublic = async () => {
-  const res = await apiClient.get('/animals/public-all')
-
-  return unwrapList(res.data)
+  const res = await axios.get(`${API_BASE_URL}/animals/public-all`);
+  return unwrapList(res.data);
 }
 export default {
   FIXED_CREATOR_ID,
