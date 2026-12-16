@@ -70,9 +70,18 @@ export const fetchAnimalAllFields = async (idPublic) => {
   return animals[0] || null;
 };
 
+// **NEW**: Fetch ALL animals from the database without authentication.
+// This endpoint is specifically for breeding galleries (breeding males, breeding females,
+// offspring, and litters) that need to display data publicly without requiring user login.
+export const fetchAllAnimalsPublic = async () => {
+  const res = await apiClient.get('/animals/public-all')
+
+  return unwrapList(res.data)
+}
 export default {
   FIXED_CREATOR_ID,
   fetchPublicBreedingAnimals,
   fetchPublicAnimalById,
   fetchAnimalAllFields,
+  fetchAllAnimalsPublic,
 };

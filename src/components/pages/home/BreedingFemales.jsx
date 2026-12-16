@@ -82,15 +82,20 @@ export default function BreedingFemales() {
       setError(null);
 
       try {
-        const animals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
+        // Use the public endpoint that fetches ALL animals without authentication
+        const result = await breedingAnimalsApi.fetchAllAnimalsPublic();
 
         if (!cancelled) {
-          setAnimals(animals.map((animal) => ({
-            ...animal,
-            variety: animal.variety || [animal.color, animal.markings, animal.coat].filter(Boolean).join(' '),
-            gender: animal.gender ?? animal.sex,
-            dateOfBirth: animal.dateOfBirth || animal.birthDate,
-          })));
+          setAnimals(
+            Array.isArray(result)
+              ? result.map((animal) => ({
+                  ...animal,
+                  variety: animal.variety || [animal.color, animal.markings, animal.coat].filter(Boolean).join(' '),
+                  gender: animal.gender ?? animal.sex,
+                  dateOfBirth: animal.dateOfBirth || animal.birthDate,
+                }))
+              : []
+          );
         }
       } catch (err) {
         if (!cancelled) {

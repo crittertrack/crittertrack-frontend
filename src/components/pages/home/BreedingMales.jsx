@@ -287,9 +287,7 @@ export default function BreedingMales() {
 
       try {
         const result =
-          await breedingAnimalsApi.fetchPublicBreedingAnimals(
-            FIXED_CREATOR_ID
-          );
+          await breedingAnimalsApi.fetchAllAnimalsPublic();
 
         if (!cancelled) {
           setAnimals(
