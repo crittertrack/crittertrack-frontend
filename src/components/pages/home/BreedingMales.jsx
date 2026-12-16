@@ -11,6 +11,7 @@ import {
   PawPrint,
   Image as ImageIcon,
 } from 'lucide-react';
+import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 
 // Fixed breeder identity — these galleries always show Mousery Morningstar's (CTU2) animals,
 // independent of whoever is logged in.
@@ -188,8 +189,8 @@ export default function BreedingMales() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-start">
 
               <AnimalImage
-                image={male.image}
-                name={male.name}
+                image={male.imageUrl || male.photoUrl}
+                name={formatAnimalDisplayName(male)}
                 className="w-full aspect-square rounded-xl"
               />
 
@@ -199,7 +200,7 @@ export default function BreedingMales() {
                 </p>
 
                 <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
-                  {male.name}
+                  {formatAnimalDisplayName(male)}
                 </h1>
 
                 {male.projects?.length > 0 && (
@@ -255,7 +256,7 @@ export default function BreedingMales() {
             {male.about && (
               <div className="mt-9">
                 <SectionHeading icon={Heart}>
-                  About {male.name}
+                  About {formatAnimalDisplayName(male)}
                 </SectionHeading>
 
                 <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
@@ -341,7 +342,7 @@ export default function BreedingMales() {
 
                 <div className="flex items-center justify-between mb-5">
                   <SectionHeading icon={PawPrint}>
-                    {male.name}'s offspring
+                    {formatAnimalDisplayName(male)}'s offspring
                   </SectionHeading>
 
                   <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
@@ -357,13 +358,13 @@ export default function BreedingMales() {
                       className="flex-shrink-0 w-32 text-left group"
                     >
                       <AnimalImage
-                        image={offspring.image}
-                        name={offspring.name}
+                        image={offspring.imageUrl || offspring.photoUrl}
+                        name={formatAnimalDisplayName(offspring)}
                         className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity"
                       />
 
                       <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors">
-                        {offspring.name}
+                        {formatAnimalDisplayName(offspring)}
                       </p>
 
                       {offspring.variety && (
@@ -468,7 +469,7 @@ export default function BreedingMales() {
 
                       <div className="pt-3">
                         <h3 className="font-semibold text-gray-800 dark:text-dark-text group-hover:text-primary transition-colors">
-                          {male.name}
+                          {formatAnimalDisplayName(male)}
                         </h3>
 
                         <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
