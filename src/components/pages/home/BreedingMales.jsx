@@ -605,6 +605,19 @@ export default function BreedingMales() {
                     </div>
                   )}
 
+                  {male.carrierTraits && (
+                    <div className="flex items-start gap-3">
+                      <Dna
+                        size={17}
+                        className="text-primary shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <span className="font-semibold">Carried genes</span>
+                        <p>{male.carrierTraits}</p>
+                      </div>
+                    </div>
+                  )}
+
                   {birthDate && (
                     <div className="flex items-center gap-3">
                       <CalendarDays
@@ -633,27 +646,14 @@ export default function BreedingMales() {
                     </div>
                   )}
 
-                  {male.carrierTraits && (
-                    <div className="flex items-start gap-3">
-                      <Dna
-                        size={17}
-                        className="text-primary shrink-0 mt-0.5"
-                      />
-                      <div>
-                        <span className="font-semibold">Carrier Traits</span>
-                        <p>{male.carrierTraits}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {(male.manualBreederName || male.breeder) && (
+                  {(male.breederName) && (
                     <div className="flex items-center gap-3">
                       <Users
                         size={17}
                         className="text-primary shrink-0"
                       />
                       <span>
-                        Bred by {male.manualBreederName || male.breeder}
+                        Bred by {male.breederName}
                       </span>
                     </div>
                   )}
