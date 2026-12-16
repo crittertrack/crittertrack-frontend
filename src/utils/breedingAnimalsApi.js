@@ -3,7 +3,7 @@
 // Used by BreedingMales and BreedingFemales pages to display Mousery Morningstar's animals
 // regardless of whether a user is logged in or not.
 
-import { apiClient } from './apiClient';
+import apiClient from './apiClient';
 
 // Fixed breeder identity — these galleries always show Mousery Morningstar's (CTU2) animals,
 // independent of whoever is logged in.
