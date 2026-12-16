@@ -690,8 +690,9 @@ export default function BreedingMales() {
                         size={17}
                         className="text-primary shrink-0"
                       />
+                      <span className="font-semibold">Bred by</span>
                       <span>
-                        Bred by {male.breederName}
+                      {male.breederName}
                       </span>
                     </div>
                   )}
