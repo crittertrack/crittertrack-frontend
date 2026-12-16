@@ -75,11 +75,10 @@ export const fetchAnimalAllFields = async (idPublic) => {
 // **NEW**: Fetch ALL animals from the database without authentication.
 // This endpoint is specifically for breeding galleries (breeding males, breeding females,
 // offspring, and litters) that need to display data publicly without requiring user login.
-// Uses raw axios (NOT apiClient) to avoid adding auth headers, since the
-// /animals/public-all endpoint on the server is designed for unauthenticated public access.
-// Using apiClient.get() here would add an Authorization header, causing 401 errors.
+// Uses raw axios (NOT apiClient) to avoid adding auth headers.
+// The backend route is at /api/public/animals/public-all (mounted under /api/public in index.js)
 export const fetchAllAnimalsPublic = async () => {
-  const res = await axios.get(`${API_BASE_URL}/animals/public-all`);
+  const res = await axios.get(`${API_BASE_URL}/public/animals/public-all`);
   return unwrapList(res.data);
 }
 export default {
