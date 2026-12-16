@@ -432,50 +432,50 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
   // ANIMAL DATA
   // ------------------------------------------------
 
-  const displayName = formatAnimalDisplayName(male);
-  const variety = getVariety(male);
-  const photos = getAnimalImages(male);
+  const displayName = formatAnimalDisplayName(animal);
+  const variety = getVariety(animal);
+  const photos = getAnimalImages(animal);
 
   const mainPhoto = activePhoto || photos[0] || null;
 
-  const birthDate = formatDate(female.birthDate);
-  const age = calculateAge(female.birthDate);
+  const birthDate = formatDate(animal.birthDate);
+  const age = calculateAge(animal.birthDate);
 
-  const mother = female.parents?.mother;
-  const father = female.parents?.father;
+  const mother = animal.parents?.mother;
+  const father = animal.parents?.father;
 
   const hasGenetics = hasAnyValue([
-    female.geneticCode,
-    female.possibleHets,
-    female.carrierTraits,
+    animal.geneticCode,
+    animal.possibleHets,
+    animal.carrierTraits,
   ]);
 
   const hasBreedingInformation = hasAnyValue([
-    female.availableForBreeding,
-    female.breedingRole,
-    female.breedingRestrictions,
-    female.fertilityStatus,
-    female.successfulMatings,
-    female.litterCount,
-    female.offspringCount,
+    animal.availableForBreeding,
+    animal.breedingRole,
+    animal.breedingRestrictions,
+    animal.fertilityStatus,
+    animal.successfulMatings,
+    animal.litterCount,
+    animal.offspringCount,
   ]);
 
   const hasHealthInformation = hasAnyValue([
-    female.healthStatus,
-    female.healthClearances,
-    female.geneticTestResults,
-    female.cardiacClearance,
-    female.chronicConditions,
-    female.healthMonitoringNotes,
+    animal.healthStatus,
+    animal.healthClearances,
+    animal.geneticTestResults,
+    animal.cardiacClearance,
+    animal.chronicConditions,
+    animal.healthMonitoringNotes,
   ]);
 
-  const offspringCount = Number(female.offspringCount || 0);
+  const offspringCount = Number(animal.offspringCount || 0);
 
   const breedingStatus = offspringCount > 0
     ? 'Proven'
     : 'Unproven';
 
-  const breederName = female.breederName || female.manualBreederName;
+  const breederName = animal.breederName || animal.manualBreederName;
 
   // ------------------------------------------------
   // PROFILE
@@ -542,7 +542,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
             <div>
               <p className="text-xs uppercase tracking-widest text-accent-purple font-semibold mb-2">
-                {female.isOffspring ? 'Offspring' : 'Animal'}
+                {animal.isOffspring ? 'Offspring' : 'Animal'}
               </p>
 
               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">
@@ -561,9 +561,9 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
               {/* PROJECTS */}
 
-              {female.projects?.length > 0 && (
+              {animal.projects?.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-5">
-                  {female.projects.map((project) => (
+                  {animal.projects.map((project) => (
                     <ProjectBadge
                       key={project}
                       project={project}
@@ -593,7 +593,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                {female.carrierTraits && (
+                {animal.carrierTraits && (
                   <div className="flex items-start gap-3">
                     <Dna
                       size={17}
@@ -605,7 +605,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                         Carried genes
                       </span>
 
-                      <p>{formatValue(female.carrierTraits)}</p>
+                      <p>{formatValue(animal.carrierTraits)}</p>
                     </div>
                   </div>
                 )}
@@ -632,7 +632,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {hasGenetics && (
                   <>
-                    {female.geneticCode && (
+                    {animal.geneticCode && (
                       <div className="flex items-start gap-3">
                         <Dna
                           size={17}
@@ -644,12 +644,12 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                             Genetic Code
                           </span>
 
-                          <p>{female.geneticCode}</p>
+                          <p>{animal.geneticCode}</p>
                         </div>
                       </div>
                     )}
 
-                    {female.possibleHets && (
+                    {animal.possibleHets && (
                       <div className="flex items-start gap-3">
                         <Dna
                           size={17}
@@ -661,7 +661,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                             Possible hets
                           </span>
 
-                          <p>{formatValue(female.possibleHets)}</p>
+                          <p>{formatValue(animal.possibleHets)}</p>
                         </div>
                       </div>
                     )}
@@ -683,7 +683,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                {female.breederAssignedId && (
+                {animal.breederAssignedId && (
                   <div className="flex items-start gap-3">
                     <Dna
                       size={17}
@@ -695,7 +695,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                         Identification
                       </span>
 
-                      <p>{female.breederAssignedId}</p>
+                      <p>{animal.breederAssignedId}</p>
                     </div>
                   </div>
                 )}
@@ -847,9 +847,9 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               icon={Heart}
               title={`About ${displayName}`}
             >
-              {female.about ? (
+              {animal.about ? (
                 <p className="text-sm text-gray-700 dark:text-dark-text-secondary leading-relaxed whitespace-pre-line">
-                  {female.about}
+                  {animal.about}
                 </p>
               ) : (
                 <EmptyMessage>
@@ -874,37 +874,37 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                   <InfoCard
                     label="Available for breeding"
-                    value={female.availableForBreeding}
+                    value={animal.availableForBreeding}
                   />
 
                   <InfoCard
                     label="Breeding role"
-                    value={female.breedingRole}
+                    value={animal.breedingRole}
                   />
 
                   <InfoCard
                     label="Breeding restrictions"
-                    value={female.breedingRestrictions}
+                    value={animal.breedingRestrictions}
                   />
 
                   <InfoCard
                     label="Fertility status"
-                    value={female.fertilityStatus}
+                    value={animal.fertilityStatus}
                   />
 
                   <InfoCard
                     label="Successful matings"
-                    value={female.successfulMatings}
+                    value={animal.successfulMatings}
                   />
 
                   <InfoCard
                     label="Amount of litters"
-                    value={female.litterCount ?? 0}
+                    value={animal.litterCount ?? 0}
                   />
 
                   <InfoCard
                     label="Amount of offspring"
-                    value={female.offspringCount ?? 0}
+                    value={animal.offspringCount ?? 0}
                   />
 
                 </div>
@@ -926,34 +926,34 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                   <InfoCard
                     label="Health status"
-                    value={female.healthStatus}
+                    value={animal.healthStatus}
                   />
 
                   <InfoCard
                     label="Health clearances"
-                    value={female.healthClearances}
+                    value={animal.healthClearances}
                   />
 
                   <InfoCard
                     label="Genetic test results"
-                    value={female.geneticTestResults}
+                    value={animal.geneticTestResults}
                   />
 
                   <InfoCard
                     label="Cardiac clearance"
-                    value={female.cardiacClearance}
+                    value={animal.cardiacClearance}
                   />
 
                   <InfoCard
                     label="Chronic conditions"
-                    value={female.chronicConditions}
+                    value={animal.chronicConditions}
                   />
 
-                  {hasValue(female.healthMonitoringNotes) && (
+                  {hasValue(animal.healthMonitoringNotes) && (
                     <div className="sm:col-span-2">
                       <InfoCard
                         label="Health monitoring notes"
-                        value={female.healthMonitoringNotes}
+                        value={animal.healthMonitoringNotes}
                       />
                     </div>
                   )}
@@ -972,7 +972,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               DIRECT OFFSPRING
           ====================================== */}
 
-          {female.offspring?.length > 0 && (
+          {animal.offspring?.length > 0 && (
             <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7">
 
               <div className="flex items-center justify-between mb-5">
@@ -981,13 +981,13 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                 </SectionHeading>
 
                 <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
-                  {female.offspring.length} animals
+                  {animal.offspring.length} animals
                 </span>
               </div>
 
               <div className="flex gap-4 overflow-x-auto pb-3">
 
-                {female.offspring.map((offspring) => (
+                {animal.offspring.map((offspring) => (
                   <button
                     key={offspring.id_public || offspring._id}
                     type="button"
