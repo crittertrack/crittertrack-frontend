@@ -44,6 +44,9 @@ const BreedingObjectivesPage = lazy(() => import('./components/pages/home/Breedi
 const BreedingLinesPage = lazy(() => import('./components/pages/home/BreedingLines'));
 const BreedingMalesPage = lazy(() => import('./components/pages/home/BreedingMales'));
 const BreedingFemalesPage = lazy(() => import('./components/pages/home/BreedingFemales'));
+const BreedingMaleDetail = lazy(() => import('./components/pages/home/BreedingMaleDetail'));
+const BreedingFemaleDetail = lazy(() => import('./components/pages/home/BreedingFemaleDetail'));
+const GeneralAnimalDetail = lazy(() => import('./components/pages/home/GeneralAnimalDetail'));
 const PlannedLittersPage = lazy(() => import('./components/pages/home/PlannedLitters'));
 const CurrentLittersPage = lazy(() => import('./components/pages/home/CurrentLitters'));
 const PastLittersPage = lazy(() => import('./components/pages/home/PastLitters'));
