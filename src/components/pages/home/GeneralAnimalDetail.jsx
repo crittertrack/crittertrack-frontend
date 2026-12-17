@@ -737,46 +737,6 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     </div>
                   )}
 
-                {birthDate && (
-                  <div className="flex items-center gap-3">
-                    <CalendarDays
-                      size={17}
-                      className="text-accent-purple shrink-0"
-                    />
-
-                    <div>
-                      <span className="font-semibold">Birthdate & Age</span>
-
-                      <p>
-                        {birthDate}
-                        {!isDeadStatus(animal.status) && age && ` ~ ${age}`}
-                      </p>
-                    </div>
-                    {isDeadStatus(animal.status) && (
-                      <span className="text-accent-purple text-xs ml-1">†</span>
-                    )}
-                  </div>
-                )}
-
-                {hasGenetics && (
-                  <>
-                    {animal.geneticCode && (
-                      <div className="flex items-start gap-3">
-                        <Dna
-                          size={17}
-                          className="text-accent-purple shrink-0 mt-0.5"
-                        />
-
-                        <div>
-                          <span className="font-semibold">
-                            Genetic Code
-                          </span>
-
-                          <p>{animal.geneticCode}</p>
-                        </div>
-                      </div>
-                    )}
-
                     {(() => {
                       const { possibleCarriers } = getAnimalPhenotypeDisplay(animal);
                       // Fall back to raw locus codes if geneticCode is not available
@@ -805,6 +765,47 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   </>
                 )}
 
+                 {hasGenetics && (
+                  <>
+                    {animal.geneticCode && (
+                      <div className="flex items-start gap-3">
+                        <Dna
+                          size={17}
+                          className="text-accent-purple shrink-0 mt-0.5"
+                        />
+
+                        <div>
+                          <span className="font-semibold">
+                            Genetic Code
+                          </span>
+
+                          <p>{animal.geneticCode}</p>
+                        </div>
+                      </div>
+                    )}
+
+                {birthDate && (
+                  <div className="flex items-center gap-3">
+                    <CalendarDays
+                      size={17}
+                      className="text-accent-purple shrink-0"
+                    />
+
+                    <div>
+                      <span className="font-semibold">Birthdate & Age</span>
+
+                      <p>
+                        {birthDate}
+                        {!isDeadStatus(animal.status) && age && ` ~ ${age}`}
+                      </p>
+                    </div>
+                    {isDeadStatus(animal.status) && (
+                      <span className="text-accent-purple text-xs ml-1">†</span>
+                    )}
+                  </div>
+                )}
+
+
                {breederName && (
                                  <div className="flex items-start gap-3">
                                    <Users
@@ -831,7 +832,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                
                                    <div>
                                      <span className="font-semibold">
-                                       Owned by
+                                       Owned By
                                      </span>
                
                                      <p>{ownerName}</p>

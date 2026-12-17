@@ -832,7 +832,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                                
                                                    <div>
                                                      <span className="font-semibold">
-                                                       Owned by
+                                                       Owned By
                                                      </span>
                                
                                                      <p>{ownerName}</p>
