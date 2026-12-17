@@ -761,7 +761,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                           </div>
                         </div>
                       );
-                    })}
+                    })()}
 
 
                     {male.geneticCode && (

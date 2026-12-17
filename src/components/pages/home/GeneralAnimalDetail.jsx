@@ -759,7 +759,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                           </div>
                         </div>
                       );
-                    })}
+                    })()}
 
                     {animal.geneticCode && (
                       <div className="flex items-start gap-3">

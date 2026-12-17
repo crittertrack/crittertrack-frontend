@@ -757,7 +757,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                           </div>
                         </div>
                       );
-                    })}
+                    })()}
 
                     {female.geneticCode && (
                       <div className="flex items-start gap-3">
