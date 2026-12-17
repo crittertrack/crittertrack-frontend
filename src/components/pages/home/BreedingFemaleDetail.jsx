@@ -820,7 +820,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                 )}
 
 
-                {ownerName && !isDeadStatus(animal.status) && (
+                {ownerName && !isDeadStatus(female.status) && (
                                                  <div className="flex items-start gap-3">
                                                    <House
                                                      size={17}
