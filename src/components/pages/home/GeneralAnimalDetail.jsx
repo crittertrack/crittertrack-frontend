@@ -577,12 +577,6 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
   const mother = animal.parents?.mother;
   const father = animal.parents?.father;
 
-  const hasGenetics = hasAnyValue([
-    animal.geneticCode,
-    animal.possibleHets,
-    animal.carrierTraits,
-  ]);
-
   const hasBreedingInformation = hasAnyValue([
     animal.availableForBreeding,
     animal.breedingRole,
@@ -767,8 +761,6 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       );
                     })}
 
-                 {hasGenetics && (
-                  <>
                     {animal.geneticCode && (
                       <div className="flex items-start gap-3">
                         <Dna
@@ -859,8 +851,6 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     </div>
                   </div>
                 )}
-                  </>
-                 )}
 
               </div>
             </div>

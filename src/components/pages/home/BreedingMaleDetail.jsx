@@ -581,12 +581,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const mother = male.parents?.mother;
   const father = male.parents?.father;
 
-  const hasGenetics = hasAnyValue([
-    male.geneticCode,
-    male.possibleHets,
-    male.carrierTraits,
-  ]);
-
   const hasBreedingInformation = hasAnyValue([
     male.availableForBreeding,
     male.breedingRole,
@@ -769,8 +763,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                       );
                     })}
 
-                {hasGenetics && (
-                  <>
+
                     {male.geneticCode && (
                       <div className="flex items-start gap-3">
                         <Dna
@@ -863,8 +856,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                     </div>
                   </div>
                 )}
-                  </>
-                 )}
 
               </div>
             </div>
