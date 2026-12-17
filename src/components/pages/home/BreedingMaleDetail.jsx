@@ -828,20 +828,22 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                
 
 
-                 {ownerName && !isDeadStatus(male.status) && (
-                  <div className="flex items-center gap-3">
-                    <User
-                      size={17}
-                      className="text-primary shrink-0"
-                    />
-
-                    <span className="font-semibold">
-                      Owned by
-                    </span>
-
-                    <p>{ownerName}</p>
-                  </div>
-                )}
+                {ownerName && !isDeadStatus(animal.status) && (
+                                                 <div className="flex items-start gap-3">
+                                                   <User
+                                                     size={17}
+                                                     className="text-primary shrink-0 mt-0.5"
+                                                   />
+                               
+                                                   <div>
+                                                     <span className="font-semibold">
+                                                       Owned by
+                                                     </span>
+                               
+                                                     <p>{ownerName}</p>
+                                                   </div>
+                                                 </div>
+                                               )}
 
                 {male.breederAssignedId && (
                   <div className="flex items-start gap-3">
