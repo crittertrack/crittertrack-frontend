@@ -739,7 +739,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                     </div>
                   )}
 
-                  {(() => {
+                    {(() => {
                       const { possibleCarriers } = getAnimalPhenotypeDisplay(female);
                       // Fall back to raw locus codes if geneticCode is not available
                       const displayValues = possibleCarriers.length > 0
@@ -747,7 +747,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                         : (female.possibleHets || [])
                             .filter(h => h && h.locus && h.percent)
                             .map(h => h.locus);
-                      return displayValues.length > 0 ? (
+                      return (
                         <div className="flex items-start gap-3">
                           <Pipette
                             size={17}
@@ -759,10 +759,10 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                               Possible Carried Genes
                             </span>
 
-                            <p>{displayValues.join(', ')}</p>
+                            <p>{displayValues.length > 0 ? displayValues.join(', ') : '—'}</p>
                           </div>
                         </div>
-                      ) : null;
+                      );
                     })}
 
                     {hasGenetics && (
