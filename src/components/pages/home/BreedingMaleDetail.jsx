@@ -411,7 +411,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
   useEffect(() => {
     if (!male?.ownerId_public) {
-      setOwnerName(male?.manualOwnerName || null);
+      setOwnerName(male?.manualownerName || null);
       return;
     }
 
@@ -442,14 +442,14 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             setOwnerName(null);
           }
         } else {
-          setOwnerName(male?.manualOwnerName || null);
+          setOwnerName(male?.manualownerName || null);
         }
       } catch (err) {
         console.error(
           '[BreedingMaleDetail] Error resolving owner name:',
           err
         );
-        if (!cancelled) setOwnerName(male?.manualOwnerName || null);
+        if (!cancelled) setOwnerName(male?.manualownerName || null);
       }
     };
 
@@ -809,13 +809,23 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   </>
                 )}
 
-                {breederName && (
-  <div className="flex flex-col items-center gap-2">
-    <Users size={17} className="text-primary shrink-0" />
-    <span className="font-semibold text-xs">Bred by</span>
-    <span>{breederName}</span>
-  </div>
-)}
+               {breederName && (
+                                 <div className="flex items-start gap-3">
+                                   <Users
+                                     size={17}
+                                     className="text-primary shrink-0 mt-0.5"
+                                   />
+               
+                                   <div>
+                                     <span className="font-semibold">
+                                       Bred By
+                                     </span>
+               
+                                     <p>{breederName}</p>
+                                   </div>
+                                 </div>
+                               )}
+               
 
 
                  {ownerName && !isDeadStatus(male.status) && (

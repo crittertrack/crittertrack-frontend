@@ -407,7 +407,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
   useEffect(() => {
     if (!animal?.ownerId_public) {
-      setOwnerName(animal?.manualOwnerName || null);
+      setOwnerName(animal?.manualownerName || null);
       return;
     }
 
@@ -806,12 +806,22 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                 )}
 
                {breederName && (
-  <div className="flex flex-col items-center gap-2">
-    <Users size={17} className="text-accent-purple shrink-0" />
-    <span className="font-semibold text-xs">Bred by</span>
-    <span>{breederName}</span>
-  </div>
-)}
+                                 <div className="flex items-start gap-3">
+                                   <Users
+                                     size={17}
+                                     className="text-accent-purple shrink-0 mt-0.5"
+                                   />
+               
+                                   <div>
+                                     <span className="font-semibold">
+                                       Bred By
+                                     </span>
+               
+                                     <p>{breederName}</p>
+                                   </div>
+                                 </div>
+                               )}
+               
 
 
                  {ownerName && !isDeadStatus(animal.status) && (

@@ -464,7 +464,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
   useEffect(() => {
     if (!female?.ownerId_public) {
-      setOwnerName(female?.manualOwnerName || null);
+      setOwnerName(female?.manualownerName || null);
       return;
     }
 
@@ -495,14 +495,14 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
             setOwnerName(null);
           }
         } else {
-          setOwnerName(female.manualOwnerName || null);
+          setOwnerName(female.manualownerName || null);
         }
       } catch (err) {
         console.error(
           '[BreedingFemaleDetail] Error resolving owner name:',
           err
         );
-        if (!cancelled) setOwnerName(female.manualOwnerName || null);
+        if (!cancelled) setOwnerName(female.manualownerName || null);
       }
     };
 
@@ -805,13 +805,22 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                   </>
                 )}
 
-                {breederName && (
-  <div className="flex flex-col items-center gap-2">
-    <Users size={17} className="text-accent shrink-0" />
-    <span className="font-semibold text-xs">Bred by</span>
-    <span>{breederName}</span>
-  </div>
-)}
+{breederName && (
+                  <div className="flex items-start gap-3">
+                    <Users
+                      size={17}
+                      className="text-accent shrink-0 mt-0.5"
+                    />
+
+                    <div>
+                      <span className="font-semibold">
+                        Bred By
+                      </span>
+
+                      <p>{breederName}</p>
+                    </div>
+                  </div>
+                )}
 
 
                 {ownerName && !isDeadStatus(female.status) && (
