@@ -12,8 +12,12 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Baby,
-Fingerprint,
+ScanBarcode,
 Pipette,
+Palette,
+House,
+Sprout,
+Layers,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -709,7 +713,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {variety && (
                   <div className="flex items-start gap-3">
-                    <PawPrint
+                    <Palette
                       size={17}
                       className="text-accent-purple shrink-0 mt-0.5"
                     />
@@ -726,7 +730,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                  {animal.carrierTraits && (
                     <div className="flex items-start gap-3">
-                      <Pipette
+                      <Layers
                         size={17}
                         className="text-primary shrink-0 mt-0.5"
                       />
@@ -747,7 +751,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                             .map(h => h.locus);
                       return displayValues.length > 0 ? (
                         <div className="flex items-start gap-3">
-                          <Dna
+                          <Pipette
                             size={17}
                             className="text-accent-purple shrink-0 mt-0.5"
                           />
@@ -761,9 +765,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                           </div>
                         </div>
                       ) : null;
-                    })()}
-                  </>
-                )}
+                    })}
 
                  {hasGenetics && (
                   <>
@@ -808,7 +810,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                {breederName && (
                                  <div className="flex items-start gap-3">
-                                   <Users
+                                   <Sprout
                                      size={17}
                                      className="text-accent-purple shrink-0 mt-0.5"
                                    />
@@ -825,7 +827,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                                {ownerName && !isDeadStatus(animal.status) && (
                                  <div className="flex items-start gap-3">
-                                   <User
+                                   <House
                                      size={17}
                                      className="text-accent-purple shrink-0 mt-0.5"
                                    />
@@ -843,7 +845,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {animal.breederAssignedId && (
                   <div className="flex items-start gap-3">
-                    <Fingerprint
+                    <ScanBarcode
                       size={17}
                       className="text-accent-purple shrink-0 mt-0.5"
                     />
@@ -857,6 +859,8 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     </div>
                   </div>
                 )}
+                  </>
+                 )}
 
               </div>
             </div>

@@ -12,8 +12,12 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Baby,
-  Fingerprint,
+  ScanBarcode,
   Pipette,
+  Palette,
+  House,
+  Sprout,
+  Layers,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -707,7 +711,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                 {variety && (
                   <div className="flex items-start gap-3">
-                    <PawPrint
+                    <Palette
                       size={17}
                       className="text-accent shrink-0 mt-0.5"
                     />
@@ -724,7 +728,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                  {female.carrierTraits && (
                     <div className="flex items-start gap-3">
-                      <Pipette
+                      <Layers
                         size={17}
                         className="text-accent shrink-0 mt-0.5"
                       />
@@ -734,6 +738,52 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                       </div>
                     </div>
                   )}
+
+                  {(() => {
+                      const { possibleCarriers } = getAnimalPhenotypeDisplay(female);
+                      // Fall back to raw locus codes if geneticCode is not available
+                      const displayValues = possibleCarriers.length > 0
+                        ? possibleCarriers
+                        : (female.possibleHets || [])
+                            .filter(h => h && h.locus && h.percent)
+                            .map(h => h.locus);
+                      return displayValues.length > 0 ? (
+                        <div className="flex items-start gap-3">
+                          <Pipette
+                            size={17}
+                            className="text-accent shrink-0 mt-0.5"
+                          />
+
+                          <div>
+                            <span className="font-semibold">
+                              Possible Carried Genes
+                            </span>
+
+                            <p>{displayValues.join(', ')}</p>
+                          </div>
+                        </div>
+                      ) : null;
+                    })}
+
+                    {hasGenetics && (
+                  <>
+                    {female.geneticCode && (
+                      <div className="flex items-start gap-3">
+                        <Dna
+                          size={17}
+                          className="text-accent shrink-0 mt-0.5"
+                        />
+
+                        <div>
+                          <span className="font-semibold">
+                            Genetic Code
+                          </span>
+
+                          <p>{female.geneticCode}</p>
+                        </div>
+                      </div>
+                    )}
+
 
                 {birthDate && (
                   <div className="flex items-center gap-3">
@@ -758,56 +808,11 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                   </div>
                 )}
 
-                {hasGenetics && (
-                  <>
-                    {female.geneticCode && (
-                      <div className="flex items-start gap-3">
-                        <Dna
-                          size={17}
-                          className="text-accent shrink-0 mt-0.5"
-                        />
-
-                        <div>
-                          <span className="font-semibold">
-                            Genetic Code
-                          </span>
-
-                          <p>{female.geneticCode}</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {(() => {
-                      const { possibleCarriers } = getAnimalPhenotypeDisplay(female);
-                      // Fall back to raw locus codes if geneticCode is not available
-                      const displayValues = possibleCarriers.length > 0
-                        ? possibleCarriers
-                        : (female.possibleHets || [])
-                            .filter(h => h && h.locus && h.percent)
-                            .map(h => h.locus);
-                      return displayValues.length > 0 ? (
-                        <div className="flex items-start gap-3">
-                          <Dna
-                            size={17}
-                            className="text-accent shrink-0 mt-0.5"
-                          />
-
-                          <div>
-                            <span className="font-semibold">
-                              Possible Carried Genes
-                            </span>
-
-                            <p>{displayValues.join(', ')}</p>
-                          </div>
-                        </div>
-                      ) : null;
-                    })()}
-                  </>
-                )}
+                
 
 {breederName && (
                   <div className="flex items-start gap-3">
-                    <Users
+                    <Sprout
                       size={17}
                       className="text-accent shrink-0 mt-0.5"
                     />
@@ -825,7 +830,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                 {ownerName && !isDeadStatus(animal.status) && (
                                                  <div className="flex items-start gap-3">
-                                                   <User
+                                                   <House
                                                      size={17}
                                                      className="text-accent shrink-0 mt-0.5"
                                                    />
@@ -843,7 +848,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
                 {female.breederAssignedId && (
                   <div className="flex items-start gap-3">
-                    <Fingerprint
+                    <ScanBarcode
                       size={17}
                       className="text-accent shrink-0 mt-0.5"
                     />
@@ -857,8 +862,8 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                     </div>
                   </div>
                 )}
-
-
+                  </>
+                 )}
 
               </div>
             </div>
