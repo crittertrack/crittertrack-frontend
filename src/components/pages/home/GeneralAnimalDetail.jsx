@@ -735,7 +735,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                         className="text-primary shrink-0 mt-0.5"
                       />
                       <div>
-                        <span className="font-semibold">Carried Genes</span>
+                        <span className="font-semibold">Proven Carried Genes</span>
                         <p>{animal.carrierTraits}</p>
                       </div>
                     </div>

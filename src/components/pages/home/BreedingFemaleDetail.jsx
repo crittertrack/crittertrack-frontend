@@ -733,7 +733,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                         className="text-accent shrink-0 mt-0.5"
                       />
                       <div>
-                        <span className="font-semibold">Carried Genes</span>
+                        <span className="font-semibold">Proven Carried Genes</span>
                         <p>{female.carrierTraits}</p>
                       </div>
                     </div>
