@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -9,7 +8,6 @@ import {
   Users,
   PawPrint,
   Image as ImageIcon,
-  ShieldCheck,
   Lock,
   Baby,
   ScanBarcode,
@@ -20,10 +18,6 @@ import {
   Layers,
   Brain,
   Pencil,
-  CheckCircle,
-  Mail,
-  Loader2,
-  AlertCircle,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -42,12 +36,12 @@ const FIXED_CREATOR_ID = 'CTU2';
 
 function getAnimalRoute(animal) {
   if (!animal?.id_public) return null;
-  
+
   // Check if it's our breeder and currently owned
   const isOurBreeder = animal.creatorId_public === FIXED_CREATOR_ID && 
                        animal.isOwned !== false && 
                        animal.status === 'Breeder';
-  
+
   if (isOurBreeder) {
     const gender = animal.gender ?? animal.sex;
     if (gender === 'Male') {
@@ -56,7 +50,7 @@ function getAnimalRoute(animal) {
       return `/animal/female/${animal.id_public}`;
     }
   }
-  
+
   // Default to general animal detail
   return `/animal/${animal.id_public}`;
 }
@@ -327,9 +321,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();
-
-  // Auth state for code request screen
-  
 
   const [male, setMale] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -726,149 +717,6 @@ const handleLogin = async (event) => {
             <Pencil size={16} /> Edit Info
           </button>
 
-          {/* CODE REQUEST SCREEN */}
-          {showCodeRequestScreen && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
-                <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center justify-between rounded-t-xl">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle size={24} />
-                    <h2 className="text-xl font-bold">Admin verification</h2>
-                  </div>
-                </div>
-
-                <div className="p-6 space-y-6">
-                  <div>
-                    <p className="text-gray-700 font-medium mb-2">Request an access code</p>
-                    <p className="text-sm text-gray-600">A verification code will be sent to the administrator email address. Enter that code to continue.</p>
-                  </div>
-
-                  {codeRequestError && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                      <p className="text-sm text-red-600">{codeRequestError}</p>
-                    </div>
-                  )}
-
-                  <div className="flex gap-3 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setShowCodeRequestScreen(false)}
-                      disabled={requestingCode}
-                      className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleRequestCode}
-                      disabled={requestingCode}
-                      className="flex-1 px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:bg-green-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    >
-                      {requestingCode ? (
-                        <>
-                          <Loader2 size={16} className="animate-spin" />
-                          Sending...
-                        </>
-                      ) : (
-                        <>
-                          <Mail size={16} /> Request Code
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-{/* CODE VERIFICATION SCREEN */}
-{showCodeVerificationScreen && (
-  <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
-      <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 text-white p-6 flex items-center justify-between rounded-t-xl">
-        <div className="flex items-center gap-3">
-          <AlertCircle size={24} />
-          <h2 className="text-xl font-bold">Verify Code</h2>
-        </div>
-      </div>
-
-      <div className="p-6 space-y-6">
-        <div>
-          <p className="text-gray-700 font-medium mb-2">
-            A 6-digit verification code has been sent to your email.
-          </p>
-          {codeVerificationError && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <p className="text-sm text-red-600">{codeVerificationError}</p>
-            </div>
-          )}
-        </div>
-
-        <div>
-          <p className="text-sm text-gray-600">
-            Enter the 6-digit code from the email sent to
-            <a href="mailto:crittertrackowner@gmail.com" className="text-primary hover:underline">
-              crittertrackowner@gmail.com
-            </a>
-          </p>
-        </div>
-
-        <form onSubmit={(e) => {
-          e.preventDefault();
-          handleCodeVerify();
-        }} className="mt-4">
-          <div className="form-group">
-            <label htmlFor="code">2FA Code *</label>
-            <input
-              id="code"
-              type="text"
-              value={enteredCode}
-              onChange={(e) => setEnteredCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="000000"
-              maxLength="6"
-              disabled={verifyingCode}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-              autoFocus
-            />
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              disabled={enteredCode.length !== 6 || verifyingCode}
-              className="flex-1 px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-              {verifyingCode ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  Verifying...
-                </>
-              ) : (
-                <>
-                  <ShieldCheck size={16} /> Verify Code
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={() => {
-              setShowCodeVerificationScreen(false);
-              setShowCodeRequestScreen(true);
-              setEnteredCode('');
-              setCodeVerificationError('');
-            }}
-            disabled={verifyingCode}
-            className="text-sm text-gray-500 hover:text-primary transition">
-            Resend Code
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-)}
-
           {/* ======================================
               MAIN PROFILE
           ====================================== */}
@@ -1050,17 +898,17 @@ const handleLogin = async (event) => {
                                      size={17}
                                      className="text-primary shrink-0 mt-0.5"
                                    />
-               
+
                                    <div>
                                      <span className="font-semibold">
                                        Bred By
                                      </span>
-               
+
                                      <p>{breederName}</p>
                                    </div>
                                  </div>
                                )}
-               
+
 
 
                 {ownerName && !isDeadStatus(male.status) && (
@@ -1069,12 +917,12 @@ const handleLogin = async (event) => {
                                                      size={17}
                                                      className="text-primary shrink-0 mt-0.5"
                                                    />
-                               
+
                                                    <div>
                                                      <span className="font-semibold">
                                                        Owned By
                                                      </span>
-                               
+
                                                      <p>{ownerName}</p>
                                                    </div>
                                                  </div>
@@ -1286,7 +1134,7 @@ const handleLogin = async (event) => {
                     label="Last litter born"
                     value={lastLitterDate ? formatDate(lastLitterDate) : null}
                   />
-                  
+
                 </div>
               ) : (
                 <EmptyMessage>
@@ -1307,7 +1155,7 @@ const handleLogin = async (event) => {
                  <InfoCard
   label="Behavioral Temperament"
   value={male.behavioralTemperament}
-/>
+                />
 
 
                   <InfoCard
