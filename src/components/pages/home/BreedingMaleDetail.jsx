@@ -537,7 +537,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
           {/* Login modal — replaces the old 2FA code request/verification flow */}
           {showLoginModal && (
-            <div className="fixed inset-0 bg-black/50 z-96 flex items-center justify-center p-4">
+            <div className="fixed inset-0 bg-black/50 z-52 flex items-center justify-center p-4">
               <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl max-w-md w-full">
                 <div className="bg-gradient-to-r from-primary to-primary-dark text-white p-6 flex items-center gap-3 rounded-t-xl">
                   <Lock size={24} />
@@ -608,7 +608,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">{displayName}</h1>
               <div className="flex items-center gap-3 mb-5">
                 <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
-                <span className="w-2 h-2 rounded-full bg-accent/80" />
+                <span className="w-2 h-2 rounded-full bg-primary/80" />
                 <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
               </div>
 
@@ -633,7 +633,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
           <div className="flex items-center gap-3 mt-10 mb-7">
             <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
-            <span className="w-2 h-2 rounded-full bg-accent/80" />
+            <span className="w-2 h-2 rounded-full bg-primary/80" />
             <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
           </div>
 
