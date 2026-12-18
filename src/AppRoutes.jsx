@@ -805,7 +805,7 @@ export function AppRoutes({
           <Route path="/ready-for-adoption" element={<HomePage />} />
           <Route path="/available-for-reservation" element={<HomePage />} />
           <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
-          <Route path="/breeding-admin" element={<BreedingAdminFormPage />} />
+          <Route path="/breeding-admin/:animalId" element={<BreedingAdminFormPage />} />
           <Route path="/about-me" element={<HomePage />} />
           <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
           <Route path="/faq" element={<FAQPage />} />
