@@ -667,9 +667,13 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                 </div>
               ) : <EmptyMessage>No parent or pedigree information has been recorded yet.</EmptyMessage>}
 
-              <button type="button" onClick={() => window.open(`https://www.crittertrack.net/animal/${female.id_public}`, '_blank', 'noopener,noreferrer')} className="mt-4 px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-sm font-medium">
-                See full profile
-              </button>
+              <button
+  type="button"
+  onClick={() => window.open(`https://www.crittertrack.net/animal/${female.id_public}`, '_blank', 'noopener,noreferrer')}
+  className="mt-4 px-3 py-1.5 rounded-md bg-accent text-black hover:bg-primary/90 text-sm font-medium transition-colors"
+>
+  See full profile
+</button>
             </ProfileSection>
 
             <ProfileSection icon={Heart} title={`About ${displayName}`}>

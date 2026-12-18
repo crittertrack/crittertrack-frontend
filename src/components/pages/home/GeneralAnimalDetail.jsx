@@ -864,15 +864,12 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
 
               <button
-                type="button"
-                onClick={() => {
-                  const route = getAnimalRoute(animal);
-                  if (route) window.open(`https://www.crittertrack.net${route}`, '_blank', 'noopener,noreferrer');
-                }}
-                className="mt-4 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:text-dark-text-secondary dark:hover:bg-dark-surface-hover"
-              >
-                See full profile
-              </button>
+  type="button"
+  onClick={() => window.open(`https://www.crittertrack.net/animal/${animal.id_public}`, '_blank', 'noopener,noreferrer')}
+  className="mt-4 px-3 py-1.5 rounded-md bg-accent-purple text-black hover:bg-primary/90 text-sm font-medium transition-colors"
+>
+  See full profile
+</button>
             </ProfileSection>
 
             {/* ABOUT */}
