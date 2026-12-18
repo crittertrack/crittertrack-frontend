@@ -326,9 +326,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const navigate = useNavigate();
 
   // Auth state for code request screen
-  const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
-  const [codeRequestError, setCodeRequestError] = useState('');
-  const [requestingCode, setRequestingCode] = useState(false);
+  
 
   const [male, setMale] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -477,6 +475,86 @@ const handleRequestCode = async () => {
   }
 };
   }, [id_public]);
+
+
+// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
+const handleRequestCode = async () => {
+  setCodeRequestError('');
+  setRequestingCode(true);
+
+  try {
+    // Hardcoded email - only crittertrackowner@gmail.com can authenticate
+    const hardcodedEmail = 'crittertrackowner@gmail.com';
+    const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: hardcodedEmail }),
+    });
+
+    if (response.ok) {
+      // Code sent successfully - hide code request screen and show code verification screen
+      setShowCodeRequestScreen(false);
+      setRequestingCode(false);
+      setCodeRequestError('Verification code sent to crittertrackowner@gmail.com. Please check your email.');
+      setEnteredCode('');
+      setShowCodeVerificationScreen(true);
+    } else {
+      const errorData = await response.json();
+      setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
+      setRequestingCode(false);
+    }
+  } catch (codeError) {
+    console.error('Error sending auth code:', codeError);
+    setCodeRequestError('Failed to send verification code. Please try again.');
+    setRequestingCode(false);
+  }
+};
+
+// Handle code verification - verify the 6-digit code entered by user
+const handleCodeVerify = async () => {
+  if (enteredCode.length !== 6) {
+    setCodeVerificationError('Please enter a 6-digit code');
+    return;
+  }
+
+  setVerifyingCode(true);
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/verify-2fa-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ code: enteredCode }),
+    });
+
+    if (response.ok) {
+      // Code verified successfully - navigate to breeding admin form
+      setShowCodeVerificationScreen(false);
+      setVerifyingCode(false);
+      navigate(`/breeding-admin?animalId=${id_public}`);
+    } else {
+      const errorData = await response.json();
+      setCodeVerificationError(`Invalid verification code: ${errorData.error}`);
+      setVerifyingCode(false);
+    }
+  } catch (verifyError) {
+    console.error('Error verifying auth code:', verifyError);
+    setCodeVerificationError('Failed to verify verification code. Please try again.');
+    setVerifyingCode(false);
+  }
+};
+// Auth state for code request screen
+const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
+const [codeRequestError, setCodeRequestError] = useState('');
+const [requestingCode, setRequestingCode] = useState(false);
+
+// Auth state for code verification screen
+const [showCodeVerificationScreen, setShowCodeVerificationScreen] = useState(false);
+const [codeVerificationError, setCodeVerificationError] = useState('');
+const [verifyingCode, setVerifyingCode] = useState(false);
+const [enteredCode, setEnteredCode] = useState('');
 
   // ------------------------------------------------
   // RESOLVE OWNER NAME FROM OWNER PROFILE
@@ -768,6 +846,94 @@ const handleRequestCode = async () => {
               </div>
             </div>
           )}
+{/* CODE VERIFICATION SCREEN */}
+{showCodeVerificationScreen && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
+      <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 text-white p-6 flex items-center justify-between rounded-t-xl">
+        <div className="flex items-center gap-3">
+          <AlertCircle size={24} />
+          <h2 className="text-xl font-bold">Verify Code</h2>
+        </div>
+      </div>
+
+      <div className="p-6 space-y-6">
+        <div>
+          <p className="text-gray-700 font-medium mb-2">
+            A 6-digit verification code has been sent to your email.
+          </p>
+          {codeVerificationError && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <p className="text-sm text-red-600">{codeVerificationError}</p>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <p className="text-sm text-gray-600">
+            Enter the 6-digit code from the email sent to
+            <a href="mailto:crittertrackowner@gmail.com" className="text-primary hover:underline">
+              crittertrackowner@gmail.com
+            </a>
+          </p>
+        </div>
+
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          handleCodeVerify();
+        }} className="mt-4">
+          <div className="form-group">
+            <label htmlFor="code">2FA Code *</label>
+            <input
+              id="code"
+              type="text"
+              value={enteredCode}
+              onChange={(e) => setEnteredCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="000000"
+              maxLength="6"
+              disabled={verifyingCode}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+              autoFocus
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button
+              type="submit"
+              disabled={enteredCode.length !== 6 || verifyingCode}
+              className="flex-1 px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+              {verifyingCode ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                <>
+                  <ShieldCheck size={16} /> Verify Code
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              setShowCodeVerificationScreen(false);
+              setShowCodeRequestScreen(true);
+              setEnteredCode('');
+              setCodeVerificationError('');
+            }}
+            disabled={verifyingCode}
+            className="text-sm text-gray-500 hover:text-primary transition">
+            Resend Code
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
 
           {/* ======================================
               MAIN PROFILE
