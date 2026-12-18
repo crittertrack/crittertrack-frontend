@@ -338,6 +338,17 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [totalLitters, setTotalLitters] = useState(0);
   const [lastLitterDate, setLastLitterDate] = useState(null);
 
+  // Auth state for code request screen
+  const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
+  const [codeRequestError, setCodeRequestError] = useState('');
+  const [requestingCode, setRequestingCode] = useState(false);
+
+  // Auth state for code verification screen
+  const [showCodeVerificationScreen, setShowCodeVerificationScreen] = useState(false);
+  const [codeVerificationError, setCodeVerificationError] = useState('');
+  const [verifyingCode, setVerifyingCode] = useState(false);
+  const [enteredCode, setEnteredCode] = useState('');
+
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
   // ------------------------------------------------
@@ -547,16 +558,7 @@ const handleCodeVerify = async () => {
     setVerifyingCode(false);
   }
 };
-// Auth state for code request screen
-const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
-const [codeRequestError, setCodeRequestError] = useState('');
-const [requestingCode, setRequestingCode] = useState(false);
 
-// Auth state for code verification screen
-const [showCodeVerificationScreen, setShowCodeVerificationScreen] = useState(false);
-const [codeVerificationError, setCodeVerificationError] = useState('');
-const [verifyingCode, setVerifyingCode] = useState(false);
-const [enteredCode, setEnteredCode] = useState('');
 
   // ------------------------------------------------
   // RESOLVE OWNER NAME FROM OWNER PROFILE
