@@ -666,7 +666,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             Back to breeding males
           </button>
 
-{/* EDIT BUTTON */}{/* Show only for breeder's animals */}{isOurBreeder && (
+{/* EDIT BUTTON */}
           <button
             type="button"
             onClick={() => navigate(`/breeding-admin?animalId=${id_public}`)}
@@ -674,7 +674,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           >
             <Pencil size={16} /> Edit Info
           </button>
-           )}
 
           {/* ======================================
               MAIN PROFILE
