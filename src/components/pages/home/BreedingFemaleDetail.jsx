@@ -20,6 +20,7 @@ import {
   Layers,
   Brain,
   Pencil,
+  CheckCircle,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
