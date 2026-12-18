@@ -10,9 +10,9 @@ import {
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
-// Fixed breeder identity — these galleries always show
-// Mousery Morningstar's (CTU2) animals, independent of login.
+// Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
+
 
 // --------------------------------------------------
 // REUSABLE COMPONENTS
@@ -39,22 +39,23 @@ function AnimalImage({ image, name, className = '' }) {
   );
 }
 
+
 // --------------------------------------------------
 // MAIN PAGE
 // --------------------------------------------------
 
 export default function BreedingFemales() {
-  const navigate = useNavigate();
-
   const [selectedProject, setSelectedProject] = useState('All');
+  const navigate = useNavigate();
 
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // --------------------------------------------------
-  // FETCH ANIMALS
-  // --------------------------------------------------
+
+  // ------------------------------------------------
+  // FETCH PUBLIC BREEDING ANIMALS
+  // ------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
@@ -64,37 +65,23 @@ export default function BreedingFemales() {
       setError(null);
 
       try {
-        // Public endpoint — no authentication required.
-        const result = await breedingAnimalsApi.fetchAllAnimalsPublic();
+        const result =
+          await breedingAnimalsApi.fetchAllAnimalsPublic();
 
         if (!cancelled) {
           setAnimals(
             Array.isArray(result)
-              ? result.map((animal) => ({
-                  ...animal,
-                  variety:
-                    animal.variety ||
-                    [
-                      animal.color,
-                      animal.markings,
-                      animal.coat,
-                    ]
-                      .filter(Boolean)
-                      .join(' '),
-                  gender: animal.gender ?? animal.sex,
-                  dateOfBirth: animal.dateOfBirth || animal.birthDate,
+              ? result.map((a) => ({
+                  ...a,
+                  gender: a.gender ?? a.sex,
                 }))
               : []
           );
         }
       } catch (err) {
         if (!cancelled) {
-          setError('Failed to load animals');
-
-          console.error(
-            '[BreedingFemales] Error fetching animals:',
-            err
-          );
+          setError('Failed to load breeding females.');
+          console.error('[BreedingFemales] Error fetching animals:', err);
         }
       } finally {
         if (!cancelled) {
@@ -110,27 +97,18 @@ export default function BreedingFemales() {
     };
   }, []);
 
-  // --------------------------------------------------
-  // FILTER FEMALE BREEDING ANIMALS
-  //
-  // Eligibility:
-  // - Creator ID is CTU2 (Mousery Morningstar)
-  // - Not transferred to another keeper
-  // - Breeder status is 'Breeder'
-  // - Sex is Female
-  // --------------------------------------------------
+
+  // ------------------------------------------------
+  // FILTER MALES
+  // ------------------------------------------------
 
   const filteredAnimals = animals.filter(
     (animal) =>
       animal.creatorId_public === FIXED_CREATOR_ID &&
       animal.isOwned !== false &&
       animal.status === 'Breeder' &&
-      (animal.gender === 'Female' || animal.sex === 'Female')
+      (animal.gender ?? animal.sex) === 'Male'
   );
-
-  // --------------------------------------------------
-  // PROJECT FILTERING
-  // --------------------------------------------------
 
   const projectFilteredAnimals =
     selectedProject === 'All'
@@ -139,32 +117,33 @@ export default function BreedingFemales() {
           (animal.projects || []).includes(selectedProject)
         );
 
-  // --------------------------------------------------
-  // PROFILE NAVIGATION
-  // --------------------------------------------------
+
+  // ------------------------------------------------
+  // OPEN ANIMAL DETAIL PAGE
+  // ------------------------------------------------
 
   const openFemale = (female) => {
     if (!female.id_public) {
       console.error(
-        '[BreedingFemales] Cannot open female: missing id_public',
+        '[BreedingFemales] Cannot open animal: missing id_public',
         female
       );
       return;
     }
 
-    navigatmorningstare(`//animal/female/${female.id_public}`);
+    navigate(`/animal/female/${female.id_public}`);
   };
 
-  // --------------------------------------------------
+
+  // ------------------------------------------------
   // BREEDING FEMALES GALLERY
-  // --------------------------------------------------
+  // ------------------------------------------------
 
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-6">
 
-          {/* BACK TO HOME */}
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
 
           <nav className="mb-5">
             <NavLink
@@ -176,8 +155,6 @@ export default function BreedingFemales() {
             </NavLink>
           </nav>
 
-          {/* PAGE HEADING */}
-
           <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
             Breeding females
           </h1>
@@ -188,8 +165,8 @@ export default function BreedingFemales() {
             to my breeding projects.
           </p>
 
-          {/* PROJECT FILTERS */}
 
+          {/* Project filters */}
           <div className="mb-7">
             <p className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-3">
               Breeding project
@@ -199,7 +176,6 @@ export default function BreedingFemales() {
               {['All', 'Merle', 'Red & Rosette'].map((project) => (
                 <button
                   key={project}
-                  type="button"
                   onClick={() => setSelectedProject(project)}
                   className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
                     selectedProject === project
@@ -213,8 +189,8 @@ export default function BreedingFemales() {
             </div>
           </div>
 
-          {/* LOADING AND ERROR STATES */}
 
+          {/* Loading, errors and gallery */}
           {loading ? (
             <div className="text-center py-12 text-gray-500 dark:text-dark-text-secondary">
               Loading breeding females...
@@ -225,15 +201,11 @@ export default function BreedingFemales() {
             </div>
           ) : (
             <>
-              {/* ANIMAL COUNT */}
-
               <div className="flex items-center justify-between mb-4">
                 <p className="text-sm text-gray-500 dark:text-dark-text-secondary">
                   {projectFilteredAnimals.length} females
                 </p>
               </div>
-
-              {/* FEMALE GRID */}
 
               {projectFilteredAnimals.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5">
@@ -241,34 +213,33 @@ export default function BreedingFemales() {
                   {projectFilteredAnimals.map((female) => (
                     <button
                       key={female.id_public}
-                      type="button"
                       onClick={() => openFemale(female)}
                       className="text-left group min-w-0"
                     >
-
-                      {/* PHOTOGRAPH */}
-
                       <AnimalImage
                         image={female.imageUrl || female.photoUrl}
                         name={formatAnimalDisplayName(female)}
                         className="w-full aspect-square rounded-xl group-hover:opacity-85 transition-opacity"
                       />
 
-                      {/* ANIMAL INFORMATION */}
-
                       <div className="pt-3">
-
                         <h3 className="font-semibold text-gray-800 dark:text-dark-text group-hover:text-primary transition-colors">
                           {formatAnimalDisplayName(female)}
                         </h3>
 
-                        {female.variety && (
+                        {[
+                          female.color,
+                          female.markings,
+                          female.coat,
+                        ].filter(Boolean).join(' ') && (
                           <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
-                            {female.variety}
+                            {[
+                              female.color,
+                              female.markings,
+                              female.coat,
+                            ].filter(Boolean).join(' ')}
                           </p>
                         )}
-
-                        {/* PROJECT BADGES */}
 
                         <div className="flex flex-wrap gap-1.5 mt-2">
                           {(female.projects || []).map((project) => (
@@ -280,7 +251,6 @@ export default function BreedingFemales() {
                             </span>
                           ))}
                         </div>
-
                       </div>
                     </button>
                   ))}
@@ -294,7 +264,7 @@ export default function BreedingFemales() {
                   />
 
                   <p className="text-gray-700 dark:text-dark-text font-medium">
-                    No females in this project yet
+                    No females in this project yet.
                   </p>
                 </div>
               )}
