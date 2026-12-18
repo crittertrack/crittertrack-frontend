@@ -438,10 +438,80 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
       cancelled = true;
     };
   }, [id_public]);
-// Auth state for code request screen
-const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
-const [codeRequestError, setCodeRequestError] = useState('');
-const [requestingCode, setRequestingCode] = useState(false);
+// Auth state for code entry screen
+const [showCodeEntryScreen, setShowCodeEntryScreen] = useState(false);
+const [enteredCode, setEnteredCode] = useState('');
+const [codeEntryError, setCodeEntryError] = useState('');
+const [verifyingCode, setVerifyingCode] = useState(false);
+
+// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
+const handleRequestCode = async () => {
+  setCodeRequestError('');
+  setRequestingCode(true);
+
+  try {
+    // Hardcoded email - only crittertrackowner@gmail.com can authenticate
+    const hardcodedEmail = 'crittertrackowner@gmail.com';
+    const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: hardcodedEmail }),
+    });
+
+    if (response.ok) {
+      // Code sent successfully - show code entry screen
+      setShowCodeRequestScreen(false);
+      setRequestingCode(false);
+      setCodeRequestError('Verification code sent to crittertrackowner@gmail.com. Please check your email.');
+      setEnteredCode('');
+      setShowCodeEntryScreen(true);
+    } else {
+      const errorData = await response.json();
+      setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
+      setRequestingCode(false);
+    }
+  } catch (codeError) {
+    console.error('Error sending auth code:', codeError);
+    setCodeRequestError('Failed to send verification code. Please try again.');
+    setRequestingCode(false);
+  }
+};
+
+// Handle code verification - verify the 6-digit code entered by user
+const handleCodeVerify = async () => {
+  if (enteredCode.length !== 6) {
+    setCodeEntryError('Please enter a 6-digit code');
+    return;
+  }
+
+  setVerifyingCode(true);
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/verify-2fa-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ code: enteredCode }),
+    });
+
+    if (response.ok) {
+      // Code verified successfully - navigate to breeding admin form
+      setShowCodeEntryScreen(false);
+      setVerifyingCode(false);
+      navigate(`/breeding-admin?animalId=${id_public}`);
+    } else {
+      const errorData = await response.json();
+      setCodeEntryError(`Invalid verification code: ${errorData.error}`);
+      setVerifyingCode(false);
+    }
+  } catch (verifyError) {
+    console.error('Error verifying auth code:', verifyError);
+    setCodeEntryError('Failed to verify verification code. Please try again.');
+    setVerifyingCode(false);
+  }
+};
 
   // ------------------------------------------------
   // RESOLVE BREEDER NAME FROM BREEDER PROFILE
