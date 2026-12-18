@@ -1103,7 +1103,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
                  <InfoCard
   label="Behavioral Temperament"
-  value={female.behavioralTemperament}
+  value={male.behavioralTemperament}
 />
 
 
