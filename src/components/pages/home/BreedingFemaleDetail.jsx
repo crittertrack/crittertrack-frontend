@@ -21,6 +21,7 @@ import {
   Brain,
   Pencil,
   CheckCircle,
+  Mail,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
