@@ -194,20 +194,12 @@ export default function HomePage() {
 
   const currentPath = location.pathname.replace(/\/+$/, '') || '/';
 
-  const activePage =
-    currentPath === '/morningstar'
-      ? '/'
-      : currentPath.startsWith('/morningstar/')
-        ? currentPath.slice('/morningstar'.length)
-        : '/';
+  const activePage = currentPath;
 
   // Generate URLs within the Morningstar section.
-
-  const getMorningstarUrl = (path) => {
-    return path === '/'
-      ? '/morningstar'
-      : `/morningstar${path}`;
-  };
+  // Hostname-based separation: no /morningstar prefix anymore — paths map directly
+  // onto routes on mouserymorningstar.crittertrack.net.
+  const getMorningstarUrl = (path) => path;
 
   // Toggle only the selected dropdown.
 

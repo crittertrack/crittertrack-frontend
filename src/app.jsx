@@ -15,6 +15,7 @@ import { getCountryFlag, getCountryName, US_STATES, getStateName, getCurrencySym
 import { AnimalNameWithFlag } from './utils/animalDisplayName';
 import { getDonationBadge, DonationBadge } from './utils/donationUtils';
 import { getActionLabel, getActionColor } from './utils/activityUtils';
+import { isMorningstar, isCrittertrack } from './utils/website-detection';
 import TermsOfService from './components/TermsOfService';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import MaintenanceMode from './MaintenanceMode';
@@ -70,7 +71,7 @@ import { useModerationMode } from './hooks/useModerationMode.ts';
 import { AppRoutes } from './AppRoutes';
 import NewsTickerBanner from './components/NewsTickerBanner';
 import AdminAccountModeBanner from './components/AdminAccountModeBanner';
-import { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage } from './PublicPages';
+import { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage, PublicBreedingMaleDetail, PublicBreedingFemaleDetail, PublicGeneralAnimalDetail } from './PublicPages';
 import ToolsDropdown from './components/ToolsDropdown';
 import CommunityDropdown from './components/CommunityDropdown';
 import LatestNewsCard from './components/LatestNewsCard';
@@ -1252,9 +1253,10 @@ const App = () => {
             localStorage.removeItem('authToken');
             setUserProfile(null);
             // Only redirect to home if not on a public route. Note: /calculator is the Offspring Calculator.
-            const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'resources', 'supporters', 'morningstar'];
+            // On the Morningstar subdomain every path is public (no authentication required).
+            const publicRoutes = ['donation', 'calculator', 'breeder', 'animal', 'resources', 'supporters'];
             const currentPath = location.pathname.split('/')[1] || '';
-            const isPublicRoute = publicRoutes.includes(currentPath);
+            const isPublicRoute = isMorningstar() || publicRoutes.includes(currentPath);
 if (!isPublicRoute) {
     navigate('/');
 }
@@ -2902,6 +2904,16 @@ const AppRouter = () => {
                         }}
                     />
                 } />
+                {/* Morningstar animal detail routes — public layout: CustomAppLogo header only,
+                     no crittertrack nav. Registered only on the mouserymorningstar.crittertrack.net
+                     hostname so they never overlap with CritterTrack routes. */}
+                {isMorningstar() && (
+                    <>
+                        <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail />} />
+                        <Route path="/animal/female/:id_public" element={<PublicBreedingFemaleDetail />} />
+                        <Route path="/animal/:id_public" element={<PublicGeneralAnimalDetail />} />
+                    </>
+                )}
                 <Route path="/*" element={<App />} />
             </Routes>
             {showMessages && (

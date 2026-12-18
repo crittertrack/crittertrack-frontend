@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Route, Routes, useNavigate, Navigate } from 'react-router-dom';
+import { isMorningstar } from './utils/website-detection';
 
 // Lazy-loaded views  each page is only downloaded when first visited
 const AnimalList = lazy(() => import('./components/AnimalList'));
@@ -44,9 +45,6 @@ const BreedingObjectivesPage = lazy(() => import('./components/pages/home/Breedi
 const BreedingLinesPage = lazy(() => import('./components/pages/home/BreedingLines'));
 const BreedingMalesPage = lazy(() => import('./components/pages/home/BreedingMales'));
 const BreedingFemalesPage = lazy(() => import('./components/pages/home/BreedingFemales'));
-const BreedingMaleDetail = lazy(() => import('./components/pages/home/BreedingMaleDetail'));
-const BreedingFemaleDetail = lazy(() => import('./components/pages/home/BreedingFemaleDetail'));
-const GeneralAnimalDetail = lazy(() => import('./components/pages/home/GeneralAnimalDetail'));
 const PlannedLittersPage = lazy(() => import('./components/pages/home/PlannedLitters'));
 const CurrentLittersPage = lazy(() => import('./components/pages/home/CurrentLitters'));
 const PastLittersPage = lazy(() => import('./components/pages/home/PastLitters'));
@@ -789,29 +787,29 @@ export function AppRoutes({
 
       {/* Resources Page  public, unauthenticated route */}
       <Route path="/resources" element={<ResourcesPage API_BASE_URL={API_BASE_URL} authToken={authToken} />} />
-      <Route path="/morningstar" element={<HomePage />} />
-      <Route path="/introducing-mice" element={<IntroducingMice />} />
 
-      {/* Mousery Morningstar public home pages */}
-      <Route path="/about-me" element={<AboutMePage />} />
-      <Route path="/adoption-process" element={<AdoptionProcessPage />} />
-      <Route path="/breeding-objectives" element={<BreedingObjectivesPage />} />
-      <Route path="/breeding-lines" element={<BreedingLinesPage />} />
-      <Route path="/breeding-males" element={<BreedingMalesPage />} />
-      <Route path="/breeding-females" element={<BreedingFemalesPage />} />
-      {/* Specific routes MUST come before generic catch-all routes */}
-      <Route path="/morningstar/animal/male/:id_public" element={<BreedingMaleDetail />} />
-      <Route path="/morningstar/animal/female/:id_public" element={<BreedingFemaleDetail />} />
-      <Route path="/morningstar/animal/:id_public" element={<GeneralAnimalDetail />} />
-      <Route path="/planned-litters" element={<PlannedLittersPage />} />
-      <Route path="/current-litters" element={<CurrentLittersPage />} />
-      <Route path="/past-litters" element={<PastLittersPage />} />
-      <Route path="/ready-for-adoption" element={<ReadyForAdoptionPage />} />
-      <Route path="/available-for-reservation" element={<AvailableForReservationPage />} />
-      <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
-      <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
-      <Route path="/faq" element={<FAQPage />} />
-      <Route path="/contact" element={<ContactPage />} />
+      {/* Morningstar homepage & public pages — hostname gated */}
+      {isMorningstar() && (
+        <>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about-me" element={<HomePage />} />
+          <Route path="/adoption-process" element={<HomePage />} />
+          <Route path="/breeding-objectives" element={<HomePage />} />
+          <Route path="/breeding-lines" element={<HomePage />} />
+          <Route path="/breeding-males" element={<HomePage />} />
+          <Route path="/breeding-females" element={<HomePage />} />
+          <Route path="/planned-litters" element={<HomePage />} />
+          <Route path="/current-litters" element={<HomePage />} />
+          <Route path="/past-litters" element={<HomePage />} />
+          <Route path="/ready-for-adoption" element={<HomePage />} />
+          <Route path="/available-for-reservation" element={<HomePage />} />
+          <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
+          <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
+          <Route path="/faq" element={<FAQPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/introducing-mice" element={<HomePage />} />
+        </>
+      )}
       
 
 
