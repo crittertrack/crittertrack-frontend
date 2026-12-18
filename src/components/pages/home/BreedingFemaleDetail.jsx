@@ -530,7 +530,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
             <button type="button" onClick={() => navigate('/breeding-females')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-accent transition-colors">
               <ArrowLeft size={16} /> Back to breeding females
             </button>
-            <button type="button" onClick={() => { setLoginError(''); setShowLoginModal(true); }} className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors">
+            <button type="button" onClick={() => { setLoginError(''); setShowLoginModal(true); }} className="flex items-center gap-2 text-sm text-accent hover:text-accent transition-colors">
               <Pencil size={16} /> Edit Info
             </button>
           </div>
@@ -578,7 +578,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                     </button>
                   </form>
                   <div className="flex items-center justify-end">
-                    <button type="button" onClick={() => { setShowLoginModal(false); setLoginError(''); }} disabled={loggingIn} className="text-sm text-gray-500 hover:text-primary">
+                    <button type="button" onClick={() => { setShowLoginModal(false); setLoginError(''); }} disabled={loggingIn} className="text-sm text-gray-500 hover:text-accent">
                       Cancel
                     </button>
                   </div>
