@@ -19,7 +19,6 @@ import {
   Sprout,
   Layers,
   Brain,
-  pencil,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
