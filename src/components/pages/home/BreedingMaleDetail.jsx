@@ -1036,40 +1036,15 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                   />
 
                   <InfoCard
-                    label="Available for breeding"
-                    value={male.availableForBreeding}
-                  />
-
-                  <InfoCard
-                    label="Breeding role"
-                    value={male.breedingRole}
-                  />
-
-                  <InfoCard
-                    label="Breeding restrictions"
-                    value={male.breedingRestrictions}
-                  />
-
-                  <InfoCard
-                    label="Fertility status"
-                    value={male.fertilityStatus}
-                  />
-
-                  <InfoCard
-                    label="Successful matings"
-                    value={male.successfulMatings}
-                  />
-
-                  <InfoCard
                     label="Amount of litters"
-                    value={male.litterCount ?? 0}
+                    value={female.litterCount ?? 0}
                   />
 
                   <InfoCard
                     label="Amount of offspring"
-                    value={male.offspringCount ?? 0}
+                    value={female.offspringCount ?? 0}
                   />
-
+                  
                 </div>
               ) : (
                 <EmptyMessage>

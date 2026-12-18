@@ -1033,38 +1033,13 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                   />
 
                   <InfoCard
-                    label="Available for breeding"
-                    value={animal.availableForBreeding}
-                  />
-
-                  <InfoCard
-                    label="Breeding role"
-                    value={animal.breedingRole}
-                  />
-
-                  <InfoCard
-                    label="Breeding restrictions"
-                    value={animal.breedingRestrictions}
-                  />
-
-                  <InfoCard
-                    label="Fertility status"
-                    value={animal.fertilityStatus}
-                  />
-
-                  <InfoCard
-                    label="Successful matings"
-                    value={animal.successfulMatings}
-                  />
-
-                  <InfoCard
                     label="Amount of litters"
-                    value={animal.litterCount ?? 0}
+                    value={female.litterCount ?? 0}
                   />
 
                   <InfoCard
                     label="Amount of offspring"
-                    value={animal.offspringCount ?? 0}
+                    value={female.offspringCount ?? 0}
                   />
 
                 </div>
