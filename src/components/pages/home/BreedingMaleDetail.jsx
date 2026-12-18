@@ -339,16 +339,12 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [totalLitters, setTotalLitters] = useState(0);
   const [lastLitterDate, setLastLitterDate] = useState(null);
 
-  // Auth state for code request screen
-  const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
-  const [codeRequestError, setCodeRequestError] = useState('');
-  const [requestingCode, setRequestingCode] = useState(false);
-
-  // Auth state for code verification screen
-  const [showCodeVerificationScreen, setShowCodeVerificationScreen] = useState(false);
-  const [codeVerificationError, setCodeVerificationError] = useState('');
-  const [verifyingCode, setVerifyingCode] = useState(false);
-  const [enteredCode, setEnteredCode] = useState('');
+  // Login modal state
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
@@ -457,72 +453,53 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   }, [id_public]);
 
 
-// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
-const handleRequestCode = async () => {
-  setCodeRequestError('');
-  setRequestingCode(true);
+// Handle login - calls the standard crittertrack login endpoint and, on success,
+// navigates to the breeding admin form for this animal.
+const handleLogin = async (event) => {
+  event?.preventDefault();
+  setLoginError('');
 
-  try {
-    // Hardcoded email - only crittertrackowner@gmail.com can authenticate
-    const hardcodedEmail = 'crittertrackowner@gmail.com';
-    const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email: hardcodedEmail }),
-    });
-
-    if (response.ok) {
-      // Code sent successfully - hide code request screen and show code verification screen
-      setShowCodeRequestScreen(false);
-      setRequestingCode(false);
-      setCodeRequestError('Verification code sent to crittertrackowner@gmail.com. Please check your email.');
-      setEnteredCode('');
-      setShowCodeVerificationScreen(true);
-    } else {
-      const errorData = await response.json().catch(() => ({}));
-      setCodeRequestError(`Failed to send verification code: ${errorData.error || 'unknown error'}`);
-      setRequestingCode(false);
-    }
-  } catch (codeError) {
-    console.error('Error sending auth code:', codeError);
-    setCodeRequestError('Failed to send verification code. Please try again.');
-    setRequestingCode(false);
-  }
-};
-
-// Handle code verification - verify the 6-digit code entered by user
-const handleCodeVerify = async () => {
-  if (enteredCode.length !== 6) {
-    setCodeVerificationError('Please enter a 6-digit code');
+  if (!loginEmail.trim() || !loginPassword) {
+    setLoginError('Please enter your email and password.');
     return;
   }
 
-  setVerifyingCode(true);
+  setLoggingIn(true);
+
   try {
-    const response = await fetch(`${API_BASE_URL}/admin/verify-2fa-code`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ code: enteredCode }),
+    const response = await apiClient.post('/auth/login', {
+      email: loginEmail.trim(),
+      password: loginPassword,
     });
 
-    if (response.ok) {
-      // Code verified successfully - navigate to breeding admin form
-      setShowCodeVerificationScreen(false);
-      setVerifyingCode(false);
-      navigate(`/breeding-admin?animalId=${id_public}`);
-    } else {
-      const errorData = await response.json().catch(() => ({}));
-      setCodeVerificationError(`Invalid verification code: ${errorData.error || 'unknown error'}`);
-      setVerifyingCode(false);
+    const token = response.data?.token;
+    if (!token) throw new Error('Login succeeded but no token was returned.');
+
+    // Verify that the logged-in account is the authorized admin (CTU2).
+    const profileResponse = await apiClient.get('/users/profile');
+    const userIdPublic = profileResponse.data?.id_public;
+
+    if (userIdPublic !== FIXED_CREATOR_ID) {
+      throw new Error('This account does not have permission to edit this information.');
     }
-  } catch (verifyError) {
-    console.error('Error verifying auth code:', verifyError);
-    setCodeVerificationError('Failed to verify verification code. Please try again.');
-    setVerifyingCode(false);
+
+    // Store the auth token so authenticated requests (including breeding admin)
+    // work throughout the rest of the app.
+    localStorage.setItem('authToken', token);
+
+    setShowLoginModal(false);
+    setLoginEmail('');
+    setLoginPassword('');
+    navigate(`/breeding-admin?animalId=${encodeURIComponent(id_public)}`);
+  } catch (err) {
+    console.error('Error logging in:', err);
+    setLoginError(
+      err.response?.data?.message ||
+      err.message ||
+      'Failed to log in. Please try again.'
+    );
+  } finally {
+    setLoggingIn(false);
   }
 };
 
@@ -743,7 +720,7 @@ const handleCodeVerify = async () => {
 {/* EDIT BUTTON */}
           <button
             type="button"
-            onClick={() => setShowCodeRequestScreen(true)}
+            onClick={() => { setLoginError(''); setShowLoginModal(true); }}
             className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors mb-7"
           >
             <Pencil size={16} /> Edit Info
