@@ -172,7 +172,7 @@ function AnimalImage({ image, name, className = '' }) {
       {image ? (
         <img src={image} alt={name || 'Animal'} className="w-full h-full object-cover" />
       ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center text-accent/70">
+        <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
           <ImageIcon size={34} strokeWidth={1.3} />
           <span className="text-xs mt-2">Animal photograph</span>
         </div>
@@ -192,7 +192,7 @@ function ProjectBadge({ project }) {
 function SectionHeading({ icon: Icon, children }) {
   return (
     <div className="flex items-center gap-2 mb-4">
-      <Icon size={19} className="text-accent shrink-0" />
+      <Icon size={19} className="text-primary shrink-0" />
       <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{children}</h3>
     </div>
   );
@@ -471,7 +471,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     return (
       <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-10 pb-8 font-sans">
         <div className="max-w-4xl mx-auto text-center py-16">
-          <PawPrint size={32} className="mx-auto text-accent mb-3" />
+          <PawPrint size={32} className="mx-auto text-primary mb-3" />
           <p className="text-gray-600 dark:text-dark-text-secondary">Loading animal profile...</p>
         </div>
       </div>
@@ -482,9 +482,9 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     return (
       <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
         <div className="max-w-4xl mx-auto text-center py-16">
-          <PawPrint size={32} className="mx-auto text-accent mb-3" />
+          <PawPrint size={32} className="mx-auto text-primary mb-3" />
           <p className="text-gray-600 dark:text-dark-text-secondary">No animal found.</p>
-          <button type="button" onClick={() => navigate('/breeding-males')} className="mt-4 text-accent hover:underline">
+          <button type="button" onClick={() => navigate('/breeding-males')} className="mt-4 text-primary hover:underline">
             Back to breeding males
           </button>
         </div>
@@ -527,10 +527,10 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       <div className="max-w-4xl mx-auto">
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
-            <button type="button" onClick={() => navigate('/breeding-males')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-accent transition-colors">
+            <button type="button" onClick={() => navigate('/breeding-males')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
               <ArrowLeft size={16} /> Back to breeding males
             </button>
-            <button type="button" onClick={() => { setLoginError(''); setShowLoginModal(true); }} className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors">
+            <button type="button" onClick={() => { setLoginError(''); setShowLoginModal(true); }} className="flex items-center gap-2 text-sm text-primary hover:text-primary transition-colors">
               <Pencil size={16} /> Edit Info
             </button>
           </div>
@@ -602,7 +602,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             </div>
 
             <div>
-              <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-2">
+              <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">
                 {male.isOffspring ? 'Offspring' : 'Breeding male'}
               </p>
               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">{displayName}</h1>
@@ -619,14 +619,14 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               )}
 
               <div className="space-y-3 text-sm text-gray-700 dark:text-dark-text-secondary">
-                {variety && <div className="flex items-start gap-3"><Palette size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Variety</span><p>{variety}</p></div></div>}
-                {male.carrierTraits && <div className="flex items-start gap-3"><Layers size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Proven Carried Genes</span><p>{male.carrierTraits}</p></div></div>}
-                {possibleCarrierValues.length > 0 && <div className="flex items-start gap-3"><Pipette size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Possible Carried Genes</span><p>{possibleCarrierValues.join(', ')}</p></div></div>}
-                {male.geneticCode && <div className="flex items-start gap-3"><Dna size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Genetic Code</span><p>{male.geneticCode}</p></div></div>}
-                {birthDate && <div className="flex items-center gap-3"><CalendarDays size={17} className="text-accent shrink-0" /><div><span className="font-semibold">Birthdate & Age</span><p>{birthDate}{!isDeadStatus(male.status) && age && ` ~ ${age}`}</p>{isDeadStatus(male.status) && <span className="text-accent text-xs">Deceased</span>}</div></div>}
-                {breederName && <div className="flex items-start gap-3"><Sprout size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Bred By</span><p>{breederName}</p></div></div>}
-                {ownerName && !isDeadStatus(male.status) && <div className="flex items-start gap-3"><House size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Owned By</span><p>{ownerName}</p></div></div>}
-                {male.breederAssignedId && <div className="flex items-start gap-3"><ScanBarcode size={17} className="text-accent shrink-0 mt-0.5" /><div><span className="font-semibold">Identification</span><p>{male.breederAssignedId}</p></div></div>}
+                {variety && <div className="flex items-start gap-3"><Palette size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Variety</span><p>{variety}</p></div></div>}
+                {male.carrierTraits && <div className="flex items-start gap-3"><Layers size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Proven Carried Genes</span><p>{male.carrierTraits}</p></div></div>}
+                {possibleCarrierValues.length > 0 && <div className="flex items-start gap-3"><Pipette size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Possible Carried Genes</span><p>{possibleCarrierValues.join(', ')}</p></div></div>}
+                {male.geneticCode && <div className="flex items-start gap-3"><Dna size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Genetic Code</span><p>{male.geneticCode}</p></div></div>}
+                {birthDate && <div className="flex items-center gap-3"><CalendarDays size={17} className="text-primary shrink-0" /><div><span className="font-semibold">Birthdate & Age</span><p>{birthDate}{!isDeadStatus(male.status) && age && ` ~ ${age}`}</p>{isDeadStatus(male.status) && <span className="text-primary text-xs">Deceased</span>}</div></div>}
+                {breederName && <div className="flex items-start gap-3"><Sprout size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Bred By</span><p>{breederName}</p></div></div>}
+                {ownerName && !isDeadStatus(male.status) && <div className="flex items-start gap-3"><House size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Owned By</span><p>{ownerName}</p></div></div>}
+                {male.breederAssignedId && <div className="flex items-start gap-3"><ScanBarcode size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Identification</span><p>{male.breederAssignedId}</p></div></div>}
               </div>
             </div>
           </div>
@@ -711,7 +711,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                     if (offspring.id_public) navigate(`/animal/${offspring.id_public}`);
                   }} disabled={!offspring.id_public} className="flex-shrink-0 w-32 text-left group disabled:cursor-default">
                     <AnimalImage image={getAnimalImages(offspring)[0]} name={formatAnimalDisplayName(offspring)} className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity" />
-                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-accent transition-colors">{formatAnimalDisplayName(offspring)}</p>
+                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors">{formatAnimalDisplayName(offspring)}</p>
                     {getVariety(offspring) && <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">{getVariety(offspring)}</p>}
                   </button>
                 ))}
