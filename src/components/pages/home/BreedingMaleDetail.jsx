@@ -10,6 +10,7 @@ import {
   PawPrint,
   Image as ImageIcon,
   ShieldCheck,
+  Lock,
   Baby,
   ScanBarcode,
   Pipette,
