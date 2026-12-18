@@ -1141,7 +1141,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           ====================================== */}
 
           {male.offspring?.length > 0 && (
-            <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7">
+            <div className="mt-10 border-t border-gray-200 dark:border-dark-border pt-7 overflow-x-auto">
 
               <div className="flex items-center justify-between mb-5">
                 <SectionHeading icon={PawPrint}>
