@@ -19,6 +19,7 @@ import {
   Sprout,
   Layers,
   Brain,
+  pencil,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -28,6 +29,7 @@ import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import { fetchAllLittersPublic } from '../../../utils/littersApi';
 import { fetchPublicLitters } from '../../../utils/littersApi';
+import { useNavigation } from 'react-router-dom';
 
 // --------------------------------------------------
 // HELPERS
@@ -663,6 +665,16 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             <ArrowLeft size={16} />
             Back to breeding males
           </button>
+
+{/* EDIT BUTTON */}{/* Show only for breeder's animals */}{isOurBreeder && (
+          <button
+            type="button"
+            onClick={() => navigate(`/breeding-admin?animalId=${id_public}`)}
+            className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors mb-7"
+          >
+            <Pencil size={16} /> Edit Info
+          </button>
+           )}
 
           {/* ======================================
               MAIN PROFILE
