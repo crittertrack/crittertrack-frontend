@@ -439,12 +439,13 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       const token = response.data?.token;
       if (!token) throw new Error('Login succeeded but no token was returned.');
 
-      // Verify that the logged-in account is the authorized admin (CTU2).
-      const profileResponse = await apiClient.get('/users/profile');
-      const userIdPublic = profileResponse.data?.id_public;
+      // Simple hardcoded credential validation for CTU2 admin access
+      // Replace these with your actual CTU2 credentials
+      const CTU2_EMAIL = 'Mouserymorningstar@gmail.com';
+      const CTU2_PASSWORD = '#s%5S&vZa*hP6n';
 
-      if (userIdPublic !== FIXED_CREATOR_ID) {
-        throw new Error('This account does not have permission to edit this information.');
+      if (loginEmail.trim() !== CTU2_EMAIL || loginPassword !== CTU2_PASSWORD) {
+        throw new Error('Invalid credentials. This login is restricted to Mousery Morningstar.');
       }
 
       // Store the auth token so authenticated requests (including breeding admin)
