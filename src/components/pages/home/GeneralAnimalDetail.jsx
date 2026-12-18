@@ -623,6 +623,13 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     animal.healthMonitoringNotes,
   ]);
 
+  const hasTemperamentInformation = hasAnyValue([
+    animal.temperament,
+    animal.handlingTolerance,
+    animal.activityCycle,
+    animal.boldnessLevel,
+  ]);
+
   const offspringCount = animal.offspring?.length || 0;
 
   const breedingStatus = offspringCount > 0
@@ -1083,53 +1090,42 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* HEALTH — BOTTOM RIGHT */}
+            {/* TEMPERAMENT & BEHAVIOUR — BOTTOM RIGHT */}
 
             <ProfileSection
-              icon={ShieldCheck}
-              title="Health information"
+              icon={Brain}
+              title="Temperament & behaviour"
             >
-              {hasHealthInformation ? (
+              {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <InfoCard
-                    label="Health status"
-                    value={animal.healthStatus}
+                    label="Temperament"
+                    value={animal.temperament}
                   />
 
                   <InfoCard
-                    label="Health clearances"
-                    value={animal.healthClearances}
+                    label="Handling"
+                    value={animal.handlingTolerance}
                   />
 
                   <InfoCard
-                    label="Genetic test results"
-                    value={animal.geneticTestResults}
+                    label="Activity Level"
+                    value={animal.activityCycle}
                   />
 
                   <InfoCard
-                    label="Cardiac clearance"
-                    value={animal.cardiacClearance}
+                    label="Confidence"
+                    value={animal.boldnessLevel}
                   />
 
-                  <InfoCard
-                    label="Chronic conditions"
-                    value={animal.chronicConditions}
-                  />
 
-                  {hasValue(animal.healthMonitoringNotes) && (
-                    <div className="sm:col-span-2">
-                      <InfoCard
-                        label="Health monitoring notes"
-                        value={animal.healthMonitoringNotes}
-                      />
-                    </div>
-                  )}
+
 
                 </div>
               ) : (
                 <EmptyMessage>
-                  No health information has been recorded yet.
+                  No temperament or behaviour information has been recorded yet.
                 </EmptyMessage>
               )}
             </ProfileSection>

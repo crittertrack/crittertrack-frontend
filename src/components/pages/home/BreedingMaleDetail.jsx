@@ -18,6 +18,7 @@ import {
   House,
   Sprout,
   Layers,
+  Brain,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -627,6 +628,13 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     male.healthMonitoringNotes,
   ]);
 
+  const hasTemperamentInformation = hasAnyValue([
+    male.temperament,
+    male.handlingTolerance,
+    male.activityCycle,
+    male.boldnessLevel,
+  ]);
+
   const offspringCount = male.offspring?.length || 0;
 
   const breedingStatus = offspringCount > 0
@@ -1086,53 +1094,42 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* HEALTH — BOTTOM RIGHT */}
+            {/* TEMPERAMENT & BEHAVIOUR — BOTTOM RIGHT */}
 
             <ProfileSection
-              icon={ShieldCheck}
-              title="Health information"
+              icon={Brain}
+              title="Temperament & behaviour"
             >
-              {hasHealthInformation ? (
+              {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <InfoCard
-                    label="Health status"
-                    value={male.healthStatus}
+                    label="Temperament"
+                    value={male.temperament}
                   />
 
                   <InfoCard
-                    label="Health clearances"
-                    value={male.healthClearances}
+                    label="Handling"
+                    value={male.handlingTolerance}
                   />
 
                   <InfoCard
-                    label="Genetic test results"
-                    value={male.geneticTestResults}
+                    label="Activity Level"
+                    value={male.activityCycle}
                   />
 
                   <InfoCard
-                    label="Cardiac clearance"
-                    value={male.cardiacClearance}
+                    label="Confidence"
+                    value={male.boldnessLevel}
                   />
 
-                  <InfoCard
-                    label="Chronic conditions"
-                    value={male.chronicConditions}
-                  />
 
-                  {hasValue(male.healthMonitoringNotes) && (
-                    <div className="sm:col-span-2">
-                      <InfoCard
-                        label="Health monitoring notes"
-                        value={male.healthMonitoringNotes}
-                      />
-                    </div>
-                  )}
+
 
                 </div>
               ) : (
                 <EmptyMessage>
-                  No health information has been recorded yet.
+                  No temperament or behaviour information has been recorded yet.
                 </EmptyMessage>
               )}
             </ProfileSection>
