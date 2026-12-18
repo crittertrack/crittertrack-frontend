@@ -480,8 +480,8 @@ const handleRequestCode = async () => {
       setEnteredCode('');
       setShowCodeVerificationScreen(true);
     } else {
-      const errorData = await response.json();
-      setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
+      const errorData = await response.json().catch(() => ({}));
+      setCodeRequestError(`Failed to send verification code: ${errorData.error || 'unknown error'}`);
       setRequestingCode(false);
     }
   } catch (codeError) {
@@ -514,8 +514,8 @@ const handleCodeVerify = async () => {
       setVerifyingCode(false);
       navigate(`/breeding-admin?animalId=${id_public}`);
     } else {
-      const errorData = await response.json();
-      setCodeVerificationError(`Invalid verification code: ${errorData.error}`);
+      const errorData = await response.json().catch(() => ({}));
+      setCodeVerificationError(`Invalid verification code: ${errorData.error || 'unknown error'}`);
       setVerifyingCode(false);
     }
   } catch (verifyError) {

@@ -9,6 +9,7 @@ import {
   PawPrint,
   Image as ImageIcon,
   ShieldCheck,
+  Lock,
   Baby,
   ScanBarcode,
   Pipette,
@@ -33,7 +34,6 @@ import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay
 import { fetchAllLittersPublic } from '../../../utils/littersApi';
 
 const FIXED_CREATOR_ID = 'CTU2';
-const ADMIN_EMAIL = 'crittertrackowner@gmail.com';
 
 function getAnimalRoute(animal) {
   if (!animal?.id_public) return null;
@@ -243,14 +243,12 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   const [lastLitterDate, setLastLitterDate] = useState(null);
   const [totalLitters, setTotalLitters] = useState(0);
 
-  // Authentication state belongs inside the component.
-  const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
-  const [showCodeVerificationScreen, setShowCodeVerificationScreen] = useState(false);
-  const [enteredCode, setEnteredCode] = useState('');
-  const [codeRequestError, setCodeRequestError] = useState('');
-  const [codeVerificationError, setCodeVerificationError] = useState('');
-  const [requestingCode, setRequestingCode] = useState(false);
-  const [verifyingCode, setVerifyingCode] = useState(false);
+  // Login modal state
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -419,63 +417,53 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
     return () => { cancelled = true; };
   }, [female]);
 
-  const handleRequestCode = async () => {
-    setCodeRequestError('');
-    setCodeVerificationError('');
-    setRequestingCode(true);
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: ADMIN_EMAIL }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to send verification code.');
-      }
-
-      setEnteredCode('');
-      setShowCodeRequestScreen(false);
-      setShowCodeVerificationScreen(true);
-    } catch (err) {
-      console.error('Error sending auth code:', err);
-      setCodeRequestError(err.message || 'Failed to send verification code. Please try again.');
-    } finally {
-      setRequestingCode(false);
-    }
-  };
-
-  const handleCodeVerify = async (event) => {
+  // Login handler — calls the standard crittertrack login endpoint and, on success,
+  // opens the breeding admin form for this animal.
+  const handleLogin = async (event) => {
     event?.preventDefault();
-    if (enteredCode.length !== 6) {
-      setCodeVerificationError('Please enter a 6-digit code.');
+    setLoginError('');
+
+    if (!loginEmail.trim() || !loginPassword) {
+      setLoginError('Please enter your email and password.');
       return;
     }
 
-    setCodeVerificationError('');
-    setVerifyingCode(true);
+    setLoggingIn(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/admin/verify-2fa-code`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: enteredCode }),
+      const response = await apiClient.post('/auth/login', {
+        email: loginEmail.trim(),
+        password: loginPassword,
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Invalid verification code.');
+      const token = response.data?.token;
+      if (!token) throw new Error('Login succeeded but no token was returned.');
+
+      // Verify that the logged-in account is the authorized admin (CTU2).
+      const profileResponse = await apiClient.get('/users/profile');
+      const userIdPublic = profileResponse.data?.id_public;
+
+      if (userIdPublic !== FIXED_CREATOR_ID) {
+        throw new Error('This account does not have permission to edit this information.');
       }
 
-      setShowCodeVerificationScreen(false);
+      // Store the auth token so authenticated requests (including breeding admin)
+      // work throughout the rest of the app.
+      localStorage.setItem('authToken', token);
+
+      setShowLoginModal(false);
+      setLoginEmail('');
+      setLoginPassword('');
       navigate(`/breeding-admin?animalId=${encodeURIComponent(id_public)}`);
     } catch (err) {
-      console.error('Error verifying auth code:', err);
-      setCodeVerificationError(err.message || 'Failed to verify verification code. Please try again.');
+      console.error('Error logging in:', err);
+      setLoginError(
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to log in. Please try again.'
+      );
     } finally {
-      setVerifyingCode(false);
+      setLoggingIn(false);
     }
   };
 
@@ -542,87 +530,55 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
             <button type="button" onClick={() => navigate('/breeding-females')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-accent transition-colors">
               <ArrowLeft size={16} /> Back to breeding females
             </button>
-            <button type="button" onClick={() => {
-              setCodeRequestError('');
-              setShowCodeRequestScreen(true);
-            }} className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors">
+            <button type="button" onClick={() => { setLoginError(''); setShowLoginModal(true); }} className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors">
               <Pencil size={16} /> Edit Info
             </button>
           </div>
 
-          {showCodeRequestScreen && (
+          {/* Login modal — replaces the old 2FA code request/verification flow */}
+          {showLoginModal && (
             <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
-                <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center gap-3 rounded-t-xl">
-                  <CheckCircle size={24} />
-                  <h2 className="text-xl font-bold">Request verification code</h2>
+              <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl max-w-md w-full">
+                <div className="bg-gradient-to-r from-primary to-primary-dark text-white p-6 flex items-center gap-3 rounded-t-xl">
+                  <Lock size={24} />
+                  <h2 className="text-xl font-bold">Log in to edit</h2>
                 </div>
                 <div className="p-6 space-y-5">
-                  <p className="text-sm text-gray-600">
-                    A verification code will be sent to {ADMIN_EMAIL} to continue to the moderation panel.
+                  <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
+                    Log in with your crittertrack account to continue to the breeding admin form.
                   </p>
-                  {codeRequestError && <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-600">{codeRequestError}</div>}
-                  <div className="flex gap-3">
-                    <button type="button" onClick={() => setShowCodeRequestScreen(false)} disabled={requestingCode} className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 disabled:opacity-50">
-                      Cancel
-                    </button>
-                    <button type="button" onClick={handleRequestCode} disabled={requestingCode} className="flex-1 px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center justify-center gap-2">
-                      {requestingCode ? <><Loader2 size={16} className="animate-spin" /> Sending...</> : <><Mail size={16} /> Request Code</>}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {showCodeVerificationScreen && (
-            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
-                <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 text-white p-6 flex items-center gap-3 rounded-t-xl">
-                  <AlertCircle size={24} />
-                  <h2 className="text-xl font-bold">Verify Code</h2>
-                </div>
-                <div className="p-6 space-y-5">
-                  <p className="text-gray-700 font-medium">A 6-digit verification code has been sent to your email.</p>
-                  <p className="text-sm text-gray-600">
-                    Enter the code sent to{' '}
-                    <a href={`mailto:${ADMIN_EMAIL}`} className="text-primary hover:underline">{ADMIN_EMAIL}</a>.
-                  </p>
-                  {codeVerificationError && <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-600">{codeVerificationError}</div>}
-                  <form onSubmit={handleCodeVerify} className="space-y-4">
+                  {loginError && <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-600">{loginError}</div>}
+                  <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                      <label htmlFor="female-auth-code" className="block text-sm font-medium text-gray-700 mb-1">2FA Code *</label>
+                      <label htmlFor="female-login-email" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Email *</label>
                       <input
-                        id="female-auth-code"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        value={enteredCode}
-                        onChange={event => setEnteredCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                        placeholder="000000"
-                        maxLength={6}
-                        disabled={verifyingCode}
+                        id="female-login-email"
+                        type="email"
+                        autoComplete="email"
+                        value={loginEmail}
+                        onChange={event => setLoginEmail(event.target.value)}
+                        disabled={loggingIn}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-gray-100"
                       />
                     </div>
-                    <button type="submit" disabled={enteredCode.length !== 6 || verifyingCode} className="w-full px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary-700 disabled:bg-gray-300 flex items-center justify-center gap-2">
-                      {verifyingCode ? <><Loader2 size={16} className="animate-spin" /> Verifying...</> : <><ShieldCheck size={16} /> Verify Code</>}
+                    <div>
+                      <label htmlFor="female-login-password" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Password *</label>
+                      <input
+                        id="female-login-password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={loginPassword}
+                        onChange={event => setLoginPassword(event.target.value)}
+                        disabled={loggingIn}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-gray-100"
+                      />
+                    </div>
+                    <button type="submit" disabled={loggingIn} className="w-full px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary-700 disabled:bg-gray-300 flex items-center justify-center gap-2">
+                      {loggingIn ? <><Loader2 size={16} className="animate-spin" /> Signing in…</> : <><Lock size={16} /> Sign in</>}
                     </button>
                   </form>
-                  <div className="flex items-center justify-between">
-                    <button type="button" onClick={() => {
-                      setShowCodeVerificationScreen(false);
-                      setShowCodeRequestScreen(true);
-                      setEnteredCode('');
-                      setCodeVerificationError('');
-                    }} disabled={verifyingCode} className="text-sm text-gray-500 hover:text-primary">
-                      Resend Code
-                    </button>
-                    <button type="button" onClick={() => {
-                      setShowCodeVerificationScreen(false);
-                      setEnteredCode('');
-                      setCodeVerificationError('');
-                    }} disabled={verifyingCode} className="text-sm text-gray-500 hover:text-primary">
+                  <div className="flex items-center justify-end">
+                    <button type="button" onClick={() => { setShowLoginModal(false); setLoginError(''); }} disabled={loggingIn} className="text-sm text-gray-500 hover:text-primary">
                       Cancel
                     </button>
                   </div>
