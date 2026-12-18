@@ -107,7 +107,7 @@ export default function BreedingFemales() {
       animal.creatorId_public === FIXED_CREATOR_ID &&
       animal.isOwned !== false &&
       animal.status === 'Breeder' &&
-      (animal.gender ?? animal.sex) === 'Male'
+      (animal.gender ?? animal.sex) === 'Female'
   );
 
   const projectFilteredAnimals =
