@@ -7,7 +7,6 @@ import {
   Dna,
   Heart,
   Users,
-  User,
   PawPrint,
   Image as ImageIcon,
   ShieldCheck,
@@ -22,6 +21,8 @@ import {
   Pencil,
   CheckCircle,
   Mail,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -30,8 +31,7 @@ import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import { fetchAllLittersPublic } from '../../../utils/littersApi';
-import { fetchPublicLitters } from '../../../utils/littersApi';
-import { useNavigation } from 'react-router-dom';
+import { API_BASE_URL } from '../../../utils/apiConfig';
 
 // --------------------------------------------------
 // HELPERS
@@ -453,40 +453,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     return () => {
       cancelled = true;
     };
-// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
-const handleRequestCode = async () => {
-  setCodeRequestError('');
-  setRequestingCode(true);
-
-  try {
-    // Hardcoded email - only crittertrackowner@gmail.com can authenticate
-    const hardcodedEmail = 'crittertrackowner@gmail.com';
-    const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email: hardcodedEmail }),
-    });
-
-    if (response.ok) {
-      // Code sent successfully - hide code request screen and navigate to admin
-      setShowCodeRequestScreen(false);
-      setRequestingCode(false);
-      setCodeRequestError('Verification code sent to crittertrackowner@gmail.com. Please check your email.');
-      // Navigate to breeding admin form
-      navigate(`/breeding-admin?animalId=${id_public}`);
-    } else {
-      const errorData = await response.json();
-      setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
-      setRequestingCode(false);
-    }
-  } catch (codeError) {
-    console.error('Error sending auth code:', codeError);
-    setCodeRequestError('Failed to send verification code. Please try again.');
-    setRequestingCode(false);
-  }
-};
   }, [id_public]);
 
 
@@ -732,33 +698,19 @@ const handleCodeVerify = async () => {
   const mother = male.parents?.mother;
   const father = male.parents?.father;
 
-  const hasBreedingInformation = hasAnyValue([
-    male.availableForBreeding,
-    male.breedingRole,
-    male.breedingRestrictions,
-    male.fertilityStatus,
-    male.successfulMatings,
-    male.litterCount,
-    male.offspringCount,
-  ]);
-
-  const hasHealthInformation = hasAnyValue([
-    male.healthStatus,
-    male.healthClearances,
-    male.geneticTestResults,
-    male.cardiacClearance,
-    male.chronicConditions,
-    male.healthMonitoringNotes,
-  ]);
-
-  const hasTemperamentInformation = hasAnyValue([
-    male.temperament,
-    male.handlingTolerance,
-    male.activityCycle,
-    male.boldnessLevel,
-  ]);
-
   const offspringCount = male.offspring?.length || 0;
+
+  // Only show the breeding section when there is actual breeding history to display.
+  const hasBreedingInformation =
+    totalLitters > 0 || offspringCount > 0 || Boolean(lastLitterDate);
+
+  // These are the exact temperament fields stored on the animal record.
+  const hasTemperamentInformation = hasAnyValue([
+    male.behavioralTemperament,
+    male.handling,
+    male.activity,
+    male.confidence,
+  ]);
 
   const breedingStatus = offspringCount > 0
     ? 'Proven'
@@ -803,14 +755,14 @@ const handleCodeVerify = async () => {
                 <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center justify-between rounded-t-xl">
                   <div className="flex items-center gap-3">
                     <CheckCircle size={24} />
-                    <h2 className="text-xl font-bold">Password Verified</h2>
+                    <h2 className="text-xl font-bold">Admin verification</h2>
                   </div>
                 </div>
 
                 <div className="p-6 space-y-6">
                   <div>
-                    <p className="text-gray-700 font-medium mb-2">✓ Password verified successfully</p>
-                    <p className="text-sm text-gray-600">Request your verification code to continue accessing the moderation panel.</p>
+                    <p className="text-gray-700 font-medium mb-2">Request an access code</p>
+                    <p className="text-sm text-gray-600">A verification code will be sent to the administrator email address. Enter that code to continue.</p>
                   </div>
 
                   {codeRequestError && (
@@ -1067,7 +1019,7 @@ const handleCodeVerify = async () => {
                               Possible Carried Genes
                             </span>
 
-                            <p>{displayValues.length > 0 ? displayValues.join(', ') : '�'}</p>
+                            <p>{displayValues.length > 0 ? displayValues.join(', ') : 'Not recorded'}</p>
                           </div>
                         </div>
                       );
@@ -1108,7 +1060,7 @@ const handleCodeVerify = async () => {
                         {!isDeadStatus(male.status) && age && ` ~ ${age}`}
                       </p>
                       {isDeadStatus(male.status) && (
-                        <span className="text-primary text-xs ml-1">�</span>
+                        <span className="text-primary text-xs ml-1">(deceased)</span>
                       )}
                     </div>
                   </div>
@@ -1304,8 +1256,6 @@ const handleCodeVerify = async () => {
               <button
               type="button"
               onClick={() => window.open(`https://www.crittertrack.net/animal/${male.id_public}`, '_blank')}
-              target="_blank"
-              rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-sm font-medium"
             >
               see full profile
@@ -1468,78 +1418,3 @@ const handleCodeVerify = async () => {
     </div>
   );
 }
-
-// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
-const [showCodeVerificationScreen, setShowCodeVerificationScreen] = useState(false);
-const [codeVerificationError, setCodeVerificationError] = useState('');
-const [verifyingCode, setVerifyingCode] = useState(false);
-const [enteredCode, setEnteredCode] = useState('');
-
-// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
-const handleRequestCode = async () => {
-  setCodeRequestError('');
-  setRequestingCode(true);
-
-  try {
-    // Hardcoded email - only crittertrackowner@gmail.com can authenticate
-    const hardcodedEmail = 'crittertrackowner@gmail.com';
-    const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email: hardcodedEmail }),
-    });
-
-    if (response.ok) {
-      // Code sent successfully - hide code request screen and show code verification screen
-      setShowCodeRequestScreen(false);
-      setRequestingCode(false);
-      setCodeRequestError('Verification code sent to crittertrackowner@gmail.com. Please check your email.');
-      setEnteredCode('');
-      setShowCodeVerificationScreen(true);
-    } else {
-      const errorData = await response.json();
-      setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
-      setRequestingCode(false);
-    }
-  } catch (codeError) {
-    console.error('Error sending auth code:', codeError);
-    setCodeRequestError('Failed to send verification code. Please try again.');
-    setRequestingCode(false);
-  }
-};
-
-// Handle code verification - verify the 6-digit code entered by user
-const handleCodeVerify = async () => {
-  if (enteredCode.length !== 6) {
-    setCodeVerificationError('Please enter a 6-digit code');
-    return;
-  }
-
-  setVerifyingCode(true);
-  try {
-    const response = await fetch(`${API_BASE_URL}/admin/verify-2fa-code`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ code: enteredCode }),
-    });
-
-    if (response.ok) {
-      // Code verified successfully - navigate to breeding admin form
-      setShowCodeVerificationScreen(false);
-      setVerifyingCode(false);
-      navigate(`/breeding-admin?animalId=${id_public}`);
-    } else {
-      const errorData = await response.json();
-      setCodeVerificationError(`Invalid verification code: ${errorData.error}`);
-      setVerifyingCode(false);
-    }
-  } catch (verifyError) {
-    console.error('Error verifying auth code:', verifyError);
-    setCodeVerificationError('Failed to verify verification code. Please try again.');
-    setVerifyingCode(false);
-  }
-};
