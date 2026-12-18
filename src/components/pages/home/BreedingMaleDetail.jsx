@@ -1037,7 +1037,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             </button>
             </ProfileSection>
 
-            {/* ABOUT � TOP RIGHT */}
+            {/* ABOUT  TOP RIGHT */}
 
             <ProfileSection
               icon={Heart}
@@ -1054,7 +1054,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* BREEDING INFORMATION � BOTTOM LEFT */}
+            {/* BREEDING INFORMATION  BOTTOM LEFT */}
 
             <ProfileSection
               icon={Baby}
@@ -1092,7 +1092,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* TEMPERAMENT & BEHAVIOUR � BOTTOM RIGHT */}
+            {/* TEMPERAMENT & BEHAVIOUR  BOTTOM RIGHT */}
 
             <ProfileSection
               icon={Brain}
@@ -1101,24 +1101,25 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
-                  <InfoCard
-                    label="Temperament"
-                    value={male.temperament}
-                  />
+                 <InfoCard
+  label="Behavioral Temperament"
+  value={female.behavioralTemperament}
+/>
+
 
                   <InfoCard
                     label="Handling"
-                    value={male.handlingTolerance}
+                    value={male.handling}
                   />
 
                   <InfoCard
                     label="Activity Level"
-                    value={male.activityCycle}
+                    value={male.activity}
                   />
 
                   <InfoCard
                     label="Confidence"
-                    value={male.boldnessLevel}
+                    value={male.confidence}
                   />
 
 

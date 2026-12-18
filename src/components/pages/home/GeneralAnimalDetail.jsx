@@ -1097,24 +1097,25 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
-                  <InfoCard
-                    label="Temperament"
-                    value={animal.temperament}
-                  />
+                 <InfoCard
+  label="Behavioral Temperament"
+  value={animal.behavioralTemperament}
+/>
+
 
                   <InfoCard
                     label="Handling"
-                    value={animal.handlingTolerance}
+                    value={animal.handling}
                   />
 
                   <InfoCard
                     label="Activity Level"
-                    value={animal.activityCycle}
+                    value={animal.activity}
                   />
 
                   <InfoCard
                     label="Confidence"
-                    value={animal.boldnessLevel}
+                    value={animal.confidence}
                   />
 
 

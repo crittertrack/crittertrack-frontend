@@ -1102,23 +1102,24 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <InfoCard
-                    label="Temperament"
-                    value={female.temperament}
-                  />
+  label="Behavioral Temperament"
+  value={female.behavioralTemperament}
+/>
+
 
                   <InfoCard
                     label="Handling"
-                    value={female.handlingTolerance}
+                    value={female.handling}
                   />
 
                   <InfoCard
                     label="Activity Level"
-                    value={female.activityCycle}
+                    value={female.activity}
                   />
 
                   <InfoCard
                     label="Confidence"
-                    value={female.boldnessLevel}
+                    value={female.confidence}
                   />
 
 

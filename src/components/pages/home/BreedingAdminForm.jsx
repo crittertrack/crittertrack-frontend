@@ -1,0 +1,560 @@
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { NavLink, useParams } from 'react-router-dom';
+import { ArrowLeft, PawPrint, Loader2, Info } from 'lucide-react';
+
+import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+
+const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
+
+const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
+
+const ABOUT_OPTIONS = [
+  '',
+  'Show-quality companion',
+  'Pet home',
+  'Breeding program',
+  'Research subject',
+  'Show animal',
+];
+
+const TEMPERAMENT_OPTIONS = [
+  '',
+  'Friendly',
+  'Shy',
+  'Curious',
+  'Bold',
+  'Gentle',
+];
+
+const HANDLING_OPTIONS = [
+  '',
+  'Easy to handle',
+  'Requires patience',
+  'Needs gloves',
+  'Not for beginners',
+  'Very interactive',
+];
+
+const ACTIVITY_OPTIONS = [
+  '',
+  'High activity',
+  'Moderate activity',
+  'Low activity',
+  'Very playful',
+  'Calm and relaxed',
+];
+
+const CONFIDENCE_OPTIONS = [
+  '',
+  'Very confident',
+  'Somewhat confident',
+  'Average',
+  'Somewhat timid',
+  'Very timid',
+];
+
+function AnimalImage({ animal }) {
+  const imageUrl = animal?.imageUrl || animal?.photoUrl;
+
+  if (imageUrl) {
+    return (
+      <img
+        src={imageUrl}
+        alt={formatAnimalDisplayName(animal)}
+        className="w-full h-full object-cover"
+      />
+    );
+  }
+
+  return (
+    <div className="w-full h-full flex items-center justify-center bg-page-bg text-primary">
+      <PawPrint size={32} />
+    </div>
+  );
+}
+
+function FormSelect({ label, value, options, onChange }) {
+  return (
+    <label className="block">
+      <span className="block text-sm font-medium mb-1">{label}</span>
+
+      <select
+        value={value || ''}
+        onChange={(event) => onChange(event.target.value)}
+        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option || 'Not specified'}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export default function MorningstarBreedingAdmin() {
+  const { animalId } = useParams();
+
+  const [animals, setAnimals] = useState([]);
+  const [selectedAnimal, setSelectedAnimal] = useState(null);
+
+  const [selectedProject, setSelectedProject] = useState('All');
+
+  const [formData, setFormData] = useState({
+    about: '',
+    behavioralTemperament: '',
+    handling: '',
+    activity: '',
+    confidence: '',
+    projects: [],
+  });
+
+  const [loadingAnimals, setLoadingAnimals] = useState(true);
+  const [loadingAnimal, setLoadingAnimal] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  // Load the public breeding animals.
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAnimals = async () => {
+      setLoadingAnimals(true);
+      setError('');
+
+      try {
+        const result =
+          await breedingAnimalsApi.fetchPublicBreedingAnimals(
+            FIXED_CREATOR_ID
+          );
+
+        if (!cancelled) {
+          setAnimals(Array.isArray(result) ? result : []);
+        }
+      } catch (err) {
+        console.error('Error loading Morningstar animals:', err);
+
+        if (!cancelled) {
+          setError('Could not load the breeding animals.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingAnimals(false);
+        }
+      }
+    };
+
+    loadAnimals();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Load an individual animal when an animal ID is present in the URL.
+  useEffect(() => {
+    if (!animalId) {
+      setSelectedAnimal(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadAnimal = async () => {
+      setLoadingAnimal(true);
+      setError('');
+
+      try {
+        const animal =
+          await breedingAnimalsApi.fetchPublicAnimalById(animalId);
+
+        if (!cancelled) {
+          if (animal) {
+            setSelectedAnimal(animal);
+          } else {
+            setError('Animal could not be found.');
+            setSelectedAnimal(null);
+          }
+        }
+      } catch (err) {
+        console.error('Error loading animal:', err);
+
+        if (!cancelled) {
+          setError('Could not load this animal.');
+          setSelectedAnimal(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingAnimal(false);
+        }
+      }
+    };
+
+    loadAnimal();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [animalId]);
+
+  // Populate the form directly from the original animal record.
+  useEffect(() => {
+    if (!selectedAnimal) {
+      setFormData({
+        about: '',
+        behavioralTemperament: '',
+        handling: '',
+        activity: '',
+        confidence: '',
+        projects: [],
+      });
+
+      return;
+    }
+
+    setFormData({
+      about: selectedAnimal.about || '',
+      behavioralTemperament: selectedAnimal.behavioralTemperament || '',
+      handling: selectedAnimal.handling || '',
+      activity: selectedAnimal.activity || '',
+      confidence: selectedAnimal.confidence || '',
+      projects: Array.isArray(selectedAnimal.projects)
+        ? selectedAnimal.projects
+        : [],
+    });
+
+    setNotice('');
+  }, [selectedAnimal]);
+
+  const filteredAnimals = useMemo(() => {
+    if (selectedProject === 'All') {
+      return animals;
+    }
+
+    return animals.filter((animal) =>
+      Array.isArray(animal.projects)
+        ? animal.projects.includes(selectedProject)
+        : false
+    );
+  }, [animals, selectedProject]);
+
+  const updateField = (field, value) => {
+    setFormData((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    setNotice('');
+  };
+
+  const toggleProject = (project) => {
+    setFormData((previous) => {
+      const projects = previous.projects.includes(project)
+        ? previous.projects.filter((item) => item !== project)
+        : [...previous.projects, project];
+
+      return {
+        ...previous,
+        projects,
+      };
+    });
+
+    setNotice('');
+  };
+
+  const handleSave = () => {
+    setNotice(
+      'Saving is not available yet. The backend must first support updating these fields on the original animal record.'
+    );
+  };
+
+  const hasCompleteProfile =
+    formData.about &&
+    formData.temperament &&
+    formData.handling &&
+    formData.activity &&
+    formData.confidence;
+
+  if (loadingAnimals || loadingAnimal) {
+    return (
+      <div className="flex items-center justify-center min-h-[300px] gap-3">
+        <Loader2 className="animate-spin text-primary" size={24} />
+        <span>Loading animals...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-3xl mx-auto p-6">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+          {error}
+        </div>
+
+        <NavLink
+          to="/"
+          className="inline-flex items-center gap-2 mt-4 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft size={16} />
+          Back to home
+        </NavLink>
+      </div>
+    );
+  }
+
+  // ANIMAL SELECTION
+  if (!animalId && !selectedAnimal) {
+    return (
+      <div className="max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="mb-6">
+          <NavLink
+            to="/"
+            className="inline-flex items-center gap-2 text-sm text-primary hover:underline mb-4"
+          >
+            <ArrowLeft size={16} />
+            Back to home
+          </NavLink>
+
+          <h1 className="text-2xl font-bold">
+            Morningstar breeding animals
+          </h1>
+
+          <p className="text-sm text-gray-500 mt-1">
+            Select an animal to edit its Morningstar information.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-5">
+          {['All', ...PROJECT_OPTIONS].map((project) => (
+            <button
+              key={project}
+              type="button"
+              onClick={() => setSelectedProject(project)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+                selectedProject === project
+                  ? 'bg-primary text-white'
+                  : 'bg-white border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {project}
+            </button>
+          ))}
+        </div>
+
+        {filteredAnimals.length === 0 ? (
+          <div className="rounded-xl bg-white border border-gray-200 p-8 text-center">
+            <PawPrint className="mx-auto mb-3 text-gray-400" size={32} />
+            <p className="text-gray-500">
+              No animals found in this selection.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {filteredAnimals.map((animal) => (
+              <button
+                key={animal.id_public}
+                type="button"
+                onClick={() => setSelectedAnimal(animal)}
+                className="text-left bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition"
+              >
+                <div className="aspect-square bg-gray-50">
+                  <AnimalImage animal={animal} />
+                </div>
+
+                <div className="p-3">
+                  <p className="font-semibold text-sm">
+                    {formatAnimalDisplayName(animal)}
+                  </p>
+
+                  {animal.projects?.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {animal.projects.map((project) => (
+                        <span
+                          key={project}
+                          className="text-xs bg-page-bg rounded-full px-2 py-1"
+                        >
+                          {project}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // INDIVIDUAL ANIMAL FORM
+  return (
+    <div className="max-w-4xl mx-auto p-4 sm:p-6">
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedAnimal(null);
+          setNotice('');
+        }}
+        className="inline-flex items-center gap-2 text-sm text-primary hover:underline mb-5"
+      >
+        <ArrowLeft size={16} />
+        Back to animals
+      </button>
+
+      <div className="flex flex-col sm:flex-row gap-5 items-start mb-8">
+        <div className="w-28 h-28 rounded-xl overflow-hidden bg-gray-50 shrink-0">
+          <AnimalImage animal={selectedAnimal} />
+        </div>
+
+        <div>
+          <h1 className="text-2xl font-bold">
+            {formatAnimalDisplayName(selectedAnimal)}
+          </h1>
+
+          <p className="text-sm text-gray-500 mt-1">
+            Morningstar animal information
+          </p>
+
+          {selectedAnimal.id_public && (
+            <p className="text-xs text-gray-400 mt-1">
+              ID: {selectedAnimal.id_public}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        <section className="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 className="text-lg font-semibold mb-4">
+            About
+          </h2>
+
+          <FormSelect
+            label="About"
+            value={formData.about}
+            options={ABOUT_OPTIONS}
+            onChange={(value) => updateField('about', value)}
+          />
+        </section>
+
+        <section className="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 className="text-lg font-semibold mb-4">
+            Behaviour and personality
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+
+            <FormSelect
+              label="Behavioral Temperament"
+              value={formData.behavioralTemperament}
+              options={[
+                '',
+                'Friendly',
+                'Shy',
+                'Curious',
+                'Bold',
+                'Gentle',
+                'Assertive',
+                'Timid',
+                'Dominant',
+                'Submissive',
+                'Playful',
+                'Calm',
+              ]}
+              onChange={(value) => updateField('behavioralTemperament', value)}
+            />
+
+            <FormSelect
+              label="Handling"
+              value={formData.handling}
+              options={HANDLING_OPTIONS}
+              onChange={(value) => updateField('handling', value)}
+            />
+
+            <FormSelect
+              label="Activity level"
+              value={formData.activity}
+              options={ACTIVITY_OPTIONS}
+              onChange={(value) => updateField('activity', value)}
+            />
+
+            <FormSelect
+              label="Confidence"
+              value={formData.confidence}
+              options={CONFIDENCE_OPTIONS}
+              onChange={(value) => updateField('confidence', value)}
+            />
+          </div>
+        </section>
+
+        <section className="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 className="text-lg font-semibold mb-2">
+            Projects
+          </h2>
+
+          <p className="text-sm text-gray-500 mb-4">
+            Assign this animal to one or more breeding projects.
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            {PROJECT_OPTIONS.map((project) => (
+              <label
+                key={project}
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-3 cursor-pointer hover:bg-gray-50"
+              >
+                <input
+                  type="checkbox"
+                  checked={formData.projects.includes(project)}
+                  onChange={() => toggleProject(project)}
+                  className="accent-primary"
+                />
+
+                <span className="text-sm font-medium">
+                  {project}
+                </span>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 flex gap-3 text-sm text-blue-800">
+          <Info size={20} className="shrink-0 mt-0.5" />
+
+          <div>
+            <p className="font-semibold mb-1">
+              Backend support still required
+            </p>
+
+            <p>
+              These fields are read directly from the original animal record.
+              The current backend does not yet support updating them, so
+              changes made here are only a preview and will not be saved.
+            </p>
+          </div>
+        </div>
+
+        {notice && (
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+            {notice}
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={!hasCompleteProfile}
+            className="px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Save changes
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
