@@ -883,7 +883,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
             <ProfileSection
               icon={Users}
-              title="Family & pedigree"
+              title="Parents & Profile"
             >
               {mother || father ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -991,9 +991,17 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                 </EmptyMessage>
               )}
 
-              <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-4">
-                Parent information is retrieved from the recorded CritterTrack parent relationships.
-              </p>
+              <button
+              type="button"
+              onClick={() => {
+                if (male?.id_public) {
+                  navigate(`/morningstar/animal/male/${male.id_public}`);
+                }
+              }}
+              className="text-xs text-primary hover:underline font-medium"
+            >
+              see full profile
+            </button>
             </ProfileSection>
 
             {/* ABOUT — TOP RIGHT */}
