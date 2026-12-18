@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿// CritterTrack Frontend Application
+// CritterTrack Frontend Application
 import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n';
@@ -72,6 +72,7 @@ import { AppRoutes } from './AppRoutes';
 import NewsTickerBanner from './components/NewsTickerBanner';
 import AdminAccountModeBanner from './components/AdminAccountModeBanner';
 import { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage, PublicBreedingMaleDetail, PublicBreedingFemaleDetail, PublicGeneralAnimalDetail } from './PublicPages';
+import MorningstarNotFound from './components/pages/home/MorningstarNotFound';
 import ToolsDropdown from './components/ToolsDropdown';
 import CommunityDropdown from './components/CommunityDropdown';
 import LatestNewsCard from './components/LatestNewsCard';
@@ -90,6 +91,10 @@ const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const HomePage = lazy(() => import('./components/pages/home/HomePage'));
+const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidelines'));
+const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
+const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
+const ContactPage = lazy(() => import('./components/pages/home/Contact'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
@@ -471,7 +476,7 @@ const App = () => {
     // Derive currentView from URL path
     const currentView = location.pathname.split('/')[1] || 'list';
 
-    // Lite mode ──────────────────────────────────────────────────────────────
+    // Lite mode --------------------------------------------------------------
     // Lite is reachable via the header toggle (LiteModeToggle), which sets the account's
     // uiMode, on both web and the native Android app. Lite is the Full frontend with a
     // deliberately smaller surface:
@@ -1734,7 +1739,7 @@ if (!isPublicRoute) {
                                 <LogIn size={18} className="mr-1" /> {t('auth.login')}
                             </button>
                             <button
-                                onClick={() => navigate('/morningstar')}
+                                onClick={() => window.location.assign('https://mouserymorningstar.crittertrack.net/')}
                                 className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                             >
                                 <BookOpen size={18} className="mr-1" /> Morningstar
@@ -1799,7 +1804,7 @@ if (!isPublicRoute) {
                                 <BookOpen size={16} className="mr-1" /> {t('auth.resources')}
                             </button>
                             <button 
-                                onClick={() => navigate('/morningstar')}
+                                onClick={() => window.location.assign('https://mouserymorningstar.crittertrack.net/')}
                                 className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                             >
                                 <BookOpen size={16} className="mr-1" /> Morningstar
@@ -2904,17 +2909,38 @@ const AppRouter = () => {
                         }}
                     />
                 } />
-                {/* Morningstar animal detail routes — public layout: CustomAppLogo header only,
-                     no crittertrack nav. Registered only on the mouserymorningstar.crittertrack.net
-                     hostname so they never overlap with CritterTrack routes. */}
+                {/* Morningstar hostname � fully independent public website.
+                     All Morningstar routes are rendered here, before any CritterTrack
+                     authentication or shell logic can take control. */}
                 {isMorningstar() && (
                     <>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/about-me" element={<HomePage />} />
+                        <Route path="/adoption-process" element={<HomePage />} />
+                        <Route path="/breeding-objectives" element={<HomePage />} />
+                        <Route path="/breeding-lines" element={<HomePage />} />
+                        <Route path="/breeding-males" element={<HomePage />} />
+                        <Route path="/breeding-females" element={<HomePage />} />
+                        <Route path="/planned-litters" element={<HomePage />} />
+                        <Route path="/current-litters" element={<HomePage />} />
+                        <Route path="/past-litters" element={<HomePage />} />
+                        <Route path="/ready-for-adoption" element={<HomePage />} />
+                        <Route path="/available-for-reservation" element={<HomePage />} />
+                        <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
+                        <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
+                        <Route path="/faq" element={<FAQPage />} />
+                        <Route path="/contact" element={<ContactPage />} />
+                        <Route path="/introducing-mice" element={<HomePage />} />
+                        {/* Morningstar animal detail routes � public layout */}
                         <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail />} />
                         <Route path="/animal/female/:id_public" element={<PublicBreedingFemaleDetail />} />
                         <Route path="/animal/:id_public" element={<PublicGeneralAnimalDetail />} />
+                        {/* Unknown Morningstar routes � Morningstar-specific not-found */}
+                        <Route path="*" element={<MorningstarNotFound />} />
                     </>
                 )}
-                <Route path="/*" element={<App />} />
+                {/* CritterTrack hostname � full authenticated application shell */}
+                {!isMorningstar() && <Route path="/*" element={<App />} />}
             </Routes>
             {showMessages && (
                 <MessagesView
@@ -2935,3 +2961,4 @@ const AppRouter = () => {
 };
 
 export default AppRouter;
+

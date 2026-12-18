@@ -1,4 +1,4 @@
-ï»¿
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -44,13 +44,13 @@ function getAnimalRoute(animal) {
   if (isOurBreeder) {
     const gender = animal.gender ?? animal.sex;
     if (gender === 'Male') {
-      return `/morningstar/animal/male/${animal.id_public}`;
+      return `/animal/male/${animal.id_public}`;
     } else if (gender === 'Female') {
-      return `/morningstar/animal/female/${animal.id_public}`;
+      return `/animal/female/${animal.id_public}`;
     }
   }
   
-  return `/morningstar/animal/${animal.id_public}`;
+  return `/animal/${animal.id_public}`;
 }
 
 function getVariety(animal) {
@@ -578,7 +578,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
           <button
             type="button"
-            onClick={() => navigate('/morningstar/animals')}
+            onClick={() => navigate('/')}
             className="mt-4 text-accent-purple hover:underline"
           >
             Back to home
@@ -652,7 +652,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
           <button
             type="button"
-            onClick={() => navigate('/morningstar/animals')}
+            onClick={() => navigate('/')}
             className="flex items-center gap-2 text-sm text-gray-500 hover:text-accent-purple transition-colors mb-7"
           >
             <ArrowLeft size={16} />
@@ -789,7 +789,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                               Possible Carried Genes
                             </span>
 
-                            <p>{displayValues.length > 0 ? displayValues.join(', ') : 'â€”'}</p>
+                            <p>{displayValues.length > 0 ? displayValues.join(', ') : '—'}</p>
                           </div>
                         </div>
                       );
@@ -828,7 +828,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       </p>
                     </div>
                     {isDeadStatus(animal.status) && (
-                      <span className="text-accent-purple text-xs ml-1">â€ </span>
+                      <span className="text-accent-purple text-xs ml-1">†</span>
                     )}
                   </div>
                 )}
@@ -908,7 +908,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-            {/* FAMILY & PEDIGREE â€” TOP LEFT */}
+            {/* FAMILY & PEDIGREE — TOP LEFT */}
 
             <ProfileSection
               icon={Users}
@@ -1026,7 +1026,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               type="button"
               onClick={() => {
                 if (male?.id_public) {
-                  navigate(`/morningstar/animal/male/${male.id_public}`);
+                  navigate(`/animal/male/${male.id_public}`);
                 }
               }}
               className="text-xs text-primary hover:underline font-medium"
@@ -1035,7 +1035,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             </button>
             </ProfileSection>
 
-            {/* ABOUT â€” TOP RIGHT */}
+            {/* ABOUT — TOP RIGHT */}
 
             <ProfileSection
               icon={Heart}
@@ -1052,7 +1052,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* BREEDING INFORMATION â€” BOTTOM LEFT */}
+            {/* BREEDING INFORMATION — BOTTOM LEFT */}
 
             <ProfileSection
               icon={Baby}
@@ -1090,7 +1090,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* TEMPERAMENT & BEHAVIOUR â€” BOTTOM RIGHT */}
+            {/* TEMPERAMENT & BEHAVIOUR — BOTTOM RIGHT */}
 
             <ProfileSection
               icon={Brain}
@@ -1157,7 +1157,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                     type="button"
                     onClick={() => {
                       if (offspring.id_public) {
-                        navigate(`/morningstar/animal/${offspring.id_public}`);
+                        navigate(`/animal/${offspring.id_public}`);
                       }
                     }}
                     disabled={!offspring.id_public}
@@ -1190,6 +1190,8 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     </div>
   );
 }
+
+
 
 
 
