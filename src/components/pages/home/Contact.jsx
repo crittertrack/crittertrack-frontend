@@ -8,7 +8,7 @@ export default function Contact() {
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
           <nav className="mb-3">
               <NavLink
-                to="/morningstar"
+                to="/"
                 className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
               >
                 <span>←</span> Back to Home
@@ -20,7 +20,7 @@ export default function Contact() {
             Got a question, want to adopt a mouse, or just say hello? Feel free to contact us.
           </p>
           <div className="space-y-4">
-            <p className="text-gray-700 dark:text-dark-text-secondary"><strong>Email:</strong> info@mouserymorningstar.nl</p>
+            <p className="text-gray-700 dark:text-dark-text-secondary"><strong>Email:</strong> mouserymorningstar@gmail.com</p>
             <p className="text-gray-700 dark:text-dark-text-secondary"><strong>Location:</strong> Netherlands</p>
           </div>
         </div>

@@ -8,7 +8,7 @@ export default function CareGuidelines() {
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
           <nav className="mb-3">
               <NavLink
-                to="/morningstar"
+                to="/"
                 className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
               >
                 <span>←</span> Back to Home

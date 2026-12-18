@@ -17,7 +17,7 @@ export default function AboutMe() {
             <div>
               <nav className="mb-5">
                 <NavLink
-                  to="/morningstar"
+                  to="/"
                   className="text-sm text-gray-500 hover:text-primary transition-colors flex items-center gap-1"
                 >
                   <span>←</span> Back to Home

@@ -1,4 +1,4 @@
-// CritterTrack Frontend Application
+﻿// CritterTrack Frontend Application
 import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n';
@@ -1738,12 +1738,6 @@ if (!isPublicRoute) {
                             >
                                 <LogIn size={18} className="mr-1" /> {t('auth.login')}
                             </button>
-                            <button
-                                onClick={() => window.location.assign('https://mouserymorningstar.crittertrack.net/')}
-                                className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
-                            >
-                                <BookOpen size={18} className="mr-1" /> Morningstar
-                            </button>
                         </div>
                     </header>
 
@@ -1802,12 +1796,6 @@ if (!isPublicRoute) {
                                 className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                             >
                                 <BookOpen size={16} className="mr-1" /> {t('auth.resources')}
-                            </button>
-                            <button 
-                                onClick={() => window.location.assign('https://mouserymorningstar.crittertrack.net/')}
-                                className="px-2.5 py-1.5 text-sm bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
-                            >
-                                <BookOpen size={16} className="mr-1" /> Morningstar
                             </button>
                             <button 
                                 onClick={() => navigate('/calculator')}

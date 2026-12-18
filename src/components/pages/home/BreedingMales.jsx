@@ -131,7 +131,7 @@ export default function BreedingMales() {
       return;
     }
 
-    navigate(`/morningstar/animal/male/${male.id_public}`);
+    navigate(`/animal/male/${male.id_public}`);
   };
 
 
@@ -147,7 +147,7 @@ export default function BreedingMales() {
 
           <nav className="mb-5">
             <NavLink
-              to="/morningstar"
+              to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
             >
               <ArrowLeft size={16} />

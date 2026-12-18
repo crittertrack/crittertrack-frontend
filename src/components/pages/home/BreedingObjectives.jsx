@@ -251,7 +251,7 @@ export default function BreedingObjectives() {
 
           <nav className="mb-3">
             <NavLink
-              to="/morningstar"
+              to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
             >
               <span>←</span> Back to Home

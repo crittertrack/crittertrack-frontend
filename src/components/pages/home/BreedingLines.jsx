@@ -186,7 +186,7 @@ export default function BreedingLines() {
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-6 sm:p-8">
           <nav className="mb-5">
             <NavLink
-              to="/morningstar"
+              to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 transition-colors"
             >
               <ArrowLeft size={16} />
@@ -295,7 +295,7 @@ export default function BreedingLines() {
 
           <div className="mt-8">
             <NavLink
-              to="/morningstar"
+              to="/"
               className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:opacity-75 transition-opacity"
             >
               <ArrowLeft size={16} />
