@@ -25,6 +25,8 @@ import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
+import { fetchAllLittersPublic } from '../../../utils/littersApi';
+import { fetchPublicLitters } from '../../../utils/littersApi';
 
 // --------------------------------------------------
 // HELPERS
@@ -325,6 +327,8 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [activePhoto, setActivePhoto] = useState(null);
   const [ownerName, setOwnerName] = useState(null);
   const [breederName, setBreederName] = useState(null);
+  const [totalLitters, setTotalLitters] = useState(0);
+  const [lastLitterDate, setLastLitterDate] = useState(null);
 
   // ------------------------------------------------
   // FETCH ANIMAL AND RELATED INFORMATION
@@ -344,6 +348,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
         }
 
         const allAnimals = await breedingAnimalsApi.fetchAllAnimalsPublic();
+        const litters = await fetchAllLittersPublic();
         const detail = allAnimals.find(a => a.id_public === id_public);
 
         if (!detail) {
@@ -371,6 +376,25 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           );
         });
 
+        // Count total litters where this animal is sire or dam (from public litters collection).
+        const totalLitters = litters.filter(
+          (litter) =>
+            litter.sireId_public === detail.id_public ||
+            litter.damId_public === detail.id_public
+        ).length;
+
+        // Last successful litter (most recent with a birthDate) for this animal.
+        const animalLitters = litters.filter(
+          (litter) =>
+            litter.sireId_public === detail.id_public ||
+            litter.damId_public === detail.id_public
+        );
+        const lastLitterWithBirth = animalLitters
+          .filter((litter) => litter.birthDate)
+          .sort((a, b) => new Date(a.birthDate).getTime() - new Date(b.birthDate).getTime())
+          .slice(-1)[0] || null;
+        const lastLitterDate = lastLitterWithBirth ? lastLitterWithBirth.birthDate : null;
+
         const profile = {
           ...detail,
           parents: {
@@ -378,10 +402,13 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             father,
           },
           offspring: directOffspring,
+          totalLitters,
         };
 
         if (!cancelled) {
           setMale(profile);
+          setTotalLitters(totalLitters);
+          setLastLitterDate(lastLitterDate);
 
           const photos = getAnimalImages(profile);
           setActivePhoto(photos[0] || null);
@@ -600,7 +627,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     male.healthMonitoringNotes,
   ]);
 
-  const offspringCount = Number(male.offspringCount || 0);
+  const offspringCount = male.offspring?.length || 0;
 
   const breedingStatus = offspringCount > 0
     ? 'Proven'
@@ -1037,12 +1064,18 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
 
                   <InfoCard
                     label="Amount of litters"
-                    value={female.litterCount ?? 0}
+                    value={totalLitters}
                   />
 
                   <InfoCard
                     label="Amount of offspring"
-                    value={female.offspringCount ?? 0}
+                    value={offspringCount}
+                  />
+
+                  {/* FOURTH: Last successful litter (most recent birthdate) */}
+                  <InfoCard
+                    label="Last litter born"
+                    value={lastLitterDate ? formatDate(lastLitterDate) : null}
                   />
                   
                 </div>
