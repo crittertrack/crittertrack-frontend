@@ -182,7 +182,7 @@ function ProjectSection({
 export default function BreedingLines() {
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-6 sm:p-8">
           <nav className="mb-5">
             <NavLink
