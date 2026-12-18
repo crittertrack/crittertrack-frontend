@@ -170,7 +170,7 @@ function AnimalImage({ image, name, className = '' }) {
   return (
     <div className={`relative overflow-hidden bg-page-bg dark:bg-dark-surface ${className}`}>
       {image ? (
-        <img src={image} alt={name || 'Animal'} className="w-full h-full object-cover" />
+        <img src={image} alt={name || 'Animal'} className="w-full h-full object-cover max-w-full" />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-accent/70">
           <ImageIcon size={34} strokeWidth={1.3} />
@@ -537,7 +537,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
           {/* Login modal — replaces the old 2FA code request/verification flow */}
           {showLoginModal && (
-            <div className="fixed inset-0 bg-black/50 z-96 flex items-center justify-center p-4">
+            <div className="fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center p-4">
               <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl max-w-md w-full">
                 <div className="bg-gradient-to-r from-primary to-primary-dark text-white p-6 flex items-center gap-3 rounded-t-xl">
                   <Lock size={24} />

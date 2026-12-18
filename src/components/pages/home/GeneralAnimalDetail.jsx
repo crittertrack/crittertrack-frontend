@@ -211,7 +211,7 @@ function AnimalImage({ image, name, className = '' }) {
         <img
           src={image}
           alt={name || 'Animal'}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover max-w-full"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center text-accent-purple/70">
