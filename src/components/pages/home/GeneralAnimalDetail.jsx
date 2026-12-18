@@ -789,7 +789,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                               Possible Carried Genes
                             </span>
 
-                            <p>{displayValues.length > 0 ? displayValues.join(', ') : '—'}</p>
+                            <p>{displayValues.length > 0 ? displayValues.join(', ') : 'ï¿½'}</p>
                           </div>
                         </div>
                       );
@@ -828,7 +828,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       </p>
                     </div>
                     {isDeadStatus(animal.status) && (
-                      <span className="text-accent-purple text-xs ml-1">†</span>
+                      <span className="text-accent-purple text-xs ml-1">ï¿½</span>
                     )}
                   </div>
                 )}
@@ -908,7 +908,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-            {/* FAMILY & PEDIGREE — TOP LEFT */}
+            {/* FAMILY & PEDIGREE ï¿½ TOP LEFT */}
 
             <ProfileSection
               icon={Users}
@@ -1024,18 +1024,16 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
               <button
               type="button"
-              onClick={() => {
-                if (male?.id_public) {
-                  navigate(`/animal/male/${male.id_public}`);
-                }
-              }}
-              className="text-xs text-primary hover:underline font-medium"
+              onClick={() => window.open(`https://www.crittertrack.net/animal/${animal.id_public}`, '_blank')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-sm font-medium"
             >
               see full profile
             </button>
             </ProfileSection>
 
-            {/* ABOUT — TOP RIGHT */}
+            {/* ABOUT ï¿½ TOP RIGHT */}
 
             <ProfileSection
               icon={Heart}
@@ -1052,7 +1050,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* BREEDING INFORMATION — BOTTOM LEFT */}
+            {/* BREEDING INFORMATION ï¿½ BOTTOM LEFT */}
 
             <ProfileSection
               icon={Baby}
@@ -1090,7 +1088,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
             </ProfileSection>
 
-            {/* TEMPERAMENT & BEHAVIOUR — BOTTOM RIGHT */}
+            {/* TEMPERAMENT & BEHAVIOUR ï¿½ BOTTOM RIGHT */}
 
             <ProfileSection
               icon={Brain}

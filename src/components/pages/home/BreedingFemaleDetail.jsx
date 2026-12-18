@@ -1028,12 +1028,10 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
               <button
               type="button"
-              onClick={() => {
-                if (male?.id_public) {
-                  navigate(`/animal/male/${male.id_public}`);
-                }
-              }}
-              className="text-xs text-primary hover:underline font-medium"
+              onClick={() => window.open(`https://www.crittertrack.net/animal/${female.id_public}`, '_blank')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 dark:text-dark-text-secondary hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-sm font-medium"
             >
               see full profile
             </button>
