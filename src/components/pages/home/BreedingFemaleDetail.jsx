@@ -551,8 +551,8 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-10 pb-8 font-sans">
-        <div className="max-w-4xl mx-auto text-center py-16">
+      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-10 pb-8 font-sans">
+        <div className="max-w-full md:max-w-4xl mx-auto text-center py-16">
           <PawPrint
             size={32}
             className="mx-auto text-accent mb-3"
@@ -568,8 +568,8 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
   if (!female) {
     return (
-      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-10 pb-8 font-sans">
-        <div className="max-w-4xl mx-auto text-center py-16">
+      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
+        <div className="max-w-full md:max-w-4xl mx-auto text-center py-16">
           <PawPrint
             size={32}
             className="mx-auto text-accent mb-3"
@@ -644,10 +644,10 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   // ------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-8 font-sans">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
+      <div className="max-w-full md:max-w-7xl mx-auto">
 
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-6">
 
           {/* BACK */}
 
