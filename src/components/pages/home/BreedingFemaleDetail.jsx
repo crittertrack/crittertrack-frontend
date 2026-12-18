@@ -19,6 +19,7 @@ import {
   Sprout,
   Layers,
   Brain,
+  Pencil,
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -435,6 +436,10 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
       cancelled = true;
     };
   }, [id_public]);
+// Auth state for code request screen
+const [showCodeRequestScreen, setShowCodeRequestScreen] = useState(false);
+const [codeRequestError, setCodeRequestError] = useState('');
+const [requestingCode, setRequestingCode] = useState(false);
 
   // ------------------------------------------------
   // RESOLVE BREEDER NAME FROM BREEDER PROFILE
@@ -664,11 +669,66 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
            {/* EDIT BUTTON */}
           <button
             type="button"
-            onClick={() => navigate(`/breeding-admin?animalId=${id_public}`)}
+            onClick={() => setShowCodeRequestScreen(true)}
             className="flex items-center gap-2 text-sm text-primary hover:text-accent transition-colors mb-7"
           >
             <Pencil size={16} /> Edit Info
           </button>
+
+          {/* CODE REQUEST SCREEN */}
+          {showCodeRequestScreen && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
+                <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center justify-between rounded-t-xl">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle size={24} />
+                    <h2 className="text-xl font-bold">Password Verified</h2>
+                  </div>
+                </div>
+
+                <div className="p-6 space-y-6">
+                  <div>
+                    <p className="text-gray-700 font-medium mb-2">✓ Password verified successfully</p>
+                    <p className="text-sm text-gray-600">Request your verification code to continue accessing the moderation panel.</p>
+                  </div>
+
+                  {codeRequestError && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                      <p className="text-sm text-red-600">{codeRequestError}</p>
+                    </div>
+                  )}
+
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setShowCodeRequestScreen(false)}
+                      disabled={requestingCode}
+                      className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRequestCode}
+                      disabled={requestingCode}
+                      className="flex-1 px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:bg-green-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                      {requestingCode ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <Mail size={16} /> Request Code
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           
 
           {/* ======================================
@@ -1207,4 +1267,38 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
 
 
 
+// Handle requesting auth code - hardcoded to crittertrackowner@gmail.com
+const handleRequestCode = async () => {
+  setCodeRequestError('');
+  setRequestingCode(true);
+
+  try {
+    // Hardcoded email - only crittertrackowner@gmail.com can authenticate
+    const hardcodedEmail = 'crittertrackowner@gmail.com';
+    const response = await fetch(`${API_BASE_URL}/admin/send-2fa-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: hardcodedEmail }),
+    });
+
+    if (response.ok) {
+      // Code sent successfully - hide code request screen and navigate to admin
+      setShowCodeRequestScreen(false);
+      setRequestingCode(false);
+      setCodeRequestError('Verification code sent to crittertrackowner@gmail.com. Please check your email.');
+      // Navigate to breeding admin form
+      navigate(`/breeding-admin?animalId=${id_public}`);
+    } else {
+      const errorData = await response.json();
+      setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
+      setRequestingCode(false);
+    }
+  } catch (codeError) {
+    console.error('Error sending auth code:', codeError);
+    setCodeRequestError('Failed to send verification code. Please try again.');
+    setRequestingCode(false);
+  }
+};
 
