@@ -1,6 +1,6 @@
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { NavLink, useParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { NavLink, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, PawPrint, Loader2, Info, CheckCircle, X, Save } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -81,7 +81,41 @@ function FormSelect({ label, value, options, onChange }) {
   );
 }
 
-export default function MorningstarBreedingAdmin() {
+export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
+  // CTU2 credentials validation - only allow access for the CTU2 breeder
+  if (!authToken) {
+    return (
+      <div className="max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
+          <h2 className="text-xl font-bold text-red-600 mb-4">Access Denied</h2>
+          <p className="text-gray-700 mb-2">
+            This login only applies for Mousery Morningstar.
+          </p>
+          <p className="text-gray-500 text-sm">
+            You must be authenticated as a CTU2 breeder to access the breeding admin form.
+          </p>
+        </div>
+      </div>
+    );
+  }
+  
+  // Only the CTU2 breeder (creatorId = 'CTU2') can access the edit form
+  if (userProfile && userProfile.creatorId !== 'CTU2') {
+    return (
+      <div className="max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
+          <h2 className="text-xl font-bold text-red-600 mb-4">Access Denied</h2>
+          <p className="text-gray-700 mb-2">
+            This login only applies for Mousery Morningstar.
+          </p>
+          <p className="text-gray-500 text-sm">
+            This breeding admin form is only for the CTU2 breeder. You do not have access.
+          </p>
+        </div>
+      </div>
+    );
+  }
+  
   const { animalId } = useParams();
 
   const [animals, setAnimals] = useState([]);
@@ -279,6 +313,8 @@ export default function MorningstarBreedingAdmin() {
     try {
       await apiClient.put(`/animals/${selectedAnimal.id_public}`, formData);
       setNotice('Changes saved successfully! The animal information has been updated in the database.');
+      // Return to the picker grid (previous viewport)
+      navigate('/');
     } catch (error) {
       console.error('Error saving animal:', error);
       setNotice('Error saving changes: ' + (error.response?.data?.message || 'Failed to save animal information'));
