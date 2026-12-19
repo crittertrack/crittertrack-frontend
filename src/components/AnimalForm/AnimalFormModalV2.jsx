@@ -294,8 +294,6 @@ const ParentSearchModal = ({
 }) => {
     const { t } = useTranslation();
     // Project selection: two independent options that can be selected one or both
-const [showMerleProject, setShowMerleProject] = useState(false);
-const [showRedRosetteProject, setShowRedRosetteProject] = useState(false);
 
     const [searchTerm, setSearchTerm] = useState('');
     const [hasSearched, setHasSearched] = useState(false);
@@ -1456,6 +1454,8 @@ const AnimalFormModalV2 = ({
     tabs: tabsOverride
 }) => {
     const { t } = useTranslation();
+    const [showMerleProject, setShowMerleProject] = useState(false);
+const [showRedRosetteProject, setShowRedRosetteProject] = useState(false);
     const editTitleMatch = formTitle.match(/^Edit (.*?)( \(Admin\))?$/);
     const siblingTitleMatch = formTitle.match(/^Add Sibling \((.*)\)(?: — (\d+) added)?$/);
     const localizedFormTitle = formTitle === 'Create New Animal'
