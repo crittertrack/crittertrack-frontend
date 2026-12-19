@@ -4,8 +4,9 @@ import { NavLink, useParams } from 'react-router-dom';
 import { ArrowLeft, PawPrint, Loader2, Info } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
-import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
-import { FIXED_CREATOR_ID } from '../../../utils/breedingAnimalsApi';
+import breedingAnimalsApi, {
+  FIXED_CREATOR_ID,
+} from '../../../utils/breedingAnimalsApi';
 
 const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
 
@@ -16,15 +17,6 @@ const ABOUT_OPTIONS = [
   'Breeding program',
   'Research subject',
   'Show animal',
-];
-
-const TEMPERAMENT_OPTIONS = [
-  '',
-  'Friendly',
-  'Shy',
-  'Curious',
-  'Bold',
-  'Gentle',
 ];
 
 const HANDLING_OPTIONS = [
@@ -116,7 +108,8 @@ export default function MorningstarBreedingAdmin() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Load the public breeding animals.
+  // Load public breeding animals.
+  // Only Fancy Mouse animals with Breeder status are shown in the grid.
   useEffect(() => {
     let cancelled = false;
 
@@ -131,7 +124,24 @@ export default function MorningstarBreedingAdmin() {
           );
 
         if (!cancelled) {
-          setAnimals(Array.isArray(result) ? result : []);
+          const filteredAnimals = (
+            Array.isArray(result) ? result : []
+          ).filter((animal) => {
+            const species = String(animal.species || '')
+              .trim()
+              .toLowerCase();
+
+            const status = String(animal.status || '')
+              .trim()
+              .toLowerCase();
+
+            return (
+              species === 'fancy mouse' &&
+              status === 'breeder'
+            );
+          });
+
+          setAnimals(filteredAnimals);
         }
       } catch (err) {
         console.error('Error loading Morningstar animals:', err);
@@ -228,6 +238,7 @@ export default function MorningstarBreedingAdmin() {
     setNotice('');
   }, [selectedAnimal]);
 
+  // Filter animals by selected breeding project.
   const filteredAnimals = useMemo(() => {
     if (selectedProject === 'All') {
       return animals;
@@ -446,8 +457,6 @@ export default function MorningstarBreedingAdmin() {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
-
             <FormSelect
               label="Behavioral Temperament"
               value={formData.behavioralTemperament}
@@ -465,7 +474,9 @@ export default function MorningstarBreedingAdmin() {
                 'Playful',
                 'Calm',
               ]}
-              onChange={(value) => updateField('behavioralTemperament', value)}
+              onChange={(value) =>
+                updateField('behavioralTemperament', value)
+              }
             />
 
             <FormSelect
