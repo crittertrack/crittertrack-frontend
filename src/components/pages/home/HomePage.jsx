@@ -32,8 +32,8 @@ import CareGuidelines from './CareGuidelines';
 import AdoptionPolicies from './AdoptionPolicies';
 import FAQ from './FAQ';
 import Contact from './Contact';
-import ThemeToggle from '../ThemeToggle';
-import LanguageSwitcher from '../LanguageSwitcher';
+import ThemeToggle from '../../ThemeToggle';
+import LanguageSwitcher from '../../LanguageSwitcher';
 
 // Navigation menu
 
