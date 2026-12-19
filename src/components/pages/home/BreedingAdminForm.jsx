@@ -6,8 +6,6 @@ import { ArrowLeft, PawPrint, Loader2, Info } from 'lucide-react';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
-const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
-
 const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
 
 const ABOUT_OPTIONS = [

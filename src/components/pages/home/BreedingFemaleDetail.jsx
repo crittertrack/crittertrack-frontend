@@ -243,12 +243,7 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
   const [lastLitterDate, setLastLitterDate] = useState(null);
   const [totalLitters, setTotalLitters] = useState(0);
 
-  // Login modal state
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [loggingIn, setLoggingIn] = useState(false);
-  const [loginError, setLoginError] = useState('');
+  
 
   useEffect(() => {
     let cancelled = false;
@@ -417,56 +412,6 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
     return () => { cancelled = true; };
   }, [female]);
 
-  // Login handler — calls the standard crittertrack login endpoint and, on success,
-  // opens the breeding admin form for this animal.
-  const handleLogin = async (event) => {
-    event?.preventDefault();
-    setLoginError('');
-
-    if (!loginEmail.trim() || !loginPassword) {
-      setLoginError('Please enter your email and password.');
-      return;
-    }
-
-    setLoggingIn(true);
-
-    try {
-      const response = await apiClient.post('/auth/login', {
-        email: loginEmail.trim(),
-        password: loginPassword,
-      });
-
-      const token = response.data?.token;
-      if (!token) throw new Error('Login succeeded but no token was returned.');
-
-      // Simple hardcoded credential validation for CTU2 admin access
-      // Replace these with your actual CTU2 credentials
-      const CTU2_EMAIL = 'Mouserymorningstar@gmail.com';
-      const CTU2_PASSWORD = '#s%5S&vZa*hP6n';
-
-      if (loginEmail.trim() !== CTU2_EMAIL || loginPassword !== CTU2_PASSWORD) {
-        throw new Error('Invalid. This login is restricted to Mousery Morningstar.');
-      }
-
-      // Store the auth token so authenticated requests (including breeding admin)
-      // work throughout the rest of the app.
-      localStorage.setItem('authToken', token);
-
-      setShowLoginModal(false);
-      setLoginEmail('');
-      setLoginPassword('');
-      navigate(`/breeding-admin`);
-    } catch (err) {
-      console.error('Error logging in:', err);
-      setLoginError(
-        err.response?.data?.message ||
-        err.message ||
-        'Failed to log in. Please try again.'
-      );
-    } finally {
-      setLoggingIn(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -535,58 +480,6 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
               <Pencil size={16} /> Edit Info
             </button>
           </div>
-
-          {/* Login modal — replaces the old 2FA code request/verification flow */}
-          {showLoginModal && (
-            <div className="fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center p-4">
-              <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl max-w-md w-full">
-                <div className="bg-gradient-to-r from-primary to-primary-dark text-white p-6 flex items-center gap-3 rounded-t-xl">
-                  <Lock size={24} />
-                  <h2 className="text-xl font-bold">Log in to edit</h2>
-                </div>
-                <div className="p-6 space-y-5">
-                  <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                    Log in with your crittertrack account to continue to the breeding admin form.
-                  </p>
-                  {loginError && <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-600">{loginError}</div>}
-                  <form onSubmit={handleLogin} className="space-y-4">
-                    <div>
-                      <label htmlFor="female-login-email" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Email *</label>
-                      <input
-                        id="female-login-email"
-                        type="email"
-                        autoComplete="email"
-                        value={loginEmail}
-                        onChange={event => setLoginEmail(event.target.value)}
-                        disabled={loggingIn}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-gray-100"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="female-login-password" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">Password *</label>
-                      <input
-                        id="female-login-password"
-                        type="password"
-                        autoComplete="current-password"
-                        value={loginPassword}
-                        onChange={event => setLoginPassword(event.target.value)}
-                        disabled={loggingIn}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-gray-100"
-                      />
-                    </div>
-                    <button type="submit" disabled={loggingIn} className="w-full px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary-700 disabled:bg-gray-300 flex items-center justify-center gap-2">
-                      {loggingIn ? <><Loader2 size={16} className="animate-spin" /> Signing in…</> : <><Lock size={16} /> Sign in</>}
-                    </button>
-                  </form>
-                  <div className="flex items-center justify-end">
-                    <button type="button" onClick={() => { setShowLoginModal(false); setLoginError(''); }} disabled={loggingIn} className="text-sm text-gray-500 hover:text-accent">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-start">
             <div>
