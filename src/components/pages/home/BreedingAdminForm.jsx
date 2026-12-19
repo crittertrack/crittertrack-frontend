@@ -271,7 +271,7 @@ export default function MorningstarBreedingAdmin() {
 
   const hasCompleteProfile =
     formData.about &&
-    formData.temperament &&
+    formData.behavioralTemperament &&
     formData.handling &&
     formData.activity &&
     formData.confidence;
