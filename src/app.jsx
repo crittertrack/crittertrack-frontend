@@ -2821,6 +2821,8 @@ const AppRouter = () => {
         setShowModal(true);
     }, []);
 
+    const { setAuthToken, fetchUserProfile } = useAppAuth(API_BASE_URL, showModalMessage);
+
     // Native Android only: route target="_blank" link clicks through the system browser 
     // the WebView used by Capacitor has no browser chrome, so target="_blank" is otherwise a no-op.
     useEffect(() => {
