@@ -56,7 +56,6 @@ const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/Adoption
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
 const ContactPage = lazy(() => import('./components/pages/home/Contact'));
 const IntroducingMice = lazy(() => import('./components/pages/home/IntroducingMice'));
-const BreedingAdminForm = lazy(() => import('./components/pages/home/BreedingAdminForm'));
 
 
 // New Contact pages for refactor
