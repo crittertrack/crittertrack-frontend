@@ -74,6 +74,7 @@ const HIDEABLE_TAB_SECTIONS = {
         { id: 'animalCareTasks', label: 'Animal Care Tasks' },
     ],
     behavior: [
+        { id: 'quickAssessment', label: 'Quick Assessment' },
         { id: 'behaviorTemperament', label: 'Behavior & Temperament' },
         { id: 'activityTraining', label: 'Activity & Training' },
         { id: 'workingRoleCertifications', label: 'Working Role & Certifications' },
@@ -1953,6 +1954,7 @@ const AnimalFormModalV2 = ({
         classification: false,
         origin: false,
         tags: false,
+        projects: false,
     });
 
     // Persist section collapse state in localStorage to survive re-renders
@@ -2343,6 +2345,7 @@ const AnimalFormModalV2 = ({
     };
 
     const [tagInput, setTagInput] = useState('');
+    const [projectInput, setProjectInput] = useState('');
 
     // ============================================================
     // BACKWARDS COMPATIBILITY LAYER
@@ -2400,6 +2403,7 @@ const AnimalFormModalV2 = ({
             earset: animalToEdit.earset || '',
             remarks: animalToEdit.remarks || '',
             tags: animalToEdit.tags || [],
+            projects: animalToEdit.projects || [],
             geneticCode: animalToEdit.geneticCode || '',
             possibleHets: animalToEdit.possibleHets || [],
             breederId_public: animalToEdit.breederId_public || null,
@@ -2509,6 +2513,10 @@ const AnimalFormModalV2 = ({
             handlingTolerance: animalToEdit.handlingTolerance || '',
             socialStructure: animalToEdit.socialStructure || '',
             activityCycle: animalToEdit.activityCycle || '',
+            behavioralTemperament: animalToEdit.behavioralTemperament || '',
+            confidence: animalToEdit.confidence || '',
+            handling: animalToEdit.handling || '',
+            activity: animalToEdit.activity || '',
             lifeStage: animalToEdit.lifeStage || '',
             causeOfDeath: animalToEdit.causeOfDeath || '',
             deceasedDate: animalToEdit.deceasedDate ? new Date(animalToEdit.deceasedDate).toISOString().substring(0, 10) : '',
@@ -2603,6 +2611,7 @@ const AnimalFormModalV2 = ({
             earset: '',
             remarks: '',
             tags: [],
+            projects: [],
             geneticCode: '',
             possibleHets: [],
             sireId_public: initialValues?.sireId_public || null,
@@ -2688,6 +2697,10 @@ const AnimalFormModalV2 = ({
             handlingTolerance: '',
             socialStructure: '',
             activityCycle: '',
+            behavioralTemperament: '',
+            confidence: '',
+            handling: '',
+            activity: '',
             lifeStage: '',
             causeOfDeath: '',
             deceasedDate: '',
@@ -4158,6 +4171,32 @@ const AnimalFormModalV2 = ({
                                                     className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
                                                     placeholder={t('animalForm.notesPlaceholder')} />
                                                 </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Projects */}
+                                    <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
+                                        <button type="button" onClick={() => toggleSection('projects')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
+                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Tag size={16} className="flex-shrink-0" /> {t('animalDetail.identification.projects')}</h3>
+                                            <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
+                                                {sectionsCollapsed.projects ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
+                                            </div>
+                                        </button>
+                                        {!sectionsCollapsed.projects && (
+                                            <div className="mt-3 pt-3 border-t space-y-3">
+                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.identification.projectsDescription')}</label>
+                                                <input type="text" placeholder={t('animalForm.identification.projectsPlaceholder')} value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const trimmed = projectInput.trim(); if (trimmed && !formData.projects.includes(trimmed)) { setFormData({ ...formData, projects: [...formData.projects, trimmed] }); setProjectInput(''); } } else if (e.key === 'Backspace' && !projectInput && formData.projects.length > 0) { setFormData({ ...formData, projects: formData.projects.slice(0, -1) }); } }} onBlur={() => { const trimmed = projectInput.trim(); if (trimmed && !formData.projects.includes(trimmed)) { setFormData({ ...formData, projects: [...formData.projects, trimmed] }); setProjectInput(''); } }} className="block w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
+                                                {formData.projects.length > 0 && (
+                                                    <div className="mt-2 flex flex-wrap gap-2">
+                                                        {formData.projects.map((project, idx) => (
+                                                            <span key={idx} className="inline-flex items-center bg-primary dark:bg-dark-primary text-black text-xs font-semibold px-3 py-1 rounded-full">
+                                                                {project}
+                                                                <button type="button" onClick={() => { const newProjects = formData.projects.filter((_, i) => i !== idx); setFormData({ ...formData, projects: newProjects }); }} className="ml-2 text-black hover:text-gray-600 dark:hover:text-dark-text-secondary"><Trash2 size={12} /></button>
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -6171,6 +6210,28 @@ const AnimalFormModalV2 = ({
                                 </FormSection>
                                 )}
 
+                                {!isSectionHidden('behavior', 'quickAssessment') && (
+                                <FormSection title={t('animalDetail.behavior.quickAssessment')} icon={<Activity size={16} />}>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.behavioralTemperament')}</label>
+                                            <input type="text" name="behavioralTemperament" value={formData.behavioralTemperament || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.confidence')}</label>
+                                            <input type="text" name="confidence" value={formData.confidence || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.handling')}</label>
+                                            <input type="text" name="handling" value={formData.handling || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.activityLevel')}</label>
+                                            <input type="text" name="activity" value={formData.activity || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                    </div>
+                                </FormSection>
+                                )}
                                 {!isSectionHidden('behavior', 'temperamentAssessment') && (
                                 <FormSection title={t('animalForm.behavior.temperamentAssessment')} icon={<Brain size={16} />}>
                                     <div className="space-y-3">

@@ -152,7 +152,7 @@ const AnimalModalV2 = ({
     const [showQR, setShowQR] = useState(false);
     // Absolute public link, resolved against the real site origin (see utils/publicUrl.js
     // the native WebView's own origin is "https://localhost", which is not shareable).
-    const shareUrl = animalShareUrl(animal.id_public);
+    const shareUrl = animalShareUrl(animal?.id_public);
     const [relInsightsOpen, setRelInsightsOpen] = useState(true);
     const [offspringOpen, setOffspringOpen] = useState(true);
     const [animalLitters, setAnimalLitters] = useState(null);
@@ -251,6 +251,13 @@ const AnimalModalV2 = ({
         };
         fetchCOI();
     }, [animal?.id_public, animal?.sireId_public, animal?.damId_public, API_BASE_URL, authToken]);
+
+    useEffect(() => {
+        ownedAnimalsLoadedRef.current = false;
+        setOwnedAnimalsLoaded(false);
+        setOwnedAnimals([]);
+        setGlobalRels(null);
+    }, [animal?.id_public]);
 
     // Fetch own collection first, then global relationships sequentially
     useEffect(() => {
@@ -437,7 +444,6 @@ useEffect(() => {
     if (!animal) return null;
 
     return (
-        <>
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-0 sm:p-4 z-[80] backdrop-blur-sm">
             <div className="bg-[#e1f2f5] dark:bg-dark-card-bg rounded-none sm:rounded-xl shadow-2xl w-full max-w-7xl h-full sm:h-[95vh] flex flex-col overflow-y-auto">
                 {/* Header */}
@@ -647,6 +653,9 @@ useEffect(() => {
       : <code className="font-mono">{animal.geneticCode}</code>}
   </InfoItem>
 )}
+                                                    </dl>
+                                                    <InfoItem compact label={t('animalForm.about')} value={animal.about || t('animalForm.notAvailable')} />
+                                                    <div className="md:col-span-2">
 
                                                     {/* Row 2 */}
                                                     {getLatestWeightValue(animal) && (
@@ -718,7 +727,6 @@ useEffect(() => {
                                                             <span>{animal.manualBreederName || t('animalDetail.notAvailable')}</span>
                                                         )}
                                                     </InfoItem>
-                                                </dl>
                                             </div>
                                             <div className="hidden md:flex flex-col">
                                                 <InfoCard title={t('animalDetail.notes')} icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />} className="h-[104px]" contentClassName="overflow-y-auto py-1">
@@ -819,7 +827,8 @@ useEffect(() => {
                                             </div>
                                         </div>
                                     </div>
-                                </>
+                                        </div>
+                                    </>
                             )}
                         </div>
                     </div>
@@ -2490,7 +2499,7 @@ useEffect(() => {
             </div>
         );
     })()}
-</InfoCard>'
+</InfoCard>
 <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700/60">
                                 <button
                                     type="button"
@@ -2662,8 +2671,6 @@ useEffect(() => {
                     )}
                 </div>
             </div>
-        </div>
-
         {/* QR Code Share Modal - mirrors ViewAnimalModalV2's, with inline "Copied" feedback
             instead of an alert() so it does not block the UI. */}
         {showQR && (
@@ -2687,8 +2694,9 @@ useEffect(() => {
                 onClose={() => setShowQR(false)}
             />
         )}
-        </>
-    );
+        </div>
+
+        );
 };
 
 export default AnimalModalV2;
