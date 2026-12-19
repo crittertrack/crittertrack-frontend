@@ -1101,6 +1101,7 @@ export default {
             noEnclosureTasks: 'Aucune tâche ajoutée.',
         },
         behavior: {
+            quickAssessment: 'Évaluation rapide',
             temperamentAndSocial: 'Tempérament et socialisation',
             temperament: 'Tempérament',
             handlingTolerance: 'Tolérance à la manipulation',

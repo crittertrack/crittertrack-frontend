@@ -1101,6 +1101,7 @@
              noEnclosureTasks: 'Geen taken toegevoegd.',
          },
          behavior: {
+            quickAssessment: 'Snelle beoordeling',
              temperamentAndSocial: 'Karakter en sociaal gedrag',
              temperament: 'Karakter',
              handlingTolerance: 'Tolerantie voor hanteren',

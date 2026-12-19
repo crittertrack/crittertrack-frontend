@@ -293,6 +293,10 @@ const ParentSearchModal = ({
     species
 }) => {
     const { t } = useTranslation();
+    // Project selection: two independent options that can be selected one or both
+const [showMerleProject, setShowMerleProject] = useState(false);
+const [showRedRosetteProject, setShowRedRosetteProject] = useState(false);
+
     const [searchTerm, setSearchTerm] = useState('');
     const [hasSearched, setHasSearched] = useState(false);
     const [localAnimals, setLocalAnimals] = useState([]);
@@ -4221,31 +4225,38 @@ const AnimalFormModalV2 = ({
                                         )}
                                     </div>
 
-                                    {/* Projects */}
                                     <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
-                                        <button type="button" onClick={() => toggleSection('projects')} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5"><Tag size={16} className="flex-shrink-0" /> {t('animalDetail.identification.projects')}</h3>
-                                            <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
-                                                {sectionsCollapsed.projects ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
-                                            </div>
-                                        </button>
-                                        {!sectionsCollapsed.projects && (
-                                            <div className="mt-3 pt-3 border-t space-y-3">
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.identification.projectsDescription')}</label>
-                                                <input type="text" placeholder={t('animalForm.identification.projectsPlaceholder')} value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const trimmed = projectInput.trim(); if (trimmed && !formData.projects.includes(trimmed)) { setFormData({ ...formData, projects: [...formData.projects, trimmed] }); setProjectInput(''); } } else if (e.key === 'Backspace' && !projectInput && formData.projects.length > 0) { setFormData({ ...formData, projects: formData.projects.slice(0, -1) }); } }} onBlur={() => { const trimmed = projectInput.trim(); if (trimmed && !formData.projects.includes(trimmed)) { setFormData({ ...formData, projects: [...formData.projects, trimmed] }); setProjectInput(''); } }} className="block w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
-                                                {formData.projects.length > 0 && (
-                                                    <div className="mt-2 flex flex-wrap gap-2">
-                                                        {formData.projects.map((project, idx) => (
-                                                            <span key={idx} className="inline-flex items-center bg-primary dark:bg-dark-primary text-black text-xs font-semibold px-3 py-1 rounded-full">
-                                                                {project}
-                                                                <button type="button" onClick={() => { const newProjects = formData.projects.filter((_, i) => i !== idx); setFormData({ ...formData, projects: newProjects }); }} className="ml-2 text-black hover:text-gray-600 dark:hover:text-dark-text-secondary"><Trash2 size={12} /></button>
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
+  <button type="button" onClick={() => setShowMerleProject(!showMerleProject)} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
+    <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5">
+      <Tag size={16} className="flex-shrink-0" /> Projects
+    </h3>
+    <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
+      {showMerleProject ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+    </div>
+  </button>
+  {!showMerleProject && (
+    <div className="mt-3 pt-3 border-t space-y-3">
+      <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Select project(s)</label>
+      <div className="flex flex-wrap gap-2">
+        <button
+          key="Merle"
+          onClick={() => setShowMerleProject(true)}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${showMerleProject ? 'bg-primary text-gray-900' : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'}`}
+        >
+          Merle
+        </button>
+        <button
+          key="RedRosette"
+          onClick={() => setShowRedRosetteProject(true)}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${showRedRosetteProject ? 'bg-primary text-gray-900' : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'}`}
+        >
+          Red & Rosette
+        </button>
+      </div>
+    </div>
+  )}
+</div>
+
 
                                     {/* Breeder & Keeper */}
                                     <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
