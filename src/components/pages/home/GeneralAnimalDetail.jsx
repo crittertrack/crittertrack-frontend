@@ -23,7 +23,6 @@ import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
-import { fetchAllLittersPublic, fetchPublicLitters } from '../../../utils/littersApi';
 
 // --------------------------------------------------
 // HELPERS

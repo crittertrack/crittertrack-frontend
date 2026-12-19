@@ -34,7 +34,6 @@ import FAQ from './FAQ';
 import Contact from './Contact';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
-import { fetchAllLittersPublic } from '../../../utils/littersApi';
 
 // Navigation menu
 
