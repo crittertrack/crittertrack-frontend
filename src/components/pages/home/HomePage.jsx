@@ -284,7 +284,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
 
             <div className="flex items-center gap-4 mb-3">
               <ThemeToggle />
-              <LanguageSwitcher />
+              <LanguageSwitcher compact />
             </div>
 
             <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider px-4 pt-3 pb-3">
