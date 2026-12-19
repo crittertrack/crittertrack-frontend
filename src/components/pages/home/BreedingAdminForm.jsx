@@ -9,6 +9,7 @@ import breedingAnimalsApi, {
 } from '../../../utils/breedingAnimalsApi';
 
 const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
+const GENDER_OPTIONS = ['All', 'Male', 'Female'];
 
 const ABOUT_OPTIONS = [
   '',
@@ -93,6 +94,7 @@ export default function MorningstarBreedingAdmin() {
   const [selectedAnimal, setSelectedAnimal] = useState(null);
 
   const [selectedProject, setSelectedProject] = useState('All');
+  const [selectedGender, setSelectedGender] = useState('All');
 
   const [formData, setFormData] = useState({
     about: '',
@@ -109,7 +111,7 @@ export default function MorningstarBreedingAdmin() {
   const [notice, setNotice] = useState('');
 
   // Load public breeding animals.
-  // Only Fancy Mouse animals with Breeder status are shown in the grid.
+  // Only Fancy Mouse animals with Breeder status are included.
   useEffect(() => {
     let cancelled = false;
 
@@ -238,18 +240,25 @@ export default function MorningstarBreedingAdmin() {
     setNotice('');
   }, [selectedAnimal]);
 
-  // Filter animals by selected breeding project.
+  // Apply both project and gender filters.
   const filteredAnimals = useMemo(() => {
-    if (selectedProject === 'All') {
-      return animals;
-    }
+    return animals.filter((animal) => {
+      const matchesProject =
+        selectedProject === 'All' ||
+        (Array.isArray(animal.projects) &&
+          animal.projects.includes(selectedProject));
 
-    return animals.filter((animal) =>
-      Array.isArray(animal.projects)
-        ? animal.projects.includes(selectedProject)
-        : false
-    );
-  }, [animals, selectedProject]);
+      const gender = String(
+        animal.gender ?? animal.sex ?? ''
+      ).trim().toLowerCase();
+
+      const matchesGender =
+        selectedGender === 'All' ||
+        gender === selectedGender.toLowerCase();
+
+      return matchesProject && matchesGender;
+    });
+  }, [animals, selectedProject, selectedGender]);
 
   const updateField = (field, value) => {
     setFormData((previous) => ({
@@ -337,6 +346,25 @@ export default function MorningstarBreedingAdmin() {
           </p>
         </div>
 
+        {/* Gender filters */}
+        <div className="flex flex-wrap gap-2 mb-3">
+          {GENDER_OPTIONS.map((gender) => (
+            <button
+              key={gender}
+              type="button"
+              onClick={() => setSelectedGender(gender)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+                selectedGender === gender
+                  ? 'bg-primary text-white'
+                  : 'bg-white border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {gender}
+            </button>
+          ))}
+        </div>
+
+        {/* Project filters */}
         <div className="flex flex-wrap gap-2 mb-5">
           {['All', ...PROJECT_OPTIONS].map((project) => (
             <button
