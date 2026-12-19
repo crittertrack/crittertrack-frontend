@@ -289,12 +289,15 @@ export default function BreedingMaleDetail({
       try {
         if (!id_public) throw new Error('No animal ID provided.');
 
+        // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
+        const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
+
         const [allAnimals, litters] = await Promise.all([
           breedingAnimalsApi.fetchAllAnimalsPublic(),
           fetchAllLittersPublic(),
         ]);
 
-        const detail = allAnimals.find(animal => animal.id_public === id_public);
+        const detail = myAnimals.find(animal => animal.id_public === id_public) || allAnimals.find(animal => animal.id_public === id_public);
         if (!detail) {
           if (!cancelled) setMale(null);
           return;
