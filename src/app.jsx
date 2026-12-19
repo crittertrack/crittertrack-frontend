@@ -2692,6 +2692,7 @@ if (!isPublicRoute) {
             <main className="w-full flex-grow max-w-7xl">
                 <AppRoutes
                   authToken={authToken}
+                  setAuthToken={setAuthToken}
                   userProfile={userProfile}
                   setUserProfile={setUserProfile}
                   fetchUserProfile={fetchUserProfile}

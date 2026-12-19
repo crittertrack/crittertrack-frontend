@@ -186,7 +186,7 @@ function HomeContent() {
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ setAuthToken, fetchUserProfile }) {
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
 
   const location = useLocation();
@@ -238,12 +238,12 @@ export default function HomePage() {
     PageComponent = BreedingMaleDetail;
     // Extract ID from /animal/male/CTC2649
     const id = activePage.replace('/animal/male/', '');
-    routeParams = { id_public: id };
+    routeParams = { id_public: id, setAuthToken, fetchUserProfile };
   } else if (activePage.startsWith('/animal/female/')) {
     PageComponent = BreedingFemaleDetail;
     // Extract ID from /animal/female/CTC2649
     const id = activePage.replace('/animal/female/', '');
-    routeParams = { id_public: id };
+    routeParams = { id_public: id, setAuthToken, fetchUserProfile };
   } else if (activePage.startsWith('/animal/')) {
     PageComponent = GeneralAnimalDetail;
     // Extract ID from /animal/CTC2649
