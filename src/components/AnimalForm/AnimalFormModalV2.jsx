@@ -302,9 +302,8 @@ const ParentSearchModal = ({
     const [loadingLocal, setLoadingLocal] = useState(false);
     const [loadingGlobal, setLoadingGlobal] = useState(false);
 
-const [scope, setScope] = useState('both'); // 'local' | 'global' | 'both'
+const [scope, setScope] = useState('both');
 
-// Track which projects are selected for this animal
 const [selectedProjects, setSelectedProjects] = useState([]);
 
 // Toggle a project selection and persist to formData.projects
@@ -485,7 +484,6 @@ const toggleProject = (project) => {
                     </button>
                 </div>
             </div>
-        </div>
     );
 };
 
