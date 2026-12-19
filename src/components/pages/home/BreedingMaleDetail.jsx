@@ -506,7 +506,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               {photos.length > 1 && (
                 <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
                   {photos.map((photo, index) => (
-                    <button key={`${photo}-${index}`} type="button" onClick={() => setActivePhoto(photo)} aria-label={`View photograph ${index + 1}`} className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${mainPhoto === photo ? 'border-accent' : 'border-transparent'}`}>
+                    <button key={`${photo}-${index}`} type="button" onClick={() => setActivePhoto(photo)} aria-label={`View photograph ${index + 1}`} className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${mainPhoto === photo ? 'border-primary' : 'border-transparent'}`}>
                       <img src={photo} alt={`${displayName} photograph ${index + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}

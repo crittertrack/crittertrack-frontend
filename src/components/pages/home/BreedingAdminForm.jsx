@@ -99,8 +99,12 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
     );
   }
   
-  // Only the CTU2 breeder (creatorId = 'CTU2') can access the edit form
-  if (userProfile && userProfile.creatorId !== 'CTU2') {
+  // CTU2 breeder validation - use id_public field from user profile
+  // The userProfile comes from /users/profile API and uses id_public
+  const creatorId = userProfile?.id_public || '';
+  const isCTU2Breeder = creatorId === 'CTU2' || creatorId === 'ctu2';
+  
+  if (!isCTU2Breeder) {
     return (
       <div className="max-w-6xl mx-auto p-4 sm:p-6">
         <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
