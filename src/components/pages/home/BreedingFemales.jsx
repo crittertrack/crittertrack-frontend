@@ -8,11 +8,10 @@ import {
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
-import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import apiClient from '../../../utils/apiClient';
 
 // Fixed breeder identity: Mousery Morningstar (CTU2).
-const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
-
+const FIXED_CREATOR_ID = 'CTU2';
 
 // --------------------------------------------------
 // REUSABLE COMPONENTS
@@ -39,7 +38,6 @@ function AnimalImage({ image, name, className = '' }) {
   );
 }
 
-
 // --------------------------------------------------
 // MAIN PAGE
 // --------------------------------------------------
@@ -52,9 +50,8 @@ export default function BreedingFemales() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-
   // ------------------------------------------------
-  // FETCH PUBLIC BREEDING ANIMALS
+  // FETCH PUBLIC ANIMALS
   // ------------------------------------------------
 
   useEffect(() => {
@@ -65,53 +62,29 @@ export default function BreedingFemales() {
       setError(null);
 
       try {
-        // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
-        const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
+        const response = await apiClient.get(
+          `/public/animals/${FIXED_CREATOR_ID}`
+        );
 
         if (!cancelled) {
+          const publicAnimals = Array.isArray(response.data)
+            ? response.data
+            : [];
+
           setAnimals(
-            Array.isArray(myAnimals)
-              ? myAnimals.map((a) => ({ ...a, gender: a.gender ?? a.sex }))
-              : []
+            publicAnimals.map((animal) => ({
+              ...animal,
+              gender: animal.gender ?? animal.sex,
+            }))
           );
-        }
-
-        // Your animals are now visible — stop loading state immediately
-        if (!cancelled) {
-          setLoading(false);
-        }
-
-        // --- THEN: Background-load remaining pages from public-all for completeness ---
-        // (optional, can be removed if not needed)
-        let page = 1;
-        const limit = 500;
-        let hasMore = true;
-
-        while (hasMore && !cancelled) {
-          const pageData = await breedingAnimalsApi.fetchAllAnimalsPublic({ page, limit });
-
-          if (!cancelled) {
-            const animals = Array.isArray(pageData) ? pageData : [];
-            // Only append animals that aren't already in state (dedupe by id_public)
-            setAnimals((prev) => {
-              const existingIds = new Set(prev.map(a => a.id_public).filter(Boolean));
-              const newAnimals = animals
-                .filter(a => a.id_public && !existingIds.has(a.id_public))
-                .map(a => ({ ...a, gender: a.gender ?? a.sex }));
-              return [...prev, ...newAnimals];
-            });
-
-            if (animals.length < limit) {
-              hasMore = false;
-            } else {
-              page++;
-            }
-          }
         }
       } catch (err) {
         if (!cancelled) {
           setError('Failed to load breeding females.');
-          console.error('[BreedingFemales] Error fetching animals:', err);
+          console.error(
+            '[BreedingFemales] Error fetching animals:',
+            err
+          );
         }
       } finally {
         if (!cancelled) {
@@ -127,26 +100,27 @@ export default function BreedingFemales() {
     };
   }, []);
 
-
   // ------------------------------------------------
-  // FILTER MALES
+  // FILTER FEMALES
   // ------------------------------------------------
 
-  const filteredAnimals = animals.filter(
+  const breederAnimals = animals.filter(
     (animal) =>
-      animal.creatorId_public === FIXED_CREATOR_ID &&
-      animal.isOwned !== false &&
       animal.status === 'Breeder' &&
+      animal.isOwned !== false
+  );
+
+  const females = breederAnimals.filter(
+    (animal) =>
       (animal.gender ?? animal.sex) === 'Female'
   );
 
   const projectFilteredAnimals =
     selectedProject === 'All'
-      ? filteredAnimals
-      : filteredAnimals.filter((animal) =>
+      ? females
+      : females.filter((animal) =>
           (animal.projects || []).includes(selectedProject)
         );
-
 
   // ------------------------------------------------
   // OPEN ANIMAL DETAIL PAGE
@@ -164,7 +138,6 @@ export default function BreedingFemales() {
     navigate(`/animal/female/${female.id_public}`);
   };
 
-
   // ------------------------------------------------
   // BREEDING FEMALES GALLERY
   // ------------------------------------------------
@@ -172,7 +145,6 @@ export default function BreedingFemales() {
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
       <div className="max-w-4xl mx-auto">
-
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
 
           <nav className="mb-5">
@@ -194,7 +166,6 @@ export default function BreedingFemales() {
             animal to learn more about her, her background and her contribution
             to my breeding projects.
           </p>
-
 
           {/* Project filters */}
           <div className="mb-7">
@@ -219,7 +190,6 @@ export default function BreedingFemales() {
             </div>
           </div>
 
-
           {/* Loading, errors and gallery */}
           {loading ? (
             <div className="text-center py-12 text-gray-500 dark:text-dark-text-secondary">
@@ -239,7 +209,6 @@ export default function BreedingFemales() {
 
               {projectFilteredAnimals.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5">
-
                   {projectFilteredAnimals.map((female) => (
                     <button
                       key={female.id_public}
@@ -284,7 +253,6 @@ export default function BreedingFemales() {
                       </div>
                     </button>
                   ))}
-
                 </div>
               ) : (
                 <div className="text-center py-12">

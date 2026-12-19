@@ -40,7 +40,7 @@ const HomePage = lazy(() => import('./components/pages/home/HomePage'));
 
 // Mousery Morningstar public home pages (lazy-loaded)
 const AboutMePage = lazy(() => import('./components/pages/home/AboutMe'));
-const BreedingAdminFormPage = lazy(() => import('./components/pages/home/BreedingAdminForm'));
+
 const AdoptionProcessPage = lazy(() => import('./components/pages/home/AdoptionProcess'));
 const BreedingObjectivesPage = lazy(() => import('./components/pages/home/BreedingObjectives'));
 const BreedingLinesPage = lazy(() => import('./components/pages/home/BreedingLines'));
@@ -805,7 +805,7 @@ export function AppRoutes({
           <Route path="/ready-for-adoption" element={<HomePage />} />
           <Route path="/available-for-reservation" element={<HomePage />} />
           <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
-          <Route path="/breeding-admin" element={<BreedingAdminFormPage authToken={authToken} userProfile={userProfile} />} />
+
           <Route path="/about-me" element={<HomePage />} />
           <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
           <Route path="/faq" element={<FAQPage />} />

@@ -186,28 +186,30 @@ export const IdentificationTabContent = ({
     return (
         <div className="space-y-6">
 
-            {/* Projects */}
-            <InfoCard
-                title={t('animalDetail.identification.projects')}
-                icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}
-            >
-                {animal.projects && animal.projects.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                        {animal.projects.map(project => (
-                            <span
-                                key={project}
-                                className="bg-primary dark:bg-dark-primary text-primary-foreground dark:text-dark-text text-xs font-medium px-2 py-1 rounded-full"
-                            >
-                                {project}
-                            </span>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-sm text-gray-400 dark:text-dark-text-muted">
-                        {t('animalDetail.identification.noProjects')}
-                    </p>
-                )}
-            </InfoCard>
+           {/* Projects */}
+{['CTU1', 'CTU2'].includes(userProfile?.id_public) && (
+    <InfoCard
+        title={t('animalDetail.identification.projects')}
+        icon={<Tag size={18} className="text-gray-400 dark:text-dark-text-muted" />}
+    >
+        {animal.projects && animal.projects.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+                {animal.projects.map(project => (
+                    <span
+                        key={project}
+                        className="bg-primary dark:bg-dark-primary text-primary-foreground dark:text-dark-text text-xs font-medium px-2 py-1 rounded-full"
+                    >
+                        {project}
+                    </span>
+                ))}
+            </div>
+        ) : (
+            <p className="text-sm text-gray-400 dark:text-dark-text-muted">
+                {t('animalDetail.identification.noProjects')}
+            </p>
+        )}
+    </InfoCard>
+)}
 
             {/* Identification Numbers */}
             <IdentificationNumbersCard animal={animal} />

@@ -34,7 +34,6 @@ import FAQ from './FAQ';
 import Contact from './Contact';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
-import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import { fetchAllLittersPublic } from '../../../utils/littersApi';
 
 // Navigation menu
@@ -199,11 +198,9 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
     const preload = async () => {
       try {
         // First: your animals immediately (CTU2) – returns ~120 instantly
-        await breedingAnimalsApi.fetchPublicBreedingAnimals(
-          breedingAnimalsApi.FIXED_CREATOR_ID
-        );
+        await fetchPublicBreedingAnimals('CTU2');
         // Then: background load first page of all animals (warm the cache)
-        await breedingAnimalsApi.fetchAllAnimalsPublic({ page: 1, limit: 500 });
+        await fetchAllAnimalsPublic({ page: 1, limit: 500 });
         await fetchAllLittersPublic({ page: 1, limit: 500 });
       } catch (err) {
         // Silent – just warm the cache

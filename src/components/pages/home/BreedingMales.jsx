@@ -7,11 +7,11 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 
+import apiClient from '../../../utils/apiClient';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
-import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 
 // Fixed breeder identity: Mousery Morningstar (CTU2).
-const FIXED_CREATOR_ID = breedingAnimalsApi.FIXED_CREATOR_ID;
+const FIXED_CREATOR_ID = 'CTU2';
 
 
 // --------------------------------------------------
@@ -28,6 +28,7 @@ function AnimalImage({ image, name, className = '' }) {
           src={image}
           alt={name || 'Animal'}
           className="w-full h-full object-cover"
+          loading="lazy"
         />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
@@ -46,72 +47,51 @@ function AnimalImage({ image, name, className = '' }) {
 
 export default function BreedingMales() {
   const [selectedProject, setSelectedProject] = useState('All');
-  const navigate = useNavigate();
-
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const navigate = useNavigate();
+
 
   // ------------------------------------------------
-  // FETCH PUBLIC BREEDING ANIMALS
+  // FETCH PUBLIC ANIMALS
+  // Same endpoint used by PublicProfileView.jsx
   // ------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
 
-    const loadAnimals = async () => {
-      setLoading(true);
-      setError(null);
-
+    const fetchPublicAnimals = async () => {
       try {
-        // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
-        const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
+        setLoading(true);
+        setError(null);
+
+        const response = await apiClient.get(
+          `/public/animals/${FIXED_CREATOR_ID}`
+        );
 
         if (!cancelled) {
+          const fetchedAnimals = Array.isArray(response.data)
+            ? response.data
+            : [];
+
           setAnimals(
-            Array.isArray(myAnimals)
-              ? myAnimals.map((a) => ({ ...a, gender: a.gender ?? a.sex }))
-              : []
+            fetchedAnimals.map((animal) => ({
+              ...animal,
+              gender: animal.gender ?? animal.sex,
+            }))
           );
         }
-
-        // Your animals are now visible — stop loading state immediately
-        if (!cancelled) {
-          setLoading(false);
-        }
-
-        // --- THEN: Background-load remaining pages from public-all for completeness ---
-        // (this no longer blocks the loading spinner)
-        let page = 1;
-        const limit = 500;
-        let hasMore = true;
-
-        while (hasMore && !cancelled) {
-          const pageData = await breedingAnimalsApi.fetchAllAnimalsPublic({ page, limit });
-
-          if (!cancelled) {
-            const animals = Array.isArray(pageData) ? pageData : [];
-            // Only append animals that aren't already in state (dedupe by id_public)
-            setAnimals((prev) => {
-              const existingIds = new Set(prev.map(a => a.id_public).filter(Boolean));
-              const newAnimals = animals
-                .filter(a => a.id_public && !existingIds.has(a.id_public))
-                .map(a => ({ ...a, gender: a.gender ?? a.sex }));
-              return [...prev, ...newAnimals];
-            });
-
-            if (animals.length < limit) {
-              hasMore = false;
-            } else {
-              page++;
-            }
-          }
-        }
       } catch (err) {
+        console.error(
+          '[BreedingMales] Error fetching public animals:',
+          err
+        );
+
         if (!cancelled) {
-          setError('Failed to load breeding males.');
-          console.error('[BreedingMales] Error fetching animals:', err);
+          setAnimals([]);
+          setError('Unable to load breeding males. Please try again later.');
         }
       } finally {
         if (!cancelled) {
@@ -120,7 +100,7 @@ export default function BreedingMales() {
       }
     };
 
-    loadAnimals();
+    fetchPublicAnimals();
 
     return () => {
       cancelled = true;
@@ -129,21 +109,27 @@ export default function BreedingMales() {
 
 
   // ------------------------------------------------
-  // FILTER MALES
+  // FILTER ANIMALS
   // ------------------------------------------------
 
-  const filteredAnimals = animals.filter(
+  // Only owned breeder animals.
+  const breederAnimals = animals.filter(
     (animal) =>
-      animal.creatorId_public === FIXED_CREATOR_ID &&
-      animal.isOwned !== false &&
       animal.status === 'Breeder' &&
+      animal.isOwned !== false
+  );
+
+  // Only males.
+  const males = breederAnimals.filter(
+    (animal) =>
       (animal.gender ?? animal.sex) === 'Male'
   );
 
+  // Apply selected project filter.
   const projectFilteredAnimals =
     selectedProject === 'All'
-      ? filteredAnimals
-      : filteredAnimals.filter((animal) =>
+      ? males
+      : males.filter((animal) =>
           (animal.projects || []).includes(selectedProject)
         );
 

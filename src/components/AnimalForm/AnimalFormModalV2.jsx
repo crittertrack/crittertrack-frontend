@@ -1502,7 +1502,7 @@ const AnimalFormModalV2 = ({
     tabs: tabsOverride
 }) => {
     const { t } = useTranslation();
-    const canSeeProjects = ['CTU1', 'CTU2', 'CTU8'].includes(userProfile?.id_public);
+    const canSeeProjects = ['CTU1', 'CTU2'].includes(userProfile?.id_public);
     const editTitleMatch = formTitle.match(/^Edit (.*?)( \(Admin\))?$/);
     const siblingTitleMatch = formTitle.match(/^Add Sibling \((.*)\)(?: — (\d+) added)?$/);
     const localizedFormTitle = formTitle === 'Create New Animal'
