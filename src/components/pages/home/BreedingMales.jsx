@@ -65,25 +65,42 @@ export default function BreedingMales() {
       setError(null);
 
       try {
-        const page1 = await breedingAnimalsApi.fetchAllAnimalsPublic({ page: 1, limit: 500 });
+        // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
+        const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
 
         if (!cancelled) {
           setAnimals(
-            Array.isArray(page1)
-              ? page1.map((a) => ({ ...a, gender: a.gender ?? a.sex }))
+            Array.isArray(myAnimals)
+              ? myAnimals.map((a) => ({ ...a, gender: a.gender ?? a.sex }))
               : []
           );
         }
 
-        // --- THEN LOAD REMAINING PAGES ---
-        const page2 = await breedingAnimalsApi.fetchAllAnimalsPublic({ page: 2, limit: 500 });
+        // --- THEN: Background-load remaining pages from public-all for completeness ---
+        let page = 1;
+        const limit = 500;
+        let hasMore = true;
 
-        if (!cancelled) {
-          setAnimals((prev) =>
-            Array.isArray(page2)
-              ? [...prev, ...page2.map((a) => ({ ...a, gender: a.gender ?? a.sex }))]
-              : [...prev, ...(Array.isArray(page2) ? page2.map((a) => ({ ...a, gender: a.gender ?? a.sex })) : [])]
-          );
+        while (hasMore && !cancelled) {
+          const pageData = await breedingAnimalsApi.fetchAllAnimalsPublic({ page, limit });
+
+          if (!cancelled) {
+            const animals = Array.isArray(pageData) ? pageData : [];
+            // Only append animals that aren't already in state (dedupe by id_public)
+            setAnimals((prev) => {
+              const existingIds = new Set(prev.map(a => a.id_public).filter(Boolean));
+              const newAnimals = animals
+                .filter(a => a.id_public && !existingIds.has(a.id_public))
+                .map(a => ({ ...a, gender: a.gender ?? a.sex }));
+              return [...prev, ...newAnimals];
+            });
+
+            if (animals.length < limit) {
+              hasMore = false;
+            } else {
+              page++;
+            }
+          }
         }
       } catch (err) {
         if (!cancelled) {
