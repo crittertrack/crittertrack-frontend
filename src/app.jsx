@@ -91,6 +91,7 @@ const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const HomePage = lazy(() => import('./components/pages/home/HomePage'));
+const BreedingAdminFormPage = lazy(() => import('./components/pages/home/BreedingAdminForm'));
 const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidelines'));
 const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
@@ -2915,6 +2916,7 @@ const AppRouter = () => {
                         <Route path="/ready-for-adoption" element={<HomePage />} />
                         <Route path="/available-for-reservation" element={<HomePage />} />
                         <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
+                        <Route path="/breeding-admin" element={<BreedingAdminFormPage />} />
                         <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
                         <Route path="/faq" element={<FAQPage />} />
                         <Route path="/contact" element={<ContactPage />} />
