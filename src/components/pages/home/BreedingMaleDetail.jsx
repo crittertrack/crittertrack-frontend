@@ -69,14 +69,10 @@ async function fetchPublicAnimalById(idPublic) {
   if (!idPublic) return null;
 
   const response = await apiClient.get(
-    `/public/global/animals?id_public=${encodeURIComponent(idPublic)}`
+    `/public/animal/${encodeURIComponent(idPublic)}`
   );
 
-  const animals = unwrapPublicList(response.data);
-
-  return animals.find(animal => animal?.id_public === idPublic) ||
-    animals[0] ||
-    null;
+  return response.data?.animal || response.data || null;
 }
 
 async function fetchPublicBreedingLitters() {
