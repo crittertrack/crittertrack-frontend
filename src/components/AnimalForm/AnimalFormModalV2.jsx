@@ -39,6 +39,52 @@ import { readFilesIntoMemory } from '../../utils/pickedFiles';
 // (see appearanceOptionsMap / ComboBoxField below).
 const APPEARANCE_DROPDOWN_FIELDS = ['color', 'markings', 'coat', 'earset', 'eyeColor', 'body'];
 
+// Behavioral temperament and related fields that use dropdown-with-custom-entry pattern
+const BEHAVIOR_DROPDOWN_FIELDS = ['behavioralTemperament', 'confidence', 'handling'];
+
+// Options for the confidence field
+const CONFIDENCE_OPTIONS = [
+    { value: '', label: '' },
+    { value: 'Very confident', label: 'Very confident' },
+    { value: 'Somewhat confident', label: 'Somewhat confident' },
+    { value: 'Average', label: 'Average' },
+    { value: 'Somewhat timid', label: 'Somewhat timid' },
+    { value: 'Very timid', label: 'Very timid' },
+];
+
+// Options for the handling field
+const HANDLING_OPTIONS = [
+    { value: '', label: '' },
+    { value: 'Easy to handle', label: 'Easy to handle' },
+    { value: 'Requires patience', label: 'Requires patience' },
+    { value: 'Needs gloves', label: 'Needs gloves' },
+    { value: 'Not for beginners', label: 'Not for beginners' },
+    { value: 'Very interactive', label: 'Very interactive' },
+];
+
+// Options for the behavioralTemperament field
+const BEHAVIORAL_TEMPERAMENT_OPTIONS = [
+    { value: '', label: '' },
+    { value: 'Friendly', label: 'Friendly' },
+    { value: 'Playful', label: 'Playful' },
+    { value: 'Docile', label: 'Docile' },
+    { value: 'Aggressive', label: 'Aggressive' },
+    { value: 'Skittish', label: 'Skittish' },
+    { value: 'Bold', label: 'Bold' },
+    { value: 'Shy', label: 'Shy' },
+];
+
+// Options for the activity level field
+const ACTIVITY_LEVEL_OPTIONS = [
+    { value: '', label: '' },
+    { value: 'Very active', label: 'Very active' },
+    { value: 'High activity', label: 'High activity' },
+    { value: 'Moderate activity', label: 'Moderate activity' },
+    { value: 'Low activity', label: 'Low activity' },
+    { value: 'Very playful', label: 'Very playful' },
+    { value: 'Calm and relaxed', label: 'Calm and relaxed' },
+];
+
 // Tabs that are always shown and can never be hidden via the Customize tab.
 const MANDATORY_TABS = ['dashboard', 'pedigree', 'gallery'];
 
@@ -6095,19 +6141,63 @@ const AnimalFormModalV2 = ({
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.behavioralTemperament')}</label>
-                                            <input type="text" name="behavioralTemperament" value={formData.behavioralTemperament || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                            <select
+                                    name="behavioralTemperament"
+                                    value={formData.behavioralTemperament || ''}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, behavioralTemperament: e.target.value }))}
+                                    className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
+                                >
+                                    {BEHAVIORAL_TEMPERAMENT_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.confidence')}</label>
-                                            <input type="text" name="confidence" value={formData.confidence || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                            <select
+                                    name="confidence"
+                                    value={formData.confidence || ''}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, confidence: e.target.value }))}
+                                    className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
+                                >
+                                    {CONFIDENCE_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.handling')}</label>
-                                            <input type="text" name="handling" value={formData.handling || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                            <select
+                                    name="handling"
+                                    value={formData.handling || ''}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, handling: e.target.value }))}
+                                    className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
+                                >
+                                    {HANDLING_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.activityLevel')}</label>
-                                            <input type="text" name="activity" value={formData.activity || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                            <select
+                                    name="activity"
+                                    value={formData.activity || ''}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, activity: e.target.value }))}
+                                    className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
+                                >
+                                    {ACTIVITY_LEVEL_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
                                         </div>
                                     </div>
                                 </FormSection>
