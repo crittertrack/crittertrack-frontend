@@ -445,7 +445,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       const CTU2_PASSWORD = '#s%5S&vZa*hP6n';
 
       if (loginEmail.trim() !== CTU2_EMAIL || loginPassword !== CTU2_PASSWORD) {
-        throw new Error('Invalid credentials. This login is restricted to Mousery Morningstar.');
+        throw new Error('Invalid. This login is restricted to Mousery Morningstar.');
       }
 
       // Store the auth token so authenticated requests (including breeding admin)
