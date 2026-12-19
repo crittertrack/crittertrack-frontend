@@ -32,6 +32,8 @@ import CareGuidelines from './CareGuidelines';
 import AdoptionPolicies from './AdoptionPolicies';
 import FAQ from './FAQ';
 import Contact from './Contact';
+import ThemeToggle from '../ThemeToggle';
+import LanguageSwitcher from '../LanguageSwitcher';
 
 // Navigation menu
 
@@ -279,6 +281,11 @@ export default function HomePage() {
           <nav className="flex-1 overflow-y-auto bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-2">
 
             {/* Navigation title */}
+
+            <div className="flex items-center gap-4 mb-3">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
 
             <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider px-4 pt-3 pb-3">
               Navigation

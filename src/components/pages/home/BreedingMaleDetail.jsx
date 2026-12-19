@@ -224,7 +224,7 @@ function EmptyMessage({ children = 'No information has been added yet.' }) {
 
 function ProfileSection({ icon, title, children, className = '' }) {
   return (
-    <section className={`rounded-2xl border-2 border-accent dark:border-accent/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border-2 border-primary dark:border-primary/70 bg-white dark:bg-dark-card-bg shadow-sm p-5 sm:p-6 ${className}`}>
       <SectionHeading icon={icon}>{title}</SectionHeading>
       {children}
     </section>
@@ -583,7 +583,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
               <button
   type="button"
   onClick={() => window.open(`https://www.crittertrack.net/animal/${male.id_public}`, '_blank', 'noopener,noreferrer')}
-  className="mt-4 px-3 py-1.5 rounded-md bg-accent text-black hover:bg-primary/90 text-sm font-medium transition-colors"
+  className="mt-4 px-3 py-1.5 rounded-md bg-primary text-black hover:bg-primary/90 text-sm font-medium transition-colors"
 >
   See full profile
 </button>
