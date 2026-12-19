@@ -99,10 +99,28 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
     );
   }
   
-  // CTU2 breeder validation - use id_public field from user profile
-  // The userProfile comes from /users/profile API and uses id_public
-  const creatorId = userProfile?.id_public || '';
-  const isCTU2Breeder = creatorId === 'CTU2' || creatorId === 'ctu2';
+  // CTU2 breeder validation - CTU2 is a unique user ID
+  // Check userProfile fields for CTU2 identifier
+  // CTU2, CTU7, CTU46, CTU320 are all unique user IDs
+  const userId = userProfile?.id || userProfile?.userId || '';
+  const idPublic = userProfile?.id_public || '';
+  const creatorId = userProfile?.creatorId || '';
+  const email = userProfile?.email || '';
+  
+  // CTU2 is this specific user's unique ID
+  // Check all possible fields for CTU2 match
+  const isCTU2ById = userId === 'CTU2' || userId === 'ctu2';
+  const isCTU2ByIdPublic = idPublic === 'CTU2' || idPublic === 'ctu2';
+  const isCTU2ByCreatorId = creatorId === 'CTU2' || creatorId === 'ctu2';
+  
+  // User mouserymorningstar@gmail.com has CTU2 as their unique ID
+  const isCTU2ThisUser = isCTU2ById || isCTU2ByIdPublic || isCTU2ByCreatorId;
+  
+  // User mouserymorningstar@gmail.com is the CTU2 breeder
+  // Check exact email match for verification (not substring to avoid false positives)
+  const isCTU2Email = email === 'mouserymorningstar@gmail.com';
+  
+  const isCTU2Breeder = isCTU2ThisUser || isCTU2Email;
   
   if (!isCTU2Breeder) {
     return (
