@@ -34,6 +34,7 @@ import FAQ from './FAQ';
 import Contact from './Contact';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
+import apiClient from '../../../utils/apiClient';
 
 // Navigation menu
 
@@ -189,27 +190,20 @@ function HomeContent() {
 export default function HomePage({ setAuthToken, fetchUserProfile }) {
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
 
-  // Preload breeding animal data on home screen visit so that subsequent
-  // navigation to /breeding-males or /breeding-females resolves from
-  // browser cache (Cache-Control: max-age=300) instead of re-requesting.
+  // Preload public Mousery Morningstar animals and litters.
   useEffect(() => {
-    let cancelled = false;
     const preload = async () => {
       try {
-        // First: your animals immediately (CTU2) – returns ~120 instantly
-        await fetchPublicBreedingAnimals('CTU2');
-        // Then: background load first page of all animals (warm the cache)
-        await fetchAllAnimalsPublic({ page: 1, limit: 500 });
-        await fetchAllLittersPublic({ page: 1, limit: 500 });
+        await Promise.all([
+          apiClient.get('/public/animals/CTU2'),
+          apiClient.get('/public/litters/user/CTU2'),
+        ]);
       } catch (err) {
-        // Silent – just warm the cache
-        console.warn('[HomePage] preload failed', err);
-      } finally {
-        cancelled = true;
+        console.warn('[HomePage] Public data preload failed:', err);
       }
     };
-    preload();
-    return () => { cancelled = true; };
+
+     preload();
   }, []);
 
   const location = useLocation();
@@ -217,18 +211,17 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
 
   // Determine the active Morningstar page from the current URL.
 
+ 
   const currentPath = location.pathname.replace(/\/+$/, '') || '/';
 
   const activePage = currentPath;
 
   // Generate URLs within the Morningstar section.
-  // Hostname-based separation: no /morningstar prefix anymore — paths map directly
-  // onto routes on mouserymorningstar.crittertrack.net.
   const getMorningstarUrl = (path) => path;
 
   // Toggle only the selected dropdown.
 
-  const toggleDropdown = (id) => {
+   const toggleDropdown = (id) => {
     setOpenDropdowns((prev) => {
       const next = new Set(prev);
 
@@ -242,7 +235,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
     });
   };
 
-  // Navigate to a page and close all dropdowns.
+ // Navigate to a page and close all dropdowns.
 
   const navigateTo = (href) => {
     navigate(getMorningstarUrl(href));
@@ -251,25 +244,22 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
 
   // Select the correct page component.
   // Handle dynamic animal detail routes with URL parameters
-  
+
   let PageComponent;
   let routeParams = {};
   
-  if (activePage === '/') {
+   if (activePage === '/') {
     PageComponent = HomeContent;
   } else if (activePage.startsWith('/animal/male/')) {
     PageComponent = BreedingMaleDetail;
-    // Extract ID from /animal/male/CTC2649
     const id = activePage.replace('/animal/male/', '');
     routeParams = { id_public: id, setAuthToken, fetchUserProfile };
   } else if (activePage.startsWith('/animal/female/')) {
     PageComponent = BreedingFemaleDetail;
-    // Extract ID from /animal/female/CTC2649
     const id = activePage.replace('/animal/female/', '');
     routeParams = { id_public: id, setAuthToken, fetchUserProfile };
   } else if (activePage.startsWith('/animal/')) {
     PageComponent = GeneralAnimalDetail;
-    // Extract ID from /animal/CTC2649
     const id = activePage.replace('/animal/', '');
     routeParams = { id_public: id };
   } else {
