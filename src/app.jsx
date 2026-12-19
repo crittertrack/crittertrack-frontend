@@ -91,7 +91,6 @@ const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const HomePage = lazy(() => import('./components/pages/home/HomePage'));
-const BreedingAdminFormPage = lazy(() => import('./components/pages/home/BreedingAdminForm'));
 const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidelines'));
 const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
