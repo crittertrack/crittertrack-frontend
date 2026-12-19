@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
-import { ArrowLeft, PawPrint, Loader2, Info, CheckCircle, X } from 'lucide-react';
+import { ArrowLeft, PawPrint, Loader2, Info, CheckCircle, X, Save } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi, {
