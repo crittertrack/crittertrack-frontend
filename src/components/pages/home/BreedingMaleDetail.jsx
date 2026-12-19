@@ -231,12 +231,43 @@ function ProfileSection({ icon, title, children, className = '' }) {
   );
 }
 
-export default function BreedingMaleDetail({ id_public: propIdPublic }) {
+export default function BreedingMaleDetail({
+  id_public: propIdPublic,
+  setAuthToken,
+  fetchUserProfile,
+  showModalMessage = () => {},
+}) {
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
+  const handleLoginSuccess = async (token, keepSignedIn) => {
+    try {
+      if (!token) {
+        showModalMessage('Login failed. No authentication token was received.');
+        return;
+      }
+
+      if (typeof setAuthToken !== 'function') {
+        showModalMessage('Authentication could not be updated. Please try again.');
+        return;
+      }
+
+      localStorage.setItem('authToken', token);
+      setAuthToken(token);
+
+      if (typeof fetchUserProfile === 'function') {
+        await fetchUserProfile(token);
+      }
+
+      setShowLoginModal(false);
+      navigate(`/breeding-admin?animalId=${encodeURIComponent(id_public)}`);
+    } catch (error) {
+      console.error('[BreedingMaleDetail] Login error:', error);
+      showModalMessage('Something went wrong while opening the breeding form.');
+    }
+  };
   const [male, setMale] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
@@ -245,11 +276,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [lastLitterDate, setLastLitterDate] = useState(null);
   const [totalLitters, setTotalLitters] = useState(0);
 
-  // Called after a successful login from the Edit Info modal.
-  const handleLoginSuccess = () => {
-    navigate('/breeding-admin');
-    setShowLoginModal(false);
-  };
+  
 
   useEffect(() => {
     let cancelled = false;
@@ -417,7 +444,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     resolveOwnerName();
     return () => { cancelled = true; };
   }, [male]);
-  
+
 
   if (loading) {
     return (
@@ -495,6 +522,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           {showLoginModal && (
             <AuthView
               onLoginSuccess={handleLoginSuccess}
+              showModalMessage={showModalMessage}
               isRegister={false}
               userCount="..."
             />
@@ -539,7 +567,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
                 {birthDate && <div className="flex items-center gap-3"><CalendarDays size={17} className="text-primary shrink-0" /><div><span className="font-semibold">Birthdate & Age</span><p>{birthDate}{!isDeadStatus(male.status) && age && ` ~ ${age}`}</p>{isDeadStatus(male.status) && <span className="text-primary text-xs">Deceased</span>}</div></div>}
                 {breederName && <div className="flex items-start gap-3"><Sprout size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Bred By</span><p>{breederName}</p></div></div>}
                 {ownerName && !isDeadStatus(male.status) && <div className="flex items-start gap-3"><House size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Owned By</span><p>{ownerName}</p></div></div>}
-                {male.breederAssignedId && <div className="flex items-start gap-3"><ScanBarcode size={17} className="text-primary shrink-0 mt-0.5" /><div><span className="font-semibold">Identification</span><p>{male.breederAssignedId}</p></div></div>}
+                {male.breederAssignedId && <div className="flex items-start gap-3"><ScanBarcode size={17} className="text-primary  shrink-0 mt-0.5" /><div><span className="font-semibold">Identification</span><p>{male.breederAssignedId}</p></div></div>}
               </div>
             </div>
           </div>
@@ -639,5 +667,4 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       </div>
     </div>
   );
-
 }

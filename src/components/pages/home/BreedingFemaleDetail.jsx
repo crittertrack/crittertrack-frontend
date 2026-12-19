@@ -231,12 +231,43 @@ function ProfileSection({ icon, title, children, className = '' }) {
   );
 }
 
-export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
+export default function BreedingFemaleDetail({
+  id_public: propIdPublic,
+  setAuthToken,
+  fetchUserProfile,
+  showModalMessage = () => {},
+}) {
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
+  const handleLoginSuccess = async (token, keepSignedIn) => {
+    try {
+      if (!token) {
+        showModalMessage('Login failed. No authentication token was received.');
+        return;
+      }
+
+      if (typeof setAuthToken !== 'function') {
+        showModalMessage('Authentication could not be updated. Please try again.');
+        return;
+      }
+
+      localStorage.setItem('authToken', token);
+      setAuthToken(token);
+
+      if (typeof fetchUserProfile === 'function') {
+        await fetchUserProfile(token);
+      }
+
+      setShowLoginModal(false);
+      navigate(`/breeding-admin?animalId=${encodeURIComponent(id_public)}`);
+    } catch (error) {
+      console.error('[BreedingFemaleDetail] Login error:', error);
+      showModalMessage('Something went wrong while opening the breeding form.');
+    }
+  };
   const [female, setFemale] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(null);
@@ -636,12 +667,4 @@ export default function BreedingFemaleDetail({ id_public: propIdPublic }) {
       </div>
     </div>
   );
-
-  const handleLoginSuccess = (token) => {
-    // Check if user is CTU2 by comparing creatorId
-    // For now, navigate to breeding admin - the backend will handle authorization
-    // The FIXED_CREATOR_ID = 'CTU2' is defined at the top of this file
-    navigate('/breeding-admin');
-    setShowLoginModal(false);
-  };
 }
