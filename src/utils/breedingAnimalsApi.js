@@ -72,13 +72,16 @@ export const fetchAnimalAllFields = async (idPublic) => {
   return animals[0] || null;
 };
 
-// **NEW**: Fetch ALL animals from the database without authentication.
+// **NEW**: Fetch public breeding animals (paginated).
 // This endpoint is specifically for breeding galleries (breeding males, breeding females,
 // offspring, and litters) that need to display data publicly without requiring user login.
 // Uses raw axios (NOT apiClient) to avoid adding auth headers.
 // The backend route is at /api/public/animals/public-all (mounted under /api/public in index.js)
-export const fetchAllAnimalsPublic = async () => {
-  const res = await axios.get(`${API_BASE_URL}/public/animals/public-all`);
+// Supports pagination via ?page=N&limit=M (default limit=500, max 500).
+export const fetchAllAnimalsPublic = async ({ page = 1, limit = 500 } = {}) => {
+  const res = await axios.get(
+    `${API_BASE_URL}/public/animals/public-all?page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`
+  );
   return unwrapList(res.data);
 }
 export default {

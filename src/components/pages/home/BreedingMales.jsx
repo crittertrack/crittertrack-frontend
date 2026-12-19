@@ -65,17 +65,24 @@ export default function BreedingMales() {
       setError(null);
 
       try {
-        const result =
-          await breedingAnimalsApi.fetchAllAnimalsPublic();
+        const page1 = await breedingAnimalsApi.fetchAllAnimalsPublic({ page: 1, limit: 500 });
 
         if (!cancelled) {
           setAnimals(
-            Array.isArray(result)
-              ? result.map((a) => ({
-                  ...a,
-                  gender: a.gender ?? a.sex,
-                }))
+            Array.isArray(page1)
+              ? page1.map((a) => ({ ...a, gender: a.gender ?? a.sex }))
               : []
+          );
+        }
+
+        // --- THEN LOAD REMAINING PAGES ---
+        const page2 = await breedingAnimalsApi.fetchAllAnimalsPublic({ page: 2, limit: 500 });
+
+        if (!cancelled) {
+          setAnimals((prev) =>
+            Array.isArray(page2)
+              ? [...prev, ...page2.map((a) => ({ ...a, gender: a.gender ?? a.sex }))]
+              : [...prev, ...(Array.isArray(page2) ? page2.map((a) => ({ ...a, gender: a.gender ?? a.sex })) : [])]
           );
         }
       } catch (err) {

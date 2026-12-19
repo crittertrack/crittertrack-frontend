@@ -30,11 +30,14 @@ const unwrapList = (payload) => {
   return [payload];
 };
 
-// **NEW**: Fetch all public litters from the database without authentication.
+// **NEW**: Fetch public litters from the database without authentication (paginated).
 // Uses raw axios (NOT apiClient) to avoid adding auth headers.
 // The backend route is at /api/public/litters/public-all (mounted under /api/public in index.js)
-export const fetchAllLittersPublic = async () => {
-  const res = await axios.get(`${API_BASE_URL}/public/litters/public-all`);
+// Supports pagination via ?page=N&limit=M (default limit=500, max 500).
+export const fetchAllLittersPublic = async ({ page = 1, limit = 500 } = {}) => {
+  const res = await axios.get(
+    `${API_BASE_URL}/public/litters/public-all?page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`
+  );
   return unwrapList(res.data);
 };
 
