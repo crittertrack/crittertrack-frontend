@@ -32,7 +32,7 @@ import { API_BASE_URL } from '../../../utils/apiConfig';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import { fetchAllLittersPublic } from '../../../utils/littersApi';
-import AuthView from '../Auth/AuthView';
+import AuthView from '../../Auth/AuthView';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
