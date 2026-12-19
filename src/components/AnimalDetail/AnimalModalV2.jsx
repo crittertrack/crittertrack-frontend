@@ -2492,7 +2492,6 @@ useEffect(() => {
             </div>
         );
     })()}
-                                                    <InfoItem compact label={t('animalForm.about')} value={animal.about || t('animalForm.notAvailable')} />
 </InfoCard>
 <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700/60">
                                 <button

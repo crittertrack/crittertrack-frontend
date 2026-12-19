@@ -6090,6 +6090,29 @@ const AnimalFormModalV2 = ({
                         )}
                         {activeTab === 'behavior' && (
                             <div className="space-y-4">
+                                {!isSectionHidden('behavior', 'quickAssessment') && (
+                                <FormSection title={t('animalDetail.behavior.quickAssessment')} icon={<Activity size={16} />}>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.behavioralTemperament')}</label>
+                                            <input type="text" name="behavioralTemperament" value={formData.behavioralTemperament || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.confidence')}</label>
+                                            <input type="text" name="confidence" value={formData.confidence || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.handling')}</label>
+                                            <input type="text" name="handling" value={formData.handling || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.activityLevel')}</label>
+                                            <input type="text" name="activity" value={formData.activity || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
+                                        </div>
+                                    </div>
+                                </FormSection>
+                                )}
+
                                 {!isSectionHidden('behavior', 'behaviorTemperament') && (
                                 <FormSection title={t('animalDetail.behavior.temperamentAndSocial')} icon={<MessageSquare size={16} />} initiallyOpen>
                                     <div><label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.behavior.temperament')}</label><input type="text" name="temperament" value={formData.temperament} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.care.placeholders.temperament')} /></div>
@@ -6210,28 +6233,6 @@ const AnimalFormModalV2 = ({
                                 </FormSection>
                                 )}
 
-                                {!isSectionHidden('behavior', 'quickAssessment') && (
-                                <FormSection title={t('animalDetail.behavior.quickAssessment')} icon={<Activity size={16} />}>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.behavioralTemperament')}</label>
-                                            <input type="text" name="behavioralTemperament" value={formData.behavioralTemperament || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.confidence')}</label>
-                                            <input type="text" name="confidence" value={formData.confidence || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.handling')}</label>
-                                            <input type="text" name="handling" value={formData.handling || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.activityLevel')}</label>
-                                            <input type="text" name="activity" value={formData.activity || ''} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" placeholder={t('animalForm.notAvailable')} />
-                                        </div>
-                                    </div>
-                                </FormSection>
-                                )}
                                 {!isSectionHidden('behavior', 'temperamentAssessment') && (
                                 <FormSection title={t('animalForm.behavior.temperamentAssessment')} icon={<Brain size={16} />}>
                                     <div className="space-y-3">
