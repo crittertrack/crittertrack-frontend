@@ -1,7 +1,6 @@
-
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, PawPrint, Loader2, Info, CheckCircle, X, Save } from 'lucide-react';
+import { ArrowLeft, PawPrint, Loader2, Save } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi, {
@@ -11,8 +10,6 @@ import apiClient from '../../../utils/apiClient';
 
 const GENDER_OPTIONS = ['All', 'Male', 'Female'];
 const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
-
-//
 
 const HANDLING_OPTIONS = [
   '',
@@ -40,6 +37,15 @@ const CONFIDENCE_OPTIONS = [
   'Somewhat timid',
   'Very timid',
 ];
+
+const EMPTY_FORM = {
+  about: '',
+  behavioralTemperament: '',
+  handling: '',
+  activity: '',
+  confidence: '',
+  projects: [],
+};
 
 function AnimalImage({ animal }) {
   const imageUrl = animal?.imageUrl || animal?.photoUrl;
@@ -81,78 +87,40 @@ function FormSelect({ label, value, options, onChange }) {
   );
 }
 
-export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
-  // CTU2 credentials validation - only allow access for the CTU2 breeder
-  if (!authToken) {
-    return (
-      <div className="max-w-6xl mx-auto p-4 sm:p-6">
-        <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
-          <h2 className="text-xl font-bold text-red-600 mb-4">Access Denied</h2>
-          <p className="text-gray-700 mb-2">
-            This login only applies for Mousery Morningstar.
-          </p>
-          <p className="text-gray-500 text-sm">
-            You must be authenticated as a CTU2 breeder to access the breeding admin form.
-          </p>
-        </div>
-      </div>
-    );
+// Get the unique CritterTrack user ID from the authenticated profile.
+function getProfileUserId(profile) {
+  const possibleIds = [
+    profile?.id_public,
+    profile?.userId,
+    profile?.id,
+    profile?.creatorId,
+  ];
+
+  for (const value of possibleIds) {
+    if (value !== null && value !== undefined) {
+      const normalized = String(value).trim().toUpperCase();
+
+      if (normalized.startsWith('CTU')) {
+        return normalized;
+      }
+    }
   }
-  
-  // CTU2 breeder validation - CTU2 is a unique user ID
-  // Check userProfile fields for CTU2 identifier
-  // CTU2, CTU7, CTU46, CTU320 are all unique user IDs
-  const userId = userProfile?.id || userProfile?.userId || '';
-  const idPublic = userProfile?.id_public || '';
-  const creatorId = userProfile?.creatorId || '';
-  const email = userProfile?.email || '';
-  
-  // CTU2 is this specific user's unique ID
-  // Check all possible fields for CTU2 match
-  const isCTU2ById = userId === 'CTU2' || userId === 'ctu2';
-  const isCTU2ByIdPublic = idPublic === 'CTU2' || idPublic === 'ctu2';
-  const isCTU2ByCreatorId = creatorId === 'CTU2' || creatorId === 'ctu2';
-  
-  // User mouserymorningstar@gmail.com has CTU2 as their unique ID
-  const isCTU2ThisUser = isCTU2ById || isCTU2ByIdPublic || isCTU2ByCreatorId;
-  
-  // User mouserymorningstar@gmail.com is the CTU2 breeder
-  // Check exact email match for verification (not substring to avoid false positives)
-  const isCTU2Email = email === 'mouserymorningstar@gmail.com';
-  
-  const isCTU2Breeder = isCTU2ThisUser || isCTU2Email;
-  
-  if (!isCTU2Breeder) {
-    return (
-      <div className="max-w-6xl mx-auto p-4 sm:p-6">
-        <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
-          <h2 className="text-xl font-bold text-red-600 mb-4">Access Denied</h2>
-          <p className="text-gray-700 mb-2">
-            This login only applies for Mousery Morningstar.
-          </p>
-          <p className="text-gray-500 text-sm">
-            This breeding admin form is only for the CTU2 breeder. You do not have access.
-          </p>
-        </div>
-      </div>
-    );
-  }
-  
+
+  return '';
+}
+
+export default function MorningstarBreedingAdmin({
+  authToken,
+  userProfile,
+}) {
   const { animalId } = useParams();
+  const navigate = useNavigate();
 
   const [animals, setAnimals] = useState([]);
   const [selectedAnimal, setSelectedAnimal] = useState(null);
-
   const [selectedGender, setSelectedGender] = useState('All');
 
-  const [formData, setFormData] = useState({
-    about: '',
-    behavioralTemperament: '',
-    handling: '',
-    activity: '',
-    confidence: '',
-    projects: [],
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
   const [loadingAnimals, setLoadingAnimals] = useState(true);
   const [loadingAnimal, setLoadingAnimal] = useState(false);
@@ -160,7 +128,21 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
   const [notice, setNotice] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Load public breeding animals.
+  // USER VALIDATION
+  // The profile is loaded asynchronously by useAppAuth.
+  const profileUserId = getProfileUserId(userProfile);
+
+  const expectedUserId = String(
+    FIXED_CREATOR_ID || 'CTU2'
+  ).trim().toUpperCase();
+
+  const isCTU2Breeder =
+    Boolean(profileUserId) &&
+    profileUserId === expectedUserId;
+
+  const isCheckingUser = Boolean(authToken) && !userProfile;
+
+  // Load public breeding animals only after access has been validated.
   // Only Fancy Mouse animals with Breeder status are included.
   useEffect(() => {
     let cancelled = false;
@@ -208,17 +190,27 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
       }
     };
 
-    loadAnimals();
+    if (authToken && userProfile && isCTU2Breeder) {
+      loadAnimals();
+    } else {
+      setLoadingAnimals(false);
+    }
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authToken, userProfile, isCTU2Breeder]);
 
   // Load an individual animal when an animal ID is present in the URL.
   useEffect(() => {
-    if (!animalId) {
+    if (
+      !animalId ||
+      !authToken ||
+      !userProfile ||
+      !isCTU2Breeder
+    ) {
       setSelectedAnimal(null);
+      setLoadingAnimal(false);
       return;
     }
 
@@ -259,26 +251,19 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
     return () => {
       cancelled = true;
     };
-  }, [animalId]);
+  }, [animalId, authToken, userProfile, isCTU2Breeder]);
 
   // Populate the form directly from the original animal record.
   useEffect(() => {
     if (!selectedAnimal) {
-      setFormData({
-        about: '',
-        behavioralTemperament: '',
-        handling: '',
-        activity: '',
-        confidence: '',
-        projects: [],
-      });
-
+      setFormData({ ...EMPTY_FORM });
       return;
     }
 
     setFormData({
       about: selectedAnimal.about || '',
-      behavioralTemperament: selectedAnimal.behavioralTemperament || '',
+      behavioralTemperament:
+        selectedAnimal.behavioralTemperament || '',
       handling: selectedAnimal.handling || '',
       activity: selectedAnimal.activity || '',
       confidence: selectedAnimal.confidence || '',
@@ -329,28 +314,95 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
   };
 
   const handleSave = async () => {
-    if (!selectedAnimal) return;
+    if (!selectedAnimal?.id_public) return;
 
     setIsSaving(true);
+
     try {
-      await apiClient.put(`/animals/${selectedAnimal.id_public}`, formData);
-      setNotice('Changes saved successfully! The animal information has been updated in the database.');
-      // Return to the picker grid (previous viewport)
+      await apiClient.put(
+        `/animals/${selectedAnimal.id_public}`,
+        formData
+      );
+
+      setNotice(
+        'Changes saved successfully! The animal information has been updated in the database.'
+      );
+
       navigate('/');
-    } catch (error) {
-      console.error('Error saving animal:', error);
-      setNotice('Error saving changes: ' + (error.response?.data?.message || 'Failed to save animal information'));
+    } catch (saveError) {
+      console.error('Error saving animal:', saveError);
+
+      setNotice(
+        'Error saving changes: ' +
+          (
+            saveError.response?.data?.message ||
+            'Failed to save animal information'
+          )
+      );
     } finally {
       setIsSaving(false);
     }
   };
 
-  const hasCompleteProfile =
+  const hasCompleteProfile = Boolean(
     formData.about &&
     formData.behavioralTemperament &&
     formData.handling &&
     formData.activity &&
-    formData.confidence;
+    formData.confidence
+  );
+
+  // All hooks are above this point.
+  // This prevents conditional hook execution when authentication changes.
+
+  if (!authToken) {
+    return (
+      <div className="max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
+          <h2 className="text-xl font-bold text-red-600 mb-4">
+            Access Denied
+          </h2>
+
+          <p className="text-gray-700 mb-2">
+            This login only applies for Mousery Morningstar.
+          </p>
+
+          <p className="text-gray-500 text-sm">
+            You must be logged in as the CTU2 breeder to access this form.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isCheckingUser) {
+    return (
+      <div className="flex items-center justify-center min-h-[300px] gap-3">
+        <Loader2 className="animate-spin text-primary" size={24} />
+        <span>Checking account access...</span>
+      </div>
+    );
+  }
+
+  if (!isCTU2Breeder) {
+    return (
+      <div className="max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="rounded-xl bg-white border border-red-200 p-8 text-center">
+          <h2 className="text-xl font-bold text-red-600 mb-4">
+            Access Denied
+          </h2>
+
+          <p className="text-gray-700 mb-2">
+            This login only applies for Mousery Morningstar.
+          </p>
+
+          <p className="text-gray-500 text-sm">
+            This breeding admin form is only for the CTU2 breeder.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (loadingAnimals || loadingAnimal) {
     return (
@@ -421,7 +473,11 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
 
         {filteredAnimals.length === 0 ? (
           <div className="rounded-xl bg-white border border-gray-200 p-8 text-center">
-            <PawPrint className="mx-auto mb-3 text-gray-400" size={32} />
+            <PawPrint
+              className="mx-auto mb-3 text-gray-400"
+              size={32}
+            />
+
             <p className="text-gray-500">
               No animals found in this selection.
             </p>
@@ -473,6 +529,10 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
         onClick={() => {
           setSelectedAnimal(null);
           setNotice('');
+
+          if (animalId) {
+            navigate('/');
+          }
         }}
         className="inline-flex items-center gap-2 text-sm text-primary hover:underline mb-5"
       >
@@ -510,7 +570,9 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
 
           <textarea
             value={formData.about || ''}
-            onChange={(event) => updateField('about', event.target.value)}
+            onChange={(event) =>
+              updateField('about', event.target.value)
+            }
             className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-y min-h-24"
             rows={3}
             placeholder="Enter about this animal..."
@@ -549,21 +611,27 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
               label="Handling"
               value={formData.handling}
               options={HANDLING_OPTIONS}
-              onChange={(value) => updateField('handling', value)}
+              onChange={(value) =>
+                updateField('handling', value)
+              }
             />
 
             <FormSelect
               label="Activity level"
               value={formData.activity}
               options={ACTIVITY_OPTIONS}
-              onChange={(value) => updateField('activity', value)}
+              onChange={(value) =>
+                updateField('activity', value)
+              }
             />
 
             <FormSelect
               label="Confidence"
               value={formData.confidence}
               options={CONFIDENCE_OPTIONS}
-              onChange={(value) => updateField('confidence', value)}
+              onChange={(value) =>
+                updateField('confidence', value)
+              }
             />
           </div>
         </section>
@@ -598,14 +666,25 @@ export default function MorningstarBreedingAdmin({ authToken, userProfile }) {
           </div>
         </section>
 
+        {notice && (
+          <p className="text-sm text-gray-600" role="status">
+            {notice}
+          </p>
+        )}
+
         <div className="flex justify-end">
           <button
             type="button"
             onClick={handleSave}
             disabled={!hasCompleteProfile || isSaving}
-            className="px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
+            {isSaving ? (
+              <Loader2 className="animate-spin" size={18} />
+            ) : (
+              <Save size={18} />
+            )}
+
             {isSaving ? 'Saving' : 'Save changes'}
           </button>
         </div>
