@@ -834,15 +834,6 @@ const directOffspring = offspringLitters.flatMap(
               <ArrowLeft size={16} />
               Back to breeding males
             </button>
-
-            <button
-              type="button"
-              onClick={() => setShowLoginModal(true)}
-              className="flex items-center gap-2 text-sm text-accent hover:text-accent transition-colors"
-            >
-              <Pencil size={16} />
-              Edit Info
-            </button>
           </div>
 
           {/* LOGIN MODAL */}
@@ -1224,7 +1215,7 @@ const directOffspring = offspringLitters.flatMap(
 
                   <InfoCard
                     label="Activity Level"
-                    value={female.activity}
+                    value={female.activityLevel}
                   />
 
                   <InfoCard

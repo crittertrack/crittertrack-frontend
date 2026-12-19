@@ -1263,7 +1263,7 @@ export default function GeneralAnimalDetail({
 
                   <InfoCard
                     label="Activity Level"
-                    value={animal.activity}
+                    value={animal.activityLevel}
                   />
 
                   <InfoCard

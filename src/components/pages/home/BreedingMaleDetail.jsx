@@ -791,7 +791,7 @@ const directOffspring = offspringLitters.flatMap(
   const hasTemperamentInformation = hasAnyValue([
     male.behavioralTemperament,
     male.handling,
-    male.activity,
+      male.activityLevel,
     male.confidence,
   ]);
 
@@ -829,15 +829,6 @@ const directOffspring = offspringLitters.flatMap(
             >
               <ArrowLeft size={16} />
               Back to breeding males
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowLoginModal(true)}
-              className="flex items-center gap-2 text-sm text-primary hover:text-primary transition-colors"
-            >
-              <Pencil size={16} />
-              Edit Info
             </button>
           </div>
 
