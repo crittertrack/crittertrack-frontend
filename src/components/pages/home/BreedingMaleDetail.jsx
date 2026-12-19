@@ -455,7 +455,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       setShowLoginModal(false);
       setLoginEmail('');
       setLoginPassword('');
-      navigate(`/breeding-admin/${id_public}`, { replace: true });
+      navigate(`/breeding-admin`);
     } catch (err) {
       console.error('Error logging in:', err);
       setLoginError(
