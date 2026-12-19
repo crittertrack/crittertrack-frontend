@@ -23,7 +23,7 @@ import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
-import { fetchAllLittersPublic } from '../../../utils/littersApi';
+import { fetchAllLittersPublic, fetchPublicLitters } from '../../../utils/littersApi';
 
 // --------------------------------------------------
 // HELPERS
@@ -320,7 +320,10 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
         // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
         const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
 
-        const [allAnimals, litters] = await Promise.all([
+        // --- FIRST: Fetch YOUR litters directly (fast, returns ~120 litters) ---
+        const myLitters = await fetchPublicLitters(FIXED_CREATOR_ID);
+
+        const [allAnimals, allLitters] = await Promise.all([
           breedingAnimalsApi.fetchAllAnimalsPublic(),
           fetchAllLittersPublic(),
         ]);
@@ -359,11 +362,9 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               candidate.damId_public === detail.id_public)
         );
 
-        const animalLitters = (Array.isArray(litters) ? litters : []).filter(
-          (litter) =>
-            litter.sireId_public === detail.id_public ||
-            litter.damId_public === detail.id_public
-        );
+        const animalLitters = myLitters.length
+          ? myLitters.filter(litter => litter.sireId_public === detail.id_public || litter.damId_public === detail.id_public)
+          : (Array.isArray(allLitters) ? allLitters : []).filter(litter => litter.sireId_public === detail.id_public || litter.damId_public === detail.id_public);
 
         const litterCount = animalLitters.length;
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -34,6 +34,8 @@ import FAQ from './FAQ';
 import Contact from './Contact';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
+import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
+import { fetchAllLittersPublic } from '../../../utils/littersApi';
 
 // Navigation menu
 
@@ -188,6 +190,31 @@ function HomeContent() {
 
 export default function HomePage({ setAuthToken, fetchUserProfile }) {
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
+
+  // Preload breeding animal data on home screen visit so that subsequent
+  // navigation to /breeding-males or /breeding-females resolves from
+  // browser cache (Cache-Control: max-age=300) instead of re-requesting.
+  useEffect(() => {
+    let cancelled = false;
+    const preload = async () => {
+      try {
+        // First: your animals immediately (CTU2) – returns ~120 instantly
+        await breedingAnimalsApi.fetchPublicBreedingAnimals(
+          breedingAnimalsApi.FIXED_CREATOR_ID
+        );
+        // Then: background load first page of all animals (warm the cache)
+        await breedingAnimalsApi.fetchAllAnimalsPublic({ page: 1, limit: 500 });
+        await fetchAllLittersPublic({ page: 1, limit: 500 });
+      } catch (err) {
+        // Silent – just warm the cache
+        console.warn('[HomePage] preload failed', err);
+      } finally {
+        cancelled = true;
+      }
+    };
+    preload();
+    return () => { cancelled = true; };
+  }, []);
 
   const location = useLocation();
   const navigate = useNavigate();

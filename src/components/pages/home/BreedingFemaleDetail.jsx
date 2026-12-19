@@ -31,7 +31,7 @@ import apiClient from '../../../utils/apiClient';
 import { API_BASE_URL } from '../../../utils/apiConfig';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
-import { fetchAllLittersPublic } from '../../../utils/littersApi';
+import { fetchAllLittersPublic, fetchPublicLitters } from '../../../utils/littersApi';
 import AuthView from '../../Auth/AuthView';
 
 const FIXED_CREATOR_ID = 'CTU2';
@@ -292,12 +292,24 @@ export default function BreedingFemaleDetail({
         // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
         const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
 
-        const [allAnimals, litters] = await Promise.all([
+        // --- FIRST: Fetch YOUR litters directly (fast, returns ~120 litters) ---
+        const myLitters = await fetchPublicLitters(FIXED_CREATOR_ID);
+
+        const [allAnimals, allLitters] = await Promise.all([
           breedingAnimalsApi.fetchAllAnimalsPublic(),
           fetchAllLittersPublic(),
         ]);
 
-        const detail = myAnimals.find(animal => animal.id_public === id_public) || allAnimals.find(animal => animal.id_public === id_public);
+        const detail = myAnimals.find(
+          (candidate) => candidate.id_public === id_public
+        ) || allAnimals.find(
+          (candidate) => candidate.id_public === id_public
+        );
+
+        // Use your litters first for quick stats; fall back to full set if needed
+        const animalLitters = myLitters.length
+          ? myLitters.filter(l => l.sireId_public === id_public || l.damId_public === id_public)
+          : allLitters.filter(litter => litter.sireId_public === id_public || litter.damId_public === id_public);
         if (!detail) {
           if (!cancelled) setFemale(null);
           return;
@@ -316,12 +328,7 @@ export default function BreedingFemaleDetail({
           (candidate.sireId_public === detail.id_public ||
             candidate.damId_public === detail.id_public)
         );
-
-        const animalLitters = litters.filter(litter =>
-          litter.sireId_public === detail.id_public ||
-          litter.damId_public === detail.id_public
-        );
-
+        
         const latestLitter = animalLitters
           .filter(litter => litter.birthDate)
           .sort((a, b) =>
