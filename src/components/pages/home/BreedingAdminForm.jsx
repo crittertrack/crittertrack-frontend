@@ -8,8 +8,8 @@ import breedingAnimalsApi, {
   FIXED_CREATOR_ID,
 } from '../../../utils/breedingAnimalsApi';
 
-const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
 const GENDER_OPTIONS = ['All', 'Male', 'Female'];
+const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
 
 const ABOUT_OPTIONS = [
   '',
@@ -93,7 +93,6 @@ export default function MorningstarBreedingAdmin() {
   const [animals, setAnimals] = useState([]);
   const [selectedAnimal, setSelectedAnimal] = useState(null);
 
-  const [selectedProject, setSelectedProject] = useState('All');
   const [selectedGender, setSelectedGender] = useState('All');
 
   const [formData, setFormData] = useState({
@@ -240,25 +239,19 @@ export default function MorningstarBreedingAdmin() {
     setNotice('');
   }, [selectedAnimal]);
 
-  // Apply both project and gender filters.
+  // Filter animals by gender.
   const filteredAnimals = useMemo(() => {
     return animals.filter((animal) => {
-      const matchesProject =
-        selectedProject === 'All' ||
-        (Array.isArray(animal.projects) &&
-          animal.projects.includes(selectedProject));
-
       const gender = String(
         animal.gender ?? animal.sex ?? ''
       ).trim().toLowerCase();
 
-      const matchesGender =
+      return (
         selectedGender === 'All' ||
-        gender === selectedGender.toLowerCase();
-
-      return matchesProject && matchesGender;
+        gender === selectedGender.toLowerCase()
+      );
     });
-  }, [animals, selectedProject, selectedGender]);
+  }, [animals, selectedGender]);
 
   const updateField = (field, value) => {
     setFormData((previous) => ({
@@ -346,8 +339,8 @@ export default function MorningstarBreedingAdmin() {
           </p>
         </div>
 
-        {/* Gender filters */}
-        <div className="flex flex-wrap gap-2 mb-3">
+        {/* Gender filters only */}
+        <div className="flex flex-wrap gap-2 mb-5">
           {GENDER_OPTIONS.map((gender) => (
             <button
               key={gender}
@@ -360,24 +353,6 @@ export default function MorningstarBreedingAdmin() {
               }`}
             >
               {gender}
-            </button>
-          ))}
-        </div>
-
-        {/* Project filters */}
-        <div className="flex flex-wrap gap-2 mb-5">
-          {['All', ...PROJECT_OPTIONS].map((project) => (
-            <button
-              key={project}
-              type="button"
-              onClick={() => setSelectedProject(project)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-                selectedProject === project
-                  ? 'bg-primary text-white'
-                  : 'bg-white border border-gray-200 hover:bg-gray-50'
-              }`}
-            >
-              {project}
             </button>
           ))}
         </div>
