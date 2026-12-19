@@ -245,7 +245,11 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const [lastLitterDate, setLastLitterDate] = useState(null);
   const [totalLitters, setTotalLitters] = useState(0);
 
-  
+  // Called after a successful login from the Edit Info modal.
+  const handleLoginSuccess = () => {
+    navigate('/breeding-admin');
+    setShowLoginModal(false);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -491,7 +495,6 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
           {showLoginModal && (
             <AuthView
               onLoginSuccess={handleLoginSuccess}
-              showModalMessage={showModalMessage}
               isRegister={false}
               userCount="..."
             />
@@ -637,10 +640,4 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
     </div>
   );
 
-  const handleLoginSuccess = (token) => {
-    // Check if user is CTU2 by comparing creatorId
-    // For now, navigate to breeding admin - the backend will handle authorization
-    navigate('/breeding-admin');
-    setShowLoginModal(false);
-  };
 }
