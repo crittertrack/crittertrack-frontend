@@ -2918,7 +2918,6 @@ const AppRouter = () => {
                         <Route path="/ready-for-adoption" element={<HomePage />} />
                         <Route path="/available-for-reservation" element={<HomePage />} />
                         <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
-                        <Route path="/breeding-admin" element={<BreedingAdminFormPage authToken={authTokenMorningstar} userProfile={userProfileMorningstar} />} />
                         <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
                         <Route path="/faq" element={<FAQPage />} />
                         <Route path="/contact" element={<ContactPage />} />
