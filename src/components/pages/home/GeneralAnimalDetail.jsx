@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -24,10 +25,69 @@ import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 
 // --------------------------------------------------
-// HELPERS
+// CONSTANTS
 // --------------------------------------------------
 
 const FIXED_CREATOR_ID = 'CTU2';
+
+// --------------------------------------------------
+// PUBLIC DATA HELPERS
+// --------------------------------------------------
+
+function unwrapPublicList(payload) {
+  if (Array.isArray(payload)) return payload;
+
+  if (!payload || typeof payload !== 'object') return [];
+
+  if (Array.isArray(payload.animals)) return payload.animals;
+  if (Array.isArray(payload.results)) return payload.results;
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.litters)) return payload.litters;
+
+  if (payload.animal && typeof payload.animal === 'object') {
+    return unwrapPublicList(payload.animal);
+  }
+
+  if (payload.data && typeof payload.data === 'object') {
+    return unwrapPublicList(payload.data);
+  }
+
+  if (payload.result && typeof payload.result === 'object') {
+    return unwrapPublicList(payload.result);
+  }
+
+  return [payload];
+}
+
+async function fetchPublicAnimalById(idPublic) {
+  if (!idPublic) return null;
+
+  const response = await apiClient.get(
+    `/public/global/animals?id_public=${encodeURIComponent(idPublic)}`
+  );
+
+  const animals = unwrapPublicList(response.data);
+
+  return (
+    animals.find(
+      animal => String(animal?.id_public) === String(idPublic)
+    ) || null
+  );
+}
+
+async function fetchPublicOffspring(idPublic) {
+  if (!idPublic) return [];
+
+  const response = await apiClient.get(
+    `/public/animal/${encodeURIComponent(idPublic)}/offspring`
+  );
+
+  return unwrapPublicList(response.data);
+}
+
+// --------------------------------------------------
+// HELPERS
+// --------------------------------------------------
 
 function getAnimalRoute(animal) {
   if (!animal?.id_public) return null;
@@ -40,8 +100,13 @@ function getAnimalRoute(animal) {
   if (isOurBreeder) {
     const gender = animal.gender ?? animal.sex;
 
-    if (gender === 'Male') return `/animal/male/${animal.id_public}`;
-    if (gender === 'Female') return `/animal/female/${animal.id_public}`;
+    if (gender === 'Male') {
+      return `/animal/male/${animal.id_public}`;
+    }
+
+    if (gender === 'Female') {
+      return `/animal/female/${animal.id_public}`;
+    }
   }
 
   return `/animal/${animal.id_public}`;
@@ -55,10 +120,17 @@ function getVariety(animal) {
 
 function getImageUrl(image) {
   if (!image) return null;
+
   if (typeof image === 'string') return image;
 
   if (typeof image === 'object') {
-    return image.url || image.imageUrl || image.photoUrl || image.src || null;
+    return (
+      image.url ||
+      image.imageUrl ||
+      image.photoUrl ||
+      image.src ||
+      null
+    );
   }
 
   return null;
@@ -79,37 +151,46 @@ function getAnimalImages(animal) {
 function parseBirthDate(value) {
   if (!value) return null;
 
-  // Parse date-only values in local time to avoid timezone date shifts.
   if (typeof value === 'string') {
     const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
     if (match) {
       const [, year, month, day] = match;
-      const date = new Date(Number(year), Number(month) - 1, Number(day));
+
+      const date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day)
+      );
+
       return Number.isNaN(date.getTime()) ? null : date;
     }
   }
 
   const date = new Date(value);
+
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function formatDate(value) {
   const date = parseBirthDate(value);
+
   if (!date) return null;
 
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-
-  return `${day}/${month}/${year}`;
+  return `${String(date.getDate()).padStart(2, '0')}/${String(
+    date.getMonth() + 1
+  ).padStart(2, '0')}/${date.getFullYear()}`;
 }
 
 function calculateAge(birthDate, deceasedDate = null) {
   const birth = parseBirthDate(birthDate);
+
   if (!birth) return null;
 
-  const endDate = deceasedDate ? parseBirthDate(deceasedDate) : new Date();
+  const endDate = deceasedDate
+    ? parseBirthDate(deceasedDate)
+    : new Date();
+
   if (!endDate || birth > endDate) return null;
 
   let years = endDate.getFullYear() - birth.getFullYear();
@@ -118,11 +199,13 @@ function calculateAge(birthDate, deceasedDate = null) {
 
   if (days < 0) {
     months--;
+
     const previousMonth = new Date(
       endDate.getFullYear(),
       endDate.getMonth(),
       0
     );
+
     days += previousMonth.getDate();
   }
 
@@ -133,8 +216,13 @@ function calculateAge(birthDate, deceasedDate = null) {
 
   const parts = [];
 
-  if (years > 0) parts.push(`${years} year${years === 1 ? '' : 's'}`);
-  if (months > 0) parts.push(`${months} month${months === 1 ? '' : 's'}`);
+  if (years > 0) {
+    parts.push(`${years} year${years === 1 ? '' : 's'}`);
+  }
+
+  if (months > 0) {
+    parts.push(`${months} month${months === 1 ? '' : 's'}`);
+  }
 
   if (days > 0 || parts.length === 0) {
     parts.push(`${days} day${days === 1 ? '' : 's'}`);
@@ -144,25 +232,43 @@ function calculateAge(birthDate, deceasedDate = null) {
 }
 
 function hasValue(value) {
-  if (value === null || value === undefined || value === '') return false;
-  if (Array.isArray(value)) return value.length > 0;
+  if (value === null || value === undefined || value === '') {
+    return false;
+  }
+
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+
   return true;
+}
+
+function formatArrayOfObjects(items) {
+  if (!Array.isArray(items)) return '';
+
+  return items
+    .filter(Boolean)
+    .map(item => item.locus || item.name || item.percent || '')
+    .filter(Boolean)
+    .join(', ');
 }
 
 function formatValue(value) {
   if (Array.isArray(value)) {
-    return value
-      .filter(Boolean)
-      .map((item) => {
-        if (typeof item !== 'object' || item === null) return String(item);
-        return item.locus || item.name || item.percent || '';
-      })
-      .filter(Boolean)
-      .join(', ');
+    if (value.length > 0 && typeof value[0] === 'object') {
+      return formatArrayOfObjects(value);
+    }
+
+    return value.filter(Boolean).join(', ');
   }
 
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value === 'object') return null;
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No';
+  }
+
+  if (typeof value === 'object') {
+    return null;
+  }
 
   return value;
 }
@@ -183,16 +289,20 @@ function getPossibleCarriers(animal) {
     );
   }
 
-  const possibleCarriers = Array.isArray(phenotypeDisplay?.possibleCarriers)
+  const possibleCarriers = Array.isArray(
+    phenotypeDisplay?.possibleCarriers
+  )
     ? phenotypeDisplay.possibleCarriers.filter(Boolean)
     : [];
 
-  if (possibleCarriers.length > 0) return possibleCarriers;
+  if (possibleCarriers.length > 0) {
+    return possibleCarriers;
+  }
 
   return Array.isArray(animal?.possibleHets)
     ? animal.possibleHets
-        .filter((entry) => entry && entry.locus && entry.percent)
-        .map((entry) => entry.locus)
+        .filter(entry => entry && entry.locus && entry.percent)
+        .map(entry => entry.locus)
     : [];
 }
 
@@ -244,6 +354,7 @@ function InfoCard({ label, value }) {
   if (!hasValue(value)) return null;
 
   const displayValue = formatValue(value);
+
   if (displayValue === null || displayValue === '') return null;
 
   return (
@@ -251,6 +362,7 @@ function InfoCard({ label, value }) {
       <p className="mb-1 text-xs text-gray-500 dark:text-dark-text-secondary">
         {label}
       </p>
+
       <p className="whitespace-pre-line text-sm font-medium text-gray-800 dark:text-dark-text">
         {displayValue}
       </p>
@@ -268,7 +380,12 @@ function EmptyMessage({
   );
 }
 
-function ProfileSection({ icon, title, children, className = '' }) {
+function ProfileSection({
+  icon,
+  title,
+  children,
+  className = '',
+}) {
   return (
     <section
       className={`rounded-2xl border-2 border-accent-purple bg-white p-5 shadow-sm dark:border-accent-purple/70 dark:bg-dark-card-bg sm:p-6 ${className}`}
@@ -283,7 +400,9 @@ function ProfileSection({ icon, title, children, className = '' }) {
 // MAIN PROFILE COMPONENT
 // --------------------------------------------------
 
-export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
+export default function GeneralAnimalDetail({
+  id_public: propIdPublic,
+}) {
   const params = useParams();
   const id_public = propIdPublic || params.id_public || params.id;
   const navigate = useNavigate();
@@ -296,14 +415,14 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
   const [lastLitterDate, setLastLitterDate] = useState(null);
   const [totalLitters, setTotalLitters] = useState(0);
 
-  // ------------------------------------------------
-  // FETCH ANIMAL AND RELATED INFORMATION
-  // ------------------------------------------------
+  // --------------------------------------------------
+  // LOAD ANIMAL AND RELATED PUBLIC DATA
+  // --------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadAnimal() {
+    const loadAnimal = async () => {
       setLoading(true);
       setAnimal(null);
       setActivePhoto(null);
@@ -313,58 +432,93 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
       setTotalLitters(0);
 
       try {
-        if (!id_public) throw new Error('No animal ID provided.');
+        if (!id_public) {
+          throw new Error('No animal ID provided.');
+        }
 
-
-        // --- FIRST: Fetch YOUR litters directly (fast, returns ~120 litters) ---
-        const myLitters = await fetchPublicLitters(FIXED_CREATOR_ID);
-
-        const [allAnimals, allLitters] = await Promise.all([
-          fetchAllAnimalsPublic(),
-        ]);
-
-        if (cancelled) return;
-
-        const detail = myAnimals.find(
-          (candidate) => candidate.id_public === id_public
-        ) || allAnimals.find(
-          (candidate) => candidate.id_public === id_public
-        );
+        // Load the selected animal's public record.
+        const detail = await fetchPublicAnimalById(id_public);
 
         if (!detail) {
-          setAnimal(null);
+          if (!cancelled) setAnimal(null);
           return;
         }
 
-        const mother = detail.damId_public
-          ? allAnimals.find(
-              (candidate) => candidate.id_public === detail.damId_public
-            ) || null
-          : null;
+        // Load parents and offspring independently.
+        // A missing parent or failed offspring request should not
+        // prevent the main animal profile from loading.
+        const [motherResult, fatherResult, offspringResult] =
+          await Promise.allSettled([
+            detail.damId_public
+              ? fetchPublicAnimalById(detail.damId_public)
+              : Promise.resolve(null),
 
-        const father = detail.sireId_public
-          ? allAnimals.find(
-              (candidate) => candidate.id_public === detail.sireId_public
-            ) || null
-          : null;
+            detail.sireId_public
+              ? fetchPublicAnimalById(detail.sireId_public)
+              : Promise.resolve(null),
 
-        // Only recorded parent relationships count as direct offspring.
-        const directOffspring = allAnimals.filter(
-          (candidate) =>
-            candidate.id_public &&
-            candidate.id_public !== detail.id_public &&
-            (candidate.sireId_public === detail.id_public ||
-              candidate.damId_public === detail.id_public)
-        );
+            fetchPublicOffspring(detail.id_public),
+          ]);
 
-        const animalLitters = myLitters.length
-          ? myLitters.filter(litter => litter.sireId_public === detail.id_public || litter.damId_public === detail.id_public)
-          : (Array.isArray(allLitters) ? allLitters : []).filter(litter => litter.sireId_public === detail.id_public || litter.damId_public === detail.id_public);
+        if (cancelled) return;
 
-        const litterCount = animalLitters.length;
+        const mother =
+          motherResult.status === 'fulfilled'
+            ? motherResult.value
+            : null;
 
-        const mostRecentLitter = animalLitters
-          .filter((litter) => litter.birthDate)
+        const father =
+          fatherResult.status === 'fulfilled'
+            ? fatherResult.value
+            : null;
+
+        if (motherResult.status === 'rejected') {
+          console.warn(
+            '[GeneralAnimalDetail] Could not load mother:',
+            motherResult.reason
+          );
+        }
+
+        if (fatherResult.status === 'rejected') {
+          console.warn(
+            '[GeneralAnimalDetail] Could not load father:',
+            fatherResult.reason
+          );
+        }
+
+        let offspringLitters = [];
+
+        if (offspringResult.status === 'fulfilled') {
+          offspringLitters = offspringResult.value;
+        } else {
+          console.error(
+            '[GeneralAnimalDetail] Could not load offspring:',
+            offspringResult.reason
+          );
+        }
+
+        // Flatten the litter groups into a unique list of direct offspring.
+        const offspringMap = new Map();
+
+        offspringLitters.forEach(litter => {
+          (litter.offspring || []).forEach(offspring => {
+            if (offspring?.id_public) {
+              offspringMap.set(
+                String(offspring.id_public),
+                offspring
+              );
+            }
+          });
+        });
+
+        const directOffspring = Array.from(offspringMap.values());
+
+        // The endpoint returns litter groups for this animal,
+        // including publicly displayed offspring from other breeders.
+        const litterCount = offspringLitters.length;
+
+        const mostRecentLitter = offspringLitters
+          .filter(litter => litter.birthDate)
           .sort(
             (a, b) =>
               new Date(b.birthDate).getTime() -
@@ -373,7 +527,10 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
         const profile = {
           ...detail,
-          parents: { mother, father },
+          parents: {
+            mother,
+            father,
+          },
           offspring: directOffspring,
           totalLitters: litterCount,
         };
@@ -386,13 +543,22 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
         const photos = getAnimalImages(profile);
         setActivePhoto(photos[0] || null);
+
       } catch (error) {
-        console.error('[GeneralAnimalDetail] Error loading animal:', error);
-        if (!cancelled) setAnimal(null);
+        console.error(
+          '[GeneralAnimalDetail] Error loading animal:',
+          error
+        );
+
+        if (!cancelled) {
+          setAnimal(null);
+        }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    }
+    };
 
     loadAnimal();
 
@@ -401,32 +567,42 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     };
   }, [id_public]);
 
-  // ------------------------------------------------
+  // --------------------------------------------------
   // RESOLVE OWNER NAME
-  // ------------------------------------------------
+  // --------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
 
     async function resolveOwnerName() {
-      const manualName = animal?.manualOwnerName || animal?.manualownerName || null;
+      const manualName =
+        animal?.manualOwnerName ||
+        animal?.manualownerName ||
+        null;
 
-      if (!animal?.ownerId_public) {
+      if (!animal) {
+        setOwnerName(null);
+        return;
+      }
+
+      if (!animal.ownerId_public) {
         setOwnerName(manualName);
         return;
       }
 
-      // Show the manually entered value while the linked profile is being resolved.
+      // Show the manually entered value while resolving the linked profile.
       setOwnerName(manualName);
 
       try {
         const response = await apiClient.get(
-          `/public/profiles/search?query=${encodeURIComponent(animal.ownerId_public)}&limit=1`
+          `/public/profiles/search?query=${encodeURIComponent(
+            animal.ownerId_public
+          )}&limit=1`
         );
 
         if (cancelled) return;
 
-        const owners = Array.isArray(response?.data) ? response.data : [];
+        const owners = unwrapPublicList(response.data);
         const owner = owners[0];
 
         if (!owner) {
@@ -439,7 +615,12 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
         let resolvedName = null;
 
-        if (showPersonalName && owner.personalName && showBreederName && owner.breederName) {
+        if (
+          showPersonalName &&
+          owner.personalName &&
+          showBreederName &&
+          owner.breederName
+        ) {
           resolvedName = `${owner.personalName} (${owner.breederName})`;
         } else if (showBreederName && owner.breederName) {
           resolvedName = owner.breederName;
@@ -448,9 +629,16 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
         }
 
         setOwnerName(resolvedName || manualName);
+
       } catch (error) {
-        console.error('[GeneralAnimalDetail] Error resolving owner name:', error);
-        if (!cancelled) setOwnerName(manualName);
+        console.error(
+          '[GeneralAnimalDetail] Error resolving owner name:',
+          error
+        );
+
+        if (!cancelled) {
+          setOwnerName(manualName);
+        }
       }
     }
 
@@ -461,9 +649,9 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     };
   }, [animal]);
 
-  // ------------------------------------------------
+  // --------------------------------------------------
   // RESOLVE BREEDER NAME
-  // ------------------------------------------------
+  // --------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
@@ -471,7 +659,12 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     async function resolveBreederName() {
       const manualName = animal?.manualBreederName || null;
 
-      if (!animal?.breederId_public) {
+      if (!animal) {
+        setBreederName(null);
+        return;
+      }
+
+      if (!animal.breederId_public) {
         setBreederName(manualName);
         return;
       }
@@ -480,12 +673,14 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
       try {
         const response = await apiClient.get(
-          `/public/profiles/search?query=${encodeURIComponent(animal.breederId_public)}&limit=1`
+          `/public/profiles/search?query=${encodeURIComponent(
+            animal.breederId_public
+          )}&limit=1`
         );
 
         if (cancelled) return;
 
-        const breeders = Array.isArray(response?.data) ? response.data : [];
+        const breeders = unwrapPublicList(response.data);
         const breeder = breeders[0];
 
         if (!breeder) {
@@ -498,7 +693,12 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
         let resolvedName = null;
 
-        if (showPersonalName && breeder.personalName && showBreederName && breeder.breederName) {
+        if (
+          showPersonalName &&
+          breeder.personalName &&
+          showBreederName &&
+          breeder.breederName
+        ) {
           resolvedName = `${breeder.personalName} (${breeder.breederName})`;
         } else if (showBreederName && breeder.breederName) {
           resolvedName = breeder.breederName;
@@ -507,9 +707,16 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
         }
 
         setBreederName(resolvedName || manualName);
+
       } catch (error) {
-        console.error('[GeneralAnimalDetail] Error resolving breeder name:', error);
-        if (!cancelled) setBreederName(manualName);
+        console.error(
+          '[GeneralAnimalDetail] Error resolving breeder name:',
+          error
+        );
+
+        if (!cancelled) {
+          setBreederName(manualName);
+        }
       }
     }
 
@@ -520,15 +727,19 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     };
   }, [animal]);
 
-  // ------------------------------------------------
-  // LOADING / NOT FOUND
-  // ------------------------------------------------
+  // --------------------------------------------------
+  // LOADING STATE
+  // --------------------------------------------------
 
   if (loading) {
     return (
       <div className="min-h-screen bg-page-bg px-3 pb-8 pt-10 font-sans dark:bg-dark-bg sm:px-6">
         <div className="mx-auto max-w-4xl py-16 text-center">
-          <PawPrint size={32} className="mx-auto mb-3 text-accent-purple" />
+          <PawPrint
+            size={32}
+            className="mx-auto mb-3 text-accent-purple"
+          />
+
           <p className="text-gray-600 dark:text-dark-text-secondary">
             Loading animal profile...
           </p>
@@ -537,14 +748,23 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     );
   }
 
+  // --------------------------------------------------
+  // NOT FOUND STATE
+  // --------------------------------------------------
+
   if (!animal) {
     return (
       <div className="min-h-screen bg-page-bg px-3 pb-8 pt-10 font-sans dark:bg-dark-bg sm:px-6">
         <div className="mx-auto max-w-4xl py-16 text-center">
-          <PawPrint size={32} className="mx-auto mb-3 text-accent-purple" />
+          <PawPrint
+            size={32}
+            className="mx-auto mb-3 text-accent-purple"
+          />
+
           <p className="text-gray-600 dark:text-dark-text-secondary">
             No animal found.
           </p>
+
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -557,9 +777,9 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     );
   }
 
-  // ------------------------------------------------
-  // ANIMAL DATA
-  // ------------------------------------------------
+  // --------------------------------------------------
+  // ANIMAL DISPLAY DATA
+  // --------------------------------------------------
 
   const displayName = formatAnimalDisplayName(animal);
   const variety = getVariety(animal);
@@ -567,10 +787,23 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
   const mainPhoto = activePhoto || photos[0] || null;
 
   const birthDate = formatDate(animal.birthDate);
-  const age = calculateAge(animal.birthDate);
+
+  const deceasedDate =
+    animal.deathDate ||
+    animal.dateOfDeath ||
+    animal.deceasedDate ||
+    null;
+
+  const age = calculateAge(
+    animal.birthDate,
+    isDeadStatus(animal.status) ? deceasedDate : null
+  );
 
   const mother = animal.parents?.mother;
   const father = animal.parents?.father;
+
+  const offspringCount = animal.offspring?.length || 0;
+  const breedingStatus = offspringCount > 0 ? 'Proven' : 'Unproven';
 
   const hasBreedingInformation = hasAnyValue([
     animal.availableForBreeding,
@@ -581,7 +814,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     animal.litterCount,
     animal.offspringCount,
     totalLitters,
-    animal.offspring?.length,
+    offspringCount,
   ]);
 
   const hasTemperamentInformation = hasAnyValue([
@@ -591,19 +824,19 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
     animal.confidence,
   ]);
 
-  const offspringCount = animal.offspring?.length || 0;
-  const breedingStatus = offspringCount > 0 ? 'Proven' : 'Unproven';
   const possibleCarriers = getPossibleCarriers(animal);
 
-  // ------------------------------------------------
+  // --------------------------------------------------
   // PROFILE
-  // ------------------------------------------------
+  // --------------------------------------------------
 
   return (
     <div className="min-h-screen bg-page-bg px-3 pb-8 pt-1 font-sans dark:bg-dark-bg sm:px-6">
       <div className="mx-auto max-w-4xl">
         <div className="rounded-xl bg-white p-4 shadow-lg dark:bg-dark-card-bg sm:p-6">
+
           {/* BACK */}
+
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -614,8 +847,11 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
           </button>
 
           {/* MAIN PROFILE */}
+
           <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2">
+
             {/* MAIN PHOTOGRAPH AND GALLERY */}
+
             <div className="min-w-0">
               <AnimalImage
                 image={mainPhoto}
@@ -650,7 +886,9 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             </div>
 
             {/* MAIN DETAILS */}
+
             <div className="min-w-0">
+
               {animal.isOffspring && (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-accent-purple">
                   Offspring
@@ -670,15 +908,23 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               {Array.isArray(animal.projects) && animal.projects.length > 0 && (
                 <div className="mb-5 flex flex-wrap gap-2">
                   {animal.projects.map((project, index) => (
-                    <ProjectBadge key={`${project}-${index}`} project={project} />
+                    <ProjectBadge
+                      key={`${project}-${index}`}
+                      project={project}
+                    />
                   ))}
                 </div>
               )}
 
               <div className="space-y-3 text-sm text-gray-700 dark:text-dark-text-secondary">
+
                 {variety && (
                   <div className="flex items-start gap-3">
-                    <Palette size={17} className="mt-0.5 shrink-0 text-accent-purple" />
+                    <Palette
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent-purple"
+                    />
+
                     <div>
                       <span className="font-semibold">Variety</span>
                       <p>{variety}</p>
@@ -688,9 +934,15 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {hasValue(animal.carrierTraits) && (
                   <div className="flex items-start gap-3">
-                    <Layers size={17} className="mt-0.5 shrink-0 text-primary" />
+                    <Layers
+                      size={17}
+                      className="mt-0.5 shrink-0 text-primary"
+                    />
+
                     <div>
-                      <span className="font-semibold">Proven Carried Genes</span>
+                      <span className="font-semibold">
+                        Proven Carried Genes
+                      </span>
                       <p>{formatValue(animal.carrierTraits)}</p>
                     </div>
                   </div>
@@ -698,9 +950,15 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {possibleCarriers.length > 0 && (
                   <div className="flex items-start gap-3">
-                    <Pipette size={17} className="mt-0.5 shrink-0 text-accent-purple" />
+                    <Pipette
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent-purple"
+                    />
+
                     <div>
-                      <span className="font-semibold">Possible Carried Genes</span>
+                      <span className="font-semibold">
+                        Possible Carried Genes
+                      </span>
                       <p>{possibleCarriers.join(', ')}</p>
                     </div>
                   </div>
@@ -708,7 +966,11 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {animal.geneticCode && (
                   <div className="flex items-start gap-3">
-                    <Dna size={17} className="mt-0.5 shrink-0 text-accent-purple" />
+                    <Dna
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent-purple"
+                    />
+
                     <div>
                       <span className="font-semibold">Genetic Code</span>
                       <p>{animal.geneticCode}</p>
@@ -718,23 +980,39 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {birthDate && (
                   <div className="flex items-center gap-3">
-                    <CalendarDays size={17} className="shrink-0 text-accent-purple" />
+                    <CalendarDays
+                      size={17}
+                      className="shrink-0 text-accent-purple"
+                    />
+
                     <div>
-                      <span className="font-semibold">Birthdate &amp; Age</span>
+                      <span className="font-semibold">
+                        Birthdate &amp; Age
+                      </span>
+
                       <p>
                         {birthDate}
-                        {!isDeadStatus(animal.status) && age && ` ~ ${age}`}
+                        {!isDeadStatus(animal.status) &&
+                          age &&
+                          ` ~ ${age}`}
                       </p>
                     </div>
+
                     {isDeadStatus(animal.status) && (
-                      <span className="ml-1 text-xs text-accent-purple">Deceased</span>
+                      <span className="ml-1 text-xs text-accent-purple">
+                        Deceased
+                      </span>
                     )}
                   </div>
                 )}
 
                 {breederName && (
                   <div className="flex items-start gap-3">
-                    <Sprout size={17} className="mt-0.5 shrink-0 text-accent-purple" />
+                    <Sprout
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent-purple"
+                    />
+
                     <div>
                       <span className="font-semibold">Bred By</span>
                       <p>{breederName}</p>
@@ -744,7 +1022,11 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {ownerName && !isDeadStatus(animal.status) && (
                   <div className="flex items-start gap-3">
-                    <House size={17} className="mt-0.5 shrink-0 text-accent-purple" />
+                    <House
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent-purple"
+                    />
+
                     <div>
                       <span className="font-semibold">Owned By</span>
                       <p>{ownerName}</p>
@@ -754,18 +1036,24 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
 
                 {animal.breederAssignedId && (
                   <div className="flex items-start gap-3">
-                    <ScanBarcode size={17} className="mt-0.5 shrink-0 text-accent-purple" />
+                    <ScanBarcode
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent-purple"
+                    />
+
                     <div>
                       <span className="font-semibold">Identification</span>
                       <p>{animal.breederAssignedId}</p>
                     </div>
                   </div>
                 )}
+
               </div>
             </div>
           </div>
 
           {/* DIVIDER */}
+
           <div className="mb-7 mt-10 flex items-center gap-3">
             <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
             <span className="h-2 w-2 rounded-full bg-accent-purple/80" />
@@ -773,11 +1061,18 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
           </div>
 
           {/* PROFILE SECTIONS */}
+
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
             {/* FAMILY & PEDIGREE */}
-            <ProfileSection icon={Users} title="Parents & Profile">
+
+            <ProfileSection
+              icon={Users}
+              title="Parents & Profile"
+            >
               {mother || father ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
                   {mother ? (
                     <button
                       type="button"
@@ -791,16 +1086,19 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
                         Mother
                       </p>
+
                       <div className="flex items-center gap-3">
                         <AnimalImage
                           image={getAnimalImages(mother)[0]}
                           name={formatAnimalDisplayName(mother)}
                           className="h-16 w-16 shrink-0 rounded-lg"
                         />
+
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">
                             {formatAnimalDisplayName(mother)}
                           </p>
+
                           {getVariety(mother) && (
                             <p className="mt-1 text-xs text-gray-500 dark:text-dark-text-secondary">
                               {getVariety(mother)}
@@ -814,7 +1112,10 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
                         Mother
                       </p>
-                      <EmptyMessage>No mother recorded.</EmptyMessage>
+
+                      <EmptyMessage>
+                        No mother recorded.
+                      </EmptyMessage>
                     </div>
                   )}
 
@@ -831,16 +1132,19 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
                         Father
                       </p>
+
                       <div className="flex items-center gap-3">
                         <AnimalImage
                           image={getAnimalImages(father)[0]}
                           name={formatAnimalDisplayName(father)}
                           className="h-16 w-16 shrink-0 rounded-lg"
                         />
+
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">
                             {formatAnimalDisplayName(father)}
                           </p>
+
                           {getVariety(father) && (
                             <p className="mt-1 text-xs text-gray-500 dark:text-dark-text-secondary">
                               {getVariety(father)}
@@ -854,9 +1158,13 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
                         Father
                       </p>
-                      <EmptyMessage>No father recorded.</EmptyMessage>
+
+                      <EmptyMessage>
+                        No father recorded.
+                      </EmptyMessage>
                     </div>
                   )}
+
                 </div>
               ) : (
                 <EmptyMessage>
@@ -865,16 +1173,26 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               )}
 
               <button
-  type="button"
-  onClick={() => window.open(`https://www.crittertrack.net/animal/${animal.id_public}`, '_blank', 'noopener,noreferrer')}
-  className="mt-4 px-3 py-1.5 rounded-md bg-accent-purple text-black hover:bg-primary/90 text-sm font-medium transition-colors"
->
-  See full profile
-</button>
+                type="button"
+                onClick={() =>
+                  window.open(
+                    `https://www.crittertrack.net/animal/${animal.id_public}`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }
+                className="mt-4 rounded-md bg-accent-purple px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-primary/90"
+              >
+                See full profile
+              </button>
             </ProfileSection>
 
             {/* ABOUT */}
-            <ProfileSection icon={Heart} title={`About ${displayName}`}>
+
+            <ProfileSection
+              icon={Heart}
+              title={`About ${displayName}`}
+            >
               {animal.about ? (
                 <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-dark-text-secondary">
                   {animal.about}
@@ -887,15 +1205,35 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             </ProfileSection>
 
             {/* BREEDING INFORMATION */}
-            <ProfileSection icon={Baby} title="Breeding information">
+
+            <ProfileSection
+              icon={Baby}
+              title="Breeding information"
+            >
               {hasBreedingInformation ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <InfoCard label="Breeding status" value={breedingStatus} />
-                  <InfoCard label="Amount of litters" value={totalLitters} />
-                  <InfoCard label="Amount of offspring" value={offspringCount} />
+                  <InfoCard
+                    label="Breeding status"
+                    value={breedingStatus}
+                  />
+
+                  <InfoCard
+                    label="Amount of litters"
+                    value={totalLitters}
+                  />
+
+                  <InfoCard
+                    label="Amount of offspring"
+                    value={offspringCount}
+                  />
+
                   <InfoCard
                     label="Last litter born"
-                    value={lastLitterDate ? formatDate(lastLitterDate) : null}
+                    value={
+                      lastLitterDate
+                        ? formatDate(lastLitterDate)
+                        : null
+                    }
                   />
                 </div>
               ) : (
@@ -906,16 +1244,32 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
             </ProfileSection>
 
             {/* TEMPERAMENT & BEHAVIOUR */}
-            <ProfileSection icon={Brain} title="Temperament & behaviour">
+
+            <ProfileSection
+              icon={Brain}
+              title="Temperament & behaviour"
+            >
               {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <InfoCard
                     label="Behavioral Temperament"
                     value={animal.behavioralTemperament}
                   />
-                  <InfoCard label="Handling" value={animal.handling} />
-                  <InfoCard label="Activity Level" value={animal.activity} />
-                  <InfoCard label="Confidence" value={animal.confidence} />
+
+                  <InfoCard
+                    label="Handling"
+                    value={animal.handling}
+                  />
+
+                  <InfoCard
+                    label="Activity Level"
+                    value={animal.activity}
+                  />
+
+                  <InfoCard
+                    label="Confidence"
+                    value={animal.confidence}
+                  />
                 </div>
               ) : (
                 <EmptyMessage>
@@ -923,22 +1277,26 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                 </EmptyMessage>
               )}
             </ProfileSection>
+
           </div>
 
           {/* DIRECT OFFSPRING */}
+
           {animal.offspring?.length > 0 && (
             <div className="mt-10 overflow-x-auto border-t border-gray-200 pt-7 dark:border-dark-border">
+
               <div className="mb-5 flex items-center justify-between gap-3">
                 <SectionHeading icon={PawPrint}>
                   {displayName}'s offspring
                 </SectionHeading>
+
                 <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
                   {animal.offspring.length} animals
                 </span>
               </div>
 
               <div className="flex gap-4 overflow-x-auto pb-3">
-                {animal.offspring.map((offspring) => (
+                {animal.offspring.map(offspring => (
                   <button
                     key={offspring.id_public || offspring._id}
                     type="button"
@@ -954,9 +1312,11 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
                       name={formatAnimalDisplayName(offspring)}
                       className="aspect-square w-full rounded-lg transition-opacity group-hover:opacity-80"
                     />
+
                     <p className="mt-2 text-sm font-semibold text-gray-800 transition-colors group-hover:text-accent-purple dark:text-dark-text">
                       {formatAnimalDisplayName(offspring)}
                     </p>
+
                     {getVariety(offspring) && (
                       <p className="mt-1 text-xs text-gray-500 dark:text-dark-text-secondary">
                         {getVariety(offspring)}
@@ -967,6 +1327,7 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
               </div>
             </div>
           )}
+
         </div>
       </div>
     </div>

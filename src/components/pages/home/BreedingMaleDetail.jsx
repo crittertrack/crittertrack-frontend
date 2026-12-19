@@ -516,16 +516,18 @@ const animalLitters = myLitters.filter(
             ? fatherResult.value
             : null;
 
-        // Find direct offspring in the public breeder animal collection.
-        const directOffspring = myAnimals.filter(
-          candidate =>
-            candidate?.id_public &&
-            candidate.id_public !== detail.id_public &&
-            (
-              candidate.sireId_public === detail.id_public ||
-              candidate.damId_public === detail.id_public
-            )
-        );
+        // Load all publicly displayed offspring, regardless of breeder.
+const offspringResponse = await apiClient.get(
+    `/public/animal/${encodeURIComponent(detail.id_public)}/offspring`
+);
+
+const offspringLitters = Array.isArray(offspringResponse.data)
+    ? offspringResponse.data
+    : [];
+
+const directOffspring = offspringLitters.flatMap(
+    litter => litter.offspring || []
+);
 
         // Find the latest litter date.
         const latestLitter = animalLitters
