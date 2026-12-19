@@ -2821,7 +2821,7 @@ const AppRouter = () => {
         setShowModal(true);
     }, []);
 
-    const { setAuthToken, fetchUserProfile } = useAppAuth(API_BASE_URL, showModalMessage);
+    const { authToken: authTokenMorningstar, setAuthToken, userProfile: userProfileMorningstar, fetchUserProfile } = useAppAuth(API_BASE_URL, showModalMessage);
 
     // Native Android only: route target="_blank" link clicks through the system browser 
     // the WebView used by Capacitor has no browser chrome, so target="_blank" is otherwise a no-op.
@@ -2919,7 +2919,7 @@ const AppRouter = () => {
                         <Route path="/ready-for-adoption" element={<HomePage />} />
                         <Route path="/available-for-reservation" element={<HomePage />} />
                         <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
-                        <Route path="/breeding-admin" element={<BreedingAdminFormPage />} />
+                        <Route path="/breeding-admin" element={<BreedingAdminFormPage authToken={authTokenMorningstar} userProfile={userProfileMorningstar} />} />
                         <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
                         <Route path="/faq" element={<FAQPage />} />
                         <Route path="/contact" element={<ContactPage />} />
