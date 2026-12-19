@@ -32,6 +32,7 @@ import { API_BASE_URL } from '../../../utils/apiConfig';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import { fetchAllLittersPublic } from '../../../utils/littersApi';
+import AuthView from '../Auth/AuthView';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
@@ -234,6 +235,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   const [male, setMale] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -476,10 +478,24 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             <button type="button" onClick={() => navigate('/breeding-males')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
               <ArrowLeft size={16} /> Back to breeding males
             </button>
-            <button type="button" onClick={() => navigate('/breeding-admin')} className="flex items-center gap-2 text-sm text-primary hover:text-primary transition-colors">
+            <button
+              type="button"
+              onClick={() => setShowLoginModal(true)}
+              className="flex items-center gap-2 text-sm text-primary hover:text-primary transition-colors"
+            >
               <Pencil size={16} /> Edit Info
             </button>
           </div>
+
+          {/* Login Modal for breeding admin access */}
+          {showLoginModal && (
+            <AuthView
+              onLoginSuccess={handleLoginSuccess}
+              showModalMessage={showModalMessage}
+              isRegister={false}
+              userCount="..."
+            />
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-start">
             <div>
@@ -620,4 +636,11 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
       </div>
     </div>
   );
+
+  const handleLoginSuccess = (token) => {
+    // Check if user is CTU2 by comparing creatorId
+    // For now, navigate to breeding admin - the backend will handle authorization
+    navigate('/breeding-admin');
+    setShowLoginModal(false);
+  };
 }

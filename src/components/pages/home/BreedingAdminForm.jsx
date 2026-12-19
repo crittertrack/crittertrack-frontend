@@ -1,24 +1,18 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
-import { ArrowLeft, PawPrint, Loader2, Info } from 'lucide-react';
+import { ArrowLeft, PawPrint, Loader2, Info, CheckCircle, X } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import breedingAnimalsApi, {
   FIXED_CREATOR_ID,
 } from '../../../utils/breedingAnimalsApi';
+import apiClient from '../../../utils/apiClient';
 
 const GENDER_OPTIONS = ['All', 'Male', 'Female'];
 const PROJECT_OPTIONS = ['Merle', 'Red & Rosette'];
 
-const ABOUT_OPTIONS = [
-  '',
-  'Show-quality companion',
-  'Pet home',
-  'Breeding program',
-  'Research subject',
-  'Show animal',
-];
+//
 
 const HANDLING_OPTIONS = [
   '',
@@ -108,6 +102,7 @@ export default function MorningstarBreedingAdmin() {
   const [loadingAnimal, setLoadingAnimal] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   // Load public breeding animals.
   // Only Fancy Mouse animals with Breeder status are included.
@@ -277,10 +272,19 @@ export default function MorningstarBreedingAdmin() {
     setNotice('');
   };
 
-  const handleSave = () => {
-    setNotice(
-      'Saving is not available yet. The backend must first support updating these fields on the original animal record.'
-    );
+  const handleSave = async () => {
+    if (!selectedAnimal) return;
+
+    setIsSaving(true);
+    try {
+      await apiClient.put(`/animals/${selectedAnimal.id_public}`, formData);
+      setNotice('Changes saved successfully! The animal information has been updated in the database.');
+    } catch (error) {
+      console.error('Error saving animal:', error);
+      setNotice('Error saving changes: ' + (error.response?.data?.message || 'Failed to save animal information'));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const hasCompleteProfile =
@@ -446,11 +450,12 @@ export default function MorningstarBreedingAdmin() {
             About
           </h2>
 
-          <FormSelect
-            label="About"
-            value={formData.about}
-            options={ABOUT_OPTIONS}
-            onChange={(value) => updateField('about', value)}
+          <textarea
+            value={formData.about || ''}
+            onChange={(event) => updateField('about', event.target.value)}
+            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-y min-h-24"
+            rows={3}
+            placeholder="Enter about this animal..."
           />
         </section>
 
@@ -535,36 +540,15 @@ export default function MorningstarBreedingAdmin() {
           </div>
         </section>
 
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 flex gap-3 text-sm text-blue-800">
-          <Info size={20} className="shrink-0 mt-0.5" />
-
-          <div>
-            <p className="font-semibold mb-1">
-              Backend support still required
-            </p>
-
-            <p>
-              These fields are read directly from the original animal record.
-              The current backend does not yet support updating them, so
-              changes made here are only a preview and will not be saved.
-            </p>
-          </div>
-        </div>
-
-        {notice && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
-            {notice}
-          </div>
-        )}
-
         <div className="flex justify-end">
           <button
             type="button"
             onClick={handleSave}
-            disabled={!hasCompleteProfile}
+            disabled={!hasCompleteProfile || isSaving}
             className="px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Save changes
+            {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
+            {isSaving ? 'Saving' : 'Save changes'}
           </button>
         </div>
       </div>
