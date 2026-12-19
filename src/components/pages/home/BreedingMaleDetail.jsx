@@ -580,13 +580,13 @@ const animalLitters = myLitters.filter(
   // --------------------------------------------------
 
   useEffect(() => {
-    if (!female) {
+    if (!male) {
       setBreederName(null);
       return undefined;
     }
 
-    if (!female.breederId_public) {
-      setBreederName(female.manualBreederName || null);
+    if (!male.breederId_public) {
+      setBreederName(male.manualBreederName || null);
       return undefined;
     }
 
@@ -596,7 +596,7 @@ const animalLitters = myLitters.filter(
       try {
         const response = await apiClient.get(
           `/public/profiles/search?query=${encodeURIComponent(
-            female.breederId_public
+            male.breederId_public
           )}&limit=1`
         );
 
@@ -607,7 +607,7 @@ const animalLitters = myLitters.filter(
           : null;
 
         if (!breeder) {
-          setBreederName(female.manualBreederName || null);
+          setBreederName(male.manualBreederName || null);
           return;
         }
 
@@ -637,7 +637,7 @@ const animalLitters = myLitters.filter(
         );
 
         if (!cancelled) {
-          setBreederName(female.manualBreederName || null);
+          setBreederName(male.manualBreederName || null);
         }
       }
     };
@@ -647,20 +647,20 @@ const animalLitters = myLitters.filter(
     return () => {
       cancelled = true;
     };
-  }, [female]);
+  }, [male]);
 
   // --------------------------------------------------
   // RESOLVE OWNER NAME
   // --------------------------------------------------
 
   useEffect(() => {
-    if (!female) {
+    if (!male) {
       setOwnerName(null);
       return undefined;
     }
 
-    if (!female.ownerId_public) {
-      setOwnerName(female.manualownerName || null);
+    if (!male.ownerId_public) {
+      setOwnerName(male.manualownerName || null);
       return undefined;
     }
 
@@ -670,7 +670,7 @@ const animalLitters = myLitters.filter(
       try {
         const response = await apiClient.get(
           `/public/profiles/search?query=${encodeURIComponent(
-            female.ownerId_public
+            male.ownerId_public
           )}&limit=1`
         );
 
@@ -681,7 +681,7 @@ const animalLitters = myLitters.filter(
           : null;
 
         if (!owner) {
-          setOwnerName(female.manualownerName || null);
+          setOwnerName(male.manualownerName || null);
           return;
         }
 
@@ -711,7 +711,7 @@ const animalLitters = myLitters.filter(
         );
 
         if (!cancelled) {
-          setOwnerName(female.manualownerName || null);
+          setOwnerName(male.manualownerName || null);
         }
       }
     };
