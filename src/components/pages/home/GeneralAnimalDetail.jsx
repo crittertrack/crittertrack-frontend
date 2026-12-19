@@ -89,16 +89,32 @@ async function fetchPublicOffspring(idPublic) {
 // HELPERS
 // --------------------------------------------------
 
-function getAnimalRoute(animal) {
+function getAnimalRoute(animal, breederAnimals = []) {
   if (!animal?.id_public) return null;
 
+  // First check whether this animal is actually in our breeder gallery.
+  const galleryAnimal = breederAnimals.find(
+    item =>
+      item.id_public === animal.id_public &&
+      item.status === 'Breeder' &&
+      item.isOwned !== false
+  );
+
+  // Fall back to the animal's own public ownership information.
   const isOurBreeder =
-    animal.creatorId_public === FIXED_CREATOR_ID &&
-    animal.isOwned !== false &&
-    animal.status === 'Breeder';
+    !!galleryAnimal ||
+    (
+      animal.creatorId_public === FIXED_CREATOR_ID &&
+      animal.isOwned !== false &&
+      animal.status === 'Breeder'
+    );
 
   if (isOurBreeder) {
-    const gender = animal.gender ?? animal.sex;
+    const gender =
+      galleryAnimal?.gender ??
+      galleryAnimal?.sex ??
+      animal.gender ??
+      animal.sex;
 
     if (gender === 'Male') {
       return `/animal/male/${animal.id_public}`;
@@ -109,6 +125,7 @@ function getAnimalRoute(animal) {
     }
   }
 
+  // Animals outside our breeder gallery use the general detail page.
   return `/animal/${animal.id_public}`;
 }
 
@@ -526,14 +543,15 @@ export default function GeneralAnimalDetail({
           )[0] || null;
 
         const profile = {
-          ...detail,
-          parents: {
-            mother,
-            father,
-          },
-          offspring: directOffspring,
-          totalLitters: litterCount,
-        };
+  ...detail,
+  parents: {
+    mother,
+    father,
+  },
+  offspring: directOffspring,
+  breederGalleryAnimals: myAnimals,
+  totalLitters: animalLitters.length,
+};
 
         if (cancelled) return;
 

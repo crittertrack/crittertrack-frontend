@@ -87,16 +87,32 @@ async function fetchPublicBreedingLitters() {
 // HELPERS
 // --------------------------------------------------
 
-function getAnimalRoute(animal) {
+function getAnimalRoute(animal, breederAnimals = []) {
   if (!animal?.id_public) return null;
 
+  // First check whether this animal is actually in our breeder gallery.
+  const galleryAnimal = breederAnimals.find(
+    item =>
+      item.id_public === animal.id_public &&
+      item.status === 'Breeder' &&
+      item.isOwned !== false
+  );
+
+  // Fall back to the animal's own public ownership information.
   const isOurBreeder =
-    animal.creatorId_public === FIXED_CREATOR_ID &&
-    animal.isOwned !== false &&
-    animal.status === 'Breeder';
+    !!galleryAnimal ||
+    (
+      animal.creatorId_public === FIXED_CREATOR_ID &&
+      animal.isOwned !== false &&
+      animal.status === 'Breeder'
+    );
 
   if (isOurBreeder) {
-    const gender = animal.gender ?? animal.sex;
+    const gender =
+      galleryAnimal?.gender ??
+      galleryAnimal?.sex ??
+      animal.gender ??
+      animal.sex;
 
     if (gender === 'Male') {
       return `/animal/male/${animal.id_public}`;
@@ -107,6 +123,7 @@ function getAnimalRoute(animal) {
     }
   }
 
+  // Animals outside our breeder gallery use the general detail page.
   return `/animal/${animal.id_public}`;
 }
 
@@ -535,14 +552,15 @@ const directOffspring = offspringLitters.flatMap(
           )[0] || null;
 
         const profile = {
-          ...detail,
-          parents: {
-            mother,
-            father,
-          },
-          offspring: directOffspring,
-          totalLitters: animalLitters.length,
-        };
+  ...detail,
+  parents: {
+    mother,
+    father,
+  },
+  offspring: directOffspring,
+  breederGalleryAnimals: myAnimals,
+  totalLitters: animalLitters.length,
+};
 
         if (!cancelled) {
           setMale(profile);
@@ -1067,7 +1085,10 @@ const directOffspring = offspringLitters.flatMap(
                         key={label}
                         type="button"
                         onClick={() => {
-                          const route = getAnimalRoute(animal);
+                          const route = getAnimalRoute(
+  animal,
+  male.breederGalleryAnimals
+);
 
                           if (route) navigate(route);
                         }}
@@ -1247,10 +1268,13 @@ const directOffspring = offspringLitters.flatMap(
                     key={offspring.id_public || offspring._id}
                     type="button"
                     onClick={() => {
-                      if (offspring.id_public) {
-                        navigate(`/animal/${offspring.id_public}`);
-                      }
-                    }}
+  const route = getAnimalRoute(
+    offspring,
+    male.breederGalleryAnimals
+  );
+
+  if (route) navigate(route);
+}}
                     disabled={!offspring.id_public}
                     className="flex-shrink-0 w-32 text-left group disabled:cursor-default"
                   >
