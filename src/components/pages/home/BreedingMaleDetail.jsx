@@ -531,7 +531,7 @@ export default function BreedingMaleDetail({ id_public: propIdPublic }) {
             <button type="button" onClick={() => navigate('/breeding-males')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
               <ArrowLeft size={16} /> Back to breeding males
             </button>
-            <button type="button" onClick={() => { setLoginError(''); setShowLoginModal(true); }} className="flex items-center gap-2 text-sm text-primary hover:text-primary transition-colors">
+            <button type="button" onClick={() => navigate('/breeding-admin')} className="flex items-center gap-2 text-sm text-primary hover:text-primary transition-colors">
               <Pencil size={16} /> Edit Info
             </button>
           </div>
