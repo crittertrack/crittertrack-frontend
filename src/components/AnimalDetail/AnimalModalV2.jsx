@@ -507,42 +507,42 @@ useEffect(() => {
                                     {!isHeaderCollapsed && (
                                         <>
                                             <p className="text-xs text-gray-700 dark:text-dark-text-secondary">
-                                                {[getLocalizedSpeciesName(animal.species), animal.strain, animal.breed, getLocalizedOrigin(animal.origin, t), (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
+                                                {[animal.species, animal.strain, animal.breed, animal.origin, (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
                                             </p>
                                             <div className="flex items-center gap-2 mt-2 sm:mt-3 flex-wrap">
                                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
                                                     {animal.isOwned ? <Heart size={12} /> : <HeartOff size={12} />}
-                                                    {animal.isOwned ? t('animalList.owned') : t('animalDetail.notOwned')}
+                                                    {animal.isOwned ? 'Owned' : 'Not Owned'}
                                                 </span>
                                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
                                                     {animal.isDisplay ? <Eye size={12} /> : <EyeOff size={12} />}
-                                                    {animal.isDisplay ? t('animalList.publicAnimal') : t('animalList.privateAnimal')}
+                                                    {animal.isDisplay ? 'Public' : 'Private'}
                                                 </span>
                                                 {animal.status && (isDeadStatus(animal.status) ? (
-                                                    <span className="bg-gray-800 dark:bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5">{getLocalizedAnimalStatus(animal.status, t)}</span>
+                                                    <span className="bg-gray-800 dark:bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5">{animal.status}</span>
                                                 ) : (
-                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><ClipboardList size={12} />{getLocalizedAnimalStatus(animal.status, t)}</span>
+                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><ClipboardList size={12} />{animal.status}</span>
                                                 ))}
-                                                {animal.lifeStage && <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><Sprout size={12} />{getLocalizedLifeStage(animal.lifeStage, t)}</span>}
+                                                {animal.lifeStage && <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><Sprout size={12} />{animal.lifeStage}</span>}
                                                 <StatusIndicator status={remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) || 'Healthy'} icon={<HeartPulse size={12} />} />
                                                 {(() => {
                                                     const reproState = getReproductionState(animal);
-                                                    return reproState ? <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${reproState.color}`}>{reproState.icon} {t(`animalList.${reproState.labelKey}`)}</span> : null;
+                                                    return reproState ? <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${reproState.color}`}>{reproState.icon} {reproState.label}</span> : null;
                                                 })()}
-                                                {animal.isForSale && <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Tag size={12} /> {t('animalDetail.forSale')}{animal.salePriceCurrency !== 'Negotiable' && animal.salePriceAmount ? ` · ${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}` : ''}</span>}
-                                                {animal.availableForBreeding && <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Heart size={12} /> {t('animalDetail.stud')}{animal.studFeeCurrency !== 'Negotiable' && animal.studFeeAmount ? ` · ${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}` : ''}</span>}
+                                                {animal.isForSale && <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Tag size={12} /> For Sale{animal.salePriceCurrency !== 'Negotiable' && animal.salePriceAmount ? ` · ${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}` : ''}</span>}
+                                                {animal.availableForBreeding && <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Heart size={12} /> Stud{animal.studFeeCurrency !== 'Negotiable' && animal.studFeeAmount ? ` · ${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}` : ''}</span>}
                                             </div>
                                         </>
                                     )}
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap justify-end sm:flex-nowrap">
-                                    {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? t('animalDetail.markNotOwned') : t('animalDetail.markOwned')}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
+                                    {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? 'Mark as Not Owned' : 'Mark as Owned'}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
                                     {onUpdateAnimal && <button onClick={() => {
                                         const newIsDisplay = !animal.isDisplay;
                                         onUpdateAnimal({ ...animal, isDisplay: newIsDisplay });
                                         apiClient.put(`/animals/${animal.id_public}`, { isDisplay: newIsDisplay }).catch(() => onUpdateAnimal({ ...animal, isDisplay: !newIsDisplay }));
-                                    }} className={`p-2 rounded-lg transition ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isDisplay ? t('animalDetail.makePrivate') : t('animalDetail.makePublic')}>{animal.isDisplay ? <Eye size={16} /> : <EyeOff size={16} />}</button>}
-                                    {onEdit && <button onClick={() => onEdit(animal)} className="p-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition" title={t('animalDetail.editAnimal')}><Edit size={16} /></button>}
+                                    }} className={`p-2 rounded-lg transition ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isDisplay ? 'Make Private' : 'Make Public'}>{animal.isDisplay ? <Eye size={16} /> : <EyeOff size={16} />}</button>}
+                                    {onEdit && <button onClick={() => onEdit(animal)} className="p-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition"><Edit size={16} /></button>}
                                     {(() => {
                                         // Determine transfer state for this animal
                                         const currentUserId = userProfile?._id;
@@ -567,7 +567,7 @@ useEffect(() => {
                                                 <button
                                                     onClick={() => handleReturnTransferredAnimal(animal.id_public)}
                                                     className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 transition"
-                                                    title={t('animalDetail.returnToOriginalBreeder')}
+                                                    title="Return to original breeder"
                                                 >
                                                     <RotateCcw size={16} />
                                                 </button>
@@ -581,7 +581,7 @@ useEffect(() => {
                                                 <button
                                                     onClick={() => handleWithdrawTransfer(animal.pendingTransferId)}
                                                     className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 transition"
-                                                    title={t('animalDetail.withdrawPendingTransfer')}
+                                                    title="Withdraw pending transfer"
                                                 >
                                                     <RotateCcw size={16} />
                                                 </button>
@@ -591,16 +591,16 @@ useEffect(() => {
 
                                         // CASE 4: Default - show transfer button
                                         return onTransfer ? (
-                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.transferAnimal')}>
+                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title="Transfer Animal">
                                                 <ArrowLeftRight size={16} />
                                             </button>
                                         ) : null;
                                     })()}
-                                    {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.addSibling')} aria-label={t('animalDetail.addSibling')}><Users size={16} /></button>}
+                                    {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title="Add sibling" aria-label="Add sibling"><Users size={16} /></button>}
                                     {onArchive && (
                                         <button
                                             onClick={() => onArchive(animal)}
-                                            title={animal.archived ? t('animalDetail.archived') : t('animalDetail.archive')}
+                                            title={animal.archived ? 'Archived' : 'Archive'}
                                             className={`p-2 rounded-lg transition ${
                                                 animal.archived
                                                     ? 'bg-amber-500 dark:bg-amber-600 text-white hover:bg-amber-600 dark:hover:bg-amber-700'
@@ -624,12 +624,12 @@ useEffect(() => {
                                     <button
                                         onClick={() => setShowQR(true)}
                                         className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition"
-                                        title={t('animalDetail.shareAnimalLink')}
-                                        aria-label={t('animalDetail.shareAnimalLink')}
+                                        title="Share animal link"
+                                        aria-label="Share animal link"
                                     >
                                         <Share size={16} />
                                     </button>
-                                    <button onClick={onClose} className="p-2 text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text" title={t('animalDetail.close')} aria-label={t('animalDetail.close')}><X size={20} /></button>
+                                    <button onClick={onClose} className="p-2 text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text"><X size={20} /></button>
                                 </div>
                             </div>
 
@@ -640,27 +640,25 @@ useEffect(() => {
                                             <div className="min-w-0 space-y-4">
                                                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 text-xs">
                                                     {/* Row 1 */}
-                                                    <InfoItem compact label={t('animalDetail.labels.variety')}>
-                                                        {[animal.color, animal.markings, animal.earset, animal.coat, animal.eyeColor, animal.body].filter(Boolean).join(' ') || <span className="text-gray-400 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}
+                                                    <InfoItem compact label="Variety">
+                                                        {[animal.color, animal.markings, animal.earset, animal.coat, animal.eyeColor, animal.body].filter(Boolean).join(' ') || <span className="text-gray-400 dark:text-dark-text-muted">N/A</span>}
                                                     </InfoItem>
                                                     {animal.carrierTraits && (
-  <InfoItem compact label={t('animalDetail.labels.carriedGenes')} value={animal.carrierTraits} />
+  <InfoItem compact label="Carried Genes" value={animal.carrierTraits} />
 )}
                                                     {animal.geneticCode && (
-  <InfoItem compact label={t('animalDetail.labels.genetics')}>
+  <InfoItem compact label="Genetics">
     {animal.species === 'Ball Python'
       ? <span>{getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets)}</span>
       : <code className="font-mono">{animal.geneticCode}</code>}
   </InfoItem>
 )}
-                                                    </dl>
-                                                    <div className="md:col-span-2">
 
                                                     {/* Row 2 */}
                                                     {getLatestWeightValue(animal) && (
-  <InfoItem compact label={t('animalDetail.labels.weight')} value={getLatestWeightValue(animal)} />
+  <InfoItem compact label="Weight" value={getLatestWeightValue(animal)} />
 )}
-                                                    <InfoItem compact label={t('animalDetail.labels.birthdate')}>
+                                                    <InfoItem compact label="Birthdate">
                                                         {animal.birthDate ? (
                                                             <>
                                                                 {formatDate(animal.birthDate)}
@@ -673,24 +671,20 @@ useEffect(() => {
                                                                         let days = endDate.getDate() - birth.getDate();
                                                                         if (days < 0) { months--; days += new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate(); }
                                                                         if (months < 0) { years--; months += 12; }
-                                                                        const age = years > 0
-                                                                            ? t('animalDetail.ageYearsMonthsDays', { years, months, days })
-                                                                            : months > 0
-                                                                                ? t('animalDetail.ageMonthsDays', { months, days })
-                                                                                : t('animalDetail.ageDays', { days });
-                                                                        return `(${animal.deceasedDate ? t('animalDetail.livedAge', { age, date: formatDate(animal.deceasedDate) }) : t('animalDetail.approximateAge', { age })})`;
+                                                                        const age = years > 0 ? `${years}y ${months}m ${days}d` : (months > 0 ? `${months}m ${days}d` : `${days}d`);
+                                                                        return `(${animal.deceasedDate ? `Lived ${age} † ${formatDate(animal.deceasedDate)}` : `~${age}`})`;
                                                                     })()}
                                                                 </span>
                                                             </>
                                                         ) : null}
                                                     </InfoItem>
                                                     {animal.purchaseDate && (
-  <InfoItem compact label={t('animalDetail.labels.purchaseDate')} value={animal.purchaseDate ? formatDate(animal.purchaseDate) : null} />
+  <InfoItem compact label="Purchase Date" value={animal.purchaseDate ? formatDate(animal.purchaseDate) : null} />
 )}
 
                                                     {/* Row 3 */}
                                                     {enclosureInfo?.name && (
-  <InfoItem compact label={t('animalDetail.labels.enclosure')} value={enclosureInfo?.name} />
+  <InfoItem compact label="Enclosure" value={enclosureInfo?.name} />
 )} 
                                                     {/* Owner and Breeder link to the linked user's public
                                                         profile whenever breederId_public/ownerId_public
@@ -699,37 +693,38 @@ useEffect(() => {
                                                         target, so the name only becomes clickable once
                                                         it actually resolved to a real profile. Falls
                                                         back to the manual/free-text name otherwise. */}
-                                                    <InfoItem compact label={t('animalDetail.labels.owner')}>
+                                                    <InfoItem compact label="Owner">
                                                         {animal.ownerId_public ? (
                                                             <RouterLink
                                                                 to={`/user/${animal.ownerId_public}`}
                                                                 className="text-accent hover:underline break-words"
-                                                                title={t('animalDetail.viewPublicProfile', { name: ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || t('animalDetail.labels.owner').toLowerCase() })}
+                                                                title={`View ${ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || 'owner'}'s public profile`}
                                                             >
                                                                 {ownerInfo ? ownerInfo.breederName || ownerInfo.personalName : animal.manualownerName || animal.ownerId_public}
                                                             </RouterLink>
                                                         ) : (
-                                                            <span>{animal.manualownerName || t('animalDetail.notAvailable')}</span>
+                                                            <span>{animal.manualownerName || 'N/A'}</span>
                                                         )}
                                                         {animal.coOwnership && <span className="text-gray-500 dark:text-dark-text-muted ml-1">({animal.coOwnership})</span>}
                                                     </InfoItem>
-                                                    <InfoItem compact label={t('animalDetail.labels.breeder')}>
+                                                    <InfoItem compact label="Breeder">
                                                         {animal.breederId_public ? (
                                                             <RouterLink
                                                                 to={`/user/${animal.breederId_public}`}
                                                                 className="text-accent hover:underline break-words"
-                                                                title={t('animalDetail.viewPublicProfile', { name: breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || t('animalDetail.labels.breeder').toLowerCase() })}
+                                                                title={`View ${breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || 'breeder'}'s public profile`}
                                                             >
                                                                 {breederInfo ? breederInfo.breederName || breederInfo.personalName : animal.manualBreederName || animal.breederId_public}
                                                             </RouterLink>
                                                         ) : (
-                                                            <span>{animal.manualBreederName || t('animalDetail.notAvailable')}</span>
+                                                            <span>{animal.manualBreederName || 'N/A'}</span>
                                                         )}
                                                     </InfoItem>
+                                                </dl>
                                             </div>
                                             <div className="hidden md:flex flex-col">
-                                                <InfoCard title={t('animalDetail.notes')} icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />} className="h-[104px]" contentClassName="overflow-y-auto py-1">
-                                                    <p className="text-xs text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap leading-relaxed">{animal.remarks || t('animalDetail.noRemarks')}</p>
+                                                <InfoCard title="Notes" icon={<FileText size={16} className="text-gray-400 dark:text-dark-text-muted" />} className="h-[104px]" contentClassName="overflow-y-auto py-1">
+                                                    <p className="text-xs text-gray-700 dark:text-dark-text-secondary whitespace-pre-wrap leading-relaxed">{animal.remarks || 'No remarks for this animal.'}</p>
                                                 </InfoCard>
                                             </div>
                                         </div>
@@ -739,7 +734,7 @@ useEffect(() => {
                                                 <div className="w-full md:w-1/4 min-w-0 flex items-center justify-center rounded-lg border border-gray-200 dark:border-dark-border bg-white/60 dark:bg-dark-surface/60 p-2.5 h-[56px]">
     <div className="text-center leading-none">
         <div className="text-[8px] uppercase tracking-[0.2em] text-gray-500 dark:text-dark-text-muted">
-            {t('animalDetail.totalOffspring')}
+            Total offspring
         </div>
 
         <div className="mt-1 text-sm font-bold text-gray-900 dark:text-dark-text">
@@ -826,8 +821,7 @@ useEffect(() => {
                                             </div>
                                         </div>
                                     </div>
-                                        </div>
-                                    </>
+                                </>
                             )}
                         </div>
                     </div>
@@ -839,7 +833,7 @@ useEffect(() => {
                         <button
                             onClick={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
                             className="p-1.5 text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-full transition-colors border border-gray-300 dark:border-dark-border shrink-0"
-                            title={isHeaderCollapsed ? t('animalDetail.expandHeader') : t('animalDetail.collapseHeader')}
+                            title={isHeaderCollapsed ? 'Expand Header' : 'Collapse Header'}
                         >
                             {isHeaderCollapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
                         </button>
