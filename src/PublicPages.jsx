@@ -57,21 +57,33 @@ function PublicMorningstarLayout({ children }) {
     );
 }
 
-const PublicBreedingMaleDetail = () => (
+const PublicBreedingMaleDetail = ({setAuthToken, fetchUserProfile, showModalMessage}) => (
     <PublicMorningstarLayout>
-        <BreedingMaleDetail />
+        <BreedingMaleDetail
+            setAuthToken={setAuthToken}
+            fetchUserProfile={fetchUserProfile}
+            showModalMessage={showModalMessage}
+        />
     </PublicMorningstarLayout>
 );
 
-const PublicBreedingFemaleDetail = () => (
+const PublicBreedingFemaleDetail = ({setAuthToken, fetchUserProfile, showModalMessage}) => (
     <PublicMorningstarLayout>
-        <BreedingFemaleDetail />
+        <BreedingFemaleDetail
+            setAuthToken={setAuthToken}
+            fetchUserProfile={fetchUserProfile}
+            showModalMessage={showModalMessage}
+        />
     </PublicMorningstarLayout>
 );
 
-const PublicGeneralAnimalDetail = () => (
+const PublicGeneralAnimalDetail = ({setAuthToken, fetchUserProfile, showModalMessage}) => (
     <PublicMorningstarLayout>
-        <GeneralAnimalDetail />
+        <GeneralAnimalDetail
+            setAuthToken={setAuthToken}
+            fetchUserProfile={fetchUserProfile}
+            showModalMessage={showModalMessage}
+        />
     </PublicMorningstarLayout>
 );
 

@@ -2922,10 +2922,11 @@ const AppRouter = () => {
                         <Route path="/faq" element={<FAQPage />} />
                         <Route path="/contact" element={<ContactPage />} />
                         <Route path="/introducing-mice" element={<HomePage />} />
-                        {/* Morningstar animal detail routes � public layout */}
-                        <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail />} />
-                        <Route path="/animal/female/:id_public" element={<PublicBreedingFemaleDetail />} />
-                        <Route path="/animal/:id_public" element={<PublicGeneralAnimalDetail />} />
+                        {/* Morningstar animal detail routes — pass auth state/actions so that
+                            login success can persist and navigate to /breeding-admin. */}
+                        <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
+                        <Route path="/animal/female/:id_public" element={<PublicBreedingFemaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
+                        <Route path="/animal/:id_public" element={<PublicGeneralAnimalDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
                         {/* Unknown Morningstar routes � Morningstar-specific not-found */}
                         <Route path="*" element={<MorningstarNotFound />} />
                     </>

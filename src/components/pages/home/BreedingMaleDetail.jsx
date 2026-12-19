@@ -262,7 +262,7 @@ export default function BreedingMaleDetail({
       }
 
       setShowLoginModal(false);
-      navigate(`/breeding-admin?animalId=${encodeURIComponent(id_public)}`);
+      navigate(`/breeding-admin`);
     } catch (error) {
       console.error('[BreedingMaleDetail] Login error:', error);
       showModalMessage('Something went wrong while opening the breeding form.');
