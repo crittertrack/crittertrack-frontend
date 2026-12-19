@@ -721,7 +721,7 @@ const animalLitters = myLitters.filter(
     return () => {
       cancelled = true;
     };
-  }, [female]);
+  }, [male]);
 
   // --------------------------------------------------
   // LOADING STATE
