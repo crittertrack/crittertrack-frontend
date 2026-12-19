@@ -76,6 +76,11 @@ export default function BreedingFemales() {
           );
         }
 
+        // Your animals are now visible — stop loading state immediately
+        if (!cancelled) {
+          setLoading(false);
+        }
+
         // --- THEN: Background-load remaining pages from public-all for completeness ---
         // (optional, can be removed if not needed)
         let page = 1;

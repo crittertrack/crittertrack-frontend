@@ -76,7 +76,13 @@ export default function BreedingMales() {
           );
         }
 
+        // Your animals are now visible — stop loading state immediately
+        if (!cancelled) {
+          setLoading(false);
+        }
+
         // --- THEN: Background-load remaining pages from public-all for completeness ---
+        // (this no longer blocks the loading spinner)
         let page = 1;
         const limit = 500;
         let hasMore = true;
