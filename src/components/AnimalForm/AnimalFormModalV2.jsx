@@ -1502,8 +1502,7 @@ const AnimalFormModalV2 = ({
     tabs: tabsOverride
 }) => {
     const { t } = useTranslation();
-    const [showMerleProject, setShowMerleProject] = useState(false);
-const [showRedRosetteProject, setShowRedRosetteProject] = useState(false);
+    const canSeeProjects = ['CTU1', 'CTU2', 'CTU8'].includes(userProfile?.id_public);
     const editTitleMatch = formTitle.match(/^Edit (.*?)( \(Admin\))?$/);
     const siblingTitleMatch = formTitle.match(/^Add Sibling \((.*)\)(?: — (\d+) added)?$/);
     const localizedFormTitle = formTitle === 'Create New Animal'
@@ -4273,37 +4272,36 @@ const [showRedRosetteProject, setShowRedRosetteProject] = useState(false);
                                         )}
                                     </div>
 
-                                    <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
-  <button type="button" onClick={() => setShowMerleProject(!showMerleProject)} className="w-full flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-dark-surface-hover p-2 rounded transition-colors">
-    <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5">
-      <Tag size={16} className="flex-shrink-0" /> Projects
-    </h3>
-    <div className="text-gray-700 dark:text-dark-text-secondary flex-shrink-0">
-      {showMerleProject ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
-    </div>
-  </button>
-  {!showMerleProject && (
-    <div className="mt-3 pt-3 border-t space-y-3">
-      <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Select project(s)</label>
-      <div className="flex flex-wrap gap-2">
-        <button
-          key="Merle"
-          onClick={() => setShowMerleProject(true)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${showMerleProject ? 'bg-primary text-gray-900' : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'}`}
-        >
-          Merle
-        </button>
-        <button
-          key="RedRosette"
-          onClick={() => setShowRedRosetteProject(true)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${showRedRosetteProject ? 'bg-primary text-gray-900' : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'}`}
-        >
-          Red & Rosette
-        </button>
-      </div>
-    </div>
-  )}
-</div>
+                                    {canSeeProjects && (
+                                        <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
+                                            <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5 mb-3">
+                                                <Tag size={16} className="flex-shrink-0" /> Projects
+                                            </h3>
+                                            <div className="flex flex-wrap gap-x-5 gap-y-2">
+                                                {['Merle', 'Red & Rosette'].map(project => (
+                                                    <label key={project} className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-dark-text-secondary cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Array.isArray(formData.projects) && formData.projects.includes(project)}
+                                                            onChange={(e) => {
+                                                                setFormData(prev => {
+                                                                    const currentProjects = Array.isArray(prev.projects) ? prev.projects : [];
+                                                                    return {
+                                                                        ...prev,
+                                                                        projects: e.target.checked
+                                                                            ? [...currentProjects.filter(item => item !== project), project]
+                                                                            : currentProjects.filter(item => item !== project)
+                                                                    };
+                                                                });
+                                                            }}
+                                                            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                                        />
+                                                        <span>{project}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
 
 
                                     {/* Breeder & Keeper */}
