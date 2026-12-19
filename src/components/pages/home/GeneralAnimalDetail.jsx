@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
-import breedingAnimalsApi from '../../../utils/breedingAnimalsApi';
 import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
@@ -316,15 +315,12 @@ export default function GeneralAnimalDetail({ id_public: propIdPublic }) {
       try {
         if (!id_public) throw new Error('No animal ID provided.');
 
-        // --- FIRST: Fetch YOUR animals directly (fast, returns ~120) ---
-        const myAnimals = await breedingAnimalsApi.fetchPublicBreedingAnimals(FIXED_CREATOR_ID);
 
         // --- FIRST: Fetch YOUR litters directly (fast, returns ~120 litters) ---
         const myLitters = await fetchPublicLitters(FIXED_CREATOR_ID);
 
         const [allAnimals, allLitters] = await Promise.all([
-          breedingAnimalsApi.fetchAllAnimalsPublic(),
-          fetchAllLittersPublic(),
+          fetchAllAnimalsPublic(),
         ]);
 
         if (cancelled) return;
