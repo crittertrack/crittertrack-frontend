@@ -23,7 +23,7 @@ const PROJECT_FILTERS = ['All', 'Merle', 'Red & Rosette'];
 const GENDER_ICON_PROPS = {
   size: 13,
   strokeWidth: 2.5,
-  className: 'shrink-0'
+  className: 'shrink-0',
 };
 
 const MaleIcon = ({ size = 13 }) => (
@@ -84,7 +84,7 @@ const getCOI = (litter) => {
     litter.sireAnimal?.inbreedingCoefficient,
     litter.damAnimal?.inbreedingCoefficient,
     litter.sireAnimal?.coi,
-    litter.damAnimal?.coi
+    litter.damAnimal?.coi,
   ];
 
   const value = possibleValues.find(
@@ -243,7 +243,7 @@ function ExpectedOffspring({ litter }) {
 
     Promise.all([
       fetchParentCode(sireId, sireCodeFromLitter),
-      fetchParentCode(damId, damCodeFromLitter)
+      fetchParentCode(damId, damCodeFromLitter),
     ])
       .then(([resolvedSireCode, resolvedDamCode]) => {
         if (cancelled) return;
@@ -272,7 +272,7 @@ function ExpectedOffspring({ litter }) {
     sireId,
     damId,
     sireCodeFromLitter,
-    damCodeFromLitter
+    damCodeFromLitter,
   ]);
 
   // Same calculation as GeneticsTab.
@@ -296,14 +296,14 @@ function ExpectedOffspring({ litter }) {
       );
 
   const varieties = expectedTraits
-  .map((trait) => {
-    if (typeof trait === 'string') return trait;
+    .map((trait) => {
+      if (typeof trait === 'string') return trait;
 
-    return trait?.trait || trait?.name || '';
-  })
-  .filter((trait) => {
-    return trait && !/\s*\(carrier\)\s*$/i.test(trait);
-  });
+      return trait?.trait || trait?.name || '';
+    })
+    .filter((trait) => {
+      return trait && !/\s*\(carrier\)\s*$/i.test(trait);
+    });
 
   const uniqueVarieties = [...new Set(varieties)];
 
@@ -366,7 +366,7 @@ export default function PlannedLitters() {
           .filter((litter) => deriveStoredStatus(litter) === 'planned')
           .sort((a, b) => sortDate(a) - sortDate(b));
 
-        setLitters(plannedLitters);
+        setPairings(plannedLitters);
       } catch (err) {
         if (cancelled) return;
 
@@ -376,7 +376,7 @@ export default function PlannedLitters() {
         );
 
         setError('Unable to load planned litters.');
-        setLitters([]);
+        setPairings([]);
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -391,12 +391,13 @@ export default function PlannedLitters() {
     };
   }, []);
 
-  const filtered = litters.filter((litter) => {
+  // Filter the pairings state by the selected project.
+  const filtered = pairings.filter((litter) => {
     if (selectedProject === 'All') return true;
 
     const projects = new Set([
       ...(litter.sireAnimal?.projects || []),
-      ...(litter.damAnimal?.projects || [])
+      ...(litter.damAnimal?.projects || []),
     ]);
 
     return projects.has(selectedProject);
