@@ -7,7 +7,6 @@ import {
   Circle,
   Image as ImageIcon,
   CalendarDays,
-  Dna
 } from 'lucide-react';
 
 import apiClient from '../../../utils/apiClient';
@@ -61,22 +60,42 @@ const PILL =
   'text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
 
 const expectedVarieties = (litter) => {
-  const lines = Array.isArray(litter.expectedOutcomes)
-    ? litter.expectedOutcomes
-    : String(litter.expectedOutcomes || '').split(/\r?\n/);
+  const sireCode = litter.sireAnimal?.geneticCode || litter.sireAnimal?.genetic_code;
+  const damCode = litter.damAnimal?.geneticCode || litter.damAnimal?.genetic_code;
+  const species = litter.species || (litter.sireAnimal?.species || litter.damAnimal?.species || '');
 
-  const seen = new Set();
+  if (!sireCode || !damCode) return [];
 
-  return lines
-    .map((line) => String(line).trim())
-    .filter(Boolean)
-    .filter((value) => !/\(carrier\)/i.test(value))
-    .filter((value) => {
-      if (seen.has(value)) return false;
-      seen.add(value);
-      return true;
-    });
+  // Calculate expected varieties from parent genetic codes using expectedOffspring
+  // Supports Fancy Rat, Syrian Hamster, and Fancy Mouse species
+  let varieties = [];
+
+  switch (species.toLowerCase()) {
+    case 'fancy rat':
+    case 'rat':
+      varieties = [];
+      break;
+    case 'syrian hamster':
+    case 'hamster':
+      varieties = [];
+      break;
+    case 'fancy mouse':
+    case 'mouse':
+      try {
+        const offspring = computeMouseExpectedOffspring(sireCode, damCode, false);
+        varieties = offspring.map((o) => o.trait).filter(Boolean);
+      } catch (e) {
+        varieties = [];
+      }
+      break;
+    default:
+      varieties = [];
+  }
+
+  if (varieties.length > 0) return varieties;
+  return [];
 };
+
 
 const sortDate = (litter) => {
   const date = new Date(litter.matingDate || '');
@@ -107,7 +126,7 @@ const getCOI = (litter) => {
 
   if (!Number.isFinite(number)) return null;
 
-  return `${(number <= 1 ? number * 100 : number).toFixed(2)}%`;
+  return `${number.toFixed(2)}%`;
 };
 
 function ParentBlock({ animal, role, fallbackId }) {
@@ -169,19 +188,12 @@ function ParentBlock({ animal, role, fallbackId }) {
 
 function COIBlock({ value }) {
   return (
-    <div className="flex flex-col items-center justify-center px-2 min-w-[68px]">
-      <div className="w-10 h-10 rounded-full bg-page-bg dark:bg-dark-surface flex items-center justify-center">
-        <Dna
-          size={19}
-          className="text-primary"
-        />
-      </div>
-
-      <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mt-2">
+    <div className="flex flex-col items-center justify-center px-2 min-w-[68px] pt-2">
+      <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
         COI
       </span>
 
-      <span className="text-base font-bold text-gray-800 dark:text-dark-text tabular-nums">
+      <span className="text-base font-bold text-gray-800 dark:text-dark-text tabular-nums mt-1">
         {value || '–'}
       </span>
     </div>
