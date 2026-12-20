@@ -467,21 +467,6 @@ export default function PastLitters() {
                 Past litters
               </h1>
 
-              <div className="mt-2 flex items-center gap-2">
-                <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-                  Total: {totalPast}
-                </p>
-              </div>
-
-              <div className="mt-2 flex items-center gap-2 text-xs text-gray-500 dark:text-dark-text-muted">
-                <p>
-                  Sire: {Object.values(pastByGender.sire).reduce((a, b) => a + b, 0)}
-                </p>
-                <p>
-                  Dam: {Object.values(pastByGender.dam).reduce((a, b) => a + b, 0)}
-                </p>
-              </div>
-
               <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
                 Below you'll find an overview of litters that have been weaned.
               </p>

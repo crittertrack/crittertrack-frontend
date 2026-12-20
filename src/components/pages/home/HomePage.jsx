@@ -181,6 +181,13 @@ function HomeContent() {
           little animals, you're very welcome here!
         </p>
 
+        <div className="flex items-center mb-4">
+          <a href="/faq" className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/90 transition font-medium text-sm">
+            Frequently Asked Questions
+          </a>
+          <span className="text-gray-500 dark:text-dark-text-secondary ml-2 text-sm">→</span>
+        </div>
+
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
           Thank you for visiting Mousery Morningstar!
         </p>

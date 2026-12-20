@@ -455,27 +455,12 @@ export default function BornLitters() {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
-                Born litters
-              </h1>
+  Born litters
+</h1>
 
-              <div className="mt-2 flex items-center gap-2">
-                <p className="text-gray-500 dark:text-dark-text-muted text-sm">
-                  Total: {totalBorn}
-                </p>
-              </div>
-
-              <div className="mt-2 flex items-center gap-2 text-xs text-gray-500 dark:text-dark-text-muted">
-                <p>
-                  Sire: {Object.values(bornByGender.sire).reduce((a, b) => a + b, 0)}
-                </p>
-                <p>
-                  Dam: {Object.values(bornByGender.dam).reduce((a, b) => a + b, 0)}
-                </p>
-              </div>
-
-              <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-                Below you'll find an overview of the litters that have been born.
-              </p>
+<p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
+  Below you'll find an overview of the litters that have been born.
+</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
