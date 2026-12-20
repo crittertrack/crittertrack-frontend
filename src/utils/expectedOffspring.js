@@ -575,7 +575,7 @@ function mouseDominantLocusDetail(genotypes) {
     .join(' or ');
 }
 
-function computeMouseExpectedOffspring(sireCode, damCode, includeGenes = false) {
+export function computeMouseExpectedOffspring(sireCode, damCode, includeGenes = false) {
   const parsedSireGenotype = normalizeGenotype(parseGeneticCode(sireCode, 'Fancy Mouse'));
   const parsedDamGenotype = normalizeGenotype(parseGeneticCode(damCode, 'Fancy Mouse'));
   const allLoci = new Set([
