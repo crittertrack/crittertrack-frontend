@@ -369,7 +369,7 @@ export default function MatedLitters() {
           })
           .sort((a, b) => sortDate(a) - sortDate(b));
 
-        setLitters(matedLitters);
+        setPairings(matedLitters);
       } catch (err) {
         if (cancelled) return;
 
@@ -379,7 +379,7 @@ export default function MatedLitters() {
         );
 
         setError('Unable to load mated litters.');
-        setLitters([]);
+        setPairings([]);
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -394,7 +394,7 @@ export default function MatedLitters() {
     };
   }, []);
 
-  const filtered = litters.filter((litter) => {
+  const filtered = pairings.filter((litter) => {
     if (selectedProject === 'All') return true;
 
     const projects = new Set([
