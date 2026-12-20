@@ -451,6 +451,7 @@ function ConfirmedOffspring({ litter }) {
 
 export default function BornLitters() {
   const [selectedProject, setSelectedProject] = useState('All');
+  const [selectedYear, setSelectedYear] = useState('All');
   const [litters, setLitters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -475,12 +476,13 @@ export default function BornLitters() {
         if (cancelled) return;
 
         const bornLitters = data
-  .filter(
-    (litter) =>
-      deriveStoredStatus(litter) === 'born' &&
-      litter.weaningConfirmed !== true
-  )
-  .sort((a, b) => sortDate(a) - sortDate(b));
+          .filter(
+            (litter) =>
+              deriveStoredStatus(litter) === 'born' &&
+              litter.weaningConfirmed !== true
+          )
+          .sort((a, b) => sortDate(a) - sortDate(b));
+
         setLitters(bornLitters);
       } catch (err) {
         if (cancelled) return;
@@ -503,15 +505,43 @@ export default function BornLitters() {
     };
   }, []);
 
-  const filtered = litters.filter((litter) => {
-    if (selectedProject === 'All') return true;
+  // Generate available years from litter birth dates.
+  const availableYears = [
+    ...new Set(
+      litters
+        .map((litter) => {
+          if (!litter.birthDate) return null;
 
+          const date = new Date(litter.birthDate);
+
+          return Number.isNaN(date.getTime())
+            ? null
+            : String(date.getFullYear());
+        })
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => Number(b) - Number(a));
+
+  // Apply both project and year filters.
+  const filtered = litters.filter((litter) => {
     const projects = new Set([
       ...(litter.sireAnimal?.projects || []),
       ...(litter.damAnimal?.projects || []),
     ]);
 
-    return projects.has(selectedProject);
+    const matchesProject =
+      selectedProject === 'All' ||
+      projects.has(selectedProject);
+
+    const birthYear = litter.birthDate
+      ? String(new Date(litter.birthDate).getFullYear())
+      : null;
+
+    const matchesYear =
+      selectedYear === 'All' ||
+      birthYear === selectedYear;
+
+    return matchesProject && matchesYear;
   });
 
   // Summary statistics.
@@ -560,21 +590,37 @@ export default function BornLitters() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {PROJECT_FILTERS.map((project) => (
-                <button
-                  key={project}
-                  onClick={() => setSelectedProject(project)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    selectedProject === project
-                      ? 'bg-primary text-gray-900'
-                      : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
-                  }`}
-                >
-                  {project}
-                </button>
-              ))}
-            </div>
+            <div className="flex flex-wrap items-center gap-2">
+  {/* PROJECT FILTERS */}
+  {PROJECT_FILTERS.map((project) => (
+    <button
+      key={project}
+      onClick={() => setSelectedProject(project)}
+      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+        selectedProject === project
+          ? 'bg-primary text-gray-900'
+          : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
+      }`}
+    >
+      {project}
+    </button>
+  ))}
+
+  {/* YEAR FILTER */}
+  <select
+    value={selectedYear}
+    onChange={(e) => setSelectedYear(e.target.value)}
+    className="rounded-full px-4 py-2 text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+  >
+    <option value="All">All years</option>
+
+    {availableYears.map((year) => (
+      <option key={year} value={year}>
+        {year}
+      </option>
+    ))}
+  </select>
+</div>
           </div>
 
           {loading ? (
@@ -588,10 +634,16 @@ export default function BornLitters() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-700 dark:text-dark-text font-medium">
-                {selectedProject === 'All'
-                  ? 'There are currently no born litters.'
-                  : `No born litters in the "${selectedProject}" project yet.`}
-              </p>
+  {`No born litters found${
+    selectedProject !== 'All'
+      ? ` in the "${selectedProject}" project`
+      : ''
+  }${
+    selectedYear !== 'All'
+      ? ` for ${selectedYear}`
+      : ''
+  }.`}
+</p>
 
               <p className="text-gray-500 dark:text-dark-text-muted text-sm mt-2">
                 Keep an eye on this page for updates!

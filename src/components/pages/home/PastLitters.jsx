@@ -450,6 +450,7 @@ function ConfirmedOffspring({ litter }) {
 
 export default function PastLitters() {
   const [selectedProject, setSelectedProject] = useState('All');
+  const [selectedYear, setSelectedYear] = useState('All');
   const [litters, setLitters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -473,7 +474,7 @@ export default function PastLitters() {
 
         if (cancelled) return;
 
-        // Past litters are litters whose stored status is "weaned".
+        // Past litters are litters whose weaning has been confirmed.
         // Sort newest first, keeping litters without a valid mating date last.
         const pastLitters = data
           .filter((litter) => litter.weaningConfirmed === true)
@@ -509,15 +510,43 @@ export default function PastLitters() {
     };
   }, []);
 
-  const filtered = litters.filter((litter) => {
-    if (selectedProject === 'All') return true;
+  // Generate available years from litter birth dates.
+  const availableYears = [
+    ...new Set(
+      litters
+        .map((litter) => {
+          if (!litter.birthDate) return null;
 
+          const date = new Date(litter.birthDate);
+
+          return Number.isNaN(date.getTime())
+            ? null
+            : String(date.getFullYear());
+        })
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => Number(b) - Number(a));
+
+  // Apply both project and year filters.
+  const filtered = litters.filter((litter) => {
     const projects = new Set([
       ...(litter.sireAnimal?.projects || []),
       ...(litter.damAnimal?.projects || []),
     ]);
 
-    return projects.has(selectedProject);
+    const matchesProject =
+      selectedProject === 'All' ||
+      projects.has(selectedProject);
+
+    const birthYear = litter.birthDate
+      ? String(new Date(litter.birthDate).getFullYear())
+      : null;
+
+    const matchesYear =
+      selectedYear === 'All' ||
+      birthYear === selectedYear;
+
+    return matchesProject && matchesYear;
   });
 
   // Summary statistics.
@@ -566,7 +595,8 @@ export default function PastLitters() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* PROJECT FILTERS */}
               {PROJECT_FILTERS.map((project) => (
                 <button
                   key={project}
@@ -580,6 +610,21 @@ export default function PastLitters() {
                   {project}
                 </button>
               ))}
+
+              {/* YEAR FILTER */}
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+                className="rounded-full px-4 py-2 text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              >
+                <option value="All">All years</option>
+
+                {availableYears.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -594,9 +639,15 @@ export default function PastLitters() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-700 dark:text-dark-text font-medium">
-                {selectedProject === 'All'
-                  ? 'There are currently no past litters.'
-                  : `No past litters in the "${selectedProject}" project yet.`}
+                {`No past litters found${
+                  selectedProject !== 'All'
+                    ? ` in the "${selectedProject}" project`
+                    : ''
+                }${
+                  selectedYear !== 'All'
+                    ? ` for ${selectedYear}`
+                    : ''
+                }.`}
               </p>
 
               <p className="text-gray-500 dark:text-dark-text-muted text-sm mt-2">
