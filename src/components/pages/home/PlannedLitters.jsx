@@ -190,8 +190,8 @@ function PlannedDate({ date }) {
   );
 }
 
-// Uses the same expected-offspring calculation and parent-code
-// retrieval logic as GeneticsTab.
+// Uses only the parent genetic codes already present in the litter response.
+// No additional animal API requests are made from this component.
 function ExpectedOffspring({ litter }) {
   const sire = litter.sireAnimal || {};
   const dam = litter.damAnimal || {};
@@ -201,91 +201,19 @@ function ExpectedOffspring({ litter }) {
     sire.species ||
     dam.species;
 
-  const sireId = sire.id_public || litter.sireId_public;
-  const damId = dam.id_public || litter.damId_public;
+  const sireCode = sire.geneticCode || sire.genetic_code || null;
+  const damCode = dam.geneticCode || dam.genetic_code || null;
 
-  const sireCodeFromLitter =
-    sire.geneticCode || sire.genetic_code || null;
+  const calculatedExpectedTraits =
+    hasGeneticCode(sireCode) && hasGeneticCode(damCode)
+      ? computeExpectedOffspring(
+          sireCode,
+          damCode,
+          species,
+          { includeGenes: true }
+        )
+      : [];
 
-  const damCodeFromLitter =
-    dam.geneticCode || dam.genetic_code || null;
-
-  const [sireCode, setSireCode] = useState(sireCodeFromLitter);
-  const [damCode, setDamCode] = useState(damCodeFromLitter);
-
-  const [loadingCodes, setLoadingCodes] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchParentCode = async (id, code) => {
-      if (hasGeneticCode(code) || !id) return code;
-
-      const response = await apiClient.get(
-        `/animals/any/${encodeURIComponent(id)}`
-      );
-
-      const animal = response.data;
-
-      const fetchedCode =
-        animal?.geneticCode || animal?.genetic_code;
-
-      return hasGeneticCode(fetchedCode)
-        ? fetchedCode
-        : null;
-    };
-
-    setSireCode(sireCodeFromLitter);
-    setDamCode(damCodeFromLitter);
-
-    setLoadingCodes(true);
-
-    Promise.all([
-      fetchParentCode(sireId, sireCodeFromLitter),
-      fetchParentCode(damId, damCodeFromLitter),
-    ])
-      .then(([resolvedSireCode, resolvedDamCode]) => {
-        if (cancelled) return;
-
-        setSireCode(resolvedSireCode);
-        setDamCode(resolvedDamCode);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-
-        console.error(
-          '[PlannedLitters] Error fetching parent genetic codes:',
-          error
-        );
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoadingCodes(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    sireId,
-    damId,
-    sireCodeFromLitter,
-    damCodeFromLitter,
-  ]);
-
-  // Same calculation as GeneticsTab.
-  const calculatedExpectedTraits = hasGeneticCode(sireCode) &&
-    hasGeneticCode(damCode)
-    ? computeExpectedOffspring(
-        sireCode,
-        damCode,
-        species,
-        { includeGenes: true }
-      )
-    : [];
-
-  // Same fallback as GeneticsTab.
   const expectedTraits = calculatedExpectedTraits.length
     ? calculatedExpectedTraits
     : (
@@ -300,9 +228,7 @@ function ExpectedOffspring({ litter }) {
 
       return trait?.trait || trait?.name || '';
     })
-    .filter((trait) => {
-      return trait && !/\s*\(carrier\)\s*$/i.test(trait);
-    });
+    .filter((trait) => trait);
 
   const uniqueVarieties = [...new Set(varieties)];
 
@@ -323,10 +249,6 @@ function ExpectedOffspring({ litter }) {
             </span>
           ))}
         </div>
-      ) : loadingCodes ? (
-        <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-          Calculating expected offspring...
-        </p>
       ) : (
         <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
           No expected varieties recorded
