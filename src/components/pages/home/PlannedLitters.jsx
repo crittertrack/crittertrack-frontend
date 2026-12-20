@@ -27,18 +27,49 @@ const expectedVarieties = (litter) => {
 
 const sortDate = (litter) => { const d = new Date(litter.matingDate || ''); return isNaN(d.getTime()) ? Infinity : d.getTime(); };
 
-function ParentBlock({ animal, role }) {
-  const name = animal ? formatAnimalDisplayName(animal) : `${role} not recorded`;
-  const projects = Array.isArray(animal?.projects) ? animal.projects : [];
-  const gender = animal ? (animal.gender ?? animal.sex) : null;
-  const image = animal ? (animal.imageUrl || animal.photoUrl) : null;
+function ParentBlock({ animal, role, fallbackId }) {
+  const [resolved, setResolved] = useState(animal || null);
+  const [loading, setLoading] = useState(!animal && !!fallbackId);
+  const hasAnimal = !!resolved;
+  const displayId = hasAnimal ? null : (fallbackId || null);
+  const name = hasAnimal ? formatAnimalDisplayName(resolved) : (displayId || `${role} not recorded`);
+  const gender = hasAnimal ? (resolved.gender ?? resolved.sex) : (role === 'Sire' ? 'Male' : role === 'Dam' ? 'Female' : null);
+  const image = hasAnimal ? (resolved.imageUrl || resolved.photoUrl) : null;
+  const projects = hasAnimal && Array.isArray(resolved.projects) ? resolved.projects : [];
+
+  // The list payload may omit the full parent object while still storing sireId_public/damId_public.
+  // Resolve the parent name from the ID instead of showing a false "not recorded".
+  useEffect(() => {
+    setResolved(animal || null);
+    if (animal || !fallbackId) { setLoading(false); return undefined; }
+    let cancelled = false;
+    setLoading(true);
+    apiClient.get(`/animals/any/${encodeURIComponent(fallbackId)}`)
+      .then((res) => {
+        if (cancelled) return;
+        setResolved(res.data || null);
+        setLoading(false);
+      })
+      .catch(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [animal, fallbackId]);
+
   return (
     <div className="flex items-start gap-2 min-w-0">
       <div className="shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-card-bg">
-        <AnimalImage src={image} alt={name || 'Animal'} className="w-full h-full object-cover" iconSize={18} FallbackIcon={ImageIcon} />
+        {image ? (
+          <AnimalImage src={image} alt={name} className="w-full h-full object-cover" iconSize={18} FallbackIcon={ImageIcon} />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-dark-card-bg">
+            {genderIcon(gender)}
+          </div>
+        )}
       </div>
       <div className="min-w-0 flex flex-col gap-0.5">
-        <div className="flex items-center gap-1.5">{genderIcon(gender)}<span className="text-sm font-medium text-gray-800 dark:text-dark-text leading-tight truncate">{name}</span></div>
+        <div className="flex items-center gap-1.5">
+          {genderIcon(gender)}
+          <span className="text-sm font-medium text-gray-800 dark:text-dark-text leading-tight truncate">{name}</span>
+        </div>
         <div className="flex flex-wrap gap-1">{projects.map((p) => (<span key={p} className={PILL}>{p}</span>))}</div>
       </div>
     </div>
@@ -108,8 +139,8 @@ export default function PlannedLitters() {
                 <div key={litter._id || litter.litter_id_public} className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg shadow-sm p-5 overflow-hidden">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
                     <div className="flex flex-col gap-4">
-                      <ParentBlock animal={litter.sire || null} role="Sire" />
-                      <ParentBlock animal={litter.dam || null} role="Dam" />
+                      <ParentBlock animal={litter.sire || null} role="Sire" fallbackId={litter.sireId_public} />
+                      <ParentBlock animal={litter.dam || null} role="Dam" fallbackId={litter.damId_public} />
                     </div>
                     <div className="flex flex-col gap-3 w-full min-w-0">
                       <div className="flex items-center gap-1.5"><span className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">Planned for:</span><span className="text-sm font-medium text-gray-800 dark:text-dark-text">{formatDateShort(litter.matingDate || '') || '–'}</span></div>
