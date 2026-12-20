@@ -339,7 +339,7 @@ function ExpectedOffspring({ litter }) {
 
 export default function PlannedLitters() {
   const [selectedProject, setSelectedProject] = useState('All');
-  const [litters, setLitters] = useState([]);
+  const [pairings, setPairings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -353,7 +353,7 @@ export default function PlannedLitters() {
 
         // Existing API call intentionally unchanged.
         const response = await apiClient.get(
-          `/public/litters/user/${FIXED_CREATOR_ID}`
+          `/public/pairings/user/${FIXED_CREATOR_ID}`
         );
 
         const data = Array.isArray(response.data)
@@ -419,11 +419,11 @@ export default function PlannedLitters() {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
-                Planned litters
+                Planned pairings
               </h1>
 
               <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-                Below you'll find an overview of the litters we have planned.
+                Below you'll find an overview of the pairings we have planned.
               </p>
             </div>
 

@@ -84,9 +84,13 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
     // - Button must NOT show for litters past the auto-weaning cut-off.
     //   The isNursing flag may not be auto-updated for very old litters,
     //   so we also explicitly check that the litter is within the nursing window.
+    // - AUTO-WEANING: If litter is past the 90-day cutoff AND not yet weaned,
+    //   automatically mark it as weaned and remove the button.
+    const isPastWeaningCutoff = daysSinceLitterBirth > 90 && !!litter.birthDate && !litter.weaningConfirmed;
+    
     const showWeanedButton = !!litter && 
         !!litter.isNursing && 
-        daysSinceLitterBirth <= 90 && 
+        !isPastWeaningCutoff && 
         !litter.weaningConfirmed &&
         // Safety: if birth date exists, ensure litter is within the realistic nursing window.
         // This prevents the wean button from showing when isNursing flag hasn't been 
@@ -186,6 +190,19 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
     }, [ctilid, showModalMessage]);
 
     useEffect(() => { load(); }, [load]);
+
+    // AUTO-WEANING: If litter is past the 90-day nursing cutoff and not yet weaned,
+    // automatically mark it as weaned when the page loads.
+    useEffect(() => {
+        if (!litter) return;
+        const isPastWeaningCutoff = daysSinceLitterBirth > 90 && !!litter.birthDate && !litter.weaningConfirmed;
+        if (isPastWeaningCutoff) {
+            const today = new Date().toISOString().split('T')[0];
+            apiClient.put(`/litters/${litter._id}`, { weaningDate: today, weaningConfirmed: true })
+                .then(() => load())
+                .catch(() => {}); // Silently fail - the button will re-render with updated status
+        }
+    }, [litter, daysSinceLitterBirth, load]);
 
     const loadOffspring = useCallback(async (retry = false) => {
         if (!retry && offspringStatus !== 'idle') return offspringStatus === 'loaded';

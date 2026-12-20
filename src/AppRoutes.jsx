@@ -800,7 +800,8 @@ export function AppRoutes({
           <Route path="/breeding-males" element={<HomePage />} />
           <Route path="/breeding-females" element={<HomePage />} />
           <Route path="/planned-litters" element={<HomePage />} />
-          <Route path="/current-litters" element={<HomePage />} />
+          <Route path="/mated-litters" element={<HomePage />} />
+          <Route path="/born-litters" element={<HomePage />} />
           <Route path="/past-litters" element={<HomePage />} />
           <Route path="/ready-for-adoption" element={<HomePage />} />
           <Route path="/available-for-reservation" element={<HomePage />} />

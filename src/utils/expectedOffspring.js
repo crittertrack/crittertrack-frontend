@@ -89,7 +89,7 @@ const MOUSE_ALLELE_TRAITS = {
   Si: { si: 'Silvered' },
   Mobr: { Mobr: 'Brindle' },
   Go: { Go: 'Shorthair', go: 'Longhair' },
-  Re: { Re: 'Rex' },
+  Re: { Re: 'Astrex' },
   Sa: { sa: 'Satin' },
   Rst: { rst: 'Rosette' },
   Fz: { fz: 'Fuzz' },
@@ -142,7 +142,7 @@ const MOUSE_ALLELES_BY_LOCUS = {
   Nu: ['Nu', 'nu'],
 };
 // Dominant coat traits shown as "<allele>/- (<genotypes this cross can produce>)".
-const MOUSE_DETAILED_DOMINANT_TRAITS = { Go: 'Shorthair', Re: 'Rex' };
+const MOUSE_DETAILED_DOMINANT_TRAITS = { Go: 'Shorthair', Re: 'Astrex' };
 const MOUSE_ALLELE_ORDER = ['Ay', 'Avy', 'Aw', 'A', 'at', 'a', 'ae'];
 const MOUSE_DOMINANT_TRAIT_ALLELES = new Set([
   'U', 'W', 'Wsh', 'Rw', 'Spl', 'Mobr', 'Re', 'Nu',

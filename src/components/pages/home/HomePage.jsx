@@ -24,7 +24,7 @@ import BreedingLines from './BreedingLines';
 import BreedingMales from './BreedingMales';
 import BreedingFemales from './BreedingFemales';
 import PlannedLitters from './PlannedLitters';
-import CurrentLitters from './CurrentLitters';
+import MatedLitters from './MatedLitters';
 import PastLitters from './PastLitters';
 import ReadyForAdoption from './ReadyForAdoption';
 import AvailableForReservation from './AvailableForReservation';
@@ -77,14 +77,15 @@ const menuItems = [
     ],
   },
   {
-    id: 'litters',
-    label: 'Litters',
+    id: 'pairings',
+    label: 'Pairings',
     href: '#',
     icon: <Layers size={16} />,
     children: [
-      { label: 'Planned litters', href: '/planned-litters' },
-      { label: 'Current litters', href: '/current-litters' },
-      { label: 'Past litters', href: '/past-litters' },
+      { label: 'Planned pairings', href: '/planned-litters' },
+      { label: 'Mated pairings', href: '/mated-litters' },
+      { label: 'Born pairings', href: '/born-litters' },
+      { label: 'Past pairings', href: '/past-litters' },
     ],
   },
   {
@@ -128,7 +129,7 @@ const SubpageMap = {
   '/breeding-males': BreedingMales,
   '/breeding-females': BreedingFemales,
   '/planned-litters': PlannedLitters,
-  '/current-litters': CurrentLitters,
+  '/mated-litters': MatedLitters,
   '/past-litters': PastLitters,
   '/ready-for-adoption': ReadyForAdoption,
   '/available-for-reservation': AvailableForReservation,
