@@ -59,28 +59,6 @@ const genderIcon = (gender) => {
 const PILL =
   'text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
 
-const expectedVarieties = (litter) => {
-  const sireCode = litter.sireAnimal?.geneticCode || litter.sireAnimal?.genetic_code;
-  const damCode = litter.damAnimal?.geneticCode || litter.damAnimal?.genetic_code;
-  const species = litter.species || (litter.sireAnimal?.species || litter.damAnimal?.species || '');
-
-  if (!sireCode || !damCode) return [];
-
-  // Calculate expected varieties from parent genetic codes using expectedOffspring
-  // Supports Fancy Rat, Syrian Hamster, Fancy Mouse, and all dwarf hamster species
-  try {
-    const offspring = computeExpectedOffspring(sireCode, damCode, species, { includeGenes: false });
-    // offspring is an array of { trait, probability } objects
-    varieties = offspring.map((o) => o.trait).filter(Boolean);
-  } catch (e) {
-    varieties = [];
-  }
-
-  if (varieties.length > 0) return varieties;
-  return [];
-};
-
-
 const sortDate = (litter) => {
   const date = new Date(litter.matingDate || '');
 
@@ -89,13 +67,22 @@ const sortDate = (litter) => {
     : date.getTime();
 };
 
-// Reads an existing COI value without performing a new calculation.
+// Matches GeneticsTab's genetic-code validation.
+const hasGeneticCode = (code) => {
+  return typeof code === 'string'
+    ? code.trim().length > 0
+    : code && typeof code === 'object' && Object.keys(code).length > 0;
+};
+
+// Reads the existing COI value without performing a new calculation.
 const getCOI = (litter) => {
   const possibleValues = [
+    litter.inbreedingCoefficient,
     litter.coi,
     litter.COI,
-    litter.inbreedingCoefficient,
     litter.coefficientOfInbreeding,
+    litter.sireAnimal?.inbreedingCoefficient,
+    litter.damAnimal?.inbreedingCoefficient,
     litter.sireAnimal?.coi,
     litter.damAnimal?.coi
   ];
@@ -204,8 +191,119 @@ function PlannedDate({ date }) {
   );
 }
 
+// Uses the same expected-offspring calculation and parent-code
+// retrieval logic as GeneticsTab.
 function ExpectedOffspring({ litter }) {
-  const varieties = expectedVarieties(litter);
+  const sire = litter.sireAnimal || {};
+  const dam = litter.damAnimal || {};
+
+  const species =
+    litter.species ||
+    sire.species ||
+    dam.species;
+
+  const sireId = sire.id_public || litter.sireId_public;
+  const damId = dam.id_public || litter.damId_public;
+
+  const sireCodeFromLitter =
+    sire.geneticCode || sire.genetic_code || null;
+
+  const damCodeFromLitter =
+    dam.geneticCode || dam.genetic_code || null;
+
+  const [sireCode, setSireCode] = useState(sireCodeFromLitter);
+  const [damCode, setDamCode] = useState(damCodeFromLitter);
+
+  const [loadingCodes, setLoadingCodes] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchParentCode = async (id, code) => {
+      if (hasGeneticCode(code) || !id) return code;
+
+      const response = await apiClient.get(
+        `/animals/any/${encodeURIComponent(id)}`
+      );
+
+      const animal = response.data;
+
+      const fetchedCode =
+        animal?.geneticCode || animal?.genetic_code;
+
+      return hasGeneticCode(fetchedCode)
+        ? fetchedCode
+        : null;
+    };
+
+    setSireCode(sireCodeFromLitter);
+    setDamCode(damCodeFromLitter);
+
+    setLoadingCodes(true);
+
+    Promise.all([
+      fetchParentCode(sireId, sireCodeFromLitter),
+      fetchParentCode(damId, damCodeFromLitter)
+    ])
+      .then(([resolvedSireCode, resolvedDamCode]) => {
+        if (cancelled) return;
+
+        setSireCode(resolvedSireCode);
+        setDamCode(resolvedDamCode);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+
+        console.error(
+          '[PlannedLitters] Error fetching parent genetic codes:',
+          error
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingCodes(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    sireId,
+    damId,
+    sireCodeFromLitter,
+    damCodeFromLitter
+  ]);
+
+  // Same calculation as GeneticsTab.
+  const calculatedExpectedTraits = hasGeneticCode(sireCode) &&
+    hasGeneticCode(damCode)
+    ? computeExpectedOffspring(
+        sireCode,
+        damCode,
+        species,
+        { includeGenes: true }
+      )
+    : [];
+
+  // Same fallback as GeneticsTab.
+  const expectedTraits = calculatedExpectedTraits.length
+    ? calculatedExpectedTraits
+    : (
+        Array.isArray(litter.expectedTraits)
+          ? litter.expectedTraits
+          : []
+      );
+
+  const varieties = expectedTraits
+    .map((trait) => {
+      if (typeof trait === 'string') return trait;
+
+      return trait?.trait || trait?.name || '';
+    })
+    .filter(Boolean);
+
+  const uniqueVarieties = [...new Set(varieties)];
 
   return (
     <div>
@@ -213,9 +311,9 @@ function ExpectedOffspring({ litter }) {
         Expected offspring
       </h3>
 
-      {varieties.length > 0 ? (
+      {uniqueVarieties.length > 0 ? (
         <div className="flex flex-wrap gap-2">
-          {varieties.map((variety) => (
+          {uniqueVarieties.map((variety) => (
             <span
               key={variety}
               className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium bg-primary/20 text-gray-800 dark:bg-primary/15 dark:text-dark-text"
@@ -224,6 +322,10 @@ function ExpectedOffspring({ litter }) {
             </span>
           ))}
         </div>
+      ) : loadingCodes ? (
+        <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+          Calculating expected offspring...
+        </p>
       ) : (
         <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
           No expected varieties recorded
@@ -247,6 +349,7 @@ export default function PlannedLitters() {
         setLoading(true);
         setError(null);
 
+        // Existing API call intentionally unchanged.
         const response = await apiClient.get(
           `/public/litters/user/${FIXED_CREATOR_ID}`
         );
@@ -265,7 +368,10 @@ export default function PlannedLitters() {
       } catch (err) {
         if (cancelled) return;
 
-        console.error('[PlannedLitters] Failed to fetch litters:', err);
+        console.error(
+          '[PlannedLitters] Failed to fetch litters:',
+          err
+        );
 
         setError('Unable to load planned litters.');
         setLitters([]);
@@ -382,16 +488,12 @@ export default function PlannedLitters() {
                       />
                     </div>
 
-                    {/* Divider */}
                     <div className="border-t border-gray-200 dark:border-dark-border my-5" />
 
-                    {/* Planned date */}
                     <PlannedDate date={litter.matingDate} />
 
-                    {/* Divider */}
                     <div className="border-t border-gray-200 dark:border-dark-border my-5" />
 
-                    {/* Expected offspring */}
                     <ExpectedOffspring litter={litter} />
 
                   </div>
