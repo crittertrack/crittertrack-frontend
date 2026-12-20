@@ -37,11 +37,14 @@ function ParentBlock({ animal, role, fallbackId }) {
   const image = hasAnimal ? (resolved.imageUrl || resolved.photoUrl) : null;
   const projects = hasAnimal && Array.isArray(resolved.projects) ? resolved.projects : [];
 
-  // The list payload may omit the full parent object while still storing sireId_public/damId_public.
-  // Resolve the parent name from the ID instead of showing a false "not recorded".
+  // Prioritize fetching from fallbackId (sireId_public/damId_public) so that even when
+  // the list payload provides a partial sire/dam object, we still resolve the full record
+  // from the ID. This ensures name, image, and other fields are always populated.
   useEffect(() => {
-    setResolved(animal || null);
-    if (animal || !fallbackId) { setLoading(false); return undefined; }
+    if (!fallbackId) { setLoading(false); return undefined; }
+    // Always resolve via the public ID when available — the list payload may contain
+    // only a partial sire/dam object, but sireId_public/damId_public will always resolve
+    // the complete animal record with name, imageUrl, photoUrl, etc.
     let cancelled = false;
     setLoading(true);
     apiClient.get(`/animals/any/${encodeURIComponent(fallbackId)}`)
@@ -52,7 +55,7 @@ function ParentBlock({ animal, role, fallbackId }) {
       })
       .catch(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [animal, fallbackId]);
+  }, [fallbackId]);
 
   return (
     <div className="flex items-start gap-2 min-w-0">
