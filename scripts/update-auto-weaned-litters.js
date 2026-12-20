@@ -6,9 +6,7 @@
  * 1. Has a `birthDate` recorded.
  * 2. `pregnancyLost` is not true.
  * 3. `weaningConfirmed` is currently false / null / undefined.
- * 4. EITHER:
- *    - Litter birth date was > 90 days ago (past max nursing cutoff), OR
- *    - `weaningDate` is already recorded on the litter.
+ * 4. Litter birth date was >= 90 days ago (past max nursing cutoff).
  *
  * Usage:
  *   node scripts/update-auto-weaned-litters.js [--dry-run] [--cutoff=90] [--uri="mongodb://..."]
@@ -89,10 +87,9 @@ async function runAutoWeanMigration() {
     for (const litter of candidateLitters) {
       const daysSinceBirth = getDaysSince(litter.birthDate);
       const isPastCutoff = daysSinceBirth !== null && daysSinceBirth >= CUTOFF_DAYS;
-      const hasWeaningDate = !!litter.weaningDate;
 
-      // Litter applies for auto-weaning if it's past the cutoff OR already has a weaning date specified
-      if (isPastCutoff || hasWeaningDate) {
+      // Litter applies for auto-weaning ONLY if it's past the max nursing cutoff (90 days)
+      if (isPastCutoff) {
         eligibleCount++;
 
         // Calculate weaningDate if missing: birthDate + CUTOFF_DAYS, capped at today

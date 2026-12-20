@@ -348,10 +348,10 @@ function ConfirmedOffspring({ litter }) {
     <div className="space-y-4">
 
       {/* BIRTHDATE + OFFSPRING COUNTS */}
-      <div className="grid grid-cols-[auto_1fr] gap-4 items-center">
+      <div className="grid grid-cols-2 gap-4 items-center">
 
         {/* BIRTHDATE */}
-        <div className="pr-4 border-r border-gray-200 dark:border-dark-border min-h-[56px] flex items-center">
+        <div className="pr-4 border-r border-gray-200 dark:border-dark-border min-h-[56px] flex items-center min-w-0">
           <BirthDate date={litter.birthDate} />
         </div>
 
