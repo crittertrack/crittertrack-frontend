@@ -546,14 +546,26 @@ const directOffspring = offspringLitters.flatMap(
     litter => litter.offspring || []
 );
 
-        // Find the latest litter date.
-        const latestLitter = animalLitters
-          .filter(litter => litter.birthDate)
-          .sort(
-            (a, b) =>
-              new Date(b.birthDate).getTime() -
-              new Date(a.birthDate).getTime()
-          )[0] || null;
+        // Find the latest litter date for this animal.
+const selectedAnimalId = String(detail.id_public);
+
+const latestLitter = animalLitters
+  .filter(litter => {
+    const sireId = String(litter.sireId_public || '');
+    const damId = String(litter.damId_public || '');
+
+    return (
+      (sireId === selectedAnimalId ||
+        damId === selectedAnimalId) &&
+      litter.birthDate
+    );
+  })
+  .sort((a, b) => {
+    const dateA = parseBirthDate(a.birthDate);
+    const dateB = parseBirthDate(b.birthDate);
+
+    return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
+  })[0] || null;
 
         const profile = {
   ...detail,
