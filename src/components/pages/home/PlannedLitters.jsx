@@ -13,7 +13,7 @@ import apiClient from '../../../utils/apiClient';
 import { formatDateShort } from '../../../utils/dateFormatter';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import { deriveStoredStatus } from '../../../utils/litterStatus';
-import { computeMouseExpectedOffspring } from '../../../utils/expectedOffspring';
+import { computeExpectedOffspring } from '../../../utils/expectedOffspring';
 import AnimalImage from '../../shared/AnimalImage';
 
 const FIXED_CREATOR_ID = 'CTU2';
@@ -67,29 +67,13 @@ const expectedVarieties = (litter) => {
   if (!sireCode || !damCode) return [];
 
   // Calculate expected varieties from parent genetic codes using expectedOffspring
-  // Supports Fancy Rat, Syrian Hamster, and Fancy Mouse species
-  let varieties = [];
-
-  switch (species.toLowerCase()) {
-    case 'fancy rat':
-    case 'rat':
-      varieties = [];
-      break;
-    case 'syrian hamster':
-    case 'hamster':
-      varieties = [];
-      break;
-    case 'fancy mouse':
-    case 'mouse':
-      try {
-        const offspring = computeMouseExpectedOffspring(sireCode, damCode, false);
-        varieties = offspring.map((o) => o.trait).filter(Boolean);
-      } catch (e) {
-        varieties = [];
-      }
-      break;
-    default:
-      varieties = [];
+  // Supports Fancy Rat, Syrian Hamster, Fancy Mouse, and all dwarf hamster species
+  try {
+    const offspring = computeExpectedOffspring(sireCode, damCode, species, { includeGenes: false });
+    // offspring is an array of { trait, probability } objects
+    varieties = offspring.map((o) => o.trait).filter(Boolean);
+  } catch (e) {
+    varieties = [];
   }
 
   if (varieties.length > 0) return varieties;
