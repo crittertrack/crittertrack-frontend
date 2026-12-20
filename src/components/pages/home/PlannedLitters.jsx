@@ -67,14 +67,12 @@ const sortDate = (litter) => {
     : date.getTime();
 };
 
-// Matches GeneticsTab's genetic-code validation.
 const hasGeneticCode = (code) => {
   return typeof code === 'string'
     ? code.trim().length > 0
     : code && typeof code === 'object' && Object.keys(code).length > 0;
 };
 
-// Reads the existing COI value without performing a new calculation.
 const getCOI = (litter) => {
   const possibleValues = [
     litter.inbreedingCoefficient,
@@ -98,6 +96,89 @@ const getCOI = (litter) => {
   if (!Number.isFinite(number)) return null;
 
   return `${number.toFixed(2)}%`;
+};
+
+// Supports either a direct array or a common wrapped API response.
+const extractRecords = (response) => {
+  const data = response?.data;
+
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.pairings)) return data.pairings;
+  if (Array.isArray(data?.litters)) return data.litters;
+  if (Array.isArray(data?.data)) return data.data;
+
+  return [];
+};
+
+// Creates a key for identifying the same record across both endpoints.
+const getRecordKey = (item) => {
+  const id =
+    item._id ||
+    item.id ||
+    item.litter_id_public ||
+    item.litterId ||
+    item.pairing_id_public ||
+    item.pairingId;
+
+  if (id) return `id:${id}`;
+
+  const sireId =
+    item.sireId_public ||
+    item.sireAnimal?.id_public ||
+    '';
+
+  const damId =
+    item.damId_public ||
+    item.damAnimal?.id_public ||
+    '';
+
+  const matingDate = item.matingDate
+    ? new Date(item.matingDate).toISOString().slice(0, 10)
+    : '';
+
+  if (sireId || damId || matingDate) {
+    return `pair:${sireId}:${damId}:${matingDate}`;
+  }
+
+  return null;
+};
+
+// Combines records while preserving information from both sources.
+const combineRecords = (pairings, litters) => {
+  const records = new Map();
+  let unidentifiedIndex = 0;
+
+  // Pairings are inserted first, so their values take precedence
+  // when both endpoints contain the same record.
+  [...pairings, ...litters].forEach((item) => {
+    const key = getRecordKey(item) || `unknown:${unidentifiedIndex++}`;
+
+    if (!records.has(key)) {
+      records.set(key, item);
+      return;
+    }
+
+    const existing = records.get(key);
+
+    records.set(key, {
+      ...item,
+      ...existing,
+      sireAnimal: {
+        ...item.sireAnimal,
+        ...existing.sireAnimal,
+      },
+      damAnimal: {
+        ...item.damAnimal,
+        ...existing.damAnimal,
+      },
+      expectedTraits:
+        existing.expectedTraits?.length
+          ? existing.expectedTraits
+          : item.expectedTraits,
+    });
+  });
+
+  return [...records.values()];
 };
 
 function ParentBlock({ animal, role, fallbackId }) {
@@ -191,8 +272,6 @@ function PlannedDate({ date }) {
   );
 }
 
-// Uses the same expected-offspring calculation and parent-code
-// retrieval logic as GeneticsTab.
 function ExpectedOffspring({ litter }) {
   const sire = litter.sireAnimal || {};
   const dam = litter.damAnimal || {};
@@ -275,7 +354,6 @@ function ExpectedOffspring({ litter }) {
     damCodeFromLitter,
   ]);
 
-  // Same calculation as GeneticsTab.
   const calculatedExpectedTraits = hasGeneticCode(sireCode) &&
     hasGeneticCode(damCode)
     ? computeExpectedOffspring(
@@ -286,7 +364,6 @@ function ExpectedOffspring({ litter }) {
       )
     : [];
 
-  // Same fallback as GeneticsTab.
   const expectedTraits = calculatedExpectedTraits.length
     ? calculatedExpectedTraits
     : (
@@ -347,41 +424,60 @@ export default function PlannedLitters() {
     let cancelled = false;
 
     const fetchLitters = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+      setLoading(true);
+      setError(null);
 
-        // Existing API call intentionally unchanged.
-        const response = await apiClient.get(
-          `/public/pairings/user/${FIXED_CREATOR_ID}`
-        );
+      // Fetch both endpoints independently.
+      const [pairingsResult, littersResult] = await Promise.allSettled([
+        apiClient.get(`/public/litters/user/${FIXED_CREATOR_ID}`),
+        apiClient.get(`/public/litters/${FIXED_CREATOR_ID}`),
+      ]);
 
-        const data = Array.isArray(response.data)
-          ? response.data
+      if (cancelled) return;
+
+      const pairingsData =
+        pairingsResult.status === 'fulfilled'
+          ? extractRecords(pairingsResult.value)
           : [];
 
-        if (cancelled) return;
+      const littersData =
+        littersResult.status === 'fulfilled'
+          ? extractRecords(littersResult.value)
+          : [];
 
-        const plannedLitters = data
-          .filter((litter) => deriveStoredStatus(litter) === 'planned')
-          .sort((a, b) => sortDate(a) - sortDate(b));
-
-        setPairings(plannedLitters);
-      } catch (err) {
-        if (cancelled) return;
-
-        console.error(
-          '[PlannedLitters] Failed to fetch litters:',
-          err
+      if (pairingsResult.status === 'rejected') {
+        console.warn(
+          '[PlannedLitters] Pairings endpoint failed:',
+          pairingsResult.reason
         );
-
-        setError('Unable to load planned litters.');
-        setPairings([]);
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
       }
+
+      if (littersResult.status === 'rejected') {
+        console.warn(
+          '[PlannedLitters] Litters endpoint failed:',
+          littersResult.reason
+        );
+      }
+
+      // Only show an error if both requests failed.
+      if (
+        pairingsResult.status === 'rejected' &&
+        littersResult.status === 'rejected'
+      ) {
+        setError('Unable to load planned litters from either endpoint.');
+        setPairings([]);
+        setLoading(false);
+        return;
+      }
+
+      const combined = combineRecords(pairingsData, littersData);
+
+      const plannedLitters = combined
+        .filter((litter) => deriveStoredStatus(litter) === 'planned')
+        .sort((a, b) => sortDate(a) - sortDate(b));
+
+      setPairings(plannedLitters);
+      setLoading(false);
     };
 
     fetchLitters();
@@ -391,7 +487,6 @@ export default function PlannedLitters() {
     };
   }, []);
 
-  // Filter the pairings state by the selected project.
   const filtered = pairings.filter((litter) => {
     if (selectedProject === 'All') return true;
 
@@ -467,14 +562,16 @@ export default function PlannedLitters() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              {filtered.map((litter) => (
+              {filtered.map((litter, index) => (
                 <div
-                  key={litter._id || litter.litter_id_public}
+                  key={
+                    getRecordKey(litter) ||
+                    `planned-litter-${index}`
+                  }
                   className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg shadow-sm overflow-hidden"
                 >
                   <div className="p-4 sm:p-5">
 
-                    {/* Sire - COI - Dam */}
                     <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-4">
                       <ParentBlock
                         animal={litter.sireAnimal}

@@ -371,7 +371,7 @@ export default function BornLitters() {
 
         // Existing API call intentionally unchanged.
         const response = await apiClient.get(
-          `/public/pairings/user/${FIXED_CREATOR_ID}`
+          `/public/litters/user/${FIXED_CREATOR_ID}`
         );
 
         const data = Array.isArray(response.data)
