@@ -53,7 +53,21 @@ function ParentBlock({ animal, role, fallbackId }) {
         setResolved(res.data || null);
         setLoading(false);
       })
-      .catch(() => { if (!cancelled) setLoading(false); });
+      .catch((err) => {
+        if (cancelled) return;
+        // 401 - animal not accessible without auth, try alternative endpoint
+        if (err.response && err.response.status === 401) {
+          apiClient.get(`/animals/${encodeURIComponent(fallbackId)}`)
+            .then((res) => {
+              if (cancelled) return;
+              setResolved(res.data || null);
+              setLoading(false);
+            })
+            .catch(() => { if (!cancelled) setLoading(false); });
+        } else {
+          setLoading(false);
+        }
+      });
     return () => { cancelled = true; };
   }, [fallbackId]);
 
