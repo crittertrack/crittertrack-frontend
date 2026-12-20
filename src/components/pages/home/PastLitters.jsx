@@ -4,6 +4,7 @@ import { NavLink } from 'react-router-dom';
 import {
   Mars,
   Venus,
+  VenusAndMars,
   Circle,
   Image as ImageIcon,
   CalendarDays,
@@ -286,6 +287,34 @@ function ConfirmedOffspring({ litter }) {
     };
   }, [sireId, damId, litter.birthDate]);
 
+  // Calculate total offspring and gender breakdown
+  // using the same publicly linked offspring records.
+  const offspringCounts = offspring.reduce(
+    (counts, animal) => {
+      const gender = String(
+        animal.gender ?? animal.sex ?? ''
+      ).trim().toLowerCase();
+
+      counts.total += 1;
+
+      if (['male', 'm'].includes(gender)) {
+        counts.male += 1;
+      } else if (['female', 'f'].includes(gender)) {
+        counts.female += 1;
+      } else {
+        counts.unknown += 1;
+      }
+
+      return counts;
+    },
+    {
+      total: 0,
+      male: 0,
+      female: 0,
+      unknown: 0,
+    }
+  );
+
   // Same confirmed offspring calculation used by GeneticsTab.
   const confirmedTraits = computeConfirmedOffspringTraits(
     offspring.map((animal) =>
@@ -305,7 +334,7 @@ function ConfirmedOffspring({ litter }) {
   );
 
   // Show every trait that occurs in at least one offspring.
-  // Carrier-only entries are excluded, matching the existing BornLitters logic.
+  // Carrier-only entries are excluded.
   const uniqueVarieties = [
     ...new Set(
       confirmedTraits
@@ -319,37 +348,102 @@ function ConfirmedOffspring({ litter }) {
   ];
 
   return (
-    <div>
-      <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
-        Confirmed offspring
-      </h3>
+    <div className="space-y-5">
 
-      {loading ? (
-        <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-          Loading confirmed offspring...
-        </p>
-      ) : error ? (
-        <p className="text-xs text-red-500 italic">
-          Unable to load confirmed offspring.
-        </p>
-      ) : uniqueVarieties.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {uniqueVarieties.map((variety) => (
-            <span
-              key={variety}
-              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium bg-primary/20 text-gray-800 dark:bg-primary/15 dark:text-dark-text"
-            >
-              {variety}
+      {/* OFFSPRING COUNTS */}
+      <div>
+        <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
+          Offspring
+        </h3>
+
+        {loading ? (
+          <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+            Loading offspring counts...
+          </p>
+        ) : error ? (
+          <p className="text-xs text-red-500 italic">
+            Unable to load offspring counts.
+          </p>
+        ) : (
+          <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
+
+            <span className="text-lg font-bold tabular-nums">
+              {offspringCounts.total}
             </span>
-          ))}
-        </div>
-      ) : (
-        <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-          {offspring.length > 0
-            ? 'No confirmed varieties recorded'
-            : 'No publicly linked offspring found'}
-        </p>
-      )}
+
+            <span className="text-gray-400">•</span>
+
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Mars
+                size={15}
+                strokeWidth={2.5}
+                className="text-primary shrink-0"
+              />
+              {offspringCounts.male}
+            </span>
+
+            <span className="text-gray-400">/</span>
+
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Venus
+                size={15}
+                strokeWidth={2.5}
+                className="text-accent shrink-0"
+              />
+              {offspringCounts.female}
+            </span>
+
+            <span className="text-gray-400">/</span>
+
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <VenusAndMars
+                size={15}
+                strokeWidth={2.5}
+                className="text-gray-500 dark:text-dark-text-muted shrink-0"
+              />
+              {offspringCounts.unknown}
+            </span>
+
+          </div>
+        )}
+      </div>
+
+      <div className="border-t border-gray-200 dark:border-dark-border" />
+
+      {/* CONFIRMED OFFSPRING */}
+      <div>
+        <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
+          Confirmed offspring
+        </h3>
+
+        {loading ? (
+          <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+            Loading confirmed offspring...
+          </p>
+        ) : error ? (
+          <p className="text-xs text-red-500 italic">
+            Unable to load confirmed offspring.
+          </p>
+        ) : uniqueVarieties.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {uniqueVarieties.map((variety) => (
+              <span
+                key={variety}
+                className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium bg-primary/20 text-gray-800 dark:bg-primary/15 dark:text-dark-text"
+              >
+                {variety}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+            {offspring.length > 0
+              ? 'No confirmed varieties recorded'
+              : 'No publicly linked offspring found'}
+          </p>
+        )}
+      </div>
+
     </div>
   );
 }
@@ -382,16 +476,16 @@ export default function PastLitters() {
         // Past litters are litters whose stored status is "weaned".
         // Sort newest first, keeping litters without a valid mating date last.
         const pastLitters = data
-  .filter((litter) => litter.weaningConfirmed === true)
-  .sort((a, b) => {
-    const dateA = sortDate(a);
-    const dateB = sortDate(b);
+          .filter((litter) => litter.weaningConfirmed === true)
+          .sort((a, b) => {
+            const dateA = sortDate(a);
+            const dateB = sortDate(b);
 
-    if (!Number.isFinite(dateA)) return 1;
-    if (!Number.isFinite(dateB)) return -1;
+            if (!Number.isFinite(dateA)) return 1;
+            if (!Number.isFinite(dateB)) return -1;
 
-    return dateB - dateA;
-  });
+            return dateB - dateA;
+          });
 
         setLitters(pastLitters);
       } catch (err) {
