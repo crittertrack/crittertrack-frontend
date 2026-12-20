@@ -158,6 +158,7 @@ export const IdentificationTabContent = ({
     animalBreedingLines = {},
     toggleAnimalBreedingLine,
     setAnimalBreedingLinesDirect,
+    userProfile = null,
     isEditable = true
 }) => {
     const { t } = useTranslation();

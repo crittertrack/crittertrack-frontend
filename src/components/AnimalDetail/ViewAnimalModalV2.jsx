@@ -108,6 +108,7 @@ const ViewAnimalModalV2 = ({
     API_BASE_URL,
     authToken,
     onViewAnimal,
+    userProfile = null,
     mode = "private", // "private" | "public"
     breedingLineDefs = [], 
     animalBreedingLines = {},
@@ -2558,6 +2559,7 @@ useEffect(() => {
                     {activeTab === 'identification' && (
                         <IdentificationTabContent
                             animal={animal}
+                            userProfile={userProfile}
                             isEditable={false}
                         />
                     )}

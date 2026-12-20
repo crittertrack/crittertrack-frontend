@@ -236,6 +236,7 @@ const PublicAnimalPage = () => {
             </header>
             <ViewAnimalModalV2
                 animal={animal}
+                userProfile={userProfile}
                 mode="public"
                 onClose={handleGoBack}
                 API_BASE_URL={API_BASE_URL}

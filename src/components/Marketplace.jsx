@@ -704,6 +704,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             {selectedAnimalForModal && (
                 <ViewAnimalModalV2 
                     animal={selectedAnimalForModal}
+                    userProfile={userProfile}
                     mode="public"
                     onClose={() => setSelectedAnimalForModal(null)}
                     API_BASE_URL={API_BASE_URL}

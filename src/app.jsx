@@ -1553,6 +1553,7 @@ if (!isPublicRoute) {
                     {viewingPublicAnimal && (
                         <ViewAnimalModalV2 
                             animal={viewingPublicAnimal}
+                            userProfile={userProfile}
                             mode="public"
                             onClose={handleBackFromPublicAnimal}
                             API_BASE_URL={API_BASE_URL}
