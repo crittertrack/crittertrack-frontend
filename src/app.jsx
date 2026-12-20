@@ -2926,8 +2926,8 @@ const AppRouter = () => {
                             login success can persist and navigate to /breeding-admin. */}
                         <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
                         <Route path="/animal/female/:id_public" element={<PublicBreedingFemaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
-                        <Route path="/animal/:id_public" element={<PublicGeneralAnimalDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
-                        {/* Unknown Morningstar routes � Morningstar-specific not-found */}
+                        <Route path="/animal/general/:id_public" element={<PublicGeneralAnimalDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
+                        {/* Unknown Morningstar routes  Morningstar-specific not-found */}
                         <Route path="*" element={<MorningstarNotFound />} />
                     </>
                 )}
