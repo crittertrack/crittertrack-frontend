@@ -222,13 +222,15 @@ function ExpectedOffspring({ litter }) {
           : []
       );
 
-  const varieties = expectedTraits
+    const varieties = expectedTraits
     .map((trait) => {
       if (typeof trait === 'string') return trait;
 
       return trait?.trait || trait?.name || '';
     })
-    .filter((trait) => trait);
+    .filter((trait) => {
+      return trait && !/\s*\(carrier\)\s*$/i.test(trait);
+    });
 
   const uniqueVarieties = [...new Set(varieties)];
 
