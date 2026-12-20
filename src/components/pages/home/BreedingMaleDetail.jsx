@@ -124,7 +124,7 @@ function getAnimalRoute(animal, breederAnimals = []) {
   }
 
   // Animals outside our breeder gallery use the general detail page.
-  return `/animal/${animal.id_public}`;
+  return `/animal/general/${animal.id_public}`;
 }
 
 function getVariety(animal) {

@@ -85,6 +85,14 @@ async function fetchPublicOffspring(idPublic) {
   return unwrapPublicList(response.data);
 }
 
+async function fetchPublicBreedingAnimals() {
+  const response = await apiClient.get(
+    `/public/animals/${FIXED_CREATOR_ID}`
+  );
+
+  return unwrapPublicList(response.data);
+}
+
 // --------------------------------------------------
 // HELPERS
 // --------------------------------------------------
@@ -92,15 +100,13 @@ async function fetchPublicOffspring(idPublic) {
 function getAnimalRoute(animal, breederAnimals = []) {
   if (!animal?.id_public) return null;
 
-  // First check whether this animal is actually in our breeder gallery.
   const galleryAnimal = breederAnimals.find(
     item =>
-      item.id_public === animal.id_public &&
+      String(item.id_public) === String(animal.id_public) &&
       item.status === 'Breeder' &&
       item.isOwned !== false
   );
 
-  // Fall back to the animal's own public ownership information.
   const isOurBreeder =
     !!galleryAnimal ||
     (
@@ -125,8 +131,7 @@ function getAnimalRoute(animal, breederAnimals = []) {
     }
   }
 
-  // Animals outside our breeder gallery use the general detail page.
-  return `/animal/${animal.id_public}`;
+  return `/animal/general/${animal.id_public}`;
 }
 
 function getVariety(animal) {
@@ -461,21 +466,25 @@ export default function GeneralAnimalDetail({
           return;
         }
 
-        // Load parents and offspring independently.
-        // A missing parent or failed offspring request should not
-        // prevent the main animal profile from loading.
-        const [motherResult, fatherResult, offspringResult] =
-          await Promise.allSettled([
-            detail.damId_public
-              ? fetchPublicAnimalById(detail.damId_public)
-              : Promise.resolve(null),
+        // Load parents, offspring and our breeder gallery independently.
+        const [
+          motherResult,
+          fatherResult,
+          offspringResult,
+          breederAnimalsResult,
+        ] = await Promise.allSettled([
+          detail.damId_public
+            ? fetchPublicAnimalById(detail.damId_public)
+            : Promise.resolve(null),
 
-            detail.sireId_public
-              ? fetchPublicAnimalById(detail.sireId_public)
-              : Promise.resolve(null),
+          detail.sireId_public
+            ? fetchPublicAnimalById(detail.sireId_public)
+            : Promise.resolve(null),
 
-            fetchPublicOffspring(detail.id_public),
-          ]);
+          fetchPublicOffspring(detail.id_public),
+
+          fetchPublicBreedingAnimals(),
+        ]);
 
         if (cancelled) return;
 
@@ -489,6 +498,11 @@ export default function GeneralAnimalDetail({
             ? fatherResult.value
             : null;
 
+        const breederGalleryAnimals =
+          breederAnimalsResult.status === 'fulfilled'
+            ? breederAnimalsResult.value
+            : [];
+
         if (motherResult.status === 'rejected') {
           console.warn(
             '[GeneralAnimalDetail] Could not load mother:',
@@ -500,6 +514,13 @@ export default function GeneralAnimalDetail({
           console.warn(
             '[GeneralAnimalDetail] Could not load father:',
             fatherResult.reason
+          );
+        }
+
+        if (breederAnimalsResult.status === 'rejected') {
+          console.warn(
+            '[GeneralAnimalDetail] Could not load breeder gallery:',
+            breederAnimalsResult.reason
           );
         }
 
@@ -530,8 +551,6 @@ export default function GeneralAnimalDetail({
 
         const directOffspring = Array.from(offspringMap.values());
 
-        // The endpoint returns litter groups for this animal,
-        // including publicly displayed offspring from other breeders.
         const litterCount = offspringLitters.length;
 
         const mostRecentLitter = offspringLitters
@@ -543,15 +562,15 @@ export default function GeneralAnimalDetail({
           )[0] || null;
 
         const profile = {
-  ...detail,
-  parents: {
-    mother,
-    father,
-  },
-  offspring: directOffspring,
-  breederGalleryAnimals: myAnimals,
-  totalLitters: animalLitters.length,
-};
+          ...detail,
+          parents: {
+            mother,
+            father,
+          },
+          offspring: directOffspring,
+          breederGalleryAnimals,
+          totalLitters: litterCount,
+        };
 
         if (cancelled) return;
 
@@ -608,7 +627,6 @@ export default function GeneralAnimalDetail({
         return;
       }
 
-      // Show the manually entered value while resolving the linked profile.
       setOwnerName(manualName);
 
       try {
@@ -838,7 +856,7 @@ export default function GeneralAnimalDetail({
   const hasTemperamentInformation = hasAnyValue([
     animal.behavioralTemperament,
     animal.handling,
-    animal.activity,
+    animal.activityLevel,
     animal.confidence,
   ]);
 
@@ -918,9 +936,9 @@ export default function GeneralAnimalDetail({
               </h1>
 
               <div className="mb-5 flex items-center gap-3">
-                <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
+                <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-accent-purple/90 via-accent-purple/60 to-transparent" />
                 <span className="h-2 w-2 rounded-full bg-accent-purple/80" />
-                <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
+                <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-accent-purple/90 via-accent-purple/60 to-transparent" />
               </div>
 
               {Array.isArray(animal.projects) && animal.projects.length > 0 && (
@@ -954,7 +972,7 @@ export default function GeneralAnimalDetail({
                   <div className="flex items-start gap-3">
                     <Layers
                       size={17}
-                      className="mt-0.5 shrink-0 text-primary"
+                      className="mt-0.5 shrink-0 text-accent-purple"
                     />
 
                     <div>
@@ -1073,9 +1091,9 @@ export default function GeneralAnimalDetail({
           {/* DIVIDER */}
 
           <div className="mb-7 mt-10 flex items-center gap-3">
-            <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
+            <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-accent-purple/90 via-accent-purple/60 to-transparent" />
             <span className="h-2 w-2 rounded-full bg-accent-purple/80" />
-            <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-primary/90 via-primary/60 to-transparent" />
+            <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-accent-purple/90 via-accent-purple/60 to-transparent" />
           </div>
 
           {/* PROFILE SECTIONS */}
@@ -1095,11 +1113,15 @@ export default function GeneralAnimalDetail({
                     <button
                       type="button"
                       onClick={() => {
-                        const route = getAnimalRoute(mother);
+                        const route = getAnimalRoute(
+                          mother,
+                          animal.breederGalleryAnimals
+                        );
+
                         if (route) navigate(route);
                       }}
                       disabled={!mother.id_public}
-                      className="rounded-lg bg-gray-50 p-4 text-left transition-all hover:ring-1 hover:ring-primary disabled:cursor-default disabled:hover:ring-0 dark:bg-dark-surface"
+                      className="rounded-lg bg-gray-50 p-4 text-left transition-all hover:ring-1 hover:ring-accent-purple disabled:cursor-default disabled:hover:ring-0 dark:bg-dark-surface"
                     >
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
                         Mother
@@ -1141,11 +1163,15 @@ export default function GeneralAnimalDetail({
                     <button
                       type="button"
                       onClick={() => {
-                        const route = getAnimalRoute(father);
+                        const route = getAnimalRoute(
+                          father,
+                          animal.breederGalleryAnimals
+                        );
+
                         if (route) navigate(route);
                       }}
                       disabled={!father.id_public}
-                      className="rounded-lg bg-gray-50 p-4 text-left transition-all hover:ring-1 hover:ring-primary disabled:cursor-default disabled:hover:ring-0 dark:bg-dark-surface"
+                      className="rounded-lg bg-gray-50 p-4 text-left transition-all hover:ring-1 hover:ring-accent-purple disabled:cursor-default disabled:hover:ring-0 dark:bg-dark-surface"
                     >
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
                         Father
@@ -1199,7 +1225,7 @@ export default function GeneralAnimalDetail({
                     'noopener,noreferrer'
                   )
                 }
-                className="mt-4 rounded-md bg-accent-purple px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-primary/90"
+                className="mt-4 rounded-md bg-accent-purple px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-accent-purple/90"
               >
                 See full profile
               </button>
@@ -1319,7 +1345,11 @@ export default function GeneralAnimalDetail({
                     key={offspring.id_public || offspring._id}
                     type="button"
                     onClick={() => {
-                      const route = getAnimalRoute(offspring);
+                      const route = getAnimalRoute(
+                        offspring,
+                        animal.breederGalleryAnimals
+                      );
+
                       if (route) navigate(route);
                     }}
                     disabled={!offspring.id_public}

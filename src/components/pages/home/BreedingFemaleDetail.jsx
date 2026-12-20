@@ -128,7 +128,7 @@ function getAnimalRoute(animal, breederAnimals = []) {
   }
 
   // Animals outside our breeder gallery use the general detail page.
-  return `/animal/${animal.id_public}`;
+  return `/animal/general/${animal.id_public}`;
 }
 
 function getVariety(animal) {
@@ -1091,7 +1091,7 @@ const directOffspring = offspringLitters.flatMap(
                         onClick={() => {
                           const route = getAnimalRoute(
   animal,
-  male.breederGalleryAnimals
+  female.breederGalleryAnimals
 );
 
                           if (route) navigate(route);
@@ -1149,7 +1149,7 @@ const directOffspring = offspringLitters.flatMap(
                 type="button"
                 onClick={() =>
                   window.open(
-                    `https://www.crittertrack.net/animal/${female.id_public}`,
+                    `https://www.crittertrack.net/animal/${id_public}`,
                     '_blank',
                     'noopener,noreferrer'
                   )
@@ -1274,7 +1274,7 @@ const directOffspring = offspringLitters.flatMap(
                     onClick={() => {
   const route = getAnimalRoute(
     offspring,
-    male.breederGalleryAnimals
+    female.breederGalleryAnimals
   );
 
   if (route) navigate(route);
