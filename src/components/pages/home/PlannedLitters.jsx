@@ -1,12 +1,20 @@
 
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Mars, Venus, Circle, Image as ImageIcon } from 'lucide-react';
+import {
+  Mars,
+  Venus,
+  Circle,
+  Image as ImageIcon,
+  CalendarDays,
+  Dna
+} from 'lucide-react';
 
 import apiClient from '../../../utils/apiClient';
 import { formatDateShort } from '../../../utils/dateFormatter';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import { deriveStoredStatus } from '../../../utils/litterStatus';
+import { computeMouseExpectedOffspring } from '../../../utils/expectedOffspring';
 import AnimalImage from '../../shared/AnimalImage';
 
 const FIXED_CREATOR_ID = 'CTU2';
@@ -52,7 +60,6 @@ const genderIcon = (gender) => {
 const PILL =
   'text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
 
-// Supports expectedOutcomes as either an array or newline-separated text.
 const expectedVarieties = (litter) => {
   const lines = Array.isArray(litter.expectedOutcomes)
     ? litter.expectedOutcomes
@@ -79,6 +86,30 @@ const sortDate = (litter) => {
     : date.getTime();
 };
 
+// Reads an existing COI value without performing a new calculation.
+const getCOI = (litter) => {
+  const possibleValues = [
+    litter.coi,
+    litter.COI,
+    litter.inbreedingCoefficient,
+    litter.coefficientOfInbreeding,
+    litter.sireAnimal?.coi,
+    litter.damAnimal?.coi
+  ];
+
+  const value = possibleValues.find(
+    (item) => item !== undefined && item !== null && item !== ''
+  );
+
+  if (value === undefined) return null;
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) return null;
+
+  return `${(number <= 1 ? number * 100 : number).toFixed(2)}%`;
+};
+
 function ParentBlock({ animal, role, fallbackId }) {
   const hasAnimal = !!animal;
 
@@ -99,39 +130,109 @@ function ParentBlock({ animal, role, fallbackId }) {
     : [];
 
   return (
-    <div className="flex items-start gap-2 min-w-0">
-      <div className="shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-card-bg">
+    <div className="flex flex-col items-center text-center min-w-0 flex-1">
+      <div className="w-full max-w-[112px] aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-surface shadow-sm">
         {image ? (
           <AnimalImage
             src={image}
             alt={name}
             className="w-full h-full object-cover"
-            iconSize={18}
+            iconSize={24}
             FallbackIcon={ImageIcon}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-dark-card-bg">
+          <div className="w-full h-full flex items-center justify-center">
             {genderIcon(gender)}
           </div>
         )}
       </div>
 
-      <div className="min-w-0 flex flex-col gap-0.5">
-        <div className="flex items-center gap-1.5 min-w-0">
-          {genderIcon(gender)}
-          <span className="text-sm font-medium text-gray-800 dark:text-dark-text leading-tight truncate">
-            {name}
-          </span>
-        </div>
+      <div className="mt-2 flex items-center justify-center gap-1.5 min-w-0 w-full">
+        {genderIcon(gender)}
+        <span className="text-sm font-semibold text-gray-800 dark:text-dark-text leading-tight truncate">
+          {name}
+        </span>
+      </div>
 
-        <div className="flex flex-wrap gap-1">
+      {projects.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-1 mt-1.5">
           {projects.map((project) => (
             <span key={project} className={PILL}>
               {project}
             </span>
           ))}
         </div>
+      )}
+    </div>
+  );
+}
+
+function COIBlock({ value }) {
+  return (
+    <div className="flex flex-col items-center justify-center px-2 min-w-[68px]">
+      <div className="w-10 h-10 rounded-full bg-page-bg dark:bg-dark-surface flex items-center justify-center">
+        <Dna
+          size={19}
+          className="text-primary"
+        />
       </div>
+
+      <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mt-2">
+        COI
+      </span>
+
+      <span className="text-base font-bold text-gray-800 dark:text-dark-text tabular-nums">
+        {value || '–'}
+      </span>
+    </div>
+  );
+}
+
+function PlannedDate({ date }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
+        <CalendarDays size={18} className="text-primary" />
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
+          Planned for
+        </p>
+
+        <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">
+          {formatDateShort(date || '') || 'Date not specified'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ExpectedOffspring({ litter }) {
+  const varieties = expectedVarieties(litter);
+
+  return (
+    <div>
+      <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
+        Expected offspring
+      </h3>
+
+      {varieties.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {varieties.map((variety) => (
+            <span
+              key={variety}
+              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium bg-primary/20 text-gray-800 dark:bg-primary/15 dark:text-dark-text"
+            >
+              {variety}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+          No expected varieties recorded
+        </p>
+      )}
     </div>
   );
 }
@@ -198,11 +299,11 @@ export default function PlannedLitters() {
   });
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-6 font-sans">
+      <div className="max-w-5xl mx-auto">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
 
-          <nav className="mb-3">
+          <nav className="mb-4">
             <NavLink
               to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
@@ -227,7 +328,7 @@ export default function PlannedLitters() {
                 <button
                   key={project}
                   onClick={() => setSelectedProject(project)}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                     selectedProject === project
                       ? 'bg-primary text-gray-900'
                       : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
@@ -264,17 +365,19 @@ export default function PlannedLitters() {
               {filtered.map((litter) => (
                 <div
                   key={litter._id || litter.litter_id_public}
-                  className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg shadow-sm p-5 overflow-hidden"
+                  className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg shadow-sm overflow-hidden"
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
+                  <div className="p-4 sm:p-5">
 
-                    {/* Parents */}
-                    <div className="flex flex-col gap-4">
+                    {/* Sire - COI - Dam */}
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-4">
                       <ParentBlock
                         animal={litter.sireAnimal}
                         role="Sire"
                         fallbackId={litter.sireId_public}
                       />
+
+                      <COIBlock value={getCOI(litter)} />
 
                       <ParentBlock
                         animal={litter.damAnimal}
@@ -283,40 +386,17 @@ export default function PlannedLitters() {
                       />
                     </div>
 
-                    {/* Planned date and expected varieties */}
-                    <div className="flex flex-col gap-3 w-full min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary">
-                          Planned for:
-                        </span>
+                    {/* Divider */}
+                    <div className="border-t border-gray-200 dark:border-dark-border my-5" />
 
-                        <span className="text-sm font-medium text-gray-800 dark:text-dark-text">
-                          {formatDateShort(litter.matingDate || '') || '–'}
-                        </span>
-                      </div>
+                    {/* Planned date */}
+                    <PlannedDate date={litter.matingDate} />
 
-                      <div className="mt-0.5">
-                        <div className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary mb-1">
-                          Expected varieties
-                        </div>
+                    {/* Divider */}
+                    <div className="border-t border-gray-200 dark:border-dark-border my-5" />
 
-                        {(() => {
-                          const varieties = expectedVarieties(litter);
-
-                          return varieties.length > 0 ? (
-                            <ul className="list-disc pl-5 space-y-1 text-sm text-gray-700 dark:text-dark-text-secondary">
-                              {varieties.map((variety) => (
-                                <li key={variety}>{variety}</li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-                              No expected varieties recorded
-                            </p>
-                          );
-                        })()}
-                      </div>
-                    </div>
+                    {/* Expected offspring */}
+                    <ExpectedOffspring litter={litter} />
 
                   </div>
                 </div>
