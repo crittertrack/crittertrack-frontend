@@ -176,7 +176,7 @@ function COIBlock({ value }) {
 
 function BirthDate({ date }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 min-w-0">
       <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
         <CalendarDays size={18} className="text-success" />
       </div>
@@ -224,7 +224,6 @@ function ConfirmedOffspring({ litter }) {
       setError(false);
       setOffspring([]);
 
-      // The endpoint requires a parent ID.
       const parentId = sireId || damId;
 
       if (!parentId) {
@@ -243,8 +242,6 @@ function ConfirmedOffspring({ litter }) {
 
         const targetBirthDate = getDateKey(litter.birthDate);
 
-        // Match both parents and the birth date to avoid
-        // accidentally mixing offspring from different litters.
         const matchingGroup = groups.find((group) => {
           const sameParents =
             group.sireId_public === sireId &&
@@ -287,8 +284,7 @@ function ConfirmedOffspring({ litter }) {
     };
   }, [sireId, damId, litter.birthDate]);
 
-  // Calculate total offspring and gender breakdown
-  // using the same publicly linked offspring records.
+  // Calculate total offspring and gender breakdown.
   const offspringCounts = offspring.reduce(
     (counts, animal) => {
       const gender = String(
@@ -348,64 +344,73 @@ function ConfirmedOffspring({ litter }) {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
 
-      {/* OFFSPRING COUNTS */}
-      <div>
-        <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
-          Offspring
-        </h3>
+      {/* BIRTHDATE + OFFSPRING COUNTS */}
+      <div className="grid grid-cols-[auto_1fr] gap-4 items-center">
 
-        {loading ? (
-          <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-            Loading offspring counts...
-          </p>
-        ) : error ? (
-          <p className="text-xs text-red-500 italic">
-            Unable to load offspring counts.
-          </p>
-        ) : (
-          <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
+        {/* BIRTHDATE */}
+        <div className="pr-4 border-r border-gray-200 dark:border-dark-border min-h-[56px] flex items-center">
+          <BirthDate date={litter.birthDate} />
+        </div>
 
-            <span className="text-lg font-bold tabular-nums">
-              {offspringCounts.total}
-            </span>
+        {/* OFFSPRING COUNTS */}
+        <div className="min-w-0">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
+            Offspring
+          </h3>
 
-            <span className="text-gray-400">•</span>
+          {loading ? (
+            <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+              Loading...
+            </p>
+          ) : error ? (
+            <p className="text-xs text-red-500 italic">
+              Unable to load counts.
+            </p>
+          ) : (
+            <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
 
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Mars
-                size={15}
-                strokeWidth={2.5}
-                className="text-primary shrink-0"
-              />
-              {offspringCounts.male}
-            </span>
+              <span className="text-lg font-bold tabular-nums">
+                {offspringCounts.total}
+              </span>
 
-            <span className="text-gray-400">/</span>
+              <span className="text-gray-400">•</span>
 
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Venus
-                size={15}
-                strokeWidth={2.5}
-                className="text-accent shrink-0"
-              />
-              {offspringCounts.female}
-            </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Mars
+                  size={15}
+                  strokeWidth={2.5}
+                  className="text-primary shrink-0"
+                />
+                {offspringCounts.male}
+              </span>
 
-            <span className="text-gray-400">/</span>
+              <span className="text-gray-400">/</span>
 
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <VenusAndMars
-                size={15}
-                strokeWidth={2.5}
-                className="text-gray-500 dark:text-dark-text-muted shrink-0"
-              />
-              {offspringCounts.unknown}
-            </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Venus
+                  size={15}
+                  strokeWidth={2.5}
+                  className="text-accent shrink-0"
+                />
+                {offspringCounts.female}
+              </span>
 
-          </div>
-        )}
+              <span className="text-gray-400">/</span>
+
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <VenusAndMars
+                  size={15}
+                  strokeWidth={2.5}
+                  className="text-gray-500 dark:text-dark-text-muted shrink-0"
+                />
+                {offspringCounts.unknown}
+              </span>
+
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="border-t border-gray-200 dark:border-dark-border" />
@@ -596,6 +601,7 @@ export default function PastLitters() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+
               {/* PROJECT FILTERS */}
               {PROJECT_FILTERS.map((project) => (
                 <button
@@ -625,6 +631,7 @@ export default function PastLitters() {
                   </option>
                 ))}
               </select>
+
             </div>
           </div>
 
@@ -679,10 +686,6 @@ export default function PastLitters() {
                         fallbackId={litter.damId_public}
                       />
                     </div>
-
-                    <div className="border-t border-gray-200 dark:border-dark-border my-5" />
-
-                    <BirthDate date={litter.birthDate} />
 
                     <div className="border-t border-gray-200 dark:border-dark-border my-5" />
 

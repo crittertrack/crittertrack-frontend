@@ -177,7 +177,7 @@ function COIBlock({ value }) {
 
 function BirthDate({ date }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 min-w-0">
       <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
         <CalendarDays size={18} className="text-success" />
       </div>
@@ -225,7 +225,6 @@ function ConfirmedOffspring({ litter }) {
       setError(false);
       setOffspring([]);
 
-      // The endpoint requires a parent ID.
       const parentId = sireId || damId;
 
       if (!parentId) {
@@ -244,8 +243,6 @@ function ConfirmedOffspring({ litter }) {
 
         const targetBirthDate = getDateKey(litter.birthDate);
 
-        // Match both parents and the birth date to avoid
-        // accidentally mixing offspring from different litters.
         const matchingGroup = groups.find((group) => {
           const sameParents =
             group.sireId_public === sireId &&
@@ -288,8 +285,7 @@ function ConfirmedOffspring({ litter }) {
     };
   }, [sireId, damId, litter.birthDate]);
 
-  // Calculate total offspring and gender breakdown
-  // using the same publicly linked offspring records.
+  // Calculate total offspring and gender breakdown.
   const offspringCounts = offspring.reduce(
     (counts, animal) => {
       const gender = String(
@@ -349,64 +345,73 @@ function ConfirmedOffspring({ litter }) {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
 
-      {/* OFFSPRING COUNTS */}
-      <div>
-        <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
-          Offspring
-        </h3>
+      {/* BIRTHDATE + OFFSPRING COUNTS */}
+      <div className="grid grid-cols-[auto_1fr] gap-4 items-center">
 
-        {loading ? (
-          <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-            Loading offspring counts...
-          </p>
-        ) : error ? (
-          <p className="text-xs text-red-500 italic">
-            Unable to load offspring counts.
-          </p>
-        ) : (
-          <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
+        {/* BIRTHDATE */}
+        <div className="pr-4 border-r border-gray-200 dark:border-dark-border min-h-[56px] flex items-center">
+          <BirthDate date={litter.birthDate} />
+        </div>
 
-            <span className="text-lg font-bold tabular-nums">
-              {offspringCounts.total}
-            </span>
+        {/* OFFSPRING COUNTS */}
+        <div className="min-w-0">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
+            Offspring
+          </h3>
 
-            <span className="text-gray-400">•</span>
+          {loading ? (
+            <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
+              Loading...
+            </p>
+          ) : error ? (
+            <p className="text-xs text-red-500 italic">
+              Unable to load counts.
+            </p>
+          ) : (
+            <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
 
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Mars
-                size={15}
-                strokeWidth={2.5}
-                className="text-primary shrink-0"
-              />
-              {offspringCounts.male}
-            </span>
+              <span className="text-lg font-bold tabular-nums">
+                {offspringCounts.total}
+              </span>
 
-            <span className="text-gray-400">/</span>
+              <span className="text-gray-400">•</span>
 
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Venus
-                size={15}
-                strokeWidth={2.5}
-                className="text-accent shrink-0"
-              />
-              {offspringCounts.female}
-            </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Mars
+                  size={15}
+                  strokeWidth={2.5}
+                  className="text-primary shrink-0"
+                />
+                {offspringCounts.male}
+              </span>
 
-            <span className="text-gray-400">/</span>
+              <span className="text-gray-400">/</span>
 
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <VenusAndMars
-                size={15}
-                strokeWidth={2.5}
-                className="text-gray-500 dark:text-dark-text-muted shrink-0"
-              />
-              {offspringCounts.unknown}
-            </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Venus
+                  size={15}
+                  strokeWidth={2.5}
+                  className="text-accent shrink-0"
+                />
+                {offspringCounts.female}
+              </span>
 
-          </div>
-        )}
+              <span className="text-gray-400">/</span>
+
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <VenusAndMars
+                  size={15}
+                  strokeWidth={2.5}
+                  className="text-gray-500 dark:text-dark-text-muted shrink-0"
+                />
+                {offspringCounts.unknown}
+              </span>
+
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="border-t border-gray-200 dark:border-dark-border" />
@@ -591,36 +596,38 @@ export default function BornLitters() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-  {/* PROJECT FILTERS */}
-  {PROJECT_FILTERS.map((project) => (
-    <button
-      key={project}
-      onClick={() => setSelectedProject(project)}
-      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-        selectedProject === project
-          ? 'bg-primary text-gray-900'
-          : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
-      }`}
-    >
-      {project}
-    </button>
-  ))}
 
-  {/* YEAR FILTER */}
-  <select
-    value={selectedYear}
-    onChange={(e) => setSelectedYear(e.target.value)}
-    className="rounded-full px-4 py-2 text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-  >
-    <option value="All">All years</option>
+              {/* PROJECT FILTERS */}
+              {PROJECT_FILTERS.map((project) => (
+                <button
+                  key={project}
+                  onClick={() => setSelectedProject(project)}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    selectedProject === project
+                      ? 'bg-primary text-gray-900'
+                      : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  {project}
+                </button>
+              ))}
 
-    {availableYears.map((year) => (
-      <option key={year} value={year}>
-        {year}
-      </option>
-    ))}
-  </select>
-</div>
+              {/* YEAR FILTER */}
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+                className="rounded-full px-4 py-2 text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              >
+                <option value="All">All years</option>
+
+                {availableYears.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+
+            </div>
           </div>
 
           {loading ? (
@@ -634,16 +641,16 @@ export default function BornLitters() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-700 dark:text-dark-text font-medium">
-  {`No born litters found${
-    selectedProject !== 'All'
-      ? ` in the "${selectedProject}" project`
-      : ''
-  }${
-    selectedYear !== 'All'
-      ? ` for ${selectedYear}`
-      : ''
-  }.`}
-</p>
+                {`No born litters found${
+                  selectedProject !== 'All'
+                    ? ` in the "${selectedProject}" project`
+                    : ''
+                }${
+                  selectedYear !== 'All'
+                    ? ` for ${selectedYear}`
+                    : ''
+                }.`}
+              </p>
 
               <p className="text-gray-500 dark:text-dark-text-muted text-sm mt-2">
                 Keep an eye on this page for updates!
@@ -674,10 +681,6 @@ export default function BornLitters() {
                         fallbackId={litter.damId_public}
                       />
                     </div>
-
-                    <div className="border-t border-gray-200 dark:border-dark-border my-5" />
-
-                    <BirthDate date={litter.birthDate} />
 
                     <div className="border-t border-gray-200 dark:border-dark-border my-5" />
 
