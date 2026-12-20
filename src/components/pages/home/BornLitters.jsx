@@ -475,9 +475,12 @@ export default function BornLitters() {
         if (cancelled) return;
 
         const bornLitters = data
-          .filter((litter) => deriveStoredStatus(litter) === 'born')
-          .sort((a, b) => sortDate(a) - sortDate(b));
-
+  .filter(
+    (litter) =>
+      deriveStoredStatus(litter) === 'born' &&
+      litter.weaningConfirmed !== true
+  )
+  .sort((a, b) => sortDate(a) - sortDate(b));
         setLitters(bornLitters);
       } catch (err) {
         if (cancelled) return;
