@@ -42,34 +42,47 @@ function ParentBlock({ animal, role, fallbackId }) {
   // from the ID. This ensures name, image, and other fields are always populated.
   useEffect(() => {
     if (!fallbackId) { setLoading(false); return undefined; }
-    // Always resolve via the public ID when available — the list payload may contain
-    // only a partial sire/dam object, but sireId_public/damId_public will always resolve
-    // the complete animal record with name, imageUrl, photoUrl, etc.
+    // Use the animal data from the litter payload first - it may already contain
+    // the full record with name, imageUrl, photoUrl, etc. This avoids making API calls
+    // that could fail with 401 when the animal is private/not accessible without auth.
+    // Only fall back to resolving via the ID if the litter payload doesn't have sufficient data.
     let cancelled = false;
-    setLoading(true);
-    apiClient.get(`/animals/any/${encodeURIComponent(fallbackId)}`)
-      .then((res) => {
-        if (cancelled) return;
-        setResolved(res.data || null);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        // 401 - animal not accessible without auth, try alternative endpoint
-        if (err.response && err.response.status === 401) {
-          apiClient.get(`/animals/${encodeURIComponent(fallbackId)}`)
-            .then((res) => {
-              if (cancelled) return;
-              setResolved(res.data || null);
-              setLoading(false);
-            })
-            .catch(() => { if (!cancelled) setLoading(false); });
-        } else {
+    setLoading(false); // We'll try to resolve the existing animal data first
+    // If we have an animal from the litter payload, use it directly
+    if (animal) {
+      setResolved(animal);
+      setLoading(false);
+      return undefined;
+    }
+    // If no animal from payload but we have a fallbackId, try to resolve it
+    // This is a best-effort fetch - if it fails, we'll still show what we have
+    if (fallbackId && !cancelled) {
+      setLoading(true);
+      // Try the public animals endpoint first for public animals
+      apiClient.get(`/animals/any/${encodeURIComponent(fallbackId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          setResolved(res.data || null);
           setLoading(false);
-        }
-      });
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          // If 401, try alternative endpoint
+          if (err.response && err.response.status === 401) {
+            apiClient.get(`/animals/${encodeURIComponent(fallbackId)}`)
+              .then((res) => {
+                if (cancelled) return;
+                setResolved(res.data || null);
+                setLoading(false);
+              })
+              .catch(() => { if (!cancelled) setLoading(false); });
+          } else {
+            setLoading(false);
+          }
+        });
+    }
     return () => { cancelled = true; };
-  }, [fallbackId]);
+  }, [animal, fallbackId]);
 
   return (
     <div className="flex items-start gap-2 min-w-0">
