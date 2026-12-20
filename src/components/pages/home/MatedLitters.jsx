@@ -255,7 +255,7 @@ function ExpectedOffspring({ litter }) {
         if (cancelled) return;
 
         console.error(
-          '[PlannedLitters] Error fetching parent genetic codes:',
+          '[MatedLitters] Error fetching parent genetic codes:',
           error
         );
       })
@@ -337,7 +337,7 @@ function ExpectedOffspring({ litter }) {
   );
 }
 
-export default function PlannedLitters() {
+export default function MatedLitters() {
   const [selectedProject, setSelectedProject] = useState('All');
   const [pairings, setPairings] = useState([]);
   const [loading, setLoading] = useState(true);

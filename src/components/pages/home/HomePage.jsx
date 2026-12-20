@@ -25,6 +25,7 @@ import BreedingMales from './BreedingMales';
 import BreedingFemales from './BreedingFemales';
 import PlannedLitters from './PlannedLitters';
 import MatedLitters from './MatedLitters';
+import BornLitters from './BornLitters';
 import PastLitters from './PastLitters';
 import ReadyForAdoption from './ReadyForAdoption';
 import AvailableForReservation from './AvailableForReservation';
@@ -130,6 +131,7 @@ const SubpageMap = {
   '/breeding-females': BreedingFemales,
   '/planned-litters': PlannedLitters,
   '/mated-litters': MatedLitters,
+  '/born-litters': BornLitters,
   '/past-litters': PastLitters,
   '/ready-for-adoption': ReadyForAdoption,
   '/available-for-reservation': AvailableForReservation,
