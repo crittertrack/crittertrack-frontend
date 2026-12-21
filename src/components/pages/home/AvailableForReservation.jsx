@@ -132,7 +132,22 @@ const getAnimalVariety = (animal) =>
     animal.coat,
   ].filter(Boolean).join(' ');
 
-const getParentAnimal = (animal, parentType, animals) => {
+// Match the public-detail lookup used by BreedingMaleDetail. Parent records
+// are fetched by public ID rather than being limited to the breeder's gallery.
+const unwrapPublicAnimal = (payload) =>
+  payload?.animal || payload?.data?.animal || payload?.data || payload || null;
+
+const fetchPublicAnimalById = async (idPublic) => {
+  if (!idPublic) return null;
+
+  const response = await apiClient.get(
+    `/public/animal/${encodeURIComponent(idPublic)}`
+  );
+
+  return unwrapPublicAnimal(response.data);
+};
+
+const getParentAnimal = (animal, parentType, parentAnimals) => {
   const parentId =
     parentType === 'sire'
       ? animal.sireId_public
@@ -140,10 +155,7 @@ const getParentAnimal = (animal, parentType, animals) => {
 
   if (!parentId) return null;
 
-  return animals.find(
-    (candidate) =>
-      String(candidate.id_public) === String(parentId)
-  ) || null;
+  return parentAnimals[String(parentId)] || null;
 };
 
 const getAnimalDetailUrl = (animal) => {
@@ -198,6 +210,7 @@ function AnimalImage({ image, name, className = '' }) {
 
 export default function AvailableForReservation() {
   const [animals, setAnimals] = useState([]);
+  const [parentAnimals, setParentAnimals] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [genderFilter, setGenderFilter] = useState('all');
@@ -217,21 +230,60 @@ export default function AvailableForReservation() {
 
       try {
         const response = await apiClient.get(
-          `/public/animals/${FIXED_CREATOR_ID}`
+          `/public/animals/${encodeURIComponent(FIXED_CREATOR_ID)}`
         );
 
-        if (!cancelled) {
-          const fetchedAnimals = Array.isArray(response.data)
-            ? response.data
-            : [];
+        const fetchedAnimals = Array.isArray(response.data)
+          ? response.data
+          : Array.isArray(response.data?.animals)
+            ? response.data.animals
+            : Array.isArray(response.data?.results)
+              ? response.data.results
+              : [];
 
-          setAnimals(
-            fetchedAnimals.map((animal) => ({
-              ...animal,
-              gender: animal.gender ?? animal.sex,
-              variety: getAnimalVariety(animal),
-            }))
-          );
+        const normalizedAnimals = fetchedAnimals.map((animal) => ({
+          ...animal,
+          gender: animal.gender ?? animal.sex,
+          variety: getAnimalVariety(animal),
+        }));
+
+        // Fetch each unique sire/dam through the global public-animal endpoint.
+        // This also resolves parents that are not in this breeder's public list.
+        const parentIds = [
+          ...new Set(
+            normalizedAnimals.flatMap((animal) => [
+              animal.sireId_public,
+              animal.damId_public,
+            ]).filter(Boolean).map(String)
+          ),
+        ];
+
+        const parentResults = await Promise.allSettled(
+          parentIds.map((id) => fetchPublicAnimalById(id))
+        );
+
+        const resolvedParents = {};
+        parentResults.forEach((result, index) => {
+          if (result.status === 'fulfilled' && result.value) {
+            const parent = result.value;
+            const parentId = parent.id_public ?? parentIds[index];
+
+            resolvedParents[String(parentId)] = {
+              ...parent,
+              gender: parent.gender ?? parent.sex,
+              variety: getAnimalVariety(parent),
+            };
+          } else if (result.status === 'rejected') {
+            console.warn(
+              `[AvailableForReservation] Could not fetch public parent ${parentIds[index]}:`,
+              result.reason
+            );
+          }
+        });
+
+        if (!cancelled) {
+          setAnimals(normalizedAnimals);
+          setParentAnimals(resolvedParents);
         }
       } catch (err) {
         console.error(
@@ -241,6 +293,7 @@ export default function AvailableForReservation() {
 
         if (!cancelled) {
           setAnimals([]);
+          setParentAnimals({});
           setError(
             'Unable to load available mice. Please try again later.'
           );
@@ -455,8 +508,8 @@ export default function AvailableForReservation() {
                     const GenderIcon = getGenderIcon(animal.gender);
                     const normalizedGender = normalizeGender(animal.gender);
 
-                    const sire = getParentAnimal(animal, 'sire', animals);
-                    const dam = getParentAnimal(animal, 'dam', animals);
+                    const sire = getParentAnimal(animal, 'sire', parentAnimals);
+                    const dam = getParentAnimal(animal, 'dam', parentAnimals);
 
                     const renderParent = (parent, label) => {
                       if (!parent) return null;
@@ -474,17 +527,19 @@ export default function AvailableForReservation() {
                               to={detailUrl}
                               className="text-[11px] sm:text-xs font-semibold text-primary hover:underline break-words"
                             >
-                              {parent.name || parent.id_public}
-
-                              {getAnimalVariety(parent) && (
-                                <span className="font-normal text-gray-500 dark:text-dark-text-secondary">
-                                  {' '}· {getAnimalVariety(parent)}
-                                </span>
-                              )}
+                              <AnimalNameWithFlag
+                                animal={parent}
+                                wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
+                                textClassName="break-words text-left"
+                              />
                             </NavLink>
                           ) : (
                             <p className="text-[11px] sm:text-xs text-gray-500">
-                              {parent.name || 'Unknown'}
+                              <AnimalNameWithFlag
+                                animal={parent}
+                                wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
+                                textClassName="break-words text-left"
+                              />
                             </p>
                           )}
                         </div>
@@ -509,19 +564,21 @@ export default function AvailableForReservation() {
                           {/* Centered name and variety */}
                           <div className="text-center min-w-0">
 
-                            <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words flex items-center justify-center gap-1">
-                              {GenderIcon && (
-                                <GenderIcon
-                                  size={15}
-                                  className={`shrink-0 ${
-                                    normalizedGender === 'male'
-                                      ? 'text-blue-500'
-                                      : 'text-pink-500'
-                                  }`}
-                                />
-                              )}
+                            <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words">
+                              <span className="inline-flex items-center justify-center gap-1 max-w-full">
+                                {GenderIcon && (
+                                  <GenderIcon
+                                    size={15}
+                                    className={`shrink-0 ${
+                                      normalizedGender === 'male'
+                                        ? 'text-blue-500'
+                                        : 'text-pink-500'
+                                    }`}
+                                  />
+                                )}
 
-                              <AnimalNameWithFlag animal={animal} />
+                                <AnimalNameWithFlag animal={animal} />
+                              </span>
                             </h3>
 
                             {getAnimalVariety(animal) && (
@@ -533,10 +590,10 @@ export default function AvailableForReservation() {
                           </div>
 
                           {/* Divider */}
-                          <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+                          <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
 
                           {/* Birthdate | Age */}
-                          <div className="grid grid-cols-2 gap-1">
+                          <div className="grid grid-cols-2 gap-2">
 
                             <div className="min-w-0">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
@@ -563,10 +620,10 @@ export default function AvailableForReservation() {
                           </div>
 
                           {/* Divider */}
-                          <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+                          <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
 
                           {/* Placement | Price */}
-                          <div className="grid grid-cols-2 gap-1">
+                          <div className="grid grid-cols-2 gap-2">
 
                             <div className="min-w-0">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
@@ -594,7 +651,7 @@ export default function AvailableForReservation() {
                           </div>
 
                           {/* Divider */}
-                          <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+                          <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
 
                           {/* Expected moving date */}
                           <div>
@@ -612,7 +669,7 @@ export default function AvailableForReservation() {
                           {/* Parents */}
                           {(sire || dam) && (
                             <>
-                              <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+                              <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
 
                               <div className="grid grid-cols-2 gap-2">
                                 {renderParent(sire, 'Sire')}
