@@ -517,8 +517,10 @@ export default function AvailableForReservation() {
                       const parentColor =
                         label === 'Dam' ? 'text-accent' : 'text-primary';
 
+                      const parentVariety = getAnimalVariety(parent);
+
                       return (
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
                             {label}
                           </p>
@@ -535,12 +537,18 @@ export default function AvailableForReservation() {
                               />
                             </NavLink>
                           ) : (
-                            <p className={`text-[11px] sm:text-xs font-semibold ${parentColor}`}>
+                            <div className={`text-[11px] sm:text-xs font-semibold ${parentColor}`}>
                               <AnimalNameWithFlag
                                 animal={parent}
                                 wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
                                 textClassName="break-words text-left"
                               />
+                            </div>
+                          )}
+
+                          {parentVariety && (
+                            <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-dark-text-secondary mt-0.5 break-words">
+                              {parentVariety}
                             </p>
                           )}
                         </div>
@@ -655,7 +663,7 @@ export default function AvailableForReservation() {
                           <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
 
                           {/* Expected moving date */}
-                          <div>
+                          <div className="text-center">
                             <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
                               Expected to move
                             </p>
@@ -672,9 +680,16 @@ export default function AvailableForReservation() {
                             <>
                               <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
 
-                              <div className="grid grid-cols-2 gap-2">
-                                {renderParent(sire, 'Sire')}
-                                {renderParent(dam, 'Dam')}
+                              <div className="flex items-stretch gap-2">
+
+                                {sire && renderParent(sire, 'Sire')}
+
+                                {sire && dam && (
+                                  <div className="w-px self-stretch bg-gray-300 dark:bg-gray-600 shrink-0" />
+                                )}
+
+                                {dam && renderParent(dam, 'Dam')}
+
                               </div>
                             </>
                           )}
