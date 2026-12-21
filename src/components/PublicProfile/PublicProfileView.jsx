@@ -224,7 +224,6 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     const [speciesFilter, setSpeciesFilter] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('');
     const [genderFilter, setGenderFilter] = useState('');
-    const [statusFilter, setStatusFilter] = useState('');
     // Filtering state for For Sale / Stud tab
     const [forSaleSpeciesFilter, setForSaleSpeciesFilter] = useState('');
     const [forSaleGenderFilter, setForSaleGenderFilter] = useState('');
@@ -537,7 +536,6 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
         if (categoryFilter && getSpeciesCategory(animal.species) !== categoryFilter) return false;
         if (speciesFilter && animal.species !== speciesFilter) return false;
         if (genderFilter && animal.gender !== genderFilter) return false;
-        if (statusFilter && animal.status !== statusFilter) return false;
         if (animalSearch) {
             const q = animalSearch.toLowerCase();
             const name = formatAnimalDisplayName(animal).toLowerCase();
@@ -929,19 +927,6 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                 <option key={gender} value={gender}>{gender}</option>
                             ))}
                         </select>
-                        {/* Status dropdown */}
-                        <select 
-                            value={statusFilter} 
-                            onChange={(e) => setStatusFilter(e.target.value)} 
-                            data-tutorial-target="status-filter"
-                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
-                        >
-                            <option value="">{t('profile.public.allStatuses')}</option>
-                            {STATUS_OPTIONS.map(status => (
-                                <option key={status} value={status}>{status}</option>
-                            ))}
-                        </select>
-
                         {/* Sort buttons */}
                         <div className="flex gap-1.5 items-center ml-auto" data-tutorial-target="sort-buttons">
                             <button
@@ -1125,60 +1110,17 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
 
             {/* For Sale / Stud Tab */}
             {activeTab === 'for-sale-stud' && (() => {
-                {/* Filters for For Sale / Stud tab */}
-                <div className="mb-6 p-3 border dark:border-dark-text rounded-lg bg-gray-50 dark:bg-dark-surface">
-                    <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
-                        {/* Species dropdown */}
-                        <select
-                            value={forSaleSpeciesFilter}
-                            onChange={(e) => { setForSaleSpeciesFilter(e.target.value); setForSaleGenderFilter(''); setForSaleStatusFilter(''); }}
-                            data-tutorial-target="for-sale-species-filter"
-                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
-                        >
-                            <option value="">{t('profile.public.allSpecies')}</option>
-                            {sortedSpecies.map(species => (
-                                <option key={species} value={species}>{getSpeciesDisplayName(species)}</option>
-                            ))}
-                        </select>
-                        {/* Gender dropdown */}
-                        <select
-                            value={forSaleGenderFilter}
-                            onChange={(e) => { setForSaleGenderFilter(e.target.value); setForSaleStatusFilter(''); }}
-                            data-tutorial-target="for-sale-gender-filter"
-                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
-                        >
-                            <option value="">{t('profile.public.allGenders')}</option>
-                            {GENDER_OPTIONS.map(gender => (
-                                <option key={gender} value={gender}>{gender}</option>
-                            ))}
-                        </select>
-                        {/* Status dropdown */}
-                        <select
-                            value={forSaleStatusFilter}
-                            onChange={(e) => setForSaleStatusFilter(e.target.value)}
-                            data-tutorial-target="for-sale-status-filter"
-                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
-                        >
-                            <option value="">{t('profile.public.allStatuses')}</option>
-                            {STATUS_OPTIONS.map(status => (
-                                <option key={status} value={status}>{status}</option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-
-                {/* Apply filters for For Sale / Stud tab */}
                 const forSaleFiltered = animals.filter(animal => {
-                    if (forSaleSpeciesFilter && getSpeciesCategory(animal.species) !== forSaleSpeciesFilter) return false;
+                    if (forSaleSpeciesFilter && animal.species !== forSaleSpeciesFilter) return false;
                     if (forSaleGenderFilter && animal.gender !== forSaleGenderFilter) return false;
                     if (forSaleStatusFilter && animal.status !== forSaleStatusFilter) return false;
-                    return animal.isForSale;
+                    return !!animal.isForSale;
                 });
                 const forStudFiltered = animals.filter(animal => {
-                    if (forSaleSpeciesFilter && getSpeciesCategory(animal.species) !== forSaleSpeciesFilter) return false;
+                    if (forSaleSpeciesFilter && animal.species !== forSaleSpeciesFilter) return false;
                     if (forSaleGenderFilter && animal.gender !== forSaleGenderFilter) return false;
                     if (forSaleStatusFilter && animal.status !== forSaleStatusFilter) return false;
-                    return animal.availableForBreeding;
+                    return !!animal.availableForBreeding;
                 });
                 const forSale = forSaleFiltered;
                 const forStud = forStudFiltered;
@@ -1233,25 +1175,77 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                 };
                 return (
                     <div className="space-y-8">
-                        {forSale.length > 0 && (
-                            <div>
-                                <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2">
-                                    <DollarSign size={16} className="text-green-600 dark:text-green-400" /> {t('profile.public.forSale')} <span className="text-sm font-normal text-gray-400 dark:text-dark-text-muted">({forSale.length})</span>
-                                </h3>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                    {forSale.map(a => <AnimalSaleCard key={a.id_public} animal={a} />)}
-                                </div>
+                        {/* Filters for For Sale / Stud tab */}
+                        <div className="mb-6 p-3 border dark:border-dark-text rounded-lg bg-gray-50 dark:bg-dark-surface">
+                            <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
+                                {/* Species dropdown */}
+                                <select
+                                    value={forSaleSpeciesFilter}
+                                    onChange={(e) => setForSaleSpeciesFilter(e.target.value)}
+                                    data-tutorial-target="for-sale-species-filter"
+                                    className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+                                >
+                                    <option value="">{t('profile.public.allSpecies')}</option>
+                                    {Array.from(new Set(animals.filter(a => a.isForSale || a.availableForBreeding).map(a => a.species).filter(Boolean))).sort().map(species => (
+                                        <option key={species} value={species}>{getSpeciesDisplayName(species)}</option>
+                                    ))}
+                                </select>
+                                {/* Gender dropdown */}
+                                <select
+                                    value={forSaleGenderFilter}
+                                    onChange={(e) => setForSaleGenderFilter(e.target.value)}
+                                    data-tutorial-target="for-sale-gender-filter"
+                                    className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+                                >
+                                    <option value="">{t('profile.public.allGenders')}</option>
+                                    {GENDER_OPTIONS.map(gender => (
+                                        <option key={gender} value={gender}>{gender}</option>
+                                    ))}
+                                </select>
+                                {/* Pet / Breeder status dropdown */}
+                                <select
+                                    value={forSaleStatusFilter}
+                                    onChange={(e) => setForSaleStatusFilter(e.target.value)}
+                                    data-tutorial-target="for-sale-status-filter"
+                                    aria-label={t('profile.public.allStatuses')}
+                                    className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+                                >
+                                    <option value="">{t('profile.public.allStatuses')}</option>
+                                    {STATUS_OPTIONS.map(status => (
+                                        <option key={status} value={status}>{status}</option>
+                                    ))}
+                                </select>
                             </div>
-                        )}
-                        {forStud.length > 0 && (
-                            <div>
-                                <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2">
-                                    <Heart size={16} className="text-purple-500" /> {t('profile.public.availableForStud')} <span className="text-sm font-normal text-gray-400 dark:text-dark-text-muted">({forStud.length})</span>
-                                </h3>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                    {forStud.map(a => <AnimalSaleCard key={a.id_public} animal={a} />)}
-                                </div>
+                        </div>
+
+                        {(forSale.length === 0 && forStud.length === 0) ? (
+                            <div className="text-center py-12 text-gray-500 dark:text-dark-text-muted">
+                                <Cat size={48} className="mx-auto mb-4 text-gray-300 dark:text-dark-border" />
+                                <p>{t('profile.public.noAnimalsMatchTheSelected')}</p>
                             </div>
+                        ) : (
+                            <>
+                                {forSale.length > 0 && (
+                                    <div>
+                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2">
+                                            <DollarSign size={16} className="text-green-600 dark:text-green-400" /> {t('profile.public.forSale')} <span className="text-sm font-normal text-gray-400 dark:text-dark-text-muted">({forSale.length})</span>
+                                        </h3>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                            {forSale.map(a => <AnimalSaleCard key={a.id_public} animal={a} />)}
+                                        </div>
+                                    </div>
+                                )}
+                                {forStud.length > 0 && (
+                                    <div>
+                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary mb-3 flex items-center gap-2">
+                                            <Heart size={16} className="text-purple-500" /> {t('profile.public.availableForStud')} <span className="text-sm font-normal text-gray-400 dark:text-dark-text-muted">({forStud.length})</span>
+                                        </h3>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                            {forStud.map(a => <AnimalSaleCard key={a.id_public} animal={a} />)}
+                                        </div>
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                 );
