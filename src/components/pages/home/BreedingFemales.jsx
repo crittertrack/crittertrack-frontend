@@ -7,8 +7,9 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 
-import { formatAnimalDisplayName, AnimalNameWithFlag } from '../../../utils/animalDisplayName';
+import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import apiClient from '../../../utils/apiClient';
+import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 // Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = 'CTU2';

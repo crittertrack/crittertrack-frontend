@@ -20,11 +20,12 @@ import {
   Pencil,
 } from 'lucide-react';
 
-import { formatAnimalDisplayName, AnimalNameWithFlag } from '../../../utils/animalDisplayName';
+import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import AuthView from '../../Auth/AuthView';
+import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
