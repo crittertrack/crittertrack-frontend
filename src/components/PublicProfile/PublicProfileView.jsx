@@ -18,6 +18,7 @@ import { getSpeciesCategory } from '../../utils/speciesFieldTemplates';
 import { getSpeciesDisplayName } from '../../utils/speciesUtils';
 import { getCountryName, getStateName, getCurrencySymbol } from '../../utils/locationUtils';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
+import { getSalePlacementTypeLabel } from '../../utils/placementUtils';
 import ReportButton from '../ReportButton';
 import InfoButton from '../shared/InfoButton';
 
@@ -1129,9 +1130,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     const isSale = animal.isForSale;
                     const isStud = animal.availableForBreeding;
                     const priceLabel = isSale
-    ? `${animal.salePlacementType
-        ? `${animal.salePlacementType.charAt(0).toUpperCase() + animal.salePlacementType.slice(1)} – `
-        : ''}${animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
+    ? `${getSalePlacementTypeLabel(animal.salePlacementType)}${animal.salePlacementType ? ' – ' : ''}${animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
             ? 'Negotiable'
             : `${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`}`
     : null;
@@ -1213,8 +1212,9 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
 >
     <option value="all">All placements</option>
-    <option value="pet">Pet</option>
-    <option value="breeder">Breeder</option>
+    <option value="pet">Pet only</option>
+    <option value="breeder">Breeder only</option>
+    <option value="petBreeder">Pet & Breeder</option>
 </select>
                             </div>
                         </div>
