@@ -118,6 +118,11 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             params.append('limit', pagination.limit);
             params.append('type', listingType);
             
+            // Pet/Breeder placement applies to sale listings.
+            if (placementFilter !== 'all' && listingType !== 'stud') {
+                params.append('salePlacementType', placementFilter);
+            }
+            
             if (searchQuery.trim()) {
                 params.append('search', searchQuery.trim());
             }
@@ -149,12 +154,12 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         } finally {
             setLoading(false);
         }
-    }, [listingType, searchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState, pagination.limit]);
+    }, [listingType, placementFilter, searchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState, pagination.limit]);
 
     // Fetch on mount and filter changes
     useEffect(() => {
         fetchAnimals(1);
-    }, [listingType, selectedSpecies, selectedGender, selectedCountry, selectedState]);
+    }, [listingType, placementFilter, selectedSpecies, selectedGender, selectedCountry, selectedState]);
 
     // Keep visible marketplace entries in sync when another view updates an animal.
     useEffect(() => {
@@ -215,10 +220,11 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         setSelectedGender('');
         setSelectedCountry('');
         setSelectedState('');
+        setPlacementFilter('all');
         setListingType('all');
     };
 
-    const hasActiveFilters = searchQuery || selectedSpecies || selectedGender || selectedCountry || selectedState || listingType !== 'all';
+    const hasActiveFilters = searchQuery || selectedSpecies || selectedGender || selectedCountry || selectedState || placementFilter !== 'all' || listingType !== 'all';
 
     // Handle opening inquiry modal
     const handleOpenInquiry = (animal) => {
@@ -406,6 +412,28 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                                 ))}
                             </select>
                         </div>
+                        {listingType !== 'stud' && (
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">
+                                    {t('marketplace.placementType', { defaultValue: 'Placement' })}
+                                </label>
+                                <select
+                                    value={placementFilter}
+                                    onChange={(e) => setPlacementFilter(e.target.value)}
+                                    className="w-full px-3 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
+                                >
+                                    <option value="all">
+                                        {t('marketplace.allPlacementTypes', { defaultValue: 'All placements' })}
+                                    </option>
+                                    <option value="pet">
+                                        {t('marketplace.pet', { defaultValue: 'Pet' })}
+                                    </option>
+                                    <option value="breeder">
+                                        {t('marketplace.breeder', { defaultValue: 'Breeder' })}
+                                    </option>
+                                </select>
+                            </div>
+                        )}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('marketplace.gender')}</label>
                             <select

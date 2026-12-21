@@ -438,8 +438,6 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
         price: animal.reservedPrice ?? (animal.isForSale && animal.salePriceAmount != null ? animal.salePriceAmount : ''),
         priceCurrency: animal.reservedPriceCurrency || (animal.isForSale && animal.salePriceCurrency ? animal.salePriceCurrency : currency),
         salePlacementType: animal.isForSale ? animal.salePlacementType || '' : '',
-        /* Placement type selector - Pet or Breeder */
-        placementType: animal.isForSale ? animal.salePlacementType || '' : '',
         deposit: animal.reservedDeposit ?? '',
         depositStatus: animal.reservedDepositStatus || 'due',
         paymentStatus: animal.reservedPaymentStatus || 'due',
@@ -1065,85 +1063,276 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                     </div>
                                                 )}
 
-                                                {/* Reservation editor */}
-                                                {isEditing && (
-                                                    <div className="space-y-2.5 bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-700/40 rounded-lg p-3">
-                                                        <div>
-                                                            {/* Buyer / adoptee picker: only show waitlist entries that fit this animal's
-                                                                species + genders. Falls back to manual entry when nothing fits. */}
-                                                            <label htmlFor={`wlBuyerPicker-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.buyerPicker')}</label>
-                                                            {(() => {
-                                                                const fitting = activeWaitlist.filter(e => entryFitsAnimal(e, animal));
-                                                                const entryLabel = (e) => {
-                                                                    const reqs = e.speciesRequests || (e.species ? [{ species: e.species, genders: e.genders || [] }] : []);
-                                                                    const spec = reqs.map(r => r.species + ' (' + getGenderCounts(r).map(c => c.count + ' ' + c.gender).join('/') + ')').join(' + ');
-                                                                    return `${e.name}${spec ? ` • ${spec}` : ''}`;
-                                                                };
-                                                                return (
-                                                                    <select id={`wlBuyerPicker-${animal.id_public}`} value={f.waitlistEntryId} onChange={e => setResField(animal, 'waitlistEntryId', e.target.value)} className={inputCls}>
-                                                                        <option value="">{t('reservations.manualEntry')}</option>
-                                                                        {fitting.length > 0 ? fitting.map(e => <option key={e._id} value={e._id}>{entryLabel(e)}</option>) : <option value="" disabled className="text-gray-400">{t('reservations.noMatchingEntries')}</option>}
-                                                                    </select>
-                                                                );
-                                                            })()}
-                                                            <input type="text" value={f.buyerName} onChange={e => setResField(animal, 'buyerName', e.target.value)} placeholder={t('reservations.buyerName')} className={`${inputCls} mt-1.5`} />
-                                                            <input type="text" value={f.buyerContact} onChange={e => setResField(animal, 'buyerContact', e.target.value)} placeholder={t('reservations.buyerContact')} className={`${inputCls} mt-1.5`} />
-                                                        </div>
-                                                        <div className="grid grid-cols-2 gap-2">
-                                                            <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.priceLabel', { symbol: getCurrencySymbol(f.priceCurrency) })}</label>
-                                                                <input type="number" min="0" step="0.01" value={f.price} onChange={e => setResField(animal, 'price', e.target.value)} placeholder="0.00" className={inputCls} />
-                                                            </div>
-                                                            <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.<div className=\"relative\"><label className=\"text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block\">{t(\"reservations.placementTypeLabel\")}</label><select className={inputCls} value={f.placementType} onChange={e => setResField(animal, \"placementType\", e.target.value)}><option value=\"\">{t(\"reservations.placementTypeAll\")}</option><option value=\"pet\">{t(\"reservations.placementTypePet\")}</option><option value=\"breeder\">{t(\"reservations.placementTypeBreeder\")}</option></select></div>depositLabel')}</label>
-                                                                <input type="number" min="0" step="0.01" value={f.deposit} onChange={e => setResField(animal, 'deposit', e.target.value)} placeholder="0.00" className={inputCls} />
-                                                            </div>
-                                                        </div>
-                                                        <p className="text-[11px] text-gray-500 dark:text-dark-text-muted -mt-1" data-testid="price-includes-deposit-note">
-                                                            {t('reservations.priceNote')}
-                                                        </p>
+                                                
+{/* Reservation editor */}
+{isEditing && (
+    <div className="space-y-2.5 bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-700/40 rounded-lg p-3">
 
-                                                        {/* Payment status sits under Price, Deposit status under Deposit so each
-                                                            status pairs with its own amount. Deposit status is only shown when a
-                                                            deposit is actually charged (> 0) "Due" means nothing without one. */}
-                                                        <div className="grid grid-cols-2 gap-2">
-                                                            <div>
-                                                                <label htmlFor={`payStatus-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.paymentStatus')}</label>
-                                                                <select id={`payStatus-${animal.id_public}`} value={f.paymentStatus} onChange={e => setResField(animal, 'paymentStatus', e.target.value)} className={inputCls}>
-                                                                    <option value="due">{t('reservations.due')}</option>
-                                                                    <option value="done">{t('reservations.done')}</option>
-                                                                </select>
-                                                            </div>
-                                                            {(parseFloat(f.deposit) || 0) > 0 && (
-                                                                <div>
-                                                                    <label htmlFor={`depStatus-${animal.id_public}`} className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.depositStatus')}</label>
-                                                                    <select id={`depStatus-${animal.id_public}`} value={f.depositStatus} onChange={e => setResField(animal, 'depositStatus', e.target.value)} className={inputCls}>
-                                                                        <option value="due">{t('reservations.due')}</option>
-                                                                        <option value="done">{t('reservations.done')}</option>
-                                                                    </select>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                        <div className="grid grid-cols-2 gap-2">
-                                                            <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.dateLabel')}</label>
-                                                                <input type="date" value={f.date} onChange={e => setResField(animal, 'date', e.target.value)} className={inputCls} />
-                                                            </div>
-                                                            <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.currencyLabel')}</label>
-                                                                <select value={f.priceCurrency} onChange={e => setResField(animal, 'priceCurrency', e.target.value)} className={inputCls}>
-                                                                    {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex gap-2 justify-end pt-1">
-                                                            <button onClick={() => { setEditingAnimalId(null); setResForms(prev => { const n = { ...prev }; delete n[animal.id_public]; return n; }); }} className="px-2.5 py-1 text-xs text-gray-600 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg transition">{t('reservations.cancel')}</button>
-                                                            <button onClick={() => handleSaveReservation(animal)} disabled={resSaving} className="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg font-medium transition disabled:opacity-50 flex items-center gap-1">
-                                                                {resSaving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />} {t('reservations.save')}
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                )}
+        {/* Buyer / adoptee picker */}
+        <div>
+            <label
+                htmlFor={`wlBuyerPicker-${animal.id_public}`}
+                className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block"
+            >
+                {t('reservations.buyerPicker')}
+            </label>
+
+            {(() => {
+                const fitting = activeWaitlist.filter(e => entryFitsAnimal(e, animal));
+
+                const entryLabel = (e) => {
+                    const reqs = e.speciesRequests || (
+                        e.species
+                            ? [{ species: e.species, genders: e.genders || [] }]
+                            : []
+                    );
+
+                    const spec = reqs.map(r =>
+                        r.species + ' (' +
+                        getGenderCounts(r).map(c => c.count + ' ' + c.gender).join('/') +
+                        ')'
+                    ).join(' + ');
+
+                    return `${e.name}${spec ? ` • ${spec}` : ''}`;
+                };
+
+                return (
+                    <select
+                        id={`wlBuyerPicker-${animal.id_public}`}
+                        value={f.waitlistEntryId}
+                        onChange={e => setResField(animal, 'waitlistEntryId', e.target.value)}
+                        className={inputCls}
+                    >
+                        <option value="">
+                            {t('reservations.manualEntry')}
+                        </option>
+
+                        {fitting.length > 0
+                            ? fitting.map(e => (
+                                <option key={e._id} value={e._id}>
+                                    {entryLabel(e)}
+                                </option>
+                            ))
+                            : (
+                                <option value="" disabled className="text-gray-400">
+                                    {t('reservations.noMatchingEntries')}
+                                </option>
+                            )
+                        }
+                    </select>
+                );
+            })()}
+
+            <input
+                type="text"
+                value={f.buyerName}
+                onChange={e => setResField(animal, 'buyerName', e.target.value)}
+                placeholder={t('reservations.buyerName')}
+                className={`${inputCls} mt-1.5`}
+            />
+
+            <input
+                type="text"
+                value={f.buyerContact}
+                onChange={e => setResField(animal, 'buyerContact', e.target.value)}
+                placeholder={t('reservations.buyerContact')}
+                className={`${inputCls} mt-1.5`}
+            />
+        </div>
+
+        {/* Placement Type */}
+        <div>
+            <label
+                htmlFor={`placementType-${animal.id_public}`}
+                className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block"
+            >
+                {t('reservations.placementTypeLabel')}
+            </label>
+
+            <select
+                id={`placementType-${animal.id_public}`}
+                className={inputCls}
+                value={f.salePlacementType || ''}
+                onChange={e => setResField(animal, 'salePlacementType', e.target.value)}
+            >
+                <option value="">
+                    {t('reservations.placementTypeAll')}
+                </option>
+                <option value="pet">
+                    {t('reservations.placementTypePet')}
+                </option>
+                <option value="breeder">
+                    {t('reservations.placementTypeBreeder')}
+                </option>
+            </select>
+        </div>
+
+        {/* Price and Deposit */}
+        <div className="grid grid-cols-2 gap-2">
+
+            <div>
+                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">
+                    {t('reservations.priceLabel', {
+                        symbol: getCurrencySymbol(f.priceCurrency)
+                    })}
+                </label>
+
+                <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={f.price}
+                    onChange={e => setResField(animal, 'price', e.target.value)}
+                    placeholder="0.00"
+                    className={inputCls}
+                />
+            </div>
+
+            <div>
+                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">
+                    {t('reservations.depositLabel')}
+                </label>
+
+                <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={f.deposit}
+                    onChange={e => setResField(animal, 'deposit', e.target.value)}
+                    placeholder="0.00"
+                    className={inputCls}
+                />
+            </div>
+        </div>
+
+        {/* Price includes deposit note */}
+        <p
+            className="text-[11px] text-gray-500 dark:text-dark-text-muted -mt-1"
+            data-testid="price-includes-deposit-note"
+        >
+            {t('reservations.priceNote')}
+        </p>
+
+        {/* Payment and deposit status */}
+        <div className="grid grid-cols-2 gap-2">
+
+            <div>
+                <label
+                    htmlFor={`payStatus-${animal.id_public}`}
+                    className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block"
+                >
+                    {t('reservations.paymentStatus')}
+                </label>
+
+                <select
+                    id={`payStatus-${animal.id_public}`}
+                    value={f.paymentStatus}
+                    onChange={e => setResField(animal, 'paymentStatus', e.target.value)}
+                    className={inputCls}
+                >
+                    <option value="due">
+                        {t('reservations.due')}
+                    </option>
+                    <option value="done">
+                        {t('reservations.done')}
+                    </option>
+                </select>
+            </div>
+
+            {(parseFloat(f.deposit) || 0) > 0 && (
+                <div>
+                    <label
+                        htmlFor={`depStatus-${animal.id_public}`}
+                        className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block"
+                    >
+                        {t('reservations.depositStatus')}
+                    </label>
+
+                    <select
+                        id={`depStatus-${animal.id_public}`}
+                        value={f.depositStatus}
+                        onChange={e => setResField(animal, 'depositStatus', e.target.value)}
+                        className={inputCls}
+                    >
+                        <option value="due">
+                            {t('reservations.due')}
+                        </option>
+                        <option value="done">
+                            {t('reservations.done')}
+                        </option>
+                    </select>
+                </div>
+            )}
+        </div>
+
+        {/* Date and currency */}
+        <div className="grid grid-cols-2 gap-2">
+
+            <div>
+                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">
+                    {t('reservations.dateLabel')}
+                </label>
+
+                <input
+                    type="date"
+                    value={f.date}
+                    onChange={e => setResField(animal, 'date', e.target.value)}
+                    className={inputCls}
+                />
+            </div>
+
+            <div>
+                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">
+                    {t('reservations.currencyLabel')}
+                </label>
+
+                <select
+                    value={f.priceCurrency}
+                    onChange={e => setResField(animal, 'priceCurrency', e.target.value)}
+                    className={inputCls}
+                >
+                    {CURRENCIES.map(c => (
+                        <option key={c} value={c}>
+                            {c}
+                        </option>
+                    ))}
+                </select>
+            </div>
+        </div>
+
+        {/* Cancel and Save */}
+        <div className="flex gap-2 justify-end pt-1">
+
+            <button
+                onClick={() => {
+                    setEditingAnimalId(null);
+                    setResForms(prev => {
+                        const n = { ...prev };
+                        delete n[animal.id_public];
+                        return n;
+                    });
+                }}
+                className="px-2.5 py-1 text-xs text-gray-600 dark:text-dark-text-muted hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg transition"
+            >
+                {t('reservations.cancel')}
+            </button>
+
+            <button
+                onClick={() => handleSaveReservation(animal)}
+                disabled={resSaving}
+                className="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg font-medium transition disabled:opacity-50 flex items-center gap-1"
+            >
+                {resSaving
+                    ? <Loader2 size={11} className="animate-spin" />
+                    : <Save size={11} />
+                }
+                {t('reservations.save')}
+            </button>
+
+        </div>
+    </div>
+)}
+
 
                                                 <div className="flex gap-2 justify-end flex-wrap">
                                                     {!isEditing && (
