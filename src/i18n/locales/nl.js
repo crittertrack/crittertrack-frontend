@@ -4640,6 +4640,9 @@
         breeder: 'Fokker: {{name}}',
     },
     reservations: {
+        placementTypeAll: 'Alles',
+        placementTypePet: 'Huisdier',
+        placementTypeBreeder: 'Kweekdier',
         title: 'Reserveringen',
         infoTitle: 'Reserveringen',
         info1: 'Houd geplande verkopen bij voor beschikbare / gereserveerde dieren: wijs een koper toe, leg prijs, aanbetaling en betaalstatus vast en plaats het dier met één klik.',

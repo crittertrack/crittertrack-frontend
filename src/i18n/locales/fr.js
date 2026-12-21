@@ -4639,6 +4639,9 @@ export default {
         breeder: 'Éleveur : {{name}}',
     },
     reservations: {
+        placementTypeAll: 'Tout',
+        placementTypePet: 'Animal de compagnie',
+        placementTypeBreeder: 'Reproducteur',
         title: 'Réservations',
         infoTitle: 'Réservations',
         info1: 'Suivez les ventes prévues pour les animaux Disponibles / Réservés : attribuez un acheteur, notez le prix, l\'acompte et le statut du paiement, puis placez l\'animal en un clic.',

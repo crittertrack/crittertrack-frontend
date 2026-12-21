@@ -438,6 +438,8 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
         price: animal.reservedPrice ?? (animal.isForSale && animal.salePriceAmount != null ? animal.salePriceAmount : ''),
         priceCurrency: animal.reservedPriceCurrency || (animal.isForSale && animal.salePriceCurrency ? animal.salePriceCurrency : currency),
         salePlacementType: animal.isForSale ? animal.salePlacementType || '' : '',
+        /* Placement type selector - Pet or Breeder */
+        placementType: animal.isForSale ? animal.salePlacementType || '' : '',
         deposit: animal.reservedDeposit ?? '',
         depositStatus: animal.reservedDepositStatus || 'due',
         paymentStatus: animal.reservedPaymentStatus || 'due',
@@ -1093,7 +1095,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                 <input type="number" min="0" step="0.01" value={f.price} onChange={e => setResField(animal, 'price', e.target.value)} placeholder="0.00" className={inputCls} />
                                                             </div>
                                                             <div>
-                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.depositLabel')}</label>
+                                                                <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('reservations.<div className=\"relative\"><label className=\"text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block\">{t(\"reservations.placementTypeLabel\")}</label><select className={inputCls} value={f.placementType} onChange={e => setResField(animal, \"placementType\", e.target.value)}><option value=\"\">{t(\"reservations.placementTypeAll\")}</option><option value=\"pet\">{t(\"reservations.placementTypePet\")}</option><option value=\"breeder\">{t(\"reservations.placementTypeBreeder\")}</option></select></div>depositLabel')}</label>
                                                                 <input type="number" min="0" step="0.01" value={f.deposit} onChange={e => setResField(animal, 'deposit', e.target.value)} placeholder="0.00" className={inputCls} />
                                                             </div>
                                                         </div>
@@ -1553,3 +1555,4 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
 };
 
 export default ReservationsPage;
+

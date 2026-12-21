@@ -225,6 +225,10 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     const [categoryFilter, setCategoryFilter] = useState('');
     const [genderFilter, setGenderFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
+    // Filtering state for For Sale / Stud tab
+    const [forSaleSpeciesFilter, setForSaleSpeciesFilter] = useState('');
+    const [forSaleGenderFilter, setForSaleGenderFilter] = useState('');
+    const [forSaleStatusFilter, setForSaleStatusFilter] = useState('');
     const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'ascending' });
     const requestSort = (key) => {
         setSortConfig(prev => {
@@ -1121,8 +1125,63 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
 
             {/* For Sale / Stud Tab */}
             {activeTab === 'for-sale-stud' && (() => {
-                const forSale = animals.filter(a => a.isForSale);
-                const forStud = animals.filter(a => a.availableForBreeding);
+                {/* Filters for For Sale / Stud tab */}
+                <div className="mb-6 p-3 border dark:border-dark-text rounded-lg bg-gray-50 dark:bg-dark-surface">
+                    <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
+                        {/* Species dropdown */}
+                        <select
+                            value={forSaleSpeciesFilter}
+                            onChange={(e) => { setForSaleSpeciesFilter(e.target.value); setForSaleGenderFilter(''); setForSaleStatusFilter(''); }}
+                            data-tutorial-target="for-sale-species-filter"
+                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+                        >
+                            <option value="">{t('profile.public.allSpecies')}</option>
+                            {sortedSpecies.map(species => (
+                                <option key={species} value={species}>{getSpeciesDisplayName(species)}</option>
+                            ))}
+                        </select>
+                        {/* Gender dropdown */}
+                        <select
+                            value={forSaleGenderFilter}
+                            onChange={(e) => { setForSaleGenderFilter(e.target.value); setForSaleStatusFilter(''); }}
+                            data-tutorial-target="for-sale-gender-filter"
+                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+                        >
+                            <option value="">{t('profile.public.allGenders')}</option>
+                            {GENDER_OPTIONS.map(gender => (
+                                <option key={gender} value={gender}>{gender}</option>
+                            ))}
+                        </select>
+                        {/* Status dropdown */}
+                        <select
+                            value={forSaleStatusFilter}
+                            onChange={(e) => setForSaleStatusFilter(e.target.value)}
+                            data-tutorial-target="for-sale-status-filter"
+                            className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+                        >
+                            <option value="">{t('profile.public.allStatuses')}</option>
+                            {STATUS_OPTIONS.map(status => (
+                                <option key={status} value={status}>{status}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                {/* Apply filters for For Sale / Stud tab */}
+                const forSaleFiltered = animals.filter(animal => {
+                    if (forSaleSpeciesFilter && getSpeciesCategory(animal.species) !== forSaleSpeciesFilter) return false;
+                    if (forSaleGenderFilter && animal.gender !== forSaleGenderFilter) return false;
+                    if (forSaleStatusFilter && animal.status !== forSaleStatusFilter) return false;
+                    return animal.isForSale;
+                });
+                const forStudFiltered = animals.filter(animal => {
+                    if (forSaleSpeciesFilter && getSpeciesCategory(animal.species) !== forSaleSpeciesFilter) return false;
+                    if (forSaleGenderFilter && animal.gender !== forSaleGenderFilter) return false;
+                    if (forSaleStatusFilter && animal.status !== forSaleStatusFilter) return false;
+                    return animal.availableForBreeding;
+                });
+                const forSale = forSaleFiltered;
+                const forStud = forStudFiltered;
                 const AnimalSaleCard = ({ animal }) => {
                     const imgSrc = animal.imageUrl || animal.photoUrl || null;
                     const isSale = animal.isForSale;

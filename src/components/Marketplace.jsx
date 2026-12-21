@@ -70,6 +70,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
     
     // Filters
     const [listingType, setListingType] = useState('all'); // 'all', 'sale', 'stud'
+    const [placementFilter, setPlacementFilter] = useState('all'); // 'all', 'pet', 'breeder'
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedSpecies, setSelectedSpecies] = useState('');
     const [selectedGender, setSelectedGender] = useState('');

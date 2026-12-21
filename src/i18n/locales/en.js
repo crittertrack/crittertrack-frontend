@@ -4683,6 +4683,9 @@ export default {
         breeder: 'Breeder: {{name}}',
     },
     reservations: {
+        placementTypeAll: 'All',
+        placementTypePet: 'Pet',
+        placementTypeBreeder: 'Breeder',
         title: 'Reservations',
         infoTitle: 'Reservations',
         info1: 'Track planned sales for Available / Booked animals: assign a buyer, record price, deposit and payment status, then rehome in one click.',
