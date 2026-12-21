@@ -364,27 +364,12 @@ export default function AvailableForReservation() {
             </h1>
 
             <p className="text-sm sm:text-base text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              Meet the newest generations of Mousery Morningstar! These little
-              ones are still growing up in our mousery, but you can already
-              express your interest in welcoming them into your home.
+              Meet the newest generations of Mousery Morningstar! They're still growing up, but you can already express your interest in welcoming them into your home.
             </p>
 
             <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">
-              Please keep in mind that young mice are still developing. Their
-              appearance, markings, coat characteristics and personalities may
-              change as they grow.
-            </p>
-
-            <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">
-              My offspring can normally move to their new homes from six weeks
+              Please keep in mind that young mice are still developing. Their appearance, markings, coat characteristics and personalities may change as they grow. My offspring can normally move to their new homes from six weeks
               of age, with exceptions where appropriate.
-            </p>
-
-            <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">
-              Once a reservation is secured, a collection appointment must be
-              arranged within 14 days of the mouse reaching six weeks of age.
-              The actual collection date may be later. This requirement does
-              not apply to pet fair collections.
             </p>
 
             <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">
