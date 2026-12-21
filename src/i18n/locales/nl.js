@@ -4639,6 +4639,7 @@
         breeder: 'Fokker: {{name}}',
     },
     reservations: {
+        placementTypeLabel: 'Plaatsingstype',
         placementTypeAll: 'Alles',
         placementType: 'Plaatsingstype',
         placementTypePet: 'Huisdier',

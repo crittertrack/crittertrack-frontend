@@ -4639,6 +4639,7 @@ export default {
         breeder: 'Éleveur : {{name}}',
     },
     reservations: {
+        placementTypeLabel: 'Type de placement',
         placementTypeAll: 'Tout',
         placementType: 'Type de placement',
         placementTypePet: 'Animal de compagnie',
