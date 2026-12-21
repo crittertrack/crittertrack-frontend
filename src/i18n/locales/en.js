@@ -767,6 +767,10 @@ export default {
             animalDeceased: 'Animal Deceased',
             statusLine: 'Status: {{status}}',
             milestone: 'Milestone',
+            placementTypeBreeder: 'Breeder',
+            placementTypePet: 'Pet',
+            placementTypePetBreeder: 'Pet & Breeder'
+
         },
         breeding: {
             noFertilityInformation: 'No fertility information recorded.',

@@ -766,6 +766,9 @@ export default {
             animalDeceased: 'Animal décédé',
             statusLine: 'Statut : {{status}}',
             milestone: 'Étape clé',
+            placementTypeBreeder: 'Breeder',
+            placementTypePet: 'Pet',
+            placementTypePetBreeder: 'Pet & Breeder'
         },
         breeding: {
             noFertilityInformation: 'Aucune information de fertilité enregistrée.',
@@ -6097,7 +6100,7 @@ export default {
         forSale: 'À vendre',
         forStud: 'À la saillie',
         searchByNameOrId: 'Rechercher par nom ou ID...',
-        search: 'function search() { [native code] }',
+        search: 'Recherche',
         filters: 'Filtres',
         species: 'Espèce',
         allSpecies: 'Toutes les espèces',
