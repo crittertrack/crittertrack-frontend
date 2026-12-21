@@ -19,11 +19,10 @@ import {
   Users,
 } from 'lucide-react';
 
-import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import { formatAnimalDisplayName, AnimalNameWithFlag } from '../../../utils/animalDisplayName';
 import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
-import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 // --------------------------------------------------
 // CONSTANTS

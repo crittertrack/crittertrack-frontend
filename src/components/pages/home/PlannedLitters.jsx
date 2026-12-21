@@ -10,11 +10,10 @@ import {
 
 import apiClient from '../../../utils/apiClient';
 import { formatDateShort } from '../../../utils/dateFormatter';
-import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import { formatAnimalDisplayName, AnimalNameWithFlag } from '../../../utils/animalDisplayName';
 import { deriveStoredStatus } from '../../../utils/litterStatus';
 import { computeExpectedOffspring } from '../../../utils/expectedOffspring';
 import AnimalImage from '../../shared/AnimalImage';
-import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
