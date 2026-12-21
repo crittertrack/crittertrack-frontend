@@ -37,7 +37,6 @@ import Contact from './Contact';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
 import apiClient from '../../../utils/apiClient';
-import { useTranslation } from 'react-i18next';
 
 // Navigation menu
 
