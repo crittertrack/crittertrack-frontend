@@ -32,7 +32,6 @@ const FIXED_CREATOR_ID = 'CTU2';
 // --------------------------------------------------
 // PUBLIC DATA HELPERS
 // --------------------------------------------------
-import { formatAnimalDisplayName, AnimalNameWithFlag } from '../../../utils/animalDisplayName';
 function unwrapPublicList(payload) {
   if (Array.isArray(payload)) return payload;
 
