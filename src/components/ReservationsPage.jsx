@@ -1159,10 +1159,13 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                     {t('reservations.placementTypeAll')}
                 </option>
                 <option value="pet">
-                    {t('reservations.placementTypePet')}
+                    {t('marketplace.pet', { defaultValue: 'Pet only' })}
                 </option>
                 <option value="breeder">
-                    {t('reservations.placementTypeBreeder')}
+                    {t('marketplace.breeder', { defaultValue: 'Breeder only' })}
+                </option>
+                <option value="petBreeder">
+                    {t('marketplace.petBreeder', { defaultValue: 'Pet & Breeder' })}
                 </option>
             </select>
         </div>

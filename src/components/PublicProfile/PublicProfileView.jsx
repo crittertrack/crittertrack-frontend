@@ -229,6 +229,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     const [forSaleSpeciesFilter, setForSaleSpeciesFilter] = useState('');
     const [forSaleGenderFilter, setForSaleGenderFilter] = useState('');
     const [forSaleStatusFilter, setForSaleStatusFilter] = useState('');
+    const [placementFilter, setPlacementFilter] = useState('all');
     const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'ascending' });
     const requestSort = (key) => {
         setSortConfig(prev => {
@@ -1115,6 +1116,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     if (forSaleSpeciesFilter && animal.species !== forSaleSpeciesFilter) return false;
                     if (forSaleGenderFilter && animal.gender !== forSaleGenderFilter) return false;
                     if (forSaleStatusFilter && animal.status !== forSaleStatusFilter) return false;
+                    if (placementFilter !== 'all' && animal.isForSale && animal.salePlacementType !== placementFilter) return false;
                     return !!animal.isForSale;
                 });
                 const forStudFiltered = animals.filter(animal => {
@@ -1211,10 +1213,10 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     aria-label="Sale placement type"
     className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
 >
-    <option value="all">All placements</option>
-    <option value="pet">Pet only</option>
-    <option value="breeder">Breeder only</option>
-    <option value="petBreeder">Pet & Breeder</option>
+    <option value="all">{t('marketplace.allPlacementTypes', { defaultValue: 'All placements' })}</option>
+    <option value="pet">{t('marketplace.pet', { defaultValue: 'Pet only' })}</option>
+    <option value="breeder">{t('marketplace.breeder', { defaultValue: 'Breeder only' })}</option>
+    <option value="petBreeder">{t('marketplace.petBreeder', { defaultValue: 'Pet & Breeder' })}</option>
 </select>
                             </div>
                         </div>

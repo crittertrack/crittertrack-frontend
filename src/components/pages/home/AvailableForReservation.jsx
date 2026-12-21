@@ -4,6 +4,7 @@ import {
   formatAnimalAge,
   formatDateShort,
 } from '../../../utils/dateFormatter';
+import { getSalePlacementTypeLabel } from '../../../utils/placementUtils';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
@@ -43,14 +44,7 @@ const formatPrice = (amount, currency) => {
   return `${getCurrencySymbol(currency)}${amount}`;
 };
 
-const placementLabel = (salePlacementType) => {
-  if (!salePlacementType) return null;
-
-  return (
-    salePlacementType.charAt(0).toUpperCase() +
-    salePlacementType.slice(1)
-  );
-};
+const placementLabel = (salePlacementType) => getSalePlacementTypeLabel(salePlacementType);
 
 const getAnimalBirthDate = (animal) =>
   animal.birthDate || animal.birthdate || null;
@@ -370,7 +364,7 @@ export default function AvailableForReservation() {
             </h1>
 
             <p className="text-sm sm:text-base text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              Meet the newest generations of Mousery Morningstar! They're still growing up, but you can already express your interest in welcoming them into your home.
+              Meet part of the newest generations! They're still growing up, but you can already express your interest in welcoming them into your home.
             </p>
 
             <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">
