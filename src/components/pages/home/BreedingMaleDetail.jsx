@@ -27,7 +27,6 @@ import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay
 import AuthView from '../../Auth/AuthView';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import { useTranslation } from 'react-i18next';
-import { useTranslation } from 'react-i18next';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
