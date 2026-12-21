@@ -1131,11 +1131,14 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     const imgSrc = animal.imageUrl || animal.photoUrl || null;
                     const isSale = animal.isForSale;
                     const isStud = animal.availableForBreeding;
+                    const placementTypeLabel = animal.salePlacementType
+                        ? getSalePlacementTypeLabel(animal.salePlacementType)
+                        : null;
                     const priceLabel = isSale
-    ? `${getSalePlacementTypeLabel(animal.salePlacementType)}${animal.salePlacementType ? ' – ' : ''}${animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
-            ? 'Negotiable'
-            : `${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`}`
-    : null;
+                        ? `${placementTypeLabel ? `${placementTypeLabel} – ` : ''}${animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
+                            ? 'Negotiable'
+                            : `${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`}`
+                        : null;
                     const studLabel = isStud
                         ? (animal.studFeeCurrency === 'Negotiable' || !animal.studFeeAmount
                             ? 'Negotiable'

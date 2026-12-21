@@ -73,6 +73,8 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
     const [listingType, setListingType] = useState('all'); // 'all', 'sale', 'stud'
     const [placementFilter, setPlacementFilter] = useState('all'); // 'all', 'pet', 'breeder'
     const [searchQuery, setSearchQuery] = useState('');
+    // Keep the text being typed separate from the search currently applied to the API.
+    const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
     const [selectedSpecies, setSelectedSpecies] = useState('');
     const [selectedGender, setSelectedGender] = useState('');
     const [selectedCountry, setSelectedCountry] = useState('');
@@ -124,8 +126,8 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                 params.append('salePlacementType', placementFilter);
             }
             
-            if (searchQuery.trim()) {
-                params.append('search', searchQuery.trim());
+            if (appliedSearchQuery) {
+                params.append('search', appliedSearchQuery);
             }
             if (selectedSpecies) {
                 params.append('species', selectedSpecies);
@@ -155,12 +157,13 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         } finally {
             setLoading(false);
         }
-    }, [listingType, placementFilter, searchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState, pagination.limit]);
+    }, [listingType, placementFilter, appliedSearchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState, pagination.limit]);
 
-    // Fetch on mount and filter changes
+    // Fetch on mount and whenever an applied filter changes.
+    // Typing in the search box alone does not send a request; submitting does.
     useEffect(() => {
         fetchAnimals(1);
-    }, [listingType, placementFilter, selectedSpecies, selectedGender, selectedCountry, selectedState]);
+    }, [listingType, placementFilter, appliedSearchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState]);
 
     // Keep visible marketplace entries in sync when another view updates an animal.
     useEffect(() => {
@@ -200,10 +203,18 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         return () => window.removeEventListener('animal-updated', handleAnimalUpdated);
     }, [fetchAnimals, pagination.page, selectedAnimalForModal?.id_public]);
 
-    // Handle search submit
+    // Handle search submit. Applying the query through state ensures the request
+    // always uses the exact text submitted, rather than a stale input-state closure.
     const handleSearch = (e) => {
         e.preventDefault();
-        fetchAnimals(1);
+        const nextSearch = searchQuery.trim();
+
+        if (nextSearch === appliedSearchQuery) {
+            // Also allow the same search to be re-submitted from a later page.
+            fetchAnimals(1);
+        } else {
+            setAppliedSearchQuery(nextSearch);
+        }
     };
 
     // Handle page change
@@ -217,6 +228,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
     // Reset filters
     const resetFilters = () => {
         setSearchQuery('');
+        setAppliedSearchQuery('');
         setSelectedSpecies('');
         setSelectedGender('');
         setSelectedCountry('');
@@ -842,7 +854,12 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                     {isForSale && (
                         <div className="flex items-center text-yellow-600">
                             <span className="font-medium">
-                                {animal.salePlacementType ? getSalePlacementTypeLabel(animal.salePlacementType) : ''}{formatPrice(animal.salePriceAmount, animal.salePriceCurrency)}
+                                {animal.salePlacementType && (
+                                    <span className="mr-2">
+                                        {getSalePlacementTypeLabel(animal.salePlacementType)}
+                                    </span>
+                                )}
+                                {formatPrice(animal.salePriceAmount, animal.salePriceCurrency)}
                             </span>
                         </div>
                     )}

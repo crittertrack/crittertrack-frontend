@@ -529,7 +529,19 @@ useEffect(() => {
                                                     const reproState = getReproductionState(animal);
                                                     return reproState ? <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${reproState.color}`}>{reproState.icon} {reproState.label}</span> : null;
                                                 })()}
-                                                {animal.isForSale && <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Tag size={12} /> {animal.salePlacementType ? t(`animalForm.${animal.salePlacementType}`) : t('animalDetail.forSale')}{animal.salePriceCurrency !== 'Negotiable' && animal.salePriceAmount ? ` · ${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}` : ''}</span>}
+                                                {animal.isForSale && (
+                                                    <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                                        <Tag size={12} />
+                                                        {({
+                                                            pet: t('animalForm.pet', 'Pet only'),
+                                                            breeder: t('animalForm.breeder', 'Breeder only'),
+                                                            petBreeder: t('animalForm.petBreeder', 'Pet & breeder'),
+                                                        })[animal.salePlacementType] || t('animalDetail.forSale')}
+                                                        {animal.salePriceCurrency !== 'Negotiable' && animal.salePriceAmount
+                                                            ? ` · ${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`
+                                                            : ''}
+                                                    </span>
+                                                )}
                                                 {animal.availableForBreeding && <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"><Heart size={12} /> Stud{animal.studFeeCurrency !== 'Negotiable' && animal.studFeeAmount ? ` · ${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}` : ''}</span>}
                                             </div>
                                         </>
