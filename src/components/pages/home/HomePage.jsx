@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   ChevronDown,
@@ -199,6 +200,7 @@ function HomeContent() {
 }
 
 export default function HomePage({ setAuthToken, fetchUserProfile }) {
+  const { t } = useTranslation();
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
 
   // Preload public Mousery Morningstar animals and litters.

@@ -27,6 +27,7 @@ import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay
 import AuthView from '../../Auth/AuthView';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
@@ -391,6 +392,7 @@ export default function BreedingMaleDetail({
   fetchUserProfile,
   showModalMessage = () => {},
 }) {
+  const { t } = useTranslation();
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();

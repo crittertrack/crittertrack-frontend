@@ -427,6 +427,7 @@ function ProfileSection({
 export default function GeneralAnimalDetail({
   id_public: propIdPublic,
 }) {
+  const { t } = useTranslation();
   const params = useParams();
   const id_public = propIdPublic || params.id_public || params.id;
   const navigate = useNavigate();

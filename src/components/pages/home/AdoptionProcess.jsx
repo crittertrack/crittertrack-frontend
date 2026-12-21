@@ -424,6 +424,7 @@ const stages = [
 ];
 
 export default function AdoptionProcess() {
+  const { t } = useTranslation();
   const [openStages, setOpenStages] = useState({});
 
   const toggleStage = (number) => {
@@ -442,7 +443,7 @@ export default function AdoptionProcess() {
               to="/"
               className="text-sm text-gray-500 dark:text-dark-text-secondary hover:text-primary transition-colors inline-flex items-center gap-1"
             >
-              <span aria-hidden="true">←</span> Back to Home
+              <span aria-hidden="true">←</span> {t('publicPages.goBack')}
             </NavLink>
           </nav>
 

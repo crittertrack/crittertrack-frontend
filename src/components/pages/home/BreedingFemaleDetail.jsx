@@ -396,6 +396,7 @@ export default function BreedingFemaleDetail({
   fetchUserProfile,
   showModalMessage = () => {},
 }) {
+  const { t } = useTranslation();
   const params = useParams();
   const id_public = propIdPublic || params.id_public;
   const navigate = useNavigate();

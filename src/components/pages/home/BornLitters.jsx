@@ -463,6 +463,7 @@ function ConfirmedOffspring({ litter }) {
 }
 
 export default function BornLitters() {
+  const { t } = useTranslation();
   const [selectedProject, setSelectedProject] = useState('All');
   const [selectedYear, setSelectedYear] = useState('All');
   const [litters, setLitters] = useState([]);
