@@ -132,8 +132,7 @@ const getAnimalVariety = (animal) =>
     animal.coat,
   ].filter(Boolean).join(' ');
 
-// Match the public-detail lookup used by BreedingMaleDetail. Parent records
-// are fetched by public ID rather than being limited to the breeder's gallery.
+// Match the public-detail lookup used by BreedingMaleDetail.
 const unwrapPublicAnimal = (payload) =>
   payload?.animal || payload?.data?.animal || payload?.data || payload || null;
 
@@ -248,7 +247,6 @@ export default function AvailableForReservation() {
         }));
 
         // Fetch each unique sire/dam through the global public-animal endpoint.
-        // This also resolves parents that are not in this breeder's public list.
         const parentIds = [
           ...new Set(
             normalizedAnimals.flatMap((animal) => [
@@ -263,6 +261,7 @@ export default function AvailableForReservation() {
         );
 
         const resolvedParents = {};
+
         parentResults.forEach((result, index) => {
           if (result.status === 'fulfilled' && result.value) {
             const parent = result.value;
@@ -515,6 +514,8 @@ export default function AvailableForReservation() {
                       if (!parent) return null;
 
                       const detailUrl = getAnimalDetailUrl(parent);
+                      const parentColor =
+                        label === 'Dam' ? 'text-accent' : 'text-primary';
 
                       return (
                         <div className="min-w-0">
@@ -525,7 +526,7 @@ export default function AvailableForReservation() {
                           {detailUrl ? (
                             <NavLink
                               to={detailUrl}
-                              className="text-[11px] sm:text-xs font-semibold text-primary hover:underline break-words"
+                              className={`text-[11px] sm:text-xs font-semibold ${parentColor} hover:underline break-words`}
                             >
                               <AnimalNameWithFlag
                                 animal={parent}
@@ -534,7 +535,7 @@ export default function AvailableForReservation() {
                               />
                             </NavLink>
                           ) : (
-                            <p className="text-[11px] sm:text-xs text-gray-500">
+                            <p className={`text-[11px] sm:text-xs font-semibold ${parentColor}`}>
                               <AnimalNameWithFlag
                                 animal={parent}
                                 wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
@@ -595,7 +596,7 @@ export default function AvailableForReservation() {
                           {/* Birthdate | Age */}
                           <div className="grid grid-cols-2 gap-2">
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 border-r border-gray-300 dark:border-gray-600 pr-2">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
                                 Birthdate
                               </p>
@@ -607,7 +608,7 @@ export default function AvailableForReservation() {
                               </p>
                             </div>
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 pl-2">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
                                 Age
                               </p>
@@ -625,7 +626,7 @@ export default function AvailableForReservation() {
                           {/* Placement | Price */}
                           <div className="grid grid-cols-2 gap-2">
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 border-r border-gray-300 dark:border-gray-600 pr-2">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
                                 Placement
                               </p>
@@ -635,7 +636,7 @@ export default function AvailableForReservation() {
                               </p>
                             </div>
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 pl-2">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
                                 Price
                               </p>
