@@ -16,9 +16,6 @@ import {
   Clock3,
   Image as ImageIcon,
   PawPrint,
-  X,
-  Mail,
-  MessageCircle,
   Heart,
   Info,
 } from 'lucide-react';
@@ -171,322 +168,10 @@ function DetailRow({ icon: Icon, children }) {
 
 
 // --------------------------------------------------
-// ENQUIRY MODAL
-// Visual preview only — submission is not connected.
-// --------------------------------------------------
-
-function EnquiryModal({ animal, onClose }) {
-  const [contactPreference, setContactPreference] = useState('WhatsApp');
-
-  const [acceptedPolicies, setAcceptedPolicies] = useState({
-    adoption: false,
-    reservation: false,
-    enquiry: false,
-  });
-
-  const allAccepted = Object.values(acceptedPolicies).every(Boolean);
-
-  const updateAcceptance = (key) => {
-    setAcceptedPolicies((previous) => ({
-      ...previous,
-      [key]: !previous[key],
-    }));
-  };
-
-  const animalId = animal.id_public || animal.id;
-  const animalImage = animal.imageUrl || animal.photoUrl;
-
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white dark:bg-dark-card-bg w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-xl shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-
-        {/* Modal header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-white dark:bg-dark-card-bg border-b border-gray-100 dark:border-gray-700 px-5 py-4">
-          <div>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
-              Enquiry
-            </h2>
-
-            <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
-              Express your interest in this mouse.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-full hover:bg-page-bg dark:hover:bg-dark-surface text-gray-500"
-            aria-label="Close enquiry"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-
-        <div className="p-5 sm:p-6 space-y-5">
-
-          {/* Selected animal */}
-          <div className="flex gap-4 items-center bg-page-bg dark:bg-dark-surface rounded-xl p-3">
-            <AnimalImage
-              image={animalImage}
-              name={animal.name}
-              className="w-20 h-20 rounded-lg shrink-0"
-            />
-
-            <div className="min-w-0">
-              <h3 className="font-semibold text-gray-800 dark:text-dark-text">
-                <AnimalNameWithFlag animal={animal} />
-              </h3>
-
-              <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
-                ID: {animalId}
-              </p>
-
-              {getAnimalVariety(animal) && (
-                <p className="text-xs text-gray-600 dark:text-dark-text-secondary mt-1">
-                  {getAnimalVariety(animal)}
-                </p>
-              )}
-
-              {animal.salePlacementType && (
-                <p className="text-xs text-gray-600 dark:text-dark-text-secondary mt-1">
-                  {placementLabel(animal.salePlacementType)} placement
-                </p>
-              )}
-            </div>
-          </div>
-
-
-          {/* Customer details */}
-          <section>
-            <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-3">
-              Your details
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-              <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">
-                Full name *
-                <input
-                  type="text"
-                  placeholder="Your full name"
-                  className="mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary"
-                />
-              </label>
-
-              <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">
-                Email address *
-                <input
-                  type="email"
-                  placeholder="you@example.com"
-                  className="mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary"
-                />
-              </label>
-
-              <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">
-                Phone / WhatsApp *
-                <input
-                  type="tel"
-                  placeholder="+31..."
-                  className="mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary"
-                />
-              </label>
-
-              <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary">
-                Country / Location *
-                <input
-                  type="text"
-                  placeholder="Your country or location"
-                  className="mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary"
-                />
-              </label>
-
-            </div>
-          </section>
-
-
-          {/* Contact preference */}
-          <section>
-            <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-              Preferred contact method
-            </h3>
-
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                {
-                  value: 'WhatsApp',
-                  icon: MessageCircle,
-                  description: 'Contact me via WhatsApp',
-                },
-                {
-                  value: 'Email',
-                  icon: Mail,
-                  description: 'Email only — no WhatsApp',
-                },
-              ].map((option) => {
-                const Icon = option.icon;
-                const selected = contactPreference === option.value;
-
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setContactPreference(option.value)}
-                    className={`rounded-xl border p-3 text-left transition-colors ${
-                      selected
-                        ? 'border-primary bg-primary/10'
-                        : 'border-gray-200 dark:border-gray-600 hover:bg-page-bg dark:hover:bg-dark-surface'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <Icon size={17} className="text-primary" />
-
-                      <span className="text-sm font-semibold text-gray-800 dark:text-dark-text">
-                        {option.value}
-                      </span>
-                    </div>
-
-                    <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary">
-                      {option.description}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {contactPreference === 'Email' && (
-              <p className="text-xs text-primary font-medium mt-2">
-                Email only selected. No WhatsApp contact.
-              </p>
-            )}
-          </section>
-
-
-          {/* Additional message */}
-          <section>
-            <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">
-              Additional message (optional)
-
-              <textarea
-                rows={3}
-                placeholder="Tell me a little about your interest..."
-                className="mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary resize-y"
-              />
-            </label>
-          </section>
-
-
-          {/* Policy acknowledgements */}
-          <section className="border-t border-gray-100 dark:border-gray-700 pt-4">
-            <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-3">
-              Before submitting
-            </h3>
-
-            <div className="space-y-3">
-
-              <label className="flex items-start gap-2 text-xs text-gray-600 dark:text-dark-text-secondary">
-                <input
-                  type="checkbox"
-                  checked={acceptedPolicies.adoption}
-                  onChange={() => updateAcceptance('adoption')}
-                  className="mt-0.5 accent-primary"
-                />
-
-                <span>
-                  I have read the{' '}
-                  <NavLink
-                    to="/adoption-process"
-                    onClick={onClose}
-                    className="text-primary font-semibold hover:underline"
-                  >
-                    Adoption Process
-                  </NavLink>.
-                </span>
-              </label>
-
-
-              <label className="flex items-start gap-2 text-xs text-gray-600 dark:text-dark-text-secondary">
-                <input
-                  type="checkbox"
-                  checked={acceptedPolicies.reservation}
-                  onChange={() => updateAcceptance('reservation')}
-                  className="mt-0.5 accent-primary"
-                />
-
-                <span>
-                  I have read and agree to the{' '}
-                  <NavLink
-                    to="/adoption-policies"
-                    onClick={onClose}
-                    className="text-primary font-semibold hover:underline"
-                  >
-                    Adoption Policies
-                  </NavLink>.
-                </span>
-              </label>
-
-
-              <label className="flex items-start gap-2 text-xs text-gray-600 dark:text-dark-text-secondary">
-                <input
-                  type="checkbox"
-                  checked={acceptedPolicies.enquiry}
-                  onChange={() => updateAcceptance('enquiry')}
-                  className="mt-0.5 accent-primary"
-                />
-
-                <span>
-                  I understand that this enquiry is not a confirmed reservation.
-                </span>
-              </label>
-
-            </div>
-          </section>
-
-
-          {/* Enquiry information */}
-          <div className="rounded-lg bg-page-bg dark:bg-dark-surface p-3 flex gap-2">
-            <Info size={16} className="shrink-0 text-primary mt-0.5" />
-
-            <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-              Sending an enquiry does not reserve the animal or guarantee
-              availability. I will contact you to discuss the next steps.
-            </p>
-          </div>
-
-
-          {/* Preview-only submit button */}
-          <button
-            type="button"
-            disabled={!allAccepted}
-            className="w-full rounded-xl bg-primary text-gray-900 font-semibold py-3 text-sm opacity-60 cursor-not-allowed"
-            title="Enquiry submission is not connected yet"
-          >
-            Enquiry submission not connected yet
-          </button>
-
-          <p className="text-center text-[11px] text-gray-400">
-            Visual preview only — no information will be sent.
-          </p>
-
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
-// --------------------------------------------------
 // MAIN PAGE
 // --------------------------------------------------
 
 export default function AvailableForReservation() {
-  const [selectedAnimal, setSelectedAnimal] = useState(null);
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -795,11 +480,12 @@ export default function AvailableForReservation() {
                           )}
 
 
-                          {/* Enquiry button */}
+                          {/* Enquiry placeholder */}
                           <button
                             type="button"
-                            onClick={() => setSelectedAnimal(animal)}
-                            className="w-full mt-4 rounded-lg bg-primary hover:brightness-95 text-gray-900 font-semibold text-sm py-2.5 transition"
+                            disabled
+                            title="Enquiry functionality coming soon"
+                            className="w-full mt-4 rounded-lg bg-primary text-gray-900 font-semibold text-sm py-2.5 opacity-60 cursor-not-allowed"
                           >
                             <span className="inline-flex items-center justify-center gap-2">
                               <Heart size={15} />
@@ -849,16 +535,6 @@ export default function AvailableForReservation() {
 
         </div>
       </div>
-
-
-      {/* Enquiry modal */}
-      {selectedAnimal && (
-        <EnquiryModal
-          animal={selectedAnimal}
-          onClose={() => setSelectedAnimal(null)}
-        />
-      )}
-
     </div>
   );
 }
