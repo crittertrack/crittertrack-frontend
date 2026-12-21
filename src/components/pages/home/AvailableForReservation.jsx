@@ -3,11 +3,11 @@ import React, { useState, useEffect } from 'react';
 import {
   formatAnimalAge,
   formatDateShort,
-} from '../../utils/dateFormatter';
+} from '../../../utils/dateFormatter';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
-import { getCurrencySymbol } from '../../utils/locationUtils';
+import { getCurrencySymbol } from '../../../utils/locationUtils';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 import {
