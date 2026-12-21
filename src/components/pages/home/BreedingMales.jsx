@@ -6,6 +6,7 @@ import {
   PawPrint,
   Image as ImageIcon,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import apiClient from '../../../utils/apiClient';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
@@ -20,6 +21,7 @@ const FIXED_CREATOR_ID = 'CTU2';
 // --------------------------------------------------
 
 function AnimalImage({ image, name, className = '' }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`relative overflow-hidden bg-page-bg dark:bg-dark-surface ${className}`}
@@ -34,7 +36,7 @@ function AnimalImage({ image, name, className = '' }) {
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
           <ImageIcon size={34} strokeWidth={1.3} />
-          <span className="text-xs mt-2">Animal photograph</span>
+          <span className="text-xs mt-2">{t('homePages.animalPhotograph')}</span>
         </div>
       )}
     </div>

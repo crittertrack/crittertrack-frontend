@@ -313,7 +313,7 @@ function AnimalImage({ image, name, className = '' }) {
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-accent/70">
           <ImageIcon size={34} strokeWidth={1.3} />
-          <span className="text-xs mt-2">Animal photograph</span>
+          <span className="text-xs mt-2">{t('homePages.animalPhotograph')}</span>
         </div>
       )}
     </div>
@@ -966,7 +966,7 @@ const latestLitter = animalLitters
                       className="text-accent shrink-0 mt-0.5"
                     />
                     <div>
-                      <span className="font-semibold">Variety</span>
+                      <span className="font-semibold">{t('homePages.variety')}</span>
                       <p>{variety}</p>
                     </div>
                   </div>
@@ -1009,7 +1009,7 @@ const latestLitter = animalLitters
                       className="text-accent shrink-0 mt-0.5"
                     />
                     <div>
-                      <span className="font-semibold">Genetic Code</span>
+                      <span className="font-semibold">{t('homePages.geneticCode')}</span>
                       <p>{female.geneticCode}</p>
                     </div>
                   </div>
@@ -1049,7 +1049,7 @@ const latestLitter = animalLitters
                       className="text-accent shrink-0 mt-0.5"
                     />
                     <div>
-                      <span className="font-semibold">Bred By</span>
+                      <span className="font-semibold">{t('homePages.bredBy')}</span>
                       <p>{breederName}</p>
                     </div>
                   </div>
@@ -1062,7 +1062,7 @@ const latestLitter = animalLitters
                       className="text-accent shrink-0 mt-0.5"
                     />
                     <div>
-                      <span className="font-semibold">Owned By</span>
+                      <span className="font-semibold">{t('homePages.ownedBy')}</span>
                       <p>{ownerName}</p>
                     </div>
                   </div>
@@ -1076,7 +1076,7 @@ const latestLitter = animalLitters
                     />
                     <div>
                       <span className="font-semibold">
-                        Identification
+                        {t('homePages.identification')}
                       </span>
                       <p>{female.breederAssignedId}</p>
                     </div>
@@ -1102,7 +1102,7 @@ const latestLitter = animalLitters
 
             <ProfileSection
               icon={Users}
-              title="Parents & Profile"
+              title={t('homePages.parentsAndProfile')}
             >
               {mother || father ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1211,7 +1211,7 @@ const latestLitter = animalLitters
 
             <ProfileSection
               icon={Baby}
-              title="Breeding information"
+              title={t('homePages.breedingInfo')}
             >
               {hasBreedingInformation ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1250,7 +1250,7 @@ const latestLitter = animalLitters
 
             <ProfileSection
               icon={Brain}
-              title="Temperament & behaviour"
+              title={t('homePages.temperamentAndBehaviour')}
             >
               {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

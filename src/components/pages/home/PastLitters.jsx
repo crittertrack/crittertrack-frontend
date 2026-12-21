@@ -639,7 +639,7 @@ export default function PastLitters() {
                 onChange={(e) => setSelectedYear(e.target.value)}
                 className="rounded-full px-4 py-2 text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               >
-                <option value="All">All years</option>
+                <option value="All">{t('homePages.allYears')}</option>
 
                 {availableYears.map((year) => (
                   <option key={year} value={year}>

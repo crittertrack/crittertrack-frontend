@@ -5,16 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="47a5d00a-76b6-40a5-a3ef-19abfb176b4e" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BornLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BornLitters.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingFemaleDetail.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingFemaleDetail.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingFemales.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingFemales.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingMaleDetail.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingMaleDetail.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingMales.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingMales.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/GeneralAnimalDetail.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/GeneralAnimalDetail.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/MatedLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/MatedLitters.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/PastLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/PastLitters.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/pages/home/PlannedLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/PlannedLitters.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/I18N_AUDIT.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/AppRoutes.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/AppRoutes.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/PublicPages.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/PublicPages.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/AdoptionPolicies.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/AdoptionPolicies.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/AdoptionProcess.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/AdoptionProcess.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/AvailableForReservation.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/AvailableForReservation.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/CareGuidelines.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/CareGuidelines.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/Contact.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/Contact.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/FAQ.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/FAQ.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/IntroducingMice.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/IntroducingMice.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/ReadyForAdoption.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/ReadyForAdoption.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/i18n/locales/en.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/i18n/locales/en.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/i18n/locales/fr.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/i18n/locales/fr.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/i18n/locales/nl.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/i18n/locales/nl.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

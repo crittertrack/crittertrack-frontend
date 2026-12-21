@@ -160,7 +160,7 @@ function HomeContent() {
         <div className="flex justify-center mb-6">
           <img
             src="/showcase-image.png"
-            alt="Mousery Morningstar showcase"
+            alt={t('homePages.showcaseAlt')}
             className="w-full max-w-2xl h-auto object-contain rounded-lg"
           />
         </div>
@@ -293,7 +293,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
 
             <img
               src="/mouserymorningstar-logo.jpg"
-              alt="Mousery Morningstar Logo"
+              alt={t('homePages.logoAlt')}
               className="w-24 h-24 object-contain"
             />
 
@@ -426,17 +426,17 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
 
                 <img
                   src="/mouserymorningstar-logo.jpg"
-                  alt="Mousery Morningstar Logo"
+                  alt={t('homePages.logoAlt')}
                   className="w-40 h-40 sm:w-48 sm:h-48 object-contain shrink-0"
                 />
 
                 <h1 className="text-xl sm:text-2xl text-gray-800 dark:text-dark-text italic leading-relaxed text-center sm:text-left">
   For{' '}
-  <span style={{ color: '#72ddf1' }}>passion</span>
+  <span style={{ color: '#72ddf1' }}>{t('homePages.passion')}</span>
   ,{' '}
-  <span style={{ color: '#f8c5d8' }}>love</span>
+  <span style={{ color: '#f8c5d8' }}>{t('homePages.love')}</span>
   {' & '}
-  <span style={{ color: '#fed964' }}>stellar quality</span>
+  <span style={{ color: '#fed964' }}>{t('homePages.stellarQuality')}</span>
   , in every little snout!
 </h1>
 

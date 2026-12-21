@@ -278,9 +278,9 @@ const stages = [
           yourself and confirm that you are happy with their:
         </p>
         <ul className="list-disc pl-5 space-y-2 mb-3">
-          <li>Sex</li>
-          <li>Health</li>
-          <li>Physical condition</li>
+          <li>{t('homePages.adoptionProcess.sex')}</li>
+          <li>{t('homePages.adoptionProcess.health')}</li>
+          <li>{t('homePages.adoptionProcess.physicalCondition')}</li>
         </ul>
         <p className="mb-5">
           Please check everything carefully before accepting the animals.

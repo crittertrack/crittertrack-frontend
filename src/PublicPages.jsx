@@ -21,19 +21,20 @@ const GeneralAnimalDetail = lazy(() => import('./components/pages/home/GeneralAn
 
 
 const PrivateAnimalScreen = ({ onBack }) => {
+    const { t } = useTranslation();
     return (
         <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center justify-center p-6">
             <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8 max-w-md text-center">
                 <Lock size={64} className="text-gray-500 mx-auto mb-4" />
-                <h1 className="text-2xl font-bold text-gray-800 mb-2">This Animal is Private</h1>
+                <h1 className="text-2xl font-bold text-gray-800 mb-2">{t('publicPages.privateAnimalTitle')}</h1>
                 <p className="text-gray-600 mb-6">
-                    This animal doesn't have a public profile available. The owner has not shared this animal publicly.
+                    {t('publicPages.privateAnimalDesc')}
                 </p>
                 <button
                     onClick={onBack}
                     className="w-full px-4 py-2 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition"
                 >
-                    Go Back
+                    {t('publicPages.goBack')}
                 </button>
             </div>
         </div>
@@ -208,15 +209,15 @@ const PublicAnimalPage = () => {
             <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center justify-center p-6">
                 <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8 max-w-md text-center">
                     <XCircle size={64} className="text-red-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">Animal Not Found</h1>
-                    <p className="text-gray-600 mb-6"> {/* Changed from creatorId_public to creatorId_public */}
-                        This animal either doesn't exist or is not publicly visible.
+                    <h1 className="text-2xl font-bold text-gray-800 mb-2">{t('publicPages.animalNotFoundTitle')}</h1>
+                    <p className="text-gray-600 mb-6">
+                        {t('publicPages.animalNotFoundDesc')}
                     </p>
                     <button
                         onClick={handleGoBack}
                         className="w-full px-4 py-2 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition"
                     >
-                        Login / Register
+                        {t('publicPages.loginRegister')}
                     </button>
                 </div>
             </div>
@@ -375,15 +376,15 @@ const PublicProfilePage = ({ onOpenMessages }) => {
             <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center justify-center p-6">
                 <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8 max-w-md text-center">
                     <XCircle size={64} className="text-red-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">Profile Not Found</h1>
+                    <h1 className="text-2xl font-bold text-gray-800 mb-2">{t('publicPages.profileNotFoundTitle')}</h1>
                     <p className="text-gray-600 mb-6">
-                        This profile either doesn't exist or is not publicly visible.
+                        {t('publicPages.profileNotFoundDesc')}
                     </p>
                     <button
                         onClick={authToken ? handleGoHome : handleBack}
                         className="w-full px-4 py-2 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition"
                     >
-                        {authToken ? 'Go Home' : 'Login / Register'}
+                        {authToken ? t('publicPages.goHome') : t('publicPages.loginRegister')}
                     </button>
                 </div>
             </div>

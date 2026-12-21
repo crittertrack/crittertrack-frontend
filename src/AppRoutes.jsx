@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Route, Routes, useNavigate, Navigate } from 'react-router-dom';
 import { isMorningstar } from './utils/website-detection';
+import i18n from './i18n';
 
 // Lazy-loaded views  each page is only downloaded when first visited
 const AnimalList = lazy(() => import('./components/AnimalList'));
@@ -113,15 +114,15 @@ class RouteErrorBoundary extends React.Component {
         if (this.state.hasError) {
             return (
                 <div className="w-full flex flex-col items-center justify-center py-24 px-4 text-center gap-3">
-                    <p className="text-gray-700 dark:text-dark-text font-semibold">This page failed to load.</p>
+                    <p className="text-gray-700 dark:text-dark-text font-semibold">{i18n.t('appRoutes.pageLoadFailed')}</p>
                     <p className="text-sm text-gray-500 dark:text-dark-text-muted max-w-sm">
-                        This can happen after an app update. Reloading usually fixes it.
+                        {i18n.t('appRoutes.appUpdateReload')}
                     </p>
                     <button
                         onClick={() => window.location.reload()}
                         className="px-4 py-2 bg-primary dark:bg-dark-primary text-black rounded-lg font-semibold hover:bg-primary-dark transition"
                     >
-                        Reload Page
+                        {i18n.t('appRoutes.reloadPage')}
                     </button>
                 </div>
             );

@@ -1,9 +1,10 @@
 
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function AboutMe() {
-  return (
+  const { t } = useTranslation();
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
       <div className="max-w-4xl mx-auto">
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-6">
@@ -82,7 +83,7 @@ export default function AboutMe() {
             <div className="flex justify-center md:pt-12">
               <img
                 src="/aboutme-image.png"
-                alt="Dani - Mousery Morningstar"
+                alt={t('homePages.aboutMeAlt')}
                 className="w-full max-w-xs h-auto object-contain rounded-xl"
               />
             </div>
