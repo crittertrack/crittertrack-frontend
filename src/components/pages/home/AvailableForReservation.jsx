@@ -311,11 +311,17 @@ export default function AvailableForReservation() {
     window.addEventListener('animal-updated', refreshAnimals);
     window.addEventListener('animals-changed', refreshAnimals);
 
+    // Keep the Available-for-reservation list always up-to-date even when no
+    // in-app mutation dispatches an 'animals-changed'/'animal-updated' event.
+    // Refetch every 5 minutes to catch external changes and the six-week age boundary.
+    const refreshInterval = setInterval(() => fetchPublicAnimals({ silent: true }), 5 * 60 * 1000);
+
     return () => {
       cancelled = true;
 
       window.removeEventListener('animal-updated', refreshAnimals);
       window.removeEventListener('animals-changed', refreshAnimals);
+      clearInterval(refreshInterval);
     };
   }, []);
 
@@ -369,7 +375,7 @@ export default function AvailableForReservation() {
 
             <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">
               Please keep in mind that young mice are still developing. Their appearance, markings, coat characteristics and personalities may change as they grow. My offspring can normally move to their new homes from six weeks
-              of age, with exceptions where appropriate.
+              of age, with with exceptions where needed.
             </p>
 
             <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed mt-3">

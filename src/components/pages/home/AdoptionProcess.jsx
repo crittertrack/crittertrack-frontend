@@ -129,7 +129,7 @@ export default function AdoptionProcess() {
           <ul className="list-disc pl-5 space-y-2 mb-5">
             <li>
               My offspring can normally move to their new homes from six weeks
-              of age, with exceptions where appropriate.
+              of age, with exceptions where needed.
             </li>
             <li>
               For mice that are already six weeks or older, an agreed collection
