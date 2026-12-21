@@ -15,6 +15,7 @@ import { deriveStoredStatus } from '../../../utils/litterStatus';
 import { computeExpectedOffspring } from '../../../utils/expectedOffspring';
 import AnimalImage from '../../shared/AnimalImage';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
+import { useTranslation } from 'react-i18next';
 
 const FIXED_CREATOR_ID = 'CTU2';
 

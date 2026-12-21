@@ -12,6 +12,7 @@ import apiClient from '../../../utils/apiClient';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
+
 // Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = 'CTU2';
 

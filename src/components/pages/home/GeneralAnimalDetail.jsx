@@ -24,6 +24,7 @@ import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
+import { useTranslation } from 'react-i18next';
 
 // --------------------------------------------------
 // CONSTANTS

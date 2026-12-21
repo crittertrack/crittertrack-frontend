@@ -15,6 +15,7 @@ import { formatDateShort } from '../../../utils/dateFormatter';
 import { computeConfirmedOffspringTraits } from '../../../utils/expectedOffspring';
 import AnimalImage from '../../shared/AnimalImage';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
+import { useTranslation } from 'react-i18next';
 
 const FIXED_CREATOR_ID = 'CTU2';
 

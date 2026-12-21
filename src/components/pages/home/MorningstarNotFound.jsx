@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // Morningstar-specific not-found page.
 // Rendered only on the mouserymorningstar.crittertrack.net hostname

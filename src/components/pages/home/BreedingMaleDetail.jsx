@@ -26,6 +26,7 @@ import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import AuthView from '../../Auth/AuthView';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
+import { useTranslation } from 'react-i18next';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
