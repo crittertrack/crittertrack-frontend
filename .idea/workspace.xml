@@ -6,6 +6,15 @@
   <component name="ChangeListManager">
     <list default="true" id="47a5d00a-76b6-40a5-a3ef-19abfb176b4e" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BornLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BornLitters.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingFemaleDetail.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingFemaleDetail.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingFemales.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingFemales.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingMaleDetail.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingMaleDetail.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/BreedingMales.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/BreedingMales.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/GeneralAnimalDetail.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/GeneralAnimalDetail.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/MatedLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/MatedLitters.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/PastLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/PastLitters.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/pages/home/PlannedLitters.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/pages/home/PlannedLitters.jsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

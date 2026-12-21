@@ -14,6 +14,7 @@ import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import { deriveStoredStatus } from '../../../utils/litterStatus';
 import { computeExpectedOffspring } from '../../../utils/expectedOffspring';
 import AnimalImage from '../../shared/AnimalImage';
+import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
@@ -102,9 +103,7 @@ const getCOI = (litter) => {
 function ParentBlock({ animal, role, fallbackId }) {
   const hasAnimal = !!animal;
 
-  const name = hasAnimal
-    ? formatAnimalDisplayName(animal)
-    : (fallbackId || `${role} not recorded`);
+  const fallbackName = fallbackId || `${role} not recorded`;
 
   const gender = hasAnimal
     ? (animal.gender ?? animal.sex)
@@ -137,11 +136,20 @@ function ParentBlock({ animal, role, fallbackId }) {
       </div>
 
       <div className="mt-2 flex items-center justify-center gap-1.5 min-w-0 w-full">
-        {genderIcon(gender)}
-        <span className="text-sm font-semibold text-gray-800 dark:text-dark-text leading-tight truncate">
-          {name}
-        </span>
-      </div>
+  {genderIcon(gender)}
+
+  {hasAnimal ? (
+    <AnimalNameWithFlag
+      animal={animal}
+      wrapperClassName="inline-flex max-w-full items-start justify-center gap-1 min-w-0"
+      textClassName="text-sm font-semibold text-gray-800 dark:text-dark-text leading-tight text-center break-words"
+    />
+  ) : (
+    <span className="text-sm font-semibold text-gray-800 dark:text-dark-text leading-tight truncate">
+      {fallbackName}
+    </span>
+  )}
+</div>
 
       {projects.length > 0 && (
         <div className="flex flex-wrap justify-center gap-1 mt-1.5">
@@ -269,10 +277,12 @@ export default function PlannedLitters() {
   useEffect(() => {
     let cancelled = false;
 
-    const fetchLitters = async () => {
+    const fetchLitters = async ({ silent = false } = {}) => {
       try {
-        setLoading(true);
-        setError(null);
+        if (!silent) {
+          setLoading(true);
+          setError(null);
+        }
 
         // Existing API call intentionally unchanged.
         const response = await apiClient.get(
@@ -309,8 +319,15 @@ export default function PlannedLitters() {
 
     fetchLitters();
 
+    // Re-fetch when animal privacy changes globally
+    const refreshLitters = () => fetchLitters({ silent: true });
+    window.addEventListener('animal-updated', refreshLitters);
+    window.addEventListener('animals-changed', refreshLitters);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('animal-updated', refreshLitters);
+      window.removeEventListener('animals-changed', refreshLitters);
     };
   }, []);
 

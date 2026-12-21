@@ -9,6 +9,7 @@ import {
 
 import apiClient from '../../../utils/apiClient';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 // Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = 'CTU2';
@@ -62,10 +63,12 @@ export default function BreedingMales() {
   useEffect(() => {
     let cancelled = false;
 
-    const fetchPublicAnimals = async () => {
+    const fetchPublicAnimals = async ({ silent = false } = {}) => {
       try {
-        setLoading(true);
-        setError(null);
+        if (!silent) {
+          setLoading(true);
+          setError(null);
+        }
 
         const response = await apiClient.get(
           `/public/animals/${FIXED_CREATOR_ID}`
@@ -102,8 +105,15 @@ export default function BreedingMales() {
 
     fetchPublicAnimals();
 
+    // Re-fetch when animal privacy changes globally
+    const refreshAnimals = () => fetchPublicAnimals({ silent: true });
+    window.addEventListener('animal-updated', refreshAnimals);
+    window.addEventListener('animals-changed', refreshAnimals);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('animal-updated', refreshAnimals);
+      window.removeEventListener('animals-changed', refreshAnimals);
     };
   }, []);
 
@@ -239,9 +249,13 @@ export default function BreedingMales() {
                       />
 
                       <div className="pt-3">
-                        <h3 className="font-semibold text-gray-800 dark:text-dark-text group-hover:text-primary transition-colors">
-                          {formatAnimalDisplayName(male)}
-                        </h3>
+                        <h3 className="font-semibold text-gray-800 dark:text-dark-text group-hover:text-primary transition-colors min-w-0">
+  <AnimalNameWithFlag
+    animal={male}
+    wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
+    textClassName="break-words leading-tight text-left"
+  />
+</h3>
 
                         {[
                           male.color,

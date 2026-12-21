@@ -25,6 +25,7 @@ import apiClient from '../../../utils/apiClient';
 import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import AuthView from '../../Auth/AuthView';
+import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 const FIXED_CREATOR_ID = 'CTU2';
 
@@ -448,12 +449,14 @@ export default function BreedingMaleDetail({
   useEffect(() => {
     let cancelled = false;
 
-    const loadAnimal = async () => {
-      setLoading(true);
-      setMale(null);
-      setActivePhoto(null);
-      setTotalLitters(0);
-      setLastLitterDate(null);
+    const loadAnimal = async ({ silent = false } = {}) => {
+      if (!silent) {
+        setLoading(true);
+        setMale(null);
+        setActivePhoto(null);
+        setTotalLitters(0);
+        setLastLitterDate(null);
+      }
 
       try {
         if (!id_public) {
@@ -598,8 +601,15 @@ const latestLitter = animalLitters
 
     loadAnimal();
 
+    // Re-fetch when animal privacy changes globally
+    const refreshAnimal = () => loadAnimal({ silent: true });
+    window.addEventListener('animal-updated', refreshAnimal);
+    window.addEventListener('animals-changed', refreshAnimal);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('animal-updated', refreshAnimal);
+      window.removeEventListener('animals-changed', refreshAnimal);
     };
   }, [id_public]);
 
@@ -918,9 +928,13 @@ const latestLitter = animalLitters
                 {male.isOffspring ? 'Offspring' : 'Breeding male'}
               </p>
 
-              <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5">
-                {displayName}
-              </h1>
+              <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5 min-w-0">
+  <AnimalNameWithFlag
+    animal={male}
+    wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
+    textClassName="break-words leading-tight text-left"
+  />
+</h1>
 
               <div className="flex items-center gap-3 mb-5">
                 <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-primary/90 via-primary/60 to-transparent" />
@@ -1119,9 +1133,13 @@ const latestLitter = animalLitters
                           />
 
                           <div className="min-w-0">
-                            <p className="font-semibold text-sm text-gray-800 dark:text-dark-text">
-                              {formatAnimalDisplayName(animal)}
-                            </p>
+                            <p className="font-semibold text-sm text-gray-800 dark:text-dark-text min-w-0">
+  <AnimalNameWithFlag
+    animal={animal}
+    wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
+    textClassName="break-words leading-tight text-left"
+  />
+</p>
 
                             {getVariety(animal) && (
                               <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
@@ -1296,9 +1314,13 @@ const latestLitter = animalLitters
                       className="w-full aspect-square rounded-lg group-hover:opacity-80 transition-opacity"
                     />
 
-                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors">
-                      {formatAnimalDisplayName(offspring)}
-                    </p>
+                    <p className="font-semibold text-sm text-gray-800 dark:text-dark-text mt-2 group-hover:text-primary transition-colors min-w-0">
+  <AnimalNameWithFlag
+    animal={offspring}
+    wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
+    textClassName="break-words leading-tight text-left"
+  />
+</p>
 
                     {getVariety(offspring) && (
                       <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
