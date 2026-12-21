@@ -209,7 +209,6 @@
         finance: 'Financiën',
         budget: 'Budget',
         supplies: 'Benodigdheden',
-        reservations: 'Reserveringen',
          communityOverview: 'Overzicht',
          communityFavorites: 'Favorieten',
          communityNews: 'Nieuws',
@@ -4641,8 +4640,9 @@
     },
     reservations: {
         placementTypeAll: 'Alles',
+        placementType: 'Plaatsingstype',
         placementTypePet: 'Huisdier',
-        placementTypeBreeder: 'Kweekdier',
+        placementTypeBreeder: 'Fokdier',
         title: 'Reserveringen',
         infoTitle: 'Reserveringen',
         info1: 'Houd geplande verkopen bij voor beschikbare / gereserveerde dieren: wijs een koper toe, leg prijs, aanbetaling en betaalstatus vast en plaats het dier met één klik.',

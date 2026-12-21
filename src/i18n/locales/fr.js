@@ -4640,6 +4640,7 @@ export default {
     },
     reservations: {
         placementTypeAll: 'Tout',
+        placementType: 'Type de placement',
         placementTypePet: 'Animal de compagnie',
         placementTypeBreeder: 'Reproducteur',
         title: 'Réservations',

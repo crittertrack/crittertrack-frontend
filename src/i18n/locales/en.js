@@ -193,6 +193,9 @@ export default {
         confirmSwitchToLite: 'Switch to Lite mode? This simplifies the app to a smaller, more focused feature set. You can switch back anytime.',
         genericError: 'Something went wrong. Please try again.',
     },
+    reservations: {
+        placementTypeLabel: 'Placement Type',
+    },
     nav: {
         myAnimals: 'My Animals',
         collections: 'Collections',
@@ -4684,6 +4687,7 @@ export default {
     },
     reservations: {
         placementTypeAll: 'All',
+        placementType: 'Placement Type',
         placementTypePet: 'Pet',
         placementTypeBreeder: 'Breeder',
         title: 'Reservations',

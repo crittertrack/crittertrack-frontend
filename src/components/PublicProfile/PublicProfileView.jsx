@@ -1129,10 +1129,12 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     const isSale = animal.isForSale;
                     const isStud = animal.availableForBreeding;
                     const priceLabel = isSale
-                        ? (animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
-                            ? 'Negotiable'
-                            : `${animal.salePlacementType ? `${animal.salePlacementType.charAt(0).toUpperCase() + animal.salePlacementType.slice(1)} ` : ''}${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`)
-                        : null;
+    ? `${animal.salePlacementType
+        ? `${animal.salePlacementType.charAt(0).toUpperCase() + animal.salePlacementType.slice(1)} – `
+        : ''}${animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
+            ? 'Negotiable'
+            : `${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`}`
+    : null;
                     const studLabel = isStud
                         ? (animal.studFeeCurrency === 'Negotiable' || !animal.studFeeAmount
                             ? 'Negotiable'
@@ -1202,19 +1204,18 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                         <option key={gender} value={gender}>{gender}</option>
                                     ))}
                                 </select>
-                                {/* Pet / Breeder status dropdown */}
-                                <select
-                                    value={forSaleStatusFilter}
-                                    onChange={(e) => setForSaleStatusFilter(e.target.value)}
-                                    data-tutorial-target="for-sale-status-filter"
-                                    aria-label={t('profile.public.allStatuses')}
-                                    className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
-                                >
-                                    <option value="">{t('profile.public.allStatuses')}</option>
-                                    {STATUS_OPTIONS.map(status => (
-                                        <option key={status} value={status}>{status}</option>
-                                    ))}
-                                </select>
+                                {/* Pet / Breeder placement filter */}
+<select
+    value={placementFilter}
+    onChange={(e) => setPlacementFilter(e.target.value)}
+    data-tutorial-target="for-sale-placement-filter"
+    aria-label="Sale placement type"
+    className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
+>
+    <option value="all">All placements</option>
+    <option value="pet">Pet</option>
+    <option value="breeder">Breeder</option>
+</select>
                             </div>
                         </div>
 
