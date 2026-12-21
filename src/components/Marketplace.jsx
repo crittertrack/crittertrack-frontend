@@ -624,7 +624,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                                     <div className="flex gap-2 mt-1">
                                         {inquiryAnimal.isForSale && (
                                             <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">
-                                                {t('marketplace.forSale')}
+                                                {inquiryAnimal.salePlacementType ? `${inquiryAnimal.salePlacementType.charAt(0).toUpperCase() + inquiryAnimal.salePlacementType.slice(1)}` : t('marketplace.forSale')}
                                             </span>
                                         )}
                                         {inquiryAnimal.availableForBreeding && (
@@ -809,7 +809,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                     {isForSale && (
                         <div className="flex items-center text-yellow-600">
                             <span className="font-medium">
-                                {formatPrice(animal.salePriceAmount, animal.salePriceCurrency)}
+                                {animal.salePlacementType ? `${animal.salePlacementType.charAt(0).toUpperCase() + animal.salePlacementType.slice(1)} ` : ''}{formatPrice(animal.salePriceAmount, animal.salePriceCurrency)}
                             </span>
                         </div>
                     )}

@@ -1203,6 +1203,9 @@ export default {
         negotiable: 'Négociable',
         deleteAnimal: 'Supprimer',
         fee: 'Frais',
+        placementType: 'Type de placement',
+        pet: 'Animal de compagnie',
+        breeder: 'Reproducteur',
         notes: 'Notes',
         notesPlaceholder: 'Notes générales, observations et dossiers…',
         customize: {

@@ -437,6 +437,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
         // price/currency so the seller doesn't have to re-enter it.
         price: animal.reservedPrice ?? (animal.isForSale && animal.salePriceAmount != null ? animal.salePriceAmount : ''),
         priceCurrency: animal.reservedPriceCurrency || (animal.isForSale && animal.salePriceCurrency ? animal.salePriceCurrency : currency),
+        salePlacementType: animal.isForSale ? animal.salePlacementType || '' : '',
         deposit: animal.reservedDeposit ?? '',
         depositStatus: animal.reservedDepositStatus || 'due',
         paymentStatus: animal.reservedPaymentStatus || 'due',
@@ -482,6 +483,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                 reservedDate: f.date || null,
                 status,
                 isForSale,
+                salePlacementType: isForSale ? (f.salePlacementType || '') : null,
                 salePriceAmount: isForSale ? salePrice : null,
                 salePriceCurrency: isForSale ? (f.priceCurrency || currency) : null,
             };

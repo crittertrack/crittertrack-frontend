@@ -1130,7 +1130,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     const priceLabel = isSale
                         ? (animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
                             ? 'Negotiable'
-                            : `${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`)
+                            : `${animal.salePlacementType ? `${animal.salePlacementType.charAt(0).toUpperCase() + animal.salePlacementType.slice(1)} ` : ''}${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`)
                         : null;
                     const studLabel = isStud
                         ? (animal.studFeeCurrency === 'Negotiable' || !animal.studFeeAmount

@@ -1247,6 +1247,9 @@ export default {
         negotiable: 'Negotiable',
         deleteAnimal: 'Delete',
         fee: 'Fee',
+        placementType: 'Placement type',
+        pet: 'Pet',
+        breeder: 'Breeder',
         notes: 'Notes',
         notesPlaceholder: 'General notes, observations, and records…',
         customize: {

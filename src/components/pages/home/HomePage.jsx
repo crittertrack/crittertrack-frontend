@@ -95,8 +95,8 @@ const menuItems = [
     href: '#',
     icon: <Egg size={16} />,
     children: [
-      { label: 'Ready for adoption', href: '/ready-for-adoption' },
       { label: 'Available for reservation', href: '/available-for-reservation' },
+      { label: 'Ready for adoption', href: '/ready-for-adoption' },
     ],
   },
   {

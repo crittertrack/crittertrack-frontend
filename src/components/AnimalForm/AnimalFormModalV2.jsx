@@ -2510,6 +2510,7 @@ const AnimalFormModalV2 = ({
             isDisplay: animalToEdit.isDisplay ?? false,
             coOwnership: animalToEdit.coOwnership || '',
             isForSale: animalToEdit.isForSale || false, // This will be superseded by status='Available'
+            salePlacementType: animalToEdit.salePlacementType || '',
             salePriceCurrency: animalToEdit.salePriceCurrency || 'USD',
             salePriceAmount: animalToEdit.salePriceAmount || '',
             availableForBreeding: animalToEdit.availableForBreeding || false,
@@ -4374,6 +4375,12 @@ const AnimalFormModalV2 = ({
                                                     </label>
                                                     {formData.isForSale && (
                                                         <div className="flex gap-2 pl-6">
+                                                            {/* Pet / Breeder placement type */}
+                                                            <select name="salePlacementType" value={formData.salePlacementType} onChange={handleChange} className="py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs">
+                                                                <option value="">{t('animalForm.placementType')}</option>
+                                                                <option value="pet">{t('animalForm.pet')}</option>
+                                                                <option value="breeder">{t('animalForm.breeder')}</option>
+                                                            </select>
                                                             <select name="salePriceCurrency" value={formData.salePriceCurrency} onChange={handleChange} className="py-1.5 px-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-xs">
                                                                 <option value="USD">{t('animals.form.usd')}</option><option value="EUR">{t('animals.form.eur')}</option><option value="GBP">{t('animals.form.gbp')}</option><option value="CAD">{t('animals.form.cad')}</option><option value="AUD">{t('animals.form.aud')}</option><option value="Negotiable">{t('animalForm.negotiable')}</option>
                                                             </select>

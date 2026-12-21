@@ -1204,6 +1204,9 @@
          negotiable: 'In overleg',
          deleteAnimal: 'Verwijderen',
          fee: 'Vergoeding',
+         placementType: 'Plaatsingstype',
+         pet: 'Huisdier',
+         breeder: 'Fokdier',
          notes: 'Notities',
          notesPlaceholder: 'Algemene notities, observaties en gegevens…',
          customize: {
