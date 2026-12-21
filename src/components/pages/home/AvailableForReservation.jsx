@@ -16,6 +16,8 @@ import {
   PawPrint,
   Heart,
   Info,
+  Mars,
+  Venus,
 } from 'lucide-react';
 
 // --------------------------------------------------
@@ -52,6 +54,24 @@ const placementLabel = (salePlacementType) => {
 
 const getAnimalBirthDate = (animal) =>
   animal.birthDate || animal.birthdate || null;
+
+const normalizeGender = (gender) => {
+  const value = String(gender || '').toLowerCase();
+
+  if (['male', 'm'].includes(value)) return 'male';
+  if (['female', 'f'].includes(value)) return 'female';
+
+  return null;
+};
+
+const getGenderIcon = (gender) => {
+  const normalized = normalizeGender(gender);
+
+  if (normalized === 'male') return Mars;
+  if (normalized === 'female') return Venus;
+
+  return null;
+};
 
 // Parse a date as a local calendar date to avoid UTC date shifts.
 const parseLocalDate = (value) => {
@@ -112,6 +132,36 @@ const getAnimalVariety = (animal) =>
     animal.coat,
   ].filter(Boolean).join(' ');
 
+const getParentAnimal = (animal, parentType, animals) => {
+  const parentId =
+    parentType === 'sire'
+      ? animal.sireId_public
+      : animal.damId_public;
+
+  if (!parentId) return null;
+
+  return animals.find(
+    (candidate) =>
+      String(candidate.id_public) === String(parentId)
+  ) || null;
+};
+
+const getAnimalDetailUrl = (animal) => {
+  if (!animal?.id_public) return null;
+
+  const gender = normalizeGender(animal.gender ?? animal.sex);
+
+  if (gender === 'male') {
+    return `/animal/male/${animal.id_public}`;
+  }
+
+  if (gender === 'female') {
+    return `/animal/female/${animal.id_public}`;
+  }
+
+  return `/animal/${animal.id_public}`;
+};
+
 // --------------------------------------------------
 // REUSABLE COMPONENTS
 // --------------------------------------------------
@@ -150,6 +200,7 @@ export default function AvailableForReservation() {
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [genderFilter, setGenderFilter] = useState('all');
 
   // ------------------------------------------------
   // FETCH PUBLIC ANIMALS
@@ -226,6 +277,12 @@ export default function AvailableForReservation() {
       isYoungerThanSixWeeks(animal)
   );
 
+  const filteredAnimals = availableAnimals.filter((animal) => {
+    if (genderFilter === 'all') return true;
+
+    return normalizeGender(animal.gender) === genderFilter;
+  });
+
   // ------------------------------------------------
   // RENDER PAGE
   // ------------------------------------------------
@@ -298,7 +355,7 @@ export default function AvailableForReservation() {
 
           </div>
 
-          {/* Animal count */}
+          {/* Section heading and count */}
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-gray-800 dark:text-dark-text">
               Growing up in the mousery
@@ -306,10 +363,57 @@ export default function AvailableForReservation() {
 
             {!loading && !error && (
               <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
-                {availableAnimals.length} animals
+                {filteredAnimals.length} animals
               </span>
             )}
           </div>
+
+          {/* Gender filter */}
+          {!loading && !error && (
+            <div className="flex items-center gap-2 mb-5">
+              <button
+                type="button"
+                onClick={() => setGenderFilter('all')}
+                className={`flex-1 rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold transition-colors ${
+                  genderFilter === 'all'
+                    ? 'bg-primary text-gray-900 shadow-sm'
+                    : 'bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary hover:bg-primary/20'
+                }`}
+              >
+                All ({availableAnimals.length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGenderFilter('female')}
+                className={`flex-1 rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 transition-colors ${
+                  genderFilter === 'female'
+                    ? 'bg-primary text-gray-900 shadow-sm'
+                    : 'bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary hover:bg-primary/20'
+                }`}
+              >
+                <Venus size={14} />
+                Females ({availableAnimals.filter(
+                  (animal) => normalizeGender(animal.gender) === 'female'
+                ).length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGenderFilter('male')}
+                className={`flex-1 rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 transition-colors ${
+                  genderFilter === 'male'
+                    ? 'bg-primary text-gray-900 shadow-sm'
+                    : 'bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary hover:bg-primary/20'
+                }`}
+              >
+                <Mars size={14} />
+                Males ({availableAnimals.filter(
+                  (animal) => normalizeGender(animal.gender) === 'male'
+                ).length})
+              </button>
+            </div>
+          )}
 
           {/* Loading state */}
           {loading && (
@@ -335,17 +439,57 @@ export default function AvailableForReservation() {
           {/* Animal cards */}
           {!loading && !error && (
             <>
-              {availableAnimals.length > 0 ? (
+              {filteredAnimals.length > 0 ? (
                 <div className="grid grid-cols-2 gap-3 sm:gap-5">
 
-                  {availableAnimals.map((animal) => {
+                  {filteredAnimals.map((animal) => {
                     const animalId = animal.id_public || animal.id;
                     const animalBirthDate = getAnimalBirthDate(animal);
                     const movingDate = getExpectedMovingDate(animal);
                     const placement = placementLabel(animal.salePlacementType);
+
                     const age = animalBirthDate
                       ? formatAnimalAge(animalBirthDate)?.label || 'Unknown'
                       : 'Unknown';
+
+                    const GenderIcon = getGenderIcon(animal.gender);
+                    const normalizedGender = normalizeGender(animal.gender);
+
+                    const sire = getParentAnimal(animal, 'sire', animals);
+                    const dam = getParentAnimal(animal, 'dam', animals);
+
+                    const renderParent = (parent, label) => {
+                      if (!parent) return null;
+
+                      const detailUrl = getAnimalDetailUrl(parent);
+
+                      return (
+                        <div className="min-w-0">
+                          <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                            {label}
+                          </p>
+
+                          {detailUrl ? (
+                            <NavLink
+                              to={detailUrl}
+                              className="text-[11px] sm:text-xs font-semibold text-primary hover:underline break-words"
+                            >
+                              {parent.name || parent.id_public}
+
+                              {getAnimalVariety(parent) && (
+                                <span className="font-normal text-gray-500 dark:text-dark-text-secondary">
+                                  {' '}· {getAnimalVariety(parent)}
+                                </span>
+                              )}
+                            </NavLink>
+                          ) : (
+                            <p className="text-[11px] sm:text-xs text-gray-500">
+                              {parent.name || 'Unknown'}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    };
 
                     return (
                       <div
@@ -362,87 +506,120 @@ export default function AvailableForReservation() {
 
                         <div className="p-2.5 sm:p-4">
 
-                          {/* Name and ID */}
-                          <div className="min-w-0">
-                            <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words">
+                          {/* Centered name and variety */}
+                          <div className="text-center min-w-0">
+
+                            <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words flex items-center justify-center gap-1">
+                              {GenderIcon && (
+                                <GenderIcon
+                                  size={15}
+                                  className={`shrink-0 ${
+                                    normalizedGender === 'male'
+                                      ? 'text-blue-500'
+                                      : 'text-pink-500'
+                                  }`}
+                                />
+                              )}
+
                               <AnimalNameWithFlag animal={animal} />
                             </h3>
 
-                            <p className="text-[10px] text-gray-400 mt-1">
-                              ID: {animalId}
-                            </p>
+                            {getAnimalVariety(animal) && (
+                              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                                {getAnimalVariety(animal)}
+                              </p>
+                            )}
+
                           </div>
 
-                          {/* Variety */}
-                          {getAnimalVariety(animal) && (
-                            <p className="text-[11px] sm:text-xs text-gray-500 dark:text-dark-text-secondary mt-2">
-                              {getAnimalVariety(animal)}
-                            </p>
-                          )}
+                          {/* Divider */}
+                          <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
 
-                          {/* Animal information */}
-                          <div className="border-t border-gray-100 dark:border-gray-700 mt-3 pt-3 space-y-2.5">
+                          {/* Birthdate | Age */}
+                          <div className="grid grid-cols-2 gap-1">
 
-                            {/* Birthdate | Age */}
-                            <div className="grid grid-cols-2 gap-1">
-                              <div className="min-w-0">
-                                <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
-                                  Birthdate
-                                </p>
-                                <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
-                                  {animalBirthDate
-                                    ? formatDateShort(animalBirthDate)
-                                    : 'Unknown'}
-                                </p>
-                              </div>
-
-                              <div className="min-w-0">
-                                <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
-                                  Age
-                                </p>
-                                <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
-                                  {age}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Placement type | Price */}
-                            <div className="grid grid-cols-2 gap-1">
-                              <div className="min-w-0">
-                                <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
-                                  Placement
-                                </p>
-                                <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
-                                  {placement || 'Not specified'}
-                                </p>
-                              </div>
-
-                              <div className="min-w-0">
-                                <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
-                                  Price
-                                </p>
-                                <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
-                                  {formatPrice(
-                                    animal.salePriceAmount,
-                                    animal.salePriceCurrency
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Expected moving date */}
-                            <div>
+                            <div className="min-w-0">
                               <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
-                                Expected to move
+                                Birthdate
                               </p>
+
                               <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
-                                {movingDate
-                                  ? formatDateShort(movingDate)
-                                  : 'To be determined'}
+                                {animalBirthDate
+                                  ? formatDateShort(animalBirthDate)
+                                  : 'Unknown'}
+                              </p>
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                                Age
+                              </p>
+
+                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                                {age}
                               </p>
                             </div>
 
                           </div>
+
+                          {/* Divider */}
+                          <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+
+                          {/* Placement | Price */}
+                          <div className="grid grid-cols-2 gap-1">
+
+                            <div className="min-w-0">
+                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                                Placement
+                              </p>
+
+                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
+                                {placement || 'Not specified'}
+                              </p>
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                                Price
+                              </p>
+
+                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                                {formatPrice(
+                                  animal.salePriceAmount,
+                                  animal.salePriceCurrency
+                                )}
+                              </p>
+                            </div>
+
+                          </div>
+
+                          {/* Divider */}
+                          <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+
+                          {/* Expected moving date */}
+                          <div>
+                            <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                              Expected to move
+                            </p>
+
+                            <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                              {movingDate
+                                ? formatDateShort(movingDate)
+                                : 'To be determined'}
+                            </p>
+                          </div>
+
+                          {/* Parents */}
+                          {(sire || dam) && (
+                            <>
+                              <div className="border-t border-gray-100 dark:border-gray-700 my-3" />
+
+                              <div className="grid grid-cols-2 gap-2">
+                                {renderParent(sire, 'Sire')}
+                                {renderParent(dam, 'Dam')}
+                              </div>
+                            </>
+                          )}
 
                           {/* Enquiry placeholder */}
                           <button
@@ -471,7 +648,9 @@ export default function AvailableForReservation() {
                   />
 
                   <p className="text-gray-700 dark:text-dark-text font-medium">
-                    No young mice are currently available for reservation.
+                    {availableAnimals.length === 0
+                      ? 'No young mice are currently available for reservation.'
+                      : `No ${genderFilter === 'female' ? 'female' : 'male'} mice are currently available for reservation.`}
                   </p>
 
                   <p className="text-sm text-gray-500 dark:text-dark-text-secondary mt-2">
