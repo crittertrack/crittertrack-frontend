@@ -147,6 +147,7 @@ const SubpageMap = {
 // Homepage introduction
 
 function HomeContent() {
+  const { t } = useTranslation();
   return (
     <section className="max-w-4xl mx-auto">
       <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
