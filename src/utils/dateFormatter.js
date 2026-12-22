@@ -101,6 +101,30 @@ export const formatTimeAgo = (dateStr) => {
     return `${Math.floor(diffMo / 12)}y ago`;
 };
 
+/** Check if date2 is at least `months` calendar months after date1.
+ * Accounts for day-of-month: if the month difference is exactly `months`,
+ * the animal is at the milestone only if today's day >= birth day. */
+const monthsSince = (date1, date2, months = 2) => {
+    const yearDiff = date2.getFullYear() - date1.getFullYear();
+    const monthDiff = date2.getMonth() - date1.getMonth();
+    const totalMonths = yearDiff * 12 + monthDiff;
+    if (totalMonths < months) return false;
+    if (totalMonths > months) return true;
+    // Exactly `months` months passed; check day-of-month
+    return date2.getDate() >= date1.getDate();
+};
+
+/** Add `months` calendar months to a date, handling month-end edge cases. */
+const addMonths = (date, months) => {
+    const result = new Date(date);
+    const newMonth = result.getMonth() + months;
+    result.setMonth(newMonth % 12);
+    result.setFullYear(result.getFullYear() + Math.floor(newMonth / 12));
+    return result;
+};
+
+/**/;
+
 /**
  * Calculates age for breeding purposes where a month is consistently 28 days.
  * @param {string | Date | null} birthDate - The birth date of the animal.
@@ -119,18 +143,40 @@ export const calculateBreedingAge = (birthDate, endDate) => {
 
     const totalDays = Math.abs(differenceInDays(end, start));
 
-    const daysInBreedingMonth = 28; // 4 weeks
-    const daysInBreedingYear = 365;
+    // Check if animal is younger than 2 calendar months
+    const isYoungerThan2Months = !monthsSince(start, end, 2);
 
-    const years = Math.floor(totalDays / daysInBreedingYear);
-    const remainingDaysAfterYears = totalDays % daysInBreedingYear;
+    if (isYoungerThan2Months) {
+        // Display in weeks and remaining days
+        // Weeks = groups of exactly 7 days, remaining days = remainder after dividing by 7
+        const weeks = Math.floor(totalDays / 7);
+        const remainingDays = totalDays % 7;
 
-    const months = Math.floor(remainingDaysAfterYears / daysInBreedingMonth);
-    const remainingDays = remainingDaysAfterYears % daysInBreedingMonth;
+        if (weeks > 0) {
+            return `${weeks}w ${remainingDays}d`;
+        }
+        return `${remainingDays}d`;
+    }
 
-    if (years > 0) return `${years}y ${months}m ${remainingDays}d`;
-    if (months > 0) return `${months}m ${remainingDays}d`;
-    return `${remainingDays}d`;
+    // Animal is 2+ calendar months old, display in calendar months and remaining days
+    let years = end.getFullYear() - start.getFullYear();
+    let months = end.getMonth() - start.getMonth();
+    let days = end.getDate() - start.getDate();
+
+    if (days < 0) {
+        months--;
+        const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+        days += prevMonth.getDate();
+    }
+
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    if (years > 0) return `${years}y ${months}m ${days}d`;
+    if (months > 0) return `${months}m ${days}d`;
+    return `${days}d`;
 };
 
 export const litterAge = calculateBreedingAge;
@@ -142,8 +188,9 @@ export const litterAge = calculateBreedingAge;
  */
 export const formatAnimalAge = (birthDate) => {
     if (!birthDate) return null;
+
+    const birth = parseLocalDate(birthDate);
     
-    const birth = new Date(birthDate);
     const today = new Date();
     
     let years = today.getFullYear() - birth.getFullYear();
