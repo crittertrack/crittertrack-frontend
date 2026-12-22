@@ -10,7 +10,6 @@ import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import {
   ArrowLeft,
   Image as ImageIcon,
-  Mail,
   CheckCircle,
   AlertCircle,
   Loader2,
@@ -158,6 +157,7 @@ export default function Enquire() {
     if (
       !formData.name.trim() ||
       !formData.email.trim() ||
+      !formData.phone.trim() ||
       !formData.contactPreference ||
       !formData.enquiryPurpose
     ) {
@@ -436,7 +436,7 @@ export default function Enquire() {
             {/* Phone */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Phone number
+                Phone number <span className="text-red-500">*</span>
               </label>
               <input
                 type="tel"
@@ -648,7 +648,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read and agree with the Keeping & care guidelines
+                  I have read and agree with the Keeping & care guidelines <span className="text-red-500">*</span>
                   <a
                     href="/care-guidelines"
                     target="_blank"
@@ -674,7 +674,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read and agree to the Adoption policies
+                  I have read and agree to the Adoption policies <span className="text-red-500">*</span>
                   <a
                     href="/adoption-policies"
                     target="_blank"
@@ -700,7 +700,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I understand that submitting this enquiry does not constitute a confirmed reservation
+                  I understand that submitting this enquiry does not constitute a confirmed reservation <span className="text-red-500">*</span>
                 </label>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
@@ -733,7 +733,7 @@ export default function Enquire() {
                   setErrorMessage('');
                 }}
                 disabled={submitting}
-                className="flex-1 sm:flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary font-medium py-3 px-4 hover:bg-gray-100 dark:hover:bg-dark-surface-disabled transition whitespace-nowrap"
+                className="flex-1 sm:flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary font-semibold py-3 px-4 hover:bg-gray-100 dark:hover:bg-dark-surface-disabled transition whitespace-nowrap"
               >
                 Reset Form
               </button>
@@ -749,7 +749,6 @@ export default function Enquire() {
                   </>
                 ) : (
                   <>
-                    <Mail size={16} className="mr-2" />
                     Send Form
                   </>
                 )}
