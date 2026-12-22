@@ -17,7 +17,7 @@ export default function CareGuidelines() {
     {
       number: '01',
       title: 'Housing & Enclosure',
-      image: '/care-housing.jpg',
+      image: '/images/care-housing.jpg',
       imageAlt: 'A suitably furnished enclosure for fancy mice',
       summary: (
         <>
@@ -84,7 +84,7 @@ export default function CareGuidelines() {
     {
       number: '02',
       title: 'Bedding & Enrichment',
-      image: '/care-bedding-enrichment.jpg',
+      image: '/images/care-bedding-enrichment.jpg',
       imageAlt: 'Bedding and enrichment inside a mouse enclosure',
       summary: (
         <>
@@ -132,7 +132,7 @@ export default function CareGuidelines() {
     {
       number: '03',
       title: 'Food & Nutrition',
-      image: '/care-food.jpg',
+      image: '/images/care-food.jpg',
       imageAlt: 'A varied food mix for fancy mice',
       summary: (
         <>
@@ -177,7 +177,7 @@ export default function CareGuidelines() {
     {
       number: '04',
       title: 'Water & Hydration',
-      image: '/care-water.jpg',
+      image: '/images/care-water.jpg',
       imageAlt: 'A water bottle attached to a mouse enclosure',
       summary: (
         <>
@@ -206,7 +206,7 @@ export default function CareGuidelines() {
     {
       number: '05',
       title: 'Temperature & Environment',
-      image: '/care-temperature.jpg',
+      image: '/images/care-temperature.jpg',
       imageAlt: 'A mouse enclosure placed in a comfortable indoor environment',
       summary: (
         <>
@@ -233,7 +233,7 @@ export default function CareGuidelines() {
     {
       number: '06',
       title: 'Social Needs',
-      image: '/care-social.jpg',
+      image: '/images/care-social.jpg',
       imageAlt: 'A group of fancy mice resting together',
       summary: (
         <>
@@ -262,7 +262,7 @@ export default function CareGuidelines() {
     {
       number: '07',
       title: 'Cleaning & Daily Care',
-      image: '/care-cleaning.jpg',
+      image: '/images/care-cleaning.jpg',
       imageAlt: 'A clean and naturally furnished mouse enclosure',
       summary: (
         <>
@@ -297,7 +297,7 @@ export default function CareGuidelines() {
     {
       number: '08',
       title: 'Health & Veterinary Care',
-      image: '/care-health.jpg',
+      image: '/images/care-health.jpg',
       imageAlt: 'A healthy fancy mouse being gently observed',
       summary: (
         <>
@@ -340,7 +340,7 @@ export default function CareGuidelines() {
     {
       number: '09',
       title: 'Handling & Taming',
-      image: '/care-handling.jpg',
+      image: '/images/care-handling.jpg',
       imageAlt: 'A fancy mouse calmly interacting with a human hand',
       summary: (
         <>
@@ -369,7 +369,7 @@ export default function CareGuidelines() {
           </p>
           <p>
             When picking them up, support their body securely and never lift
-            them by the tail. Avoid chasing or grabbing them, as this can
+            them by the tail. Try to avoid chasing them, as this can
             undermine their trust.
           </p>
         </>
@@ -378,7 +378,7 @@ export default function CareGuidelines() {
     {
       number: '10',
       title: 'Breeding Expectations',
-      image: '/care-breeding-expectations.jpg',
+      image: '/images/care-breeding-expectations.jpg',
       imageAlt: 'A group of young fancy mice',
       summary: (
         <>
