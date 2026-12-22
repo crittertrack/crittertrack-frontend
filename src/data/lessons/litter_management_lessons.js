@@ -202,7 +202,7 @@ export const LITTER_MANAGEMENT_LESSONS = [
       {
         stepNumber: 3,
         title: 'Values: rodents and small mammals',
-        content: 'Species: days from mating to birth (due date) / days from birth to weaning\nFancy Mouse: 19 / 31\nFancy Rat: 21 / 40\nSyrian Hamster: 16 / 28\nDwarf Hamsters (Russian, Campbells, Chinese, Roborovski): 18 / 24\nGuinea Pig: 63 / 21\nGerbil: 24 / 21\nFat-tailed Gerbil: 19 / 21\nNatal Rats: 23 / 21\nDeer Mouse: 22 / 21\nAfrican Pygmy Mouse: 18 / 21\nAfrican Pygmy Dormouse: 24 / 35\nDegu: 87 / 28\nChinchilla: 105 / 42\nPrairie Dog: 34 / 42',
+        content: 'Species: days from mating to birth (due date) / days from birth to weaning\nFancy Mouse: 19 / 32\nFancy Rat: 21 / 40\nSyrian Hamster: 16 / 28\nDwarf Hamsters (Russian, Campbells, Chinese, Roborovski): 18 / 24\nGuinea Pig: 63 / 21\nGerbil: 24 / 21\nFat-tailed Gerbil: 19 / 21\nNatal Rats: 23 / 21\nDeer Mouse: 22 / 21\nAfrican Pygmy Mouse: 18 / 21\nAfrican Pygmy Dormouse: 24 / 35\nDegu: 87 / 28\nChinchilla: 105 / 42\nPrairie Dog: 34 / 42',
       },
       {
         stepNumber: 4,

@@ -87,6 +87,7 @@ import { App as CapacitorApp } from '@capacitor/app';
 // Lazy-loaded  these are only reachable from rarely-hit branches (logged-out
 // marketing views, non-owner edit fallback), so keep them out of the main bundle.
 const GeneticsCalculator = lazy(() => import('./components/GeneticsCalculator'));
+const EnquirePage = lazy(() => import('./components/pages/home/Enquire'));
 const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
