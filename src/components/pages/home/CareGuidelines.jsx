@@ -22,7 +22,7 @@ export default function CareGuidelines() {
       summary: (
         <>
           Provide a secure enclosure with a maximum bar spacing of <strong>8 mm</strong>
-          {' '}and at least <strong>10–15 cm</strong> of digging substrate. Calculate the
+          {' '}. Calculate the
           average group size using <strong>length × width ÷ 500</strong>, ideally keeping
           the group within two mice above or below that average. A solitary male needs
           an enclosure of at least <strong>55 × 39 cm</strong>.
@@ -156,14 +156,20 @@ export default function CareGuidelines() {
             All-in-one pellets are often chosen to reduce selective feeding, as each
             pellet contains a consistent combination of ingredients. I personally
             prefer a varied mix because it offers mice more choice between different
-            ingredients, flavours and textures.
+            ingredients, flavours and textures. 
           </p>
+
+          <p className="mb-3">
+            <strong>Mixed food and scatter feeding</strong> encourage natural foraging behaviour. 
+            Rather than simply eating from a bowl, mice have to search for, find and gather their food, providing mental stimulation and an opportunity to engage in natural behaviours.
+          </p>
+
           <p>
             I believe there is value in allowing animals some choice in what they eat,
             rather than making every mouthful identical. This is my personal feeding
             philosophy, not a claim that mice can reliably balance every nutrient
             themselves. Owners remain responsible for providing an appropriate,
-            nutritionally suitable overall diet.
+            nutritionally suitable overall diet and keeping eye on the general health of their animals.
           </p>
         </>
       ),
@@ -331,6 +337,84 @@ export default function CareGuidelines() {
         </>
       ),
     },
+    {
+      number: '09',
+      title: 'Handling & Taming',
+      image: '/care-handling.jpg',
+      imageAlt: 'A fancy mouse calmly interacting with a human hand',
+      summary: (
+        <>
+          Mice from Mousery Morningstar are handled from birth and selected
+          across generations for their temperament. They leave the mousery
+          accustomed to human contact and hand-tame, but they are not trained
+          to depend on people for attention or interaction.
+        </>
+      ),
+      content: (
+        <>
+          <p className="mb-3">
+            Mice can be handled daily, but they do not naturally seek human
+            contact in the same way rats often do. Allow them to approach and
+            explore at their own pace, and use treats to encourage them to climb
+            onto your hand or approach you. Calm, consistent interaction helps
+            maintain their confidence.
+          </p>
+          <p className="mb-3">
+            I deliberately do not train my mice to expect treats or attention at
+            a fixed time. This allows them to adapt to their new owner's routine
+            rather than expecting interaction according to the schedule they
+            learned at the mousery. The aim is to raise confident, approachable
+            mice with a naturally good temperament, not mice that are dependent
+            on a particular person.
+          </p>
+          <p>
+            When picking them up, support their body securely and never lift
+            them by the tail. Avoid chasing or grabbing them, as this can
+            undermine their trust.
+          </p>
+        </>
+      ),
+    },
+    {
+      number: '10',
+      title: 'Breeding Expectations',
+      image: '/care-breeding-expectations.jpg',
+      imageAlt: 'A group of young fancy mice',
+      summary: (
+        <>
+          Breeding mice means taking responsibility for every offspring, including
+          surplus males. Male pups must be separated from their female siblings at
+          approximately <strong>4.5 weeks</strong>, and breeders need a realistic
+          plan for them before producing a litter.
+        </>
+      ),
+      content: (
+        <>
+          <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
+            Planning for male offspring
+          </h3>
+          <p className="mb-3">
+            Male pups need to be separated from their female siblings at around
+            4.5 weeks of age to prevent accidental pregnancies. Keeping males
+            together beyond this point is not a reliable long-term solution.
+            Even brothers raised together can develop serious territorial
+            aggression as they mature, potentially resulting in severe injuries
+            or death.
+          </p>
+          <p className="mb-3">
+            Anyone breeding mice must therefore have a realistic plan for surplus
+            males before producing a litter. This may mean having suitable
+            individual housing available, arranging responsible placement as
+            feeder mice, or making the decision to have them humanely euthanised.
+          </p>
+          <p>
+            These possibilities need to be considered in advance, not only once
+            the litter has arrived. Breeding means taking responsibility for
+            every offspring, including those that cannot be kept or placed as pets.
+          </p>
+        </>
+      ),
+    },
   ];
 
   return (
@@ -352,8 +436,7 @@ export default function CareGuidelines() {
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
               These guidelines explain the housing, care and general living
-              conditions I recommend for mice from Mousery Morningstar. Please
-              read through them before bringing your new companions home.
+              conditions I recommend. Please read through them before bringing your new companions home.
             </p>
           </header>
 
