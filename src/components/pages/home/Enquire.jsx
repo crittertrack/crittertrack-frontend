@@ -27,12 +27,15 @@ export default function Enquire() {
     email: '',
     phone: '',
     message: '',
-    contactPreference: '', // 'whatsapp' | 'email-only'
+    contactPreference: 'whatsapp', // 'whatsapp' | 'email-only'
     enclosureType: '',
+    hasExistingMice: '',
     existingMiceCount: '',
     policyAgreements: {
       adoptionProcess: false,
-      reservationPolicy: false,
+      introducingMice: false,
+      keepingCare: false,
+      adoptionPolicies: false,
       notConfirmedReservation: false,
     },
   });
@@ -105,7 +108,9 @@ export default function Enquire() {
 
     if (
       !formData.policyAgreements.adoptionProcess ||
-      !formData.policyAgreements.reservationPolicy ||
+      !formData.policyAgreements.introducingMice ||
+      !formData.policyAgreements.keepingCare ||
+      !formData.policyAgreements.adoptionPolicies ||
       !formData.policyAgreements.notConfirmedReservation
     ) {
       setErrorMessage('Please agree to all policy acknowledgements.');
@@ -128,7 +133,9 @@ export default function Enquire() {
         ...(formData.policyAgreements
           ? {
               adoptionProcess: formData.policyAgreements.adoptionProcess,
-              reservationPolicy: formData.policyAgreements.reservationPolicy,
+              introducingMice: formData.policyAgreements.introducingMice,
+              keepingCare: formData.policyAgreements.keepingCare,
+              adoptionPolicies: formData.policyAgreements.adoptionPolicies,
               notConfirmedReservation: formData.policyAgreements.notConfirmedReservation,
             }
           : {}),
@@ -276,6 +283,7 @@ export default function Enquire() {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange('phone')}
+                required
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
                 placeholder="+31 6 12345678"
               />
@@ -296,7 +304,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
                     className="primary-radio"
                   />
-                  WhatsApp preferred
+                  WhatsApp (preferred by me)
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -310,9 +318,6 @@ export default function Enquire() {
                   Email only – I absolutely do not want to be contacted through WhatsApp
                 </label>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                The email address must remain mandatory regardless of contact preference.
-              </p>
             </div>
 
             {/* Housing & existing mice */}
@@ -333,24 +338,56 @@ export default function Enquire() {
 
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Existing mice <span className="text-red-500">*</span>
+                Do you already have mice? <span className="text-red-500">*</span>
               </label>
-              <input
-                type="number"
-                name="existingMiceCount"
-                value={formData.existingMiceCount}
-                onChange={(e) => setFormData((prev) => ({ ...prev, existingMiceCount: e.target.value }))}
-                min="0"
-                required
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                placeholder="How many mice do you already have?"
-              />
+              <div className="space-y-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="hasExistingMice"
+                    value="yes"
+                    checked={formData.hasExistingMice === 'yes'}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, hasExistingMice: e.target.value }))}
+                    className="primary-radio"
+                  />
+                  Yes
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="hasExistingMice"
+                    value="no"
+                    checked={formData.hasExistingMice === 'no' || !formData.hasExistingMice}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, hasExistingMice: e.target.value }))}
+                    className="primary-radio"
+                  />
+                  No
+                </label>
+              </div>
             </div>
+
+            {formData.hasExistingMice === 'yes' && (
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
+                  Number of existing mice <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  name="existingMiceCount"
+                  value={formData.existingMiceCount}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, existingMiceCount: e.target.value }))}
+                  min="0"
+                  required
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
+                  placeholder="How many mice do you already have?"
+                />
+              </div>
+            )}
 
             {/* Policy acknowledgements */}
             <div className="mb-4">
               <p className="text-sm font-medium text-gray-700 dark:text-dark-text mb-2">
-                Mandatory policy acknowledgements
+                Mandatory acknowledgements
               </p>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
@@ -368,9 +405,9 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read and agree to the Adoption Process
+                  I have read the Adoption Process
                   <a
-                    href="/adoption-policies"
+                    href="/adoption-process"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary underline hover:text-primary/90 transition"
@@ -382,21 +419,73 @@ export default function Enquire() {
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked={formData.policyAgreements.reservationPolicy}
+                    checked={formData.policyAgreements.introducingMice}
                     onChange={(e) =>
                       setFormData((prev) => ({
                         ...prev,
                         policyAgreements: {
                           ...prev.policyAgreements,
-                          reservationPolicy: e.target.checked,
+                          introducingMice: e.target.checked,
                         },
                       }))
                     }
                     className="checkbox"
                   />
-                  I have read and agree to the Reservation Policy
+                  I have read the Introducing Mice page (if applicable)
                   <a
-                    href="/reservation-policy"
+                    href="/introducing-mice"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline hover:text-primary/90 transition"
+                  >
+                    here
+                  </a>
+                </label>
+
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.policyAgreements.keepingCare}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        policyAgreements: {
+                          ...prev.policyAgreements,
+                          keepingCare: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="checkbox"
+                  />
+                  I have read and agree with the Keeping & care guidelines
+                  <a
+                    href="/care-guidelines"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline hover:text-primary/90 transition"
+                  >
+                    here
+                  </a>
+                </label>
+
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.policyAgreements.adoptionPolicies}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        policyAgreements: {
+                          ...prev.policyAgreements,
+                          adoptionPolicies: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="checkbox"
+                  />
+                  I have read and agree to the Adoption policies
+                  <a
+                    href="/adoption-policies"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary underline hover:text-primary/90 transition"
