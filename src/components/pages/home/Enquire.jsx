@@ -189,6 +189,9 @@ export default function Enquire() {
         enclosureType: formData.enclosureType,
         existingMiceCount: formData.existingMiceCount,
         ...(animalId ? { animalId } : {}),
+        ...(animalId && animal
+          ? { animalName: animal.name || '', animalGender: animal.gender || animal.sex || '' }
+          : {})
         ...(formData.policyAgreements
           ? {
               adoptionProcess: formData.policyAgreements.adoptionProcess,
@@ -250,20 +253,6 @@ export default function Enquire() {
               Thank you for your interest! Your enquiry has been sent and I will get
               back to you as soon as possible.
             </p>
-            {animal && (
-              <div className="text-left mb-6">
-                <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">
-                  Enquiry about
-                </p>
-                <p className="text-sm font-semibold text-gray-700 dark:text-dark-text leading-tight break-words">
-                  <AnimalNameWithFlag
-                    animal={animal}
-                    wrapperClassName="inline-flex items-start gap-1 text-left"
-                    textClassName="inline block break-words text-left"
-                  />
-                </p>
-              </div>
-            )}
             <NavLink
               to="/"
               className="inline-flex items-center gap-1 px-4 py-2 bg-primary text-gray-900 font-semibold rounded-lg hover:bg-primary/90 transition"
