@@ -321,6 +321,30 @@ export default function CareGuidelines() {
             other mice in the group also need treatment.
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
+            Tumours
+          </h3>
+          <p className="mb-3">
+            It is a misconception that all rodents are equally prone to developing
+            tumours. Tumour risk differs between species and, in mice, can also vary
+            with age, genetic background and mouse strain. Mammary tumours are a
+            recognised health concern in mice, but this does not mean every mouse
+            will develop one.
+          </p>
+          <p className="mb-3">
+            Mammary tumour development is complex. Mouse mammary tumour virus and
+            genetic factors can play an important role, while hormonal influences
+            and environmental stress may also affect risk. I personally believe
+            that stress deserves more consideration than it often receives, but
+            it would not be accurate to say that most mammary tumours are proven
+            to be caused by stress.
+          </p>
+          <p className="mb-3">
+            Check your mice regularly for new lumps or swellings, including around
+            the chest, belly, sides and under the front legs. If you find a lump,
+            have it assessed by a veterinarian promptly. Not every lump is a tumour,
+            and only a veterinary examination can help determine what it is.
+          </p>
+          <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
             Respiratory problems
           </h3>
           <p className="mb-3">
