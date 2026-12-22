@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
@@ -107,8 +107,6 @@ export default function Enquire() {
     }
 
     if (
-      !formData.policyAgreements.adoptionProcess ||
-      !formData.policyAgreements.introducingMice ||
       !formData.policyAgreements.keepingCare ||
       !formData.policyAgreements.adoptionPolicies ||
       !formData.policyAgreements.notConfirmedReservation
@@ -156,6 +154,23 @@ export default function Enquire() {
       setSubmitting(false);
     }
   };
+
+  // ------------------------------------------------
+  // FORM VALIDATION (controls the submit button disabled state)
+  // ------------------------------------------------
+  // Note: introducingMice and adoptionProcess are optional ("if applicable"),
+  // so they are excluded from the required checks here and in handleSubmit above.
+  const isFormValid = useMemo(() => {
+    return (
+      !!formData.name.trim() &&
+      !!formData.email.trim() &&
+      !!formData.message.trim() &&
+      !!formData.contactPreference &&
+      formData.policyAgreements.keepingCare &&
+      formData.policyAgreements.adoptionPolicies &&
+      formData.policyAgreements.notConfirmedReservation
+    );
+  }, [formData]);
 
   // ------------------------------------------------
   // SUCCESS STATE
@@ -387,7 +402,7 @@ export default function Enquire() {
             {/* Policy acknowledgements */}
             <div className="mb-4">
               <p className="text-sm font-medium text-gray-700 dark:text-dark-text mb-2">
-                Mandatory acknowledgements
+                Acknowledgements & Information
               </p>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
@@ -510,18 +525,10 @@ export default function Enquire() {
                     className="checkbox"
                   />
                   I understand that submitting this enquiry does not constitute a confirmed reservation
-                  <a
-                    href="/adoption-process"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline hover:text-primary/90 transition"
-                  >
-                    here
-                  </a>
                 </label>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                The submit button will remain disabled until all acknowledgements are checked.
+                The submit button will remain disabled until required fields are completed and required acknowledgements are checked.
               </p>
             </div>
 
@@ -544,7 +551,7 @@ export default function Enquire() {
             {/* Submit button */}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !isFormValid}
               className="w-full rounded-lg bg-primary text-gray-900 font-semibold py-3 px-4 disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition"
             >
               {submitting ? (
