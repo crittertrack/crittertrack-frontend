@@ -1513,7 +1513,7 @@ export default {
         coOwnershipPlaceholder: 'Co-owner name, terms, breeding rights, etc.',
         availability: 'Availability',
         availableForSale: 'Available for Sale',
-        availableForStud: 'Available for Stud/Breeding',
+        availableForStud: 'Available for Stud',
         remarks: 'Remarks',
         about: 'À propos',
         publicMarketplaceInfo: 'This animal will appear in the public Marketplace if its profile is also set to Public (Eye toggle in the top right of the detail view).',

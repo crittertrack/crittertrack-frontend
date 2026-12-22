@@ -27,7 +27,7 @@ export const ANIMAL_RECORD_TAB_LESSONS = [
       {
         stepNumber: 5,
         title: 'Availability',
-        content: 'Check Available for Sale to enter a price and currency or mark the price as Negotiable. Available for Stud/Breeding has its own fee and currency. You can use either option or both. An animal only appears in the Marketplace when at least one option is enabled and the animal is set to Public.',
+        content: 'Check Available for Sale to enter a price and currency or mark the price as Negotiable. Available for Stud has its own fee and currency. You can use either option or both. An animal only appears in the Marketplace when at least one option is enabled and the animal is set to Public.',
       },
     ],
   },

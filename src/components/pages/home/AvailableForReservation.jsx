@@ -5,7 +5,7 @@ import {
   formatDateShort,
 } from '../../../utils/dateFormatter';
 import { getSalePlacementTypeLabel } from '../../../utils/placementUtils';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
 import { getCurrencySymbol } from '../../../utils/locationUtils';
@@ -207,6 +207,7 @@ export default function AvailableForReservation() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [genderFilter, setGenderFilter] = useState('all');
+  const navigate = useNavigate();
 
   // ------------------------------------------------
   // FETCH PUBLIC ANIMALS
@@ -679,12 +680,15 @@ export default function AvailableForReservation() {
                             </>
                           )}
 
-                          {/* Enquiry placeholder */}
+                          {/* Make an enquiry */}
                           <button
                             type="button"
-                            disabled
-                            title="Enquiry functionality coming soon"
-                            className="w-full mt-3 rounded-lg bg-primary text-gray-900 font-semibold text-[11px] sm:text-sm py-2 sm:py-2.5 opacity-60 cursor-not-allowed"
+                            onClick={() =>
+                              navigate(
+                                `/enquire?animalId=${encodeURIComponent(animalId)}`
+                              )
+                            }
+                            className="w-full mt-3 rounded-lg bg-primary text-gray-900 font-semibold text-[11px] sm:text-sm py-2 sm:py-2.5 hover:bg-primary/90 transition"
                           >
                             <span className="inline-flex items-center justify-center gap-1.5">
                               <Heart size={14} />

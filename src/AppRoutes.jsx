@@ -57,6 +57,7 @@ const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidel
 const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
 const ContactPage = lazy(() => import('./components/pages/home/Contact'));
+const EnquirePage = lazy(() => import('./components/pages/home/Enquire'));
 const IntroducingMice = lazy(() => import('./components/pages/home/IntroducingMice'));
 
 
@@ -813,6 +814,7 @@ export function AppRoutes({
           <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/enquire" element={<EnquirePage />} />
           <Route path="/introducing-mice" element={<HomePage />} />
         </>
       )}
