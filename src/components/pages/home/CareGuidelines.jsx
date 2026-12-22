@@ -219,7 +219,7 @@ export default function CareGuidelines() {
         <>
           <p className="mb-3">
             Mice can generally adapt to a relatively wide range of temperatures, but
-            consistency is important. Sudden fluctuations of around 2–3°C can be
+            consistency is important. Sudden fluctuations higher than 4°C can be
             detrimental to their health, so avoid abrupt changes wherever possible.
           </p>
           <p>
@@ -239,8 +239,8 @@ export default function CareGuidelines() {
         <>
           Female mice are social animals and should be kept in groups of at least
           <strong> three</strong>. Groups do not need to have even numbers, and mice
-          of different ages can live together when introduced correctly. Males from
-          Mousery Morningstar are placed for solitary housing.
+          of different ages can live together when introduced correctly. 
+          Males are exclusively placed for solitary housing.
         </>
       ),
       content: (
@@ -248,13 +248,19 @@ export default function CareGuidelines() {
           <p className="mb-3">
             Female groups of three, five, six or other sizes can all work well.
             There is no requirement for every mouse in a group to be the same age.
-            Males from Mousery Morningstar are placed exclusively for solitary
-            housing, in line with the mousery's adoption arrangements.
+            Males are exclusively placed for solitary housing, 
+            in line with the mousery's adoption arrangements.
           </p>
           <p>
-            When bringing unfamiliar female mice together, proper introductions
-            are essential. Please follow the separate introduction instructions
-            provided by Mousery Morningstar.
+            When bringing unfamiliar female mice together, proper introductions are essential. Please follow the separate
+            {' '}
+            <NavLink
+              to="/introducing-mice"
+              className="text-primary underline hover:text-primary/90 transition"
+            >
+              introduction
+            </NavLink>
+            instructions.
           </p>
         </>
       ),
