@@ -2,14 +2,21 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
+import { formatAnimalAge, formatDateShort } from '../../../utils/dateFormatter';
+import { getSalePlacementTypeLabel } from '../../../utils/placementUtils';
+import { getCurrencySymbol } from '../../../utils/locationUtils';
+import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 
 import {
   ArrowLeft,
+  Image as ImageIcon,
   Mail,
   CheckCircle,
   AlertCircle,
   Loader2,
+  Mars,
   PawPrint,
+  Venus,
 } from 'lucide-react';
 
 export default function Enquire() {
@@ -22,7 +29,7 @@ export default function Enquire() {
   // FORM STATE
   // ------------------------------------------------
 
-  const [formData, setFormData] = useState({
+  const initialFormData = {
     name: '',
     email: '',
     phone: '',
@@ -31,6 +38,7 @@ export default function Enquire() {
     enclosureType: '',
     hasExistingMice: '',
     existingMiceCount: '',
+    enquiryPurpose: '', // 'pets' | 'breeding'
     policyAgreements: {
       adoptionProcess: false,
       introducingMice: false,
@@ -38,12 +46,64 @@ export default function Enquire() {
       adoptionPolicies: false,
       notConfirmedReservation: false,
     },
-  });
+  };
+
+  const [formData, setFormData] = useState(initialFormData);
+
+  // ------------------------------------------------
+  // ANIMAL DETAIL HELPERS (context card)
+  // ------------------------------------------------
+  const formatPrice = (amount, currency) => {
+    if (
+      currency === 'Negotiable' ||
+      amount === null ||
+      amount === undefined ||
+      amount === ''
+    ) {
+      return 'Negotiable';
+    }
+    return `${getCurrencySymbol(currency)}${amount}`;
+  };
+
+  const getAnimalBirthDate = (animal) =>
+    animal.birthDate || animal.birthdate || null;
+
+  const normalizeGender = (gender) => {
+    const value = String(gender || '').toLowerCase();
+    if (['male', 'm'].includes(value)) return 'male';
+    if (['female', 'f'].includes(value)) return 'female';
+    return null;
+  };
+
+  const getAnimalVariety = (animal) =>
+    animal.variety ||
+    [animal.color, animal.markings, animal.coat].filter(Boolean).join(' ');
+
+  const getExpectedMovingDate = (animal) => {
+    if (animal.movingDate) return animal.movingDate;
+    const birthDate = getAnimalBirthDate(animal);
+    if (!birthDate) return null;
+    const d = new Date(birthDate);
+    d.setDate(d.getDate() + 42); // ~6 weeks
+    return d;
+  };
 
   const [animal, setAnimal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error'
   const [errorMessage, setErrorMessage] = useState('');
+
+  // ------------------------------------------------
+  // DERIVED ANIMAL VALUES (context card)
+  // ------------------------------------------------
+  const animalBirthDate = animal ? getAnimalBirthDate(animal) : null;
+  const animalAgeLabel = animalBirthDate
+    ? formatAnimalAge(animalBirthDate)?.label || 'Unknown'
+    : 'Unknown';
+  const placement = animal
+    ? getSalePlacementTypeLabel(animal.salePlacementType)
+    : null;
+  const movingDate = animal ? getExpectedMovingDate(animal) : null;
 
   // ------------------------------------------------
   // FETCH ANIMAL DETAIL (when linked from an animal card)
@@ -98,8 +158,8 @@ export default function Enquire() {
     if (
       !formData.name.trim() ||
       !formData.email.trim() ||
-      !formData.message.trim() ||
-      !formData.contactPreference
+      !formData.contactPreference ||
+      !formData.enquiryPurpose
     ) {
       setErrorMessage('Please fill in all required fields.');
       setSubmitStatus('error');
@@ -125,6 +185,7 @@ export default function Enquire() {
         phone: formData.phone.trim(),
         message: formData.message.trim(),
         contactPreference: formData.contactPreference,
+        enquiryPurpose: formData.enquiryPurpose,
         enclosureType: formData.enclosureType,
         existingMiceCount: formData.existingMiceCount,
         ...(animalId ? { animalId } : {}),
@@ -164,8 +225,8 @@ export default function Enquire() {
     return (
       !!formData.name.trim() &&
       !!formData.email.trim() &&
-      !!formData.message.trim() &&
       !!formData.contactPreference &&
+      !!formData.enquiryPurpose &&
       formData.policyAgreements.keepingCare &&
       formData.policyAgreements.adoptionPolicies &&
       formData.policyAgreements.notConfirmedReservation
@@ -194,8 +255,12 @@ export default function Enquire() {
                 <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">
                   Enquiry about
                 </p>
-                <p className="text-sm font-semibold text-gray-700 dark:text-dark-text">
-                  {animal.name}
+                <p className="text-sm font-semibold text-gray-700 dark:text-dark-text leading-tight break-words">
+                  <AnimalNameWithFlag
+                    animal={animal}
+                    wrapperClassName="inline-flex items-start gap-1 text-left"
+                    textClassName="inline block break-words text-left"
+                  />
                 </p>
               </div>
             )}
@@ -228,30 +293,110 @@ export default function Enquire() {
           {/* Page introduction */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-3">
-              Make an enquiry
+              Show interest
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
               Interested in one of our mice? Fill out the form below and we'll get back
-              to you with more information about the adoption process, availability
-              and pricing.
+              to you to discuss the ins and outs of welcoming them in your home.
             </p>
           </div>
 
           {/* Enquiry form */}
           <form onSubmit={handleSubmit} noValidate>
             {/* Animal context card */}
+
             {animal && (
-              <div className="mb-6 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-dark-surface p-4 flex gap-3">
-                <div className="shrink-0 rounded-lg bg-primary/10 p-2">
-                  <Mail size={20} className="text-primary" />
+              <div className="mb-6 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-dark-surface p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center">
+                {/* Image */}
+                <div className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 rounded-lg overflow-hidden bg-gray-200 dark:bg-dark-surface flex items-center justify-center">
+                  {animal.imageUrl || animal.photoUrl ? (
+                    <img
+                      src={animal.imageUrl || animal.photoUrl}
+                      alt={animal.name || 'Animal'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon size={20} className="text-primary/60" />
+                  )}
                 </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-1.5">
                     Enquiry about
                   </p>
-                  <p className="text-sm font-semibold text-gray-700 dark:text-dark-text">
-                    {animal.name}
-                  </p>
+                  <div className="flex items-center gap-1.5 mb-1">
+                    {normalizeGender(animal.gender) && (
+                      <span
+                        className={`text-xs shrink-0 ${
+                          normalizeGender(animal.gender) === 'male'
+                            ? 'text-blue-500'
+                            : 'text-pink-500'
+                        }`}
+                      >
+                        {normalizeGender(animal.gender) === 'male' ? (
+                          <Mars size={12} />
+                        ) : (
+                          <Venus size={12} />
+                        )}
+                      </span>
+                    )}
+                    <AnimalNameWithFlag
+                      animal={animal}
+                      wrapperClassName="inline-flex items-center gap-1 text-left"
+                      textClassName="text-sm sm:text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words"
+                    />
+                  </div>
+                  {getAnimalVariety(animal) && (
+                    <p className="text-[10px] sm:text-xs text-gray-500 dark:text-dark-text-secondary mb-2.5">
+                      {getAnimalVariety(animal)}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 sm:gap-x-3 gap-y-1.5">
+                    <div className="min-w-0">
+                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                        Sex
+                      </p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text capitalize">
+                        {animal.gender || animal.sex || '—'}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                        Age
+                      </p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                        {animalAgeLabel}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                        Placement
+                      </p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
+                        {placement || 'Not specified'}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                        Price
+                      </p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                        {formatPrice(
+                          animal.salePriceAmount,
+                          animal.salePriceCurrency
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  {movingDate && (
+                    <div className="mt-2 sm:mt-3">
+                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                        Expected to move
+                      </p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                        {formatDateShort(movingDate)}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -331,6 +476,37 @@ export default function Enquire() {
                     className="primary-radio"
                   />
                   Email only – I absolutely do not want to be contacted through WhatsApp
+                </label>
+              </div>
+            </div>
+
+            {/* Enquiry purpose */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
+                Are you enquiring for pets or breeding? <span className="text-red-500">*</span>
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="enquiryPurpose"
+                    value="pets"
+                    checked={formData.enquiryPurpose === 'pets'}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, enquiryPurpose: e.target.value }))}
+                    className="primary-radio"
+                  />
+                  Pets – I want to buy mice as pets
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="enquiryPurpose"
+                    value="breeding"
+                    checked={formData.enquiryPurpose === 'breeding'}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, enquiryPurpose: e.target.value }))}
+                    className="primary-radio"
+                  />
+                  Breeding – I want to breed with them
                 </label>
               </div>
             </div>
@@ -535,50 +711,50 @@ export default function Enquire() {
             {/* Message */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Your message <span className="text-red-500">*</span>
+                Your message <span className="text-gray-400">(optional)</span>
               </label>
               <textarea
                 name="message"
                 value={formData.message}
                 onChange={handleChange('message')}
-                required
                 rows={4}
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                placeholder="Tell us a bit about yourself and what you are looking for..."
+                placeholder="Anything else you want to share... (optional)"
               />
             </div>
 
-            {/* Submit button */}
-            <button
-              type="submit"
-              disabled={submitting || !isFormValid}
-              className="w-full rounded-lg bg-primary text-gray-900 font-semibold py-3 px-4 disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 size={16} className="animate-spin mr-2" />
-                  Sending…
-                </>
-              ) : (
-                <>
-                  <Mail size={16} className="mr-2" />
-                  Send enquiry
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setFormData({ name: '', email: '', phone: '', message: '' });
-                setSubmitStatus(null);
-                setErrorMessage('');
-              }}
-              disabled={submitting}
-              className="mt-3 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary font-medium py-3 px-4 hover:bg-gray-100 dark:hover:bg-dark-surface-disabled transition"
-            >
-              Reset
-            </button>
+            {/* Action buttons row */}
+            <div className="flex flex-col sm:flex-row gap-2 mt-2 sm:mt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setFormData(initialFormData);
+                  setSubmitStatus(null);
+                  setErrorMessage('');
+                }}
+                disabled={submitting}
+                className="flex-1 sm:flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary font-medium py-3 px-4 hover:bg-gray-100 dark:hover:bg-dark-surface-disabled transition whitespace-nowrap"
+              >
+                Reset Form
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || !isFormValid}
+                className="flex-1 sm:flex-1 rounded-lg bg-primary text-gray-900 font-semibold py-3 px-4 disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition whitespace-nowrap"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin mr-2" />
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    <Mail size={16} className="mr-2" />
+                    Send Form
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </div>
 

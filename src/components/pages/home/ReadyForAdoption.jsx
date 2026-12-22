@@ -650,7 +650,7 @@ export default function AvailableForReservation() {
                             </>
                           )}
 
-                          {/* Make an enquiry */}
+                          {/* Show interest */}
                           <button
                             type="button"
                             onClick={() =>
@@ -662,7 +662,7 @@ export default function AvailableForReservation() {
                           >
                             <span className="inline-flex items-center justify-center gap-1.5">
                               <Heart size={14} />
-                              Make an enquiry
+                              Show interest
                             </span>
                           </button>
 
