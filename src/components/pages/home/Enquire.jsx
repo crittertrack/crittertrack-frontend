@@ -191,7 +191,7 @@ export default function Enquire() {
         ...(animalId ? { animalId } : {}),
         ...(animalId && animal
           ? { animalName: animal.name || '', animalGender: animal.gender || animal.sex || '' }
-          : {})
+          : {}),
         ...(formData.policyAgreements
           ? {
               adoptionProcess: formData.policyAgreements.adoptionProcess,
