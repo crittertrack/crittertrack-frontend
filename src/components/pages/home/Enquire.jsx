@@ -27,6 +27,14 @@ export default function Enquire() {
     email: '',
     phone: '',
     message: '',
+    contactPreference: '', // 'whatsapp' | 'email-only'
+    enclosureType: '',
+    existingMiceCount: '',
+    policyAgreements: {
+      adoptionProcess: false,
+      reservationPolicy: false,
+      notConfirmedReservation: false,
+    },
   });
 
   const [animal, setAnimal] = useState(null);
@@ -84,8 +92,23 @@ export default function Enquire() {
     event.preventDefault();
     setErrorMessage('');
 
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      setErrorMessage('Please fill in your name, email address and message.');
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.message.trim() ||
+      !formData.contactPreference
+    ) {
+      setErrorMessage('Please fill in all required fields.');
+      setSubmitStatus('error');
+      return;
+    }
+
+    if (
+      !formData.policyAgreements.adoptionProcess ||
+      !formData.policyAgreements.reservationPolicy ||
+      !formData.policyAgreements.notConfirmedReservation
+    ) {
+      setErrorMessage('Please agree to all policy acknowledgements.');
       setSubmitStatus('error');
       return;
     }
@@ -98,7 +121,17 @@ export default function Enquire() {
         email: formData.email.trim(),
         phone: formData.phone.trim(),
         message: formData.message.trim(),
+        contactPreference: formData.contactPreference,
+        enclosureType: formData.enclosureType,
+        existingMiceCount: formData.existingMiceCount,
         ...(animalId ? { animalId } : {}),
+        ...(formData.policyAgreements
+          ? {
+              adoptionProcess: formData.policyAgreements.adoptionProcess,
+              reservationPolicy: formData.policyAgreements.reservationPolicy,
+              notConfirmedReservation: formData.policyAgreements.notConfirmedReservation,
+            }
+          : {}),
       };
 
       await apiClient.post('/enquiries', payload);
@@ -248,6 +281,161 @@ export default function Enquire() {
               />
             </div>
 
+            {/* Contact preference */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
+                Contact preference <span className="text-red-500">*</span>
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="contactPreference"
+                    value="whatsapp"
+                    checked={formData.contactPreference === 'whatsapp'}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
+                    className="primary-radio"
+                  />
+                  WhatsApp preferred
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="contactPreference"
+                    value="email-only"
+                    checked={formData.contactPreference === 'email-only'}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
+                    className="primary-radio"
+                  />
+                  Email only – I absolutely do not want to be contacted through WhatsApp
+                </label>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                The email address must remain mandatory regardless of contact preference.
+              </p>
+            </div>
+
+            {/* Housing & existing mice */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
+                Type/size of enclosure <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                name="enclosureType"
+                value={formData.enclosureType}
+                onChange={(e) => setFormData((prev) => ({ ...prev, enclosureType: e.target.value }))}
+                required
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
+                placeholder="e.g. 20 gallon tank, 80cm x 40cm enclosure"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
+                Existing mice <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                name="existingMiceCount"
+                value={formData.existingMiceCount}
+                onChange={(e) => setFormData((prev) => ({ ...prev, existingMiceCount: e.target.value }))}
+                min="0"
+                required
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
+                placeholder="How many mice do you already have?"
+              />
+            </div>
+
+            {/* Policy acknowledgements */}
+            <div className="mb-4">
+              <p className="text-sm font-medium text-gray-700 dark:text-dark-text mb-2">
+                Mandatory policy acknowledgements
+              </p>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.policyAgreements.adoptionProcess}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        policyAgreements: {
+                          ...prev.policyAgreements,
+                          adoptionProcess: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="checkbox"
+                  />
+                  I have read and agree to the Adoption Process
+                  <a
+                    href="/adoption-policies"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline hover:text-primary/90 transition"
+                  >
+                    here
+                  </a>
+                </label>
+
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.policyAgreements.reservationPolicy}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        policyAgreements: {
+                          ...prev.policyAgreements,
+                          reservationPolicy: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="checkbox"
+                  />
+                  I have read and agree to the Reservation Policy
+                  <a
+                    href="/reservation-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline hover:text-primary/90 transition"
+                  >
+                    here
+                  </a>
+                </label>
+
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.policyAgreements.notConfirmedReservation}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        policyAgreements: {
+                          ...prev.policyAgreements,
+                          notConfirmedReservation: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="checkbox"
+                  />
+                  I understand that submitting this enquiry does not constitute a confirmed reservation
+                  <a
+                    href="/adoption-process"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline hover:text-primary/90 transition"
+                  >
+                    here
+                  </a>
+                </label>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                The submit button will remain disabled until all acknowledgements are checked.
+              </p>
+            </div>
+
             {/* Message */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
@@ -263,18 +451,6 @@ export default function Enquire() {
                 placeholder="Tell us a bit about yourself and what you are looking for..."
               />
             </div>
-
-            {/* Error message */}
-            {submitStatus === 'error' && errorMessage && (
-              <div className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 p-4">
-                <div className="flex items-start gap-2">
-                  <AlertCircle size={16} className="mt-0.5 text-red-500" />
-                  <p className="text-sm text-red-700 dark:text-red-400">
-                    {errorMessage}
-                  </p>
-                </div>
-              </div>
-            )}
 
             {/* Submit button */}
             <button
