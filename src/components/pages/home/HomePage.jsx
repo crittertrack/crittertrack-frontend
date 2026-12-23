@@ -34,6 +34,7 @@ import CareGuidelines from './CareGuidelines';
 import AdoptionPolicies from './AdoptionPolicies';
 import FAQ from './FAQ';
 import Contact from './Contact';
+import Iwanttobreed from './i-want-to-breed';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
 import apiClient from '../../../utils/apiClient';
@@ -110,6 +111,7 @@ const menuItems = [
       { label: 'Adoption policies', href: '/adoption-policies' },
       { label: 'Frequently asked questions', href: '/faq' },
       { label: 'Introducing mice', href: '/introducing-mice' },
+      { label: 'I want to breed', href: '/i-want-to-breed' },
     ],
   },
   {
@@ -141,6 +143,7 @@ const SubpageMap = {
   '/faq': FAQ,
   '/introducing-mice': IntroducingMice,
   '/contact': Contact,
+  '/i-want-to-breed': Iwanttobreed,
   // REMOVED: '/morningstar/animal': GeneralAnimalDetail - now handled by AppRoutes properly
 };
 

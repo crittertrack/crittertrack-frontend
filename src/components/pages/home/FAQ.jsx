@@ -18,21 +18,30 @@ export default function FAQ() {
       number: '01',
       title: 'Where is Mousery Morningstar located, and can I visit?',
       summary:
-        'Mousery Morningstar is located in Waddinxveen, South Holland. Visits for in-person selection are possible by prior request only.',
+        'Mousery Morningstar is located in Waddinxveen, South Holland. Visits depend on their purpose and must be arranged in advance.',
       content: (
         <>
           <p>
-            Mousery Morningstar is based in Waddinxveen, in the province of
-            South Holland, the Netherlands. The exact collection address is
-            provided when a collection appointment is arranged.
+             Mousery Morningstar is based in Waddinxveen, in the province of
+        South Holland, the Netherlands. The exact address is provided
+        when a collection appointment is arranged.
           </p>
           <p>
-            Visiting to meet or choose mice in person is not part of the
-            standard adoption process. Such visits are considered individually
-            and depend on availability, bookings, schedule and personal
-            circumstances. Please contact me beforehand to ask whether a visit
-            is possible.
+             Visiting to meet or choose mice in person before making a
+        reservation is not part of the standard adoption process.
+        Such visits are considered individually and are only possible
+        at my discretion, depending on availability, bookings, schedule
+        and personal circumstances.
           </p>
+          <p>
+        If you have already reserved mice, visiting them before their
+        collection date is generally possible by prior agreement.
+        Please contact me to arrange a suitable time.
+      </p>
+      <p>
+        Collection of reserved mice takes place at the same location
+        in Waddinxveen and is arranged by appointment.
+      </p>
         </>
       ),
     },
@@ -40,18 +49,33 @@ export default function FAQ() {
       number: '02',
       title: 'Can I choose specific mice or reserve them before they are old enough to leave?',
       summary:
-        'Yes. You can choose individual mice listed as available for reservation, including youngsters that are not yet old enough to leave.',
+        'Yes. You can choose individual mice listed as available, including youngsters that are not yet old enough to leave.',
       content: (
         <>
           <p>
-            Specific mice can be selected from the{' '}
-            <NavLink to="/available-mice" className="text-primary underline hover:text-primary/90">
-              Available Mice
-            </NavLink>{' '}
-            page. Mice are generally listed for reservation from around two to
-            four weeks of age. They normally leave from six weeks of age, though
-            exceptions may apply.
-          </p>
+  Specific mice can be selected from the{' '}
+  <NavLink
+    to="available-for-reservation"
+    className="text-primary underline hover:text-primary/90"
+  >
+    Available For Reservation
+  </NavLink>{' '}
+  and{' '}
+  <NavLink
+    to="/ready-for-adoption"
+    className="text-primary underline hover:text-primary/90"
+  >
+    Ready For Adoption
+  </NavLink>{' '}
+  sections. The first shows younger mice that are still growing up and can
+  be reserved in advance, while the second shows mice that are old enough
+  and ready to leave.
+</p>
+<p>
+  Mice are generally listed for reservation from around two to four weeks
+  of age. They normally leave from six weeks of age, though exceptions may
+  apply.
+</p>
           <p>
             A reservation is secured once it has been agreed and the required
             payment has been received. Please see the{' '}
@@ -67,7 +91,7 @@ export default function FAQ() {
       number: '03',
       title: 'How many mice do I need to adopt?',
       summary:
-        'For a new group, the minimum is three females. Males are placed individually and are not adopted for co-housing.',
+        'If you are starting a new group, I recommend adopting at least three females. Males are only placed individually and are not available for co-housing.',
       content: (
         <>
           <p>
@@ -149,17 +173,16 @@ export default function FAQ() {
             Cancellations are possible, but the 50% deposit is non-refundable.
           </p>
           <p>
-            I do not provide a separate written purchase contract. By placing
-            a reservation, you agree to the Mousery Morningstar Adoption
-            Policy and the applicable terms and conditions.
-          </p>
-          <p>
-            Please also read the{' '}
-            <NavLink to="/adoption-policy" className="text-primary underline hover:text-primary/90">
-              Adoption Policy
-            </NavLink>{' '}
-            for the reservation, payment and collection terms.
-          </p>
+  I do not provide a separate written purchase contract. By placing
+  a reservation, you agree to the{' '}
+  <NavLink
+    to="/adoption-policies"
+    className="text-primary underline hover:text-primary/90"
+  >
+    Adoption Policy
+  </NavLink>
+  {' '}and the applicable terms and conditions.
+</p>
         </>
       ),
     },
@@ -171,14 +194,24 @@ export default function FAQ() {
       content: (
         <>
           <p>
-            Males generally cost between €5 and €10, while females generally
-            cost between €10 and €20. The exact price is listed with each
-            individual mouse on the{' '}
-            <NavLink to="/available-mice" className="text-primary underline hover:text-primary/90">
-              Available Mice
-            </NavLink>{' '}
-            page.
-          </p>
+  Males generally cost between €5 and €10, while females generally
+  cost between €10 and €20. The exact price is listed with each
+  individual mouse on the{' '}
+  <NavLink
+    to="/available-mice"
+    className="text-primary underline hover:text-primary/90"
+  >
+    Available For Reservation
+  </NavLink>{' '}
+  and{' '}
+  <NavLink
+    to="/ready-for-adoption"
+    className="text-primary underline hover:text-primary/90"
+  >
+    Ready For Adoption
+  </NavLink>{' '}
+  pages.
+</p>
         </>
       ),
     },
@@ -186,15 +219,26 @@ export default function FAQ() {
       number: '07',
       title: 'Can I adopt mice for breeding?',
       summary:
-        'Some mice may be available for breeding. Please mention your plans when enquiring, as not every mouse is suitable for breeding.',
+        'Each mouse has a designated placement type: Pet Only, Breeder Only, or Pet & Breeder.',
       content: (
         <>
           <p>
-            Breeding homes are considered for selected mice. If you are
-            interested in breeding, please let me know before reserving so we
-            can discuss whether the particular mouse is suitable and whether
-            the placement is appropriate.
-          </p>
+        Each mouse's placement type is indicated on its individual listing.
+        Pet Only mice are not available for breeding, while Breeder Only
+        mice are available for breeding. Pet &amp; Breeder mice can be
+        adopted for either purpose.
+      </p>
+      <p>
+        For more information about breeding mice,
+        please see the{' '}
+        <NavLink
+          to="/i-want-to-breed"
+          className="text-primary underline hover:text-primary/90"
+        >
+          Breeding Information
+        </NavLink>{' '}
+        page.
+      </p>
         </>
       ),
     },
@@ -216,7 +260,7 @@ export default function FAQ() {
             A claim can only be considered where there is demonstrable evidence
             that the cause of death was a defect originating from the mousery
             or a genetic predisposition. The full terms are set out in the{' '}
-            <NavLink to="/adoption-policy" className="text-primary underline hover:text-primary/90">
+            <NavLink to="/adoption-policies" className="text-primary underline hover:text-primary/90">
               Adoption Policy
             </NavLink>.
           </p>
@@ -255,11 +299,17 @@ export default function FAQ() {
       content: (
         <>
           <p>
-            Pedigrees are available upon request. If you use CritterTrack, I
-            can transfer the animal's records to you so that we can both keep
-            track of its history and lineage. Using CritterTrack is entirely
-            optional.
-          </p>
+  Pedigrees are available upon request. If you use{' '}
+  <NavLink
+    to="/crittertrack"
+    className="text-primary underline hover:text-primary/90"
+  >
+    CritterTrack
+  </NavLink>
+  , I can transfer the animal's records to you so that we can both keep
+  track of its history and lineage. Using CritterTrack is entirely
+  optional.
+</p>
           <p>
             I also appreciate being informed of ownership changes so I can
             keep my records and lineage information up to date.
