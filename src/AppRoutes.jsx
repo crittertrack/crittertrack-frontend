@@ -61,6 +61,18 @@ const EnquirePage = lazy(() => import('./components/pages/home/Enquire'));
 const IntroducingMice = lazy(() => import('./components/pages/home/IntroducingMice'));
 const SummaryBreedingPage = lazy(() => import('./components/pages/home/SummaryGuide'));
 
+// Morningstar public home pages (lazy-loaded) — hostname gated in the routes below
+const ExperienceAndMentorshipPage = lazy(() => import('./components/pages/ExperienceAndMentorship'));
+const SpaceHousingAndEquipmentPage = lazy(() => import('./components/pages/SpaceHousingAndEquipment'));
+const GeneticsAndInheritancePage = lazy(() => import('./components/pages/GeneticsAndInheritance'));
+const SelectingBreedingMicePage = lazy(() => import('./components/pages/SelectingBreedingMice'));
+const HealthVeterinaryCareAndWelfarePage = lazy(() => import('./components/pages/HealthVeterinaryCareAndWelfare'));
+const QuarantineBiosecurityPage = lazy(() => import('./components/pages/QuarantineBiosecurity'));
+const PregnancyBirthAndLitterCarePage = lazy(() => import('./components/pages/PregnancyBirthAndLitterCare'));
+const FinancesAndBudgetingPage = lazy(() => import('./components/pages/FinancesAndBudgeting'));
+const OffspringSurplusMalesAndPlacementPage = lazy(() => import('./components/pages/OffspringSurplusMalesAndPlacement'));
+const RecordsTimeAndLongTermCommitmentPage = lazy(() => import('./components/pages/RecordsTimeAndLongTermCommitment'));
+
 
 // New Contact pages for refactor
 const ContactsListPage = lazy(() => import('./components/Contacts/ContactsListPage'));

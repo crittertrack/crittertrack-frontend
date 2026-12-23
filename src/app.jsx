@@ -97,16 +97,16 @@ const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/Adoption
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
 const ContactPage = lazy(() => import('./components/pages/home/Contact'));
 const SummaryBreedingPage = lazy(() => import('./components/pages/home/SummaryGuide.jsx'));
-const ExperienceAndMentorshipPage = lazy(() => import('./components/pages/home/ExperienceAndMentorship.jsx'));
-const SpaceHousingAndEquipmentPage = lazy(() => import('./components/pages/home/FinancesAndBudgeting.jsx'));
-const GeneticsAndInheritancePage = lazy(() => import('./components/pages/home/GeneticsAndInheritance.jsx'));
-const SelectingBreedingMicePage = lazy(() => import('./components/pages/home/HealthVeterinaryCareAndWelfare.jsx'));
-const HealthVeterinaryCareAndWelfarePage = lazy(() => import('./components/pages/home/OffspringSurplusMalesAndPlacement.jsx'));
-const QuarantineBiosecurityPage = lazy(() => import('./components/pages/home/PregnancyBirthAndLitterCare.jsx'));
-const PregnancyBirthAndLitterCarePage = lazy(() => import('./components/pages/home/QuarantineBiosecurity.jsx'));
-const FinancesAndBudgetingPage = lazy(() => import('./components/pages/home/RecordsTimeAndLongTermCommitment.jsx'));
-const OffspringSurplusMalesAndPlacementPage = lazy(() => import('./components/pages/home/RecordsTimeAndLongTermCommitment.jsx'));
-const RecordsTimeAndLongTermCommitmentPage = lazy(() => import('./components/pages/home/SpaceHousingAndEquipment.jsx'));
+const ExperienceAndMentorshipPage = lazy(() => import('./components/pages/ExperienceAndMentorship'));
+const SpaceHousingAndEquipmentPage = lazy(() => import('./components/pages/SpaceHousingAndEquipment'));
+const GeneticsAndInheritancePage = lazy(() => import('./components/pages/GeneticsAndInheritance'));
+const SelectingBreedingMicePage = lazy(() => import('./components/pages/SelectingBreedingMice'));
+const HealthVeterinaryCareAndWelfarePage = lazy(() => import('./components/pages/HealthVeterinaryCareAndWelfare'));
+const QuarantineBiosecurityPage = lazy(() => import('./components/pages/QuarantineBiosecurity'));
+const PregnancyBirthAndLitterCarePage = lazy(() => import('./components/pages/PregnancyBirthAndLitterCare'));
+const FinancesAndBudgetingPage = lazy(() => import('./components/pages/FinancesAndBudgeting'));
+const OffspringSurplusMalesAndPlacementPage = lazy(() => import('./components/pages/OffspringSurplusMalesAndPlacement'));
+const RecordsTimeAndLongTermCommitmentPage = lazy(() => import('./components/pages/RecordsTimeAndLongTermCommitment'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
