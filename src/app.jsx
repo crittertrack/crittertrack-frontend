@@ -2944,7 +2944,7 @@ const AppRouter = () => {
                         <Route path="/selecting-breeding-mice" element={<SelectingBreedingMicePage />} />
                         <Route path="/health-and-welfare" element={<HealthVeterinaryCareAndWelfarePage />} />
                         <Route path="/quarantine-and-biosecurity" element={<QuarantineBiosecurityPage />} />
-                        <Route path="/pregnancy-birth-and-litter-car" element={<PregnancyBirthAndLitterCarePage />} />
+                        <Route path="/pregnancy-birth-and-litter-care" element={<PregnancyBirthAndLitterCarePage />} />
                         <Route path="/finances" element={<FinancesAndBudgetingPage />} />
                         <Route path="/offspring-and-placement" element={<OffspringSurplusMalesAndPlacementPage />} />
                         <Route path="/time-records-and-commitment" element={<RecordsTimeAndLongTermCommitmentPage />} />

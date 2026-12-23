@@ -6,7 +6,7 @@ const guideSections = [
   {
     title: 'Plan for every outcome',
     paragraphs: [
-      'Some youngsters may be suitable for pet homes, some may be kept for your own programme and some may need another destination. A reservation or enquiry is not a guarantee that an animal will leave your care.',
+      'Some youngsters may be suitable for pet homes, some may be kept for your own program and some may need another destination. A reservation or enquiry is not a guarantee that an animal will leave your care.',
       'Do not assume every pup will be suitable for a pet home, that every enquiry will turn into a placement or that a rescue will take animals you deliberately bred. If a placement falls through, the responsibility remains yours.'
     ]
   },

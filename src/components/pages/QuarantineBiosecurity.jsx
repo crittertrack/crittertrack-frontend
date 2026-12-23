@@ -32,12 +32,12 @@ const guideSections = [
     ]
   },
   {
-    title: 'Preventative treatment and veterinary advice',
-    paragraphs: [
-      'Preventative parasite measures should be based on the animals, local risks and veterinary advice. I use a veterinarian-prescribed ivermectin preparation as part of my own protocol because of the exposure risks in my situation. That does not mean the same product or routine is right for every mousery.',
-      'Do not copy a medication schedule or dose from another breeder. Discuss the appropriate product and use with your own veterinarian.'
-    ]
-  }
+  title: 'Preventative treatment and veterinary advice',
+  paragraphs: [
+    'I strongly recommend that every mouse entering or leaving your mousery receives preventative parasite treatment. This includes new arrivals, returning mice and animals going to another home. Parasites can be introduced or spread without obvious symptoms, so I would not rely on visual checks alone. Treating animals consistently helps reduce the risk of bringing parasites into your mousery or passing them on to others.',
+    'In my own mousery, I use a veterinarian-prescribed ivermectin preparation as part of this protocol. The choice of product, application and treatment schedule should be discussed with your veterinarian. Do not copy medication doses or schedules from another breeder, as these need to be appropriate for the individual animals.'
+  ]
+}
 ];
 
 export default function QuarantineBiosecurity() {

@@ -42,7 +42,7 @@ const guideSections = [
   {
     title: 'Make breeding fit your life',
     paragraphs: [
-      'A breeding programme needs to fit around the time, space and resources you actually have. That may mean planning fewer pairings, keeping fewer breeding animals or taking a break between litters.',
+      'A breeding program needs to fit around the time, space and resources you actually have. That may mean planning fewer pairings, keeping fewer breeding animals or taking a break between litters.',
       'You can pause. You can decide that an individual mouse should not be bred. You can stop using a line or stop breeding altogether. Having already started is not a reason to keep producing litters if your circumstances or the animals\' welfare say otherwise.'
     ]
   },

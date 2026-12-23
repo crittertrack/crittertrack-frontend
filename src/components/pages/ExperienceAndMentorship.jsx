@@ -73,7 +73,7 @@ export default function ExperienceAndMentorship() {
             </p>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              I would not recommend starting a breeding programme while you are still learning the basics of keeping mice. Breeding adds another layer of responsibility, and it is much easier to deal with that when everyday care and mouse behaviour are already familiar to you.
+              I would not recommend starting a breeding program while you are still learning the basics of keeping mice. Breeding adds another layer of responsibility, and it is much easier to deal with that when everyday care and mouse behaviour are already familiar to you.
             </p>
           </header>
 
