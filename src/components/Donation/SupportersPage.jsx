@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Heart, Loader2, Gem, Flame } from 'lucide-react';
+import { resolveSupporterNames, isCTUID } from '../../utils/supporterUtils';
 
 // Public "credits" list of Ko-fi supporters who chose to be shown publicly, driven by the
 // backend's /kofi/supporters endpoint (see crittertrack-pedigree/routes/kofiRoutes.js).
@@ -26,6 +27,9 @@ const SupportersPage = () => {
       },
     ];
     const [supporters, setSupporters] = useState([]);
+    // Resolved display names keyed by supporter index. CTUIDs without a breederName
+    // are looked up against the public profile so the breeder name shows instead.
+    const [supporterDisplayNames, setSupporterDisplayNames] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -37,11 +41,21 @@ const SupportersPage = () => {
                 // Combine hardcoded supporters with fetched ones, limit to 5 total
                 const combined = [...hardcodedSupporters, ...list].slice(0, 5);
                 setSupporters(combined);
+                // Resolve any CTUIDs to their breeder name via the public profile.
+                const names = await resolveSupporterNames(combined);
+                const nameMap = {};
+                names.forEach((name, index) => { nameMap[index] = name; });
+                setSupporterDisplayNames(nameMap);
             } catch (err) {
                 console.error('Failed to fetch supporters:', err);
                 // Fall back to hardcoded supporters if API fails
-                setSupporters(hardcodedSupporters.slice(0, 5));
+                const fallback = hardcodedSupporters.slice(0, 5);
+                setSupporters(fallback);
                 setError(t('misc.failedToLoadSupportersPlease'));
+                const names = await resolveSupporterNames(fallback);
+                const nameMap = {};
+                names.forEach((name, index) => { nameMap[index] = name; });
+                setSupporterDisplayNames(nameMap);
             } finally {
                 setLoading(false);
             }
@@ -84,28 +98,37 @@ const SupportersPage = () => {
 
             {!loading && !error && supporters.length > 0 && (
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {supporters.map((supporter, index) => (
-                        <li
-                            key={index}
-                            className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-dark-border bg-gray-50 dark:bg-dark-surface"
-                        >
-                            {supporter.isSubscription ? (
-                                <span className="bg-gradient-to-r from-blue-400 to-pink-500 p-1.5 rounded-full flex-shrink-0">
-                                    <Gem size={14} className="text-white" />
-                                </span>
-                            ) : (
-                                <span className="bg-gradient-to-r from-green-400 to-blue-500 p-1.5 rounded-full flex-shrink-0">
-                                    <Flame size={14} className="text-white" />
-                                </span>
-                            )}
-                            <div className="min-w-0">
-                                <p className="font-semibold text-gray-800 dark:text-dark-text truncate">{supporter.name}</p>
-                                <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                    {supporter.isSubscription ? (supporter.tierName || t('misc.monthlySupporter')) : t('misc.oneTimeDonation')}
-                                </p>
-                            </div>
-                        </li>
-                    ))}
+                    {supporters.map((supporter, index) => {
+                        // Prefer the CTUID->breederName resolution (fetched from the public profile).
+                        // Fall back to a synchronous computation before the async lookup finishes.
+                        const displayName =
+                            supporterDisplayNames[index] ??
+                            (isCTUID(supporter.name) && supporter.breederName
+                                ? supporter.breederName
+                                : supporter.name || '');
+                        return (
+                            <li
+                                key={index}
+                                className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-dark-border bg-gray-50 dark:bg-dark-surface"
+                            >
+                                {supporter.isSubscription ? (
+                                    <span className="bg-gradient-to-r from-blue-400 to-pink-500 p-1.5 rounded-full flex-shrink-0">
+                                        <Gem size={14} className="text-white" />
+                                    </span>
+                                ) : (
+                                    <span className="bg-gradient-to-r from-green-400 to-blue-500 p-1.5 rounded-full flex-shrink-0">
+                                        <Flame size={14} className="text-white" />
+                                    </span>
+                                )}
+                                <div className="min-w-0">
+                                    <p className="font-semibold text-gray-800 dark:text-dark-text truncate">{displayName}</p>
+                                    <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
+                                        {supporter.isSubscription ? (supporter.tierName || t('misc.monthlySupporter')) : t('misc.oneTimeDonation')}
+                                    </p>
+                                </div>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
 

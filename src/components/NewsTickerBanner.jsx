@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { useNavigate } from 'react-router-dom';
+import { resolveSupporterNames, isCTUID } from '../utils/supporterUtils';
 import { Rss, BarChart2, Info, Heart, AlertTriangle, BookOpen, ClipboardList, Users, Gem, Flame } from 'lucide-react';
 import './NewsTickerBanner.css';
 
@@ -27,6 +28,9 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
     },
   ];
   const [supporters, setSupporters] = useState([]);
+  // Resolved display names keyed by supporter index. CTUIDs without a breederName
+  // are looked up against the public profile so the breeder name shows instead.
+  const [supporterDisplayNames, setSupporterDisplayNames] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -72,10 +76,20 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
         // Combine hardcoded supporters with fetched ones, limit to 5 total
         const combined = [...hardcodedSupporters, ...list].slice(0, 5);
         setSupporters(combined);
+        // Resolve any CTUIDs to their breeder name via the public profile.
+        const names = await resolveSupporterNames(combined);
+        const nameMap = {};
+        names.forEach((name, index) => { nameMap[index] = name; });
+        setSupporterDisplayNames(nameMap);
       } catch (err) {
         console.error('Failed to fetch supporters for ticker:', err);
         // Fall back to hardcoded supporters if API fails
-        setSupporters(hardcodedSupporters.slice(0, 5));
+        const fallback = hardcodedSupporters.slice(0, 5);
+        setSupporters(fallback);
+        const names = await resolveSupporterNames(fallback);
+        const nameMap = {};
+        names.forEach((name, index) => { nameMap[index] = name; });
+        setSupporterDisplayNames(nameMap);
       }
     };
     fetchSupporters();
@@ -156,12 +170,14 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
           </span>
         ))}
         {supporters.map((supporter, index) => {
-            // Determine the display name - check for CTU ID format and use breeder name if available
-            // CTU IDs can be with or without dash (e.g., CTU36 or CTU41)
-            const isCTUID = /^CTU/i.test(supporter.name || '');
-            const displayName = isCTUID && supporter.breederName
-                ? supporter.breederName
-                : supporter.name || '';
+            // Prefer the CTUID->breederName resolution (fetched from the public profile).
+            // Fall back to a synchronous computation for supporters resolved before the
+            // async lookup finishes, or non-CTUID names carried over from the cache.
+            const displayName =
+                supporterDisplayNames[index] ??
+                (isCTUID(supporter.name) && supporter.breederName
+                    ? supporter.breederName
+                    : supporter.name || '');
 
             return (
               <span key={`supporter-${index}`} className="inline-flex items-center px-4 font-semibold">
