@@ -7,7 +7,7 @@ const sections = [
   {
     number: '01',
     title: 'Experience & Mentorship',
-    link: '/breeding/experience-and-mentorship',
+    link: '/experience-and-mentorship',
     intro: 'I would not recommend starting a breeding program before you have some experience keeping mice.',
     paragraphs: [
       'Personally, I recommend at least one year of hands-on experience. Get to know your mice, learn their behaviour and get comfortable with their everyday care first. Having an experienced breeder you can ask for advice is also something I would strongly recommend. You do not have to figure everything out on your own.'
@@ -16,7 +16,7 @@ const sections = [
   {
     number: '02',
     title: 'Space, Housing & Equipment',
-    link: '/breeding/space-housing-and-equipment',
+    link: '/space-housing-and-equipment',
     intro: 'You will need more space than you might initially expect.',
     paragraphs: [
       'Think beyond the enclosures for your breeding males and females. You also need somewhere for mothers and their litters, growing youngsters, quarantine and mice that cannot be placed straight away. It is easy to plan for the animals you intend to breed, but you also need room for everything that comes afterwards.'
@@ -25,7 +25,7 @@ const sections = [
   {
     number: '03',
     title: 'Genetics & Inheritance',
-    link: '/breeding/genetics-and-inheritance',
+    link: '/genetics-and-inheritance',
     intro: 'You do not need to know everything about mouse genetics before you start, but you should know what you are working with.',
     paragraphs: [
       'Start with the basics of dominant and recessive inheritance, hidden genes and carriers. Not every gene a mouse carries is visible in its appearance, and that can make a big difference to the offspring. Take the time to research the colours and traits you want to work with, including combinations that can cause health problems. It is also worth learning what inbreeding, linebreeding and outcrossing actually mean.'
@@ -34,7 +34,7 @@ const sections = [
   {
     number: '04',
     title: 'Selecting Breeding Mice',
-    link: '/breeding/selecting-breeding-mice',
+    link: '/selecting-breeding-mice',
     intro: 'There is a lot more to choosing breeding mice than picking the colours you like.',
     paragraphs: [
       'Look at the whole mouse. Health, temperament, body structure, condition, age and family history all matter. A beautiful mouse is not automatically a good breeding mouse, and there are things I would not want to pass on to another generation. Also keep in mind that a young mouse can change quite a bit as it matures.'
@@ -43,7 +43,7 @@ const sections = [
   {
     number: '05',
     title: 'Health & Welfare',
-    link: '/breeding/health-and-welfare',
+    link: '/health-and-welfare',
     intro: 'Not everything will go according to plan, and you need to be prepared for that too.',
     paragraphs: [
       'Mice are very good at hiding when something is wrong. By the time you notice obvious symptoms, a problem may already have progressed quite far. Make sure you know where to go for veterinary help and have money set aside for unexpected costs. You should also think about what you would do when a mouse is suffering and recovery is no longer realistic. Humane euthanasia is sometimes part of responsible animal keeping.'
@@ -52,7 +52,7 @@ const sections = [
   {
     number: '06',
     title: 'Quarantine & Biosecurity',
-    link: '/breeding/quarantine-and-biosecurity',
+    link: '/quarantine-and-biosecurity',
     intro: 'Every new mouse you bring into your mousery comes with a risk of bringing something else along.',
     paragraphs: [
       'I recommend quarantining new arrivals for two weeks in a separate enclosure, preferably not directly next to or within reach of your other enclosures. Think about your daily routine too: take care of your established mice first, wash your hands and leave quarantine animals until last. Good hygiene and a sensible routine can help reduce the risk of spreading illness and parasites.'
@@ -61,7 +61,7 @@ const sections = [
   {
     number: '07',
     title: 'Pregnancy, Birth & Litter Care',
-    link: '/breeding/pregnancy-birth-and-litter-care',
+    link: '/pregnancy-birth-and-litter-care',
     intro: 'Having a litter is only one part of breeding. What happens before and after the birth matters just as much.',
     paragraphs: [
       'You need to know how to prepare a suitable maternity enclosure, what to look for during pregnancy and how to check that both mother and pups are doing well. As the youngsters grow, there is more to manage: litter checks, sexing, weaning and eventually separating males and females. It helps to know what to expect before you have your first litter.'
@@ -70,7 +70,7 @@ const sections = [
   {
     number: '08',
     title: 'Finances',
-    link: '/breeding/finances',
+    link: '/finances',
     intro: 'Do not base your budget on how many mice you think you will sell or rehome.',
     paragraphs: [
       'I think the most important question to ask yourself is whether you could afford to keep every mouse you produce. Not just for a few weeks, but for the rest of its life if necessary. That means housing, food, bedding, enrichment and veterinary costs, including unexpected ones. If the money only works when every mouse finds a home, your budget is not realistic.'
@@ -79,7 +79,7 @@ const sections = [
   {
     number: '09',
     title: 'Planning for Offspring & Placement',
-    link: '/breeding/offspring-and-placement',
+    link: '/offspring-and-placement',
     intro: 'Before pairing two mice, think about where their offspring could end up.',
     paragraphs: [
       'Not every youngster will find a pet home, and I would especially plan ahead for surplus males. Do not assume that you will be able to place all of them. Have a reliable alternative in mind before you start breeding, and make sure you have enough space to keep mice when plans fall through. A rescue should not be your backup plan for offspring you deliberately produce.'
@@ -88,7 +88,7 @@ const sections = [
   {
     number: '10',
     title: 'Time, Records & Long-term Commitment',
-    link: '/breeding/time-records-and-commitment',
+    link: '/time-records-and-commitment',
     intro: 'Breeding takes time, and that does not stop once a litter has been born.',
     paragraphs: [
       'Besides the usual daily care, you will be keeping track of pairings, pregnancies, litters, parentage, health and development. You will need to check youngsters, separate groups and plan what happens next. There is also the time spent researching, keeping records and making decisions about future pairings. Think about your normal routine, but also about holidays, busy periods and the occasional situation you did not plan for.'

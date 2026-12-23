@@ -2928,6 +2928,16 @@ const AppRouter = () => {
                         <Route path="/introducing-mice" element={<HomePage />} />
                         <Route path="/enquire" element={<EnquirePage />} />
                         <Route path="/summary-guide" element={<SummaryBreedingPage />} />
+                        <Route path="/experience-and-mentorship" element={<ExperienceAndMentorshipPage />} />
+                        <Route path="/space-housing-and-equipment" element={<SpaceHousingAndEquipmentPage />} />
+                        <Route path="/genetics-and-inheritance" element={<GeneticsAndInheritance />} />
+                        <Route path="/selecting-breeding-mice" element={<SelectingBreedingMicePage />} />
+                        <Route path="/health-and-welfare" element={<HealthVeterinaryCareAndWelfarePage />} />
+                        <Route path="/quarantine-and-biosecurity" element={<QuarantineBiosecurityPage />} />
+                        <Route path="/pregnancy-birth-and-litter-car" element={<PregnancyBirthAndLitterCarePage />} />
+                        <Route path="/finances" element={<FinancesAndBudgetingPage />} />
+                        <Route path="/offspring-and-placement" element={<OffspringSurplusMalesAndPlacementPage />} />
+                        <Route path="/time-records-and-commitment" element={<RecordsTimeAndLongTermCommitmentPage />} />
                         {/* Morningstar animal detail routes — pass auth state/actions so that
                             login success can persist and navigate to /breeding-admin. */}
                         <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />

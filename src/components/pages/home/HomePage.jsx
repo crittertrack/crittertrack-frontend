@@ -119,6 +119,16 @@ const menuItems = [
     icon: <Shield size={16} />,
     children: [
       { label: 'Summary Guide', href: '/summary-guide' },
+      { label: 'Experience & Mentorship', href: '/experience-and-mentorship' },
+      { label: 'Space, Housing & Equipment', href: '/space-housing-and-equipment' },
+      { label: 'Genetics & Inheritance', href: '/genetics-and-inheritance' },
+      { label: 'Selecting Breeding Mice', href: '/selecting-breeding-mice' },
+      { label: 'Health & Welfare', href: '/health-and-welfare' },
+      { label: 'Quarantine & Biosecurity', href: '/quarantine-and-biosecurity' },
+      { label: 'Pregnancy, Birth & Litter Care', href: '/pregnancy-birth-and-litter-care' },
+      { label: 'Finances', href: '/finances' },
+      { label: 'Planning for Offspring & Placement', href: '/offspring-and-placement' },
+      { label: 'Time, Records & Long-term Commitment', href: '/time-records-and-commitment' },
     ],
   },
   {

@@ -7,6 +7,24 @@ import { Heart, Loader2, Gem, Flame } from 'lucide-react';
 // backend's /kofi/supporters endpoint (see crittertrack-pedigree/routes/kofiRoutes.js).
 const SupportersPage = () => {
     const { t } = useTranslation();
+    // Hardcoded supporters for display when no Ko-fi account or for testing
+    // CTU41 has a breederName that will be displayed instead of the CTU ID
+    // Loki is a subscriber with Gentle Supporter tier (🌱 = sprout icon for this tier)
+    // Note: gems/flame icons are for usernames, not supporter tiers - this tier uses 🌱
+    const hardcodedSupporters = [
+      {
+        isSubscription: true,
+        name: 'Loki',
+        tierName: '🌱 Gentle Supporter',
+        breederName: 'Loki',
+      },
+      {
+        isSubscription: true,
+        name: 'Cornucopia Crittery',
+        tierName: '🌱 Gentle Supporter',
+        breederName: 'Cornucopia Crittery',
+      },
+    ];
     const [supporters, setSupporters] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -15,9 +33,14 @@ const SupportersPage = () => {
         const fetchSupporters = async () => {
             try {
                 const response = await apiClient.get('/kofi/supporters');
-                setSupporters(Array.isArray(response.data) ? response.data : []);
+                const list = Array.isArray(response.data) ? response.data : [];
+                // Combine hardcoded supporters with fetched ones, limit to 5 total
+                const combined = [...hardcodedSupporters, ...list].slice(0, 5);
+                setSupporters(combined);
             } catch (err) {
                 console.error('Failed to fetch supporters:', err);
+                // Fall back to hardcoded supporters if API fails
+                setSupporters(hardcodedSupporters.slice(0, 5));
                 setError(t('misc.failedToLoadSupportersPlease'));
             } finally {
                 setLoading(false);

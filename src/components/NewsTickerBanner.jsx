@@ -8,6 +8,24 @@ import './NewsTickerBanner.css';
 const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenBetaSurvey }) => {
     const { t } = useTranslation();
   const [news, setNews] = useState([]);
+  // Hardcoded supporters for display when no Ko-fi account or for testing
+  // CTU41 has a breederName that will be displayed instead of the CTU ID
+  // Loki is a subscriber with Gentle Supporter tier (🌱 = sprout icon for this tier)
+  // Note: gems/flame icons are for usernames, not supporter tiers - this tier uses 🌱
+  const hardcodedSupporters = [
+    {
+      isSubscription: true,
+      name: 'Loki',
+      tierName: '🌱 Gentle Supporter',
+      breederName: 'Loki',
+    },
+    {
+      isSubscription: true,
+      name: 'Cornucopia Crittery',
+      tierName: '🌱 Gentle Supporter',
+      breederName: 'Cornucopia Crittery',
+    },
+  ];
   const [supporters, setSupporters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -51,9 +69,13 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
       try {
         const response = await apiClient.get(`/kofi/supporters`);
         const list = Array.isArray(response.data) ? response.data : [];
-        setSupporters(list.slice(0, 5));
+        // Combine hardcoded supporters with fetched ones, limit to 5 total
+        const combined = [...hardcodedSupporters, ...list].slice(0, 5);
+        setSupporters(combined);
       } catch (err) {
         console.error('Failed to fetch supporters for ticker:', err);
+        // Fall back to hardcoded supporters if API fails
+        setSupporters(hardcodedSupporters.slice(0, 5));
       }
     };
     fetchSupporters();
@@ -133,27 +155,36 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
             {(index < news.length - 1 || supporters.length > 0) && <span className="mx-4">|</span>}
           </span>
         ))}
-        {supporters.map((supporter, index) => (
-          <span key={`supporter-${index}`} className="inline-flex items-center px-4 font-semibold">
-            <button
-              onClick={() => navigate('/supporters')}
-              className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center"
-            >
-              {supporter.isSubscription ? (
-                <>
-                  <Gem size={14} className="inline-block mr-1.5 text-cyan-300 flex-shrink-0" />
-                  Thank you, {supporter.name}, for being a {supporter.tierName || 'Monthly Supporter'}!
-                </>
-              ) : (
-                <>
-                  <Flame size={14} className="inline-block mr-1.5 text-orange-300 flex-shrink-0" />
-                  Thank you, {supporter.name}, for supporting CritterTrack!
-                </>
-              )}
-            </button>
-            <span className="mx-4">|</span>
-          </span>
-        ))}
+        {supporters.map((supporter, index) => {
+            // Determine the display name - check for CTU ID format and use breeder name if available
+            // CTU IDs can be with or without dash (e.g., CTU36 or CTU41)
+            const isCTUID = /^CTU/i.test(supporter.name || '');
+            const displayName = isCTUID && supporter.breederName
+                ? supporter.breederName
+                : supporter.name || '';
+
+            return (
+              <span key={`supporter-${index}`} className="inline-flex items-center px-4 font-semibold">
+                <button
+                  onClick={() => navigate('/supporters')}
+                  className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center"
+                >
+                  {supporter.isSubscription ? (
+                    <>
+                      <Gem size={14} className="inline-block mr-1.5 text-cyan-300 flex-shrink-0" />
+                      Thank you, {displayName}, for being a {supporter.tierName || 'Monthly Supporter'}!
+                    </>
+                  ) : (
+                    <>
+                      <Flame size={14} className="inline-block mr-1.5 text-orange-300 flex-shrink-0" />
+                      Thank you, {displayName}, for supporting CritterTrack!
+                    </>
+                  )}
+                </button>
+                <span className="mx-4">|</span>
+              </span>
+            );
+          })}
         {supporters.length > 0 && (
           <span className="inline-flex items-center px-4 font-semibold">
             <button
