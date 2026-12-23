@@ -14,7 +14,6 @@ import {
   Mail,
 } from 'lucide-react';
 
-import Iwanttobreed from './iwanttobreed';
 import AboutMe from './AboutMe';
 import AdoptionProcess from './AdoptionProcess';
 import IntroducingMice from './IntroducingMice';
