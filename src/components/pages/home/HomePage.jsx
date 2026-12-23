@@ -14,6 +14,7 @@ import {
   Mail,
 } from 'lucide-react';
 
+import Iwanttobreed from './iwanttobreed';
 import AboutMe from './AboutMe';
 import AdoptionProcess from './AdoptionProcess';
 import IntroducingMice from './IntroducingMice';
@@ -34,7 +35,6 @@ import CareGuidelines from './CareGuidelines';
 import AdoptionPolicies from './AdoptionPolicies';
 import FAQ from './FAQ';
 import Contact from './Contact';
-import Iwanttobreed from './i-want-to-breed';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
 import apiClient from '../../../utils/apiClient';
