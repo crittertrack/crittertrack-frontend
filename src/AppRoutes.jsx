@@ -59,7 +59,7 @@ const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
 const ContactPage = lazy(() => import('./components/pages/home/Contact'));
 const EnquirePage = lazy(() => import('./components/pages/home/Enquire'));
 const IntroducingMice = lazy(() => import('./components/pages/home/IntroducingMice'));
-const IwantToBreedPage = lazy(() => import('./components/pages/home/IwantToBreed'));
+const SummaryBreedingPage = lazy(() => import('./components/pages/home/SummaryGuide'));
 
 
 // New Contact pages for refactor
@@ -817,7 +817,7 @@ export function AppRoutes({
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/enquire" element={<EnquirePage />} />
           <Route path="/introducing-mice" element={<HomePage />} />
-          <Route path="/i-want-to-breed" element={<IwantToBreedPage />} />
+          <Route path="/summary-guide" element={<SummaryBreedingPage />} />
         </>
       )}
       

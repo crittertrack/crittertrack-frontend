@@ -110,7 +110,15 @@ const menuItems = [
       { label: 'Adoption policies', href: '/adoption-policies' },
       { label: 'Frequently asked questions', href: '/faq' },
       { label: 'Introducing mice', href: '/introducing-mice' },
-      { label: 'I want to breed', href: '/i-want-to-breed' },
+    ],
+  },
+  {
+    id: 'Breeding',
+    label: 'Guide to Breeding',
+    href: '#',
+    icon: <Shield size={16} />,
+    children: [
+      { label: 'Summary Guide', href: '/summary-guide' },
     ],
   },
   {

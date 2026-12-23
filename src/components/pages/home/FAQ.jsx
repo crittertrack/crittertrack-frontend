@@ -232,7 +232,7 @@ export default function FAQ() {
         For more information about breeding mice,
         please see the{' '}
         <NavLink
-          to="/i-want-to-breed"
+          to="/summary-guide"
           className="text-primary underline hover:text-primary/90"
         >
           Breeding Information
