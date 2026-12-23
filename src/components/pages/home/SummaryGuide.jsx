@@ -154,12 +154,8 @@ export default function IwantToBreed() {
 
         <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
           <header className="mb-8">
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-black mb-3">
-              Mousery Morningstar
-            </p>
-
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-4">
-              I Want to Breed
+              Guide to Breeding
             </h1>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">
@@ -171,7 +167,7 @@ export default function IwantToBreed() {
             </p>
           </header>
 
-          <div className="rounded-lg bg-accent dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 p-5 mb-8">
+          <div className="rounded-lg bg-primary dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 p-5 mb-8">
             <h2 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-3">
               What do you need to get started?
             </h2>
@@ -181,7 +177,7 @@ export default function IwantToBreed() {
                 <li key={section.number}>
                   <a
                     href={`#section-${section.number}`}
-                    className="text-black dark:text-white hover:text-primary dark:hover:text-primary hover:underline transition-colors"
+                    className="text-black dark:text-white hover:text-accent dark:hover:text-accent hover:underline transition-colors"
                   >
                     <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 mr-2">
                       {section.number}

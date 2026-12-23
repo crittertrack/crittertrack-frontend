@@ -4263,12 +4263,14 @@ const AnimalFormModalV2 = ({
                                                         placeholder={t('animalForm.notesPlaceholder')} />
                                                 </div>
                                                 )}
-                                            <div className="md:col-span-3">
-                                                <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.about')}</label>
-                                                <textarea name="about" value={formData.about} onChange={handleChange} rows="3"
-                                                    className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
-                                                    placeholder={t('animalForm.notesPlaceholder')} />
+                                            {canSeeProjects && (
+                                                <div className="md:col-span-3">
+                                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.about')}</label>
+                                                    <textarea name="about" value={formData.about} onChange={handleChange} rows="3"
+                                                        className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary"
+                                                        placeholder={t('animalForm.notesPlaceholder')} />
                                                 </div>
+                                            )}
                                             </div>
                                         )}
                                     </div>
