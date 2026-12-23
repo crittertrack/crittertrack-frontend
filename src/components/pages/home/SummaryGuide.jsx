@@ -8,90 +8,90 @@ const sections = [
     number: '01',
     title: 'Experience & Mentorship',
     link: '/breeding/experience-and-mentorship',
-    intro: 'Breeding should build on experience, not be the way you learn the basics of mouse keeping.',
+    intro: 'I would not recommend starting a breeding program before you have some experience keeping mice.',
     paragraphs: [
-      'I recommend at least one year of hands-on experience keeping mice before starting a breeding program. Having an experienced breeder you can turn to for advice and support is strongly recommended.'
+      'Personally, I recommend at least one year of hands-on experience. Get to know your mice, learn their behaviour and get comfortable with their everyday care first. Having an experienced breeder you can ask for advice is also something I would strongly recommend. You do not have to figure everything out on your own.'
     ]
   },
   {
     number: '02',
     title: 'Space, Housing & Equipment',
     link: '/breeding/space-housing-and-equipment',
-    intro: 'Plan for the animals you produce, not just the mice you intend to keep as breeders.',
+    intro: 'You will need more space than you might initially expect.',
     paragraphs: [
-      'A breeding setup needs suitable housing for breeding females, individually housed breeding males, mothers with litters, growing youngsters, quarantine and animals that cannot immediately be placed. You need enough space and equipment for several groups to be housed separately when necessary.'
+      'Think beyond the enclosures for your breeding males and females. You also need somewhere for mothers and their litters, growing youngsters, quarantine and mice that cannot be placed straight away. It is easy to plan for the animals you intend to breed, but you also need room for everything that comes afterwards.'
     ]
   },
   {
     number: '03',
     title: 'Genetics & Inheritance',
     link: '/breeding/genetics-and-inheritance',
-    intro: 'You do not need to be a genetics expert before your first pairing, but you do need to understand the basics and research the traits you work with.',
+    intro: 'You do not need to know everything about mouse genetics before you start, but you should know what you are working with.',
     paragraphs: [
-      'Learn about dominant and recessive inheritance, hidden genes, carriers and lethal combinations. A mouse can carry genes it does not visibly express, and two parents can produce offspring showing a trait neither parent displays. Understand the purpose and risks of inbreeding, linebreeding and outcrossing.'
+      'Start with the basics of dominant and recessive inheritance, hidden genes and carriers. Not every gene a mouse carries is visible in its appearance, and that can make a big difference to the offspring. Take the time to research the colours and traits you want to work with, including combinations that can cause health problems. It is also worth learning what inbreeding, linebreeding and outcrossing actually mean.'
     ]
   },
   {
     number: '04',
     title: 'Selecting Breeding Mice',
     link: '/breeding/selecting-breeding-mice',
-    intro: 'Good breeding decisions go beyond colour and appearance.',
+    intro: 'There is a lot more to choosing breeding mice than picking the colours you like.',
     paragraphs: [
-      'Learn to assess health, temperament, structure, condition, age and reproductive history. Recognise animals that should not be bred, even when they have an attractive appearance, and remember that suitability may change as a mouse matures.'
+      'Look at the whole mouse. Health, temperament, body structure, condition, age and family history all matter. A beautiful mouse is not automatically a good breeding mouse, and there are things I would not want to pass on to another generation. Also keep in mind that a young mouse can change quite a bit as it matures.'
     ]
   },
   {
     number: '05',
     title: 'Health & Welfare',
     link: '/breeding/health-and-welfare',
-    intro: 'A breeder must be prepared to recognise problems early and make difficult decisions in the interests of the animals.',
+    intro: 'Not everything will go according to plan, and you need to be prepared for that too.',
     paragraphs: [
-      'Mice often hide signs of illness, so conditions may already be advanced when symptoms become obvious. Know when veterinary help is needed, prepare financially for emergencies and have access to prompt, humane euthanasia through a veterinarian or another legally permitted and appropriately competent route.'
+      'Mice are very good at hiding when something is wrong. By the time you notice obvious symptoms, a problem may already have progressed quite far. Make sure you know where to go for veterinary help and have money set aside for unexpected costs. You should also think about what you would do when a mouse is suffering and recovery is no longer realistic. Humane euthanasia is sometimes part of responsible animal keeping.'
     ]
   },
   {
     number: '06',
     title: 'Quarantine & Biosecurity',
     link: '/breeding/quarantine-and-biosecurity',
-    intro: 'New arrivals can introduce illnesses and parasites into your mousery.',
+    intro: 'Every new mouse you bring into your mousery comes with a risk of bringing something else along.',
     paragraphs: [
-      'Understand how to quarantine new animals, maintain physical separation, follow sensible hygiene routines and handle established animals before quarantine animals. Preventative health measures should be discussed with a veterinarian and adapted to local risks.'
+      'I recommend quarantining new arrivals for two weeks in a separate enclosure, preferably not directly next to or within reach of your other enclosures. Think about your daily routine too: take care of your established mice first, wash your hands and leave quarantine animals until last. Good hygiene and a sensible routine can help reduce the risk of spreading illness and parasites.'
     ]
   },
   {
     number: '07',
     title: 'Pregnancy, Birth & Litter Care',
     link: '/breeding/pregnancy-birth-and-litter-care',
-    intro: 'Breeding involves more than producing a litter.',
+    intro: 'Having a litter is only one part of breeding. What happens before and after the birth matters just as much.',
     paragraphs: [
-      'Learn how to prepare a safe maternity enclosure, monitor the mother and pups, recognise potential problems and manage litter development. You should also understand the stages of weaning, sex separation and growing young mice into stable groups.'
+      'You need to know how to prepare a suitable maternity enclosure, what to look for during pregnancy and how to check that both mother and pups are doing well. As the youngsters grow, there is more to manage: litter checks, sexing, weaning and eventually separating males and females. It helps to know what to expect before you have your first litter.'
     ]
   },
   {
     number: '08',
     title: 'Finances',
     link: '/breeding/finances',
-    intro: 'The most important financial question is what you could afford if things do not go to plan.',
+    intro: 'Do not base your budget on how many mice you think you will sell or rehome.',
     paragraphs: [
-      'You should be able to provide for every mouse you produce as though it were a pet, for its entire life. This includes suitable housing, food, bedding, enrichment, routine care, veterinary treatment and emergencies. Do not build your budget around expected sales or adoptions.'
+      'I think the most important question to ask yourself is whether you could afford to keep every mouse you produce. Not just for a few weeks, but for the rest of its life if necessary. That means housing, food, bedding, enrichment and veterinary costs, including unexpected ones. If the money only works when every mouse finds a home, your budget is not realistic.'
     ]
   },
   {
     number: '09',
     title: 'Planning for Offspring & Placement',
     link: '/breeding/offspring-and-placement',
-    intro: 'You need a realistic destination for every mouse before you make your first pairing.',
+    intro: 'Before pairing two mice, think about where their offspring could end up.',
     paragraphs: [
-      'Not every mouse will find a pet home, and surplus males need particular consideration. Have a reliable plan for them before breeding starts, along with enough space to keep animals when placements fall through. A rescue should not be treated as an outlet for deliberately produced surplus animals.'
+      'Not every youngster will find a pet home, and I would especially plan ahead for surplus males. Do not assume that you will be able to place all of them. Have a reliable alternative in mind before you start breeding, and make sure you have enough space to keep mice when plans fall through. A rescue should not be your backup plan for offspring you deliberately produce.'
     ]
   },
   {
     number: '10',
     title: 'Time, Records & Long-term Commitment',
     link: '/breeding/time-records-and-commitment',
-    intro: 'Breeding adds ongoing work and responsibility to the care you already provide.',
+    intro: 'Breeding takes time, and that does not stop once a litter has been born.',
     paragraphs: [
-      'Daily care is only the beginning. You will also need to manage litters, maintain accurate records of pairings and offspring, keep track of health and development, plan future pairings and continue learning. Consider whether you can provide consistent care during busy periods, holidays and unexpected situations.'
+      'Besides the usual daily care, you will be keeping track of pairings, pregnancies, litters, parentage, health and development. You will need to check youngsters, separate groups and plan what happens next. There is also the time spent researching, keeping records and making decisions about future pairings. Think about your normal routine, but also about holidays, busy periods and the occasional situation you did not plan for.'
     ]
   }
 ];
@@ -163,15 +163,15 @@ export default function IwantToBreed() {
             </h1>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">
-              Thinking about breeding mice? Before choosing your first pair, take a moment to consider what responsible breeding actually involves. It takes experience, space, knowledge, time and the ability to care for every animal you produce - including the ones that do not go to a pet home.
+              Thinking about breeding mice? There are quite a few things to consider before you get started. Keeping mice and breeding mice are two different things, and there is more to it than finding a pair and waiting for a litter. I want to give you an idea of what you should have in place before taking that step.
             </p>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              This page introduces ten important parts of preparing for a breeding program. Each subject has its own supporting guide with more detailed information and practical recommendations.
+              Below are ten subjects I think are worth looking into before you start. Each has its own guide with more information and practical advice.
             </p>
           </header>
 
-          <div className="rounded-lg bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 p-5 mb-8">
+          <div className="rounded-lg bg-accent dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 p-5 mb-8">
             <h2 className="text-lg font-bold text-gray-800 dark:text-dark-text mb-3">
               What do you need to get started?
             </h2>
@@ -181,7 +181,7 @@ export default function IwantToBreed() {
                 <li key={section.number}>
                   <a
                     href={`#section-${section.number}`}
-                    className="text-black dark:text-white hover:text-green-700 dark:hover:text-green-400 hover:underline transition-colors"
+                    className="text-black dark:text-white hover:text-primary dark:hover:text-primary hover:underline transition-colors"
                   >
                     <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 mr-2">
                       {section.number}
@@ -203,7 +203,7 @@ export default function IwantToBreed() {
             </h2>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              If you cannot yet provide the space, time, knowledge and long-term care that a breeding program may require, that is not a failure. It simply means there is more preparation to do. Take your time, learn from experienced breeders and make sure you have a plan for the animals — not just for the litter you hope to produce, but for every possible outcome.
+              There is no need to rush into breeding. If you are not quite ready yet, take some more time to learn and get things in order first. Find someone with experience you can turn to, make sure you have the space and finances, and think about what you will do with the mice you produce. It is much easier to make those plans beforehand than to figure everything out once you already have a litter.
             </p>
           </section>
         </main>
@@ -211,6 +211,3 @@ export default function IwantToBreed() {
     </div>
   );
 }
-
-// Photo placement note: add 3–5 of the breeder's own photos selectively.
-// No stock or generated photos are included.
