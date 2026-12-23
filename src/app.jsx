@@ -96,6 +96,7 @@ const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidel
 const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
 const ContactPage = lazy(() => import('./components/pages/home/Contact'));
+const IwantToBreedPage = lazy(() => import('./components/pages/home/IwantToBreed'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
@@ -2926,6 +2927,7 @@ const AppRouter = () => {
                         <Route path="/contact" element={<ContactPage />} />
                         <Route path="/introducing-mice" element={<HomePage />} />
                         <Route path="/enquire" element={<EnquirePage />} />
+                        <Route path="/i-want-to-breed" element={<IwantToBreedPage />} />
                         {/* Morningstar animal detail routes — pass auth state/actions so that
                             login success can persist and navigate to /breeding-admin. */}
                         <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
