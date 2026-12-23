@@ -142,7 +142,6 @@ const SubpageMap = {
   '/faq': FAQ,
   '/introducing-mice': IntroducingMice,
   '/contact': Contact,
-  '/i-want-to-breed': Iwanttobreed,
   // REMOVED: '/morningstar/animal': GeneralAnimalDetail - now handled by AppRoutes properly
 };
 
