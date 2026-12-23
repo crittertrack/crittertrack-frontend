@@ -820,7 +820,7 @@ export function AppRoutes({
           <Route path="/summary-guide" element={<SummaryBreedingPage />} />
           <Route path="/experience-and-mentorship" element={<ExperienceAndMentorshipPage />} />
           <Route path="/space-housing-and-equipment" element={<SpaceHousingAndEquipmentPage />} />
-          <Route path="/genetics-and-inheritance" element={<GeneticsAndInheritance />} />
+          <Route path="/genetics-and-inheritance" element={<GeneticsAndInheritancePage />} />
           <Route path="/selecting-breeding-mice" element={<SelectingBreedingMicePage />} />
           <Route path="/health-and-welfare" element={<HealthVeterinaryCareAndWelfarePage />} />
           <Route path="/quarantine-and-biosecurity" element={<QuarantineBiosecurityPage />} />
