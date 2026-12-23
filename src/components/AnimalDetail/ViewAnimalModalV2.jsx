@@ -2627,7 +2627,7 @@ useEffect(() => {
                         activeTab !== 'records' &&
                         activeTab !== 'logs' && (
                         <div className="flex items-center justify-center h-64 bg-gray-50 dark:bg-dark-surface rounded-lg">
-                            <p className="text-gray-500 dark:text-dark-text-muted">Content for the {activeTab} tab goes here.</p>
+                            <p className="text-gray-500 dark:text-dark-text-muted">{t('animalDetail.tabs.contentPlaceholder', { tab: activeTab })}</p>
                         </div>
                     )}
 

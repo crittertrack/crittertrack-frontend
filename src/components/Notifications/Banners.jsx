@@ -87,7 +87,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
                                     {(hasVoted || hasEnded) && (
                                         <div className="flex items-center gap-2">
                                             <span className={`${styles.subtitle} text-xs`}>
-                                                {option.votes || 0} votes ({percentage}%)
+                                                {t('messaging.votesPercent', { votes: option.votes || 0, percentage })}
                                             </span>
                                         </div>
                                     )}
@@ -118,7 +118,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
                             : styles.button
                     }`}
                 >
-                    {isVoting ? 'Voting...' : `Vote ${poll.allowMultipleChoices ? '(Multiple allowed)' : ''}`}
+                    {isVoting ? t('messaging.voting') : (t('messaging.vote') + (poll.allowMultipleChoices ? ` (${t('messaging.multipleAllowed')})` : ''))}
                 </button>
             )}
 
@@ -146,7 +146,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
                                     setSuggestionText('');
                                     if (onOptionsUpdated) onOptionsUpdated(res.data.pollOptions);
                                 } catch (err) {
-                                    setSuggestError(err.response?.data?.error || 'Failed to add option');
+                                    setSuggestError(err.response?.data?.error || t('messaging.failedToAddOption'));
                                 } finally {
                                     setIsSuggesting(false);
                                 }
@@ -158,7 +158,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
                                     : styles.button
                             }`}
                         >
-                            {isSuggesting ? '?' : 'Add'}
+                            {isSuggesting ? '?' : t('messaging.add')}
                         </button>
                     </div>
                     {suggestError && <p className="text-xs text-red-500 mt-1">{suggestError}</p>}
@@ -166,10 +166,10 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
             )}
             
             <div className={`mt-2 text-xs ${styles.subtitle} flex justify-between`}>
-                <span>Total votes: {getTotalVotes()}</span>
+                <span>{t('messaging.totalVotes', { count: getTotalVotes() })}</span>
                 {poll.pollEndsAt && (
                     <span>
-                        {hasEnded ? 'Poll ended' : `Ends: ${new Date(poll.pollEndsAt).toLocaleDateString()}`}
+                        {hasEnded ? t('messaging.pollEndsAt') : t('messaging.pollEnd', { date: new Date(poll.pollEndsAt).toLocaleDateString() })}
                     </span>
                 )}
             </div>
@@ -462,7 +462,7 @@ const UrgentBroadcastPopup = ({ authToken, API_BASE_URL }) => {
                             {isAlert ? <><AlertCircle size={18} className="inline-block align-middle mr-1" /> {t('messaging.urgentAlert')}</> : <><AlertTriangle size={18} className="inline-block align-middle mr-1" /> {t('messaging.importantNotice')}</>}
                         </h3>
                         <h4 className={`text-lg font-semibold ${textColor} mt-2`}>
-                            {urgentBroadcast.title || 'System Message'}
+                            {urgentBroadcast.title || t('messaging.systemMessage')}
                         </h4>
                         <p className={`mt-3 ${textColor} text-sm leading-relaxed`}>
                             {renderRichText(urgentBroadcast.message)}

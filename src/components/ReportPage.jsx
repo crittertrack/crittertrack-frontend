@@ -289,7 +289,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                             return (
                                 <div key={r._id} className="bg-white dark:bg-dark-card-bg rounded-lg border border-gray-200 dark:border-dark-text-muted p-3">
                                     <div className="flex items-center justify-between gap-2 mb-1">
-                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{r.category} <span className="font-normal text-gray-400 dark:text-gray-500">#{r._id.slice(-6).toUpperCase()}</span></span>
+                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{r.category} <span className="font-normal text-gray-400 dark:text-gray-500">{t('reports.page.hash')} {r._id.slice(-6).toUpperCase()}</span></span>
                                         <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-1 ${status.className}`}>
                                             <StatusIcon size={11} className={r.status === 'in-progress' || r.status === 'in_progress' ? 'animate-spin' : ''} />
                                             {t(`reports.status.${r.status}`, { defaultValue: status.label })}
@@ -299,7 +299,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                         <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{r.subjectLabel}</p>
                                     )}
                                     {r.referenceId && (
-                                        <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">Ref: {r.referenceId}</p>
+                                        <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{t('reports.page.refLabel')} {r.referenceId}</p>
                                     )}
                                     <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words">{r.description}</p>
                                     {r.stepsToReproduce && (
@@ -481,7 +481,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                             type="text"
                             value={referenceId}
                             onChange={(e) => setReferenceId(e.target.value)}
-                            placeholder="e.g. A1B3F2"
+                            placeholder={t('reports.page.referencePlaceholder')}
                             maxLength={50}
                             className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition bg-white dark:bg-dark-card-bg text-gray-800 dark:text-dark-text"
                             disabled={submitting}

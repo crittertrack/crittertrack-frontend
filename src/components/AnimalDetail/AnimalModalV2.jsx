@@ -548,7 +548,7 @@ useEffect(() => {
                                     )}
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap justify-end sm:flex-nowrap">
-                                    {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? 'Mark as Not Owned' : 'Mark as Owned'}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
+                                    {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? t('animalDetail.markNotOwned') : t('animalDetail.markOwned')}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
                                     {onUpdateAnimal && <button onClick={() => {
                                         const newIsDisplay = !animal.isDisplay;
                                         onUpdateAnimal({ ...animal, isDisplay: newIsDisplay });
@@ -579,7 +579,7 @@ useEffect(() => {
                                                 <button
                                                     onClick={() => handleReturnTransferredAnimal(animal.id_public)}
                                                     className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 transition"
-                                                    title="Return to original breeder"
+                                                    title={t('animalDetail.returnToOriginalBreeder')}
                                                 >
                                                     <RotateCcw size={16} />
                                                 </button>
@@ -593,7 +593,7 @@ useEffect(() => {
                                                 <button
                                                     onClick={() => handleWithdrawTransfer(animal.pendingTransferId)}
                                                     className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 transition"
-                                                    title="Withdraw pending transfer"
+                                                    title={t('animalDetail.withdrawPendingTransfer')}
                                                 >
                                                     <RotateCcw size={16} />
                                                 </button>
@@ -603,12 +603,12 @@ useEffect(() => {
 
                                         // CASE 4: Default - show transfer button
                                         return onTransfer ? (
-                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title="Transfer Animal">
+                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.transferAnimal')}>
                                                 <ArrowLeftRight size={16} />
                                             </button>
                                         ) : null;
                                     })()}
-                                    {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title="Add sibling" aria-label="Add sibling"><Users size={16} /></button>}
+                                    {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.addSibling')} aria-label={t('animalDetail.addSibling')}><Users size={16} /></button>}
                                     {onArchive && (
                                         <button
                                             onClick={() => onArchive(animal)}
@@ -636,8 +636,8 @@ useEffect(() => {
                                     <button
                                         onClick={() => setShowQR(true)}
                                         className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition"
-                                        title="Share animal link"
-                                        aria-label="Share animal link"
+                                        title={t('animalDetail.shareAnimalLink')}
+                                        aria-label={t('animalDetail.shareAnimalLink')}
                                     >
                                         <Share size={16} />
                                     </button>

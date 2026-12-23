@@ -219,8 +219,8 @@ export const RecordsTabContent = ({ animal }) => {
                                                 <p className="font-semibold text-amber-900">{show.showName}</p>
                                                 <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{formatDate(show.date)}</p>
                                                 {show.titleEarned && <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">{show.titleEarned}</p>}
-                                                {show.score && <p className="text-xs text-gray-700 dark:text-dark-text-secondary">Score: {show.score}</p>}
-                                                {show.judgeName && <p className="text-xs text-gray-700 dark:text-dark-text-secondary">Judge: {show.judgeName}</p>}
+                                                {show.score && <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.records.score')}: {show.score}</p>}
+                                                {show.judgeName && <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.records.judge')}: {show.judgeName}</p>}
                                                 {show.judgeComments && <p className="text-xs text-gray-700 dark:text-dark-text-secondary italic mt-1">{show.judgeComments}</p>}
                                             </div>
                                         </div>

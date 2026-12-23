@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Rss, X, ChevronRight } from 'lucide-react';
 import apiClient from '../utils/apiClient';
 import { renderRichText } from '../utils/richText';
@@ -11,6 +12,7 @@ const formatDate = (value) => {
 // Logged-out landing page: shows the single most recent news article's title.
 // Clicking it opens the full article in a modal.
 const LatestNewsCard = () => {
+    const { t } = useTranslation();
     const [article, setArticle] = useState(null);
     const [open, setOpen] = useState(false);
 
@@ -74,7 +76,7 @@ const LatestNewsCard = () => {
                             <button
                                 type="button"
                                 onClick={() => setOpen(false)}
-                                aria-label="Close"
+                                aria-label={t('common.close')}
                                 className="flex-shrink-0 rounded p-1 text-gray-500 transition hover:bg-gray-100 dark:text-dark-text-muted dark:hover:bg-dark-surface-hover"
                             >
                                 <X size={20} />

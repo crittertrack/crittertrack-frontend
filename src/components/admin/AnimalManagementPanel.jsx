@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
     Search, Filter, Eye, EyeOff, Trash2, Edit, AlertTriangle, 
     ChevronLeft, ChevronRight, X, ExternalLink, Image, User,
@@ -13,6 +14,7 @@ export default function AnimalManagementPanel({ API_BASE_URL, authToken, userRol
     const [animals, setAnimals] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+const { t } = useTranslation();
     const [success, setSuccess] = useState('');
     
     // Pagination

@@ -141,7 +141,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
             }
         });
         litters.forEach(l => {
-            const pairName = l.breedingPairCodeName || l.litter_id_public || 'Unnamed Litter';
+            const pairName = l.breedingPairCodeName || l.litter_id_public || t('notifications.hub.unnamedLitter');
             const sn = [l.sire?.prefix, l.sire?.name || l.sireId_public || '?', l.sire?.suffix].filter(Boolean).join(' ');
             const dn = [l.dam?.prefix, l.dam?.name || l.damId_public || '?', l.dam?.suffix].filter(Boolean).join(' ');
             const sireDam = `${sn} \u00d7 ${dn}`;
@@ -349,7 +349,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100 flex-shrink-0">
                 <div className="flex items-center gap-2">
                     <Bell size={15} className="text-primary" />
-                    <span className="font-semibold text-gray-800 text-sm">Reminders &amp; News</span>
+                    <span className="font-semibold text-gray-800 text-sm">{t('notifications.hub.remindersAndNews')}</span>
                 </div>
                 {totalCount > 0 && (
                     <span className="text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full font-bold">{totalCount}</span>

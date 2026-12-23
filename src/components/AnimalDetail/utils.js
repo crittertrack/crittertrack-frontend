@@ -513,7 +513,7 @@ export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onV
                                     </p>
                                 )}
                                 <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-dark-text-secondary">
-                                    <span>Born: {formatDate(litter.birthDate)}</span>
+                                    <span>{t('animalDetail.offspringSection.birthDate', { date: formatDate(litter.birthDate) })}</span>
                                     {litter.numberBorn && (
                                         <>
                                             <span></span>

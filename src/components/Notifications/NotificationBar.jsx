@@ -467,12 +467,12 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
           {expandedWarnings && (
             <div>
               <h3 className="font-bold text-yellow-800 dark:text-yellow-400 mb-2 flex items-center gap-1">
-                <AlertTriangle size={16} /> Official Warning{expandedWarnings.length !== 1 ? 's' : ''} from Moderation Team
+                <AlertTriangle size={16} /> {t('notifications.bar.warningHeader', { count: expandedWarnings.length })}
               </h3>
               <div className="space-y-2">
                 {expandedWarnings.map((warning, index) => (
                   <div key={index} className="bg-yellow-50 dark:bg-yellow-900/30 p-2 rounded text-xs text-yellow-800 dark:text-yellow-200">
-                    <p className="font-semibold">Warning #{index + 1}</p>
+                    <p className="font-semibold">{t('notifications.bar.warningItem', { index: index + 1 })}</p>
                     {warning.subject && <p className="mt-1"><strong>{t('notifications.bar.regarding')}</strong> {warning.subject}</p>}
                     <p className="mt-1"><strong>{t('notifications.bar.reason')}</strong> {warning.reason}</p>
                     <p className="mt-1"><strong>{t('notifications.bar.date')}</strong> {new Date(warning.date).toLocaleString()}</p>
@@ -482,7 +482,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
               </div>
               {expandedWarnings.length >= 3 && (
                 <p className="text-xs mt-2 text-red-600 font-semibold">
-                  You have reached 3 warnings • your account is suspended. Contact moderators for appeal.
+                  {t('notifications.bar.suspendedNotice')}
                 </p>
               )}
             </div>
@@ -490,7 +490,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
           {expandedModMessage && (
             <div>
               <h3 className="font-bold text-blue-800 dark:text-blue-400 mb-2 flex items-center gap-1">
-                <Info size={16} /> Notice from Moderation Team
+                <Info size={16} /> {t('notifications.bar.noticeFromModerationTeam')}
               </h3>
               <p className="text-blue-700 dark:text-blue-300">{expandedModMessage.message}</p>
               {expandedModMessage.metadata?.subject && (

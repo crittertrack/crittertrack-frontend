@@ -155,11 +155,11 @@ export const BreedingTabContent = ({ animal }) => {
                 {animal.pregnancyHistory && Array.isArray(animal.pregnancyHistory) && animal.pregnancyHistory.length > 0 && (
                     <InfoCard title={t('animalDetail.tabs.pregnancyHistory')} icon={<Leaf size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                         <div className="space-y-2">
-                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Total confirmations: {animal.pregnancyHistory.length}</p>
+                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.breeding.totalConfirmationsCount', { count: animal.pregnancyHistory.length })}</p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                 {animal.pregnancyHistory.map((date, idx) => (
                                     <div key={idx} className="p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded text-sm">
-                                        <span className="font-semibold">🤰 Confirmed:</span> {formatDate(date)}
+                                        <span className="font-semibold">🤰 {t('animalDetail.breeding.confirmed')}:</span> {formatDate(date)}
                                     </div>
                                 ))}
                             </div>

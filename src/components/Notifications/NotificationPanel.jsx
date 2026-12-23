@@ -252,7 +252,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                             onViewAnimal(notification.animalId_public, true);
                                                         }
                                                     }}
-                                                    title={notification.type === 'litter_assignment' ? undefined : 'Click to view animal'}
+                                                    title={notification.type === 'litter_assignment' ? undefined : t('messaging.clickToViewAnimal')}
                                                 >
                                                     {notification.animalImageUrl ? (
                                                         <img 

@@ -434,7 +434,7 @@ const toggleProject = (project) => {
                             onChange={() => toggleProject('Merle')}
                             className="form-checkbox h-4 w-4 text-primary rounded"
                           />
-                          <span className="text-sm text-gray-700 dark:text-dark-text-secondary">Merle</span>
+                          <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{t("animals.form.merle")}</span>
                         </label>
                         <label className="flex items-center gap-2">
                           <input
@@ -443,7 +443,7 @@ const toggleProject = (project) => {
                             onChange={() => toggleProject('Red & Rosette')}
                             className="form-checkbox h-4 w-4 text-primary rounded"
                           />
-                          <span className="text-sm text-gray-700 dark:text-dark-text-secondary">Red & Rosette</span>
+                          <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{t("animals.form.redRosette")}</span>
                         </label>
                       </div>
                     </div>
@@ -460,13 +460,13 @@ const toggleProject = (project) => {
                 <div className="flex-grow overflow-y-auto space-y-4">
                     {loadingLocal ? <LoadingSpinner message="Searching your animals..." /> : localAnimals.length > 0 && (
                         <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
-                            <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">Your Animals ({localAnimals.length})</h4>
+                            <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">{t("animals.form.yourAnimals")} ({localAnimals.length})</h4>
                             {localAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={false} />)}
                         </div>
                     )}
                     {loadingGlobal ? <LoadingSpinner message="Searching global animals..." /> : globalAnimals.length > 0 && (
                         <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
-                            <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">Global Animals ({globalAnimals.length})</h4>
+                            <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">{t("animals.form.globalAnimals")} ({globalAnimals.length})</h4>
                             {globalAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={true} />)}
                         </div>
                     )}
@@ -1350,12 +1350,7 @@ const AssignEnclosureModal = ({ isOpen, onClose, onSelect, availableEnclosures, 
                             <div className="sm:col-span-2">
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('enclosures.form.lightsOnOff')}</label>
-                                    <div className="flex items-center gap-1 text-xs"><button type="button" onClick={() => setNewEnclosureData(p => ({ ...p, lightTimeFormat: '12h' }))} className={`px-2 py-0.5 rounded ${newEnclosureData.lightTimeFormat === '12h' ? 'bg-blue-600 text-white' : 'bg-gray-200 dark:bg-dark-surface'}`}>12h</button>
-                                        <button type="button" onClick={() => setNewEnclosureData(p => ({ ...p, lightTimeFormat: '24h' }))} className={`px-2 py-0.5 rounded ${newEnclosureData.lightTimeFormat === '24h' ? 'bg-blue-600 text-white' : 'bg-gray-200 dark:bg-dark-surface'}`}>24h</button>
-                                    </div>
-                                </div>
-                                <div className="flex gap-2">
-                                    <input type="time" value={newEnclosureData.lightsOnTime} onChange={e => setNewEnclosureData(p => ({ ...p, lightsOnTime: e.target.value }))} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                    <div className={px-2 py-0.5 rounded }>24h onChange={e => setNewEnclosureData(p => ({ ...p, lightsOnTime: e.target.value }))} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                     <input type="time" value={newEnclosureData.lightsOffTime} onChange={e => setNewEnclosureData(p => ({ ...p, lightsOffTime: e.target.value }))} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                 </div>
                             </div>
