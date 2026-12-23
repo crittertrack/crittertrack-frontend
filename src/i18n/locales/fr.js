@@ -6600,6 +6600,7 @@ export default {
             subtitle: 'Une question, envie d’adopter ou simplement dire bonjour ? N’hésitez pas à nous contacter.',
             email: 'E-mail :',
             location: 'Lieu :',
+            city: 'Waddinxveen',
             country: 'Pays-Bas',
         },
         introducingMice: {

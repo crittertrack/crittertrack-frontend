@@ -6634,6 +6634,7 @@ receipts: {
             subtitle: 'Heb je een vraag, wil je een muis adopteren of gewoon even hallo zeggen? Neem gerust contact met ons op.',
             email: 'E-mailadres:',
             location: 'Locatie:',
+            city: 'Waddinxveen',
             country: 'Nederland',
         },
         introducingMice: {

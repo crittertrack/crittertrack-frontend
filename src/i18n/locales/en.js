@@ -6599,9 +6599,10 @@ export default {
         },
         contact: {
             title: 'Contact',
-            subtitle: 'Got a question, want to adopt a mouse, or just say hello? Feel free to contact us.',
+            subtitle: 'Got a question, or just say hello? Feel free to contact us.',
             email: 'Email:',
             location: 'Location:',
+            city: 'Waddinxveen',
             country: 'Netherlands',
         },
         introducingMice: {
