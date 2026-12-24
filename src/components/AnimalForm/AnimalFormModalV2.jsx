@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
 import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -1350,7 +1350,7 @@ const AssignEnclosureModal = ({ isOpen, onClose, onSelect, availableEnclosures, 
                             <div className="sm:col-span-2">
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('enclosures.form.lightsOnOff')}</label>
-                                    <div className={px-2 py-0.5 rounded }>24h onChange={e => setNewEnclosureData(p => ({ ...p, lightsOnTime: e.target.value }))} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
+                                     <input type="time" value={newEnclosureData.lightsOnTime} onChange={e => setNewEnclosureData(p => ({ ...p, lightsOnTime: e.target.value }))} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                     <input type="time" value={newEnclosureData.lightsOffTime} onChange={e => setNewEnclosureData(p => ({ ...p, lightsOffTime: e.target.value }))} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                 </div>
                             </div>
