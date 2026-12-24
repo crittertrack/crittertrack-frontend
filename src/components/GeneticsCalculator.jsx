@@ -3005,7 +3005,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     alt={t('genetics.ratVarietyGuideReferenceUsed')}
                     className="h-10 sm:h-14 w-auto rounded"
                   />
-                  <span className="text-xs text-gray-600 dark:text-dark-text-muted">as a reference</span>
+                  <span className="text-xs text-gray-600 dark:text-dark-text-muted">{t('genetics.asReference')}</span>
                 </a>
               )}
               {selectedSpecies === 'Fancy Mouse' && (
@@ -3108,7 +3108,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                       <span className="text-xs text-gray-500 dark:text-dark-text-muted">%</span>
                       <button type="button" onClick={() => removePossibleHet(setParent1PossibleHets, index)} className="text-xs text-red-600 hover:text-red-800 px-1">✕</button>
                       {parent1[getPossibleHetRealLocus(entry.locus)] && (
-                        <span className="text-[10px] text-amber-600 dark:text-amber-400">(ignored • confirmed above)</span>
+                        <span className="text-[10px] text-amber-600 dark:text-amber-400">{t('genetics.ignoredConfirmedAbove')}</span>
                       )}
                     </div>
                   ))}
@@ -3234,7 +3234,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                       <span className="text-xs text-gray-500 dark:text-dark-text-muted">%</span>
                       <button type="button" onClick={() => removePossibleHet(setParent2PossibleHets, index)} className="text-xs text-red-600 hover:text-red-800 px-1">✕</button>
                       {parent2[getPossibleHetRealLocus(entry.locus)] && (
-                        <span className="text-[10px] text-amber-600 dark:text-amber-400">(ignored • confirmed above)</span>
+                        <span className="text-[10px] text-amber-600 dark:text-amber-400">{t('genetics.ignoredConfirmedAbove')}</span>
                       )}
                     </div>
                   ))}
@@ -3630,7 +3630,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     a.species === selectedSpecies
                   ).length === 0 && (
                     <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
-                      <p>No {selectingForParent === 'parent1' ? 'male' : 'female'} {selectedSpecies} found in your collection.</p>
+                      <p>{t('genetics.noSpeciesFoundInCollection', { gender: selectingForParent === 'parent1' ? 'male' : 'female', species: selectedSpecies })}</p>
                     </div>
                   )}
                 </div>

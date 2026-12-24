@@ -1186,7 +1186,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                     step="0.01"
                     value={f.price}
                     onChange={e => setResField(animal, 'price', e.target.value)}
-                    placeholder="0.00"
+                    placeholder={t('reservations.zeroPlaceholder')}
                     className={inputCls}
                 />
             </div>
@@ -1202,7 +1202,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                     step="0.01"
                     value={f.deposit}
                     onChange={e => setResField(animal, 'deposit', e.target.value)}
-                    placeholder="0.00"
+                    placeholder={t('reservations.zeroPlaceholder')}
                     className={inputCls}
                 />
             </div>

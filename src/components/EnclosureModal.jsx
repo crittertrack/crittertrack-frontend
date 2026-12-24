@@ -257,8 +257,8 @@ const EnclosureModal = ({
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary">{t('enclosures.form.lightsOnOff')}</label>
                                     <div className="flex items-center gap-1 text-xs">
-                                        <button type="button" onClick={() => setNewEnclosureForm(p => ({ ...p, lightTimeFormat: '12h' }))} className={`px-2 py-0.5 rounded ${enclosureFormData.lightTimeFormat === '12h' ? 'bg-blue-600 dark:bg-dark-info-blue text-white' : 'bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary dark:border dark:border-dark-text-muted'}`}>12h</button>
-                                        <button type="button" onClick={() => setNewEnclosureForm(p => ({ ...p, lightTimeFormat: '24h' }))} className={`px-2 py-0.5 rounded ${enclosureFormData.lightTimeFormat === '24h' ? 'bg-blue-600 dark:bg-dark-info-blue text-white' : 'bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary dark:border dark:border-dark-text-muted'}`}>24h</button>
+                                        <button type="button" onClick={() => setNewEnclosureForm(p => ({ ...p, lightTimeFormat: '12h' }))} className={`px-2 py-0.5 rounded ${enclosureFormData.lightTimeFormat === '12h' ? 'bg-blue-600 dark:bg-dark-info-blue text-white' : 'bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary dark:border dark:border-dark-text-muted'}`}> {t('enclosures.form.lightTimeFormat_12h')}</button>
+                                        <button type="button" onClick={() => setNewEnclosureForm(p => ({ ...p, lightTimeFormat: '24h' }))} className={`px-2 py-0.5 rounded ${enclosureFormData.lightTimeFormat === '24h' ? 'bg-blue-600 dark:bg-dark-info-blue text-white' : 'bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary dark:border dark:border-dark-text-muted'}`}> {t('enclosures.form.lightTimeFormat_24h')}</button>
                                     </div>
                                 </div>
                                 <div className="flex gap-2">

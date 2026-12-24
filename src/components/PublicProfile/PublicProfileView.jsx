@@ -755,7 +755,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                             <span className="text-gray-400 dark:text-dark-text-muted font-normal">({ratingData.count})</span>
                         </NavLink>
                     )}
-                    <span className="text-xs text-gray-500 dark:text-dark-text-muted">Member since {memberSince}</span>
+                    <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.public.memberSince')}</span>
                     {(freshProfile?.country || profile.country) && (
                         <span className="flex items-center justify-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted">
                             <span className={`${getCountryFlag(freshProfile?.country || profile.country)} inline-block h-3.5 w-5 flex-shrink-0`}></span>
@@ -857,7 +857,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         to={`/user/${profile.id_public}/for-sale-stud`}
                         className={({ isActive }) => `flex-shrink-0 whitespace-nowrap text-center px-3 py-2.5 text-sm font-semibold border-b-2 transition -mb-px ${isActive ? 'border-primary text-primary dark:text-dark-primary' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:border-gray-300 dark:hover:border-dark-border'}`}
                     >
-                        For Sale / Stud ({animals.filter(a => a.isForSale || a.availableForBreeding).length})
+                        {t('public.forSaleStud')} ({animals.filter(a => a.isForSale || a.availableForBreeding).length})
                     </NavLink>
                 )}
                 {(freshProfile?.showStatsTab ?? true) && (

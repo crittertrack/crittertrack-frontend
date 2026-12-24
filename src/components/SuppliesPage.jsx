@@ -289,7 +289,7 @@ const SuppliesPage = ({ authToken, API_BASE_URL, showModalMessage }) => {
                             </div>
                             <div>
                                 <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('supplies.costPerUnit', { symbol: getCurrencySymbol() })}</label>
-                                <input type="number" min="0" step="0.01" value={supplyForm.costPerUnit} onChange={e => setSupplyForm(f => ({ ...f, costPerUnit: e.target.value }))} placeholder="0.00" className="w-full text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400" />
+                                <input type="number" min="0" step="0.01" value={supplyForm.costPerUnit} onChange={e => setSupplyForm(f => ({ ...f, costPerUnit: e.target.value }))} placeholder={t('supplies.zeroPlaceholder')} className="w-full text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400" />
                             </div>
                             <div>
                                 <label className="text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1 block">{t('supplies.reorderAt')}</label>
@@ -423,11 +423,11 @@ const SuppliesPage = ({ authToken, API_BASE_URL, showModalMessage }) => {
                                                     const q = e.target.value;
                                                     const autoCost = item.costPerUnit && q ? (parseFloat(q) * item.costPerUnit).toFixed(2) : restockForm.cost;
                                                     setRestockForm(f => ({ ...f, qty: q, cost: autoCost }));
-                                                }} placeholder="e.g. 5" className="w-full text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400" />
+                                                }} placeholder={t('supplies.placeholderExample')} className="w-full text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400" />
                                             </div>
                                             <div>
                                                 <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-0.5">{t('supplies.costPaid', { symbol: getCurrencySymbol() })}</label>
-                                                <input type="number" min="0" step="0.01" value={restockForm.cost} onChange={e => setRestockForm(f => ({ ...f, cost: e.target.value }))} placeholder="0.00" className="w-full text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400" />
+                                                <input type="number" min="0" step="0.01" value={restockForm.cost} onChange={e => setRestockForm(f => ({ ...f, cost: e.target.value }))} placeholder={t('supplies.zeroPlaceholder')} className="w-full text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-surface dark:text-dark-text rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400" />
                                             </div>
                                             <div>
                                                 <label className="text-[10px] font-medium text-gray-500 dark:text-dark-text-muted block mb-0.5">{t('supplies.date')}</label>

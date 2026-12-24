@@ -56,7 +56,7 @@ const TransferAnimalModal = ({
                 {/* Header */}
                 <div className="flex justify-between items-center p-4 border-b">
                     <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                        <ArrowLeftRight size={20} /> Transfer Ownership
+                        <ArrowLeftRight size={20} /> {t('modals.transferOwnership')}
                     </h2>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
                         <X size={24} />
@@ -67,7 +67,7 @@ const TransferAnimalModal = ({
                 <div className="p-4 bg-gray-50 border-b">
                     {bulkMode && animals && animals.length > 0 ? (
                         <div className="space-y-2">
-                            <p className="text-sm font-medium text-gray-700">Transferring {animals.length} animal(s):</p>
+                            <p className="text-sm font-medium text-gray-700">{t('modals.transferringAnimals', { count: animals.length })}</p>
                             <div className="max-h-40 overflow-y-auto space-y-2">
                                 {animals.map((a) => (
                                     <div key={a.id_public} className="flex items-center gap-3">
@@ -188,7 +188,7 @@ const TransferAnimalModal = ({
                             min="0"
                             value={price}
                             onChange={(e) => setPrice(e.target.value)}
-                            placeholder="0.00"
+                            placeholder={t('modals.priceExample')}
                             className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
                         />
                     </div>
@@ -212,7 +212,7 @@ const TransferAnimalModal = ({
                         <div className="flex items-start gap-2">
                             <Info className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                             <div className="text-xs text-green-800">
-                                <p className="font-semibold mb-1">🔄 Transfer Ownership</p>
+                                <p className="font-semibold mb-1">🔄 {t('modals.transferOwnership')}</p>
                                 <p>
                                     {t('modals.theRecipientWillReceiveA')}
                                 </p>

@@ -290,7 +290,7 @@ const LitterCard = ({
                     label={t('litters.overview.sire')} animal={litter.sire} fallbackId={litter.sireId_public} onView={onViewAnimal}
                 />
                 <div className="shrink-0 flex flex-col items-center justify-center min-w-[3.25rem] text-center" title={t('litters.overview.coiTitle')}>
-                    <span className="text-[10px] font-semibold tracking-wider text-gray-400 dark:text-dark-text-muted">COI</span>
+                    <span className="text-[10px] font-semibold tracking-wider text-gray-400 dark:text-dark-text-muted">{t('litters.overview.coi')}</span>
                     {coiCalculating ? (
                         <Loader2 size={12} className="animate-spin text-gray-500 dark:text-dark-text-muted" />
                     ) : coi != null ? (

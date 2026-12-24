@@ -516,7 +516,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                     {loading ? 'Loading...' : `${pagination.total} listing${pagination.total !== 1 ? 's' : ''} found`}
                 </span>
                 {pagination.totalPages > 1 && (
-                    <span>Page {pagination.page} of {pagination.totalPages}</span>
+                    <span>{t('marketplace.pageOf', { page: pagination.page, total: pagination.totalPages })}</span>
                 )}
             </div>
 
