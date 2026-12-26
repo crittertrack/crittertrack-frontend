@@ -173,7 +173,7 @@ const ViewAnimalModalV2 = ({
             })
             .catch(error => {
                 console.error('Failed to check animal favorite status:', error);
-                if (active) setFavoriteError(error.response?.data?.message || 'Could not load favorite status.');
+                if (active) setFavoriteError(error.response?.data?.message || t('favoriteStatusError'));
             });
 
         return () => { active = false; };
@@ -1852,7 +1852,7 @@ useEffect(() => {
                                                                         src={img.url}
                                                                         alt={img.caption || `Gallery ${idx + 1}`}
                                                                         title={[
-                                                                            isCover ? 'Cover image' : '',
+                                                                            isCover ? t('animalDetail.breeding.coverImage') : '',
                                                                             img.caption,
                                                                             img.captureDate ? `Captured ${img.captureDate}` : '',
                                                                             img.offspringId_public ? `Offspring ${img.offspringId_public}` : '',

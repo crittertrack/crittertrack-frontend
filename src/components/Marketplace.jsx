@@ -513,7 +513,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             {/* Results Count */}
             <div className="flex justify-between items-center mb-4 text-sm text-gray-600 dark:text-dark-text">
                 <span>
-                    {loading ? 'Loading...' : `${pagination.total} listing${pagination.total !== 1 ? 's' : ''} found`}
+                    {loading ? t('common.loading') : t('marketplace.listingsFound', { count: pagination.total })}
                 </span>
                 {pagination.totalPages > 1 && (
                     <span>{t('marketplace.pageOf', { page: pagination.page, total: pagination.totalPages })}</span>

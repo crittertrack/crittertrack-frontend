@@ -1,6 +1,7 @@
-﻿import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle } from 'react';
 import ReactDOM from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import apiClient from '../../utils/apiClient';
@@ -130,7 +131,7 @@ const prefetchPedigreeTree = async ({ animalId, API_BASE_URL, authToken = null }
                         } else if (showPersonalName && breeder.personalName) {
                             breederName = breeder.personalName;
                         } else {
-                            breederName = 'Anonymous Breeder';
+                            breederName = i18n.t('anonymousBreeder');
                         }
                         animalInfo.breederName = breederName;
                     }
@@ -271,7 +272,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
     const [imagesLoaded, setImagesLoaded] = useState(false);
     const [stackedPedigree, setStackedPedigree] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
-    const [generations, setGenerations] = useState(inline && inlineGenerations ? inlineGenerations : 4); // 1–4
+    const [generations, setGenerations] = useState(inline && inlineGenerations ? inlineGenerations : 4); // 1�4
     // Load persisted cert prefs from localStorage (shared across all animals for this user)
     const _savedPrefs = (() => { try { return JSON.parse(localStorage.getItem('ct_cert_prefs') || '{}'); } catch { return {}; } })();
     const [certTextTopRight, setCertTextTopRight] = useState(_savedPrefs.certTextTopRight ?? 'Certificate of Origin');
@@ -358,10 +359,10 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             };
         };
         const d = JSON.parse(JSON.stringify(pedigreeData));
-        // Level 1 • parents
+        // Level 1 � parents
         if (!d.father && manualData.sire) d.father = slotToAnimal(manualData.sire);
         if (!d.mother && manualData.dam)  d.mother = slotToAnimal(manualData.dam);
-        // Level 2 • grandparents
+        // Level 2 � grandparents
         if (d.father) {
             if (!d.father.father && manualData.sireSire) d.father.father = slotToAnimal(manualData.sireSire);
             if (!d.father.mother && manualData.sireDam)  d.father.mother = slotToAnimal(manualData.sireDam);
@@ -370,7 +371,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             if (!d.mother.father && manualData.damSire) d.mother.father = slotToAnimal(manualData.damSire);
             if (!d.mother.mother && manualData.damDam)  d.mother.mother = slotToAnimal(manualData.damDam);
         }
-        // Level 3 • great-grandparents
+        // Level 3 � great-grandparents
         if (d.father?.father) {
             if (!d.father.father.father && manualData.sireSireSire) d.father.father.father = slotToAnimal(manualData.sireSireSire);
             if (!d.father.father.mother && manualData.sireSireDam)  d.father.father.mother = slotToAnimal(manualData.sireSireDam);
@@ -516,7 +517,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 } else if (showPersonalName && breeder.personalName) {
                                     breederName = breeder.personalName;
                                 } else {
-                                    breederName = 'Anonymous Breeder';
+                                    breederName = i18n.t('anonymousBreeder');
                                 }
                                 animalInfo.breederName = breederName;
                             }
@@ -720,7 +721,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                         } else if (showPersonalName && breeder.personalName) {
                             breederName = breeder.personalName;
                         } else {
-                            breederName = 'Anonymous Breeder';
+                            breederName = i18n.t('anonymousBreeder');
                         }
                         animalInfo.breederName = breederName;
                     }
@@ -928,7 +929,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         get isSaving() { return isSaving; },
     }), [downloadPDF, downloadImage, imagesLoaded, isSaving]);
 
-    // ── Certificate helpers ─────────────────────────────────────────────────
+    // -- Certificate helpers -------------------------------------------------
 
     // Extract flat ancestor at a given path. path is an array of 'father'|'mother' strings.
     const getAncestor = (root, path) => {
@@ -1034,9 +1035,9 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 <>
                                     <div style={{ fontSize: nameSize, fontWeight: 700, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>
                                         <AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-start justify-start gap-1 text-left" wrapperStyle={{ display: 'inline-flex', alignItems: 'flex-start', justifyContent: 'flex-start', gap: '0.25rem', textAlign: 'left', maxWidth: '100%' }} textClassName="leading-[1.4]" flagClassName="inline-block h-4 w-5 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden mt-[1px]" />
-                                        {variety ? <span style={{ fontWeight: 400, marginLeft: 4 }}>· {variety}</span> : null}
+                                        {variety ? <span style={{ fontWeight: 400, marginLeft: 4 }}>� {variety}</span> : null}
                                     </div>
-                                    <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>{[animal.birthDate ? formatDate(animal.birthDate) : null, animal.breederName !== 'Anonymous Breeder' ? animal.breederName : null].filter(Boolean).join(' · ')}</div>
+                                    <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>{[animal.birthDate ? formatDate(animal.birthDate) : null, animal.breederName !== t('anonymousBreeder') ? animal.breederName : null].filter(Boolean).join(' � ')}</div>
                                 </>
                             )
                         ) : (
@@ -1047,7 +1048,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 {variety && <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{variety}</div>}
                                 {animal.geneticCode && <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}
                                 {animal.birthDate && <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.2 }}>{formatDate(animal.birthDate)}</div>}
-                                {animal.breederName && animal.breederName !== 'Anonymous Breeder' && <div style={{ fontSize: smallSize, color: certFontColor, fontStyle: 'italic', lineHeight: 1.15, overflowWrap: 'anywhere' }}>{animal.breederName}</div>}
+                                {animal.breederName && animal.breederName !== t('anonymousBreeder') && <div style={{ fontSize: smallSize, color: certFontColor, fontStyle: 'italic', lineHeight: 1.15, overflowWrap: 'anywhere' }}>{animal.breederName}</div>}
                             </>
                         )}
                     </div>
@@ -1118,7 +1119,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         );
     };
 
-    // ── Vertical certificate table (top-down layout) ──────────────────────────────
+    // -- Vertical certificate table (top-down layout) ------------------------------
     const renderVerticalCertTable = (subject, gens, handleCardClick) => {
         if (!subject) return null;
         const vGenSlots = [];
@@ -1201,7 +1202,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             <tbody>
                                 <tr>
                                     <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.predictedCoi')}</td>
-                                    <td style={{ color: certFontColor }}>{info.inbreedingCoefficient != null ? `${info.inbreedingCoefficient.toFixed(2)}%` : '✗'}</td>
+                                    <td style={{ color: certFontColor }}>{info.inbreedingCoefficient != null ? `${info.inbreedingCoefficient.toFixed(2)}%` : '?'}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1212,7 +1213,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         if (animal.isLitterRoot) {
             const litter = animal.litterInfo || {};
             const imgSrc = getOrderedLitterImages(litter.images)[0]?.image.url || null;
-            const idLabel = [litter.litter_id_public, litter.breedingPairCodeName].filter(Boolean).join(' · ');
+            const idLabel = [litter.litter_id_public, litter.breedingPairCodeName].filter(Boolean).join(' � ');
             const totalBorn = litter.litterSizeBorn ?? litter.numberBorn ?? null;
             const litterCardBg = themeColors['accent-purple-bg'];
             const litterCardBorder = themeColors['accent-purple'];
@@ -1235,7 +1236,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             <tbody>
                                 <tr>
                                     <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.birth')}</td>
-                                    <td style={{ color: certFontColor }}>{litter.birthDate ? formatDate(litter.birthDate) : '✗'}</td>
+                                    <td style={{ color: certFontColor }}>{litter.birthDate ? formatDate(litter.birthDate) : '?'}</td>
                                 </tr>
                                 {litter.birthMethod && litter.birthMethod !== 'Unknown' && (
                                     <tr>
@@ -1251,12 +1252,12 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 )}
                                 <tr>
                                     <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.coi')}</td>
-                                    <td style={{ color: certFontColor }}>{litter.inbreedingCoefficient != null ? `${litter.inbreedingCoefficient.toFixed(2)}%` : '✗'}</td>
+                                    <td style={{ color: certFontColor }}>{litter.inbreedingCoefficient != null ? `${litter.inbreedingCoefficient.toFixed(2)}%` : '?'}</td>
                                 </tr>
                                 <tr>
                                     <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.born')}</td>
                                     <td style={{ color: certFontColor }}>
-                                        {totalBorn != null ? totalBorn : '✗'}
+                                        {totalBorn != null ? totalBorn : '?'}
                                         {(litter.maleCount != null || litter.femaleCount != null || litter.unknownCount != null) && (
                                             <span style={{ marginLeft: 6 }}>
                                                 <span style={{ color: themeColors['info-blue'], fontWeight: 700 }}>{litter.maleCount ?? 0}M</span>
@@ -1272,7 +1273,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                     <tr>
                                         <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.weaned')}</td>
                                         <td style={{ color: certFontColor }}>
-                                            {litter.litterSizeWeaned ?? '✗'}
+                                            {litter.litterSizeWeaned ?? '?'}
                                             {litter.stillbornCount != null && (
                                                 <span style={{ marginLeft: 6, color: '#6b7280' }}>{litter.stillbornCount} stillborn</span>
                                             )}
@@ -1324,7 +1325,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                         <tbody>
                             <tr>
                                 <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.variation')}</td>
-                                <td style={{ color: certFontColor, wordBreak: 'break-word' }}>{variety || '✗'}</td>
+                                <td style={{ color: certFontColor, wordBreak: 'break-word' }}>{variety || '?'}</td>
                             </tr>
                             {animal.geneticCode && (
                                 <tr>
@@ -1334,7 +1335,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             )}
                             <tr>
                                 <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.birth')}</td>
-                                <td style={{ color: certFontColor }}>{animal.birthDate ? formatDate(animal.birthDate) : '✗'}</td>
+                                <td style={{ color: certFontColor }}>{animal.birthDate ? formatDate(animal.birthDate) : '?'}</td>
                             </tr>
                             {animal.deceasedDate && (
                                 <tr>
@@ -1344,7 +1345,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             )}
                             <tr>
                                 <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.breeder')}</td>
-                                <td style={{ color: certFontColor, wordBreak: 'break-word' }}>{(animal.breederName && animal.breederName !== 'Anonymous Breeder') ? animal.breederName : '✗'}</td>
+                                <td style={{ color: certFontColor, wordBreak: 'break-word' }}>{(animal.breederName && animal.breederName !== t('anonymousBreeder')) ? animal.breederName : '?'}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1537,18 +1538,18 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         );
     };
 
-    // ── Owner display helpers ──────────────────────────────────────────────
+    // -- Owner display helpers ----------------------------------------------
     const getDisplayName = (profile) => {
         if (!profile) return '';
         const { showPersonalName, showBreederName, personalName, breederName, id_public } = profile;
         const parts = [];
         if (showPersonalName && personalName) parts.push(personalName);
         if (showBreederName && breederName) parts.push(breederName);
-        return parts.join(' · ') || id_public || 'Anonymous Breeder';
+        return parts.join(' � ') || id_public || i18n.t('anonymousBreeder');
     };
     const getProfileImage = (profile) => profile && (profile.profileImage || profile.profileImageUrl || profile.imageUrl || profile.avatarUrl || profile.avatar || profile.profile_image);
 
-    // ── Shared Certificate JSX ─────────────────────────────────────────────
+    // -- Shared Certificate JSX ---------------------------------------------
     const handleCardClick = (clickedAnimal) => {
         if (!clickedAnimal?.id_public) return;
         if (onViewAnimal) { onViewAnimal(clickedAnimal, 1, 5); }
@@ -1582,7 +1583,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                 <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(255,255,255,0.72)' }} />
             )}
             <div style={{ position: 'relative', zIndex: 1 }}>
-            {/* ── Header row: Species | Title ──────────────────────── */}
+            {/* -- Header row: Species | Title ------------------------ */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4, borderBottom: `1px solid ${certBorderColor}`, paddingBottom: 4 }}>
                 <div>
                     <div style={{ fontSize: '1.4rem', fontWeight: 700, color: certFontColor, lineHeight: 1.2 }}>{subject?.species || 'Unknown Species'}</div>
@@ -1597,7 +1598,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                 </div>
             </div>
 
-            {/* ── Top strip: main animal (50%) + text/signature (50%) ── */}
+            {/* -- Top strip: main animal (50%) + text/signature (50%) -- */}
             <div style={{ display: 'flex', gap: 10, marginBottom: 10, paddingBottom: 10, borderBottom: `1px dashed ${certBorderColor}` }}>
                 {/* Left 50%: main animal card */}
                 <div style={{ width: '50%' }}>
@@ -1630,12 +1631,12 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                 </div>
             </div>
 
-            {/* ── Ancestor table ── */}
+            {/* -- Ancestor table -- */}
             <div style={{ overflow: 'visible' }}>
                 {subject ? (vertical ? renderVerticalCertTable(subject, vertGenerations, handleCardClick) : renderCertificateTable(subject, generations, handleCardClick)) : null}
             </div>
 
-            {/* ── Footer ─────────────────────────────────────────── */}
+            {/* -- Footer ------------------------------------------- */}
             <div style={{ marginTop: 8, paddingTop: 6, borderTop: `1px solid ${certBorderColor}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ fontSize: '0.6rem', color: '#9ca3af', fontStyle: 'italic' }}>{certTextBottomLeft}</div>
                 <div style={{ fontSize: '0.6rem', color: '#6b7280' }}>{formatDate(new Date())}</div>

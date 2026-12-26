@@ -78,7 +78,7 @@ export const RecordsTabContent = ({ animal }) => {
                             >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <FileText size={16} className="text-blue-600 dark:text-blue-400 flex-shrink-0" />
-                                    <span className="text-sm font-medium text-blue-900 truncate">{doc.filename || 'Document'}</span>
+                                    <span className="text-sm font-medium text-blue-900 truncate">{doc.filename || t('animalDetail.records.document')}</span>
                                 </div>
                                 <Download size={14} className="text-blue-600 dark:text-blue-400 flex-shrink-0 ml-2" />
                             </a>
@@ -181,7 +181,7 @@ export const RecordsTabContent = ({ animal }) => {
                                             {entry.country && <span className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{entry.country}</span>}
                                         </div>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">
-                                            {entry.startDate || 'Unknown start date'}
+                                            {entry.startDate || t('animalDetail.records.unknownStartDate')}
                                             {entry.endDate && ` → ${entry.endDate}`}
                                             {!entry.endDate && ' (current)'}
                                         </p>

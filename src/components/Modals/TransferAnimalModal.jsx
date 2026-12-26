@@ -45,7 +45,7 @@ const TransferAnimalModal = ({
         const parts = [];
         if (user.breederName) parts.push(user.breederName); // Always show breederName if present, regardless of showBreederName flag for internal selection
         if (user.personalName && user.showPersonalName) parts.push(user.personalName);
-        return parts.join(' / ') || String(user.id_public || '') || 'Unknown User';
+        return parts.join(' / ') || String(user.id_public || '') || t('modals.unknownUser');
     };
 
     if (!animal && (!animals || animals.length === 0)) return null;
@@ -112,7 +112,7 @@ const TransferAnimalModal = ({
                     {/* User Search */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Recipient (CritterTrack User) *
+                            {t('modals.recipientLabel')}
                         </label>
                         <div className="relative">
                             {selectedUser ? (
@@ -149,7 +149,7 @@ const TransferAnimalModal = ({
                                             className="px-4 py-2 bg-primary dark:bg-dark-primary text-black rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                         >
                                             <Search className="w-4 h-4" />
-                                            {searching ? 'Searching...' : 'Search'}
+                                            {searching ? t('modals.searching') : t('modals.search')}
                                         </button>
                                     </div>
                                     {userQuery.length >= 2 && userResults.length > 0 && (

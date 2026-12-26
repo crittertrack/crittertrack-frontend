@@ -140,7 +140,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
       }
     } catch (err) {
       console.error('[BULK] create failed', err);
-      setSubmitError(err.response?.data?.message || err.message || 'Failed to create animals.');
+      setSubmitError(err.response?.data?.message || err.message || t('failedToCreateAnimals'));
     } finally {
       setSubmitting(false);
     }
@@ -223,7 +223,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
             <div className="flex flex-wrap justify-end gap-3 pt-3 border-t border-gray-200 dark:border-dark-border">
               <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 dark:hover:bg-dark-surface-hover">{t('animals.ui.cancel')}</button>
               <button type="submit" disabled={!canSubmit} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 dark:bg-dark-primary text-black font-semibold disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center">
-                {submitting ? <><Loader2 size={16} className="animate-spin mr-2" />{t('animals.ui.creating')}</> : <>Create {rows.length} animals</>}
+                {submitting ? <><Loader2 size={16} className="animate-spin mr-2" />{t('animals.ui.creating')}</> : <>{t('createAnimals', { count: rows.length })}</>}
               </button>
             </div>
           </form>

@@ -373,9 +373,9 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                                 {breedingItems.map(item => {
                                     const cfg = breedingTypeConfig[item.type] || breedingTypeConfig.due;
                                     const statusText = item.type === 'mated' && item.diff > 0
-                                        ? `In ${item.diff}d`
-                                        : item.diff === 0 ? 'Due today'
-                                        : `${Math.abs(item.diff)}d overdue`;
+                                        ? t('notifications.hub.inDays', { count: item.diff })
+                                        : item.diff === 0 ? t('notifications.hub.dueToday')
+                                        : t('notifications.hub.overdue', { count: Math.abs(item.diff) });
                                     return (
                                         <div key={item.key} className="flex items-center gap-2 px-3 py-2.5">
                                             <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${cfg.bg}`}>{React.createElement(cfg.icon, { size: 10, className: 'inline-block align-middle mr-0.5' })} {cfg.label}</span>

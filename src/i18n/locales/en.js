@@ -2962,6 +2962,11 @@ export default {
             removeSupply: 'Remove {{name}}',
             supplyQuantity: '{{name}} quantity',
             supplyUnit: '{{name}} unit',
+            units: {
+                in: 'in',
+                cm: 'cm',
+                m: 'm',
+            },
         },
         locationManager: {
             title: 'Manage Locations',
@@ -5947,6 +5952,11 @@ export default {
             pleaseExplainWhyYouRe: 'Please explain why you\'re reporting this content...',
             reportThisContent: 'Report this content',
             report: 'Report',
+            invalidImageFile: '"{{name}}" is not a valid image file.',
+            writeReportInEnglish: 'Please write your report in English • our team can only review reports written in English.',
+            placeholderBug: 'Describe the bug in detail. What happened? What did you expect to happen?',
+            placeholderFeatureRequest: "Describe the feature you'd like to see. How would it work? Why would it be useful?",
+            placeholderFeedback: 'Share your feedback, thoughts, or questions...',
         },
     },
     notifications: {
@@ -6051,6 +6061,14 @@ export default {
             warningItem: 'Warning #{{index}}',
             suspendedNotice: 'You have reached 3 warnings • your account is suspended. Contact moderators for appeal.',
             noticeFromModerationTeam: 'Notice from Moderation Team',
+        },
+    },
+    profile: {
+        public: {
+            animalAlt: 'Animal',
+            back: 'Back',
+            anonymousBreeder: 'Anonymous Breeder',
+            reportProfile: 'Report this profile',
         },
     },
     messaging: {
@@ -6196,6 +6214,7 @@ export default {
         pet: 'Pet only',
         breeder: 'Breeder only',
         petBreeder: 'Pet & Breeder',
+        listingsFound: '{{count}} listings found',
     },
     tools: {
         selectSpeciesFirst: 'Select a species above first...',
@@ -6459,6 +6478,12 @@ export default {
         cancel: 'Cancel',
         searchAnimalsByNameOr: 'Search animals by name or ID...',
         noGeneticCodeSet: 'No genetic code set',
+        standard: 'Standard',
+        lethalDoubleDominant: 'LETHAL (double dominant): {{phenotype}}',
+        lethalHomozygousDominantRed: 'LETHAL: Homozygous Dominant Red',
+        lethalCombination: 'LETHAL COMBINATION',
+        phenotypes: 'phenotypes',
+        genotypes: 'genotypes',
     },
     help: {
         crittertrackHelpCenter: 'CritterTrack Help Center',
@@ -6518,6 +6543,12 @@ export default {
         ending: 'Ending session…',
         exit: 'Exit account view',
     },
+    modals: {
+        unknownUser: 'Unknown User',
+        recipientLabel: 'Recipient (CritterTrack User) *',
+        searching: 'Searching...',
+        search: 'Search',
+    },
     misc: {
         donFree: 'CritterTrack is provided <strong>completely free of charge</strong> to all users. There are no premium tiers, paywalls, or required subscriptions. However, hosting, maintaining, and improving this platform requires resources.',
         donIfValuable: 'If you find CritterTrack valuable for managing your breeding program, please consider supporting its continued development with a voluntary donation. Every contribution, no matter the size, helps keep this platform running and improving.',
@@ -6545,6 +6576,7 @@ export default {
             emailEscalation: 'Also email me if a dose is still unanswered at the final reminder (off by default; respects the Health alerts toggle)',
         },
         unknownVariety: 'Unknown variety',
+        unknown: 'Unknown',
         failedLineage: 'Failed to load family tree lineage',
         failedPedigree: 'Failed to build pedigree tree',
         zoomOutCtrlScroll: 'Zoom out (Ctrl+Scroll)',
@@ -6589,6 +6621,25 @@ export default {
         questionsWeReHereTo: 'Questions? We\'re here to help.',
         contactSupport: 'Contact Support',
         footer: 'CritterTrack © 2025 - We\'re committed to serving you better',
+    },
+    notifications: {
+        hub: {
+            remindersAndNews: 'Reminders & News',
+            unnamedLitter: 'Unnamed litter',
+            mated: 'Mated',
+            due: 'Due',
+            weaned: 'Weaned',
+            feeding: 'Feeding',
+            care: 'Care',
+            maintenance: 'Maintenance',
+            supplies: 'Supplies',
+            announcement: 'Announcement',
+            poll: 'Poll',
+            info: 'Info',
+            inDays: 'In {{count}}d',
+            dueToday: 'Due today',
+            overdue: '{{count}}d overdue',
+        },
     },
     welcomeGuide: {
         title: 'Welcome to CritterTrack!',
@@ -6703,4 +6754,17 @@ export default {
     community: {
         latestNews: 'Latest News',
     },
+    feedingCare: {
+        never: 'Never',
+        everyFrequency: 'Every {{count}} {{unit}}',
+        periods: {
+            day: 'day',
+            days: 'days',
+        },
+    },
+    scheduleValue: '{frequency} (last done: {lastDone})',
+    anonymousBreeder: 'Anonymous Breeder',
+    failedToCreateAnimals: 'Failed to create animals.',
+    createAnimals: 'Create {{count}} animals',
+    favoriteStatusError: 'Could not load favorite status.',
 };

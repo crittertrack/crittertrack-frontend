@@ -87,16 +87,14 @@ export const parseJsonField = (data) => {
 // Returns null if no frequency has been set (schedule not assigned yet).
 export const formatScheduleValue = (schedule, t) => {
     if (!schedule || !schedule.frequencyDays) return null;
-    const last = schedule.lastDoneDate ? formatDate(schedule.lastDoneDate) : t ? t('feedingCare.never') : 'Never';
+    const last = schedule.lastDoneDate ? formatDate(schedule.lastDoneDate) : t('feedingCare.never');
     const frequency = t
         ? t('feedingCare.everyFrequency', {
             count: schedule.frequencyDays,
             unit: t(`feedingCare.periods.${schedule.frequencyDays === 1 ? 'day' : 'days'}`),
         })
         : null;
-    return t
-        ? t('animalDetail.scheduleValue', { frequency, lastDone: last })
-        : `Every ${schedule.frequencyDays}d (last done: ${last})`;
+    return t('scheduleValue', { frequency, lastDone: last });
 };
 
 // Component to render lists of items from parsed JSON

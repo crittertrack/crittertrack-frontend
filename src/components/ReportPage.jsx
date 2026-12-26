@@ -79,7 +79,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
         for (const file of files) {
             // Validate file type
             if (!file.type.startsWith('image/')) {
-                setError(`"${file.name}" is not a valid image file.`);
+                setError(t('reports.ui.invalidImageFile', { name: file.name }));
                 continue;
             }
             if (file.type === 'image/gif') {
@@ -432,16 +432,16 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                             Description *
                         </label>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                            Please write your report in English • our team can only review reports written in English.
+                            {t('reports.ui.writeReportInEnglish')}
                         </p>
                         <textarea
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder={category === 'Bug'
-                                ? 'Describe the bug in detail. What happened? What did you expect to happen?'
+                                ? t('reports.ui.placeholderBug')
                                 : category === 'Feature Request'
-                                ? 'Describe the feature you\'d like to see. How would it work? Why would it be useful?'
-                                : 'Share your feedback, thoughts, or questions...'
+                                ? t('reports.ui.placeholderFeatureRequest')
+                                : t('reports.ui.placeholderFeedback')
                             }
                             rows={6}
                             maxLength={5000}

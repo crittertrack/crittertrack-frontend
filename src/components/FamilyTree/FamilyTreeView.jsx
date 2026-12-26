@@ -171,7 +171,7 @@ const FamilyTreeView = ({
                     return response.data;
                 } catch (e) {
                     console.warn(`Could not fetch animal ${id}`);
-                    return { id_public: id, name: 'Unknown', isPlaceholder: true };
+                    return { id_public: id, name: i18n.t('misc.unknown'), isPlaceholder: true };
                 }
             };
 
@@ -304,7 +304,7 @@ const FamilyTreeView = ({
 
               for (const { currentId, animalData, litters } of results) {
                   if (!animalData) {
-                      nodes[currentId] = { id_public: currentId, name: 'Unknown', isPlaceholder: true };
+                      nodes[currentId] = { id_public: currentId, name: i18n.t('misc.unknown'), isPlaceholder: true };
                       continue;
                   }
                   nodes[currentId] = animalData;

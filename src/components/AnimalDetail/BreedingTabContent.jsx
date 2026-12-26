@@ -56,7 +56,7 @@ export const BreedingTabContent = ({ animal }) => {
                             {animal.lastHeatDate && <InfoItem label={t('animalDetail.tabs.lastHeatDate')} value={formatDate(animal.lastHeatDate)} />}
                             {animal.lastReproductiveEventDate && <InfoItem label={t('animalDetail.tabs.lastReproductiveEventDate')} value={formatDate(animal.lastReproductiveEventDate)} />}
                             {animal.ovulationDate && <InfoItem label={t('animalDetail.tabs.ovulationDate')} value={formatDate(animal.ovulationDate)} />}
-                            {animal.estrusCycleLength && <InfoItem label={t('animalDetail.tabs.estrusCycleLength')} value={`${animal.estrusCycleLength} days`} />}
+                            {animal.estrusCycleLength && <InfoItem label={t('animalDetail.tabs.estrusCycleLength')} value={`${animal.estrusCycleLength} ${t('animalDetail.breeding.days')}`} />}
                             {animal.currentReproductiveEventPhase && <InfoItem label={t('animalDetail.tabs.currentReproductivePhase')} value={animal.currentReproductiveEventPhase} />}
                             {animal.reproductiveEventCycleLength && <InfoItem label={t('animalDetail.tabs.reproductiveEventCycleLength')} value={`${animal.reproductiveEventCycleLength} days`} />}
                         </div>
@@ -80,7 +80,7 @@ export const BreedingTabContent = ({ animal }) => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {animal.expectedDueDate && <InfoItem label={label('expectedDueDate', 'Expected Due Date')} value={formatDate(animal.expectedDueDate)} />}
                             {animal.developmentPeriodStart && <InfoItem label={t('animalDetail.tabs.developmentPeriodStart')} value={formatDate(animal.developmentPeriodStart)} />}
-                            {animal.developmentPeriodLength && <InfoItem label={t('animalDetail.tabs.developmentPeriodLength')} value={`${animal.developmentPeriodLength} days`} />}
+                            {animal.developmentPeriodLength && <InfoItem label={t('animalDetail.tabs.developmentPeriodLength')} value={`${animal.developmentPeriodLength} ${t('animalDetail.breeding.days')}`} />}
                             {animal.expectedDeliveryDate && <InfoItem label={t('animalDetail.tabs.expectedDeliveryDate')} value={formatDate(animal.expectedDeliveryDate)} />}
                             {animal.developmentMethod && <InfoItem label={t('animalDetail.tabs.developmentMethod')} value={animal.developmentMethod} />}
                         </div>

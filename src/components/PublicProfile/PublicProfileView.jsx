@@ -120,8 +120,9 @@ const LoadingSpinner = () => {
   );
 };
 
-const AnimalImage = ({ src, alt = "Animal", className = "w-full h-full object-cover", iconSize = 24 }) => {
+const AnimalImage = ({ src, alt, className = "w-full h-full object-cover", iconSize = 24 }) => {
     const { t } = useTranslation();
+    const finalAlt = alt || t('profile.public.animalAlt');
     const [imageError, setImageError] = useState(false);
     const [imageSrc, setImageSrc] = useState(src);
 
@@ -142,7 +143,7 @@ const AnimalImage = ({ src, alt = "Animal", className = "w-full h-full object-co
     return (
         <img 
             src={imageSrc} 
-            alt={alt} 
+            alt={finalAlt} 
             className={className}
             onError={handleError}
             loading="lazy"
@@ -530,7 +531,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
             ? (freshProfile?.breederName || profile.breederName)
             : (showPersonalName && (freshProfile?.personalName || profile.personalName) 
                 ? (freshProfile?.personalName || profile.personalName)
-                : 'Anonymous Breeder'));
+                : t('profile.public.anonymousBreeder')));
 
     // Apply filters
     const filteredAnimals = animals.filter(animal => {
@@ -662,7 +663,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     onClick={handleBackClick}
                     className="flex items-center text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition flex-shrink-0"
                 >
-                    <ArrowLeft size={18} className="mr-1" /> Back
+                    <ArrowLeft size={18} className="mr-1" /> {t('profile.public.back')}
                 </button>
                 <InfoButton title={t('profile.public.viewingAProfile')} lessonId="profile-view">
                     <p>{t('profile.public.theTabsShownHereAnimals')}</p>
@@ -717,7 +718,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                 contentcreatorId={profile.userId_backend}
                                 authToken={authToken}
                                 API_BASE_URL={API_BASE_URL}
-                                tooltipText="Report this profile"
+                                tooltipText={t('profile.public.reportProfile')}
                             />
                         </>
                     )}

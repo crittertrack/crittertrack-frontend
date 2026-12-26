@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { MOUSE_PHENOTYPE_EXAMPLES } from '../data/mousePhenotypeExamples';
 import { X, Book, User, Search } from 'lucide-react';
 import InfoButton from './shared/InfoButton';
@@ -296,9 +297,9 @@ const calculatePhenotypeDynamic = (genotype, geneLociData) => {
     if (info.carrier) carriers.push(info.carrier);
   }
 
-  const displayPhenotype = phenotypeParts.length > 0 ? phenotypeParts.join(' ') : 'Standard';
+  const displayPhenotype = phenotypeParts.length > 0 ? phenotypeParts.join(' ') : t('genetics.standard');
   return {
-    phenotype: isLethal ? `LETHAL (double dominant): ${displayPhenotype}` : displayPhenotype,
+    phenotype: isLethal ? t('genetics.lethalDoubleDominant', { phenotype: displayPhenotype }) : displayPhenotype,
     carriers,
     hidden: [],
     notes: []
@@ -323,7 +324,7 @@ const calculatePhenotypeCore = (genotype, originalGenotype = null) => {
   Object.keys(GENE_LOCI).forEach(locus => {
     const combo = genotype[locus];
     if (combo && combo.includes('(lethal)')) {
-      return 'LETHAL COMBINATION';
+      return i18n.t('genetics.lethalCombination');
     }
     if (combo) {
       const alleles = combo.replace(' (lethal)', '').split('/');
@@ -579,7 +580,7 @@ const calculatePhenotypeCore = (genotype, originalGenotype = null) => {
   };
 
   // Check for lethal combinations
-  if (genotype.A === 'Ay/Ay (lethal)') return { phenotype: 'LETHAL: Homozygous Dominant Red', carriers: [], hidden: [], notes: [] };
+  if (genotype.A === 'Ay/Ay (lethal)') return { phenotype: i18n.t('genetics.lethalHomozygousDominantRed'), carriers: [], hidden: [], notes: [] };
 
   let color = '';
   let texture = '';
@@ -3323,10 +3324,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 </div>
                 <div className="flex gap-2">
                   <span className="text-sm font-medium text-purple-700 dark:text-dark-accent-purple bg-purple-200 dark:bg-dark-accent-purple/30 px-3 py-1 rounded-full">
-                    {offspringResults.length} phenotypes
+                    {offspringResults.length} {t('genetics.phenotypes')}
                   </span>
                   <span className="text-sm font-medium text-purple-700 dark:text-dark-accent-purple bg-purple-200 dark:bg-dark-accent-purple/30 px-3 py-1 rounded-full">
-                    {offspringResults.reduce((total, result) => total + result.genotypes.length, 0)} genotypes
+                    {offspringResults.reduce((total, result) => total + result.genotypes.length, 0)} {t('genetics.genotypes')}
                   </span>
                 </div>
               </div>

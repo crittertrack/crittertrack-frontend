@@ -189,17 +189,17 @@ const EnclosureModal = ({
                             <div>
                                 <label className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{t('enclosures.form.dimensions')}</label>
                                 <div className="grid grid-cols-4 gap-2">
-                                    <input type="number" value={enclosureFormData.length} onChange={e => setNewEnclosureForm(p => ({ ...p, length: e.target.value }))} placeholder="L" className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted" />
-                                    <input type="number" value={enclosureFormData.width} onChange={e => setNewEnclosureForm(p => ({ ...p, width: e.target.value }))} placeholder="W" className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted" />
-                                    <input type="number" value={enclosureFormData.height} onChange={e => setNewEnclosureForm(p => ({ ...p, height: e.target.value }))} placeholder="H" className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted" />
+                                    <input type="number" value={enclosureFormData.length} onChange={e => setNewEnclosureForm(p => ({ ...p, length: e.target.value }))} placeholder={t('enclosures.form.length')} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted" />
+                                    <input type="number" value={enclosureFormData.width} onChange={e => setNewEnclosureForm(p => ({ ...p, width: e.target.value }))} placeholder={t('enclosures.form.width')} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted" />
+                                    <input type="number" value={enclosureFormData.height} onChange={e => setNewEnclosureForm(p => ({ ...p, height: e.target.value }))} placeholder={t('enclosures.form.height')} className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted" />
                                     <select
                                         value={enclosureFormData.dimensionsUnit || 'in'}
                                         onChange={e => setNewEnclosureForm(p => ({ ...p, dimensionsUnit: e.target.value }))}
                                         className="block w-full p-2 text-sm border border-gray-300 dark:border-dark-text-muted rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text"
                                     >
-                                        <option value="in">in</option>
-                                        <option value="cm">cm</option>
-                                        <option value="m">m</option>
+                                        <option value="in">{t('enclosures.form.units.in')}</option>
+                                        <option value="cm">{t('enclosures.form.units.cm')}</option>
+                                        <option value="m">{t('enclosures.form.units.m')}</option>
                                     </select>
                                 </div>
                             </div>
@@ -416,7 +416,7 @@ const EnclosureModal = ({
                                                 {newCleaningTaskSupplies.map(supply => (
                                                     <div key={supply.supplyId} className="flex items-center gap-2 text-xs bg-white dark:bg-dark-card-bg dark:text-dark-text p-1 rounded border dark:border-dark-text-muted">
                                                         <span className="flex-1">{supply.supplyName}</span>
-                                                        <input type="number" value={supply.quantity} onChange={e => handleSupplyQuantityChange(supply.supplyId, e.target.value)} onBlur={e => handleSupplyQuantityChange(supply.supplyId, Math.max(0.01, Number(e.target.value) || 1))} className="w-20 p-1 border dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg dark:text-dark-text" min="0.01" step="any" aria-label={`${supply.supplyName} quantity`} />
+                                                        <input type="number" value={supply.quantity} onChange={e => handleSupplyQuantityChange(supply.supplyId, e.target.value)} onBlur={e => handleSupplyQuantityChange(supply.supplyId, Math.max(0.01, Number(e.target.value) || 1))} className="w-20 p-1 border dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg dark:text-dark-text" min="0.01" step="any" aria-label={t('enclosures.form.supplyQuantity', { name: supply.supplyName })} />
                                                         <input type="text" value={supply.unit || ''} onChange={e => handleSupplyUnitChange(supply.supplyId, e.target.value)} className="w-20 p-1 border dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg dark:text-dark-text" placeholder={t('enclosures.form.unit')} aria-label={t('enclosures.form.supplyUnit', { name: supply.supplyName })} />
                                                         <button type="button" onClick={() => handleRemoveSupplyFromTask(supply.supplyId)} className="text-red-500" aria-label={t('enclosures.form.removeSupply', { name: supply.supplyName })}><Trash2 size={12} /></button>
                                                     </div>
