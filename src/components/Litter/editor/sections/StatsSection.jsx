@@ -148,7 +148,7 @@ export default function StatsSection({
                                 onChange={(v) =>
                                     setForm(fd => setSexCount(fd, key, v))
                                 }
-                                placeholder="0"
+                                placeholder={t('litters.stats.zeroPlaceholder')}
                                 className={inputClass}
                             />
                         </FieldRow>
@@ -214,7 +214,7 @@ export default function StatsSection({
                                 onChange={(v) =>
                                     setForm(fd => setStillbornSex(fd, key, v))
                                 }
-                                placeholder="0"
+                                placeholder={t('litters.stats.zeroPlaceholder')}
                                 className={inputClass}
                             />
                         </FieldRow>
@@ -272,7 +272,7 @@ export default function StatsSection({
                                 onChange={(v) =>
                                     setForm(fd => setLossSex(fd, key, v))
                                 }
-                                placeholder="0"
+                                placeholder={t('litters.stats.zeroPlaceholder')}
                                 className={inputClass}
                             />
                         </FieldRow>
@@ -298,7 +298,7 @@ export default function StatsSection({
                                     value={form[key]}
                                     min={0}
                                    onChange={(v) => setForm(fd => setCullSex(fd, key, v))}
-                                    placeholder="0"
+                                    placeholder={t('litters.stats.zeroPlaceholder')}
                                     className={inputClass}
                                 />
                             </FieldRow>
@@ -371,7 +371,7 @@ export default function StatsSection({
                             <NumberInput
                                 value={form[key]}
                                 onChange={(v) => setForm(fd => setWeanedSex(fd, key, v))}
-                                placeholder="0"
+                                placeholder={t('litters.stats.zeroPlaceholder')}
                                 className={inputClass}
                             />
                         </FieldRow>
@@ -399,3 +399,4 @@ export default function StatsSection({
         </div>
     );
 }
+

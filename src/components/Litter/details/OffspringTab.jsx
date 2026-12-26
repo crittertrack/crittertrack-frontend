@@ -95,9 +95,9 @@ const OffspringTab = ({ litter, offspring, loading, onView, onOffspringChanged, 
                                     <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-dark-surface" />
                                 )}
                                 <div className="text-xs space-y-1 min-w-0">
-                                    <div className="truncate">{a.variety || varietyOf(a) || '—'}</div>
-                                    <div className="font-mono truncate">{a.geneticCode || '—'}</div>
-                                    <div>{a.status ? statusText(a.status) : '—'}</div>
+                                    <div className="truncate">{a.variety || varietyOf(a) || t('litters.details.offspringTab.unknown')}</div>
+                                    <div className="font-mono truncate">{a.geneticCode || t('litters.details.offspringTab.unknown')}</div>
+                                    <div>{a.status ? statusText(a.status) : t('litters.details.offspringTab.unknown')}</div>
                                     <div className="text-gray-500">{a.ownerId_public ? (a.ownerInfo?.breederName || a.ownerInfo?.personalName || a.manualownerName || a.ownerId_public) : (a.manualownerName || creatorNames[a.creatorId_public] || a.creatorId_public || a.owner || a.ownerName || '')}</div>
                                 </div>
                             </button>

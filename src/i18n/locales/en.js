@@ -17,6 +17,7 @@ export default {
         clearSelection: 'Clear Selection',
         preview: 'Preview',
         editImage: 'Edit Image',
+        downloadImage: 'Download Image',
         rotation: 'Rotation',
         rotate90: 'Rotate 90°',
         degrees0: '0°',
@@ -4118,6 +4119,7 @@ export default {
             allStatuses: 'All statuses',
             allSpecies: 'All species',
             allYears: 'All years',
+            idDateSeparator: ' · ',
             litterCount_one: '{{count}} litter',
             litterCount_other: '{{count}} litters',
             males: 'Males',
@@ -4281,6 +4283,7 @@ export default {
             addTag: 'Add tag and press Enter',
             selectSire: 'Select Sire',
             selectDam: 'Select Dam',
+            unknown: '—',
         },
         dates: {
             planned: 'No mating yet, or the mating date is in the future.',
@@ -4523,6 +4526,7 @@ export default {
             femaleFledged: 'Females fledged / independent',
             unknownFledged: 'Unknown fledged / independent',
             checkNumbers: 'Check these numbers (you can still save):',
+            zeroPlaceholder: '0',
         },
         offspring: {
             title: 'Offspring',
@@ -4712,6 +4716,7 @@ export default {
                 add: '+ Add offspring',
                 none: 'No offspring match.',
                 unlink: 'Unlink',
+                unknown: '—',
             },
             overview: {
                 totalBorn: 'Total born',
@@ -4868,6 +4873,7 @@ export default {
                 notLoaded: 'This litter could not be loaded.',
                 backToLitters: 'Back to litters',
                 backToOverview: 'Back to Overview',
+                litterIdSuffix: ' / {{id}}',
                 public: 'Public',
                 private: 'Private',
                 makePrivate: 'Public — click to make private',
@@ -6618,6 +6624,7 @@ export default {
         goBack: 'Go Back',
         loginRegister: 'Login / Register',
         goHome: 'Go to Home',
+        home: 'Home',
     },
     appRoutes: {
         pageLoadFailed: 'This page failed to load.',
@@ -6692,5 +6699,8 @@ export default {
             physicalCondition: 'Physical condition',
         },
         logoAlt: 'Mousery Morningstar Logo',
+    },
+    community: {
+        latestNews: 'Latest News',
     },
 };

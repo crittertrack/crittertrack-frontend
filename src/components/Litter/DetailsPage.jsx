@@ -341,7 +341,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                     </button>
                     <h1 className="min-w-0 truncate text-lg font-semibold text-gray-900 dark:text-dark-text" data-testid="litter-title">
                         {litter.breedingPairCodeName
-                            ? <>{litter.breedingPairCodeName}{litter.litter_id_public && <span className="font-normal text-gray-500 dark:text-dark-text-muted"> / {litter.litter_id_public}</span>}</>
+                            ? <>{litter.breedingPairCodeName}{litter.litter_id_public && <span className="font-normal text-gray-500 dark:text-dark-text-muted">{t('litters.details.page.litterIdSuffix', { id: litter.litter_id_public })}</span>}</>
                             : litter.litter_id_public}
                     </h1>
                 </div>

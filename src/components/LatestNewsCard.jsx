@@ -49,7 +49,7 @@ const LatestNewsCard = () => {
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-text-muted">
-                        Latest News{formatDate(article.createdAt) ? ` · ${formatDate(article.createdAt)}` : ''}
+                        {t('community.latestNews')}{formatDate(article.createdAt) ? ` · ${formatDate(article.createdAt)}` : ''}
                     </span>
                     <span className="mt-1 block text-sm font-bold text-gray-800 dark:text-dark-text">{article.title}</span>
                 </span>

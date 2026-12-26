@@ -154,9 +154,9 @@ export default function IdentityParentsSection({
                             <div className="min-w-0 flex-1 text-xs space-y-1">
                                 <div className="font-medium text-gray-900 dark:text-dark-text flex items-center gap-1">{animal.gender === 'Male' ? <Mars size={12} className="text-blue-500" /> : animal.gender === 'Female' ? <Venus size={12} className="text-pink-500" /> : null}{formatAnimalDisplayName(animal)}</div>
                                 <div className="text-gray-500 dark:text-dark-text-muted absolute bottom-2 right-2">{animal.id_public}</div>
-                                <div className="text-gray-500 dark:text-dark-text-muted">{t('litters.identity.born', { date: animal.birthDate || animal.birth_date ? formatDate(animal.birthDate || animal.birth_date) : '—' })}</div>
-                                <div className="text-gray-500 dark:text-dark-text-muted break-words">{t('litters.identity.variety', { value: varietyOf(animal) || '—' })}</div>
-                                <div className="text-gray-500 dark:text-dark-text-muted break-words">{t('litters.identity.genetics', { value: animal.geneticCode || animal.genetics || '—' })}</div>
+                                <div className="text-gray-500 dark:text-dark-text-muted">{t('litters.identity.born', { date: animal.birthDate || animal.birth_date ? formatDate(animal.birthDate || animal.birth_date) : t('litters.identity.unknown') })}</div>
+                                <div className="text-gray-500 dark:text-dark-text-muted break-words">{t('litters.identity.variety', { value: varietyOf(animal) || t('litters.identity.unknown') })}</div>
+                                <div className="text-gray-500 dark:text-dark-text-muted break-words">{t('litters.identity.genetics', { value: animal.geneticCode || animal.genetics || t('litters.identity.unknown') })}</div>
                             </div>
                         </div>
                     ) : null)}

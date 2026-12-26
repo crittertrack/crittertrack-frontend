@@ -92,6 +92,7 @@ const PublicAnimalPage = () => {
     const { animalId } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
+    const { t } = useTranslation();
     const [animal, setAnimal] = useState(null);
     const [loading, setLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
@@ -196,7 +197,7 @@ const PublicAnimalPage = () => {
                         onClick={handleGoHome}
                         className="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition"
                     >
-                        Home
+                        {t('publicPages.home')}
                     </button>
                 </header>
                 <PrivateAnimalScreen onBack={handleGoBack} />
@@ -232,7 +233,7 @@ const PublicAnimalPage = () => {
                     onClick={handleGoHome}
                     className="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition"
                 >
-                    Home
+                    {t('publicPages.home')}
                 </button>
             </header>
             <ViewAnimalModalV2
@@ -278,7 +279,7 @@ const PublicAnimalPage = () => {
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg flex items-center gap-2 transition"
                         >
                             <Download size={20} />
-                            Download Image
+                            {t('common.downloadImage')}
                         </button>
                     </div>
                 </div>
@@ -399,7 +400,7 @@ const PublicProfilePage = ({ onOpenMessages }) => {
                     onClick={handleGoHome}
                     className="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition"
                 >
-                    Home
+                    {t('publicPages.home')}
                 </button>
             </header>
             <PublicProfileView

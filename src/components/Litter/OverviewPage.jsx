@@ -275,7 +275,7 @@ const LitterCard = ({
                         </div>
                     </div>
                     <div className="mt-1 text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                        {[litter.litter_id_public, dateLabel].filter(Boolean).join(' · ')}
+                        {[litter.litter_id_public, dateLabel].filter(Boolean).join(t('litters.overview.idDateSeparator'))}
                     </div>
                 </div>
                 <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${getBadgeBg(status)}`}>
