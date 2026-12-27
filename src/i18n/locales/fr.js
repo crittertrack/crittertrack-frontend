@@ -66,7 +66,7 @@ export default {
         petOwner: 'Propriétaire d\'animal de compagnie',
         sanctuary: 'Sanctuaire',
         foster: 'Accueil',
-        showHome: 'Show Home',
+        showHome: 'Afficher l’accueil',
         research: 'Recherche',
         startDatePlaceholder: 'Date de début',
         countryOptional: 'Pays (optionnel)',
@@ -92,9 +92,9 @@ export default {
         viewHelpArticle: 'Voir l\'article d\'aide associé',
         success: 'Succès',
         error: 'Erreur',
-        downloadImage: 'Download Image',
-        supportBanner: 'Appreciating CritterTrack? Show your ongoing support by subscribing or donating here!',
-        getItOnGooglePlay: 'Get it on Google Play'
+        downloadImage: 'Télécharger l’image',
+        supportBanner: 'Vous appréciez CritterTrack ? Montrez votre soutien en vous abonnant ou en faisant un don ici !',
+        getItOnGooglePlay: 'Disponible sur Google Play'
     },
     qrCode: {
         title: 'Code QR',
@@ -613,21 +613,21 @@ export default {
         layers: 'Couches',
         package: 'Boîte',
         notAvailable: 'N/A',
-        unspecifiedSpecies: 'Unspecified Species',
-        refresh: 'Refresh',
-        unknownReason: 'Unknown reason',
-        exactNameMatch: 'Exact name match',
-        similarNameMatch: 'Similar name ({{type}} match)',
-        sameBirthdateSpecies: 'Same birthdate & species',
-        sameParents: 'Same parents',
-        info: 'Info',
-        navigatingToAnimal: 'Navigating to animal...',
-        failedToFetchAnimalList: 'Failed to fetch animal list.',
-        enclosureNameEmpty: 'Enclosure name cannot be empty.',
-        breedingLineCleared: 'Breeding line "{{name}}" has been cleared.',
-        failedToClearBreedingLine: 'Failed to clear breeding line.',
-        failedToAssignAnimal: 'Failed to assign animal: {{message}}',
-        failedToUnassignAnimal: 'Failed to unassign animal: {{message}}'
+        unspecifiedSpecies: 'Espèce non spécifiée',
+        refresh: 'Actualiser',
+        unknownReason: 'Raison inconnue',
+        exactNameMatch: 'Correspondance exacte du nom',
+        similarNameMatch: 'Nom similaire (correspondance {{type}})',
+        sameBirthdateSpecies: 'Même date de naissance et même espèce',
+        sameParents: 'Mêmes parents',
+        info: 'Informations',
+        navigatingToAnimal: 'Navigation vers l’animal...',
+        failedToFetchAnimalList: 'Échec du chargement de la liste des animaux.',
+        enclosureNameEmpty: 'Le nom de l’enclos ne peut pas être vide.',
+        breedingLineCleared: 'La lignée de reproduction « {{name}} » a été effacée.',
+        failedToClearBreedingLine: 'Échec de l’effacement de la lignée de reproduction.',
+        failedToAssignAnimal: 'Échec de l’attribution de l’animal : {{message}}',
+        failedToUnassignAnimal: 'Échec du retrait de l’animal : {{message}}'
     },
     animalDetail: {
         tabs: {
@@ -1195,11 +1195,11 @@ export default {
             biteHistory: 'Historique des morsures',
             reactivityNotes: 'Notes sur la réactivité',
             noKnownIssuesRecorded: 'Aucun problème connu enregistré.',
-            quickAssessment: 'Quick Assessment',
-            behavioralTemperament: 'Behavior & Temperament',
-            confidence: 'Confidence',
-            handling: 'Handling',
-            activityLevel: 'Activity Level'
+            quickAssessment: 'Évaluation rapide',
+            behavioralTemperament: 'Comportement et tempérament',
+            confidence: 'Confiance',
+            handling: 'Manipulation',
+            activityLevel: 'Niveau d’activité'
         },
         healthStatuses: {
             healthy: 'En bonne santé',
@@ -1496,31 +1496,31 @@ export default {
             unknownStatus: 'Inconnu',
             birthDate: 'Born: {{date}}'
         },
-        owned: 'Owned',
-        public: 'Public',
-        private: 'Private',
-        animal: 'Animal',
-        variety: 'Variety',
-        enclosure: 'Enclosure',
-        currentOwner: 'Current Owner',
-        anonymous: 'Anonymous',
-        profileLink: 'Profile Link',
-        location: 'Location',
-        source: 'Source',
-        uncle: 'Uncle',
-        aunt: 'Aunt',
-        auntUncle: 'Aunt / Uncle',
-        grandfather: 'Grandfather',
-        grandmother: 'Grandmother',
-        grandparent: 'Grandparent',
-        greatGrandfather: 'Great-Grandfather',
-        greatGrandmother: 'Great-Grandmother',
-        greatGrandparent: 'Great-Grandparent',
-        weight: 'Weight',
-        birthdate: 'Birthdate',
-        purchaseDate: 'Purchase Date',
-        owner: 'Owner',
-        breeder: 'Breeder'
+        owned: 'Possédé',
+public: 'Public',
+private: 'Privé',
+animal: 'Animal',
+variety: 'Variété',
+enclosure: 'Enclos',
+currentOwner: 'Propriétaire actuel',
+anonymous: 'Anonyme',
+profileLink: 'Lien du profil',
+location: 'Emplacement',
+source: 'Origine',
+uncle: 'Oncle',
+aunt: 'Tante',
+auntUncle: 'Tante / Oncle',
+grandfather: 'Grand-père',
+grandmother: 'Grand-mère',
+grandparent: 'Grand-parent',
+greatGrandfather: 'Arrière-grand-père',
+greatGrandmother: 'Arrière-grand-mère',
+greatGrandparent: 'Arrière-grand-parent',
+weight: 'Poids',
+birthdate: 'Date de naissance',
+purchaseDate: 'Date d’achat',
+owner: 'Propriétaire',
+breeder: 'Éleveur'
     },
     animalForm: {
         createNewAnimal: 'Créer un nouvel animal',
@@ -2059,25 +2059,25 @@ export default {
             }
         },
         merle: 'Merle',
-        redRosette: 'Red & Rosette',
-        yourAnimals: 'Your Animals ({count})',
-        globalAnimals: 'Global Animals ({count})',
-        editImage: 'Edit Image',
-        rotation: 'Rotation',
-        rotate90: 'Rotate 90°',
-        stock: 'Stock',
-        date: 'Date',
-        pregnancyHistory: 'Pregnancy History',
-        viaGrandsire: 'via Grandsire',
-        viaGranddam: 'via Granddam',
-        week: 'week',
-        month: 'month',
-        year: 'year',
-        pinnedEvents: 'Pinned Events',
-        addShowEvent: '+ Add Show Event',
-        customizingSections: 'Customizing sections for: {species}',
-        removeItem: 'Remove',
-        pinnedEventAdd: '+ Add Pinned Event'
+redRosette: 'Rouge et rosette',
+yourAnimals: 'Vos animaux ({count})',
+globalAnimals: 'Animaux de la base globale ({count})',
+editImage: 'Modifier l’image',
+rotation: 'Rotation',
+rotate90: 'Pivoter de 90°',
+stock: 'Stock',
+date: 'Date',
+pregnancyHistory: 'Historique des gestations',
+viaGrandsire: 'Par le grand-père paternel',
+viaGranddam: 'Par la grand-mère paternelle',
+week: 'semaine',
+month: 'mois',
+year: 'an',
+pinnedEvents: 'Événements épinglés',
+addShowEvent: '+ Ajouter un événement d’exposition',
+customizingSections: 'Personnalisation des sections pour : {species}',
+removeItem: 'Supprimer',
+pinnedEventAdd: '+ Ajouter un événement épinglé'
     },
     animalHome: {
         totalAnimals: 'Nombre total d’animaux',
@@ -2903,7 +2903,7 @@ export default {
         addTask: 'Ajouter la tâche',
         cancel: 'Annuler',
         close: 'Fermer',
-        everyFrequency: 'Every {{count}} {{unit}}'
+        everyFrequency: 'Tous les {{count}} {{unit}}'
     },
     enclosures: {
         title: 'Enclos',
@@ -2998,8 +2998,8 @@ export default {
             removeSupply: 'Retirer {{name}}',
             supplyQuantity: 'Quantité de {{name}}',
             supplyUnit: 'Unité de {{name}}',
-            lightTimeFormat_12h: '12 hours',
-            lightTimeFormat_24h: '24 hours',
+           lightTimeFormat_12h: '12 heures',
+lightTimeFormat_24h: '24 heures',
             units: {
                 in: 'in',
                 cm: 'cm',
@@ -3462,7 +3462,7 @@ export default {
         selectOption: 'Veuillez sélectionner une option.',
         voteFailed: 'Échec de l\'envoi du vote.',
         vote: 'Voter',
-        latestNews: 'Latest News'
+latestNews: 'Dernières actualités'
     },
     contacts: {
         bredAnimalsHeading: 'Animaux élevés ({{count}})',
@@ -5858,10 +5858,10 @@ export default {
             submitRating: 'Envoyer l\'avis',
             dateUnknown: 'date inconnue',
             animalAlt: 'Animal',
-            back: 'Back',
-            anonymousBreeder: 'Anonymous Breeder',
-            reportProfile: 'Report this profile'
-        }
+back: 'Retour',
+anonymousBreeder: 'Éleveur anonyme',
+reportProfile: 'Signaler ce profil'
+}
     },
     reports: {
         category: {
@@ -5995,12 +5995,12 @@ export default {
             pleaseExplainWhyYouRe: 'Expliquez pourquoi vous signalez ce contenu...',
             reportThisContent: 'Signaler ce contenu',
             report: 'Signaler',
-            invalidImageFile: '"{{name}}" is not a valid image file.',
-            writeReportInEnglish: 'Please write your report in English • our team can only review reports written in English.',
-            placeholderBug: 'Describe the bug in detail. What happened? What did you expect to happen?',
-            placeholderFeatureRequest: 'Describe the feature you\'d like to see. How would it work? Why would it be useful?',
-            placeholderFeedback: 'Share your feedback, thoughts, or questions...'
-        }
+            invalidImageFile: '"{{name}}" n’est pas un fichier image valide.',
+writeReportInEnglish: 'Veuillez rédiger votre signalement en anglais • notre équipe ne peut examiner que les signalements rédigés en anglais.',
+placeholderBug: 'Décrivez le problème en détail. Que s’est-il passé ? Que vous attendiez-vous à voir se produire ?',
+placeholderFeatureRequest: 'Décrivez la fonctionnalité que vous aimeriez voir. Comment fonctionnerait-elle ? Pourquoi serait-elle utile ?',
+placeholderFeedback: 'Partagez vos commentaires, vos idées ou vos questions...'
+}
     },
     notifications: {
         hub: {
@@ -6023,11 +6023,11 @@ export default {
             poll: 'Sondage',
             info: 'Info',
             systemLabel: 'Système : {{label}}',
-            remindersAndNews: 'Reminders & News',
-            unnamedLitter: 'Unnamed litter',
-            inDays: 'In {{count}}d',
-            dueToday: 'Due today',
-            overdue: '{{count}}d overdue'
+            remindersAndNews: 'Rappels et actualités',
+unnamedLitter: 'Portée sans nom',
+inDays: 'Dans {{count}} j',
+dueToday: 'Prévu aujourd’hui',
+overdue: 'En retard de {{count}} j'
         },
         panel: {
             litterAssignment: 'Affectation à une portée · {{role}}',
@@ -6176,17 +6176,17 @@ export default {
         urgentAlert: 'ALERTE URGENTE',
         importantNotice: 'Avis important',
         iUnderstand: 'J\'ai compris',
-        totalVotes: 'Total votes: {{count}}',
-        systemMessage: 'System Message',
-        pollEndsAt: 'Poll ended',
-        pollEnd: 'Ends: {{date}}',
-        voting: 'Voting...',
-        vote: 'Vote',
-        multipleAllowed: '(Multiple allowed)',
-        votesPercent: '{{votes}} votes ({percentage}%)',
-        add: 'Add',
-        failedToAddOption: 'Failed to add option',
-        clickToViewAnimal: 'Click to view animal'
+       totalVotes: 'Nombre total de votes : {{count}}',
+systemMessage: 'Message système',
+pollEndsAt: 'Sondage terminé',
+pollEnd: 'Fin : {{date}}',
+voting: 'Vote en cours...',
+vote: 'Voter',
+multipleAllowed: '(Plusieurs choix possibles)',
+votesPercent: '{{votes}} votes ({{percentage}} %)',
+add: 'Ajouter',
+failedToAddOption: 'Échec de l’ajout de l’option',
+clickToViewAnimal: 'Cliquer pour voir l’animal'
     },
     marketplace: {
         contactForPrice: 'Contactez-nous pour le prix',
@@ -6246,8 +6246,8 @@ export default {
         pet: 'Animal de compagnie uniquement',
         breeder: 'Éleveur uniquement',
         petBreeder: 'Animal de compagnie & éleveur',
-        pageOf: 'Page {page} of {total}',
-        listingsFound: '{{count}} listings found'
+       pageOf: 'Page {page} sur {total}',
+listingsFound: '{{count}} annonces trouvées'
     },
     tools: {
         selectSpeciesFirst: 'Choisissez d\'abord une espèce ci-dessus...',
@@ -6508,15 +6508,15 @@ export default {
         cancel: 'Annuler',
         searchAnimalsByNameOr: 'Rechercher des animaux par nom ou ID...',
         noGeneticCodeSet: 'Aucun code génétique défini',
-        asReference: 'As a reference',
-        ignoredConfirmedAbove: '(ignored • confirmed above)',
-        noSpeciesFoundInCollection: 'No {{gender}} {{species}} found in your collection.',
-        standard: 'Standard',
-        lethalDoubleDominant: 'LETHAL (double dominant): {{phenotype}}',
-        lethalHomozygousDominantRed: 'LETHAL: Homozygous Dominant Red',
-        lethalCombination: 'LETHAL COMBINATION',
-        phenotypes: 'phenotypes',
-        genotypes: 'genotypes'
+        asReference: 'À titre de référence',
+ignoredConfirmedAbove: '(ignoré • confirmé ci-dessus)',
+noSpeciesFoundInCollection: 'Aucun(e) {{gender}} {{species}} trouvé(e) dans votre collection.',
+standard: 'Standard',
+lethalDoubleDominant: 'LÉTAL (double dominant) : {{phenotype}}',
+lethalHomozygousDominantRed: 'LÉTAL : Rouge dominant homozygote',
+lethalCombination: 'COMBINAISON LÉTALE',
+phenotypes: 'phénotypes',
+genotypes: 'génotypes'
     },
     help: {
         crittertrackHelpCenter: 'Centre d\'aide CritterTrack',
@@ -6759,9 +6759,9 @@ export default {
         },
         logoAlt: 'Logo de la Mousery Morningstar'
     },
-    scheduleValue: '{frequency} (last done: {lastDone})',
-    anonymousBreeder: 'Anonymous Breeder',
-    failedToCreateAnimals: 'Failed to create animals.',
-    createAnimals: 'Create {{count}} animals',
-    favoriteStatusError: 'Could not load favorite status.'
+   scheduleValue: '{frequency} (dernier effectué : {lastDone})',
+anonymousBreeder: 'Éleveur anonyme',
+failedToCreateAnimals: 'Échec de la création des animaux.',
+createAnimals: 'Créer {{count}} animaux',
+favoriteStatusError: 'Impossible de charger le statut des favoris.'
 };
