@@ -1,4 +1,3 @@
-// French (Français) catalog for the CritterTrack UI.
 export default {
     common: {
         refresh: 'Actualiser',
@@ -93,6 +92,9 @@ export default {
         viewHelpArticle: 'Voir l\'article d\'aide associé',
         success: 'Succès',
         error: 'Erreur',
+        downloadImage: 'Download Image',
+        supportBanner: 'Appreciating CritterTrack? Show your ongoing support by subscribing or donating here!',
+        getItOnGooglePlay: 'Get it on Google Play'
     },
     qrCode: {
         title: 'Code QR',
@@ -106,16 +108,16 @@ export default {
         printFailed: 'Impossible de préparer l’étiquette. Veuillez réessayer.',
         popupBlocked: 'Autorisez les fenêtres contextuelles pour imprimer cette étiquette.',
         copyFailed: 'Impossible de copier le lien. Vous pouvez le sélectionner et le copier ci-dessous.',
-        labelTitle: '{{title}} - étiquette CritterTrack',
+        labelTitle: '{{title}} - étiquette CritterTrack'
     },
     careSheet: {
         print: 'Imprimer la fiche de soins',
         label: 'Fiche de soins',
-        printFailed: 'Impossible d’ouvrir la fiche de soins à imprimer.',
+        printFailed: 'Impossible d’ouvrir la fiche de soins à imprimer.'
     },
     legal: {
         home: 'Accueil',
-        dashboard: 'Tableau de bord',
+        dashboard: 'Tableau de bord'
     },
     uiLeftovers: {
         optional: '(facultatif)',
@@ -138,14 +140,14 @@ export default {
         installIos1: 'Appuyez sur {{share}} le bouton {{label}} en bas de votre navigateur',
         installIos2: 'Faites défiler vers le bas et appuyez sur {{label}}',
         installIos3: 'Appuyez sur {{label}} dans le coin supérieur droit',
-        bulkRowAria: '{{label}} pour l’animal {{row}}',
+        bulkRowAria: '{{label}} pour l’animal {{row}}'
     },
     litterDuplicate: {
         thisPairing: 'cette combinaison',
         ownExists: 'Vous avez déjà une portée ({{ctl}}) pour cette combinaison à cette période.\n\nCréer malgré tout une nouvelle entrée distincte ?',
         anotherUser: 'un autre utilisateur',
         adoptPrompt: 'Une entrée pour cette combinaison ({{ctl}}) existe déjà, créée par {{owner}}.\n\nL’adopter dans votre propre gestion des portées plutôt que d’en créer une nouvelle ? Vous aurez un accès complet en modification.',
-        createInstead: 'Créer plutôt une nouvelle entrée distincte ?',
+        createInstead: 'Créer plutôt une nouvelle entrée distincte ?'
     },
     receipts: {
         types: {
@@ -153,14 +155,14 @@ export default {
             purchase: 'Achat d’animal',
             expense: 'Dépense',
             income: 'Revenu',
-            gift: 'Don',
+            gift: 'Don'
         },
         categories: {
             food: 'Nourriture et fournitures',
             housing: 'Logement et litière',
             medical: 'Médical et vétérinaire',
             equipment: 'Équipement et installation',
-            other: 'Autre',
+            other: 'Autre'
         },
         receivedFrom: 'Reçu de',
         issuedBy: 'Émis par',
@@ -181,7 +183,7 @@ export default {
         status: {
             paid: 'Payée',
             partial: 'Partiellement payée',
-            unpaid: 'Impayée',
+            unpaid: 'Impayée'
         },
         number: 'N° {{number}}',
         description: 'Description',
@@ -189,7 +191,7 @@ export default {
         total: 'Total',
         paid: 'Payé',
         balanceDue: 'Solde dû',
-        statusLabel: 'Statut',
+        statusLabel: 'Statut'
     },
     careSheetDoc: {
         title: 'Fiche de soins — {{name}}',
@@ -218,7 +220,7 @@ export default {
             month: 'mois',
             months: 'mois',
             year: 'an',
-            years: 'ans',
+            years: 'ans'
         },
         s: {
             feeding: 'Alimentation et eau',
@@ -228,7 +230,7 @@ export default {
             enclosure: 'Détails de l’enclos',
             setup: 'Environnement et installation',
             cleaning: 'Tâches de nettoyage et d’entretien',
-            occupants: 'Animaux dans cet enclos',
+            occupants: 'Animaux dans cet enclos'
         },
         f: {
             diet: 'Régime',
@@ -275,7 +277,7 @@ export default {
             lightingSchedule: 'Horaire d’éclairage',
             lightingType: 'Type d’éclairage',
             notes: 'Notes',
-            tasks: 'Tâches',
+            tasks: 'Tâches'
         },
         checklistTitle: 'Liste de contrôle du gardien',
         checklist: {
@@ -284,7 +286,7 @@ export default {
             medication: 'Médicaments administrés selon les consignes',
             enclosure: 'Enclos sécurisé et propre',
             animals: 'Animaux vérifiés et tous présents',
-            concerns: 'Remarques notées pour le propriétaire',
+            concerns: 'Remarques notées pour le propriétaire'
         },
         contactsTitle: 'Contacts du gardien et d’urgence',
         ownerContact: 'Propriétaire / contact principal :',
@@ -293,7 +295,7 @@ export default {
         emergency: 'Consignes d’urgence :',
         careNotes: 'Notes de soins / observations :',
         footer: 'Cette fiche reflète les informations enregistrées dans CritterTrack au moment de l’impression. Confirmez les consignes actuelles et les posologies avec le propriétaire de l’animal.',
-        popupBlocked: 'Autorisez les fenêtres pop-up pour imprimer la fiche de soins.',
+        popupBlocked: 'Autorisez les fenêtres pop-up pour imprimer la fiche de soins.'
     },
     controls: {
         changeTheme: 'Changer de thème',
@@ -311,7 +313,7 @@ export default {
         liteModeEnableTooltip: 'Passer en mode Lite',
         confirmSwitchToFull: 'Revenir au mode complet ? Cela rétablit toutes les fonctionnalités et la navigation.',
         confirmSwitchToLite: 'Passer en mode Lite ? L’application sera simplifiée et plus ciblée. Vous pourrez revenir au mode complet à tout moment.',
-        genericError: 'Une erreur s’est produite. Veuillez réessayer.',
+        genericError: 'Une erreur s’est produite. Veuillez réessayer.'
     },
     reservations: {
         placementTypeAll: 'Tout',
@@ -425,7 +427,7 @@ export default {
             finalizeFailed: 'Échec de la finalisation de l\'entrée de liste d\'attente',
             reactivateFailed: 'Échec de la réactivation de l\'entrée',
             reordered: 'Ordre de la liste d\'attente mis à jour',
-            reorderFailed: 'Échec du déplacement de l\'entrée de liste d\'attente',
+            reorderFailed: 'Échec du déplacement de l\'entrée de liste d\'attente'
         },
         wl: {
             active: 'Actives ({{count}})',
@@ -488,9 +490,10 @@ export default {
             reactivate: 'Réactiver',
             gender_Male: 'Mâle',
             gender_Female: 'Femelle',
-            gender_Any: 'Tout',
+            gender_Any: 'Tout'
         },
         placementTypeLabel: 'Type de placement',
+        zeroPlaceholder: '0.00'
     },
     nav: {
         myAnimals: 'Mes Animaux',
@@ -528,7 +531,7 @@ export default {
         logout: 'Déconnexion',
         notifications: 'Notifications',
         messages: 'Messages',
-        adminMessageNeedsResponse: 'Message de l\'administration — réponse requise',
+        adminMessageNeedsResponse: 'Message de l\'administration — réponse requise'
     },
     animalList: {
         owned: 'Détenus',
@@ -609,6 +612,22 @@ export default {
         award: 'Distinction',
         layers: 'Couches',
         package: 'Boîte',
+        notAvailable: 'N/A',
+        unspecifiedSpecies: 'Unspecified Species',
+        refresh: 'Refresh',
+        unknownReason: 'Unknown reason',
+        exactNameMatch: 'Exact name match',
+        similarNameMatch: 'Similar name ({{type}} match)',
+        sameBirthdateSpecies: 'Same birthdate & species',
+        sameParents: 'Same parents',
+        info: 'Info',
+        navigatingToAnimal: 'Navigating to animal...',
+        failedToFetchAnimalList: 'Failed to fetch animal list.',
+        enclosureNameEmpty: 'Enclosure name cannot be empty.',
+        breedingLineCleared: 'Breeding line "{{name}}" has been cleared.',
+        failedToClearBreedingLine: 'Failed to clear breeding line.',
+        failedToAssignAnimal: 'Failed to assign animal: {{message}}',
+        failedToUnassignAnimal: 'Failed to unassign animal: {{message}}'
     },
     animalDetail: {
         tabs: {
@@ -768,7 +787,8 @@ export default {
             milestone: 'Étape clé',
             placementTypeBreeder: 'Breeder',
             placementTypePet: 'Pet',
-            placementTypePetBreeder: 'Pet & Breeder'
+            placementTypePetBreeder: 'Pet & Breeder',
+            contentPlaceholder: 'Content for the {{tab}} tab goes here.'
         },
         breeding: {
             noFertilityInformation: 'Aucune information de fertilité enregistrée.',
@@ -857,6 +877,7 @@ export default {
             partial: 'Partiel',
             failed: 'Échec',
             ai: 'IA',
+            totalConfirmationsCount: 'Total confirmations: {{count}}'
         },
         pedigree: {
             loadingAncestry: 'Chargement des ancêtres...',
@@ -880,12 +901,12 @@ export default {
             pgsGreatGranddam: 'Arrière-grand-mère PGP',
             pgdGreatGranddam: 'Arrière-grand-mère PGM',
             mgsGreatGranddam: 'Arrière-grand-mère MGP',
-            mgdGreatGranddam: 'Arrière-grand-mère MGM',
+            mgdGreatGranddam: 'Arrière-grand-mère MGM'
         },
         gallery: {
             noImages: 'Aucune image disponible pour cet animal.',
             selected: 'Sélectionnée',
-            thumbnail: 'Miniature',
+            thumbnail: 'Miniature'
         },
         timeline: {
             noTimelineEvents: 'Aucun événement chronologique enregistré.',
@@ -908,7 +929,7 @@ export default {
             addNoteToEvent: 'Ajouter une note à l\'événement',
             selectEvent: 'Sélectionner un événement',
             chooseAnEvent: 'Choisir un événement...',
-            saveNote: 'Enregistrer la note',
+            saveNote: 'Enregistrer la note'
         },
         records: {
             noRecords: 'Aucun dossier disponible pour cet animal.',
@@ -983,7 +1004,7 @@ export default {
             medicalConditions: 'Affections médicales',
             noMedicalConditionsRecorded: 'Aucune affection médicale enregistrée.',
             allergies: 'Allergies',
-            noAllergiesRecorded: 'Aucune allergie enregistrée.',
+            noAllergiesRecorded: 'Aucune allergie enregistrée.'
         },
         identification: {
             identificationNumbers: 'Numéros d’identification',
@@ -1014,12 +1035,12 @@ export default {
                 endangered: 'En danger',
                 criticallyEndangered: 'En danger critique',
                 extinctInTheWild: 'Éteint à l’état sauvage',
-                extinct: 'Éteint',
+                extinct: 'Éteint'
             },
             origins: {
                 captiveBred: 'Né en captivité',
                 wildCaught: 'Prélevé dans la nature',
-                rescue: 'Recueilli',
+                rescue: 'Recueilli'
             },
             tags: 'Étiquettes',
             noTags: 'Aucune étiquette enregistrée.',
@@ -1028,7 +1049,7 @@ export default {
             noBreedingLinesAvailable: 'Aucune lignée d’élevage disponible.',
             inheritTitle: 'Hériter : {{lines}}',
             inheritFromParents: 'Hériter des parents',
-            noBreedingLinesAssigned: 'Aucune lignée d’élevage attribuée.',
+            noBreedingLinesAssigned: 'Aucune lignée d’élevage attribuée.'
         },
         appearance: {
             geneticInfo: 'Informations génétiques',
@@ -1063,8 +1084,8 @@ export default {
                 heightAtWithers: 'Hauteur au garrot',
                 chestGirth: 'Tour de poitrine',
                 bodyGirth: 'Tour de corps',
-                bodyCondition: 'État corporel',
-            },
+                bodyCondition: 'État corporel'
+            }
         },
         health: {
             statusAndPreventiveCare: 'État de santé et soins préventifs',
@@ -1132,8 +1153,8 @@ export default {
                 given: 'Administrée',
                 skipped: 'Ignorée',
                 missed: 'Manquée',
-                pending: 'À administrer',
-            },
+                pending: 'À administrer'
+            }
         },
         behavior: {
             temperamentAndSocial: 'Tempérament et socialisation',
@@ -1167,7 +1188,7 @@ export default {
                 workingRoleTraining: 'Entraînement au rôle de travail',
                 behavioralIssueTraining: 'Entraînement lié aux problèmes comportementaux',
                 reactivityTraining: 'Entraînement à la réactivité',
-                flightRiskTraining: 'Entraînement au risque de fuite',
+                flightRiskTraining: 'Entraînement au risque de fuite'
             },
             knownIssues: 'Problèmes connus',
             behavioralIssues: 'Problèmes comportementaux',
@@ -1178,7 +1199,7 @@ export default {
             behavioralTemperament: 'Behavior & Temperament',
             confidence: 'Confidence',
             handling: 'Handling',
-            activityLevel: 'Activity Level',
+            activityLevel: 'Activity Level'
         },
         healthStatuses: {
             healthy: 'En bonne santé',
@@ -1188,7 +1209,7 @@ export default {
             underTreatment: 'En traitement',
             quarantined: 'En quarantaine',
             critical: 'Critique',
-            unknown: 'Inconnu',
+            unknown: 'Inconnu'
         },
         notOwned: 'Non détenu',
         forSale: 'À vendre',
@@ -1224,7 +1245,7 @@ export default {
             purchaseDate: 'Date d’achat',
             enclosure: 'Enclos',
             owner: 'Propriétaire',
-            breeder: 'Éleveur',
+            breeder: 'Éleveur'
         },
         notAvailable: 'N/D',
         behavioralTemperament: 'Tempérament comportemental',
@@ -1299,7 +1320,7 @@ export default {
             auntsUncles: 'Tantes et oncles',
             grandparents: 'Grands-parents',
             greatGrandparents: 'Arrière-grands-parents',
-            cousins: 'Cousins',
+            cousins: 'Cousins'
         },
         relationships: {
             sireFather: 'Père',
@@ -1335,31 +1356,31 @@ export default {
             dam: 'Mère',
             mother: 'Mère',
             son: 'Fils',
-            daughter: 'Fille',
+            daughter: 'Fille'
         },
         parentCard: {
             noRecorded: {
                 sire: 'Aucun père enregistré',
-                dam: 'Aucune mère enregistrée',
+                dam: 'Aucune mère enregistrée'
             },
             private: {
                 sire: 'Père privé',
-                dam: 'Mère privée',
+                dam: 'Mère privée'
             },
             loading: {
                 sire: 'Chargement des données du père…',
-                dam: 'Chargement des données de la mère…',
+                dam: 'Chargement des données de la mère…'
             },
             unnamed: {
                 sire: 'Père sans nom',
-                dam: 'Mère sans nom',
+                dam: 'Mère sans nom'
             },
             manualEntry: 'Saisie manuelle',
-            notPublic: 'Cet animal n’est pas public',
+            notPublic: 'Cet animal n’est pas public'
         },
         parentTypes: {
             sire: 'Père',
-            dam: 'Mère',
+            dam: 'Mère'
         },
         scheduleValue: '{{frequency}} (dernière fois : {{lastDone}})',
         care: {
@@ -1458,7 +1479,7 @@ export default {
             enclosureDetailsNotShared: 'Les détails et tâches supplémentaires de l’enclos ne sont pas publics.',
             enclosureTasks_one: 'Tâche de l’enclos ({{count}})',
             enclosureTasks_other: 'Tâches de l’enclos ({{count}})',
-            noEnclosureTasks: 'Aucune tâche ajoutée.',
+            noEnclosureTasks: 'Aucune tâche ajoutée.'
         },
         ageYearsMonthsDays: '{{years}} a {{months}} m {{days}} j',
         ageMonthsDays: '{{months}} m {{days}} j',
@@ -1473,7 +1494,33 @@ export default {
             parentUnknown: '{{label}} inconnu(e)',
             noneInLitter: 'Aucun petit enregistré dans cette portée.',
             unknownStatus: 'Inconnu',
+            birthDate: 'Born: {{date}}'
         },
+        owned: 'Owned',
+        public: 'Public',
+        private: 'Private',
+        animal: 'Animal',
+        variety: 'Variety',
+        enclosure: 'Enclosure',
+        currentOwner: 'Current Owner',
+        anonymous: 'Anonymous',
+        profileLink: 'Profile Link',
+        location: 'Location',
+        source: 'Source',
+        uncle: 'Uncle',
+        aunt: 'Aunt',
+        auntUncle: 'Aunt / Uncle',
+        grandfather: 'Grandfather',
+        grandmother: 'Grandmother',
+        grandparent: 'Grandparent',
+        greatGrandfather: 'Great-Grandfather',
+        greatGrandmother: 'Great-Grandmother',
+        greatGrandparent: 'Great-Grandparent',
+        weight: 'Weight',
+        birthdate: 'Birthdate',
+        purchaseDate: 'Purchase Date',
+        owner: 'Owner',
+        breeder: 'Breeder'
     },
     animalForm: {
         createNewAnimal: 'Créer un nouvel animal',
@@ -1529,14 +1576,14 @@ export default {
             thisSpecies: 'cette espèce',
             description: 'Masquez les onglets ou sections que vous n’utilisez pas pour cette espèce. Cela s’applique à tous les animaux de cette espèce et se synchronise entre le web et l’application. Tableau de bord, Pedigree et Galerie restent toujours visibles.',
             saving: 'Enregistrement...',
-            saved: 'Enregistré',
+            saved: 'Enregistré'
         },
         schedule: {
             label: 'Programme de {{label}} :',
             optionalLabel: 'Programme facultatif :',
             frequencyPlaceholder: 'Jours',
             lastDone: 'Dernière fois : {{date}}',
-            notStarted: 'Pas encore commencé',
+            notStarted: 'Pas encore commencé'
         },
         care: {
             feedingDetailsManagement: 'Détails et gestion de l’alimentation',
@@ -1632,8 +1679,8 @@ export default {
                 huntingBehavior: 'ex. traque de petits animaux, bondit, suit des pistes, oiseaux/rongeurs',
                 foodPreferences: 'ex. difficile, refuse certains aliments, compétition, stocke la nourriture',
                 bondingBehavior: 'ex. recherche son humain, montre de l’affection, s’attache à des personnes précises',
-                sensoryNotes: 'ex. évite certaines textures, panique aux bruits forts, préfère l’obscurité',
-            },
+                sensoryNotes: 'ex. évite certaines textures, panique aux bruits forts, préfère l’obscurité'
+            }
         },
         behavior: {
             workingRoleCertifications: 'Rôle de travail et certifications',
@@ -1681,14 +1728,14 @@ export default {
             activityCycles: {
                 diurnal: 'Diurne (actif le jour)',
                 nocturnal: 'Nocturne (actif la nuit)',
-                crepuscular: 'Crépusculaire (aube et crépuscule)',
+                crepuscular: 'Crépusculaire (aube et crépuscule)'
             },
             escapeRiskOptions: {
                 none: 'Aucun risque',
                 low: 'Faible',
                 moderate: 'Modéré',
                 high: 'Élevé',
-                critical: 'Critique',
+                critical: 'Critique'
             },
             preyDriveOptions: {
                 unknown: 'Inconnu',
@@ -1696,20 +1743,20 @@ export default {
                 low: 'Faible',
                 moderate: 'Modéré',
                 high: 'Élevé',
-                veryHigh: 'Très élevé',
+                veryHigh: 'Très élevé'
             },
             foodAggressionOptions: {
                 none: 'Aucune',
                 mild: 'Légère',
                 moderate: 'Modérée',
-                severe: 'Sévère',
+                severe: 'Sévère'
             },
             eatingSpeedOptions: {
                 verySlow: 'Très lente',
                 slow: 'Lente',
                 normal: 'Normale',
                 fast: 'Rapide',
-                veryFast: 'Très rapide',
+                veryFast: 'Très rapide'
             },
             attachmentOptions: {
                 unknown: 'Inconnu',
@@ -1717,14 +1764,14 @@ export default {
                 pairBonded: 'Attaché à un partenaire',
                 groupBonded: 'Attaché à un groupe',
                 handlerBonded: 'Attaché à son référent',
-                multiIndividual: 'Attaché à plusieurs individus',
+                multiIndividual: 'Attaché à plusieurs individus'
             },
             sensitivityOptions: {
                 normal: 'Normale',
                 mildlySensitive: 'Légèrement sensible',
                 highlySensitive: 'Très sensible',
-                prefersDim: 'Préfère une faible luminosité',
-            },
+                prefersDim: 'Préfère une faible luminosité'
+            }
         },
         identification: {
             additionalIdentifiers: 'Identifiants supplémentaires',
@@ -1738,7 +1785,7 @@ export default {
             strainPlaceholder: 'ex. : C57BL/6, Wistar, syrien',
             selectOrigin: 'Sélectionner l’origine',
             tagsDescription: 'Étiquettes (lignées, enclos, etc.)',
-            tagsPlaceholder: 'Saisissez du texte, puis appuyez sur Entrée ou une virgule pour ajouter des étiquettes',
+            tagsPlaceholder: 'Saisissez du texte, puis appuyez sur Entrée ou une virgule pour ajouter des étiquettes'
         },
         tabInfo: {
             dashboard: 'Photos, identité, attribution de l’éleveur et du propriétaire, et disponibilité sur la marketplace.',
@@ -1752,11 +1799,11 @@ export default {
             gallery: 'Photos supplémentaires au-delà de l’image principale du tableau de bord.',
             timeline: 'Historique chronologique de toutes les informations enregistrées pour cet animal.',
             records: 'Vendeur et acheteur, prix, informations légales et documents téléversés.',
-            customize: 'Masquer, par espèce, les onglets et sections que vous n’utilisez pas.',
+            customize: 'Masquer, par espèce, les onglets et sections que vous n’utilisez pas.'
         },
         validation: {
             missingData: 'Données manquantes',
-            dateAndShowNameRequired: 'Veuillez saisir au moins une date et un nom d\'exposition.',
+            dateAndShowNameRequired: 'Veuillez saisir au moins une date et un nom d\'exposition.'
         },
         appearance: {
             title: 'Apparence',
@@ -1768,7 +1815,7 @@ export default {
                 earset: 'ex. : standard, dumbo',
                 eyeColor: 'Couleur des yeux',
                 body: 'ex. : standard, nain, Manx',
-                carrierTraits: 'Caractéristiques génétiques portées',
+                carrierTraits: 'Caractéristiques génétiques portées'
             },
             lifeStages: {
                 unknown: 'Inconnu',
@@ -1777,7 +1824,7 @@ export default {
                 subAdult: 'Subadulte',
                 adult: 'Adulte',
                 senior: 'Senior',
-                mixed: 'Mixte',
+                mixed: 'Mixte'
             },
             measurements: {
                 title: 'Mesures et suivi de la croissance',
@@ -1793,13 +1840,13 @@ export default {
                     grams: 'Grammes (g)',
                     kilograms: 'Kilogrammes (kg)',
                     pounds: 'Livres (lb)',
-                    ounces: 'Onces (oz)',
+                    ounces: 'Onces (oz)'
                 },
                 lengthUnits: {
                     centimeters: 'Centimètres (cm)',
                     meters: 'Mètres (m)',
                     inches: 'Pouces (in)',
-                    feet: 'Pieds (ft)',
+                    feet: 'Pieds (ft)'
                 },
                 addTitle: 'Ajouter une mesure',
                 heightAtWithers: 'Hauteur au garrot',
@@ -1815,13 +1862,13 @@ export default {
                     overweight: 'Surpoids',
                     heavy: 'Lourd',
                     obese: 'Obèse',
-                    severelyObese: 'Obésité sévère',
+                    severelyObese: 'Obésité sévère'
                 },
                 notesPlaceholder: 'ex. : gestante, malade',
                 addButton: 'Ajouter la mesure',
                 deleteMeasurement: 'Supprimer la mesure',
                 exampleValue: 'ex. : {{value}}',
-                validationRequired: 'Saisissez au moins une date et un poids.',
+                validationRequired: 'Saisissez au moins une date et un poids.'
             },
             genetics: {
                 builderTitle: 'Constructeur de code génétique',
@@ -1872,9 +1919,9 @@ export default {
                     belComplex: 'Complexe BEL (Lesser/Mojave/Butter/Phantom/Daddy)',
                     albinoCandy: 'Albino / Candy (multi-allélique)',
                     laceGhi: 'Lace / GHI (multi-allélique)',
-                    recessiveGenes: 'Gènes récessifs',
-                },
-            },
+                    recessiveGenes: 'Gènes récessifs'
+                }
+            }
         },
         health: {
             manualOverride: 'Remplacement manuel',
@@ -1894,12 +1941,12 @@ export default {
                 activeMedications_other: '{{count}} médicaments actifs',
                 medicalConditions_one: '{{count}} affection médicale',
                 medicalConditions_other: '{{count}} affections médicales',
-                multipleAllergies: 'Allergies multiples ({{count}})',
+                multipleAllergies: 'Allergies multiples ({{count}})'
             },
             quarantine: {
                 title: 'Statut de quarantaine',
                 none: 'Aucun',
-                endDateInfo: 'Une date de fin passée ou fixée à aujourd’hui termine automatiquement ce statut.',
+                endDateInfo: 'Une date de fin passée ou fixée à aujourd’hui termine automatiquement ce statut.'
             },
             treatment: {
                 title: 'Traitement',
@@ -1914,15 +1961,15 @@ export default {
                 addFromSupply: 'Ajouter depuis le stock',
                 fromSupply: '(depuis le stock)',
                 from: 'Du :',
-                to: 'Au :',
+                to: 'Au :'
             },
             medicalConditions: {
                 namePlaceholder: 'Nom de l’affection',
-                add: 'Ajouter une affection médicale',
+                add: 'Ajouter une affection médicale'
             },
             allergies: {
                 namePlaceholder: 'Nom de l’allergie',
-                add: 'Ajouter une allergie',
+                add: 'Ajouter une allergie'
             },
             preventiveCare: {
                 title: 'Soins préventifs',
@@ -1940,8 +1987,8 @@ export default {
                     days: 'Jours',
                     weeks: 'Semaines',
                     months: 'Mois',
-                    years: 'Ans',
-                },
+                    years: 'Ans'
+                }
             },
             clearances: {
                 addTitle: 'Ajouter une attestation de santé',
@@ -1955,14 +2002,14 @@ export default {
                     caerEyes: 'Yeux CAER',
                     geneticTest: 'Test génétique',
                     healthPanel: 'Bilan de santé',
-                    other: 'Autre',
+                    other: 'Autre'
                 },
                 resultPlaceholder: 'Résultat (ex. : Excellent, Bon)',
                 certificatePlaceholder: 'Numéro de certificat (ex. : XX-12345E24M)',
                 notesPlaceholder: 'Notes supplémentaires (facultatif)',
                 add: 'Ajouter l’attestation',
                 recorded: 'Attestations enregistrées',
-                result: 'Résultat :',
+                result: 'Résultat :'
             },
             otherInformation: {
                 title: 'Autres informations de santé',
@@ -1971,10 +2018,10 @@ export default {
                     negative: 'Négatif',
                     positive: 'Positif',
                     onPrevention: 'Sous prévention',
-                    unknown: 'Inconnu',
+                    unknown: 'Inconnu'
                 },
                 geneticTestPlaceholder: 'ex. : Embark : indemne de DM et de vWD',
-                chronicConditionsPlaceholder: 'ex. : allergies, arthrite',
+                chronicConditionsPlaceholder: 'ex. : allergies, arthrite'
             },
             procedures: {
                 procedurePlaceholder: 'Nom de l’intervention',
@@ -1982,20 +2029,20 @@ export default {
                 labResults: 'Résultats de laboratoire',
                 testNamePlaceholder: 'Nom du test',
                 resultPlaceholder: 'Résultat',
-                addLabResult: 'Ajouter un résultat de laboratoire',
+                addLabResult: 'Ajouter un résultat de laboratoire'
             },
             veterinary: {
                 addVetVisit: 'Ajouter une visite vétérinaire',
-                reasonPlaceholder: 'Motif de la visite',
+                reasonPlaceholder: 'Motif de la visite'
             },
             endOfLife: {
                 title: 'Fin de vie',
-                careNotesPlaceholder: 'Souhaits concernant la crémation, l’inhumation ou un hommage',
+                careNotesPlaceholder: 'Souhaits concernant la crémation, l’inhumation ou un hommage'
             },
             medicationReminders: {
                 remind: 'Me rappeler chaque dose (notification push avec rappel différé)',
                 firstDoseTime: 'Heure de la première dose',
-                requirements: 'Une date de début et un intervalle sont requis. L’heure par défaut est 08:00 si ce champ reste vide.',
+                requirements: 'Une date de début et un intervalle sont requis. L’heure par défaut est 08:00 si ce champ reste vide.'
             },
             validation: {
                 conditionRequired: 'Saisissez le nom de l’affection.',
@@ -2008,9 +2055,29 @@ export default {
                 procedureRequired: 'Saisissez au moins une date et le nom de l’intervention.',
                 clearanceRequired: 'Saisissez le type, le résultat et la date de délivrance de l’attestation.',
                 labResultRequired: 'Saisissez au moins une date et le nom du test.',
-                vetVisitRequired: 'Saisissez au moins une date et le motif de la visite.',
-            },
+                vetVisitRequired: 'Saisissez au moins une date et le motif de la visite.'
+            }
         },
+        merle: 'Merle',
+        redRosette: 'Red & Rosette',
+        yourAnimals: 'Your Animals ({count})',
+        globalAnimals: 'Global Animals ({count})',
+        editImage: 'Edit Image',
+        rotation: 'Rotation',
+        rotate90: 'Rotate 90°',
+        stock: 'Stock',
+        date: 'Date',
+        pregnancyHistory: 'Pregnancy History',
+        viaGrandsire: 'via Grandsire',
+        viaGranddam: 'via Granddam',
+        week: 'week',
+        month: 'month',
+        year: 'year',
+        pinnedEvents: 'Pinned Events',
+        addShowEvent: '+ Add Show Event',
+        customizingSections: 'Customizing sections for: {species}',
+        removeItem: 'Remove',
+        pinnedEventAdd: '+ Add Pinned Event'
     },
     animalHome: {
         totalAnimals: 'Nombre total d’animaux',
@@ -2029,7 +2096,7 @@ export default {
             invertebrate: 'Invertébré',
             invertebrates: 'Invertébrés',
             other: 'Autre',
-            others: 'Autres',
+            others: 'Autres'
         },
         appliesToAllTabs: 'S’applique à tous les onglets',
         markAllAnimalsOwned: 'Marquer tous les animaux comme m’appartenant',
@@ -2061,7 +2128,7 @@ export default {
             health: 'Médical / quarantaine',
             maintenance: 'Entretien des enclos',
             supplies: 'Réapprovisionnement des fournitures',
-            birthdays: 'Anniversaires',
+            birthdays: 'Anniversaires'
         },
         clearAllFilters: 'Effacer tous les filtres',
         transferSelected: 'Transférer la sélection ({{count}})',
@@ -2122,12 +2189,12 @@ export default {
         healthStatuses: {
             healthy: 'En bonne santé',
             concern: 'À surveiller',
-            critical: 'Critique',
+            critical: 'Critique'
         },
         healthStatusReason: 'État de santé : {{status}}',
         healthReasons: {
             medicationDoseDue: 'Dose de médicament à administrer',
-            quarantineEndDateReached: 'Date de fin de quarantaine atteinte',
+            quarantineEndDateReached: 'Date de fin de quarantaine atteinte'
         },
         error: 'Erreur',
         success: 'Succès',
@@ -2148,7 +2215,7 @@ export default {
         reproductionReasons: {
             plannedMatingDate: 'Date d’accouplement prévue',
             dueDate: 'Date prévue',
-            weaningDate: 'Date de sevrage',
+            weaningDate: 'Date de sevrage'
         },
         reproductionDueToday: 'À faire aujourd’hui : {{label}}',
         reproductionOverdue: '{{label}} (en retard de {{count}} jours)',
@@ -2159,8 +2226,8 @@ export default {
             adult: 'Adulte',
             senior: 'Âgé',
             mixed: 'Mixte',
-            unknown: 'Inconnu',
-        },
+            unknown: 'Inconnu'
+        }
     },
     globalSearch: {
         placeholder: 'Rechercher des utilisateurs, des animaux ou des ID…',
@@ -2177,7 +2244,7 @@ export default {
         anonymousBreeder: 'Éleveur anonyme',
         animalAlt: 'Animal',
         monthlySupporter: 'Soutien mensuel',
-        recentSupporter: 'Soutien récent',
+        recentSupporter: 'Soutien récent'
     },
     speciesNames: {
         '3 Lined Knobtail Gecko': 'Gecko à queue épineuse à trois bandes',
@@ -2289,7 +2356,7 @@ export default {
         'White\'s Tree Frog': 'Rainette de White',
         'Yellowbacked Ornamental': 'Mygale ornementale à dos jaune',
         'Zebra Finch': 'Diamant mandarin',
-        'mexican pink leg': 'Mygale à pattes roses du Mexique',
+        'mexican pink leg': 'Mygale à pattes roses du Mexique'
     },
     speciesNamesPlural: {
         '3 Lined Knobtail Gecko': 'Geckos à queue épineuse à trois bandes',
@@ -2404,7 +2471,7 @@ export default {
         'mexican pink leg': 'Mygales à pattes roses du Mexique',
         Mouse: 'Souris',
         Rat: 'Rats',
-        Hamster: 'Hamsters',
+        Hamster: 'Hamsters'
     },
     speciesFlow: {
         categories: {
@@ -2415,7 +2482,7 @@ export default {
             amphibian: 'Amphibien',
             fish: 'Poisson',
             invertebrate: 'Invertébré',
-            other: 'Autre',
+            other: 'Autre'
         },
         categoryCounts: {
             mammals: 'mammifères',
@@ -2424,7 +2491,7 @@ export default {
             amphibians: 'amphibiens',
             fish: 'poissons',
             invertebrates: 'invertébrés',
-            otherSpecies: 'autres espèces',
+            otherSpecies: 'autres espèces'
         },
         close: 'Fermer',
         cancel: 'Annuler',
@@ -2439,7 +2506,7 @@ export default {
             title: 'Sélectionner une espèce',
             noResults: 'Aucune espèce trouvée.',
             speciesCount_one: '{{count}} espèce',
-            speciesCount_other: '{{count}} espèces',
+            speciesCount_other: '{{count}} espèces'
         },
         selector: {
             title: 'Sélectionner une espèce pour le nouvel animal',
@@ -2451,7 +2518,7 @@ export default {
             favoriteSubheading: 'sur une carte pour l’épingler ici',
             noResults: 'Aucune espèce ne correspond à vos filtres.',
             availableCount_one: '{{count}} espèce disponible',
-            availableCount_other: '{{count}} espèces disponibles',
+            availableCount_other: '{{count}} espèces disponibles'
         },
         manager: {
             title: 'Gérer les espèces (pour tous les utilisateurs)',
@@ -2485,8 +2552,8 @@ export default {
             feedbackSentTitle: 'Retour envoyé',
             feedbackSent: 'Merci ! Votre retour nous aidera à améliorer la personnalisation des espèces.',
             feedbackFailedTitle: 'Erreur',
-            feedbackFailed: 'Impossible d’envoyer votre retour. Veuillez réessayer.',
-        },
+            feedbackFailed: 'Impossible d’envoyer votre retour. Veuillez réessayer.'
+        }
     },
     archive: {
         title: 'Archives',
@@ -2524,7 +2591,7 @@ export default {
         noArchived: 'Aucun animal archivé.',
         unarchive: 'Désarchiver',
         noRecordsTitle: 'Aucun animal archivé ou transféré',
-        noRecordsDescription: 'Les animaux que vous archivez apparaîtront ici.',
+        noRecordsDescription: 'Les animaux que vous archivez apparaîtront ici.'
     },
     collections: {
         newNamePlaceholder: 'Nom de la nouvelle collection…',
@@ -2557,7 +2624,7 @@ export default {
         uncategorizedCount_other: 'Non classés ({{count}})',
         unnamedAnimal: 'Sans nom',
         infoGroups: 'Regroupez les animaux dans des dossiers personnalisés pour y accéder rapidement, indépendamment des enclos. Utilisez-les pour vos groupes de reproduction, listes de vente ou tout autre regroupement.',
-        infoFilters: 'Les mêmes filtres de propriété et de visibilité publique/privée que dans Mes animaux s’appliquent ici.',
+        infoFilters: 'Les mêmes filtres de propriété et de visibilité publique/privée que dans Mes animaux s’appliquent ici.'
     },
     reproduction: {
         title: 'Reproduction',
@@ -2600,7 +2667,7 @@ export default {
         weaned: 'Sevré',
         clearStatus: 'Effacer le statut',
         editAnimal: 'Modifier l’animal',
-        addPlannedMating: 'Ajouter un accouplement prévu',
+        addPlannedMating: 'Ajouter un accouplement prévu'
     },
     health: {
         sectionTitle: 'Médical / quarantaine',
@@ -2658,7 +2725,7 @@ export default {
             recovery: 'Médical - Convalescence',
             aggression: 'Comportemental - Agressivité',
             fearStress: 'Comportemental - Peur / stress',
-            other: 'Autre',
+            other: 'Autre'
         },
         endDateOptional: 'Date de fin (facultative)',
         treatmentDefinition: 'Le traitement est défini par la présence d’un médicament actif. Il indique que l’animal est « en traitement » et entre dans le calcul de son statut de santé.',
@@ -2690,7 +2757,7 @@ export default {
         assignToAnimal_one: 'Attribuer à {{count}} animal',
         assignToAnimal_other: 'Attribuer à {{count}} animaux',
         partialFailureTitle: 'Échec partiel',
-        partialFailureMessage: '{{succeeded}} animaux sur {{total}} ont été mis à jour ; {{failed}} mises à jour ont échoué. Actualisez la page et réessayez.',
+        partialFailureMessage: '{{succeeded}} animaux sur {{total}} ont été mis à jour ; {{failed}} mises à jour ont échoué. Actualisez la page et réessayez.'
     },
     feedingCare: {
         title: 'Alimentation et soins',
@@ -2721,7 +2788,7 @@ export default {
             workingRoleTrainingSchedule: 'Entraînement aux rôles de travail',
             behavioralIssueTrainingSchedule: 'Entraînement comportemental',
             reactivityTrainingSchedule: 'Gestion de la réactivité',
-            flightRiskTrainingSchedule: 'Prévention des fugues',
+            flightRiskTrainingSchedule: 'Prévention des fugues'
         },
         lastFed: 'Dernier repas',
         lastDone: 'Dernière réalisation',
@@ -2736,7 +2803,7 @@ export default {
             feeding: 'Alimentation',
             cleaning: 'Nettoyage',
             maintenance: 'Entretien',
-            other: 'Autre',
+            other: 'Autre'
         },
         supplies: 'Fournitures',
         supply: 'Fourniture',
@@ -2770,13 +2837,13 @@ export default {
             month: 'mois',
             months: 'mois',
             year: 'an',
-            years: 'ans',
+            years: 'ans'
         },
         periodLabels: {
             days: 'Jours',
             weeks: 'Semaines',
             months: 'Mois',
-            years: 'Ans',
+            years: 'Ans'
         },
         dueCount_one: '{{count}} à faire',
         dueCount_other: '{{count}} à faire',
@@ -2836,6 +2903,7 @@ export default {
         addTask: 'Ajouter la tâche',
         cancel: 'Annuler',
         close: 'Fermer',
+        everyFrequency: 'Every {{count}} {{unit}}'
     },
     enclosures: {
         title: 'Enclos',
@@ -2846,7 +2914,7 @@ export default {
             medical: 'Médical',
             quarantine: 'Quarantaine',
             sale: 'À vendre',
-            other: 'Autre',
+            other: 'Autre'
         },
         form: {
             editTitle: 'Modifier l’enclos',
@@ -2930,6 +2998,13 @@ export default {
             removeSupply: 'Retirer {{name}}',
             supplyQuantity: 'Quantité de {{name}}',
             supplyUnit: 'Unité de {{name}}',
+            lightTimeFormat_12h: '12 hours',
+            lightTimeFormat_24h: '24 hours',
+            units: {
+                in: 'in',
+                cm: 'cm',
+                m: 'm'
+            }
         },
         locationManager: {
             title: 'Gérer les emplacements',
@@ -2958,7 +3033,7 @@ export default {
             deleteBuilding: 'Supprimer le bâtiment',
             deleteRoom: 'Supprimer la pièce',
             addRoom: 'Ajouter une pièce',
-            addBuilding: 'Ajouter un bâtiment',
+            addBuilding: 'Ajouter un bâtiment'
         },
         detail: {
             tabs: {
@@ -2967,7 +3042,7 @@ export default {
                 environment: 'Environnement',
                 tasks: 'Tâches',
                 notes: 'Notes',
-                history: 'Historique',
+                history: 'Historique'
             },
             selectAnimal: 'Sélectionner un animal',
             searchAnimals: 'Rechercher par nom, ID, espèce ou statut...',
@@ -2984,7 +3059,7 @@ export default {
                 completedTask: 'Tâche terminée : {{name}}',
                 addedTask: 'Tâche ajoutée : {{name}}',
                 removedTask: 'Tâche supprimée : {{name}}',
-                noteRemoved: 'Note supprimée',
+                noteRemoved: 'Note supprimée'
             },
             deleteNoteConfirm: 'Supprimer cette note ?',
             error: 'Erreur',
@@ -3060,7 +3135,7 @@ export default {
             qrSize: 'Taille : {{dimensions}}',
             qrCapacity_one: 'Capacité : {{count}} animal',
             qrCapacity_other: 'Capacité : {{count}} animaux',
-            qrId: 'ID : {{id}}',
+            qrId: 'ID : {{id}}'
         },
         infoManage: 'Gérez les enclos et consultez les animaux qui y sont affectés. Les listes excluent les animaux vendus, transférés, archivés ou décédés.',
         infoViews: 'Choisissez une vue en cartes ou par sections avec les boutons au-dessus de la liste des enclos.',
@@ -3091,7 +3166,7 @@ export default {
             cleaning: 'Nettoyage',
             maintenance: 'Entretien',
             feeding: 'Nourrissage',
-            other: 'Autre',
+            other: 'Autre'
         },
         unassignedToBuilding: 'Non affecté à un bâtiment',
         cardView: 'Vue en cartes',
@@ -3120,7 +3195,7 @@ export default {
         add: 'Ajouter',
         liteNoEnclosures: 'Aucun enclos pour le moment.',
         assignOrRemoveAnimals: 'Affecter ou retirer des animaux',
-        editEnclosure: 'Modifier l’enclos',
+        editEnclosure: 'Modifier l’enclos'
     },
     auth: {
         resetPassword: 'Réinitialiser le mot de passe',
@@ -3237,7 +3312,7 @@ export default {
         portionSize: 'Taille de la portion',
         feedingFrequency: 'Fréquence des repas',
         supplements: 'Suppléments',
-        dietaryRequirementsRestrictions: 'Exigences et restrictions alimentaires',
+        dietaryRequirementsRestrictions: 'Exigences et restrictions alimentaires'
     },
     budget: {
         usageDescription: 'Montre les fournitures que vous avez utilisées, évaluées au coût unitaire. C\'est séparé des Dépenses, que vous avez payées, de sorte que les deux ne sont jamais additionnés.',
@@ -3279,8 +3354,8 @@ export default {
                 medical: 'Soins et vétérinaire',
                 equipment: 'Équipement et installation',
                 purchase: 'Achats d\'animaux',
-                other: 'Autre',
-            },
+                other: 'Autre'
+            }
         },
         source: {
             feeding: 'Alimentation',
@@ -3291,7 +3366,7 @@ export default {
             manual: 'Manuel',
             routine: 'Soins de routine',
             care: 'Tâche de soin',
-            enclosure: 'Enclos',
+            enclosure: 'Enclos'
         },
         errorTitle: 'Erreur',
         year: 'Année :',
@@ -3323,7 +3398,7 @@ export default {
             unpriced: 'Aucun prix n\'est défini pour cette fourniture : cet usage sera compté sans coût.',
             date: 'Date',
             note: 'Note',
-            notePlaceholder: 'Note (facultatif)',
+            notePlaceholder: 'Note (facultatif)'
         },
         manualExpense: {
             title: 'Ajouter une dépense pour cette portée',
@@ -3341,15 +3416,15 @@ export default {
             catEquipment: 'Équipement et installation',
             errAmount: 'Saisissez un montant supérieur à 0.',
             errSave: 'Impossible d\'enregistrer cette dépense.',
-            add: 'Ajouter la dépense',
+            add: 'Ajouter la dépense'
         },
         financeCard: {
             title: 'Finances',
             useSupplies: 'Utiliser des fournitures',
             addExpense: 'Ajouter une dépense',
             loading: 'Chargement des finances...',
-            loadError: 'Impossible de charger les finances.',
-        },
+            loadError: 'Impossible de charger les finances.'
+        }
     },
     community: {
         title: 'Communauté',
@@ -3387,6 +3462,7 @@ export default {
         selectOption: 'Veuillez sélectionner une option.',
         voteFailed: 'Échec de l\'envoi du vote.',
         vote: 'Voter',
+        latestNews: 'Latest News'
     },
     contacts: {
         bredAnimalsHeading: 'Animaux élevés ({{count}})',
@@ -3425,7 +3501,7 @@ export default {
             rescue: 'Refuge / Sauvetage',
             trainer: 'Dresseur / Présentateur',
             club: 'Club / Association',
-            other: 'Autre',
+            other: 'Autre'
         },
         detailsHeading: 'Détails du contact',
         fullName: 'Nom complet',
@@ -3499,20 +3575,20 @@ export default {
         filterContacts: 'Filtrer les contacts par nom ou ID CTU',
         noContactsMatch: 'Aucun contact ne correspond à ce filtre.',
         enterTargetName: 'Saisir le nom ({{target}})',
-        assignName: 'Attribuer le nom',
+        assignName: 'Attribuer le nom'
     },
     animalImageUpload: {
         alt: 'Animal',
         changePhoto: 'Changer la photo',
         deleteImage: 'Supprimer l\'image',
-        compressedNote: 'Les images sont automatiquement compressées avant l\'envoi.',
+        compressedNote: 'Les images sont automatiquement compressées avant l\'envoi.'
     },
     news: {
         title: 'Actualités et annonces',
         info: 'Annonces et sondages de l\'équipe CritterTrack. Les annonces masquées restent cachées.',
         announcement: 'Annonce',
         readMore: 'Lire la suite',
-        empty: 'Aucune actualité à afficher pour le moment.',
+        empty: 'Aucune actualité à afficher pour le moment.'
     },
     lineageFinder: {
         title: 'Recherche de lignée',
@@ -3558,8 +3634,8 @@ export default {
             greatGrandparent: 'Arrière-grand-parent',
             nth: 'Ancêtre ({{count}} générations en arrière)',
             child: 'Descendant direct',
-            descendant: 'Descendant ({{count}} générations)',
-        },
+            descendant: 'Descendant ({{count}} générations)'
+        }
     },
     familyTree: {
         title: 'Explorateur d\'arbre généalogique',
@@ -3576,7 +3652,7 @@ export default {
         fullGraph: 'Graphique complet',
         directHint: 'Affiche les ancêtres directs, les descendants, les frères et sœurs, les tantes et les oncles.',
         fullHint: 'Affiche tous les animaux apparentés de la même espèce, y compris les frères et sœurs et les cousins.',
-        selectPrompt: 'Veuillez sélectionner une espèce et un animal pour afficher son arbre généalogique.',
+        selectPrompt: 'Veuillez sélectionner une espèce et un animal pour afficher son arbre généalogique.'
     },
     punnett: {
         tooManyLoci: 'La vue en carré de Punnett prend en charge jusqu\'à {{max}} locus sélectionnés ({{cells}} × {{cells}} cellules). Ce croisement a {{count}} locus sélectionnés.',
@@ -3589,7 +3665,7 @@ export default {
         caption: 'Carré de Punnett combiné pour les locus {{loci}}',
         corner: 'Mère ↓ / Père →',
         unmatched: 'Résultat sans correspondance',
-        ratios: 'Ratios de phénotypes prédits',
+        ratios: 'Ratios de phénotypes prédits'
     },
     calendar: {
         title: 'Calendrier',
@@ -3649,7 +3725,7 @@ export default {
             caretask: 'Tâche de soins',
             supply: 'Commande de fournitures',
             milestone: 'Jalon',
-            dueBorn: 'Terme prévu (né)',
+            dueBorn: 'Terme prévu (né)'
         },
         pill: {
             birthdate: 'Naissance :',
@@ -3669,7 +3745,7 @@ export default {
             years_other: '{{count}} ans',
             bornCount: '{{count}} né(s)',
             weanedCount: '{{count}} sevré(s)',
-            toWeanCount: '{{count}} à sevrer',
+            toWeanCount: '{{count}} à sevrer'
         },
         detail: {
             id: 'ID :',
@@ -3715,7 +3791,7 @@ export default {
             dueInDays_other: 'Dans {{count}} jours',
             weaningToday: 'Sevrage aujourd\'hui',
             days_one: '{{count}} jour',
-            days_other: '{{count}} jours',
+            days_other: '{{count}} jours'
         },
         unit: {
             day_one: 'jour',
@@ -3725,8 +3801,8 @@ export default {
             month_one: 'mois',
             month_other: 'mois',
             year_one: 'an',
-            year_other: 'ans',
-        },
+            year_other: 'ans'
+        }
     },
     supplies: {
         currency: 'Devise :',
@@ -3804,6 +3880,8 @@ export default {
         edit: 'Modifier',
         delete: 'Supprimer',
         confirmDelete: 'Supprimer cet article de fourniture ?',
+        placeholderExample: 'e.g. 5',
+        zeroPlaceholder: '0.00'
     },
     breeders: {
         monthlySupporter: 'Soutien mensuel',
@@ -3836,7 +3914,7 @@ export default {
         statusActiveShort: 'Actif',
         statusRetiredShort: 'Retraité',
         showLess: 'Afficher moins',
-        readMore: 'Lire la suite',
+        readMore: 'Lire la suite'
     },
     appMessages: {
         accountViewEnded: 'Affichage du compte terminé',
@@ -3861,7 +3939,7 @@ export default {
         exitTitle: 'Quitter CritterTrack ?',
         exitBody: 'Appuyez encore une fois sur retour pour quitter.',
         createAccount: 'Créer un compte',
-        welcome: 'Bienvenue',
+        welcome: 'Bienvenue'
     },
     speciesRequest: {
         title: 'Demander une personnalisation d\'espèce',
@@ -3873,12 +3951,12 @@ export default {
         cancel: 'Annuler',
         send: 'Envoyer les commentaires',
         sending: 'Envoi...',
-        close: 'Fermer',
+        close: 'Fermer'
     },
     imageViewer: {
         alt: 'Vue agrandie',
         download: 'Télécharger l\'image',
-        close: 'Fermer',
+        close: 'Fermer'
     },
     budgetPage: {
         loadFailed: 'Échec du chargement des transactions',
@@ -3950,7 +4028,7 @@ export default {
         csvSeller: 'Vendeur',
         csvNotes: 'Notes',
         csvSale: 'Vente',
-        csvPurchase: 'Achat',
+        csvPurchase: 'Achat'
     },
     budgetModal: {
         titleEdit: 'Modifier la transaction',
@@ -3994,14 +4072,14 @@ export default {
         saveFirst: 'Enregistrez d\'abord cette transaction, puis modifiez-la pour générer un reçu ou joindre des fichiers.',
         update: 'Mettre à jour la transaction',
         add: 'Ajouter la transaction',
-        cancel: 'Annuler',
+        cancel: 'Annuler'
     },
     budgetCategory: {
         food: 'Nourriture et fournitures',
         housing: 'Logement et litière',
         medical: 'Soins et vétérinaire',
         equipment: 'Équipement et installation',
-        other: 'Autre',
+        other: 'Autre'
     },
     litterFinance: {
         removeUsageConfirm: 'Retirer {{name}} de cette portée et remettre la quantité en stock ?',
@@ -4040,7 +4118,7 @@ export default {
         st_available: 'Disponible',
         st_kept: 'Gardé',
         st_deceased: 'Décédé',
-        st_cull: 'Réformé',
+        st_cull: 'Réformé'
     },
     attachments: {
         tooBig: 'Les fichiers doivent faire 5 Mo maximum.',
@@ -4057,7 +4135,7 @@ export default {
         oldFileTitle: 'Ancien fichier non stocké de façon privée - veuillez le joindre à nouveau',
         open: 'Ouvrir',
         receiptPrefix: 'Reçu · ',
-        removeFile: 'Supprimer {{name}}',
+        removeFile: 'Supprimer {{name}}'
     },
     litters: {
         status: {
@@ -4065,7 +4143,7 @@ export default {
             mated: 'Accouplée',
             pregnant: 'Gestante',
             born: 'Née',
-            lost: 'Gestation perdue',
+            lost: 'Gestation perdue'
         },
         overview: {
             title: 'Portées',
@@ -4150,8 +4228,9 @@ export default {
                 deleteQueuedTitle: 'Suppression en attente',
                 deleteQueued: '{{label}} sera supprimée dès que votre connexion sera rétablie.',
                 deleted: '{{label}} a été supprimée. Les fiches des descendants n\'ont pas été supprimées.',
-                deleteFailed: 'Échec de la suppression de {{label}}. Veuillez réessayer.',
+                deleteFailed: 'Échec de la suppression de {{label}}. Veuillez réessayer.'
             },
+            idDateSeparator: ' · '
         },
         editor: {
             secIdentity: 'Identité et parents',
@@ -4195,7 +4274,7 @@ export default {
                 sameAnimal: 'Le père et la mère doivent être des animaux différents.',
                 sameSpecies: 'Le père et la mère doivent être de la même espèce.',
                 damDeceased: 'La date de naissance est postérieure à la date de décès de la mère.',
-                birthBeforeMating: 'La date de naissance est antérieure à la date d\'accouplement.',
+                birthBeforeMating: 'La date de naissance est antérieure à la date d\'accouplement.'
             },
             save: {
                 adopted: 'La portée existante a été ajoutée à votre gestion des portées !',
@@ -4208,14 +4287,14 @@ export default {
                 linked_other: '{{count}} animaux liés',
                 warnConfirm: 'Avertissement :\n{{warnings}}\n\nEnregistrer quand même ?',
                 photoTooLarge: 'Cette photo est trop volumineuse ({{kb}} Ko). Choisissez une image plus petite ou recadrez-la d\'abord.',
-                uploadFailed: 'Échec de l\'envoi de l\'image',
-            },
+                uploadFailed: 'Échec de l\'envoi de l\'image'
+            }
         },
         statusEgg: {
             mated: 'Appariée',
             pregnant: 'Gravide',
             born: 'Œufs pondus / descendants enregistrés',
-            lost: 'Œufs / ponte perdus',
+            lost: 'Œufs / ponte perdus'
         },
         identity: {
             loading: 'Chargement...',
@@ -4248,6 +4327,7 @@ export default {
             addTag: 'Ajoutez une étiquette et appuyez sur Entrée',
             selectSire: 'Sélectionner le père',
             selectDam: 'Sélectionner la mère',
+            unknown: '—'
         },
         dates: {
             planned: 'Pas encore d\'accouplement, ou la date d\'accouplement est dans le futur.',
@@ -4288,7 +4368,7 @@ export default {
             weaningHintEgg: 'Marque les petits comme envolés ou indépendants.',
             weaningHint: 'Met fin au statut d\'allaitement de la mère.',
             statusTitle: 'Statut actuel',
-            statusDesc: 'Définissez le statut actuel de cette portée.',
+            statusDesc: 'Définissez le statut actuel de cette portée.'
         },
         mating: {
             optional: '(facultatif)',
@@ -4338,7 +4418,7 @@ export default {
             weaningInfoDesc: 'Notez le déroulement du sevrage et vos observations sur la portée.',
             eggWeaningInfoDesc: 'Notez quand les petits deviennent indépendants et vos observations associées.',
             weaningOutcome: 'Résultat du sevrage',
-            weaningNotes: 'Notes sur le sevrage',
+            weaningNotes: 'Notes sur le sevrage'
         },
         opt: {
             method: {
@@ -4346,17 +4426,17 @@ export default {
                 aI: 'Insémination artificielle',
                 assisted: 'Assistée',
                 unknown: 'Inconnue',
-                naturalEgg: 'Ponte / éclosion naturelle',
+                naturalEgg: 'Ponte / éclosion naturelle'
             },
             condition: {
                 good: 'Bon',
                 okay: 'Correct',
-                poor: 'Mauvais',
+                poor: 'Mauvais'
             },
             matingOutcome: {
                 successful: 'Réussi',
                 unsuccessful: 'Échoué',
-                unknown: 'Inconnu',
+                unknown: 'Inconnu'
             },
             lossReason: {
                 cannibalized: 'Cannibalisme (la mère a mangé la portée)',
@@ -4365,7 +4445,7 @@ export default {
                 allStillbornEgg: 'Aucun œuf / poussin viable',
                 reabsorbed: 'Résorbée',
                 reabsorbedEgg: 'Œufs résorbés',
-                unknown: 'Inconnue',
+                unknown: 'Inconnue'
             },
             birthMethod: {
                 natural: 'Naturelle',
@@ -4374,7 +4454,7 @@ export default {
                 assisted: 'Assistée',
                 induced: 'Provoquée',
                 unknown: 'Inconnue',
-                naturalEgg: 'Ponte / éclosion naturelle',
+                naturalEgg: 'Ponte / éclosion naturelle'
             },
             birthOutcome: {
                 healthyLitter: 'Portée en bonne santé',
@@ -4384,7 +4464,7 @@ export default {
                 damComplicationsEgg: 'Complications chez le parent',
                 allLost: 'Tout perdu',
                 allLostEgg: 'Tous les œufs / toute la ponte perdus',
-                unknown: 'Inconnu',
+                unknown: 'Inconnu'
             },
             weaningOutcome: {
                 allWeaned: 'Tous sevrés',
@@ -4395,7 +4475,7 @@ export default {
                 earlyWeaningEgg: 'Indépendance précoce',
                 lateWeaning: 'Sevrage tardif',
                 lateWeaningEgg: 'Indépendance tardive',
-                unknown: 'Inconnu',
+                unknown: 'Inconnu'
             },
             goal: {
                 colourPattern: 'Couleur / motif',
@@ -4407,21 +4487,21 @@ export default {
                 temperament: 'Tempérament',
                 petQuality: 'Qualité animal de compagnie',
                 futureBreederS: 'Futur(s) reproducteur(s)',
-                other: 'Autre',
+                other: 'Autre'
             },
             keepers: {
                 undecided: 'Indécis',
                 yesPlanningToKeepGrowOuts: 'Oui, je prévois de garder des jeunes',
                 maybeDependingOnResults: 'Peut-être, selon les résultats',
-                noGrowOutsPlanned: 'Aucun jeune à garder prévu',
+                noGrowOutsPlanned: 'Aucun jeune à garder prévu'
             },
             placement: {
                 undecided: 'Indécis',
                 keepingEntireLitter: 'Garder toute la portée',
                 someAvailableForPlacement: 'Certains disponibles pour un placement',
                 entireLitterAvailable: 'Toute la portée disponible',
-                alreadyReservedAllocated: 'Déjà réservés / attribués',
-            },
+                alreadyReservedAllocated: 'Déjà réservés / attribués'
+            }
         },
         warn: {
             stillbornExceedsTotal: 'Les mort-nés ({{stillborn}}) dépassent le total des naissances ({{total}}).',
@@ -4431,7 +4511,7 @@ export default {
             lossesExceedLive: 'Les pertes après la naissance ({{losses}}) dépassent le nombre de nés vivants ({{live}}).',
             survivingNegative: 'Le nombre de survivants serait négatif.',
             weanedExceeds: 'Les sevrés ({{weaned}}) dépassent les survivants ({{surviving}}).',
-            sumExceeds: 'Mort-nés + pertes + sevrés ({{sum}}) dépassent le total des naissances ({{total}}).',
+            sumExceeds: 'Mort-nés + pertes + sevrés ({{sum}}) dépassent le total des naissances ({{total}}).'
         },
         stats: {
             countsTitle: 'Effectifs de la portée',
@@ -4490,6 +4570,7 @@ export default {
             femaleFledged: 'Femelles envolées / indépendantes',
             unknownFledged: 'Envolés / indépendants de sexe inconnu',
             checkNumbers: 'Vérifiez ces chiffres (vous pouvez quand même enregistrer) :',
+            zeroPlaceholder: '0'
         },
         offspring: {
             title: 'Petits',
@@ -4507,7 +4588,7 @@ export default {
             loading: 'Chargement de vos animaux…',
             empty: 'Aucun petit ajouté pour l\'instant. Ajoutez des petits pour les voir ici.',
             linked: 'Petits liés : {{count}}. Délier ne supprime pas l\'animal.',
-            confirmDate: 'La date de naissance de cet animal ({{animalDate}}) diffère de celle de la portée ({{litterDate}}). Mettre à jour la date de naissance de la portée ?',
+            confirmDate: 'La date de naissance de cet animal ({{animalDate}}) diffère de celle de la portée ({{litterDate}}). Mettre à jour la date de naissance de la portée ?'
         },
         placeholders: {
             title: 'Créer des fiches provisoires',
@@ -4523,7 +4604,7 @@ export default {
             newUnknown: 'Nouveaux inconnus',
             fillAll: 'Remplir tout le reste ({{m}}M + {{f}}F + {{u}}I = {{total}})',
             allDone: 'Tous les petits sont comptabilisés via les animaux liés.',
-            willCreate: '{{count}} nouvel(s) animal(aux) sera/seront créé(s) à l\'enregistrement.',
+            willCreate: '{{count}} nouvel(s) animal(aux) sera/seront créé(s) à l\'enregistrement.'
         },
         objectives: {
             title: 'Objectifs d\'élevage',
@@ -4550,7 +4631,7 @@ export default {
             keepersTitle: 'Animaux gardés et plans de placement',
             keepersDesc: 'Prévoyez quels petits vous gardez et comment les autres seront placés.',
             growouts: 'Jeunes gardés',
-            placement: 'Plans de placement',
+            placement: 'Plans de placement'
         },
         photos: {
             title: 'Photos et notes',
@@ -4580,7 +4661,7 @@ export default {
             addPhoto: 'Ajouter une photo',
             limits: 'PNG ou JPEG. Les photos sont compressées pour respecter la limite de 500 Ko.',
             notes: 'Notes',
-            notesPlaceholder: 'Notes supplémentaires sur cette portée...',
+            notesPlaceholder: 'Notes supplémentaires sur cette portée...'
         },
         details: {
             common: {
@@ -4588,7 +4669,7 @@ export default {
                 loading: 'Chargement…',
                 none: 'Aucun',
                 yes: 'Oui',
-                no: 'Non',
+                no: 'Non'
             },
             event: {
                 title: 'Détails de l\'accouplement, de la gestation et de la naissance',
@@ -4607,7 +4688,7 @@ export default {
                 pending: 'En attente',
                 expectedLabel: '{{label}} (prévue)',
                 actualLabel: '{{label}} (réelle)',
-                weaningDateDefault: 'Date de sevrage',
+                weaningDateDefault: 'Date de sevrage'
             },
             timeline: {
                 title: 'Chronologie de la reproduction',
@@ -4628,14 +4709,14 @@ export default {
                 independent: 'Indépendants',
                 expectedIndependence: 'Indépendance prévue',
                 eggLost: 'Œufs / ponte perdus',
-                dateUnknown: 'Date inconnue',
+                dateUnknown: 'Date inconnue'
             },
             gallery: {
                 empty: 'Aucune photo n\'a été ajoutée à cette portée.',
                 alt: 'Galerie de la portée {{n}}',
                 cover: 'Image de couverture',
                 captured: 'Prise le {{date}}',
-                offspring: 'Petit : {{id}}',
+                offspring: 'Petit : {{id}}'
             },
             objectives: {
                 title: 'Objectifs d\'élevage',
@@ -4648,7 +4729,7 @@ export default {
                 placement: 'Plans de placement',
                 notes: 'Notes',
                 evaluation: 'Évaluation des objectifs',
-                notEvaluated: 'Pas encore évalué',
+                notEvaluated: 'Pas encore évalué'
             },
             parent: {
                 sire: 'Père',
@@ -4660,7 +4741,7 @@ export default {
                 born: 'Né(e) le',
                 age: 'Âge à l\'accouplement',
                 lines: 'Lignées d\'élevage :',
-                coi: 'COI propre',
+                coi: 'COI propre'
             },
             pedigrees: {
                 chartAria: 'Arbre généalogique',
@@ -4668,7 +4749,7 @@ export default {
                 vertical: 'Ouvrir le certificat vertical',
                 generations: 'Générations',
                 loadError: 'Certains pedigrees n\'ont pas pu être chargés.',
-                retry: 'Réessayer',
+                retry: 'Réessayer'
             },
             offspringTab: {
                 loading: 'Chargement des petits…',
@@ -4679,6 +4760,7 @@ export default {
                 add: '+ Ajouter un petit',
                 none: 'Aucun petit ne correspond.',
                 unlink: 'Délier',
+                unknown: '—'
             },
             overview: {
                 totalBorn: 'Total des naissances',
@@ -4711,7 +4793,7 @@ export default {
                 act_independent: 'indépendants',
                 markAs: 'Marquer comme : {{action}}',
                 notesTitle: 'Notes supplémentaires',
-                noNotes: 'Aucune note.',
+                noNotes: 'Aucune note.'
             },
             stats: {
                 title: 'Statistiques de la portée',
@@ -4741,7 +4823,7 @@ export default {
                 sexNotRecorded: 'La répartition par sexe n\'est pas renseignée.',
                 pending: 'En attente',
                 survivingLower: 'survivants',
-                cullsLower: 'réformés',
+                cullsLower: 'réformés'
             },
             genetics: {
                 notApplicable: 'Non applicable',
@@ -4788,7 +4870,7 @@ export default {
                 observed: 'Caractères observés chez {{count}} petit(s) lié(s).',
                 noConfirmedTraits: 'Aucun caractère d\'apparence ni code génétique n\'est enregistré pour ces petits.',
                 noLinked: 'Aucun petit lié enregistré.',
-                sireOrDam: 'père ou mère',
+                sireOrDam: 'père ou mère'
             },
             addOffspring: {
                 title: 'Ajouter un petit',
@@ -4819,7 +4901,7 @@ export default {
                 errName: 'Saisissez un nom pour le petit.',
                 errNoSpecies: 'La portée n\'a pas d\'espèce. Ajoutez l\'espèce à la portée ou à ses parents avant de créer des petits.',
                 errNoId: 'L\'animal a été créé sans identifiant public.',
-                errCreate: 'Échec de la création du petit.',
+                errCreate: 'Échec de la création du petit.'
             },
             page: {
                 tab_overview: 'Aperçu',
@@ -4862,8 +4944,9 @@ export default {
                 unlinked: 'Petit délié de la portée. La fiche de l\'animal n\'a pas été supprimée.',
                 unlinkedNoRefresh: 'Le petit a été délié, mais les vues de la portée n\'ont pas pu être actualisées.',
                 errUnlink: 'Échec de la dissociation du petit de cette portée.',
-            },
-        },
+                litterIdSuffix: ' / {{id}}'
+            }
+        }
     },
     fieldLabels: {
         morph: 'Morph',
@@ -4915,7 +4998,7 @@ export default {
         coatType: 'Type de pelage',
         eyeColor: 'Couleur des yeux',
         carrierTraits: 'Caractères porteurs',
-        body: 'Corps',
+        body: 'Corps'
     },
     searchModals: {
         clear: 'Effacer l\'identifiant : {{title}}',
@@ -4954,7 +5037,7 @@ export default {
         anonymous: 'Éleveur anonyme',
         publicId: 'ID public :',
         memberSince: 'Membre depuis le {{date}}',
-        breeder: 'Éleveur : {{name}}',
+        breeder: 'Éleveur : {{name}}'
     },
     animals: {
         ui: {
@@ -5004,7 +5087,7 @@ export default {
             quantity: 'Quantité',
             results: 'Résultats',
             cancel: 'Annuler',
-            creating: 'Création…',
+            creating: 'Création…'
         },
         list: {
             withdrawConfirm: 'Voulez-vous vraiment retirer cette demande de transfert ?',
@@ -5043,7 +5126,7 @@ export default {
             edit: 'Modifier',
             noAnimalsAssigned: 'Aucun animal attribué pour l\'instant',
             unassigned: 'Non attribué',
-            selectEnclosure: 'Choisir un enclos...',
+            selectEnclosure: 'Choisir un enclos...'
         },
         form: {
             global: 'Global',
@@ -5340,11 +5423,11 @@ export default {
                 ownershipHistory: 'Historique des propriétaires',
                 showPerformance: 'Concours et performances',
                 salePurchase: 'Vente et achat',
-                legalDocumentation: 'Juridique et documentation',
+                legalDocumentation: 'Juridique et documentation'
             },
             evCare: 'Mises à jour du programme de soins',
-            evField: 'Modifications de champs',
-        },
+            evField: 'Modifications de champs'
+        }
     },
     modals: {
         thankYouForYourContribution: 'Merci pour votre contribution ! Notre équipe examinera votre envoi.',
@@ -5383,6 +5466,10 @@ export default {
         litterCard: 'Fiche de portée',
         skipLitterSync: 'Ignorer la synchronisation de la portée',
         saveToBothSides: 'Enregistrer des deux côtés',
+        unknownUser: 'Unknown User',
+        recipientLabel: 'Recipient (CritterTrack User) *',
+        searching: 'Searching...',
+        search: 'Search'
     },
     usStates: {
         AL: 'Alabama',
@@ -5435,7 +5522,7 @@ export default {
         WV: 'Virginie-Occidentale',
         WI: 'Wisconsin',
         WY: 'Wyoming',
-        DC: 'Washington D.C.',
+        DC: 'Washington D.C.'
     },
     profile: {
         edit: {
@@ -5678,9 +5765,9 @@ export default {
                 'breeding-lines': 'Définissez et colorez vos propres noms de lignées d\'élevage, utilisés pour étiqueter et filtrer les animaux dans toute l\'application.',
                 'appearance-options': 'Gérez les valeurs que vous avez saisies dans les champs de liste déroulante (comme la couleur) du formulaire d\'animal • supprimez les fautes de frappe ou celles que vous n\'utilisez plus.',
                 data: 'Exportez ou importez vos données CritterTrack pour une sauvegarde ou une migration.',
-                account: 'Gérez votre e-mail de connexion, votre mot de passe et les paramètres de sécurité du compte.',
+                account: 'Gérez votre e-mail de connexion, votre mot de passe et les paramètres de sécurité du compte.'
             },
-            uploadFileHelp: 'Envoyez un fichier <c>.json</c>, <c>.zip</c> (lot CSV) ou <c>.xlsx</c>/<c>.xls</c> précédemment exporté depuis CritterTrack ou une autre application de pedigree.',
+            uploadFileHelp: 'Envoyez un fichier <c>.json</c>, <c>.zip</c> (lot CSV) ou <c>.xlsx</c>/<c>.xls</c> précédemment exporté depuis CritterTrack ou une autre application de pedigree.'
         },
         public: {
             loading: 'Chargement...',
@@ -5770,18 +5857,22 @@ export default {
             updateRating: 'Mettre à jour l\'avis',
             submitRating: 'Envoyer l\'avis',
             dateUnknown: 'date inconnue',
-        },
+            animalAlt: 'Animal',
+            back: 'Back',
+            anonymousBreeder: 'Anonymous Breeder',
+            reportProfile: 'Report this profile'
+        }
     },
     reports: {
         category: {
             Bug: 'Signalement de bug',
             'Feature Request': 'Demande de fonctionnalité',
-            'General Feedback': 'Commentaire général',
+            'General Feedback': 'Commentaire général'
         },
         categoryDesc: {
             Bug: 'Quelque chose ne fonctionne pas correctement',
             'Feature Request': 'Suggérer une amélioration ou une nouvelle fonctionnalité',
-            'General Feedback': 'Partagez votre avis ou posez une question',
+            'General Feedback': 'Partagez votre avis ou posez une question'
         },
         status: {
             pending: 'En attente',
@@ -5789,7 +5880,7 @@ export default {
             in_progress: 'En cours',
             reviewed: 'Examiné',
             resolved: 'Résolu',
-            dismissed: 'Rejeté',
+            dismissed: 'Rejeté'
         },
         reason: {
             inappropriate_content: 'Contenu inapproprié/choquant',
@@ -5797,7 +5888,7 @@ export default {
             spam: 'Spam',
             copyright_violation: 'Violation de droits d\'auteur/de licence',
             community_guidelines_violation: 'Violation des règles de la communauté',
-            other: 'Autre',
+            other: 'Autre'
         },
         field: {
             profile_name: 'Nom personnel',
@@ -5811,7 +5902,7 @@ export default {
             animal_remarks: 'Remarques',
             message_body: 'Contenu du message',
             message_attachment: 'Pièce jointe/média',
-            other: 'Autre',
+            other: 'Autre'
         },
         modal: {
             title: 'Signaler un contenu',
@@ -5824,7 +5915,7 @@ export default {
             errField: 'Veuillez choisir la partie signalée',
             errDescription: 'Veuillez fournir une description',
             errTooLong: 'La description est trop longue (2000 caractères max.)',
-            errLogin: 'Vous devez être connecté pour envoyer un signalement',
+            errLogin: 'Vous devez être connecté pour envoyer un signalement'
         },
         page: {
             errMaxImages: 'Maximum {{max}} images autorisées. Vous pouvez en ajouter {{left}} de plus.',
@@ -5854,10 +5945,12 @@ export default {
             submit: 'Envoyer le signalement',
             privacy1: 'Votre signalement inclut les informations de votre compte afin que nous puissions vous recontacter si besoin.',
             privacy2: 'Nous prenons votre vie privée au sérieux et n\'utiliserons ces informations que pour améliorer CritterTrack.',
+            refLabel: 'Ref:',
+            referencePlaceholder: 'e.g. A1B3F2'
         },
         button: {
             report: 'Signaler',
-            aria: 'Signaler ce contenu',
+            aria: 'Signaler ce contenu'
         },
         ui: {
             gifImagesAreNotSupported: 'Les images GIF ne sont pas prises en charge. Veuillez utiliser PNG ou JPEG.',
@@ -5902,7 +5995,12 @@ export default {
             pleaseExplainWhyYouRe: 'Expliquez pourquoi vous signalez ce contenu...',
             reportThisContent: 'Signaler ce contenu',
             report: 'Signaler',
-        },
+            invalidImageFile: '"{{name}}" is not a valid image file.',
+            writeReportInEnglish: 'Please write your report in English • our team can only review reports written in English.',
+            placeholderBug: 'Describe the bug in detail. What happened? What did you expect to happen?',
+            placeholderFeatureRequest: 'Describe the feature you\'d like to see. How would it work? Why would it be useful?',
+            placeholderFeedback: 'Share your feedback, thoughts, or questions...'
+        }
     },
     notifications: {
         hub: {
@@ -5925,11 +6023,16 @@ export default {
             poll: 'Sondage',
             info: 'Info',
             systemLabel: 'Système : {{label}}',
+            remindersAndNews: 'Reminders & News',
+            unnamedLitter: 'Unnamed litter',
+            inDays: 'In {{count}}d',
+            dueToday: 'Due today',
+            overdue: '{{count}}d overdue'
         },
         panel: {
             litterAssignment: 'Affectation à une portée · {{role}}',
             sire: 'Père',
-            dam: 'Mère',
+            dam: 'Mère'
         },
         bar: {
             feeding_one: 'Alimentation : {{count}} animal en retard {{names}}',
@@ -5998,8 +6101,8 @@ export default {
             supportCrittertrackOnKoFi: 'Soutenez CritterTrack sur Ko-fi ! Votre soutien peut nous amener sur iOS !',
             reportABugOrIssue: 'Signaler un bug ou un problème',
             helpfulResources: 'Ressources utiles',
-            seeAllSupporters: 'Voir tous les soutiens',
-        },
+            seeAllSupporters: 'Voir tous les soutiens'
+        }
     },
     messaging: {
         blockConfirm: 'Bloquer {{name}} ?',
@@ -6073,6 +6176,17 @@ export default {
         urgentAlert: 'ALERTE URGENTE',
         importantNotice: 'Avis important',
         iUnderstand: 'J\'ai compris',
+        totalVotes: 'Total votes: {{count}}',
+        systemMessage: 'System Message',
+        pollEndsAt: 'Poll ended',
+        pollEnd: 'Ends: {{date}}',
+        voting: 'Voting...',
+        vote: 'Vote',
+        multipleAllowed: '(Multiple allowed)',
+        votesPercent: '{{votes}} votes ({percentage}%)',
+        add: 'Add',
+        failedToAddOption: 'Failed to add option',
+        clickToViewAnimal: 'Click to view animal'
     },
     marketplace: {
         contactForPrice: 'Contactez-nous pour le prix',
@@ -6132,6 +6246,8 @@ export default {
         pet: 'Animal de compagnie uniquement',
         breeder: 'Éleveur uniquement',
         petBreeder: 'Animal de compagnie & éleveur',
+        pageOf: 'Page {page} of {total}',
+        listingsFound: '{{count}} listings found'
     },
     tools: {
         selectSpeciesFirst: 'Choisissez d\'abord une espèce ci-dessus...',
@@ -6194,7 +6310,7 @@ export default {
         fillInAtLeastOne: 'Remplissez au moins l\'un des deux.',
         sentForReviewYouCan: 'Envoyé pour examen. Vous pouvez suggérer une autre espèce.',
         sending: 'Envoi...',
-        sendForReview: 'Envoyer pour examen',
+        sendForReview: 'Envoyer pour examen'
     },
     genetics: {
         trait: {
@@ -6269,7 +6385,7 @@ export default {
             Texel: 'Texel',
             Rosette: 'Rosette',
             Fuzz: 'Fuzz',
-            Dominant_Hairless: 'Nu dominant',
+            Dominant_Hairless: 'Nu dominant'
         },
         group: {
             Modifiers: 'Modificateurs',
@@ -6301,7 +6417,7 @@ export default {
             Astrex_Texel: 'Astrex et Texel',
             Rosette: 'Rosette',
             Fuzz: 'Fuzz',
-            Dominant_Hairless: 'Nu dominant',
+            Dominant_Hairless: 'Nu dominant'
         },
         pleaseSelectAtLeastOne: 'Veuillez choisir au moins un caractère.',
         pleaseEnterTheDesiredGenetic: 'Veuillez saisir le code génétique souhaité.',
@@ -6392,6 +6508,15 @@ export default {
         cancel: 'Annuler',
         searchAnimalsByNameOr: 'Rechercher des animaux par nom ou ID...',
         noGeneticCodeSet: 'Aucun code génétique défini',
+        asReference: 'As a reference',
+        ignoredConfirmedAbove: '(ignored • confirmed above)',
+        noSpeciesFoundInCollection: 'No {{gender}} {{species}} found in your collection.',
+        standard: 'Standard',
+        lethalDoubleDominant: 'LETHAL (double dominant): {{phenotype}}',
+        lethalHomozygousDominantRed: 'LETHAL: Homozygous Dominant Red',
+        lethalCombination: 'LETHAL COMBINATION',
+        phenotypes: 'phenotypes',
+        genotypes: 'genotypes'
     },
     help: {
         crittertrackHelpCenter: 'Centre d\'aide CritterTrack',
@@ -6433,7 +6558,7 @@ export default {
             community_title: 'Contacts et communauté',
             community_description: 'Entrez en contact avec des éleveurs, gérez vos contacts et utilisez la place de marché.',
             planning_title: 'Planification et outils',
-            planning_description: 'Trouvez des guides sur les fournitures, le calendrier, les messages et l\'assistance.',
+            planning_description: 'Trouvez des guides sur les fournitures, le calendrier, les messages et l\'assistance.'
         },
         searchResults: 'Résultats de recherche',
         helpLibrary: 'Bibliothèque d\'aide',
@@ -6443,13 +6568,13 @@ export default {
         minRead: '{{count}} min de lecture',
         moreIn: 'Plus dans {{topic}}',
         topicArticles: 'Articles : {{topic}}',
-        helpFallback: 'Aide',
+        helpFallback: 'Aide'
     },
     adminBanner: {
         title: 'SESSION DE COMPTE ADMIN • affichage en tant que {{name}} ({{id}})',
         detail: 'Admin : {{admin}}. Les actions sont exécutées en tant que cet utilisateur et auditées sous votre compte. Motif : {{reason}}. Expire {{time}}.',
         ending: 'Fin de la session…',
-        exit: 'Quitter la vue du compte',
+        exit: 'Quitter la vue du compte'
     },
     misc: {
         donFree: 'CritterTrack est proposé <strong>entièrement gratuitement</strong> à tous les utilisateurs. Il n\'y a ni formules premium, ni accès payant, ni abonnement obligatoire. Cependant, l\'hébergement, la maintenance et l\'amélioration de cette plateforme demandent des ressources.',
@@ -6468,14 +6593,14 @@ export default {
             remindAgain: 'Me le rappeler dans {{minutes}} minutes',
             snoozeLimit: 'Limite de report atteinte',
             snoozeBtn: 'Reporter {{minutes}} min',
-            skip: 'Ignorer',
+            skip: 'Ignorer'
         },
         medSettings: {
             minutes: '{{count}} minutes',
             upTo: '(jusqu\'à {{count}} fois par dose)',
             hours_one: '{{count}} heure',
             hours_other: '{{count}} heures',
-            emailEscalation: 'M\'envoyer aussi un e-mail si une dose reste sans réponse au dernier rappel (désactivé par défaut ; respecte l\'option des alertes de santé)',
+            emailEscalation: 'M\'envoyer aussi un e-mail si une dose reste sans réponse au dernier rappel (désactivé par défaut ; respecte l\'option des alertes de santé)'
         },
         unknownVariety: 'Variété inconnue',
         failedLineage: 'Échec du chargement de la lignée de l\'arbre généalogique',
@@ -6507,6 +6632,7 @@ export default {
         recordADoseAsMissed: 'Enregistrer une dose comme manquée après',
         loading: 'Chargement...',
         aChangeMadeWhileOffline: 'Une modification faite hors ligne n\'a pas pu être synchronisée — l\'enregistrement a peut-être changé ou été supprimé.',
+        unknown: 'Unknown'
     },
     static: {
         crittertrack: 'CritterTrack',
@@ -6521,7 +6647,7 @@ export default {
         systemStabilityEnhancements: 'Améliorations de la stabilité du système',
         questionsWeReHereTo: 'Des questions ? Nous sommes là pour vous aider.',
         contactSupport: 'Contacter l\'assistance',
-        footer: 'CritterTrack © 2025 - Nous nous engageons à mieux vous servir',
+        footer: 'CritterTrack © 2025 - Nous nous engageons à mieux vous servir'
     },
     welcomeGuide: {
         title: 'Bienvenue sur CritterTrack !',
@@ -6545,7 +6671,7 @@ export default {
         feedbackBody: 'Cliquez sur votre <strong>image de profil</strong> et choisissez <strong>Signaler un problème</strong> pour signaler un problème ou suggérer une amélioration.',
         linkReport: 'Comment signaler un problème',
         saving: 'Enregistrement...',
-        gotIt: 'Compris, c\'est parti !',
+        gotIt: 'Compris, c\'est parti !'
     },
     publicPages: {
         privateAnimalTitle: 'Cet animal est privé',
@@ -6557,11 +6683,12 @@ export default {
         goBack: 'Retour',
         loginRegister: 'Connexion / Inscription',
         goHome: 'Aller à l’accueil',
+        home: 'Home'
     },
     appRoutes: {
         pageLoadFailed: 'Impossible de charger cette page.',
         appUpdateReload: 'Cela peut arriver après une mise à jour. Recharger la page règle généralement le problème.',
-        reloadPage: 'Recharger la page',
+        reloadPage: 'Recharger la page'
     },
     homePages: {
         animalPhotograph: 'Photo de l’animal',
@@ -6585,7 +6712,7 @@ export default {
             minAge: 'Âge minimum de l’adoptant : 16 ans (ou avec accord parental)',
             housing: 'Un logement adapté doit être prêt avant l’adoption',
             agreement: 'Signer le contrat d’adoption',
-            followUp: 'Suivi possible après l’adoption',
+            followUp: 'Suivi possible après l’adoption'
         },
         careGuidelines: {
             title: 'Guide de maintien et de soins',
@@ -6593,7 +6720,7 @@ export default {
             housing: 'Logement et litière adaptés',
             foodWater: 'Nourriture et eau fraîche',
             socialisation: 'Socialisation et manipulation',
-            health: 'Santé et hygiène',
+            health: 'Santé et hygiène'
         },
         contact: {
             title: 'Contact',
@@ -6601,7 +6728,7 @@ export default {
             email: 'E-mail :',
             location: 'Lieu :',
             city: 'Waddinxveen',
-            country: 'Pays-Bas',
+            country: 'Pays-Bas'
         },
         introducingMice: {
             title: 'Présentation de nouvelles souris',
@@ -6610,26 +6737,31 @@ export default {
             slowIntro: 'Processus d’introduction progressif (échange d’odeurs et contact visuel)',
             monitor: 'Surveiller les signes de stress ou d’agressivité pendant l’introduction',
             hidingSpots: 'Proposer plusieurs cachettes et ressources pour réduire la compétition',
-            neutering: 'Options de stérilisation si vous gardez des groupes mixtes',
+            neutering: 'Options de stérilisation si vous gardez des groupes mixtes'
         },
         availableForReservation: {
             title: 'Disponibles à la réservation',
             subtitle: 'Souris pouvant être réservées pour une adoption future.',
-            none: 'Aucune souris n’est actuellement disponible à la réservation.',
+            none: 'Aucune souris n’est actuellement disponible à la réservation.'
         },
         readyForAdoption: {
             title: 'Prêts à l’adoption',
             subtitle: 'Souris directement disponibles à l’adoption pour un nouveau foyer.',
-            none: 'Aucune souris n’est actuellement disponible à l’adoption.',
+            none: 'Aucune souris n’est actuellement disponible à l’adoption.'
         },
         faq: {
-            title: 'Foire aux questions',
+            title: 'Foire aux questions'
         },
         adoptionProcess: {
             sex: 'Sexe',
             health: 'Santé',
-            physicalCondition: 'Condition physique',
+            physicalCondition: 'Condition physique'
         },
-        logoAlt: 'Logo de la Mousery Morningstar',
+        logoAlt: 'Logo de la Mousery Morningstar'
     },
+    scheduleValue: '{frequency} (last done: {lastDone})',
+    anonymousBreeder: 'Anonymous Breeder',
+    failedToCreateAnimals: 'Failed to create animals.',
+    createAnimals: 'Create {{count}} animals',
+    favoriteStatusError: 'Could not load favorite status.'
 };

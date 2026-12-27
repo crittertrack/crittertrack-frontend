@@ -1,259 +1,258 @@
-// Dutch (Nederlands) catalog for the CritterTrack UI.
+// Dutch localization for CritterTrack UI.
+// Keys collected from git history and merged from English source.
 export default {
     common: {
-    refresh: 'Vernieuwen',
-    close: 'Sluiten',
-    loading: 'Laden...',
-    selector: 'Selecteren',
-    searchScope: 'Zoekbereik:',
-    local: 'Lokaal',
-    global: 'Globaal',
-    both: 'Beide',
-    searchPlaceholder: 'Zoeken op naam of ID...',
-    yourAnimals: 'Je dieren',
-    globalAnimals: 'Alle dieren',
-    noAnimalsFound: 'Geen dieren gevonden.',
-    clearSelection: 'Selectie wissen',
-    preview: 'Voorbeeld',
-    editImage: 'Afbeelding bewerken',
-    rotation: 'Draaiing',
-    rotate90: '90° draaien',
-    degrees0: '0°',
-    degrees90: '90°',
-    degrees180: '180°',
-    degrees270: '270°',
-    enableCrop: 'Bijsnijden inschakelen',
-    dragInstructions: 'Versleep de hoeken of pas de afmetingen aan:',
-    xLabel: 'X',
-    yLabel: 'Y',
-    widthLabel: 'Breedte',
-    heightLabel: 'Hoogte',
-    original: 'Origineel:',
-    afterCompression: 'Na compressie:',
-    skipPhoto: 'Deze foto overslaan',
-    draft: 'Concept',
-    editShort: 'Bewerken',
-    manage: 'Beheren',
-    viewLitter: 'Nest bekijken',
-    addAnimalToLitter: 'Dier aan nest toevoegen',
-    removeFromLitter: 'Uit nest verwijderen',
-    deleteLitter: 'Nest verwijderen',
-    sortOrder: 'Sorteervolgorde',
-    validationError: 'Validatiefout',
-    enclosureNameEmpty: 'De naam van het verblijf mag niet leeg zijn.',
-    failedToSaveEnclosure: 'Het verblijf kon niet worden opgeslagen.',
-    confirmDeleteEnclosure: 'Weet je zeker dat je dit verblijf permanent wilt verwijderen?',
-    enclosureDeleted: 'Verblijf verwijderd.',
-    failedToDeleteEnclosure: 'Het verblijf kon niet worden verwijderd.',
-    failedToSaveLocation: 'De locatie kon niet worden opgeslagen.',
-    failedToDeleteLocation: 'De locatie kon niet worden verwijderd.',
-    overwriteGeneticCode: 'Hiermee worden de bestaande waarden van de uiterlijke kenmerken (kleur, tekening, vacht, lichaamsbouw, enz.) overschreven met de waarden die uit de genetische code zijn afgeleid. Wil je doorgaan?',
-    failedToUploadDocument: 'Het document kon niet worden geüpload. Toegestane bestandstypen: PDF, DOC, DOCX en Pages. Maximale bestandsgrootte: 10 MB.',
-    titleAndValueRequired: 'Vul zowel een titel als een waarde in voor de identificatie.',
-    requiredFieldsMissing: 'Verplichte velden ontbreken',
-    noChangesToSave: 'Geen wijzigingen om op te slaan',
-    noEditsToSave: 'Er zijn geen wijzigingen om voor dit dier op te slaan.',
-    animalAdded: 'Dier {{name}} is succesvol toegevoegd!',
-    failedToUpdateAddAnimal: 'Het dier kon niet worden {{action}}.',
-    tbd: 'Nog te bepalen',
-    arrowSeparator: '→',
-    addManualEntry: 'Handmatige invoer toevoegen',
-    manualName: 'Handmatige naam',
-    selectUser: 'Gebruiker selecteren',
-    ownerNamePlaceholder: 'Naam van de eigenaar',
-    searchUserPlaceholder: 'Zoeken op naam of CTUID',
-    ownershipTypeOptional: 'Type eigenaarschap (optioneel)',
-    breederRole: 'Fokker',
-    petOwner: 'Huisdiereigenaar',
-    sanctuary: 'Opvangcentrum',
-    foster: 'Pleegopvang',
-    showHome: 'Showhome',
-    research: 'Onderzoek',
-    startDatePlaceholder: 'Startdatum',
-    countryOptional: 'Land (optioneel)',
-    addEntry: '+ Invoer toevoegen',
-    noHealthClearances: 'Geen gezondheidsverklaringen gevonden.',
-    clearanceAdded: 'Gezondheidsverklaring succesvol toegevoegd.',
-    failedToAddClearance: 'De gezondheidsverklaring kon niet worden toegevoegd.',
-    clearanceDeleted: 'Gezondheidsverklaring verwijderd.',
-    failedToDeleteClearance: 'De gezondheidsverklaring kon niet worden verwijderd.',
-    missingSireAndDam: 'Dit nest moet zowel een vader als een moeder hebben voordat het als gedekt kan worden gemarkeerd.',
-    failedToMarkAsMated: 'Het nest kon niet als gedekt worden gemarkeerd.',
-    failedToMarkAsPregnant: 'Het nest kon niet als drachtig worden gemarkeerd.',
-    failedToMarkAsBorn: 'Het nest kon niet als geboren worden gemarkeerd.',
-    failedToMarkAsWeaned: 'Het nest kon niet als gespeend worden gemarkeerd.',
-    failedToUpdateVisibility: 'De zichtbaarheid kon niet worden bijgewerkt.',
-    failedToUnlinkOffspring: 'Het jong kon niet van dit nest worden losgekoppeld.',
-    successOffspringUnlinked: 'Het jong is losgekoppeld van het nest. De dierregistratie is niet verwijderd.',
-    errorOffspringUnlinked: 'Het jong is losgekoppeld, maar de nestweergaven konden niet worden vernieuwd.',
-    removeAnimalFromLitterConfirmation: '{{name}} uit dit nest verwijderen? De dierregistratie wordt niet verwijderd.',
-    failedToSearchYourAnimals: 'Je dieren konden niet worden doorzocht.',
-    searchError: 'Zoekfout',
-    pageInfo: 'Pagina-informatie',
-    viewHelpArticle: 'Bijbehorend helpartikel bekijken',
-    success: 'Geslaagd',
-    error: 'Fout',
-},
-
-
+        refresh: 'Vernieuwen',
+        close: 'Sluiten',
+        loading: 'Laden...',
+        selector: 'Selecteren',
+        searchScope: 'Zoekbereik:',
+        local: 'Lokaal',
+        global: 'Globaal',
+        both: 'Beide',
+        searchPlaceholder: 'Zoeken op naam of ID...',
+        yourAnimals: 'Je dieren',
+        globalAnimals: 'Alle dieren',
+        noAnimalsFound: 'Geen dieren gevonden.',
+        clearSelection: 'Selectie wissen',
+        preview: 'Voorbeeld',
+        editImage: 'Afbeelding bewerken',
+        rotation: 'Draaiing',
+        rotate90: '90° draaien',
+        degrees0: '0°',
+        degrees90: '90°',
+        degrees180: '180°',
+        degrees270: '270°',
+        enableCrop: 'Bijsnijden inschakelen',
+        dragInstructions: 'Versleep de hoeken of pas de afmetingen aan:',
+        xLabel: 'X',
+        yLabel: 'Y',
+        widthLabel: 'Breedte',
+        heightLabel: 'Hoogte',
+        original: 'Origineel:',
+        afterCompression: 'Na compressie:',
+        skipPhoto: 'Deze foto overslaan',
+        draft: 'Concept',
+        editShort: 'Bewerken',
+        manage: 'Beheren',
+        viewLitter: 'Nest bekijken',
+        addAnimalToLitter: 'Dier aan nest toevoegen',
+        removeFromLitter: 'Uit nest verwijderen',
+        deleteLitter: 'Nest verwijderen',
+        sortOrder: 'Sorteervolgorde',
+        validationError: 'Validatiefout',
+        enclosureNameEmpty: 'De naam van het verblijf mag niet leeg zijn.',
+        failedToSaveEnclosure: 'Het verblijf kon niet worden opgeslagen.',
+        confirmDeleteEnclosure: 'Weet je zeker dat je dit verblijf permanent wilt verwijderen?',
+        enclosureDeleted: 'Verblijf verwijderd.',
+        failedToDeleteEnclosure: 'Het verblijf kon niet worden verwijderd.',
+        failedToSaveLocation: 'De locatie kon niet worden opgeslagen.',
+        failedToDeleteLocation: 'De locatie kon niet worden verwijderd.',
+        overwriteGeneticCode: 'Hiermee worden de bestaande waarden van de uiterlijke kenmerken (kleur, tekening, vacht, lichaamsbouw, enz.) overschreven met de waarden die uit de genetische code zijn afgeleid. Wil je doorgaan?',
+        failedToUploadDocument: 'Het document kon niet worden geüpload. Toegestane bestandstypen: PDF, DOC, DOCX en Pages. Maximale bestandsgrootte: 10 MB.',
+        titleAndValueRequired: 'Vul zowel een titel als een waarde in voor de identificatie.',
+        requiredFieldsMissing: 'Verplichte velden ontbreken',
+        noChangesToSave: 'Geen wijzigingen om op te slaan',
+        noEditsToSave: 'Er zijn geen wijzigingen om voor dit dier op te slaan.',
+        animalAdded: 'Dier {{name}} is succesvol toegevoegd!',
+        failedToUpdateAddAnimal: 'Het dier kon niet worden {{action}}.',
+        tbd: 'Nog te bepalen',
+        arrowSeparator: '→',
+        addManualEntry: 'Handmatige invoer toevoegen',
+        manualName: 'Handmatige naam',
+        selectUser: 'Gebruiker selecteren',
+        ownerNamePlaceholder: 'Naam van de eigenaar',
+        searchUserPlaceholder: 'Zoeken op naam of CTUID',
+        ownershipTypeOptional: 'Type eigenaarschap (optioneel)',
+        breederRole: 'Fokker',
+        petOwner: 'Huisdiereigenaar',
+        sanctuary: 'Opvangcentrum',
+        foster: 'Pleegopvang',
+        showHome: 'Showhome',
+        research: 'Onderzoek',
+        startDatePlaceholder: 'Startdatum',
+        countryOptional: 'Land (optioneel)',
+        addEntry: '+ Invoer toevoegen',
+        noHealthClearances: 'Geen gezondheidsverklaringen gevonden.',
+        clearanceAdded: 'Gezondheidsverklaring succesvol toegevoegd.',
+        failedToAddClearance: 'De gezondheidsverklaring kon niet worden toegevoegd.',
+        clearanceDeleted: 'Gezondheidsverklaring verwijderd.',
+        failedToDeleteClearance: 'De gezondheidsverklaring kon niet worden verwijderd.',
+        missingSireAndDam: 'Dit nest moet zowel een vader als een moeder hebben voordat het als gedekt kan worden gemarkeerd.',
+        failedToMarkAsMated: 'Het nest kon niet als gedekt worden gemarkeerd.',
+        failedToMarkAsPregnant: 'Het nest kon niet als drachtig worden gemarkeerd.',
+        failedToMarkAsBorn: 'Het nest kon niet als geboren worden gemarkeerd.',
+        failedToMarkAsWeaned: 'Het nest kon niet als gespeend worden gemarkeerd.',
+        failedToUpdateVisibility: 'De zichtbaarheid kon niet worden bijgewerkt.',
+        failedToUnlinkOffspring: 'Het jong kon niet van dit nest worden losgekoppeld.',
+        successOffspringUnlinked: 'Het jong is losgekoppeld van het nest. De dierregistratie is niet verwijderd.',
+        errorOffspringUnlinked: 'Het jong is losgekoppeld, maar de nestweergaven konden niet worden vernieuwd.',
+        removeAnimalFromLitterConfirmation: '{{name}} uit dit nest verwijderen? De dierregistratie wordt niet verwijderd.',
+        failedToSearchYourAnimals: 'Je dieren konden niet worden doorzocht.',
+        searchError: 'Zoekfout',
+        pageInfo: 'Pagina-informatie',
+        viewHelpArticle: 'Bijbehorend helpartikel bekijken',
+        success: 'Geslaagd',
+        error: 'Fout',
+        downloadImage: 'Afbeelding downloaden',
+        supportBanner: 'Je waardeert CritterTrack? Laat je blijvende steun zien door te abonneren of doneren hier!',
+        getItOnGooglePlay: 'Krijg het op Google Play'
+    },
     qrCode: {
-    title: 'QR-code',
-    closeDialog: 'QR-codevenster sluiten',
-    download: 'QR-code downloaden',
-    printLabel: 'Label afdrukken',
-    copyLink: 'Link kopiëren',
-    copied: 'Gekopieerd!',
-    downloadFailed: 'De QR-code kon niet worden gedownload. Probeer het opnieuw.',
-    printNotReady: 'De QR-code is nog niet klaar om af te drukken.',
-    printFailed: 'Het label kon niet worden voorbereid. Probeer het opnieuw.',
-    popupBlocked: 'Sta pop-ups toe om dit label af te drukken.',
-    copyFailed: 'De link kon niet worden gekopieerd. Je kunt de link hieronder handmatig selecteren en kopiëren.',
-    labelTitle: '{{title}} - CritterTrack-label',
-},
-careSheet: {
-    print: 'Verzorgingsblad afdrukken',
-    label: 'Verzorgingsblad',
-    printFailed: 'Het afdrukbare verzorgingsblad kon niet worden geopend.',
-},
-legal: {
-    home: 'Startpagina',
-    dashboard: 'Dashboard',
-},
-uiLeftovers: {
-    optional: '(optioneel)',
-    optionalFollowUp: '(optioneel • voeg bij een vervolgmelding de code van de eerdere melding toe)',
-    optionalMaxImages: '(optioneel, maximaal {{max}})',
-    yourVote: '(Jouw stem)',
-    regNo: 'Registratienummer',
-    sireNo: 'Vader #',
-    damNo: 'Moeder #',
-    noCtMatch: 'geen overeenkomst in CT',
-    inThisImport: 'in deze import',
-    mapToCtAnimal: '+ Koppelen aan CT-dier',
-    selectSpecies: '-- selecteer soort --',
-    pickSpecies: '• selecteer soort •',
-    pick: '• selecteer •',
-    maintenanceTitle: 'SYSTEEMONDERHOUD GEACTIVEERD',
-    maintenanceInProgress: 'Systeemonderhoud bezig',
-    maintenanceLogout: 'Het systeem schakelt over naar de onderhoudsmodus. Je wordt binnenkort uitgelogd.',
-    needMoreColorLoci: 'Voor een volledige berekening van het fenotype zijn meer kleurloci nodig. Selecteer naast andere kleurgenen (B, C, D, E, P) ook de A-locus voor een volledig resultaat.',
-    installIos1: 'Tik onderaan je browser op de knop {{share}} {{label}}',
-    installIos2: 'Scroll omlaag en tik op {{label}}',
-    installIos3: 'Tik rechtsboven op {{label}}',
-    bulkRowAria: '{{label}} voor dier {{row}}',
-},
-
+        title: 'QR-code',
+        closeDialog: 'QR-codevenster sluiten',
+        download: 'QR-code downloaden',
+        printLabel: 'Label afdrukken',
+        copyLink: 'Link kopiëren',
+        copied: 'Gekopieerd!',
+        downloadFailed: 'De QR-code kon niet worden gedownload. Probeer het opnieuw.',
+        printNotReady: 'De QR-code is nog niet klaar om af te drukken.',
+        printFailed: 'Het label kon niet worden voorbereid. Probeer het opnieuw.',
+        popupBlocked: 'Sta pop-ups toe om dit label af te drukken.',
+        copyFailed: 'De link kon niet worden gekopieerd. Je kunt de link hieronder handmatig selecteren en kopiëren.',
+        labelTitle: '{{title}} - CritterTrack-label'
+    },
+    careSheet: {
+        print: 'Verzorgingsblad afdrukken',
+        label: 'Verzorgingsblad',
+        printFailed: 'Het afdrukbare verzorgingsblad kon niet worden geopend.'
+    },
+    legal: {
+        home: 'Startpagina',
+        dashboard: 'Dashboard'
+    },
+    uiLeftovers: {
+        optional: '(optioneel)',
+        optionalFollowUp: '(optioneel • voeg bij een vervolgmelding de code van de eerdere melding toe)',
+        optionalMaxImages: '(optioneel, maximaal {{max}})',
+        yourVote: '(Jouw stem)',
+        regNo: 'Registratienummer',
+        sireNo: 'Vader #',
+        damNo: 'Moeder #',
+        noCtMatch: 'geen overeenkomst in CT',
+        inThisImport: 'in deze import',
+        mapToCtAnimal: '+ Koppelen aan CT-dier',
+        selectSpecies: '-- selecteer soort --',
+        pickSpecies: '• selecteer soort •',
+        pick: '• selecteer •',
+        maintenanceTitle: 'SYSTEEMONDERHOUD GEACTIVEERD',
+        maintenanceInProgress: 'Systeemonderhoud bezig',
+        maintenanceLogout: 'Het systeem schakelt over naar de onderhoudsmodus. Je wordt binnenkort uitgelogd.',
+        needMoreColorLoci: 'Voor een volledige berekening van het fenotype zijn meer kleurloci nodig. Selecteer naast andere kleurgenen (B, C, D, E, P) ook de A-locus voor een volledig resultaat.',
+        installIos1: 'Tik onderaan je browser op de knop {{share}} {{label}}',
+        installIos2: 'Scroll omlaag en tik op {{label}}',
+        installIos3: 'Tik rechtsboven op {{label}}',
+        bulkRowAria: '{{label}} voor dier {{row}}'
+    },
     litterDuplicate: {
-    thisPairing: 'deze combinatie',
-    ownExists: 'Je hebt al een nestregistratie ({{ctl}}) voor deze combinatie rond deze datum.\\n\\nWil je toch een afzonderlijke nieuwe registratie aanmaken?',
-    anotherUser: 'een andere gebruiker',
-    adoptPrompt: 'Er bestaat al een registratie voor deze combinatie ({{ctl}}), aangemaakt door {{owner}}.\\n\\nWil je deze overnemen in je eigen nestbeheer in plaats van een nieuwe aan te maken? Je krijgt dan volledige bewerkingsrechten.',
-    createInstead: 'Wil je in plaats daarvan een afzonderlijke nieuwe registratie aanmaken?',
-},
-receipts: {
-    types: {
-        sale: 'Verkoop van een dier',
-        purchase: 'Aankoop van een dier',
-        expense: 'Uitgave',
-        income: 'Inkomsten',
-        gift: 'Schenking',
+        thisPairing: 'deze combinatie',
+        ownExists: 'Je hebt al een nestregistratie ({{ctl}}) voor deze combinatie rond deze datum.\\n\\nWil je toch een afzonderlijke nieuwe registratie aanmaken?',
+        anotherUser: 'een andere gebruiker',
+        adoptPrompt: 'Er bestaat al een registratie voor deze combinatie ({{ctl}}), aangemaakt door {{owner}}.\\n\\nWil je deze overnemen in je eigen nestbeheer in plaats van een nieuwe aan te maken? Je krijgt dan volledige bewerkingsrechten.',
+        createInstead: 'Wil je in plaats daarvan een afzonderlijke nieuwe registratie aanmaken?'
     },
-    categories: {
-        food: 'Voeding en benodigdheden',
-        housing: 'Huisvesting en bodembedekking',
-        medical: 'Medisch en diergeneeskundig',
-        equipment: 'Uitrusting en inrichting',
-        other: 'Overig',
-    },
-    receivedFrom: 'Ontvangen van',
-    issuedBy: 'Uitgegeven door',
-    paidTo: 'Betaald aan',
-    paidBy: 'Betaald door',
-    receivedBy: 'Ontvangen door',
-    seller: 'Verkoper',
-    animal: 'Dier',
-    item: 'Artikel',
-    category: 'Categorie',
-    litter: 'Nest',
-    notes: 'Notities',
-    receipt: 'Kassabon',
-    paymentRecord: 'Betalingsbewijs',
-    transaction: 'Transactie',
-    invoice: 'Factuur',
-    billedTo: 'Gefactureerd aan',
-    status: {
+    receipts: {
+        types: {
+            sale: 'Verkoop van een dier',
+            purchase: 'Aankoop van een dier',
+            expense: 'Uitgave',
+            income: 'Inkomsten',
+            gift: 'Schenking'
+        },
+        categories: {
+            food: 'Voeding en benodigdheden',
+            housing: 'Huisvesting en bodembedekking',
+            medical: 'Medisch en diergeneeskundig',
+            equipment: 'Uitrusting en inrichting',
+            other: 'Overig'
+        },
+        receivedFrom: 'Ontvangen van',
+        issuedBy: 'Uitgegeven door',
+        paidTo: 'Betaald aan',
+        paidBy: 'Betaald door',
+        receivedBy: 'Ontvangen door',
+        seller: 'Verkoper',
+        animal: 'Dier',
+        item: 'Artikel',
+        category: 'Categorie',
+        litter: 'Nest',
+        notes: 'Notities',
+        receipt: 'Kassabon',
+        paymentRecord: 'Betalingsbewijs',
+        transaction: 'Transactie',
+        invoice: 'Factuur',
+        billedTo: 'Gefactureerd aan',
+        status: {
+            paid: 'Betaald',
+            partial: 'Gedeeltelijk betaald',
+            unpaid: 'Niet betaald'
+        },
+        number: 'Nr. {{number}}',
+        description: 'Omschrijving',
+        amount: 'Bedrag',
+        total: 'Totaal',
         paid: 'Betaald',
-        partial: 'Gedeeltelijk betaald',
-        unpaid: 'Niet betaald',
+        balanceDue: 'Openstaand bedrag',
+        statusLabel: 'Status'
     },
-    number: 'Nr. {{number}}',
-    description: 'Omschrijving',
-    amount: 'Bedrag',
-    total: 'Totaal',
-    paid: 'Betaald',
-    balanceDue: 'Openstaand bedrag',
-    statusLabel: 'Status',
-},
-
-
     careSheetDoc: {
-    title: 'Verzorgingsblad — {{name}}',
-    unnamed: 'Naamloos dier',
-    enclosureFallback: 'Verblijf',
-    prepared: 'Opgesteld op {{date}} · CritterTrack',
-    every: 'elke {{value}} {{unit}}',
-    everyDays_one: 'elke {{count}} dag',
-    everyDays_other: 'elke {{count}} dagen',
-    through: 'tot en met {{date}}',
-    reaction: 'Reactie: {{reaction}}',
-    spotClean: 'Plaatselijk schoonmaken: {{value}}',
-    deepClean: 'Grondig schoonmaken: {{value}}',
-    until: 'Tot {{date}}',
-    active: 'Actief',
-    lastDone: 'voor het laatst uitgevoerd op {{date}}',
-    suppliesList: 'benodigdheden: {{list}}',
-    supply: 'benodigdheid',
-    units: {
-        hour: 'uur',
-        hours: 'uur',
-        day: 'dag',
-        days: 'dagen',
-        week: 'week',
-        weeks: 'weken',
-        month: 'maand',
-        months: 'maanden',
-        year: 'jaar',
-        years: 'jaar',
-    },
-    s: {
-        feeding: 'Voeding en water',
-        routine: 'Dagelijkse en routinematige verzorging',
-        health: 'Gezondheid en medicatie',
-        housing: 'Huisvesting en leefomgeving',
-        enclosure: 'Verblijfsgegevens',
-        setup: 'Leefomgeving en inrichting',
-        cleaning: 'Schoonmaak- en onderhoudstaken',
-        occupants: 'Dieren in dit verblijf',
-    },
-    f: {
-        diet: 'Voeding',
-        schedule: 'Schema',
-        portion: 'Portie',
-        method: 'Methode',
-        feedingLocation: 'Voederplek',
-        waterAccess: 'Toegang tot water',
-        dietSupplies: 'Voedingsbenodigdheden',
-        supplements: 'Supplementen',
-        supplementDetails: 'Details over supplementen',
-        dietaryRestrictions: 'Dieetbeperkingen',
-        dietaryPreferences: 'Voedingsvoorkeuren',
-        feedingNotes: 'Voedingsnotities',
-        specialCare: 'Speciale verzorgingsbehoeften',
-        additionalReq: 'Aanvullende vereisten',
-        careTasks: 'Verzorgingstaken',
-        exercise: 'Beweging',
-        grooming: 'Vachtverzorging',
-             cleaningSchedule: 'Schoonmaakschema',
+        title: 'Verzorgingsblad — {{name}}',
+        unnamed: 'Naamloos dier',
+        enclosureFallback: 'Verblijf',
+        prepared: 'Opgesteld op {{date}} · CritterTrack',
+        every: 'elke {{value}} {{unit}}',
+        everyDays_one: 'elke {{count}} dag',
+        everyDays_other: 'elke {{count}} dagen',
+        through: 'tot en met {{date}}',
+        reaction: 'Reactie: {{reaction}}',
+        spotClean: 'Plaatselijk schoonmaken: {{value}}',
+        deepClean: 'Grondig schoonmaken: {{value}}',
+        until: 'Tot {{date}}',
+        active: 'Actief',
+        lastDone: 'voor het laatst uitgevoerd op {{date}}',
+        suppliesList: 'benodigdheden: {{list}}',
+        supply: 'benodigdheid',
+        units: {
+            hour: 'uur',
+            hours: 'uur',
+            day: 'dag',
+            days: 'dagen',
+            week: 'week',
+            weeks: 'weken',
+            month: 'maand',
+            months: 'maanden',
+            year: 'jaar',
+            years: 'jaar'
+        },
+        s: {
+            feeding: 'Voeding en water',
+            routine: 'Dagelijkse en routinematige verzorging',
+            health: 'Gezondheid en medicatie',
+            housing: 'Huisvesting en leefomgeving',
+            enclosure: 'Verblijfsgegevens',
+            setup: 'Leefomgeving en inrichting',
+            cleaning: 'Schoonmaak- en onderhoudstaken',
+            occupants: 'Dieren in dit verblijf'
+        },
+        f: {
+            diet: 'Voeding',
+            schedule: 'Schema',
+            portion: 'Portie',
+            method: 'Methode',
+            feedingLocation: 'Voederplek',
+            waterAccess: 'Toegang tot water',
+            dietSupplies: 'Voedingsbenodigdheden',
+            supplements: 'Supplementen',
+            supplementDetails: 'Details over supplementen',
+            dietaryRestrictions: 'Dieetbeperkingen',
+            dietaryPreferences: 'Voedingsvoorkeuren',
+            feedingNotes: 'Voedingsnotities',
+            specialCare: 'Speciale verzorgingsbehoeften',
+            additionalReq: 'Aanvullende vereisten',
+            careTasks: 'Verzorgingstaken',
+            exercise: 'Beweging',
+            grooming: 'Vachtverzorging',
+            cleaningSchedule: 'Schoonmaakschema',
             handling: 'Hanteren',
             behavior: 'Gedragsnotities',
             environmentNotes: 'Omgevingsnotities',
@@ -280,7 +279,7 @@ receipts: {
             lightingSchedule: 'Verlichtingsschema',
             lightingType: 'Type verlichting',
             notes: 'Notities',
-            tasks: 'Taken',
+            tasks: 'Taken'
         },
         checklistTitle: 'Checklist voor verzorgers',
         checklist: {
@@ -289,7 +288,7 @@ receipts: {
             medication: 'Medicatie toegediend volgens instructies',
             enclosure: 'Verblijf veilig en schoon',
             animals: 'Dieren gecontroleerd en geteld',
-            concerns: 'Bijzonderheden vastgelegd voor de eigenaar',
+            concerns: 'Bijzonderheden vastgelegd voor de eigenaar'
         },
         contactsTitle: 'Contactpersonen voor verzorging en noodgevallen',
         ownerContact: 'Eigenaar / eerste contactpersoon:',
@@ -298,10 +297,9 @@ receipts: {
         emergency: 'Noodinstructies:',
         careNotes: 'Verzorgingsnotities / observaties:',
         footer: 'Dit overzicht geeft de informatie weer die in CritterTrack was vastgelegd op het moment van afdrukken. Bevestig de actuele instructies en medicatievoorschriften bij de eigenaar van het dier.',
-        popupBlocked: 'Sta pop-ups toe om het verzorgingsoverzicht af te drukken.',
+        popupBlocked: 'Sta pop-ups toe om het verzorgingsoverzicht af te drukken.'
     },
-
-        controls: {
+    controls: {
         changeTheme: 'Thema wijzigen',
         themeSelector: 'Themakeuze',
         themeLight: 'Licht',
@@ -317,10 +315,9 @@ receipts: {
         liteModeEnableTooltip: 'Overschakelen naar de vereenvoudigde modus',
         confirmSwitchToFull: 'Terugschakelen naar de volledige modus? Hiermee worden alle functies en de volledige navigatie hersteld.',
         confirmSwitchToLite: 'Overschakelen naar de vereenvoudigde modus? Dit maakt de app eenvoudiger en overzichtelijker, met een beperktere set functies. Je kunt op elk moment terugschakelen.',
-        genericError: 'Er is iets misgegaan. Probeer het opnieuw.',
+        genericError: 'Er is iets misgegaan. Probeer het opnieuw.'
     },
-
-        reservations: {
+    reservations: {
         placementTypeAll: 'Alle',
         placementType: 'Plaatsingstype',
         placementTypePet: 'Huisdier',
@@ -378,7 +375,7 @@ receipts: {
         noMatchingEntries: 'Geen overeenkomende wachtlijstvermeldingen',
         buyerName: 'Naam van koper',
         buyerContact: 'Telefoonnummer, e-mailadres of adres',
-                priceLabel: 'Prijs ({{symbol}})',
+        priceLabel: 'Prijs ({{symbol}})',
         depositLabel: 'Aanbetaling',
         priceNote: 'De prijs is het volledige bedrag, inclusief de aanbetaling. De aanbetaling maakt deel uit van de prijs en komt er niet bovenop.',
         paymentStatus: 'Betalingsstatus',
@@ -432,7 +429,7 @@ receipts: {
             finalizeFailed: 'Wachtlijstvermelding afronden mislukt',
             reactivateFailed: 'Vermelding opnieuw activeren mislukt',
             reordered: 'Volgorde van de wachtlijst bijgewerkt',
-            reorderFailed: 'Volgorde van de wachtlijstvermelding wijzigen mislukt',
+            reorderFailed: 'Volgorde van de wachtlijstvermelding wijzigen mislukt'
         },
         wl: {
             active: 'Actief ({{count}})',
@@ -495,12 +492,12 @@ receipts: {
             reactivate: 'Opnieuw activeren',
             gender_Male: 'Man',
             gender_Female: 'Vrouw',
-            gender_Any: 'Elk geslacht',
+            gender_Any: 'Elk geslacht'
         },
         placementTypeLabel: 'Plaatsingstype',
+        zeroPlaceholder: '0,00'
     },
-
-        nav: {
+    nav: {
         myAnimals: 'Mijn dieren',
         collections: 'Collecties',
         enclosures: 'Verblijven',
@@ -536,10 +533,9 @@ receipts: {
         logout: 'Uitloggen',
         notifications: 'Meldingen',
         messages: 'Berichten',
-        adminMessageNeedsResponse: 'Beheerdersbericht — reactie vereist',
+        adminMessageNeedsResponse: 'Beheerdersbericht — reactie vereist'
     },
-
-        animalList: {
+    animalList: {
         owned: 'Eigen dieren',
         all: 'Alle',
         showOwned: 'Alleen dieren tonen die je bezit',
@@ -618,9 +614,24 @@ receipts: {
         award: 'Onderscheiding',
         layers: 'Lagen',
         package: 'Pakket',
+        notAvailable: 'N/A',
+        unspecifiedSpecies: 'Onbekende soort',
+        refresh: 'Vernieuwen',
+        unknownReason: 'Onbekende reden',
+        exactNameMatch: 'Exacte naamovereenkomst',
+        similarNameMatch: 'Vergelijkbare naam ({{type}} overeenkomst)',
+        sameBirthdateSpecies: 'Zelfde geboortedatum & soort',
+        sameParents: 'Zelfde ouders',
+        info: 'Info',
+        navigatingToAnimal: 'Navigeren naar dier...',
+        failedToFetchAnimalList: 'Het ophalen van de dierenlijst is mislukt.',
+        enclosureNameEmpty: 'De naam van het verblijf mag niet leeg zijn.',
+        breedingLineCleared: 'De foklijn \\"{{name}}\\" is gewist.',
+        failedToClearBreedingLine: 'Het wissen van de foklijn is mislukt.',
+        failedToAssignAnimal: 'Het toewijzen van het dier is mislukt: {{message}}',
+        failedToUnassignAnimal: 'Het verwijderen van de toewijzing van het dier is mislukt: {{message}}'
     },
-
-        animalDetail: {
+    animalDetail: {
         tabs: {
             dashboard: 'Overzicht',
             identification: 'Identificatie',
@@ -741,7 +752,7 @@ receipts: {
             labResults: 'Laboratoriumuitslagen',
             dewormingTreatment: 'Ontwormingsbehandeling',
             parasitePrevention: 'Parasietenpreventie',
-                        heatCycle: 'Loopsheidscyclus',
+            heatCycle: 'Loopsheidscyclus',
             lastEstrusCycle: 'Laatste loopsheidscyclus',
             reproductiveEvent: 'Voortplantingsgebeurtenis',
             lastReproductiveEvent: 'Laatste voortplantingsgebeurtenis',
@@ -779,6 +790,7 @@ receipts: {
             placementTypeBreeder: 'Fokker',
             placementTypePet: 'Huisdier',
             placementTypePetBreeder: 'Huisdier & fokdier',
+            contentPlaceholder: 'Inhoud voor het tabblad {{tab}} komt hier.'
         },
         breeding: {
             noFertilityInformation: 'Er zijn geen vruchtbaarheidsgegevens geregistreerd.',
@@ -867,9 +879,9 @@ receipts: {
             partial: 'Gedeeltelijk',
             failed: 'Mislukt',
             ai: 'KI',
+            totalConfirmationsCount: 'Totaal bevestigingen: {{count}}'
         },
-
-                pedigree: {
+        pedigree: {
             loadingAncestry: 'Afstamming laden...',
             openHorizontalCertificate: 'Horizontaal stamboomcertificaat openen',
             openVerticalCertificate: 'Verticaal stamboomcertificaat openen',
@@ -891,13 +903,12 @@ receipts: {
             pgsGreatGranddam: 'Overgrootmoeder van vaderskant (PGS)',
             pgdGreatGranddam: 'Overgrootmoeder van vaderskant (PGD)',
             mgsGreatGranddam: 'Overgrootmoeder van moederskant (MGS)',
-            mgdGreatGranddam: 'Overgrootmoeder van moederskant (MGD)',
+            mgdGreatGranddam: 'Overgrootmoeder van moederskant (MGD)'
         },
-
-                gallery: {
+        gallery: {
             noImages: 'Er zijn geen afbeeldingen beschikbaar voor dit dier.',
             selected: 'Geselecteerd',
-            thumbnail: 'Miniatuur',
+            thumbnail: 'Miniatuur'
         },
         timeline: {
             noTimelineEvents: 'Er zijn geen tijdlijngebeurtenissen geregistreerd.',
@@ -920,7 +931,7 @@ receipts: {
             addNoteToEvent: 'Notitie aan gebeurtenis toevoegen',
             selectEvent: 'Gebeurtenis selecteren',
             chooseAnEvent: 'Kies een gebeurtenis...',
-            saveNote: 'Notitie opslaan',
+            saveNote: 'Notitie opslaan'
         },
         records: {
             noRecords: 'Er zijn geen registraties beschikbaar voor dit dier.',
@@ -995,10 +1006,9 @@ receipts: {
             medicalConditions: 'Medische aandoeningen',
             noMedicalConditionsRecorded: 'Er zijn geen medische aandoeningen geregistreerd.',
             allergies: 'Allergieën',
-            noAllergiesRecorded: 'Er zijn geen allergieën geregistreerd.',
+            noAllergiesRecorded: 'Er zijn geen allergieën geregistreerd.'
         },
-
-                identification: {
+        identification: {
             identificationNumbers: 'Identificatienummers',
             critterTrackId: 'CritterTrack-ID',
             breederAssignedId: 'Door fokker toegekend ID',
@@ -1027,12 +1037,12 @@ receipts: {
                 endangered: 'Bedreigd',
                 criticallyEndangered: 'Ernstig bedreigd',
                 extinctInTheWild: 'Uitgestorven in het wild',
-                extinct: 'Uitgestorven',
+                extinct: 'Uitgestorven'
             },
             origins: {
                 captiveBred: 'In gevangenschap gefokt',
                 wildCaught: 'In het wild gevangen',
-                rescue: 'Opgevangen',
+                rescue: 'Opgevangen'
             },
             tags: 'Labels',
             noTags: 'Er zijn geen labels geregistreerd.',
@@ -1041,10 +1051,9 @@ receipts: {
             noBreedingLinesAvailable: 'Er zijn geen foklijnen beschikbaar.',
             inheritTitle: 'Overnemen: {{lines}}',
             inheritFromParents: 'Overnemen van ouders',
-            noBreedingLinesAssigned: 'Er zijn geen foklijnen toegewezen.',
+            noBreedingLinesAssigned: 'Er zijn geen foklijnen toegewezen.'
         },
-
-                appearance: {
+        appearance: {
             geneticInfo: 'Genetische informatie',
             phenotype: 'Fenotype',
             possibleCarriedGenes: 'Mogelijk gedragen genen',
@@ -1077,10 +1086,10 @@ receipts: {
                 heightAtWithers: 'Schofthoogte',
                 chestGirth: 'Borstomvang',
                 bodyGirth: 'Lichaamsomvang',
-                bodyCondition: 'Lichaamsconditie',
-            },
+                bodyCondition: 'Lichaamsconditie'
+            }
         },
-                health: {
+        health: {
             statusAndPreventiveCare: 'Gezondheidsstatus & preventieve zorg',
             overallHealthStatus: 'Algemene gezondheidsstatus',
             healthStatusOverride: 'Handmatig ingestelde gezondheidsstatus',
@@ -1146,10 +1155,10 @@ receipts: {
                 given: 'Toegediend',
                 skipped: 'Overgeslagen',
                 missed: 'Gemist',
-                pending: 'Te geven',
-            },
+                pending: 'Te geven'
+            }
         },
-                behavior: {
+        behavior: {
             temperamentAndSocial: 'Temperament & sociaal gedrag',
             temperament: 'Temperament',
             handlingTolerance: 'Tolerantie voor hanteren',
@@ -1181,7 +1190,7 @@ receipts: {
                 workingRoleTraining: 'Training voor werkrol',
                 behavioralIssueTraining: 'Training voor gedragsproblemen',
                 reactivityTraining: 'Training voor reactiviteit',
-                flightRiskTraining: 'Training bij wegvliegrisico',
+                flightRiskTraining: 'Training bij wegvliegrisico'
             },
             knownIssues: 'Bekende problemen',
             behavioralIssues: 'Gedragsproblemen',
@@ -1192,7 +1201,7 @@ receipts: {
             behavioralTemperament: 'Gedrag & temperament',
             confidence: 'Zelfvertrouwen',
             handling: 'Hanteerbaarheid',
-            activityLevel: 'Activiteitsniveau',
+            activityLevel: 'Activiteitsniveau'
         },
         healthStatuses: {
             healthy: 'Gezond',
@@ -1202,7 +1211,7 @@ receipts: {
             underTreatment: 'Onder behandeling',
             quarantined: 'In quarantaine',
             critical: 'Kritiek',
-            unknown: 'Onbekend',
+            unknown: 'Onbekend'
         },
         notOwned: 'Niet in eigendom',
         forSale: 'Te koop',
@@ -1238,7 +1247,7 @@ receipts: {
             purchaseDate: 'Aankoopdatum',
             enclosure: 'Verblijf',
             owner: 'Eigenaar',
-            breeder: 'Fokker',
+            breeder: 'Fokker'
         },
         notAvailable: 'Niet beschikbaar',
         behavioralTemperament: 'Gedrag en temperament',
@@ -1246,7 +1255,7 @@ receipts: {
         handling: 'Hanteerbaarheid',
         activityLevel: 'Activiteitsniveau',
         notes: 'Notities',
-                noRemarks: 'Er zijn geen opmerkingen over dit dier.',
+        noRemarks: 'Er zijn geen opmerkingen over dit dier.',
         totalOffspring: 'Totaal aantal nakomelingen',
         viewPublicProfile: 'Openbaar profiel van {{name}} bekijken',
         coefficientOfInbreeding: 'Inteeltcoëfficiënt',
@@ -1313,9 +1322,9 @@ receipts: {
             auntsUncles: 'Ooms en tantes',
             grandparents: 'Grootouders',
             greatGrandparents: 'Overgrootouders',
-            cousins: 'Neven en nichten',
+            cousins: 'Neven en nichten'
         },
-                relationships: {
+        relationships: {
             paternalGrandfather: 'Grootvader van vaderskant',
             maternalGrandfather: 'Grootvader van moederskant',
             paternalGrandmother: 'Grootmoeder van vaderskant',
@@ -1335,30 +1344,45 @@ receipts: {
             mother: 'Moeder',
             son: 'Zoon',
             daughter: 'Dochter',
+            sireFather: 'Vader',
+            damMother: 'Moeder',
+            parent: 'Ouder',
+            brother: 'Broer',
+            sister: 'Zus',
+            sibling: 'Broer of Zus',
+            nephew: 'Neef',
+            niece: 'Nicht',
+            nieceNephew: 'Nicht / Neef',
+            paternalUncle: 'Vaderlijke oom',
+            maternalUncle: 'Ome',
+            paternalAunt: 'Vaderlijke tante',
+            maternalAunt: 'Tante',
+            paternalAuntUncle: 'Tante / Oom',
+            maternalAuntUncle: 'Tante / Ome'
         },
         parentCard: {
             noRecorded: {
                 sire: 'Er is geen vader geregistreerd',
-                dam: 'Er is geen moeder geregistreerd',
+                dam: 'Er is geen moeder geregistreerd'
             },
             private: {
                 sire: 'Privévader',
-                dam: 'Privémoeder',
+                dam: 'Privémoeder'
             },
             loading: {
                 sire: 'Vadergegevens laden…',
-                dam: 'Moedergegevens laden…',
+                dam: 'Moedergegevens laden…'
             },
             unnamed: {
                 sire: 'Naamloze vader',
-                dam: 'Naamloze moeder',
+                dam: 'Naamloze moeder'
             },
             manualEntry: 'Handmatige invoer',
-            notPublic: 'Dit dier is niet openbaar',
+            notPublic: 'Dit dier is niet openbaar'
         },
         parentTypes: {
             sire: 'Vader',
-            dam: 'Moeder',
+            dam: 'Moeder'
         },
         scheduleValue: '{{frequency}} (laatst uitgevoerd: {{lastDone}})',
         care: {
@@ -1416,7 +1440,7 @@ receipts: {
             nailCareRequirements: 'Nagelverzorgingsbehoeften',
             nailCareSchedule: 'Schema voor nagel-, klauw- en hoefverzorging',
             beakHoofScaleMaintenance: 'Onderhoud van snavel, hoeven en schubben',
-                        beakHoofScaleSchedule: 'Schema voor onderhoud van snavel, hoeven en schubben',
+            beakHoofScaleSchedule: 'Schema voor onderhoud van snavel, hoeven en schubben',
             skinEarCareNeeds: 'Behoeften op het gebied van huid- en oorverzorging',
             skinEarCareSchedule: 'Schema voor huid- en oorverzorging',
             dentalCareRequirements: 'Behoeften op het gebied van gebitsverzorging',
@@ -1457,7 +1481,7 @@ receipts: {
             enclosureDetailsNotShared: 'Aanvullende gegevens en taken van het verblijf worden niet openbaar gedeeld.',
             enclosureTasks_one: 'Verblijftaak ({{count}})',
             enclosureTasks_other: 'Verblijftaken ({{count}})',
-            noEnclosureTasks: 'Er zijn geen taken toegevoegd.',
+            noEnclosureTasks: 'Er zijn geen taken toegevoegd.'
         },
         ageYearsMonthsDays: '{{years}}j {{months}}m {{days}}d',
         ageMonthsDays: '{{months}}m {{days}}d',
@@ -1472,7 +1496,33 @@ receipts: {
             parentUnknown: '{{label}} onbekend',
             noneInLitter: 'Er zijn geen nakomelingen in dit nest geregistreerd.',
             unknownStatus: 'Onbekend',
+            birthDate: 'Geboren: {{date}}'
         },
+        owned: 'Eigen',
+        public: 'Openbaar',
+        private: 'Privé',
+        animal: 'Dier',
+        variety: 'Variëteit',
+        enclosure: 'Verblijf',
+        currentOwner: 'Huidige eigenaar',
+        anonymous: 'Anoniem',
+        profileLink: 'Profielkoppeling',
+        location: 'Locatie',
+        source: 'Bron',
+        uncle: 'Oom',
+        aunt: 'Tante',
+        auntUncle: 'Tante / Oom',
+        grandfather: 'Grootvader',
+        grandmother: 'Oma',
+        grandparent: 'Grootouder',
+        greatGrandfather: 'Overgrootvader',
+        greatGrandmother: 'Overgrootmoeder',
+        greatGrandparent: 'Overgrootouder',
+        weight: 'Gewicht',
+        birthdate: 'Geboortedatum',
+        purchaseDate: 'Aankoopdatum',
+        owner: 'Eigenaar',
+        breeder: 'Fokker'
     },
     animalForm: {
         createNewAnimal: 'Nieuw dier aanmaken',
@@ -1506,7 +1556,7 @@ receipts: {
         clickToAssignOwner: 'Klik om een eigenaar toe te wijzen',
         clearBreeder: 'Fokker wissen',
         clearOwner: 'Eigenaar wissen',
-                coOwnershipDetails: 'Gegevens over mede-eigenaarschap',
+        coOwnershipDetails: 'Gegevens over mede-eigenaarschap',
         coOwnershipPlaceholder: 'Naam mede-eigenaar, voorwaarden, fokrechten, enz.',
         availability: 'Beschikbaarheid',
         availableForSale: 'Beschikbaar voor verkoop',
@@ -1528,14 +1578,14 @@ receipts: {
             thisSpecies: 'deze diersoort',
             description: 'Verberg tabbladen of onderdelen die je niet gebruikt voor deze diersoort. Dit geldt voor alle dieren van deze diersoort en wordt gesynchroniseerd tussen de website en de app. Dashboard, Stamboom en Galerij blijven altijd zichtbaar.',
             saving: 'Opslaan...',
-            saved: 'Opgeslagen',
+            saved: 'Opgeslagen'
         },
         schedule: {
             label: 'Schema {{label}}:',
             optionalLabel: 'Optioneel schema:',
             frequencyPlaceholder: 'Dagen',
             lastDone: 'Laatst uitgevoerd: {{date}}',
-            notStarted: 'Niet gestart',
+            notStarted: 'Niet gestart'
         },
         care: {
             feedingDetailsManagement: 'Voedingsgegevens & beheer',
@@ -1596,7 +1646,7 @@ receipts: {
                 feedingBehaviorNotes: 'bijv. Eet snel en moet in de gaten worden gehouden, eet langzaam en heeft tijd nodig, agressief tijdens het eten, kieskeurig over de presentatie',
                 lightingType: 'bijv. Led, UVB-lampen, natuurlijk zonlicht, infraroodwarmtelamp',
                 lightingSchedule: 'bijv. 12 uur aan / 12 uur uit, 14 uur aan / 10 uur uit',
-                                noiseTolerance: 'bijv. Heeft een rustige omgeving nodig, verdraagt matig geluid, verdraagt harde geluiden',
+                noiseTolerance: 'bijv. Heeft een rustige omgeving nodig, verdraagt matig geluid, verdraagt harde geluiden',
                 soundPreferences: 'bijv. Vermijdt hoge tonen, houdt van zachte muziek, raakt gestrest door stofzuigergeluiden',
                 enrichmentNeeds: 'bijv. Klimstructuren, voerpuzzels, speelgoed, graafbodem, sociale interactie',
                 enrichmentFrequency: 'bijv. Dagelijks afwisselen, wekelijks nieuwe items, voortdurend beschikbaar',
@@ -1631,8 +1681,8 @@ receipts: {
                 huntingBehavior: 'bijv. Besluipt kleine dieren, springt eropaf, heeft spoorinstinct, specifiek gedrag gericht op vogels/knaagdieren',
                 foodPreferences: 'bijv. Kieskeurige eter, weigert bepaalde voeding, competitief eetgedrag, hamstert voedsel',
                 bondingBehavior: 'bijv. Zoekt de verzorger op, toont genegenheid, hecht zich aan specifieke personen, vormt hiërarchieën',
-                sensoryNotes: 'bijv. Vermijdt bepaalde texturen, harde geluiden veroorzaken paniek, geeft de voorkeur aan duisternis',
-            },
+                sensoryNotes: 'bijv. Vermijdt bepaalde texturen, harde geluiden veroorzaken paniek, geeft de voorkeur aan duisternis'
+            }
         },
         behavior: {
             workingRoleCertifications: 'Werkrol & certificeringen',
@@ -1677,17 +1727,17 @@ receipts: {
             select: 'Selecteren...',
             workingRoleScheduleNote: '(bijv. hulpdier)',
             behavioralIssueScheduleNote: '(algemene problemen)',
-                        activityCycles: {
+            activityCycles: {
                 diurnal: 'Dagactief',
                 nocturnal: 'Nachtactief',
-                crepuscular: 'Schemeractief (ochtend-/avondschemering)',
+                crepuscular: 'Schemeractief (ochtend-/avondschemering)'
             },
             escapeRiskOptions: {
                 none: 'Geen risico',
                 low: 'Laag',
                 moderate: 'Gemiddeld',
                 high: 'Hoog',
-                critical: 'Kritiek',
+                critical: 'Kritiek'
             },
             preyDriveOptions: {
                 unknown: 'Onbekend',
@@ -1695,20 +1745,20 @@ receipts: {
                 low: 'Laag',
                 moderate: 'Gemiddeld',
                 high: 'Hoog',
-                veryHigh: 'Zeer hoog',
+                veryHigh: 'Zeer hoog'
             },
             foodAggressionOptions: {
                 none: 'Geen',
                 mild: 'Licht',
                 moderate: 'Gemiddeld',
-                severe: 'Ernstig',
+                severe: 'Ernstig'
             },
             eatingSpeedOptions: {
                 verySlow: 'Zeer langzaam',
                 slow: 'Langzaam',
                 normal: 'Normaal',
                 fast: 'Snel',
-                veryFast: 'Zeer snel',
+                veryFast: 'Zeer snel'
             },
             attachmentOptions: {
                 unknown: 'Onbekend',
@@ -1716,14 +1766,14 @@ receipts: {
                 pairBonded: 'Gekoppeld aan één partner',
                 groupBonded: 'Gehecht aan een groep',
                 handlerBonded: 'Gehecht aan verzorger',
-                multiIndividual: 'Gehecht aan meerdere individuen',
+                multiIndividual: 'Gehecht aan meerdere individuen'
             },
             sensitivityOptions: {
                 normal: 'Normaal',
                 mildlySensitive: 'Licht gevoelig',
                 highlySensitive: 'Zeer gevoelig',
-                prefersDim: 'Geeft de voorkeur aan gedimd licht',
-            },
+                prefersDim: 'Geeft de voorkeur aan gedimd licht'
+            }
         },
         identification: {
             additionalIdentifiers: 'Aanvullende identificatiegegevens',
@@ -1737,7 +1787,7 @@ receipts: {
             strainPlaceholder: 'bijv. C57BL/6, Wistar, Syrische hamster',
             selectOrigin: 'Herkomst selecteren',
             tagsDescription: 'Labels (lijnen, verblijven, enz.)',
-            tagsPlaceholder: 'Typ en druk op Enter of een komma om labels toe te voegen',
+            tagsPlaceholder: 'Typ en druk op Enter of een komma om labels toe te voegen'
         },
         tabInfo: {
             dashboard: 'Foto’s, identiteit, toewijzing van fokker/eigenaar en beschikbaarheid op de marktplaats.',
@@ -1751,11 +1801,11 @@ receipts: {
             gallery: 'Extra foto’s naast de hoofdfoto op het dashboard.',
             timeline: 'Een chronologisch overzicht van alles wat voor dit dier is geregistreerd.',
             records: 'Verkoper/koper, prijs, juridische informatie, vergunningen en geüploade documenten.',
-            customize: 'Verberg tabbladen en onderdelen die je niet gebruikt, per diersoort.',
+            customize: 'Verberg tabbladen en onderdelen die je niet gebruikt, per diersoort.'
         },
         validation: {
             missingData: 'Ontbrekende gegevens',
-            dateAndShowNameRequired: 'Vul ten minste een datum en de naam van de keuring in.',
+            dateAndShowNameRequired: 'Vul ten minste een datum en de naam van de keuring in.'
         },
         appearance: {
             title: 'Uiterlijk',
@@ -1767,16 +1817,16 @@ receipts: {
                 earset: 'bijv. Standaard, dumbo',
                 eyeColor: 'Oogkleur',
                 body: 'bijv. Standaard, dwerg, Manx',
-                carrierTraits: 'Gedragen genetische eigenschappen',
+                carrierTraits: 'Gedragen genetische eigenschappen'
             },
             lifeStages: {
                 unknown: 'Onbekend',
-                                newborn: 'Pasgeborene',
+                newborn: 'Pasgeborene',
                 juvenile: 'Jong dier',
                 subAdult: 'Halfwas',
                 adult: 'Volwassen',
                 senior: 'Senior',
-                mixed: 'Gemengd',
+                mixed: 'Gemengd'
             },
             measurements: {
                 title: 'Metingen en groeiregistratie',
@@ -1792,13 +1842,13 @@ receipts: {
                     grams: 'Gram (g)',
                     kilograms: 'Kilogram (kg)',
                     pounds: 'Pond (lb)',
-                    ounces: 'Ounce (oz)',
+                    ounces: 'Ounce (oz)'
                 },
                 lengthUnits: {
                     centimeters: 'Centimeter (cm)',
                     meters: 'Meter (m)',
                     inches: 'Inch (in)',
-                    feet: 'Voet (ft)',
+                    feet: 'Voet (ft)'
                 },
                 addTitle: 'Nieuwe meting toevoegen',
                 heightAtWithers: 'Schofthoogte',
@@ -1814,13 +1864,13 @@ receipts: {
                     overweight: 'Overgewicht',
                     heavy: 'Zwaar',
                     obese: 'Obees',
-                    severelyObese: 'Ernstig obees',
+                    severelyObese: 'Ernstig obees'
                 },
                 notesPlaceholder: 'bijv. drachtig, ziek',
                 addButton: 'Meting toevoegen',
                 deleteMeasurement: 'Meting verwijderen',
                 exampleValue: 'bijv. {{value}}',
-                validationRequired: 'Vul minimaal een datum en gewicht in.',
+                validationRequired: 'Vul minimaal een datum en gewicht in.'
             },
             genetics: {
                 builderTitle: 'Genetische code samenstellen',
@@ -1871,9 +1921,9 @@ receipts: {
                     belComplex: 'BEL-complex (Lesser/Mojave/Butter/Phantom/Daddy)',
                     albinoCandy: 'Albino / Candy (meerdere allelen)',
                     laceGhi: 'Lace / GHI (meerdere allelen)',
-                    recessiveGenes: 'Recessieve genen',
-                },
-            },
+                    recessiveGenes: 'Recessieve genen'
+                }
+            }
         },
         health: {
             manualOverride: 'Handmatige aanpassing',
@@ -1891,14 +1941,14 @@ receipts: {
                 currentlyUnderTreatment: 'Momenteel onder behandeling',
                 activeMedications_one: '{{count}} actief medicijn',
                 activeMedications_other: '{{count}} actieve medicijnen',
-                                medicalConditions_one: '{{count}} medische aandoening',
+                medicalConditions_one: '{{count}} medische aandoening',
                 medicalConditions_other: '{{count}} medische aandoeningen',
-                multipleAllergies: 'Meerdere allergieën ({{count}})',
+                multipleAllergies: 'Meerdere allergieën ({{count}})'
             },
             quarantine: {
                 title: 'Quarantainestatus',
                 none: 'Geen',
-                endDateInfo: 'Een einddatum in het verleden of vandaag beëindigt deze status automatisch.',
+                endDateInfo: 'Een einddatum in het verleden of vandaag beëindigt deze status automatisch.'
             },
             treatment: {
                 title: 'Behandeling',
@@ -1913,15 +1963,15 @@ receipts: {
                 addFromSupply: 'Toevoegen vanuit voorraad',
                 fromSupply: '(uit voorraad)',
                 from: 'Van:',
-                to: 'Tot:',
+                to: 'Tot:'
             },
             medicalConditions: {
                 namePlaceholder: 'Naam van de aandoening',
-                add: 'Medische aandoening toevoegen',
+                add: 'Medische aandoening toevoegen'
             },
             allergies: {
                 namePlaceholder: 'Naam van de allergie',
-                add: 'Allergie toevoegen',
+                add: 'Allergie toevoegen'
             },
             preventiveCare: {
                 title: 'Preventieve zorg',
@@ -1939,8 +1989,8 @@ receipts: {
                     days: 'Dagen',
                     weeks: 'Weken',
                     months: 'Maanden',
-                    years: 'Jaren',
-                },
+                    years: 'Jaren'
+                }
             },
             clearances: {
                 addTitle: 'Gezondheidsverklaring toevoegen',
@@ -1954,14 +2004,14 @@ receipts: {
                     caerEyes: 'CAER-oogonderzoek',
                     geneticTest: 'Genetische test',
                     healthPanel: 'Gezondheidsonderzoek',
-                    other: 'Overig',
+                    other: 'Overig'
                 },
                 resultPlaceholder: 'Resultaat (bijv. Uitstekend, Goed)',
                 certificatePlaceholder: 'Certificaat-ID (bijv. XX-12345E24M)',
                 notesPlaceholder: 'Aanvullende opmerkingen (optioneel)',
                 add: 'Gezondheidsverklaring toevoegen',
                 recorded: 'Geregistreerde gezondheidsverklaringen',
-                result: 'Resultaat:',
+                result: 'Resultaat:'
             },
             otherInformation: {
                 title: 'Overige gezondheidsinformatie',
@@ -1970,10 +2020,10 @@ receipts: {
                     negative: 'Negatief',
                     positive: 'Positief',
                     onPrevention: 'Onder preventieve behandeling',
-                    unknown: 'Onbekend',
+                    unknown: 'Onbekend'
                 },
                 geneticTestPlaceholder: 'bijv. Embark: vrij van DM, vWD',
-                chronicConditionsPlaceholder: 'bijv. Allergieën, artritis',
+                chronicConditionsPlaceholder: 'bijv. Allergieën, artritis'
             },
             procedures: {
                 procedurePlaceholder: 'Naam van de ingreep',
@@ -1981,20 +2031,20 @@ receipts: {
                 labResults: 'Laboratoriumuitslagen',
                 testNamePlaceholder: 'Naam van de test',
                 resultPlaceholder: 'Resultaat',
-                addLabResult: 'Laboratoriumuitslag toevoegen',
+                addLabResult: 'Laboratoriumuitslag toevoegen'
             },
             veterinary: {
                 addVetVisit: 'Dierenartsbezoek toevoegen',
-                reasonPlaceholder: 'Reden van het bezoek',
+                reasonPlaceholder: 'Reden van het bezoek'
             },
             endOfLife: {
                 title: 'Levenseinde',
-                careNotesPlaceholder: 'Wensen voor crematie, begrafenis of herdenking',
+                careNotesPlaceholder: 'Wensen voor crematie, begrafenis of herdenking'
             },
             medicationReminders: {
                 remind: 'Herinner me bij elke dosis (pushmelding, met uitsteloptie)',
                 firstDoseTime: 'Tijdstip van de eerste dosis',
-                requirements: 'Een startdatum en interval zijn vereist. Als je dit leeg laat, wordt 08:00 uur gebruikt.',
+                requirements: 'Een startdatum en interval zijn vereist. Als je dit leeg laat, wordt 08:00 uur gebruikt.'
             },
             validation: {
                 conditionRequired: 'Vul de naam van de aandoening in.',
@@ -2007,11 +2057,31 @@ receipts: {
                 procedureRequired: 'Vul minimaal een datum en de naam van de ingreep in.',
                 clearanceRequired: 'Vul het type gezondheidsverklaring, het resultaat en de afgiftedatum in.',
                 labResultRequired: 'Vul minimaal een datum en de naam van de test in.',
-                vetVisitRequired: 'Vul minimaal een datum en de reden van het bezoek in.',
-            },
+                vetVisitRequired: 'Vul minimaal een datum en de reden van het bezoek in.'
+            }
         },
+        merle: 'Merle',
+        redRosette: 'Rood & Rosette',
+        yourAnimals: 'Je dieren ({count})',
+        globalAnimals: 'Alle dieren ({count})',
+        editImage: 'Afbeelding bewerken',
+        rotation: 'Draaien',
+        rotate90: '90° draaien',
+        stock: 'Voorraad',
+        date: 'Datum',
+        pregnancyHistory: 'Drachtgeschiedenis',
+        viaGrandsire: 'via Grootvader',
+        viaGranddam: 'via Grootmoeder',
+        week: 'week',
+        month: 'maand',
+        year: 'jaar',
+        pinnedEvents: 'Vastgemaakte gebeurtenissen',
+        addShowEvent: '+ Showgebeurtenis toevoegen',
+        customizingSections: 'Secties aanpassen voor: {species}',
+        removeItem: 'Verwijderen',
+        pinnedEventAdd: '+ Vastgemaakte gebeurtenis toevoegen'
     },
-        animalHome: {
+    animalHome: {
         totalAnimals: 'Totaal aantal dieren',
         categoryBreakdown: 'Categorieoverzicht',
         noAnimalsToCategorize: 'Geen dieren om in te delen.',
@@ -2028,7 +2098,7 @@ receipts: {
             invertebrate: 'Ongewervelde',
             invertebrates: 'Ongewervelden',
             other: 'Overig',
-            others: 'Overige',
+            others: 'Overige'
         },
         appliesToAllTabs: 'Van toepassing op alle tabbladen',
         markAllAnimalsOwned: 'Alle dieren markeren als in eigendom',
@@ -2060,7 +2130,7 @@ receipts: {
             health: 'Medisch / quarantaine',
             maintenance: 'Verblijfsruimteonderhoud',
             supplies: 'Voorraad aanvullen',
-            birthdays: 'Verjaardagen',
+            birthdays: 'Verjaardagen'
         },
         clearAllFilters: 'Alle filters wissen',
         transferSelected: 'Selectie overdragen ({{count}})',
@@ -2121,17 +2191,17 @@ receipts: {
         healthStatuses: {
             healthy: 'Gezond',
             concern: 'Aandachtspunt',
-            critical: 'Kritiek',
+            critical: 'Kritiek'
         },
         healthStatusReason: 'Gezondheidsstatus: {{status}}',
         healthReasons: {
             medicationDoseDue: 'Medicijndosis verschuldigd',
-            quarantineEndDateReached: 'Einddatum van quarantaine bereikt',
+            quarantineEndDateReached: 'Einddatum van quarantaine bereikt'
         },
         error: 'Fout',
         success: 'Geslaagd',
         noSelectionTitle: 'Geen selectie',
-                selectForDelete: 'Selecteer minimaal één dier om te verwijderen.',
+        selectForDelete: 'Selecteer minimaal één dier om te verwijderen.',
         selectForArchive: 'Selecteer minimaal één dier om te archiveren.',
         confirmDeleteSelected: 'Weet je zeker dat je {{count}} dier(en) wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
         deleteSuccess: '{{count}} dier(en) succesvol verwijderd.',
@@ -2147,7 +2217,7 @@ receipts: {
         reproductionReasons: {
             plannedMatingDate: 'Geplande dekkingsdatum',
             dueDate: 'Verwachte geboortedatum',
-            weaningDate: 'Speendatum',
+            weaningDate: 'Speendatum'
         },
         reproductionDueToday: '{{label}} is vandaag verschuldigd',
         reproductionOverdue: '{{label}} ({{count}} dagen te laat)',
@@ -2158,8 +2228,8 @@ receipts: {
             adult: 'Volwassen',
             senior: 'Senior',
             mixed: 'Gemengd',
-            unknown: 'Onbekend',
-        },
+            unknown: 'Onbekend'
+        }
     },
     globalSearch: {
         placeholder: 'Zoek gebruikers, dieren of ID’s…',
@@ -2176,7 +2246,7 @@ receipts: {
         anonymousBreeder: 'Anonieme fokker',
         animalAlt: 'Dier',
         monthlySupporter: 'Maandelijkse supporter',
-        recentSupporter: 'Recente supporter',
+        recentSupporter: 'Recente supporter'
     },
     speciesNames: {
         '3 Lined Knobtail Gecko': '3-lijnige knobstaartgekko',
@@ -2204,7 +2274,7 @@ receipts: {
         Cat: 'Kat',
         'Centralian Rough Knobtail Gecko': 'Centralian rough knobtail-gekkо',
         Chameleon: 'Kameleon',
-      "Chilobrachys sp 'Kaeng Krachen'": "Chilobrachys sp. 'Kaeng Krachen'",
+        'Chilobrachys sp \'Kaeng Krachen\'': 'Chilobrachys sp. \'Kaeng Krachen\'',
         Chinchilla: 'Chinchilla',
         'Chinese Dwarf Hamster': 'Chinese dwerghamster',
         Cockatiel: 'Valkparkiet',
@@ -2233,7 +2303,7 @@ receipts: {
         'Giant Day Gecko': 'Madagaskar daggekko',
         'Gooty Sapphire Ornamental Tarantula': 'Gooty-saffiervogelspin',
         'Green iguana': 'Groene leguaan',
-       "Guerrero's Speckle Patch": "Guerrero's Speckle Patch",
+        'Guerrero\'s Speckle Patch': 'Guerrero\'s Speckle Patch',
         'Guinea Pig': 'Cavia',
         Guppy: 'Guppy',
         Hedgehog: 'Egel',
@@ -2251,7 +2321,7 @@ receipts: {
         'Natal Rats': 'Natalratten',
         Oscar: 'Oscarvis',
         Other: 'Overig',
-                'Pacman Frog': 'Pacman-kikker',
+        'Pacman Frog': 'Pacman-kikker',
         'Panama Blonde': 'Panama Blonde',
         'Peach Earth Tiger': 'Peach Earth Tiger',
         'Peruvian Green Velvet': 'Peruvian Green Velvet',
@@ -2285,10 +2355,10 @@ receipts: {
         'Trinidad chevron tarantula': 'Trinidad Chevron-vogelspin',
         'Trinidad olive': 'Trinidad Olive',
         'Venezuelan Suntiger': 'Venezolaanse zonnetijger',
-        "White's Tree Frog": 'Witte boomkikker',
+        'White\'s Tree Frog': 'Witte boomkikker',
         'Yellowbacked Ornamental': 'Yellowbacked Ornamental',
         'Zebra Finch': 'Zebravink',
-        'mexican pink leg': 'Mexican Pink Leg',
+        'mexican pink leg': 'Mexican Pink Leg'
     },
     speciesNamesPlural: {
         '3 Lined Knobtail Gecko': '3-lijnige knobstaartgekko’s',
@@ -2316,7 +2386,7 @@ receipts: {
         Cat: 'Katten',
         'Centralian Rough Knobtail Gecko': 'Centralian rough knobtail-gekko’s',
         Chameleon: 'Kameleons',
-       "Chilobrachys sp 'Kaeng Krachen'": "Chilobrachys sp. 'Kaeng Krachen'-vogelspinnen",
+        'Chilobrachys sp \'Kaeng Krachen\'': 'Chilobrachys sp. \'Kaeng Krachen\'-vogelspinnen',
         Chinchilla: 'Chinchilla’s',
         'Chinese Dwarf Hamster': 'Chinese dwerghamsters',
         Cockatiel: 'Valkparkieten',
@@ -2345,7 +2415,7 @@ receipts: {
         'Giant Day Gecko': 'Madagaskar daggekko’s',
         'Gooty Sapphire Ornamental Tarantula': 'Gooty-saffiervogelspinnen',
         'Green iguana': 'Groene leguanen',
-       "Guerrero's Speckle Patch": "Guerrero's Speckle Patches",
+        'Guerrero\'s Speckle Patch': 'Guerrero\'s Speckle Patches',
         'Guinea Pig': 'Cavia’s',
         Guppy: 'Guppy’s',
         Hedgehog: 'Egels',
@@ -2370,7 +2440,7 @@ receipts: {
         'Philippine Tangerine': 'Philippine Tangerines',
         'Pilbara Knobtail Gecko': 'Pilbara-knobstaartgekko’s',
         Platy: 'Platy’s',
-                'Prairie Dog': 'Prairiehonden',
+        'Prairie Dog': 'Prairiehonden',
         'Praying Mantis': 'Bidsprinkhanen',
         'Pumpkin patch': 'Pumpkin Patches',
         Rabbit: 'Konijnen',
@@ -2396,13 +2466,14 @@ receipts: {
         'Trinidad chevron tarantula': 'Trinidad Chevron-vogelspinnen',
         'Trinidad olive': 'Trinidad Olives',
         'Venezuelan Suntiger': 'Venezolaanse zonnetijgers',
-        "White's Tree Frog": 'Witte boomkikkers',
+        'White\'s Tree Frog': 'Witte boomkikkers',
         'Yellowbacked Ornamental': 'Geelrugsierspinnen',
         'Zebra Finch': 'Zebravinken',
         'mexican pink leg': 'Mexican Pink Legs',
         Mouse: 'Kleurmuizen',
         Rat: 'Tamme ratten',
         Hamster: 'Hamsters',
+        'Plum isopod': 'Plum-isopoden'
     },
     speciesFlow: {
         categories: {
@@ -2413,7 +2484,7 @@ receipts: {
             amphibian: 'Amfibie',
             fish: 'Vis',
             invertebrate: 'Ongewervelde',
-            other: 'Overig',
+            other: 'Overig'
         },
         categoryCounts: {
             mammals: 'zoogdieren',
@@ -2422,7 +2493,7 @@ receipts: {
             amphibians: 'amfibieën',
             fish: 'vissen',
             invertebrates: 'ongewervelden',
-            otherSpecies: 'andere soorten',
+            otherSpecies: 'andere soorten'
         },
         close: 'Sluiten',
         cancel: 'Annuleren',
@@ -2437,7 +2508,7 @@ receipts: {
             title: 'Soort selecteren',
             noResults: 'Geen soorten gevonden.',
             speciesCount_one: '{{count}} soort',
-            speciesCount_other: '{{count}} soorten',
+            speciesCount_other: '{{count}} soorten'
         },
         selector: {
             title: 'Soort voor nieuw dier selecteren',
@@ -2449,7 +2520,7 @@ receipts: {
             favoriteSubheading: 'op een kaart om deze hier vast te zetten',
             noResults: 'Geen soorten gevonden die aan je filters voldoen.',
             availableCount_one: '{{count}} beschikbare soort',
-            availableCount_other: '{{count}} beschikbare soorten',
+            availableCount_other: '{{count}} beschikbare soorten'
         },
         manager: {
             title: 'Soorten beheren (wereldwijd voor alle gebruikers)',
@@ -2483,14 +2554,14 @@ receipts: {
             feedbackSentTitle: 'Feedback verzonden',
             feedbackSent: 'Bedankt! Je feedback helpt ons de soortaanpassingen te verbeteren.',
             feedbackFailedTitle: 'Fout',
-            feedbackFailed: 'Feedback verzenden mislukt. Probeer het opnieuw.',
-        },
+            feedbackFailed: 'Feedback verzenden mislukt. Probeer het opnieuw.'
+        }
     },
     archive: {
         title: 'Archief',
         animalCount_one: '{{count}} dier',
         animalCount_other: '{{count}} dieren',
-                back: 'Terug',
+        back: 'Terug',
         refresh: 'Vernieuwen',
         infoArchived: 'Gearchiveerde dieren worden verborgen in je hoofdlijsten, maar blijven bewaard in je administratie.',
         infoSoldTransferred: 'Verkochte of overgedragen dieren zijn niet langer van jou, maar blijven beschikbaar voor de geschiedenis.',
@@ -2522,7 +2593,7 @@ receipts: {
         noArchived: 'Geen gearchiveerde dieren.',
         unarchive: 'Uit archief halen',
         noRecordsTitle: 'Geen gearchiveerde of overgedragen dieren',
-        noRecordsDescription: 'Dieren die je archiveert, verschijnen hier.',
+        noRecordsDescription: 'Dieren die je archiveert, verschijnen hier.'
     },
     collections: {
         newNamePlaceholder: 'Naam van nieuwe collectie…',
@@ -2555,7 +2626,7 @@ receipts: {
         uncategorizedCount_other: 'Niet ingedeeld ({{count}})',
         unnamedAnimal: 'Naamloos',
         infoGroups: 'Groepeer dieren in aangepaste mappen, los van hun verblijven, zodat je ze snel kunt terugvinden. Gebruik ze voor fokgroepen, verkooplijsten of andere groepen naar keuze.',
-        infoFilters: 'Dezelfde filters voor eigendom en openbaar/privé als bij Mijn dieren zijn hier van toepassing.',
+        infoFilters: 'Dezelfde filters voor eigendom en openbaar/privé als bij Mijn dieren zijn hier van toepassing.'
     },
     reproduction: {
         title: 'Voortplanting',
@@ -2598,7 +2669,7 @@ receipts: {
         weaned: 'Gespeend',
         clearStatus: 'Status wissen',
         editAnimal: 'Dier bewerken',
-        addPlannedMating: 'Geplande dekking toevoegen',
+        addPlannedMating: 'Geplande dekking toevoegen'
     },
     health: {
         sectionTitle: 'Medisch / quarantaine',
@@ -2630,7 +2701,7 @@ receipts: {
         prolongStopDate: 'Stopdatum verlengen',
         finishMedication: 'Medicatie beëindigen (stopdatum = vandaag)',
         release: 'Vrijgeven',
-                endFullTreatment: 'Volledige behandeling beëindigen',
+        endFullTreatment: 'Volledige behandeling beëindigen',
         editAnimal: 'Dier bewerken',
         thisAnimal: 'dit dier',
         confirmRelease: '{{name}} uit quarantaine vrijgeven?',
@@ -2656,7 +2727,7 @@ receipts: {
             recovery: 'Medisch - Herstel',
             aggression: 'Gedrag - Agressie',
             fearStress: 'Gedrag - Angst/stress',
-            other: 'Overig',
+            other: 'Overig'
         },
         endDateOptional: 'Einddatum (optioneel)',
         treatmentDefinition: 'Een behandeling wordt bepaald door actieve medicatie • hierdoor wordt het dier gemarkeerd als "In behandeling" en wordt de gezondheidsstatus beïnvloed.',
@@ -2688,7 +2759,7 @@ receipts: {
         assignToAnimal_one: 'Toewijzen aan {{count}} dier',
         assignToAnimal_other: 'Toewijzen aan {{count}} dieren',
         partialFailureTitle: 'Gedeeltelijk mislukt',
-        partialFailureMessage: '{{succeeded}} van de {{total}} dieren zijn bijgewerkt; bij {{failed}} is dit mislukt. Vernieuw de pagina en probeer het opnieuw.',
+        partialFailureMessage: '{{succeeded}} van de {{total}} dieren zijn bijgewerkt; bij {{failed}} is dit mislukt. Vernieuw de pagina en probeer het opnieuw.'
     },
     feedingCare: {
         title: 'Voeding en verzorging',
@@ -2719,7 +2790,7 @@ receipts: {
             workingRoleTrainingSchedule: 'Training voor werkdoeleinden',
             behavioralIssueTrainingSchedule: 'Training voor gedragsproblemen',
             reactivityTrainingSchedule: 'Training voor reactiviteit',
-            flightRiskTrainingSchedule: 'Training bij wegvliegrisico',
+            flightRiskTrainingSchedule: 'Training bij wegvliegrisico'
         },
         lastFed: 'Laatst gevoerd',
         lastDone: 'Laatst uitgevoerd',
@@ -2734,7 +2805,7 @@ receipts: {
             feeding: 'Voeding',
             cleaning: 'Schoonmaken',
             maintenance: 'Onderhoud',
-            other: 'Overig',
+            other: 'Overig'
         },
         supplies: 'Benodigdheden',
         supply: 'Benodigdheid',
@@ -2768,13 +2839,13 @@ receipts: {
             month: 'maand',
             months: 'maanden',
             year: 'jaar',
-            years: 'jaren',
+            years: 'jaren'
         },
-                periodLabels: {
+        periodLabels: {
             days: 'Dagen',
             weeks: 'Weken',
             months: 'Maanden',
-            years: 'Jaren',
+            years: 'Jaren'
         },
         dueCount_one: '{{count}} verschuldigd',
         dueCount_other: '{{count}} verschuldigd',
@@ -2834,6 +2905,7 @@ receipts: {
         addTask: 'Taak toevoegen',
         cancel: 'Annuleren',
         close: 'Sluiten',
+        everyFrequency: 'Elke {{count}} {{unit}}'
     },
     enclosures: {
         title: 'Verblijven',
@@ -2844,7 +2916,7 @@ receipts: {
             medical: 'Medisch',
             quarantine: 'Quarantaine',
             sale: 'Te koop',
-            other: 'Overig',
+            other: 'Overig'
         },
         form: {
             editTitle: 'Verblijf bewerken',
@@ -2910,7 +2982,7 @@ receipts: {
             supplies: 'Benodigdheden:',
             addNewTask: 'Nieuwe taak toevoegen',
             taskNameExample: 'Taaknaam (bijv. volledige vervanging van het substraat)',
-                       frequency: 'Frequentie',
+            frequency: 'Frequentie',
             days: 'Dagen',
             weeks: 'Weken',
             months: 'Maanden',
@@ -2928,6 +3000,13 @@ receipts: {
             removeSupply: '{{name}} verwijderen',
             supplyQuantity: 'Hoeveelheid van {{name}}',
             supplyUnit: 'Eenheid van {{name}}',
+            lightTimeFormat_12h: '12 uur',
+            lightTimeFormat_24h: '24 uur',
+            units: {
+                in: 'in',
+                cm: 'cm',
+                m: 'm'
+            }
         },
         locationManager: {
             title: 'Locaties beheren',
@@ -2956,7 +3035,7 @@ receipts: {
             deleteBuilding: 'Gebouw verwijderen',
             deleteRoom: 'Kamer verwijderen',
             addRoom: 'Kamer toevoegen',
-            addBuilding: 'Nieuw gebouw toevoegen',
+            addBuilding: 'Nieuw gebouw toevoegen'
         },
         detail: {
             tabs: {
@@ -2965,7 +3044,7 @@ receipts: {
                 environment: 'Omgeving',
                 tasks: 'Taken',
                 notes: 'Opmerkingen',
-                history: 'Geschiedenis',
+                history: 'Geschiedenis'
             },
             selectAnimal: 'Dier selecteren',
             searchAnimals: 'Zoeken op naam, ID, soort of status...',
@@ -2982,7 +3061,7 @@ receipts: {
                 completedTask: 'Taak voltooid: {{name}}',
                 addedTask: 'Taak toegevoegd: {{name}}',
                 removedTask: 'Taak verwijderd: {{name}}',
-                noteRemoved: 'Opmerking verwijderd',
+                noteRemoved: 'Opmerking verwijderd'
             },
             deleteNoteConfirm: 'Deze opmerking verwijderen?',
             error: 'Fout',
@@ -3050,7 +3129,7 @@ receipts: {
             pendingSave: '(nog niet opgeslagen)',
             deleteNote: 'Opmerking verwijderen',
             activityLog: 'Activiteitenlogboek',
-                        noActivity: 'Er is nog geen activiteit geregistreerd voor dit verblijf.',
+            noActivity: 'Er is nog geen activiteit geregistreerd voor dit verblijf.',
             editEnclosure: 'Verblijf bewerken',
             close: 'Sluiten',
             capacityConfirm: 'Dit verblijf heeft een capaciteit van {{capacity}}, maar zal {{count}} bewoners hebben. Weet je zeker dat je dit dier wilt toewijzen?',
@@ -3058,7 +3137,7 @@ receipts: {
             qrSize: 'Afmetingen: {{dimensions}}',
             qrCapacity_one: 'Capaciteit: {{count}} dier',
             qrCapacity_other: 'Capaciteit: {{count}} dieren',
-            qrId: 'ID: {{id}}',
+            qrId: 'ID: {{id}}'
         },
         infoManage: 'Beheer verblijven en bekijk welke dieren aan elk verblijf zijn toegewezen. Bewonerslijsten sluiten verkochte, overgedragen, gearchiveerde en overleden dieren uit.',
         infoViews: 'Wissel tussen de kaartweergave en sectieweergave met de knoppen boven de verblijfs lijst.',
@@ -3089,7 +3168,7 @@ receipts: {
             cleaning: 'Schoonmaken',
             maintenance: 'Onderhoud',
             feeding: 'Voeding',
-            other: 'Overig',
+            other: 'Overig'
         },
         unassignedToBuilding: 'Niet toegewezen aan een gebouw',
         cardView: 'Kaartweergave',
@@ -3118,7 +3197,7 @@ receipts: {
         add: 'Toevoegen',
         liteNoEnclosures: 'Nog geen verblijven.',
         assignOrRemoveAnimals: 'Dieren toewijzen of verwijderen',
-        editEnclosure: 'Verblijf bewerken',
+        editEnclosure: 'Verblijf bewerken'
     },
     auth: {
         resetPassword: 'Wachtwoord opnieuw instellen',
@@ -3190,7 +3269,7 @@ receipts: {
         featureBudgetTrackingSub: 'Houd inkomsten en uitgaven van je fokprogramma bij',
         featurePublicProfiles: 'Openbare profielen',
         featurePublicProfilesSub: 'Deel je dieren en kom in contact met andere fokkers',
-                resources: 'Bronnen',
+        resources: 'Bronnen',
         calculator: 'Rekenmachine',
         login: 'Inloggen',
         modalTermsRequiredTitle: 'Voorwaarden vereist',
@@ -3235,7 +3314,7 @@ receipts: {
         portionSize: 'Portiegrootte',
         feedingFrequency: 'Voedingsfrequentie',
         supplements: 'Supplementen',
-        dietaryRequirementsRestrictions: 'Dieetwensen en -beperkingen',
+        dietaryRequirementsRestrictions: 'Dieetwensen en -beperkingen'
     },
     budget: {
         usageDescription: 'Verbruik toont de benodigdheden die je hebt gebruikt, gewaardeerd tegen de kostprijs per eenheid. Dit staat los van Uitgaven, waarin wordt bijgehouden wat je hebt betaald. De twee worden dus nooit bij elkaar opgeteld.',
@@ -3277,8 +3356,8 @@ receipts: {
                 medical: 'Medisch en dierenarts',
                 equipment: 'Uitrusting en inrichting',
                 purchase: 'Aankoop van dieren',
-                other: 'Overig',
-            },
+                other: 'Overig'
+            }
         },
         source: {
             feeding: 'Voeren',
@@ -3289,7 +3368,7 @@ receipts: {
             manual: 'Handmatig',
             routine: 'Routinematige verzorging',
             care: 'Verzorgingstaak',
-            enclosure: 'Verblijf',
+            enclosure: 'Verblijf'
         },
         errorTitle: 'Fout',
         year: 'Jaar:',
@@ -3321,7 +3400,7 @@ receipts: {
             unpriced: 'Voor deze benodigdheid is geen prijs ingesteld. Dit verbruik wordt daarom zonder kosten geregistreerd.',
             date: 'Datum',
             note: 'Opmerking',
-            notePlaceholder: 'Opmerking (optioneel)',
+            notePlaceholder: 'Opmerking (optioneel)'
         },
         manualExpense: {
             title: 'Een uitgave toevoegen voor dit nest',
@@ -3330,7 +3409,7 @@ receipts: {
             amount: 'Bedrag',
             date: 'Datum',
             category: 'Categorie',
-                        note: 'Opmerking',
+            note: 'Opmerking',
             notePlaceholder: 'Optioneel',
             catOther: 'Overig',
             catFood: 'Voeding en benodigdheden',
@@ -3339,15 +3418,15 @@ receipts: {
             catEquipment: 'Uitrusting en inrichting',
             errAmount: 'Voer een bedrag groter dan 0 in.',
             errSave: 'Deze uitgave kon niet worden geregistreerd.',
-            add: 'Uitgave toevoegen',
+            add: 'Uitgave toevoegen'
         },
         financeCard: {
             title: 'Financiën',
             useSupplies: 'Benodigdheden gebruiken',
             addExpense: 'Uitgave toevoegen',
             loading: 'Financiën laden...',
-            loadError: 'Financiën konden niet worden geladen.',
-        },
+            loadError: 'Financiën konden niet worden geladen.'
+        }
     },
     community: {
         title: 'Gemeenschap',
@@ -3385,6 +3464,7 @@ receipts: {
         selectOption: 'Selecteer een optie.',
         voteFailed: 'Stem uitbrengen mislukt.',
         vote: 'Stemmen',
+        latestNews: 'Nieuwste nieuws'
     },
     contacts: {
         bredAnimalsHeading: 'Gefokte dieren ({{count}})',
@@ -3423,7 +3503,7 @@ receipts: {
             rescue: 'Opvang / Asiel',
             trainer: 'Trainer / Begeleider',
             club: 'Club / Vereniging',
-            other: 'Overig',
+            other: 'Overig'
         },
         detailsHeading: 'Contactgegevens',
         fullName: 'Volledige naam',
@@ -3470,7 +3550,7 @@ receipts: {
         change: 'Wijzigen',
         search: 'Zoeken',
         clearLinkedUser: 'Gekoppelde gebruiker ontkoppelen',
-                linkedUserHint: 'Optioneel. Koppelt deze contactpersoon aan een openbaar CritterTrack-gebruikersprofiel.',
+        linkedUserHint: 'Optioneel. Koppelt deze contactpersoon aan een openbaar CritterTrack-gebruikersprofiel.',
         selectedUser: 'Geselecteerde gebruiker',
         unknownUser: 'Onbekende gebruiker',
         statusActive: 'Actief',
@@ -3497,20 +3577,20 @@ receipts: {
         filterContacts: 'Contactpersonen filteren op naam of CTU-ID',
         noContactsMatch: 'Geen contactpersonen voldoen aan dit filter.',
         enterTargetName: 'Voer de naam van {{target}} in',
-        assignName: 'Naam toewijzen',
+        assignName: 'Naam toewijzen'
     },
     animalImageUpload: {
         alt: 'Dier',
         changePhoto: 'Foto wijzigen',
         deleteImage: 'Afbeelding verwijderen',
-        compressedNote: 'Afbeeldingen worden automatisch gecomprimeerd voor het uploaden.',
+        compressedNote: 'Afbeeldingen worden automatisch gecomprimeerd voor het uploaden.'
     },
     news: {
         title: 'Nieuws en aankondigingen',
         info: 'Aankondigingen en peilingen van het CritterTrack-team. Verborgen aankondigingen blijven verborgen.',
         announcement: 'Aankondiging',
         readMore: 'Meer lezen',
-        empty: 'Er is momenteel geen nieuws om weer te geven.',
+        empty: 'Er is momenteel geen nieuws om weer te geven.'
     },
     lineageFinder: {
         title: 'Afstammingszoeker',
@@ -3519,7 +3599,7 @@ receipts: {
         breederLabel: 'Fokker / gebruiker',
         breederPlaceholder: 'bijv. Bush Garden Dieren',
         animalLabel: 'Dier',
-        animalPlaceholder: "bijv. Plume d'argent",
+        animalPlaceholder: 'bijv. Plume d\'argent',
         modeLabel: 'Waar wil je naar zoeken?',
         modeBreeder: 'Een fokker / gebruiker',
         modeAnimal: 'Een dier',
@@ -3535,7 +3615,7 @@ receipts: {
         scopeOwn: 'Mijn dieren',
         scopeGlobal: 'Hele website',
         scopeOwnHint: 'Doorzoekt de stambomen van de dieren die je bezit.',
-                scopeGlobalHint: 'Doorzoekt de openbare dieren van alle gebruikers (alleen dieren die op openbaar zijn ingesteld, worden meegenomen).',
+        scopeGlobalHint: 'Doorzoekt de openbare dieren van alle gebruikers (alleen dieren die op openbaar zijn ingesteld, worden meegenomen).',
         depthLabel: 'Generaties in stamboom',
         depthOption: '{{count}} generaties',
         depthAll: 'Alle bekende generaties',
@@ -3556,8 +3636,8 @@ receipts: {
             greatGrandparent: 'Overgrootouder',
             nth: 'Voorouder ({{count}} generaties terug)',
             child: 'Jong',
-            descendant: 'Afstammeling ({{count}} generaties verder)',
-        },
+            descendant: 'Afstammeling ({{count}} generaties verder)'
+        }
     },
     familyTree: {
         title: 'Stamboomverkenner',
@@ -3574,7 +3654,7 @@ receipts: {
         fullGraph: 'Volledige stamboom',
         directHint: 'Toont directe voorouders, nakomelingen, broers en zussen, ooms en tantes.',
         fullHint: 'Toont alle verwante dieren van dezelfde soort, inclusief broers en zussen en neven en nichten.',
-        selectPrompt: 'Selecteer een diersoort en een dier om de stamboom te bekijken.',
+        selectPrompt: 'Selecteer een diersoort en een dier om de stamboom te bekijken.'
     },
     punnett: {
         tooManyLoci: 'De Punnett-vierkantweergave ondersteunt maximaal {{max}} geselecteerde loci ({{cells}} × {{cells}} cellen). Deze kruising bevat {{count}} geselecteerde loci.',
@@ -3587,7 +3667,7 @@ receipts: {
         caption: 'Gecombineerd Punnett-vierkant voor {{loci}} loci',
         corner: 'Moeder ↓ / Vader →',
         unmatched: 'Niet-overeenkomende uitkomst',
-        ratios: 'Voorspelde fenotypeverhoudingen',
+        ratios: 'Voorspelde fenotypeverhoudingen'
     },
     calendar: {
         title: 'Kalender',
@@ -3647,7 +3727,7 @@ receipts: {
             caretask: 'Verzorgingstaak',
             supply: 'Bestelling benodigdheden',
             milestone: 'Mijlpaal',
-            dueBorn: 'Verwacht (geboren)',
+            dueBorn: 'Verwacht (geboren)'
         },
         pill: {
             birthdate: 'Geboortedatum:',
@@ -3667,7 +3747,7 @@ receipts: {
             years_other: '{{count}} jaar',
             bornCount: '{{count}} geboren',
             weanedCount: '{{count}} gespeend',
-            toWeanCount: '{{count}} om te spenen',
+            toWeanCount: '{{count}} om te spenen'
         },
         detail: {
             id: 'ID:',
@@ -3675,7 +3755,7 @@ receipts: {
             gender: 'Geslacht:',
             birthday: 'Geboortedatum:',
             ageToday: 'Leeftijd (vandaag):',
-                        animal: 'Dier:',
+            animal: 'Dier:',
             schedule: 'Planning:',
             task: 'Taak:',
             item: 'Artikel:',
@@ -3713,7 +3793,7 @@ receipts: {
             dueInDays_other: 'Verwacht over {{count}} dagen',
             weaningToday: 'Vandaag spenen',
             days_one: '{{count}} dag',
-            days_other: '{{count}} dagen',
+            days_other: '{{count}} dagen'
         },
         unit: {
             day_one: 'dag',
@@ -3723,8 +3803,8 @@ receipts: {
             month_one: 'maand',
             month_other: 'maanden',
             year_one: 'jaar',
-            year_other: 'jaar',
-        },
+            year_other: 'jaar'
+        }
     },
     supplies: {
         currency: 'Valuta:',
@@ -3802,6 +3882,8 @@ receipts: {
         edit: 'Bewerken',
         delete: 'Verwijderen',
         confirmDelete: 'Dit voorraadartikel verwijderen?',
+        placeholderExample: 'bijv. 5',
+        zeroPlaceholder: '0,00'
     },
     breeders: {
         monthlySupporter: 'Maandelijkse supporter',
@@ -3815,7 +3897,7 @@ receipts: {
         statusNote: 'Let op: diersoorten die als Actief of Gestopt zijn gemarkeerd, blijven in je lijst staan, ook als je geen dieren van die soort hebt.',
         animalCount_one: '{{count}} dier',
         animalCount_other: '{{count}} dieren',
-                roleOwner: '🏠 Eigenaar',
+        roleOwner: '🏠 Eigenaar',
         roleActive: '⭐ Actieve fokker',
         roleRetired: '🌙 Gestopte fokker',
         saveStatus: 'Fokstatus opslaan',
@@ -3834,7 +3916,7 @@ receipts: {
         statusActiveShort: 'Actief',
         statusRetiredShort: 'Gestopt',
         showLess: 'Minder weergeven',
-        readMore: 'Meer lezen',
+        readMore: 'Meer lezen'
     },
     appMessages: {
         accountViewEnded: 'Accountweergave beëindigd',
@@ -3859,7 +3941,7 @@ receipts: {
         exitTitle: 'CritterTrack afsluiten?',
         exitBody: 'Druk nogmaals op Terug om af te sluiten.',
         createAccount: 'Account aanmaken',
-        welcome: 'Welkom',
+        welcome: 'Welkom'
     },
     speciesRequest: {
         title: 'Aanpassing van diersoort aanvragen',
@@ -3871,12 +3953,12 @@ receipts: {
         cancel: 'Annuleren',
         send: 'Feedback verzenden',
         sending: 'Verzenden...',
-        close: 'Sluiten',
+        close: 'Sluiten'
     },
     imageViewer: {
         alt: 'Vergrote weergave',
         download: 'Afbeelding downloaden',
-        close: 'Sluiten',
+        close: 'Sluiten'
     },
     budgetPage: {
         loadFailed: 'Transacties laden mislukt',
@@ -3948,14 +4030,14 @@ receipts: {
         csvSeller: 'Verkoper',
         csvNotes: 'Notities',
         csvSale: 'Verkoop',
-        csvPurchase: 'Aankoop',
+        csvPurchase: 'Aankoop'
     },
     budgetModal: {
         titleEdit: 'Transactie bewerken',
         titleAdd: 'Transactie toevoegen',
         titleSale: 'Dierenverkoop toevoegen',
         titlePurchase: 'Dierenaankoop toevoegen',
-                titleExpense: 'Uitgave toevoegen',
+        titleExpense: 'Uitgave toevoegen',
         titleIncome: 'Inkomsten toevoegen',
         close: 'Sluiten',
         chooseType: 'Welk type transactie wil je toevoegen?',
@@ -3992,14 +4074,14 @@ receipts: {
         saveFirst: 'Sla deze transactie eerst op en bewerk deze daarna om een bon te genereren of bestanden toe te voegen.',
         update: 'Transactie bijwerken',
         add: 'Transactie toevoegen',
-        cancel: 'Annuleren',
+        cancel: 'Annuleren'
     },
     budgetCategory: {
         food: 'Voeding en benodigdheden',
         housing: 'Huisvesting en bodembedekking',
         medical: 'Medisch en dierenarts',
         equipment: 'Uitrusting en inrichting',
-        other: 'Overig',
+        other: 'Overig'
     },
     litterFinance: {
         removeUsageConfirm: '{{name}} uit dit nest verwijderen en de hoeveelheid terug in de voorraad plaatsen?',
@@ -4038,7 +4120,7 @@ receipts: {
         st_available: 'Beschikbaar',
         st_kept: 'Gehouden',
         st_deceased: 'Overleden',
-        st_cull: 'Uitgeselecteerd',
+        st_cull: 'Uitgeselecteerd'
     },
     attachments: {
         tooBig: 'Bestanden mogen maximaal 5 MB groot zijn.',
@@ -4055,7 +4137,7 @@ receipts: {
         oldFileTitle: 'Ouder bestand dat niet privé is opgeslagen - voeg het opnieuw toe',
         open: 'Openen',
         receiptPrefix: 'Bon · ',
-        removeFile: '{{name}} verwijderen',
+        removeFile: '{{name}} verwijderen'
     },
     litters: {
         status: {
@@ -4063,7 +4145,7 @@ receipts: {
             mated: 'Gekoppeld',
             pregnant: 'Drachtig',
             born: 'Geboren',
-            lost: 'Dracht verloren',
+            lost: 'Dracht verloren'
         },
         overview: {
             title: 'Nesten',
@@ -4095,7 +4177,7 @@ receipts: {
             unknown: 'Onbekend',
             sire: 'VADER',
             dam: 'MOEDER',
-                        coi: 'COI',
+            coi: 'COI',
             coiTitle: 'Inteeltcoëfficiënt',
             unnamed: 'Naamloos',
             publicHide: 'Openbaar — klik om te verbergen',
@@ -4148,8 +4230,9 @@ receipts: {
                 deleteQueuedTitle: 'Verwijdering in wachtrij geplaatst',
                 deleteQueued: '{{label}} wordt verwijderd zodra je verbinding is hersteld.',
                 deleted: '{{label}} is verwijderd. De dierregistraties van de jongen zijn niet verwijderd.',
-                deleteFailed: 'Verwijderen van {{label}} mislukt. Probeer het opnieuw.',
+                deleteFailed: 'Verwijderen van {{label}} mislukt. Probeer het opnieuw.'
             },
+            idDateSeparator: ' · '
         },
         editor: {
             secIdentity: 'Identiteit en ouders',
@@ -4193,7 +4276,7 @@ receipts: {
                 sameAnimal: 'Vader en moeder moeten verschillende dieren zijn.',
                 sameSpecies: 'Vader en moeder moeten van dezelfde diersoort zijn.',
                 damDeceased: 'De geboortedatum ligt na de overlijdensdatum van de moeder.',
-                birthBeforeMating: 'De geboortedatum ligt vóór de koppelingsdatum.',
+                birthBeforeMating: 'De geboortedatum ligt vóór de koppelingsdatum.'
             },
             save: {
                 adopted: 'Het bestaande nest is toegevoegd aan je nestbeheer!',
@@ -4206,14 +4289,14 @@ receipts: {
                 linked_other: '{{count}} dieren gekoppeld',
                 warnConfirm: 'Waarschuwing:\\n{{warnings}}\\n\\nToch opslaan?',
                 photoTooLarge: 'Deze foto is te groot ({{kb}} KB). Kies een kleinere afbeelding of snijd de foto eerst bij.',
-                uploadFailed: 'Afbeelding uploaden mislukt',
-            },
+                uploadFailed: 'Afbeelding uploaden mislukt'
+            }
         },
         statusEgg: {
             mated: 'Gekoppeld',
             pregnant: 'Eieren drachtig',
             born: 'Eieren gelegd / jongen geregistreerd',
-            lost: 'Eieren / legsel verloren',
+            lost: 'Eieren / legsel verloren'
         },
         identity: {
             loading: 'Laden...',
@@ -4235,7 +4318,7 @@ receipts: {
             selectSpecies: 'Selecteer diersoort…',
             parentsTitle: 'Ouders',
             parentsSubtitle: 'Selecteer de vader en moeder voor dit nest.',
-                        noImage: 'Geen afbeelding',
+            noImage: 'Geen afbeelding',
             born: 'Geboren: {{date}}',
             variety: 'Variëteit: {{value}}',
             genetics: 'Genetica: {{value}}',
@@ -4246,6 +4329,7 @@ receipts: {
             addTag: 'Voeg een label toe en druk op Enter',
             selectSire: 'Selecteer vader',
             selectDam: 'Selecteer moeder',
+            unknown: '—'
         },
         dates: {
             planned: 'Er is nog geen koppeling geweest of de koppelingsdatum ligt in de toekomst.',
@@ -4286,7 +4370,7 @@ receipts: {
             weaningHintEgg: 'Markeert de jongen als uitgevlogen of zelfstandig.',
             weaningHint: 'Beëindigt de zoogstatus van de moeder.',
             statusTitle: 'Huidige status',
-            statusDesc: 'Stel de huidige status van dit nest in.',
+            statusDesc: 'Stel de huidige status van dit nest in.'
         },
         mating: {
             optional: '(optioneel)',
@@ -4336,7 +4420,7 @@ receipts: {
             weaningInfoDesc: 'Leg vast hoe het spenen is verlopen en noteer eventuele bijzonderheden over het nest.',
             eggWeaningInfoDesc: 'Registreer wanneer de jongen zelfstandig worden en eventuele bijbehorende observaties.',
             weaningOutcome: 'Speenresultaat',
-            weaningNotes: 'Speennotities',
+            weaningNotes: 'Speennotities'
         },
         opt: {
             method: {
@@ -4344,17 +4428,17 @@ receipts: {
                 aI: 'Kunstmatige inseminatie',
                 assisted: 'Met hulp',
                 unknown: 'Onbekend',
-                naturalEgg: 'Natuurlijk leggen/uitkomen',
+                naturalEgg: 'Natuurlijk leggen/uitkomen'
             },
             condition: {
                 good: 'Goed',
                 okay: 'Redelijk',
-                poor: 'Slecht',
+                poor: 'Slecht'
             },
             matingOutcome: {
                 successful: 'Succesvol',
                 unsuccessful: 'Niet succesvol',
-                unknown: 'Onbekend',
+                unknown: 'Onbekend'
             },
             lossReason: {
                 cannibalized: 'Opgegeten door de moeder (moeder at het nest op)',
@@ -4363,7 +4447,7 @@ receipts: {
                 allStillbornEgg: 'Geen levensvatbare eieren of jongen',
                 reabsorbed: 'Geabsorbeerd',
                 reabsorbedEgg: 'Eieren geabsorbeerd',
-                unknown: 'Onbekend',
+                unknown: 'Onbekend'
             },
             birthMethod: {
                 natural: 'Natuurlijk',
@@ -4372,17 +4456,17 @@ receipts: {
                 assisted: 'Met hulp',
                 induced: 'Opgewekt',
                 unknown: 'Onbekend',
-                naturalEgg: 'Natuurlijk leggen/uitkomen',
+                naturalEgg: 'Natuurlijk leggen/uitkomen'
             },
             birthOutcome: {
-                                healthyLitter: 'Gezond nest',
+                healthyLitter: 'Gezond nest',
                 healthyLitterEgg: 'Gezond legsel / broedsel',
                 someLosses: 'Enkele verliezen',
                 damComplications: 'Complicaties bij de moeder',
                 damComplicationsEgg: 'Complicaties bij de ouders',
                 allLost: 'Alles verloren',
                 allLostEgg: 'Alle eieren / het hele legsel verloren',
-                unknown: 'Onbekend',
+                unknown: 'Onbekend'
             },
             weaningOutcome: {
                 allWeaned: 'Alles gespeend',
@@ -4393,7 +4477,7 @@ receipts: {
                 earlyWeaningEgg: 'Vroeg zelfstandig',
                 lateWeaning: 'Laat gespeend',
                 lateWeaningEgg: 'Laat zelfstandig',
-                unknown: 'Onbekend',
+                unknown: 'Onbekend'
             },
             goal: {
                 colourPattern: 'Kleur / patroon',
@@ -4405,21 +4489,21 @@ receipts: {
                 temperament: 'Temperament',
                 petQuality: 'Huisdierkwaliteit',
                 futureBreederS: 'Toekomstige fokdieren',
-                other: 'Overig',
+                other: 'Overig'
             },
             keepers: {
                 undecided: 'Nog niet besloten',
                 yesPlanningToKeepGrowOuts: 'Ja, van plan om jongen aan te houden en op te laten groeien',
                 maybeDependingOnResults: 'Misschien, afhankelijk van de resultaten',
-                noGrowOutsPlanned: 'Nee, geen plannen om jongen aan te houden',
+                noGrowOutsPlanned: 'Nee, geen plannen om jongen aan te houden'
             },
             placement: {
                 undecided: 'Nog niet besloten',
                 keepingEntireLitter: 'Hele nest aanhouden',
                 someAvailableForPlacement: 'Enkele beschikbaar voor herplaatsing',
                 entireLitterAvailable: 'Hele nest beschikbaar voor herplaatsing',
-                alreadyReservedAllocated: 'Al gereserveerd / toegewezen',
-            },
+                alreadyReservedAllocated: 'Al gereserveerd / toegewezen'
+            }
         },
         warn: {
             stillbornExceedsTotal: 'Het aantal doodgeboren jongen ({{stillborn}}) is hoger dan het totaal aantal geboren jongen ({{total}}).',
@@ -4429,7 +4513,7 @@ receipts: {
             lossesExceedLive: 'Het aantal verliezen na de geboorte ({{losses}}) is hoger dan het aantal levend geboren dieren ({{live}}).',
             survivingNegative: 'Het aantal overlevende dieren zou negatief zijn.',
             weanedExceeds: 'Het aantal gespeende dieren ({{weaned}}) is hoger dan het aantal overlevende dieren ({{surviving}}).',
-            sumExceeds: 'Het aantal doodgeboren jongen + verliezen + gespeende jongen ({{sum}}) is hoger dan het totaal aantal geboren jongen ({{total}}).',
+            sumExceeds: 'Het aantal doodgeboren jongen + verliezen + gespeende jongen ({{sum}}) is hoger dan het totaal aantal geboren jongen ({{total}}).'
         },
         stats: {
             countsTitle: 'Nestgegevens',
@@ -4488,6 +4572,7 @@ receipts: {
             femaleFledged: 'Vrouwtjes uitgevlogen / zelfstandig',
             unknownFledged: 'Uitgevlogen / zelfstandig, geslacht onbekend',
             checkNumbers: 'Controleer deze aantallen (je kunt nog steeds opslaan):',
+            zeroPlaceholder: '0'
         },
         offspring: {
             title: 'Jongen',
@@ -4505,7 +4590,7 @@ receipts: {
             loading: 'Je dieren laden…',
             empty: 'Er zijn nog geen jongen toegevoegd. Voeg jongen toe om ze hier te bekijken.',
             linked: 'Gekoppelde jongen: {{count}}. Ontkoppelen verwijdert het dier niet.',
-            confirmDate: 'De geboortedatum van dit dier ({{animalDate}}) wijkt af van die van het nest ({{litterDate}}). Wil je de geboortedatum van het nest bijwerken?',
+            confirmDate: 'De geboortedatum van dit dier ({{animalDate}}) wijkt af van die van het nest ({{litterDate}}). Wil je de geboortedatum van het nest bijwerken?'
         },
         placeholders: {
             title: 'Placeholderdieren aanmaken',
@@ -4515,13 +4600,13 @@ receipts: {
             females: 'Vrouwtjes',
             unknown: 'Onbekend',
             setLinked: 'Ingesteld: {{set}} · Gekoppeld: {{linked}}',
-                        remaining: 'Resterend:',
+            remaining: 'Resterend:',
             newMales: 'Nieuwe mannetjes',
             newFemales: 'Nieuwe vrouwtjes',
             newUnknown: 'Nieuw, onbekend geslacht',
             fillAll: 'Alle resterende aantallen invullen ({{m}}M + {{f}}V + {{u}}O = {{total}})',
             allDone: 'Alle nakomelingen zijn verantwoord via gekoppelde dieren.',
-            willCreate: 'Bij het opslaan worden {{count}} nieuwe dieren aangemaakt.',
+            willCreate: 'Bij het opslaan worden {{count}} nieuwe dieren aangemaakt.'
         },
         objectives: {
             title: 'Fokdoelstellingen',
@@ -4548,7 +4633,7 @@ receipts: {
             keepersTitle: 'Aanhouders en plaatsingsplannen',
             keepersDesc: 'Plan welke nakomelingen je mogelijk aanhoudt en waar de overige dieren geplaatst worden.',
             growouts: 'Jonge dieren aanhouden',
-            placement: 'Plaatsingsplannen',
+            placement: 'Plaatsingsplannen'
         },
         photos: {
             title: 'Foto’s en notities',
@@ -4578,7 +4663,7 @@ receipts: {
             addPhoto: 'Foto toevoegen',
             limits: 'PNG of JPEG. Foto’s worden gecomprimeerd zodat ze binnen de limiet van 500 KB passen.',
             notes: 'Notities',
-            notesPlaceholder: 'Aanvullende notities over dit nest...',
+            notesPlaceholder: 'Aanvullende notities over dit nest...'
         },
         details: {
             common: {
@@ -4586,7 +4671,7 @@ receipts: {
                 loading: 'Laden…',
                 none: 'Geen',
                 yes: 'Ja',
-                no: 'Nee',
+                no: 'Nee'
             },
             event: {
                 title: 'Details over dekking, dracht en geboorte',
@@ -4605,7 +4690,7 @@ receipts: {
                 pending: 'In afwachting',
                 expectedLabel: 'Verwachte {{label}}',
                 actualLabel: 'Werkelijke {{label}}',
-                weaningDateDefault: 'Speendatum',
+                weaningDateDefault: 'Speendatum'
             },
             timeline: {
                 title: 'Voortplantingstijdlijn',
@@ -4626,14 +4711,14 @@ receipts: {
                 independent: 'Zelfstandig',
                 expectedIndependence: 'Verwachte zelfstandigheid',
                 eggLost: 'Eieren / legsel verloren',
-                dateUnknown: 'Datum onbekend',
+                dateUnknown: 'Datum onbekend'
             },
             gallery: {
                 empty: 'Er zijn nog geen foto’s aan dit nest toegevoegd.',
                 alt: 'Nestgalerij {{n}}',
                 cover: 'Omslagfoto',
                 captured: 'Vastgelegd op {{date}}',
-                offspring: 'Nakomeling: {{id}}',
+                offspring: 'Nakomeling: {{id}}'
             },
             objectives: {
                 title: 'Fokdoelstellingen',
@@ -4646,7 +4731,7 @@ receipts: {
                 placement: 'Plaatsingsplannen',
                 notes: 'Notities',
                 evaluation: 'Evaluatie van de doelstellingen',
-                notEvaluated: 'Nog niet geëvalueerd',
+                notEvaluated: 'Nog niet geëvalueerd'
             },
             parent: {
                 sire: 'Vader',
@@ -4655,10 +4740,10 @@ receipts: {
                 none: 'Geen {{role}} toegewezen',
                 variety: 'Variëteit',
                 code: 'Genetische code',
-                                born: 'Geboren',
+                born: 'Geboren',
                 age: 'Leeftijd bij dekking',
                 lines: 'Foklijnen:',
-                coi: 'Eigen inteeltcoëfficiënt',
+                coi: 'Eigen inteeltcoëfficiënt'
             },
             pedigrees: {
                 chartAria: 'Stamboomdiagram',
@@ -4666,7 +4751,7 @@ receipts: {
                 vertical: 'Verticaal certificaat openen',
                 generations: 'Generaties',
                 loadError: 'Sommige stamboomgegevens konden niet worden geladen.',
-                retry: 'Opnieuw proberen',
+                retry: 'Opnieuw proberen'
             },
             offspringTab: {
                 loading: 'Nakomelingen laden…',
@@ -4677,6 +4762,7 @@ receipts: {
                 add: '+ Nakomeling toevoegen',
                 none: 'Geen nakomelingen gevonden.',
                 unlink: 'Ontkoppelen',
+                unknown: '—'
             },
             overview: {
                 totalBorn: 'Totaal geboren',
@@ -4709,7 +4795,7 @@ receipts: {
                 act_independent: 'zelfstandig',
                 markAs: 'Markeren als {{action}}',
                 notesTitle: 'Aanvullende notities',
-                noNotes: 'Geen notities.',
+                noNotes: 'Geen notities.'
             },
             stats: {
                 title: 'Neststatistieken',
@@ -4739,9 +4825,9 @@ receipts: {
                 sexNotRecorded: 'De geslachtsverdeling is niet geregistreerd.',
                 pending: 'In afwachting',
                 survivingLower: 'overlevend',
-                cullsLower: 'uitgeselecteerd',
+                cullsLower: 'uitgeselecteerd'
             },
-                        genetics: {
+            genetics: {
                 notApplicable: 'Niet van toepassing',
                 loadError: 'De genetische codes van een of beide ouders konden niet worden geladen.',
                 retry: 'Opnieuw proberen',
@@ -4786,7 +4872,7 @@ receipts: {
                 observed: 'Waargenomen eigenschappen van {{count}} gekoppelde nakomelingen.',
                 noConfirmedTraits: 'Voor deze nakomelingen zijn geen uiterlijke eigenschappen of genetische codes geregistreerd.',
                 noLinked: 'Geen gekoppelde nakomelingen geregistreerd.',
-                sireOrDam: 'Vader of moeder',
+                sireOrDam: 'Vader of moeder'
             },
             addOffspring: {
                 title: 'Nakomeling toevoegen',
@@ -4817,7 +4903,7 @@ receipts: {
                 errName: 'Voer een naam in voor de nakomeling.',
                 errNoSpecies: 'Het nest heeft geen soort. Voeg de soort toe aan het nest of aan de ouders voordat je nakomelingen aanmaakt.',
                 errNoId: 'Het dier is aangemaakt zonder openbaar ID.',
-                errCreate: 'Aanmaken van de nakomeling mislukt.',
+                errCreate: 'Aanmaken van de nakomeling mislukt.'
             },
             page: {
                 tab_overview: 'Overzicht',
@@ -4855,13 +4941,14 @@ receipts: {
                 errGenetics: 'Laden van genetische gegevens mislukt.',
                 errGalleryInvalid: 'Het galerijantwoord was ongeldig.',
                 errGallery: 'Laden van de foto’s van dit nest mislukt.',
-                                errVisibility: 'Bijwerken van de zichtbaarheid mislukt.',
+                errVisibility: 'Bijwerken van de zichtbaarheid mislukt.',
                 errUnlinkId: 'Dit dier kon niet worden ontkoppeld omdat het ID of nest-ID ontbreekt.',
                 unlinked: 'Nakomeling ontkoppeld van het nest. Het dierenrecord is niet verwijderd.',
                 unlinkedNoRefresh: 'De nakomeling is ontkoppeld, maar de nestweergaven konden niet worden vernieuwd.',
                 errUnlink: 'Ontkoppelen van de nakomeling van dit nest mislukt.',
-            },
-        },
+                litterIdSuffix: ' / {{id}}'
+            }
+        }
     },
     fieldLabels: {
         morph: 'Morf',
@@ -4913,7 +5000,7 @@ receipts: {
         coatType: 'Vachttype',
         eyeColor: 'Oogkleur',
         carrierTraits: 'Dragerschap',
-        body: 'Lichaam',
+        body: 'Lichaam'
     },
     searchModals: {
         clear: 'ID van {{title}} wissen',
@@ -4952,9 +5039,9 @@ receipts: {
         anonymous: 'Anonieme fokker',
         publicId: 'Openbaar ID:',
         memberSince: 'Lid sinds {{date}}',
-        breeder: 'Fokker: {{name}}',
+        breeder: 'Fokker: {{name}}'
     },
-        animals: {
+    animals: {
         ui: {
             unknown: 'Onbekend',
             expectedPairingPreview: 'Verwachte combinatie (voorbeeld)',
@@ -5002,7 +5089,7 @@ receipts: {
             quantity: 'Aantal',
             results: 'Resultaten',
             cancel: 'Annuleren',
-            creating: 'Aanmaken…',
+            creating: 'Aanmaken…'
         },
         list: {
             withdrawConfirm: 'Weet je zeker dat je dit overdrachtsverzoek wilt intrekken?',
@@ -5041,7 +5128,7 @@ receipts: {
             edit: 'Bewerken',
             noAnimalsAssigned: 'Er zijn nog geen dieren toegewezen',
             unassigned: 'Niet toegewezen',
-            selectEnclosure: 'Selecteer verblijf...',
+            selectEnclosure: 'Selecteer verblijf...'
         },
         form: {
             global: 'Globaal',
@@ -5065,7 +5152,7 @@ receipts: {
             pleaseSelectAnEventAnd: 'Selecteer een gebeurtenis en voer een notitie in.',
             failedToLoadAvailableMedication: 'Laden van beschikbare medicatiebenodigdheden mislukt.',
             failedToLoadAvailableDiet: 'Laden van beschikbare dieetbenodigdheden mislukt.',
-                        failedToLoadAvailableSupplement: 'Laden van beschikbare supplementen mislukt.',
+            failedToLoadAvailableSupplement: 'Laden van beschikbare supplementen mislukt.',
             success: 'Succes',
             mainAnimal: 'Hoofddier',
             thumbnail: 'miniatuur',
@@ -5165,7 +5252,7 @@ receipts: {
             addBreedingRecord: 'Fokregistratie toevoegen',
             manual: 'Handmatig',
             linkCtc: 'CTC koppelen',
-                        retired: 'Gepensioneerd',
+            retired: 'Gepensioneerd',
             previouslyEnteredByHandKept: 'Eerder handmatig ingevoerd. Behouden ter referentie • niet meer bewerkbaar. Maak een CritterTrack-dier aan om een echte voorouder te koppelen.',
             unlink: 'Ontkoppelen',
             name: 'Naam',
@@ -5265,7 +5352,7 @@ receipts: {
             yes: 'Ja',
             conditional: 'Voorwaardelijk',
             no: 'Nee',
-                        studServicesAllowed: 'Dekdiensten toegestaan',
+            studServicesAllowed: 'Dekdiensten toegestaan',
             anyRestrictionsOnResellingOr: 'Eventuele beperkingen op het doorverkopen of overdragen van dit dier',
             resaleRestrictions: 'Doorverkoopbeperkingen',
             detailsOnWhetherOriginalBreeder: 'Gegevens over eventuele terugkooprechten of terugkoopvoorwaarden van de oorspronkelijke fokker',
@@ -5338,11 +5425,11 @@ receipts: {
                 ownershipHistory: 'Eigendomsgeschiedenis',
                 showPerformance: 'Shows en prestaties',
                 salePurchase: 'Verkoop en aankoop',
-                legalDocumentation: 'Juridische zaken en documentatie',
+                legalDocumentation: 'Juridische zaken en documentatie'
             },
             evCare: 'Wijzigingen in verzorgingsschema',
-            evField: 'Veldwijzigingen',
-        },
+            evField: 'Veldwijzigingen'
+        }
     },
     modals: {
         thankYouForYourContribution: 'Bedankt voor je bijdrage! Ons team zal je inzending beoordelen.',
@@ -5375,12 +5462,16 @@ receipts: {
         keepBreedingRecordValue: 'Waarde uit fokregistratie behouden',
         useLitterValue: 'Nestwaarde gebruiken',
         resolveConflictsLink: 'Conflicten oplossen en koppelen',
-                litterSyncConflicts: 'Synchronisatieconflicten van het nest',
+        litterSyncConflicts: 'Synchronisatieconflicten van het nest',
         yourBreedingRecordAndLitter: 'Je fokregistratie en nestkaart bevatten verschillende waarden. Kies welke juist is; deze wordt aan beide kanten opgeslagen.',
         breedingRecord: 'Fokregistratie',
         litterCard: 'Nestkaart',
         skipLitterSync: 'Nestsynchronisatie overslaan',
         saveToBothSides: 'Aan beide kanten opslaan',
+        unknownUser: 'Onbekende gebruiker',
+        recipientLabel: 'Ontvanger (CritterTrack-gebruiker) *',
+        searching: 'Zoeken...',
+        search: 'Zoeken'
     },
     usStates: {
         AL: 'Alabama',
@@ -5433,7 +5524,7 @@ receipts: {
         WV: 'West Virginia',
         WI: 'Wisconsin',
         WY: 'Wyoming',
-        DC: 'Washington D.C.',
+        DC: 'Washington D.C.'
     },
     profile: {
         edit: {
@@ -5495,7 +5586,7 @@ receipts: {
             pushNotificationsAreEnabledOn: 'Pushmeldingen zijn ingeschakeld op dit apparaat. Schakel ze uit via de systeeminstellingen voor meldingen van CritterTrack op dit apparaat.',
             chooseWhatYouWantTo: 'Kies waarover je meldingen wilt ontvangen:',
             emailNotifications: 'E-mailmeldingen:',
-                        chooseWhatTypesOfNotifications: 'Kies welke soorten meldingen je per e-mail wilt ontvangen:',
+            chooseWhatTypesOfNotifications: 'Kies welke soorten meldingen je per e-mail wilt ontvangen:',
             saveProfileInfo: 'Profielgegevens opslaan',
             customFields: 'Aangepaste velden',
             addYourOwnSectionsWith: 'Voeg eigen secties met aangepaste titels toe. Maximaal 10 velden.',
@@ -5559,43 +5650,7 @@ receipts: {
             importantPleaseReadBeforeImporting: 'Belangrijk • lees dit voordat je importeert',
             importFromZooeasy: 'Importeren vanuit ZooEasy',
             exportYourAnimalsAndOr: 'Exporteer je dieren en/of fokparen vanuit ZooEasy als CSV-bestand en upload ze hier. Duplicaten worden bij alle CritterTrack-gebruikers opgespoord op basis van registratienummer en naam + geboortedatum.',
-            species: 'Diersoort',
-            addNewSpecies: 'Nieuwe diersoort toevoegen',
-            newSpeciesName: 'Naam nieuwe diersoort',
-            failedToAddSpecies: 'Diersoort toevoegen mislukt.',
-            add: 'Toevoegen',
-            speciesRequired: 'Diersoort verplicht',
-            pleaseEnterASpeciesName: 'Voer een diersoortnaam in voordat je een voorbeeld bekijkt.',
-            zooeasyPreviewFailed: 'Voorbeeld van ZooEasy-import mislukt',
-            selectAll: 'Alles selecteren',
-            deselectAll: 'Alles deselecteren',
-            newOnly: 'Alleen nieuwe',
-            duplicatesOnly: 'Alleen duplicaten',
-            possibleOnly: 'Alleen mogelijke overeenkomsten',
-            name: 'Naam',
-            gender: 'Geslacht',
-            born: 'Geboren',
-            color: 'Kleur',
-            coat: 'Vacht',
-            status: 'Status',
-            possibleMatch: 'Mogelijke overeenkomst',
-            duplicate: 'Duplicaat',
-            mapped: 'Gekoppeld',
-            removeMapping: 'Koppeling verwijderen',
-            searchCtAnimalByName: 'CT-dier zoeken op naam?',
-            useExistingCtAnimalFor: 'Bestaand CT-dier gebruiken voor ouderkoppelingen (import overslaan)',
-            importAnywayAsNewEntry: 'Toch als nieuwe registratie importeren',
-            nestLetter: 'Nestletter',
-            matingDate: 'Paringsdatum',
-            birthDate: 'Geboortedatum',
-            sire: 'Vader',
-            dam: 'Moeder',
-            bornCount: 'Aantal geboren',
-            zooeasyImportFailed: 'ZooEasy-import mislukt',
-            zooeasyImportComplete: 'ZooEasy-import voltooid',
-            importFromKintraks: 'Importeren vanuit Kintraks',
-            exportYourAnimalsExportAnd: 'Exporteer je dieren (Export) en fokregistraties (Breeding Record - All Records) vanuit Kintraks als CSV-bestand en upload ze hier.',
-                        species: 'Soort',
+            species: 'Soort',
             addNewSpecies: 'Nieuwe diersoort toevoegen',
             newSpeciesName: 'Naam van de nieuwe diersoort',
             failedToAddSpecies: 'Toevoegen van diersoort mislukt.',
@@ -5712,9 +5767,9 @@ receipts: {
                 'breeding-lines': 'Definieer en kleurcodeer je eigen foklijnnamen. Deze kun je gebruiken om dieren in de app te labelen en te filteren.',
                 'appearance-options': 'Beheer de waarden die je in keuzelijstvelden hebt ingevoerd (zoals Kleur) in het dierformulier • verwijder typefouten of waarden die je niet meer gebruikt.',
                 data: 'Exporteer of importeer je CritterTrack-gegevens voor back-ups of migratie.',
-                account: 'Beheer je inlog-e-mailadres, wachtwoord en accountbeveiligingsinstellingen.',
+                account: 'Beheer je inlog-e-mailadres, wachtwoord en accountbeveiligingsinstellingen.'
             },
-            uploadFileHelp: 'Upload een bestand van het type <c>.json</c>, <c>.zip</c> (CSV-bundel), <c>.xlsx</c> of <c>.xls</c> dat eerder is geëxporteerd vanuit CritterTrack of een andere stamboomapp.',
+            uploadFileHelp: 'Upload een bestand van het type <c>.json</c>, <c>.zip</c> (CSV-bundel), <c>.xlsx</c> of <c>.xls</c> dat eerder is geëxporteerd vanuit CritterTrack of een andere stamboomapp.'
         },
         public: {
             loading: 'Laden...',
@@ -5804,18 +5859,22 @@ receipts: {
             updateRating: 'Beoordeling bijwerken',
             submitRating: 'Beoordeling verzenden',
             dateUnknown: 'datum onbekend',
-        },
+            animalAlt: 'Dier',
+            back: 'Terug',
+            anonymousBreeder: 'Anonieme fokker',
+            reportProfile: 'Dit profiel rapporteren'
+        }
     },
     reports: {
         category: {
             Bug: 'Foutmelding',
             'Feature Request': 'Functieverzoek',
-            'General Feedback': 'Algemene feedback',
+            'General Feedback': 'Algemene feedback'
         },
         categoryDesc: {
             Bug: 'Er werkt iets niet naar behoren',
             'Feature Request': 'Stel een verbetering of nieuwe functie voor',
-            'General Feedback': 'Deel je mening of stel een vraag',
+            'General Feedback': 'Deel je mening of stel een vraag'
         },
         status: {
             pending: 'In afwachting',
@@ -5823,7 +5882,7 @@ receipts: {
             in_progress: 'In behandeling',
             reviewed: 'Beoordeeld',
             resolved: 'Opgelost',
-            dismissed: 'Afgewezen',
+            dismissed: 'Afgewezen'
         },
         reason: {
             inappropriate_content: 'Ongepaste / aanstootgevende inhoud',
@@ -5831,7 +5890,7 @@ receipts: {
             spam: 'Spam',
             copyright_violation: 'Schending van auteursrecht / licentie',
             community_guidelines_violation: 'Schending van de communityrichtlijnen',
-                        other: 'Overig',
+            other: 'Overig'
         },
         field: {
             profile_name: 'Persoonlijke naam',
@@ -5845,7 +5904,7 @@ receipts: {
             animal_remarks: 'Opmerkingen',
             message_body: 'Berichtinhoud',
             message_attachment: 'Bijlage / Media',
-            other: 'Overig',
+            other: 'Overig'
         },
         modal: {
             title: 'Inhoud melden',
@@ -5858,7 +5917,7 @@ receipts: {
             errField: 'Selecteer welk onderdeel is gemeld',
             errDescription: 'Geef een beschrijving op',
             errTooLong: 'De beschrijving is te lang (maximaal 2000 tekens)',
-            errLogin: 'Je moet ingelogd zijn om een melding te versturen',
+            errLogin: 'Je moet ingelogd zijn om een melding te versturen'
         },
         page: {
             errMaxImages: 'Maximaal {{max}} afbeeldingen toegestaan. Je kunt er nog {{left}} toevoegen.',
@@ -5888,10 +5947,12 @@ receipts: {
             submit: 'Melding versturen',
             privacy1: 'Je melding bevat je accountgegevens, zodat we indien nodig contact met je kunnen opnemen.',
             privacy2: 'We nemen je privacy serieus en gebruiken deze informatie uitsluitend om CritterTrack te verbeteren.',
+            refLabel: 'Ref:',
+            referencePlaceholder: 'bijv. A1B3F2'
         },
         button: {
             report: 'Melden',
-            aria: 'Deze inhoud melden',
+            aria: 'Deze inhoud melden'
         },
         ui: {
             gifImagesAreNotSupported: 'GIF-afbeeldingen worden niet ondersteund. Gebruik PNG of JPEG.',
@@ -5936,7 +5997,12 @@ receipts: {
             pleaseExplainWhyYouRe: 'Leg uit waarom je deze inhoud meldt...',
             reportThisContent: 'Deze inhoud melden',
             report: 'Melden',
-        },
+            invalidImageFile: '«{{name}}» is geen geldig afbeeldingsbestand.',
+            writeReportInEnglish: 'Schrijf je rapport in het Engels • ons team kan alleen rapporten in het Engels beoordelen.',
+            placeholderBug: 'Beschrijf de bug in detail. Wat is er gebeurd? Wat verwachtte je dat er zou gebeuren?',
+            placeholderFeatureRequest: 'Beschrijf de functie die je zou willen zien. Hoe zou die werken? Waarom zou die nuttig zijn?',
+            placeholderFeedback: 'Deel je feedback, gedachten of vragen...'
+        }
     },
     notifications: {
         hub: {
@@ -5959,11 +6025,16 @@ receipts: {
             poll: 'Poll',
             info: 'Informatie',
             systemLabel: 'Systeem {{label}}',
+            remindersAndNews: 'Herinneringen & Nieuws',
+            unnamedLitter: 'Naamloos nest',
+            inDays: 'Over {{count}} d',
+            dueToday: 'Vandaag',
+            overdue: '{{count}} d te laat'
         },
         panel: {
             litterAssignment: 'Nesttoewijzing · {{role}}',
             sire: 'Vader',
-            dam: 'Moeder',
+            dam: 'Moeder'
         },
         bar: {
             feeding_one: 'Voeren: {{count}} dier moet gevoerd worden {{names}}',
@@ -6032,8 +6103,8 @@ receipts: {
             supportCrittertrackOnKoFi: 'Steun CritterTrack op Ko-fi! Met jouw steun kunnen we ook een iOS-app realiseren!',
             reportABugOrIssue: 'Een bug of probleem melden',
             helpfulResources: 'Nuttige informatiebronnen',
-            seeAllSupporters: 'Alle supporters bekijken',
-        },
+            seeAllSupporters: 'Alle supporters bekijken'
+        }
     },
     messaging: {
         blockConfirm: '{{name}} blokkeren?',
@@ -6071,7 +6142,7 @@ receipts: {
         fullSize: 'Volledige grootte',
         rejected: 'Afgewezen',
         requestRejectedAndLinkRemoved: 'Verzoek afgewezen en koppeling verwijderd',
-                failedToRejectRequest: 'Verzoek afwijzen mislukt',
+        failedToRejectRequest: 'Verzoek afwijzen mislukt',
         transferAcceptedAnimalHasBeen: 'Overdracht geaccepteerd! Het dier is toegevoegd aan je account.',
         failedToAcceptTransfer: 'Overdracht accepteren mislukt',
         declined: 'Afgewezen',
@@ -6107,6 +6178,17 @@ receipts: {
         urgentAlert: 'DRINGENDE MELDING',
         importantNotice: 'Belangrijke mededeling',
         iUnderstand: 'Begrepen',
+        totalVotes: 'Totaal aantal stemmen: {{count}}',
+        systemMessage: 'Systeembericht',
+        pollEndsAt: 'Poll beëindigd',
+        pollEnd: 'Eindigt: {{date}}',
+        voting: 'Stemmen...',
+        vote: 'Stem',
+        multipleAllowed: '(meerdere toegestaan)',
+        votesPercent: '{{votes}} stemmen ({percentage}%)',
+        add: 'Toevoegen',
+        failedToAddOption: 'Optie toevoegen mislukt',
+        clickToViewAnimal: 'Klik om het dier te bekijken'
     },
     marketplace: {
         contactForPrice: 'Neem contact op voor de prijs',
@@ -6166,6 +6248,8 @@ receipts: {
         pet: 'Alleen als huisdier',
         breeder: 'Alleen voor de fok',
         petBreeder: 'Als huisdier en voor de fok',
+        pageOf: 'Pagina {page} van {total}',
+        listingsFound: '{{count}} advertenties gevonden'
     },
     tools: {
         selectSpeciesFirst: 'Selecteer eerst hierboven een soort...',
@@ -6228,7 +6312,7 @@ receipts: {
         fillInAtLeastOne: 'Vul ten minste één van de twee velden in.',
         sentForReviewYouCan: 'Verzonden ter beoordeling. Je kunt nog een soort voorstellen.',
         sending: 'Bezig met verzenden...',
-        sendForReview: 'Verzenden ter beoordeling',
+        sendForReview: 'Verzenden ter beoordeling'
     },
     genetics: {
         trait: {
@@ -6303,7 +6387,7 @@ receipts: {
             Texel: 'Texel',
             Rosette: 'Borstel',
             Fuzz: 'Fuzz',
-            Dominant_Hairless: 'Dominant haarloos',
+            Dominant_Hairless: 'Dominant haarloos'
         },
         group: {
             Modifiers: 'Modifiers',
@@ -6311,7 +6395,7 @@ receipts: {
             Brown_Dilute: 'Bruinverdunning',
             Russian_Blue_Dilute: 'Russisch-blauwverdunning',
             American_Blue_Dilute: 'Amerikaans-blauwverdunning',
-                        Mink_Dilute: 'Minkverdunning',
+            Mink_Dilute: 'Minkverdunning',
             Champagne_Dilute: 'Champagneverdunning',
             Beige_Dilute: 'Beigeverdunning',
             C_locus_Color_Modifier: 'C-locus en kleurmodifier',
@@ -6335,7 +6419,7 @@ receipts: {
             Astrex_Texel: 'Astrex en Texel',
             Rosette: 'Borstel',
             Fuzz: 'Fuzz',
-            Dominant_Hairless: 'Dominant haarloos',
+            Dominant_Hairless: 'Dominant haarloos'
         },
         pleaseSelectAtLeastOne: 'Selecteer ten minste één eigenschap.',
         pleaseEnterTheDesiredGenetic: 'Voer de gewenste genetische code in.',
@@ -6426,6 +6510,15 @@ receipts: {
         cancel: 'Annuleren',
         searchAnimalsByNameOr: 'Dieren zoeken op naam of ID...',
         noGeneticCodeSet: 'Geen genetische code ingesteld',
+        asReference: 'Als referentie',
+        ignoredConfirmedAbove: '(genegeerd • hierboven bevestigd)',
+        noSpeciesFoundInCollection: 'Geen {{gender}} {{species}} gevonden in je verzameling.',
+        standard: 'Standaard',
+        lethalDoubleDominant: 'LETHAAL (dubbel dominant): {{phenotype}}',
+        lethalHomozygousDominantRed: 'LETHAAL: Homozygoot dominant rood',
+        lethalCombination: 'LETHALE COMBINATIE',
+        phenotypes: 'fenotypes',
+        genotypes: 'genotypes'
     },
     help: {
         crittertrackHelpCenter: 'CritterTrack-helpcentrum',
@@ -6467,7 +6560,7 @@ receipts: {
             community_title: 'Contacten en gemeenschap',
             community_description: 'Kom in contact met fokkers, beheer contacten en gebruik de marktplaats.',
             planning_title: 'Planning en hulpmiddelen',
-            planning_description: 'Vind handleidingen over benodigdheden, de kalender, berichten en ondersteuning.',
+            planning_description: 'Vind handleidingen over benodigdheden, de kalender, berichten en ondersteuning.'
         },
         searchResults: 'Zoekresultaten',
         helpLibrary: 'Helpbibliotheek',
@@ -6477,13 +6570,13 @@ receipts: {
         minRead: '{{count}} min. leestijd',
         moreIn: 'Meer over {{topic}}',
         topicArticles: 'Artikelen over {{topic}}',
-        helpFallback: 'Help',
+        helpFallback: 'Help'
     },
     adminBanner: {
         title: 'BEHEERDERSSESSIE • je bekijkt het account van {{name}} ({{id}})',
         detail: 'Beheerder: {{admin}}. Acties worden uitgevoerd als deze gebruiker en geregistreerd onder je account. Reden: {{reason}}. Verloopt op {{time}}.',
         ending: 'Sessie wordt beëindigd…',
-        exit: 'Accountweergave verlaten',
+        exit: 'Accountweergave verlaten'
     },
     misc: {
         donFree: 'CritterTrack wordt <strong>volledig gratis</strong> aangeboden aan alle gebruikers. Er zijn geen premiumabonnementen, betaalmuren of verplichte abonnementen. Het hosten, onderhouden en verbeteren van dit platform vereist echter wel middelen.',
@@ -6502,14 +6595,14 @@ receipts: {
             remindAgain: 'Herinner me over {{minutes}} minuten opnieuw',
             snoozeLimit: 'Limiet voor uitstellen bereikt',
             snoozeBtn: '{{minutes}} min. uitstellen',
-            skip: 'Overslaan',
+            skip: 'Overslaan'
         },
         medSettings: {
             minutes: '{{count}} minuten',
             upTo: '(maximaal {{count}} keer per dosis)',
             hours_one: '{{count}} uur',
             hours_other: '{{count}} uur',
-            emailEscalation: 'Stuur me ook een e-mail als een dosis bij de laatste herinnering nog niet is afgevinkt (standaard uitgeschakeld; volgt de instelling voor gezondheidsmeldingen)',
+            emailEscalation: 'Stuur me ook een e-mail als een dosis bij de laatste herinnering nog niet is afgevinkt (standaard uitgeschakeld; volgt de instelling voor gezondheidsmeldingen)'
         },
         unknownVariety: 'Onbekende variëteit',
         failedLineage: 'Stamboomgegevens laden mislukt',
@@ -6541,6 +6634,7 @@ receipts: {
         recordADoseAsMissed: 'Een dosis als gemist registreren na',
         loading: 'Laden...',
         aChangeMadeWhileOffline: 'Een offline aangebrachte wijziging kon niet worden gesynchroniseerd — de registratie is mogelijk gewijzigd of verwijderd.',
+        unknown: 'Onbekend'
     },
     static: {
         crittertrack: 'CritterTrack',
@@ -6551,11 +6645,11 @@ receipts: {
         expectedAvailabilityWithinAFew: 'Verwachte beschikbaarheid: binnen enkele uren',
         whatSHappening: 'Wat gebeurt er:',
         backendOptimization: 'Optimalisatie van de backend',
-                databaseImprovements: 'Databaseverbeteringen',
+        databaseImprovements: 'Databaseverbeteringen',
         systemStabilityEnhancements: 'Verbeteringen aan de systeemstabiliteit',
         questionsWeReHereTo: 'Vragen? We staan voor je klaar.',
         contactSupport: 'Contact opnemen met support',
-        footer: 'CritterTrack © 2025 - We blijven ons inzetten om je nog beter van dienst te zijn',
+        footer: 'CritterTrack © 2025 - We blijven ons inzetten om je nog beter van dienst te zijn'
     },
     welcomeGuide: {
         title: 'Welkom bij CritterTrack!',
@@ -6579,7 +6673,7 @@ receipts: {
         feedbackBody: 'Klik op je <strong>profielfoto</strong> en selecteer <strong>Een probleem melden</strong> om een probleem te melden of een verbetering voor te stellen.',
         linkReport: 'Een probleem melden',
         saving: 'Bezig met opslaan...',
-        gotIt: 'Begrepen, laten we beginnen!',
+        gotIt: 'Begrepen, laten we beginnen!'
     },
     publicPages: {
         privateAnimalTitle: 'Dit dier is privé',
@@ -6591,11 +6685,12 @@ receipts: {
         goBack: 'Terug',
         loginRegister: 'Inloggen / Registreren',
         goHome: 'Naar de startpagina',
+        home: 'Home'
     },
     appRoutes: {
         pageLoadFailed: 'Deze pagina kon niet worden geladen.',
         appUpdateReload: 'Dit kan gebeuren na een app-update. Meestal kun je dit oplossen door de pagina opnieuw te laden.',
-        reloadPage: 'Pagina opnieuw laden',
+        reloadPage: 'Pagina opnieuw laden'
     },
     homePages: {
         animalPhotograph: 'Dierenfoto',
@@ -6619,7 +6714,7 @@ receipts: {
             minAge: 'Minimumleeftijd voor adoptie: 16 jaar (of met toestemming van een ouder/verzorger)',
             housing: 'Er moet geschikte huisvesting beschikbaar zijn voor de adoptie',
             agreement: 'Onderteken de adoptieovereenkomst',
-            followUp: 'Na de adoptie kunnen er controles plaatsvinden',
+            followUp: 'Na de adoptie kunnen er controles plaatsvinden'
         },
         careGuidelines: {
             title: 'Houding en verzorgingsrichtlijnen',
@@ -6627,7 +6722,7 @@ receipts: {
             housing: 'Geschikte huisvesting en bodembedekking',
             foodWater: 'Voeding en vers drinkwater',
             socialisation: 'Socialisatie en hanteren',
-            health: 'Gezondheid en hygiëne',
+            health: 'Gezondheid en hygiëne'
         },
         contact: {
             title: 'Contact',
@@ -6635,7 +6730,7 @@ receipts: {
             email: 'E-mailadres:',
             location: 'Locatie:',
             city: 'Waddinxveen',
-            country: 'Nederland',
+            country: 'Nederland'
         },
         introducingMice: {
             title: 'Muizen aan elkaar voorstellen',
@@ -6644,26 +6739,31 @@ receipts: {
             slowIntro: 'Voer de introductie geleidelijk uit met behulp van geuruitwisseling en visueel contact',
             monitor: 'Let tijdens de introductie op tekenen van stress of agressie',
             hidingSpots: 'Zorg voor meerdere schuilplaatsen en voldoende middelen om concurrentie te beperken',
-            neutering: 'Overweeg castratie of sterilisatie bij het houden van groepen met zowel mannetjes als vrouwtjes',
+            neutering: 'Overweeg castratie of sterilisatie bij het houden van groepen met zowel mannetjes als vrouwtjes'
         },
         availableForReservation: {
             title: 'Beschikbaar voor reservering',
             subtitle: 'Muizen die gereserveerd kunnen worden voor toekomstige adoptie.',
-            none: 'Er zijn momenteel geen muizen beschikbaar voor reservering.',
+            none: 'Er zijn momenteel geen muizen beschikbaar voor reservering.'
         },
         readyForAdoption: {
             title: 'Klaar voor adoptie',
             subtitle: 'Muizen die direct beschikbaar zijn voor een nieuw thuis.',
-            none: 'Er zijn momenteel geen muizen beschikbaar voor adoptie.',
+            none: 'Er zijn momenteel geen muizen beschikbaar voor adoptie.'
         },
         faq: {
-            title: 'Veelgestelde vragen',
+            title: 'Veelgestelde vragen'
         },
         adoptionProcess: {
             sex: 'Geslacht',
             health: 'Gezondheid',
-            physicalCondition: 'Lichamelijke conditie',
+            physicalCondition: 'Lichamelijke conditie'
         },
-        logoAlt: 'Logo van Mousery Morningstar',
+        logoAlt: 'Logo van Mousery Morningstar'
     },
+    scheduleValue: '{frequency} (laatst gedaan: {lastDone})',
+    anonymousBreeder: 'Anonieme fokker',
+    failedToCreateAnimals: 'Dieren aanmaken mislukt.',
+    createAnimals: '{{count}} dieren aanmaken',
+    favoriteStatusError: 'Favorietenstatus kon niet worden geladen.'
 };
