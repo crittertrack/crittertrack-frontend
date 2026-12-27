@@ -188,12 +188,12 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenB
                   {supporter.isSubscription ? (
                     <>
                       <Gem size={14} className="inline-block mr-1.5 text-cyan-300 flex-shrink-0" />
-                      Thank you, {displayName}, for being a {supporter.tierName || 'Monthly Supporter'}!
+                      {t('notifications.bar.thankYouSubscription', { name: displayName, tier: supporter.tierName || t('notifications.bar.monthlySupporter') })}
                     </>
                   ) : (
                     <>
                       <Flame size={14} className="inline-block mr-1.5 text-orange-300 flex-shrink-0" />
-                      Thank you, {displayName}, for supporting CritterTrack!
+                      {t('notifications.bar.thankYouSupport', { name: displayName })}
                     </>
                   )}
                 </button>

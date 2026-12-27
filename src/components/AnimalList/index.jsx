@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+﻿import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
@@ -597,7 +597,7 @@ const AnimalList = ({
             }
         } catch (error) {
             console.error('Fetch animals error:', error);
-            showModalMessageRef.current('Error', 'Failed to fetch animal list.');
+            showModalMessageRef.current(t('common.error'), t('animalList.failedToFetchAnimalList'));
             setLoading(false);
         } finally {
             // setPendingFilters(false); // This state was removed, causing a ReferenceError.
@@ -1084,7 +1084,7 @@ const AnimalList = ({
         const enclosureIdToSave = editingEnclosureId;
         
         if (!dataToSave || !dataToSave.name || !dataToSave.name.trim()) {
-            showModalMessageRef.current('Validation Error', 'Enclosure name cannot be empty.');
+            showModalMessageRef.current(t('common.validationError'), t('animalList.enclosureNameEmpty'));
             setEnclosureSaving(false); // Reset saving state if validation fails
             isSavingEnclosureRef.current = false;
             return;
@@ -1156,7 +1156,7 @@ const AnimalList = ({
             handleCloseEnclosureModal();
             fetchEnclosures();
         } catch (err) {
-            showModalMessageRef.current('Error', err.response?.data?.message || 'Failed to save enclosure');
+            showModalMessageRef.current(t('common.error'), err.response?.data?.message || t('common.failedToSaveEnclosure'));
         } finally {
             setEnclosureSaving(false);
             isSavingEnclosureRef.current = false;
@@ -1213,7 +1213,7 @@ const AnimalList = ({
             }
             fetchLocations();
         } catch (err) {
-            showModalMessageRef.current('Error', err.response?.data?.message || `Failed to save location: ${err.message}`);
+            showModalMessageRef.current(t('common.error'), err.response?.data?.message || t('common.failedToSaveLocation') + ' ' + err.message);
         } finally {
             setLocationSaving(false);
         }
@@ -1226,7 +1226,7 @@ const AnimalList = ({
             fetchLocations();
             fetchEnclosures(); // Refetch enclosures as their location might be cleared
         } catch (err) {
-            showModalMessageRef.current('Error', err.response?.data?.message || `Failed to delete location: ${err.message}`);
+            showModalMessageRef.current(t('common.error'), err.response?.data?.message || t('common.failedToDeleteLocation') + ' ' + err.message);
         } finally {
             setLocationSaving(false);
         }
@@ -1383,7 +1383,7 @@ useEffect(() => {
         const occupancyPercentage = capacity > 0 ? (occupants.length / capacity) * 100 : 0;
 
         const tempRange = (enclosure.tempMin != null && enclosure.tempMax != null)
-            ? `${enclosure.tempMin}° - ${enclosure.tempMax}°${enclosure.temperatureUnit || 'C'}`
+            ? `${enclosure.tempMin}Â° - ${enclosure.tempMax}Â°${enclosure.temperatureUnit || 'C'}`
             : null;
 
         const humidityRange = (enclosure.humidityMin != null && enclosure.humidityMax != null)
@@ -1472,7 +1472,7 @@ useEffect(() => {
             // Assumes a backend endpoint that clears the name and unassigns from all animals.
             await apiClient.delete(`/breeding-lines/${lineId}`);
 
-            showModalMessageRef.current('Success', `Breeding line "${lineToClear.name}" has been cleared.`);
+            showModalMessageRef.current(t('common.success'), t('animalList.breedingLineCleared', { name: lineToClear.name }));
 
             // Trigger a refetch in the parent component
             onBreedingLinesUpdate?.();
@@ -1480,7 +1480,7 @@ useEffect(() => {
 
         } catch (error) {
             console.error('Error clearing breeding line:', error);
-            showModalMessageRef.current('Error', error.response?.data?.message || 'Failed to clear breeding line.');
+            showModalMessageRef.current(t('common.error'), error.response?.data?.message || t('animalList.failedToClearBreedingLine'));
         }
     };
 
@@ -1705,7 +1705,7 @@ useEffect(() => {
             });
         } catch (err) {
             console.error('Assign enclosure failed:', err);
-            showModalMessageRef.current('Error', `Failed to assign animal: ${err.response?.data?.message || err.message}`);
+            showModalMessageRef.current(t('common.error'), t('animalList.failedToAssignAnimal', { message: err.response?.data?.message || err.message }));
             // Rollback
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animalIdPublic ? { ...a, enclosureId: null } : a));
             setEnclosureAnimals(prev => prev.filter(a => a.id_public !== animalIdPublic));
@@ -1731,7 +1731,7 @@ useEffect(() => {
             });
         } catch (err) {
             console.error('Unassign enclosure failed:', err);
-            showModalMessageRef.current('Error', `Failed to unassign animal: ${err.response?.data?.message || err.message}`);
+            showModalMessageRef.current(t('common.error'), t('animalList.failedToUnassignAnimal', { message: err.response?.data?.message || err.message }));
             // Rollback
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animalIdPublic ? { ...a, enclosureId: originalEnclosureId } : a));
             setEnclosureAnimals(prev => [...prev, animalToUnassign]);
@@ -1909,7 +1909,7 @@ useEffect(() => {
             });
         }
         return sortedSource.reduce((groups, animal) => { // ownedFilterMode is a direct dependency now
-            const species = animal.species || 'Unspecified Species';
+            const species = animal.species || t('animalList.unspecifiedSpecies');
             if (!groups[species]) {
                 groups[species] = [];
             }
@@ -3331,14 +3331,14 @@ useEffect(() => {
         };
 
         const formatReasons = (reasons) => {
-            if (!reasons) return 'Unknown reason';
+            if (!reasons) return t('animalList.unknownReason');
             return (reasons || []).map(r => {
-                if (r === 'exact_name') return 'Exact name match';
-                if (r.startsWith('similar_name_')) return `Similar name (${r.split('_')[2]} match)`;
-                if (r === 'same_birthdate_species') return 'Same birthdate & species';
-                if (r === 'same_parents') return 'Same parents';
+                if (r === 'exact_name') return t('animalList.exactNameMatch');
+                if (r.startsWith('similar_name_')) return t('animalList.similarNameMatch', { type: r.split('_')[2] });
+                if (r === 'same_birthdate_species') return t('animalList.sameBirthdateSpecies');
+                if (r === 'same_parents') return t('animalList.sameParents');
                 return r;
-            }).join(' • ');
+            }).join(' â€¢ ');
         };
 
         return (
@@ -3357,7 +3357,7 @@ useEffect(() => {
                         className="flex items-center gap-1 text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary transition disabled:opacity-50"
                     >
                         <RefreshCw size={12} />
-                        Refresh
+                        {t('animalList.refresh')}
                     </button>
                 </div>
 
@@ -3418,7 +3418,7 @@ useEffect(() => {
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <p className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate">{formatAnimalDisplayName(animal)}</p>
-                                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.species} • {animal.gender || t('animals.list.unknown')}</p>
+                                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.species} â€¢ {animal.gender || t('animals.list.unknown')}</p>
                                                             {animal.breederAssignedId && <p className="text-xs text-gray-400 dark:text-dark-text-muted">ID: {animal.breederAssignedId}</p>}
                                                         </div>
                                                     </div>
@@ -3429,10 +3429,10 @@ useEffect(() => {
                                                     )}
                                                     {(animal.sireId_public || animal.damId_public) && (
                                                         <div className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                                            <span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.parents')}</span> {[animal.sireId_public, animal.damId_public].filter(Boolean).join(' • ')}
+                                                            <span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.parents')}</span> {[animal.sireId_public, animal.damId_public].filter(Boolean).join(' â€¢ ')}
                                                         </div>
                                                     )}
-                                                    <div className="text-xs"><span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.status')}</span> <span className={isDeadStatus(animal.status) ? 'text-gray-500 dark:text-dark-text-muted' : 'text-green-600 dark:text-green-400'}>{animal.status || 'N/A'}</span></div>
+                                                    <div className="text-xs"><span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.status')}</span> <span className={isDeadStatus(animal.status) ? 'text-gray-500 dark:text-dark-text-muted' : 'text-green-600 dark:text-green-400'}>{animal.status || t('animalList.notAvailable')}</span></div>
                                                 </div>
                                             ))}
                                         </div>
@@ -3496,8 +3496,8 @@ useEffect(() => {
                     </div>
                     <div className="text-xs text-gray-500 dark:text-dark-text-secondary truncate">
                         {getLocalizedSpeciesName(animal.species)}
-                        {animal.gender ? ` · ${t(`animalList.${GENDER_TRANSLATION_KEYS[animal.gender] || animal.gender}`, { defaultValue: animal.gender })}` : ''}
-                        {animal.dateOfBirth ? ` · ${formatDateShort(animal.dateOfBirth)}` : ''}
+                        {animal.gender ? ` Â· ${t(`animalList.${GENDER_TRANSLATION_KEYS[animal.gender] || animal.gender}`, { defaultValue: animal.gender })}` : ''}
+                        {animal.dateOfBirth ? ` Â· ${formatDateShort(animal.dateOfBirth)}` : ''}
                     </div>
                     {(() => {
                         const variety = getAnimalVariety(animal);
@@ -3506,7 +3506,7 @@ useEffect(() => {
                             : null;
                         const parts = [status, variety].filter(Boolean);
                         return parts.length > 0 ? (
-                            <div className="text-xs text-gray-400 dark:text-dark-text-muted truncate">{parts.join(' • ')}</div>
+                            <div className="text-xs text-gray-400 dark:text-dark-text-muted truncate">{parts.join(' â€¢ ')}</div>
                         ) : null;
                     })()}
                 </div>
@@ -3687,7 +3687,7 @@ useEffect(() => {
                 {loading && allOwnedAnimals.length === 0 && (
                     <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
                         <Loader2 size={24} className="animate-spin mx-auto mb-2" />
-                        Loading animals…
+                        Loading animalsâ€¦
                     </div>
                 )}
 
@@ -3764,7 +3764,7 @@ useEffect(() => {
                                                         <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
                                                             {colAnimals.map(animal => {
                                                                 const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
-                                                                const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || '✗';
+                                                                const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || t('animalList.notAvailable');
                                                                 const lifeStageKey = LIFE_STAGE_TRANSLATION_KEYS[animal.lifeStage];
                                                                 const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
                                                                 const assignedIds = animalBreedingLines[animal.id_public] || [];
@@ -3772,15 +3772,15 @@ useEffect(() => {
                                                                 return (
                                                                     <tr key={animal.id_public} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover cursor-pointer" onClick={() => onViewAnimal(animal)}>
                                                                         <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{animal.id_public}</div></div></div></td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || 'â€¢'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || 'N/A' : '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{statusKey ? t(`animalList.${statusKey}`) : animal.status || '•'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : 'â€¢'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || 'â€¢'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{statusKey ? t(`animalList.${statusKey}`) : animal.status || 'â€¢'}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{renderHealthColumnCell(animal, t)}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text whitespace-nowrap"><div>{formatLocalDate(animal.birthDate)}</div><div className="text-xs text-gray-400 dark:text-dark-text-muted">{ageStr}</div></td>
-                                                                        <td className="px-3 py-1.5">{activeLines.length > 0 ? (<div className="flex flex-wrap gap-1">{activeLines.map(l => (<span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>))}</div>) : <span className="text-gray-600 dark:text-dark-text">•</span>}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">{(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : '•'}</td>
+                                                                        <td className="px-3 py-1.5">{activeLines.length > 0 ? (<div className="flex flex-wrap gap-1">{activeLines.map(l => (<span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>))}</div>) : <span className="text-gray-600 dark:text-dark-text">â€¢</span>}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">{(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : 'â€¢'}</td>
                                                                         <td className="px-3 py-1.5 text-right">
                                                                             <button onClick={e => { e.stopPropagation(); removeAnimalFromCollection(animal.id_public, col.id); }} className="bg-white dark:bg-dark-card-bg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-full p-1.5 shadow-sm border border-gray-200 dark:border-dark-text-muted" title={t('collections.removeFromCollection')} aria-label={t('collections.removeFromCollection')}><X size={16} /></button>
                                                                         </td>
@@ -3870,7 +3870,7 @@ useEffect(() => {
                                                         <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
                                                             {uncategorized.map(animal => {
                                                                 const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
-                                                                const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || '•';
+                                                                const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || 'â€¢';
                                                                 const lifeStageKey = LIFE_STAGE_TRANSLATION_KEYS[animal.lifeStage];
                                                                 const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
                                                                 const assignedIds = animalBreedingLines[animal.id_public] || [];
@@ -3878,15 +3878,15 @@ useEffect(() => {
                                                                 return (
                                                                     <tr key={animal.id_public} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover cursor-pointer" onClick={() => onViewAnimal(animal)}>
                                                                         <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{animal.id_public}</div></div></div></td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || 'â€¢'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || 'N/A' : '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || '•'}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{statusKey ? t(`animalList.${statusKey}`) : animal.status || '•'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : 'â€¢'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || 'â€¢'}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{statusKey ? t(`animalList.${statusKey}`) : animal.status || 'â€¢'}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{renderHealthColumnCell(animal, t)}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text whitespace-nowrap"><div>{formatLocalDate(animal.birthDate)}</div><div className="text-xs text-gray-400 dark:text-dark-text-muted">{ageStr}</div></td>
-                                                                        <td className="px-3 py-1.5">{activeLines.length > 0 ? (<div className="flex flex-wrap gap-1">{activeLines.map(l => (<span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>))}</div>) : <span className="text-gray-600 dark:text-dark-text">•</span>}</td>
-                                                                        <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">{(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : '•'}</td>
+                                                                        <td className="px-3 py-1.5">{activeLines.length > 0 ? (<div className="flex flex-wrap gap-1">{activeLines.map(l => (<span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>))}</div>) : <span className="text-gray-600 dark:text-dark-text">â€¢</span>}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">{(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : 'â€¢'}</td>
                                                                         <td className="px-3 py-1.5 text-right"><div className="relative inline-block text-left"><button aria-label={t('collections.addToThisCollection')} onClick={e => { e.stopPropagation(); setAssigningCollectionAnimalId(prev => prev === animal.id_public ? null : animal.id_public); }} className="p-1 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Plus size={16} /></button>{assigningCollectionAnimalId === animal.id_public && (<div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-dark-card-bg ring-1 ring-black dark:ring-dark-text-muted ring-opacity-5 z-30" onClick={e => e.stopPropagation()}><div className="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu"><p className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary px-3 py-1">{t('collections.addToCollection')}</p>{userCollections.map(col => (<button key={col.id} onClick={() => { assignAnimalToCollection(animal.id_public, col.id); setAssigningCollectionAnimalId(null); }} className="w-full text-left text-xs px-3 py-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover flex items-center gap-1.5 text-gray-700 dark:text-dark-text">{React.createElement(getCollectionIcon(col.icon), { size: 11, style: { color: col.color || DEFAULT_COLLECTION_COLOR } })} {col.name}</button>))}</div></div>)}</div></td>
                                                                     </tr>
                                                                 );
@@ -4206,12 +4206,12 @@ useEffect(() => {
     };
 
     const ReproductiveAnimalBar = ({ animal, onViewAnimal, onTransfer, handleReproStatusUpdate }) => {
-        const matingDate = animal.matingDate ? formatDateShort(animal.matingDate) : '✗';
-        const dueDate = animal.dueDate ? formatDateShort(animal.dueDate) : '✗';
-        const birthDate = animal.birthDate ? formatDateShort(animal.birthDate) : '✗';
-        const weaningDate = animal.weaningDate ? formatDateShort(animal.weaningDate) : '✗';
+        const matingDate = animal.matingDate ? formatDateShort(animal.matingDate) : t('animalList.notAvailable');
+        const dueDate = animal.dueDate ? formatDateShort(animal.dueDate) : t('animalList.notAvailable');
+        const birthDate = animal.birthDate ? formatDateShort(animal.birthDate) : t('animalList.notAvailable');
+        const weaningDate = animal.weaningDate ? formatDateShort(animal.weaningDate) : t('animalList.notAvailable');
 
-        let dueOrBornDate = '✗';
+        let dueOrBornDate = t('animalList.notAvailable');
         if (animal.isPlannedMating || animal.isPregnant) {
             dueOrBornDate = dueDate;
         } else if (animal.isNursing) {
@@ -4435,9 +4435,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
                 {isQuarantine ? (
                     <>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary truncate"><span className="sm:hidden font-semibold">{t('health.typeReason')}: </span>{[quarantineTypeLabel, details.reason].filter(Boolean).join(' ✗ ') || '✗'}</div>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('health.mobileStart')} </span>{details.startDate ? formatDateShort(details.startDate) : '✗'}</div>
-                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('health.mobileEnd')} </span>{details.endDate ? formatDateShort(details.endDate) : '✗'}</div>
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary truncate"><span className="sm:hidden font-semibold">{t('health.typeReason')}: </span>{[quarantineTypeLabel, details.reason].filter(Boolean).join(' âœ— ') || t('animalList.notAvailable')}</div>
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('health.mobileStart')} </span>{details.startDate ? formatDateShort(details.startDate) : t('animalList.notAvailable')}</div>
+                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('health.mobileEnd')} </span>{details.endDate ? formatDateShort(details.endDate) : t('animalList.notAvailable')}</div>
                     </>
                 ) : (
                     <>
@@ -4445,7 +4445,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                             const reasons = [...new Set(meds.map(m => m.reason).filter(Boolean))];
                             if (reasons.length > 0) return reasons.join(', ');
                             if (conds.length > 0) return conds.map(c => c.condition || c.name).filter(Boolean).join(', ');
-                            return '✗';
+                            return t('animalList.notAvailable');
                         })()}</div>
                         <div className="sm:col-span-2 text-xs space-y-0.5">
                             <span className="sm:hidden font-semibold">{t('health.medications')}: </span>
@@ -4456,7 +4456,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 return (
                                     <div key={i} className="leading-tight">
                                         <span className="font-medium text-gray-700 dark:text-dark-text-secondary">{m.name || m.medication}</span>
-                                        <span className="text-blue-500 dark:text-blue-400"> {[m.dose, intervalLabel].filter(Boolean).join(' · ')}{nextLabel ? <span className="text-orange-500 dark:text-orange-400 ml-1">· {nextLabel}</span> : null}</span>
+                                        <span className="text-blue-500 dark:text-blue-400"> {[m.dose, intervalLabel].filter(Boolean).join(' Â· ')}{nextLabel ? <span className="text-orange-500 dark:text-orange-400 ml-1">Â· {nextLabel}</span> : null}</span>
                                     </div>
                                 );
                             }) : <span className="text-gray-400 dark:text-dark-text-muted">{t('health.noActiveMedications')}</span>}
@@ -4587,9 +4587,9 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : '✗'}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : t('animalList.notAvailable')}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : '✗'}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : t('animalList.notAvailable')}</div>
 
                 <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted truncate">{task.taskName}</div>
 
@@ -4614,7 +4614,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
         const due = isTaskDue(task);
         const freqLabel = task.frequencyDays
             ? getCareFrequencyLabel(task.frequencyDays)
-            : (task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : '✗');
+            : (task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : t('animalList.notAvailable'));
         return (
             <div className="grid grid-cols-1 sm:grid-cols-[repeat(6,minmax(0,1fr))_7.5rem_15rem] items-center gap-2 sm:gap-4 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border-b border-gray-100 dark:border-dark-text-muted sm:border sm:border-b sm:border-transparent sm:hover:border-gray-200 dark:sm:hover:border-dark-border">
                 <button
@@ -4642,7 +4642,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     {task.assignedSupplies?.length > 0 && (
                         <div className="mt-0.5 text-xs text-gray-600 dark:text-dark-text-secondary truncate" title={task.assignedSupplies.map(supply => supply.supplyName).filter(Boolean).join(', ')}>
                             {t('feedingCare.supplies')}: {task.assignedSupplies
-                                .map(supply => `${supply.quantity || 1}${supply.unit ? ` ${supply.unit}` : ''} × ${supply.supplyName || t('feedingCare.supply')}`)
+                                .map(supply => `${supply.quantity || 1}${supply.unit ? ` ${supply.unit}` : ''} Ã— ${supply.supplyName || t('feedingCare.supply')}`)
                                 .join(', ')}
                         </div>
                     )}
@@ -4666,7 +4666,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
     // per-animal schedule (the task itself has exactly one due date/one reminder).
     const GeneralTaskBar = ({ task, onEdit, onMarkDone, onSkip, onDelete }) => {
         const due = isTaskDue(task);
-        const freqLabel = task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : '✗';
+        const freqLabel = task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : t('animalList.notAvailable');
         const nextDueDate = getTaskNextDueDate(task);
         const assignedNames = (task.assignedAnimals || []).map(id => allAnimalsRaw.find(a => a.id_public === id)?.name || id);
         return (
@@ -4678,18 +4678,18 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{task.taskName}</div>
                         <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                            {getCareTaskTypeLabel(task.type)}{assignedNames.length > 0 ? ` · ${t('feedingCare.taskAnimalCount', { count: assignedNames.length })}` : ''}
+                            {getCareTaskTypeLabel(task.type)}{assignedNames.length > 0 ? ` Â· ${t('feedingCare.taskAnimalCount', { count: assignedNames.length })}` : ''}
                         </div>
                     </div>
                 </div>
 
                 <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.lastDone')}: </span>{task.lastDoneDate ? formatDateShort(task.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">{t('feedingCare.never')}</span>}</div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.nextDue')}: </span>{nextDueDate ? formatDateShort(nextDueDate) : '✗'}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.nextDue')}: </span>{nextDueDate ? formatDateShort(nextDueDate) : t('animalList.notAvailable')}</div>
 
                 <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{freqLabel}</div>
 
-                <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted truncate">{task.notes || '✗'}</div>
+                <div className="sm:col-span-2 text-xs text-gray-400 dark:text-dark-text-muted truncate">{task.notes || t('animalList.notAvailable')}</div>
 
                 <div className="text-center">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap inline-block ${due ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>{due ? t('feedingCare.dueOverdue') : t('feedingCare.upToDate')}</span>
@@ -5657,7 +5657,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                     <option value="">{t('feedingCare.noFoodSelected')}</option>
                                     {supplies.filter(s => s.category === 'Food').map(s => (
                                         <option key={s._id} value={s._id}>
-                                            {s.name}{s.feederType ? ` (${s.feederType}${s.feederSize ? ` · ${s.feederSize}` : ''})` : ''}{s.currentStock != null ? ` · ${s.currentStock} ${s.unit || t('feedingCare.inStock')}` : ''}
+                                            {s.name}{s.feederType ? ` (${s.feederType}${s.feederSize ? ` Â· ${s.feederSize}` : ''})` : ''}{s.currentStock != null ? ` Â· ${s.currentStock} ${s.unit || t('feedingCare.inStock')}` : ''}
                                         </option>
                                     ))}
                                     {supplies.filter(s => s.category === 'Food').length === 0 && (
@@ -5787,7 +5787,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate">{enc.name}</p>
                                     <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                        {enc.enclosureType || t('enclosures.title')} • {t('collections.animalCount', { count: occupants.length })}{capacity > 0 ? ` / ${capacity}` : ''}
+                                        {enc.enclosureType || t('enclosures.title')} â€¢ {t('collections.animalCount', { count: occupants.length })}{capacity > 0 ? ` / ${capacity}` : ''}
                                     </p>
                                 </div>
                                 {/* Opens the same EnclosureDetailModal the Full enclosure view uses, which is
@@ -6468,7 +6468,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             onViewAnimal(animal);
         } else {
             // Fallback for animals not in the current list (e.g., transferred)
-            showModalMessageRef.current('Info', 'Navigating to animal...');
+            showModalMessageRef.current(t('animalList.info'), t('animalList.navigatingToAnimal'));
             navigate(`/animals/${animalId}`);
         }
     }, [allAnimalsRaw, onViewAnimal, navigate, showModalMessageRef]);
@@ -6667,7 +6667,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 <PlusCircle size={14} className="sm:w-4 sm:h-4" /> <span>{t('animalList.bulkAdd')}</span>
                             </button>
                         )}
-                        {/* Mobile Add Animal button — icon-only on mobile, hidden on sm+ */}
+                        {/* Mobile Add Animal button â€” icon-only on mobile, hidden on sm+ */}
                         {isListLikeView && !showArchiveScreen && (
                         <button
                             onClick={() => navigate('/select-species')}
@@ -7095,7 +7095,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                 return displayedAnimalsForList.map(animal => {
                                     const birthDateObj = animal.birthDate ? new Date(animal.birthDate) : null;
                                     const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
-                                    const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || '✗';
+                                    const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || t('animalList.notAvailable');
                                     const assignedIds = animalBreedingLines[animal.id_public] || [];
                                     const activeLines = sortLinesGradientFirst(hideRedundantLegacyLines(breedingLineDefs.filter(l => assignedIds.includes(l.id) && l.name && l.enabled !== false)));
 
@@ -7129,11 +7129,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                 </div>
                                             </td>
                                         )}
-                                        {listViewColumns.species && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text">{getSpeciesLatinName(animal.species)}</div>}</td>}
+                                        {listViewColumns.species && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || 'â€¢'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text">{getSpeciesLatinName(animal.species)}</div>}</td>}
                                         {listViewColumns.variety && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>}
-                                        {listViewColumns.enclosure && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || 'N/A' : '•'}</td>}
-                                        {listViewColumns.lifeStage && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage ? getLifeStageDisplayName(animal.lifeStage, t) : '•'}</td>}
-                                        {listViewColumns.status && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{animal.status ? t(`animalList.${STATUS_TRANSLATION_KEYS[animal.status] || animal.status}`, { defaultValue: animal.status }) : '•'}</td>}
+                                        {listViewColumns.enclosure && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : 'â€¢'}</td>}
+                                        {listViewColumns.lifeStage && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage ? getLifeStageDisplayName(animal.lifeStage, t) : 'â€¢'}</td>}
+                                        {listViewColumns.status && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text text-xs">{animal.status ? t(`animalList.${STATUS_TRANSLATION_KEYS[animal.status] || animal.status}`, { defaultValue: animal.status }) : 'â€¢'}</td>}
                                         {listViewColumns.health && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text-secondary text-xs">{renderHealthColumnCell(animal, t)}</td>}
                                         {listViewColumns.birthdateAge && (
                                             <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text whitespace-nowrap">
@@ -7149,12 +7149,12 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                                                             <span key={l.id} title={l.name} style={breedingLineTextStyle(l.color)} className="text-lg leading-none">{breedingLineGlyph(l.color)}</span>
                                                         ))}
                                                     </div>
-                                                ) : '•'}
+                                                ) : 'â€¢'}
                                             </td>
                                         )}
                                         {listViewColumns.tags && (
                                             <td className="px-3 py-1.5 text-gray-500 dark:text-dark-text">
-                                                {(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : '•'}
+                                                {(animal.tags && animal.tags.length > 0) ? animal.tags.join(', ') : 'â€¢'}
                                             </td>
                                         )}
                                         <td className="px-3 py-1.5 text-right">
@@ -7463,3 +7463,5 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 };
 
 export default AnimalList;
+
+

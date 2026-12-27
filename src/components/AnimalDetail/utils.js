@@ -53,6 +53,15 @@ const RELATIONSHIP_TRANSLATION_KEYS = {
     'Paternal Great-Grandparent': 'paternalGreatGrandparent',
     'Maternal Great-Grandparent': 'maternalGreatGrandparent',
     Cousin: 'cousin',
+    Uncle: 'uncle',
+    Aunt: 'aunt',
+    'Aunt / Uncle': 'auntUncle',
+    Grandfather: 'grandfather',
+    Grandmother: 'grandmother',
+    Grandparent: 'grandparent',
+    'Great-Grandfather': 'greatGrandfather',
+    'Great-Grandmother': 'greatGrandmother',
+    'Great-Grandparent': 'greatGrandparent',
 };
 
 export const getLocalizedLifeStage = (lifeStage, t) => {
