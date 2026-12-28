@@ -3687,7 +3687,7 @@ useEffect(() => {
                 {loading && allOwnedAnimals.length === 0 && (
                     <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
                         <Loader2 size={24} className="animate-spin mx-auto mb-2" />
-                        Loading animalsâ€¦
+                        Loading animals
                     </div>
                 )}
 

@@ -297,6 +297,7 @@ const PublicProfilePage = ({ onOpenMessages }) => {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
+    const { t } = useTranslation();
 
     // Public profiles are routinely landed on directly (shared links, QR codes, deep links)
     // with no prior in-app history entry, so a plain navigate(-1) either no-ops or exits to
