@@ -397,71 +397,144 @@ const toggleProject = (project) => {
         }
     };
 
-    return (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-[100]">
-            <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] flex flex-col">
-                <div className="flex justify-between items-center border-b pb-3 mb-4">
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text">{title} Selector</h3>
-                    <button type="button" onClick={onClose} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text"><X size={24} /></button>
-                </div>
-                <div className="mb-3">
-                    <div className="flex items-center space-x-2 mb-2">
-                        <span className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">{t('animals.form.searchScope')}</span>
-                        {['local', 'global', 'both'].map(s => (
-                            <button key={s} type="button" onClick={() => setScope(s)}
-                                className={`px-3 py-1.5 text-sm font-semibold rounded-lg transition duration-150 ${scope === s ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}>
-                                {s.charAt(0).toUpperCase() + s.slice(1)}
-                            </button>
-                        ))}
-                    </div>
-                    <div className="flex space-x-2">
-                        <input
-                            type="text"
-                            placeholder={t('animals.form.searchByNameOrId')}
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="flex-grow p-2 border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
-                        />
-                    </div>
+    
+return (
+    <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-[100]">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] flex flex-col">
+
+            {/* Header */}
+            <div className="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text">
+                    {title} Selector
+                </h3>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="text-gray-500 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text"
+                >
+                    <X size={24} />
+                </button>
+            </div>
+
+            {/* Search controls */}
+            <div className="mb-3">
+
+                {/* Search scope */}
+                <div className="flex items-center space-x-2 mb-2 flex-wrap">
+                    <span className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">
+                        {t('animals.form.searchScope')}
+                    </span>
+
+                    {['local', 'global', 'both'].map(s => (
                         <button
+                            key={s}
                             type="button"
-                            onClick={handleSearch}
-                            disabled={loadingLocal || loadingGlobal || !searchTerm.trim()}
-                            className="bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold py-2 px-4 rounded-lg transition flex items-center disabled:opacity-50"
+                            onClick={() => setScope(s)}
+                            className={`px-3 py-1.5 text-sm font-semibold rounded-lg transition duration-150 ${
+                                scope === s
+                                    ? 'bg-primary dark:bg-dark-primary text-black'
+                                    : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'
+                            }`}
                         >
-                            {loadingLocal || loadingGlobal ? <Loader2 className="animate-spin" size={20} /> : <Search size={20} />}
+                            {s.charAt(0).toUpperCase() + s.slice(1)}
                         </button>
-                    </div>
+                    ))}
                 </div>
-                <div className="flex-grow overflow-y-auto space-y-4">
-                    {loadingLocal ? <LoadingSpinner message={t('searchModals.searchingYours')} /> : localAnimals.length > 0 && (
-                        <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
-                            <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">{t("animals.form.yourAnimals")} ({localAnimals.length})</h4>
-                            {localAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={false} />)}
-                        </div>
-                    )}
-                    {loadingGlobal ? <LoadingSpinner message={t('searchModals.searchingGlobal')} /> : globalAnimals.length > 0 && (
-                        <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
-                            <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">{t("animals.form.globalAnimals")} ({globalAnimals.length})</h4>
-                            {globalAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={true} />)}
-                        </div>
-                    )}
-                    {hasSearched && !loadingLocal && !loadingGlobal && localAnimals.length === 0 && globalAnimals.length === 0 && (
-                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-4">{t('animals.form.noAnimalsFound')}</p>
-                    )}
-                </div>
-                <div className="mt-4 pt-4 border-t">
+
+                {/* Search input and button */}
+                <div className="flex items-center gap-2">
+                    <input
+                        type="text"
+                        placeholder={t('animals.form.searchByNameOrId')}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSearch();
+                        }}
+                        className="flex-grow min-w-0 p-2 border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
+                    />
+
                     <button
                         type="button"
-                        onClick={() => onSelect(null)}
-                        className="w-full text-sm text-gray-500 dark:text-dark-text-muted hover:text-red-500 transition"
+                        onClick={handleSearch}
+                        disabled={loadingLocal || loadingGlobal || !searchTerm.trim()}
+                        className="shrink-0 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black font-semibold py-2 px-4 rounded-lg transition flex items-center justify-center disabled:opacity-50"
                     >
-                        {t('animals.form.clearSelection')}
+                        {loadingLocal || loadingGlobal
+                            ? <Loader2 className="animate-spin" size={20} />
+                            : <Search size={20} />
+                        }
                     </button>
                 </div>
             </div>
-    );
+
+            {/* Search results */}
+            <div className="flex-grow overflow-y-auto space-y-4">
+
+                {loadingLocal ? (
+                    <LoadingSpinner message={t('searchModals.searchingYours')} />
+                ) : localAnimals.length > 0 && (
+                    <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
+                        <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">
+                            {t("animals.form.yourAnimals")} ({localAnimals.length})
+                        </h4>
+
+                        {localAnimals.map(animal => (
+                            <SearchResultItem
+                                key={animal.id_public}
+                                animal={animal}
+                                isGlobal={false}
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {loadingGlobal ? (
+                    <LoadingSpinner message={t('searchModals.searchingGlobal')} />
+                ) : globalAnimals.length > 0 && (
+                    <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
+                        <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">
+                            {t("animals.form.globalAnimals")} ({globalAnimals.length})
+                        </h4>
+
+                        {globalAnimals.map(animal => (
+                            <SearchResultItem
+                                key={animal.id_public}
+                                animal={animal}
+                                isGlobal={true}
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {/* No results */}
+                {hasSearched &&
+                    !loadingLocal &&
+                    !loadingGlobal &&
+                    localAnimals.length === 0 &&
+                    globalAnimals.length === 0 && (
+                        <p className="text-center text-gray-500 dark:text-dark-text-muted py-4">
+                            {t('animals.form.noAnimalsFound')}
+                        </p>
+                    )}
+            </div>
+
+            {/* Footer */}
+            <div className="mt-4 pt-4 border-t">
+                <button
+                    type="button"
+                    onClick={() => onSelect(null)}
+                    className="w-full text-sm text-gray-500 dark:text-dark-text-muted hover:text-red-500 transition"
+                >
+                    {t('animals.form.clearSelection')}
+                </button>
+            </div>
+
+        </div>
+    </div>
+);
 };
+
 
 // Image Editor Modal with Rotate, Crop, Compress, Validate
 const ImageEditorModal = ({ files, onComplete, onCancel }) => {
