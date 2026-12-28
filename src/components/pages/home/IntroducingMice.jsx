@@ -9,7 +9,7 @@ export default function IntroducingMice() {
 
   const stages = [
     {
-      number: '01', title: 'What You Need', image: '/introducing-mice-preparation.jpg', imageAlt: 'Supplies prepared for introducing mice',
+      number: '01', title: 'What You Need', image: '/images/introducing-mice-preparation.jpg', imageAlt: 'Supplies prepared for introducing mice',
       summary: 'Prepare a suitable neutral enclosure and all the supplies before bringing the mice together. Having everything ready means you can focus on observing them throughout the introduction.',
       content: <>
         <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">Neutral enclosure</h3>
@@ -32,7 +32,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '02', title: 'Step 1 – The Neutral Enclosure', image: '/introducing-mice-step-1.jpg', imageAlt: 'A clean neutral enclosure prepared for a mouse introduction',
+      number: '02', title: 'Step 1 – The Neutral Enclosure', image: '/images/introducing-mice-step-1.jpg', imageAlt: 'A clean neutral enclosure prepared for a mouse introduction',
       summary: 'Start with the clean neutral enclosure, fresh bedding and scattered food. Keep the enclosure completely bare of furnishings and wait for 24 uninterrupted hours of stability.',
       content: <>
         <p className="mb-4">Start by placing all mice together in the clean, neutral enclosure with fresh bedding and scattered food. Introductions should begin early in the morning.</p>
@@ -63,7 +63,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '03', title: 'Step 2 – The Open Item', image: '/introducing-mice-step-2.jpg', imageAlt: 'An open-ended branch or ladder used as mouse enclosure furnishing',
+      number: '03', title: 'Step 2 – The Open Item', image: '/images/introducing-mice-step-2.jpg', imageAlt: 'An open-ended branch or ladder used as mouse enclosure furnishing',
       summary: 'After 24 uninterrupted hours of stability, add one open item, such as a ladder or branch. The 24-hour stability period starts again.',
       content: <>
         <p className="mb-4">Once the mice have been stable for an uninterrupted 24 hours in the neutral enclosure, add <strong>ONE open-ended item</strong>, such as a ladder or branch. Do not add any other furnishings yet.</p>
@@ -77,7 +77,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '04', title: 'Step 3 – The Multiple-Opening Item', image: '/introducing-mice-step-3.jpg', imageAlt: 'A mouse house or tunnel with multiple openings',
+      number: '04', title: 'Step 3 – The Multiple-Opening Item', image: '/images/introducing-mice-step-3.jpg', imageAlt: 'A mouse house or tunnel with multiple openings',
       summary: 'After another 24 uninterrupted hours of stability, add one item with multiple openings, such as a house or tunnel with more than one entrance and exit.',
       content: <>
         <p className="mb-4">Once the mice have been stable for an uninterrupted 24 hours with the first furnishing, add <strong>ONE item with multiple openings</strong>, such as a house or tunnel with more than one entrance and exit.</p>
@@ -89,7 +89,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '05', title: 'Step 4 – The Single-Opening Item', image: '/introducing-mice-step-4.jpg', imageAlt: 'A small mouse hide with one entrance',
+      number: '05', title: 'Step 4 – The Single-Opening Item', image: '/images/introducing-mice-step-4.jpg', imageAlt: 'A small mouse hide with one entrance',
       summary: 'After another 24 uninterrupted hours of stability, add one item with a single opening, such as a small hide or house.',
       content: <>
         <p className="mb-4">Once the mice have been stable for an uninterrupted 24 hours with the previous furnishings, add <strong>ONE item with a single opening</strong>, such as a small hide or house with only one entrance.</p>
@@ -106,7 +106,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '06', title: 'Step 5 – The Permanent Enclosure', image: '/introducing-mice-step-5.jpg', imageAlt: 'A permanent enclosure prepared for a group of mice',
+      number: '06', title: 'Step 5 – The Permanent Enclosure', image: '/images/introducing-mice-step-5.jpg', imageAlt: 'A permanent enclosure prepared for a group of mice',
       summary: 'Once the mice have completed the previous stages, move them into their permanent enclosure with the introduction bedding and repeat the same four stages from the beginning.',
       content: <>
         <p className="mb-4">Once the mice have successfully completed the previous steps, move them into their permanent enclosure. Transfer the bedding from the introduction enclosure into their permanent home. This helps preserve the familiar group scent rather than introducing an entirely new-smelling environment all at once.</p>
@@ -118,7 +118,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '07', title: 'After the Introduction', image: '/introducing-mice-aftercare.jpg', imageAlt: 'A fully furnished and enriched mouse enclosure',
+      number: '07', title: 'After the Introduction', image: '/images/introducing-mice-aftercare.jpg', imageAlt: 'A fully furnished and enriched mouse enclosure',
       summary: 'After completing all four stages in the permanent enclosure, gradually add the remaining furnishings and enrichment. Let the group settle into its complete environment before the first clean.',
       content: <>
         <p className="mb-4">Once the mice have successfully completed all four stages in their permanent enclosure, the structured introduction is considered complete. You can now gradually add the remaining furnishings and enrichment items.</p>
