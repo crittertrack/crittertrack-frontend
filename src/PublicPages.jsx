@@ -99,10 +99,42 @@ const PublicAnimalPage = () => {
     const [isPrivate, setIsPrivate] = useState(false);
     const [showImageModal, setShowImageModal] = useState(false);
     const [enlargedImageUrl, setEnlargedImageUrl] = useState(null);
+    const [userProfile, setUserProfile] = useState(null);
 
     // Check if user is in moderator mode
     const authToken = localStorage.getItem('authToken');
     const inModeratorMode = localStorage.getItem('moderationAuthenticated') === 'true';
+
+    // Load the authenticated user's profile for ViewAnimalModalV2.
+    // Public visitors simply keep userProfile as null.
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchUserProfile = async () => {
+            if (!authToken) {
+                setUserProfile(null);
+                return;
+            }
+
+            try {
+                const response = await apiClient.get('/users/profile');
+                if (!cancelled) {
+                    setUserProfile(response.data || null);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    console.error('Error fetching current user profile:', error);
+                    setUserProfile(null);
+                }
+            }
+        };
+
+        fetchUserProfile();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [authToken]);
 
     // Determine where to go back to
     const handleGoBack = () => {
@@ -178,7 +210,7 @@ const PublicAnimalPage = () => {
             }
         };
         fetchAnimal();
-    }, [animalId]);
+    }, [animalId, authToken]);
 
     if (loading) {
         return (
