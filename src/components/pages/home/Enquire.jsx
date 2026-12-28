@@ -161,7 +161,7 @@ export default function Enquire() {
       !formData.contactPreference ||
       !formData.enquiryPurpose
     ) {
-      setErrorMessage('Please fill in all required fields.');
+      setErrorMessage(t('homePages.enquire.errorRequiredFields'));
       setSubmitStatus('error');
       return;
     }
@@ -171,7 +171,7 @@ export default function Enquire() {
       !formData.policyAgreements.adoptionPolicies ||
       !formData.policyAgreements.notConfirmedReservation
     ) {
-      setErrorMessage('Please agree to all policy acknowledgements.');
+      setErrorMessage(t('homePages.enquire.errorPolicyAgreements'));
       setSubmitStatus('error');
       return;
     }
@@ -212,7 +212,7 @@ export default function Enquire() {
       setSubmitStatus('error');
       setErrorMessage(
         err?.response?.data?.message ||
-          'Something went wrong while sending your enquiry. Please try again later.'
+          t('homePages.enquire.errorSending')
       );
     } finally {
       setSubmitting(false);
@@ -247,17 +247,16 @@ export default function Enquire() {
           <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8 text-center">
             <CheckCircle size={48} className="mx-auto text-green-500 mb-4" />
             <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-2">
-              Enquiry sent
+              {t('homePages.enquire.title')}
             </h1>
             <p className="text-gray-600 dark:text-dark-text-secondary mb-6">
-              Thank you for your interest! Your enquiry has been sent and I will get
-              back to you as soon as possible.
+              {t('homePages.enquire.successMessage')}
             </p>
             <NavLink
               to="/"
               className="inline-flex items-center gap-1 px-4 py-2 bg-primary text-gray-900 font-semibold rounded-lg hover:bg-primary/90 transition"
             >
-              <ArrowLeft size={14} /> Back to home
+              <ArrowLeft size={14} /> {t('homePages.enquire.backToHome')}
             </NavLink>
           </div>
         </div>
@@ -282,11 +281,10 @@ export default function Enquire() {
           {/* Page introduction */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-3">
-              Show interest
+              {t('homePages.enquire.title')}
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              Interested in one of our mice? Fill out the form below and we'll get back
-              to you to discuss the ins and outs of welcoming them in your home.
+              {t('homePages.enquire.subtitle')}
             </p>
           </div>
 
@@ -310,7 +308,7 @@ export default function Enquire() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-1.5">
-                    Enquiry about
+                    {t('homePages.enquire.enquiryAbout')}
                   </p>
                   <div className="flex items-center gap-1.5 mb-1">
                     {normalizeGender(animal.gender) && (
@@ -342,7 +340,7 @@ export default function Enquire() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 sm:gap-x-3 gap-y-1.5">
                     <div className="min-w-0">
                       <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
-                        Sex
+                        {t('homePages.enquire.sex')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text capitalize">
                         {animal.gender || animal.sex || '—'}
@@ -350,7 +348,7 @@ export default function Enquire() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
-                        Age
+                        {t('homePages.enquire.age')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
                         {animalAgeLabel}
@@ -358,7 +356,7 @@ export default function Enquire() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
-                        Placement
+                        {t('homePages.enquire.placement')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
                         {placement || 'Not specified'}
@@ -366,7 +364,7 @@ export default function Enquire() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
-                        Price
+                        {t('homePages.enquire.price')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
                         {formatPrice(
@@ -379,7 +377,7 @@ export default function Enquire() {
                   {movingDate && (
                     <div className="mt-2 sm:mt-3">
                       <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
-                        Expected to move
+                        {t('homePages.enquire.expectedToMove')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
                         {formatDateShort(movingDate)}
@@ -393,7 +391,7 @@ export default function Enquire() {
             {/* Name */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Your name <span className="text-red-500">*</span>
+                {t('homePages.enquire.yourName')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -409,7 +407,7 @@ export default function Enquire() {
             {/* Email */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Email address <span className="text-red-500">*</span>
+                {t('homePages.enquire.emailAddress')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="email"
@@ -425,7 +423,7 @@ export default function Enquire() {
             {/* Phone */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Phone number <span className="text-red-500">*</span>
+                {t('homePages.enquire.phoneNumber')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="tel"
@@ -441,7 +439,7 @@ export default function Enquire() {
             {/* Contact preference */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Contact preference <span className="text-red-500">*</span>
+                {t('homePages.enquire.contactPreference')} <span className="text-red-500">*</span>
               </label>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
@@ -453,7 +451,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
                     className="primary-radio"
                   />
-                  WhatsApp (preferred by me)
+                  {t('homePages.enquire.contactPrefWhatsApp')}
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -464,7 +462,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
                     className="primary-radio"
                   />
-                  Email only – I absolutely do not want to be contacted through WhatsApp
+                  {t('homePages.enquire.contactPrefEmail')}
                 </label>
               </div>
             </div>
@@ -472,7 +470,7 @@ export default function Enquire() {
             {/* Enquiry purpose */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Are you enquiring for pets or breeding? <span className="text-red-500">*</span>
+                {t('homePages.enquire.enquiryPurpose')} <span className="text-red-500">*</span>
               </label>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
@@ -484,7 +482,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, enquiryPurpose: e.target.value }))}
                     className="primary-radio"
                   />
-                  Pets – I want to buy mice as pets
+                  {t('homePages.enquire.purposePets')}
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -495,7 +493,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, enquiryPurpose: e.target.value }))}
                     className="primary-radio"
                   />
-                  Breeding – I want to breed with them
+                  {t('homePages.enquire.purposeBreeding')}
                 </label>
               </div>
             </div>
@@ -503,7 +501,7 @@ export default function Enquire() {
             {/* Housing & existing mice */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Type/size of enclosure <span className="text-red-500">*</span>
+                {t('homePages.enquire.enclosureType')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -518,7 +516,7 @@ export default function Enquire() {
 
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Do you already have mice? <span className="text-red-500">*</span>
+                {t('homePages.enquire.existingMice')} <span className="text-red-500">*</span>
               </label>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
@@ -530,7 +528,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, hasExistingMice: e.target.value }))}
                     className="primary-radio"
                   />
-                  Yes
+                  {t('homePages.enquire.yes')}
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -541,7 +539,7 @@ export default function Enquire() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, hasExistingMice: e.target.value }))}
                     className="primary-radio"
                   />
-                  No
+                  {t('homePages.enquire.no')}
                 </label>
               </div>
             </div>
@@ -549,7 +547,7 @@ export default function Enquire() {
             {formData.hasExistingMice === 'yes' && (
               <div className="mb-4">
                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                  Number of existing mice <span className="text-red-500">*</span>
+                  {t('homePages.enquire.existingMice')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -567,7 +565,7 @@ export default function Enquire() {
             {/* Policy acknowledgements */}
             <div className="mb-4">
               <p className="text-sm font-medium text-gray-700 dark:text-dark-text mb-2">
-                Acknowledgements & Information
+                {t('homePages.enquire.acknowledgementsHeading')}
               </p>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
@@ -585,7 +583,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read the Adoption Process
+                  {t('homePages.enquire.adoptionProcessRead')}
                   <a
                     href="/adoption-process"
                     target="_blank"
@@ -611,7 +609,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read the Introducing Mice page (if applicable)
+                  {t('homePages.enquire.introducingMiceRead')}
                   <a
                     href="/introducing-mice"
                     target="_blank"
@@ -637,7 +635,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read and agree with the Keeping & care guidelines <span className="text-red-500">*</span>
+                  {t('homePages.enquire.keepingCareAgree')} <span className="text-red-500">*</span>
                   <a
                     href="/care-guidelines"
                     target="_blank"
@@ -663,7 +661,7 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I have read and agree to the Adoption policies <span className="text-red-500">*</span>
+                  {t('homePages.enquire.adoptionPoliciesAgree')} <span className="text-red-500">*</span>
                   <a
                     href="/adoption-policies"
                     target="_blank"
@@ -689,18 +687,18 @@ export default function Enquire() {
                     }
                     className="checkbox"
                   />
-                  I understand that submitting this enquiry does not constitute a confirmed reservation <span className="text-red-500">*</span>
+                  {t('homePages.enquire.notConfirmedReservation')} <span className="text-red-500">*</span>
                 </label>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                The submit button will remain disabled until required fields are completed and required acknowledgements are checked.
+                {t('homePages.enquire.disabledNotice')}
               </p>
             </div>
 
             {/* Message */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                Your message <span className="text-gray-400">(optional)</span>
+                {t('homePages.enquire.messageLabel')} <span className="text-gray-400">(optional)</span>
               </label>
               <textarea
                 name="message"
@@ -724,7 +722,7 @@ export default function Enquire() {
                 disabled={submitting}
                 className="flex-1 sm:flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary font-semibold py-3 px-4 hover:bg-gray-100 dark:hover:bg-dark-surface-disabled transition whitespace-nowrap"
               >
-                Reset Form
+                {t('homePages.enquire.resetForm')}
               </button>
               <button
                 type="submit"
@@ -734,11 +732,11 @@ export default function Enquire() {
                 {submitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin mr-2" />
-                    Sending…
+                    {t('homePages.enquire.sending')}
                   </>
                 ) : (
                   <>
-                    Send Form
+                    {t('homePages.enquire.sendForm')}
                   </>
                 )}
               </button>
@@ -750,9 +748,7 @@ export default function Enquire() {
         <div className="mt-8 rounded-xl bg-gray-50 dark:bg-dark-surface p-4 flex gap-3">
           <AlertCircle size={18} className="shrink-0 text-gray-400 mt-0.5" />
           <p className="text-sm text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-            Sending an enquiry is the first step in the adoption process. It does not
-            automatically reserve an animal. All adoptions are discussed and confirmed
-            individually.
+            {t('homePages.enquire.footerNote')}
           </p>
         </div>
       </div>

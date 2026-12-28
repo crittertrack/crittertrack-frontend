@@ -462,11 +462,10 @@ export default function CareGuidelines() {
 
           <header className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-3">
-              Keeping & Care Guidelines
+              {t('homePages.careGuidelines.title')}
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              These guidelines explain the housing, care and general living
-              conditions I recommend. Please read through them before bringing your new companions home.
+              {t('homePages.careGuidelines.subtitle')}
             </p>
           </header>
 

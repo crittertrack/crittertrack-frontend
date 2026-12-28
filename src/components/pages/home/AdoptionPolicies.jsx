@@ -323,12 +323,10 @@ content: (
 
           <header className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-3">
-              Adoption Policy
+              {t('homePages.adoptionPolicies.title')}
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              By submitting a reservation or purchasing mice from Mousery
-              Morningstar, you confirm that you have read, understood and agree
-              to the following terms and conditions.
+              {t('homePages.adoptionPolicies.subtitle')}
             </p>
           </header>
 

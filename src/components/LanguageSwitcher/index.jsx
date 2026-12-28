@@ -8,7 +8,7 @@ import { SUPPORTED_LANGUAGES } from '../../i18n';
 //  - compact (compact=true): a single icon button + dropdown, matching ThemeToggle /
 //    LiteModeToggle so it slots into the app header banner.
 // Relies on `flag-icons` CSS being imported globally (app.jsx already imports it).
-const LanguageSwitcher = ({ className = '', compact = false }) => {
+const LanguageSwitcher = ({ className = '', compact = false, align = 'right' }) => {
     const { i18n, t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
@@ -40,7 +40,7 @@ const LanguageSwitcher = ({ className = '', compact = false }) => {
                 </button>
 
                 {isOpen && (
-                    <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg shadow-lg z-50">
+                    <div className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} mt-2 w-40 bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text-muted rounded-lg shadow-lg z-50`}>
                         {SUPPORTED_LANGUAGES.map(({ code, label, flag }) => {
                             const isSelected = current === code;
                             return (

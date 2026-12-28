@@ -423,30 +423,6 @@ const toggleProject = (project) => {
                             className="flex-grow p-2 border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                         />
                     </div>
-                    <div className="mt-4">
-                        
-                      {/* Project selection: plain checkmarks */}
-                      <div className="flex flex-wrap gap-4">
-                        <label className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={selectedProjects.includes('Merle')}
-                            onChange={() => toggleProject('Merle')}
-                            className="form-checkbox h-4 w-4 text-primary rounded"
-                          />
-                          <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{t("animals.form.merle")}</span>
-                        </label>
-                        <label className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={selectedProjects.includes('Red & Rosette')}
-                            onChange={() => toggleProject('Red & Rosette')}
-                            className="form-checkbox h-4 w-4 text-primary rounded"
-                          />
-                          <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{t("animals.form.redRosette")}</span>
-                        </label>
-                      </div>
-                    </div>
                         <button
                             type="button"
                             onClick={handleSearch}
