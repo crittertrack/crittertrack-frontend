@@ -45,44 +45,44 @@ const BEHAVIOR_DROPDOWN_FIELDS = ['behavioralTemperament', 'confidence', 'handli
 // Options for the confidence field
 const CONFIDENCE_OPTIONS = [
     { value: '', label: '' },
-    { value: 'Very confident', label: 'Very confident' },
-    { value: 'Somewhat confident', label: 'Somewhat confident' },
-    { value: 'Average', label: 'Average' },
-    { value: 'Somewhat timid', label: 'Somewhat timid' },
-    { value: 'Very timid', label: 'Very timid' },
+    { value: 'Very confident', label: 'animalFormOptions.veryConfident' },
+    { value: 'Somewhat confident', label: 'animalFormOptions.somewhatConfident' },
+    { value: 'Average', label: 'animalFormOptions.average' },
+    { value: 'Somewhat timid', label: 'animalFormOptions.somewhatTimid' },
+    { value: 'Very timid', label: 'animalFormOptions.veryTimid' },
 ];
 
 // Options for the handling field
 const HANDLING_OPTIONS = [
     { value: '', label: '' },
-    { value: 'Easy to handle', label: 'Easy to handle' },
-    { value: 'Requires patience', label: 'Requires patience' },
-    { value: 'Needs gloves', label: 'Needs gloves' },
-    { value: 'Not for beginners', label: 'Not for beginners' },
-    { value: 'Very interactive', label: 'Very interactive' },
+    { value: 'Easy to handle', label: 'animalFormOptions.easyToHandle' },
+    { value: 'Requires patience', label: 'animalFormOptions.requiresPatience' },
+    { value: 'Needs gloves', label: 'animalFormOptions.needsGloves' },
+    { value: 'Not for beginners', label: 'animalFormOptions.notForBeginners' },
+    { value: 'Very interactive', label: 'animalFormOptions.veryInteractive' },
 ];
 
 // Options for the behavioralTemperament field
 const BEHAVIORAL_TEMPERAMENT_OPTIONS = [
     { value: '', label: '' },
-    { value: 'Friendly', label: 'Friendly' },
-    { value: 'Playful', label: 'Playful' },
-    { value: 'Docile', label: 'Docile' },
-    { value: 'Aggressive', label: 'Aggressive' },
-    { value: 'Skittish', label: 'Skittish' },
-    { value: 'Bold', label: 'Bold' },
-    { value: 'Shy', label: 'Shy' },
+    { value: 'Friendly', label: 'animalFormOptions.friendly' },
+    { value: 'Playful', label: 'animalFormOptions.playful' },
+    { value: 'Docile', label: 'animalFormOptions.docile' },
+    { value: 'Aggressive', label: 'animalFormOptions.aggressive' },
+    { value: 'Skittish', label: 'animalFormOptions.skittish' },
+    { value: 'Bold', label: 'animalFormOptions.bold' },
+    { value: 'Shy', label: 'animalFormOptions.shy' },
 ];
 
 // Options for the activity level field
 const ACTIVITY_LEVEL_OPTIONS = [
     { value: '', label: '' },
-    { value: 'Very active', label: 'Very active' },
-    { value: 'High activity', label: 'High activity' },
-    { value: 'Moderate activity', label: 'Moderate activity' },
-    { value: 'Low activity', label: 'Low activity' },
-    { value: 'Very playful', label: 'Very playful' },
-    { value: 'Calm and relaxed', label: 'Calm and relaxed' },
+    { value: 'Very active', label: 'animalFormOptions.veryActive' },
+    { value: 'High activity', label: 'animalFormOptions.highActivity' },
+    { value: 'Moderate activity', label: 'animalFormOptions.moderateActivity' },
+    { value: 'Low activity', label: 'animalFormOptions.lowActivity' },
+    { value: 'Very playful', label: 'animalFormOptions.veryPlayful' },
+    { value: 'Calm and relaxed', label: 'animalFormOptions.calmAndRelaxed' },
 ];
 
 // Tabs that are always shown and can never be hidden via the Customize tab.
@@ -182,7 +182,7 @@ const getSpeciesCategory = (species) => {
     return 'Other';
 };
 
-const LoadingSpinner = ({ message = 'Loading...' }) => (
+const LoadingSpinner = ({ message = i18n.t('common.loading') }) => (
     <div className="flex items-center justify-center p-8">
         <Loader2 className="animate-spin text-primary-dark mr-2" size={24} />
         <span className="text-gray-600 dark:text-dark-text-secondary">{message}</span>
@@ -458,13 +458,13 @@ const toggleProject = (project) => {
                     </div>
                 </div>
                 <div className="flex-grow overflow-y-auto space-y-4">
-                    {loadingLocal ? <LoadingSpinner message="Searching your animals..." /> : localAnimals.length > 0 && (
+                    {loadingLocal ? <LoadingSpinner message={t('searchModals.searchingYours')} /> : localAnimals.length > 0 && (
                         <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
                             <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">{t("animals.form.yourAnimals")} ({localAnimals.length})</h4>
                             {localAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={false} />)}
                         </div>
                     )}
-                    {loadingGlobal ? <LoadingSpinner message="Searching global animals..." /> : globalAnimals.length > 0 && (
+                    {loadingGlobal ? <LoadingSpinner message={t('searchModals.searchingGlobal')} /> : globalAnimals.length > 0 && (
                         <div className="border p-3 rounded-lg bg-white dark:bg-dark-card-bg shadow-sm">
                             <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2 border-b pb-1">{t("animals.form.globalAnimals")} ({globalAnimals.length})</h4>
                             {globalAnimals.map(animal => <SearchResultItem key={animal.id_public} animal={animal} isGlobal={true} />)}
@@ -799,7 +799,7 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
             <div className="bg-white dark:bg-dark-card-bg rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
                 {/* Header */}
                 <div className="sticky top-0 bg-gray-50 dark:bg-dark-surface border-b border-gray-200 dark:border-dark-border px-6 py-4 flex justify-between items-center">
-                    <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-text">Edit Image ({progress})</h2>
+                    <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('animalFormUI.editImageProgress', { progress })}</h2>
                     <button type="button" onClick={onCancel} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary">
                         <X size={24} />
                     </button>
@@ -1005,7 +1005,7 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
                             </>
                         ) : (
                             <>
-                                {currentIndex === files.length - 1 ? 'Finish & Add to Gallery' : 'Next Image'}
+                                {currentIndex === files.length - 1 ? t('animalFormUI.finishAndAddToGallery') : t('animalFormUI.nextImage')}
                             </>
                         )}
                     </button>
@@ -3744,11 +3744,11 @@ const AnimalFormModalV2 = ({
         setLoading(true);
 
         const missingFields = [];
-        if (!formData.name?.trim()) missingFields.push('Name (Dashboard tab)');
-        if (!formData.species?.trim()) missingFields.push('Species (Dashboard tab)');
-        if (!formData.gender?.trim()) missingFields.push('Gender (Dashboard tab)');
-        if (!formData.status?.trim()) missingFields.push('Status (Dashboard tab)');
-        if (formData.quarantineDetails?.status && formData.quarantineDetails.status !== 'None' && !formData.quarantineDetails?.startDate) missingFields.push('Quarantine Start Date (Health tab)');
+        if (!formData.name?.trim()) missingFields.push(t('animalFormUI.nameDashboardTab'));
+        if (!formData.species?.trim()) missingFields.push(t('animalFormUI.speciesDashboardTab'));
+        if (!formData.gender?.trim()) missingFields.push(t('animalFormUI.genderDashboardTab'));
+        if (!formData.status?.trim()) missingFields.push(t('animalFormUI.statusDashboardTab'));
+        if (formData.quarantineDetails?.status && formData.quarantineDetails.status !== 'None' && !formData.quarantineDetails?.startDate) missingFields.push(t('animalFormUI.quarantineStartDateHealthTab'));
 
         if (missingFields.length > 0) {
             showModalMessage(t('common.requiredFieldsMissing'), `Please fill in the following required fields:\n\n· ${missingFields.join('\n· ')}`);
@@ -4273,7 +4273,7 @@ const AnimalFormModalV2 = ({
                                     {canSeeProjects && (
                                         <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
                                             <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5 mb-3">
-                                                <Tag size={16} className="flex-shrink-0" /> Projects
+                                                <Tag size={16} className="flex-shrink-0" /> {t('animalDetail.identification.projects')}
                                             </h3>
                                             <div className="flex flex-wrap gap-x-5 gap-y-2">
                                                 {['Merle', 'Red & Rosette'].map(project => (
@@ -6211,7 +6211,7 @@ const AnimalFormModalV2 = ({
                                 >
                                     {BEHAVIORAL_TEMPERAMENT_OPTIONS.map((opt) => (
                                         <option key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {opt.label ? t(opt.label) : opt.label}
                                         </option>
                                     ))}
                                 </select>
@@ -6226,7 +6226,7 @@ const AnimalFormModalV2 = ({
                                 >
                                     {CONFIDENCE_OPTIONS.map((opt) => (
                                         <option key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {opt.label ? t(opt.label) : opt.label}
                                         </option>
                                     ))}
                                 </select>
@@ -6241,7 +6241,7 @@ const AnimalFormModalV2 = ({
                                 >
                                     {HANDLING_OPTIONS.map((opt) => (
                                         <option key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {opt.label ? t(opt.label) : opt.label}
                                         </option>
                                     ))}
                                 </select>
@@ -6256,7 +6256,7 @@ const AnimalFormModalV2 = ({
                                 >
                                     {ACTIVITY_LEVEL_OPTIONS.map((opt) => (
                                         <option key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {opt.label ? t(opt.label) : opt.label}
                                         </option>
                                     ))}
                                 </select>
@@ -6888,7 +6888,7 @@ const AnimalFormModalV2 = ({
                                                 <div className="space-y-1.5">
                                                     <button type="button" onClick={() => setMpCTCOpenSlot(slotKey)}
                                                         className={`w-full px-2 ${isParent ? 'py-4 text-sm' : 'py-1.5 text-xs'} border border-dashed border-primary/40 rounded text-primary hover:bg-primary/5 transition flex items-center gap-1.5 justify-center`}>
-                                                        <Search size={isParent ? 15 : 12} /> Search CTC Animal?
+                                                        <Search size={isParent ? 15 : 12} /> {t('animalFormUI.searchCTCAnimal')}
                                                     </button>
                                                 </div>
                                             )
@@ -6976,21 +6976,21 @@ const AnimalFormModalV2 = ({
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div className="space-y-2">
                                                 <p className="text-[10px] font-semibold text-blue-400 uppercase tracking-widest">{t('animals.form.paternal')}</p>
-                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted -mt-1 mb-0.5">via Grandsire</p>
-                                                {renderEditSlot('sireSireSire', 'Great-Grandsire', 'sire')}
-                                                {renderEditSlot('sireSireDam', 'Great-Granddam', 'sire')}
-                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted mt-1 mb-0.5">via Granddam</p>
-                                                {renderEditSlot('sireDamSire', 'Great-Grandsire', 'sire')}
-                                                {renderEditSlot('sireDamDam', 'Great-Granddam', 'sire')}
+                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted -mt-1 mb-0.5">{t('animalForm.viaGrandsire')}</p>
+                                                {renderEditSlot('sireSireSire', t('animalFormUI.greatGrandsire'), 'sire')}
+                                                {renderEditSlot('sireSireDam', t('animalFormUI.greatGranddam'), 'sire')}
+                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted mt-1 mb-0.5">{t('animalForm.viaGranddam')}</p>
+                                                {renderEditSlot('sireDamSire', t('animalFormUI.greatGrandsire'), 'sire')}
+                                                {renderEditSlot('sireDamDam', t('animalFormUI.greatGranddam'), 'sire')}
                                             </div>
                                             <div className="space-y-2">
                                                 <p className="text-[10px] font-semibold text-pink-400 uppercase tracking-widest">{t('animals.form.maternal')}</p>
-                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted -mt-1 mb-0.5">via Grandsire</p>
-                                                {renderEditSlot('damSireSire', 'Great-Grandsire', 'dam')}
-                                                {renderEditSlot('damSireDam', 'Great-Granddam', 'dam')}
-                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted mt-1 mb-0.5">via Granddam</p>
-                                                {renderEditSlot('damDamSire', 'Great-Grandsire', 'dam')}
-                                                {renderEditSlot('damDamDam', 'Great-Granddam', 'dam')}
+                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted -mt-1 mb-0.5">{t('animalForm.viaGrandsire')}</p>
+                                                {renderEditSlot('damSireSire', t('animalFormUI.greatGrandsire'), 'dam')}
+                                                {renderEditSlot('damSireDam', t('animalFormUI.greatGranddam'), 'dam')}
+                                                <p className="text-[10px] text-gray-400 dark:text-dark-text-muted mt-1 mb-0.5">{t('animalForm.viaGranddam')}</p>
+                                                {renderEditSlot('damDamSire', t('animalFormUI.greatGrandsire'), 'dam')}
+                                                {renderEditSlot('damDamDam', t('animalFormUI.greatGranddam'), 'dam')}
                                             </div>
                                         </div>
                                     </div>
@@ -7084,9 +7084,9 @@ const AnimalFormModalV2 = ({
                                                 onChange={(e) => setNewMilestoneUnit(e.target.value)}
                                                 className="flex-1 py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"
                                             >
-                                                <option>week</option>
-                                                <option>month</option>
-                                                <option>year</option>
+                                                <option>{t('animalForm.week')}</option>
+                                                <option>{t('animalForm.month')}</option>
+                                                <option>{t('animalForm.year')}</option>
                                             </select>
                                         </div>
                                         <button
@@ -7114,7 +7114,7 @@ const AnimalFormModalV2 = ({
                                             }}
                                             className="w-full py-1.5 px-2 bg-blue-600 dark:bg-dark-info-blue text-white text-sm font-medium rounded-md hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover transition flex items-center justify-center gap-1"
                                         >
-                                            <Plus size={16} /> Add Milestone
+                                            <Plus size={16} /> {t('animalFormUI.addMilestone')}
                                         </button>
                                     </div>
                                 </FormSection>
@@ -7237,7 +7237,7 @@ const AnimalFormModalV2 = ({
                                             onClick={() => setShowNoteForm(true)}
                                             className="w-full py-2 px-3 bg-blue-600 dark:bg-dark-info-blue text-white text-sm font-medium rounded-md hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover transition flex items-center justify-center gap-1"
                                         >
-                                            <Plus size={16} /> Add Note to Event
+                                            <Plus size={16} /> {t('animalDetail.timeline.addNoteToEvent')}
                                         </button>
                                     ) : (
                                         <div className="space-y-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-lg">
@@ -7524,7 +7524,7 @@ const AnimalFormModalV2 = ({
                                         )}
                                         <label className={`flex items-center justify-center gap-2 w-full py-2 px-3 text-sm font-medium rounded-md border-2 border-dashed cursor-pointer transition-colors ${uploadingDocument ? 'border-gray-300 dark:border-dark-border text-gray-400 dark:text-dark-text-muted cursor-not-allowed' : 'border-primary text-primary-dark hover:bg-primary/10'}`}>
                                             {uploadingDocument ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                                            <span>{uploadingDocument ? 'Uploading...' : 'Upload Document'}</span>
+                                            <span>{uploadingDocument ? t('animalFormUI.uploading') : t('animalFormUI.uploadDocument')}</span>
                                             <input type="file" accept=".pdf,.doc,.docx,.pages,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.apple.pages" onChange={handleDocumentUpload} disabled={uploadingDocument} className="hidden" />
                                         </label>
                                     </div>
