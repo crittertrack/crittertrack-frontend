@@ -1094,7 +1094,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
 
           {results && (
             <div className="bg-gray-50 dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-6">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4 text-center">Potential Pairings Found ({results.pairings.length})</h3>
+              <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4 text-center">{t('audit.targetOutcome.potentialPairingsFound', { count: results.pairings.length })}</h3>
               {results.pairings.length > 0 ? (
                 <div className="space-y-4">
                   {groupedResults.high.length > 0 && (
@@ -1118,7 +1118,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
               {results.unconfirmedPairings?.length > 0 && (
                 <div className="mt-6">
                   <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 text-center">
-                    These pairs have at least one parent whose genetic code doesn't fully specify a trait needed for this outcome (e.g. "Ay/-"), so a percentage can't be calculated • but the outcome may still be possible.
+                    {t('audit.targetOutcome.unconfirmedPairingsExplanation')}
                   </p>
                   <CollapsibleGroup title={t('genetics.needsGenotypeConfirmation')} count={results.unconfirmedPairings.length} isOpen={expandedGroups.unconfirmed} onToggle={() => toggleGroup('unconfirmed')}>
                     {results.unconfirmedPairings.map(r => <UnconfirmedPairingCard key={r.sire.id_public + r.dam.id_public} {...r} />)}

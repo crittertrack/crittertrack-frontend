@@ -6975,4 +6975,86 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
     errorSending: 'Er is iets misgegaan bij het verzenden van je aanvraag. Probeer het later opnieuw.',
     footerNote: 'Een aanvraag versturen is de eerste stap in het adoptieproces. Dit betekent niet automatisch dat een dier voor je gereserveerd is. Elke adoptie wordt afzonderlijk besproken en bevestigd.'
 },
+    audit: {
+            "animalDetail": {
+                    "born": "geboren"
+            },
+            "records": {
+                    "repeatsEvery": "Herhaalt elke {{interval}} {{unit}}"
+            },
+            "genetics": {
+                    "add": "+ Toevoegen",
+                    "alsoKnownAs": "Ook bekend als:",
+                    "genotypeCount_one": "{{count}} genotype",
+                    "genotypeCount_other": "{{count}} genotypen",
+                    "selectAnimalForSire": "Selecteer een dier voor de vader",
+                    "selectAnimalForDam": "Selecteer een dier voor de moeder"
+            },
+            "marketplace": {
+                    "old": "oud",
+                    "studFee": "Dekgeld"
+            },
+            "modals": {
+                    "litter": "Nest"
+            },
+            "profile": {
+                    "ratingCount_one": "{{count}} beoordeling",
+                    "ratingCount_other": "{{count}} beoordelingen",
+                    "allSpecies": "Alle soorten ({{count}})",
+                    "duplicateCount_one": "{{count}} duplicaat",
+                    "duplicateCount_other": "{{count}} duplicaten",
+                    "writtenCount": "{{count}} geschreven",
+                    "skippedCount": "{{count}} overgeslagen",
+                    "errorCount_one": "{{count}} fout",
+                    "errorCount_other": "{{count}} fouten",
+                    "animalsTotal": "Dieren — {{count}} totaal",
+                    "possibleMatchCount_one": "{{count}} mogelijke overeenkomst",
+                    "possibleMatchCount_other": "{{count}} mogelijke overeenkomsten",
+                    "mappedTo": "Gekoppeld aan",
+                    "mapToExistingAnimalForParents": "+ Koppel aan bestaand CT-dier (voor ouderkoppelingen)",
+                    "selectedOfTotal": "{{selected}} van {{total}} geselecteerd",
+                    "littersTotal": "Nesten — {{count}} totaal",
+                    "importedCount": "{{count}} geïmporteerd",
+                    "skippedDuplicatesCount": "{{count}} overgeslagen (duplicaten)",
+                    "breedingRecordsTotal": "Fokgegevens — {{count}} totaal",
+                    "animalsFoundCount_one": "{{count}} dier gevonden",
+                    "animalsFoundCount_other": "{{count}} dieren gevonden",
+                    "newAnimalsSelected": "{{selected}} van {{total}} nieuwe dieren geselecteerd",
+                    "importSummary": "{{imported}} dieren geïmporteerd · {{skipped}} overgeslagen · {{parentLinks}} ouderkoppelingen ingesteld"
+            },
+            "publicProfile": {
+                    "infoAndAdoption": "Info & adoptie",
+                    "pairingsCount_one": "Koppeling ({{count}})",
+                    "pairingsCount_other": "Koppelingen ({{count}})",
+                    "ratings": "Beoordelingen",
+                    "studLabel": "Dekdier – {{label}}",
+                    "salePlacementType": "Plaatsingstype voor verkoop"
+            },
+            "offline": {
+                    "syncing_one": "{{count}} openstaande wijziging synchroniseren…",
+                    "syncing_other": "{{count}} openstaande wijzigingen synchroniseren…",
+                    "offlineWithChanges_one": "Je bent offline — {{count}} wijziging wordt gesynchroniseerd zodra je weer online bent.",
+                    "offlineWithChanges_other": "Je bent offline — {{count}} wijzigingen worden gesynchroniseerd zodra je weer online bent.",
+                    "offlineNoChanges": "Je bent offline — sommige functies werken mogelijk niet totdat je verbinding is hersteld."
+            },
+            "coi": {
+                    "sharedLines_one": "Vader en moeder delen {{count}} toegewezen foklijn", "sharedLines_other": "Vader en moeder delen {{count}} toegewezen foklijnen",
+                    "differentLines": "Vader en moeder komen uit verschillende foklijnen • Vader: {{sireLines}}, moeder: {{damLines}}. Er zijn geen gedeelde lijnen gevonden.",
+                    "calculatedOver": "Berekend over {{count}} generaties.",
+                    "commonAncestors": "Gemeenschappelijke voorouders ({{count}})",
+                    "expectedFamilyTree": "Verwachte stamboom"
+            },
+            "help": {
+                    "contactCritterTrackSupport": "Neem contact op met CritterTrack-ondersteuning",
+                    "relatedArticles": "Gerelateerde artikelen",
+                    "contactSupport": "Contact opnemen met ondersteuning"
+            },
+            "targetOutcome": {
+                    "potentialPairingsFound": "Mogelijke koppelingen gevonden ({{count}})",
+                    "unconfirmedPairingsExplanation": "Deze combinaties hebben minstens één ouder waarvan de genetische code een eigenschap die nodig is voor deze uitkomst niet volledig specificeert (bijv. \"Ay/-\"). Daardoor kan geen percentage worden berekend, maar de uitkomst kan nog steeds mogelijk zijn."
+            },
+            "publicPages": {
+                    "enlargedView": "Vergrote weergave"
+            }
+    },
 };

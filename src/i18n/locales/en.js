@@ -6976,4 +6976,86 @@ lineageAnimalsQueued_other: '{{count}} queued',
         errorSending: 'Something went wrong while sending your enquiry. Please try again later.',
         footerNote: 'Sending an enquiry is the first step in the adoption process. It does not automatically reserve an animal. All adoptions are discussed and confirmed individually.'
     },
+    audit: {
+            "animalDetail": {
+                    "born": "born"
+            },
+            "records": {
+                    "repeatsEvery": "Repeats every {{interval}} {{unit}}"
+            },
+            "genetics": {
+                    "add": "+ Add",
+                    "alsoKnownAs": "Also known as:",
+                    "genotypeCount_one": "{{count}} genotype",
+                    "genotypeCount_other": "{{count}} genotypes",
+                    "selectAnimalForSire": "Select Animal for Sire",
+                    "selectAnimalForDam": "Select Animal for Dam"
+            },
+            "marketplace": {
+                    "old": "old",
+                    "studFee": "Stud Fee"
+            },
+            "modals": {
+                    "litter": "Litter"
+            },
+            "profile": {
+                    "ratingCount_one": "{{count}} rating",
+                    "ratingCount_other": "{{count}} ratings",
+                    "allSpecies": "All species ({{count}})",
+                    "duplicateCount_one": "{{count}} duplicate",
+                    "duplicateCount_other": "{{count}} duplicates",
+                    "writtenCount": "{{count}} written",
+                    "skippedCount": "{{count}} skipped",
+                    "errorCount_one": "{{count}} error",
+                    "errorCount_other": "{{count}} errors",
+                    "animalsTotal": "Animals — {{count}} total",
+                    "possibleMatchCount_one": "{{count}} possible match",
+                    "possibleMatchCount_other": "{{count}} possible matches",
+                    "mappedTo": "Mapped to",
+                    "mapToExistingAnimalForParents": "+ Map to existing CT animal (for parent links)",
+                    "selectedOfTotal": "{{selected}} of {{total}} selected",
+                    "littersTotal": "Litters — {{count}} total",
+                    "importedCount": "{{count}} imported",
+                    "skippedDuplicatesCount": "{{count}} skipped (duplicates)",
+                    "breedingRecordsTotal": "Breeding Records — {{count}} total",
+                    "animalsFoundCount_one": "{{count}} animal found",
+                    "animalsFoundCount_other": "{{count}} animals found",
+                    "newAnimalsSelected": "{{selected}} of {{total}} new animals selected",
+                    "importSummary": "{{imported}} animals imported · {{skipped}} skipped · {{parentLinks}} parent links set"
+            },
+            "publicProfile": {
+                    "infoAndAdoption": "Info & Adoption",
+                    "pairingsCount_one": "Pairing ({{count}})",
+                    "pairingsCount_other": "Pairings ({{count}})",
+                    "ratings": "Ratings",
+                    "studLabel": "Stud – {{label}}",
+                    "salePlacementType": "Sale placement type"
+            },
+            "offline": {
+                    "syncing_one": "Syncing {{count}} pending change…",
+                    "syncing_other": "Syncing {{count}} pending changes…",
+                    "offlineWithChanges_one": "You're offline — {{count}} change will sync once you're back online.",
+                    "offlineWithChanges_other": "You're offline — {{count}} changes will sync once you're back online.",
+                    "offlineNoChanges": "You're offline — some features may not work until your connection returns."
+            },
+            "coi": {
+                    "sharedLines_one": "Sire and dam share {{count}} assigned breeding line", "sharedLines_other": "Sire and dam share {{count}} assigned breeding lines",
+                    "differentLines": "Sire and dam are from different breeding lines • Sire: {{sireLines}}, Dam: {{damLines}}. No shared lines detected.",
+                    "calculatedOver": "Calculated over {{count}} generations.",
+                    "commonAncestors": "Common Ancestors ({{count}})",
+                    "expectedFamilyTree": "Expected Family Tree"
+            },
+            "help": {
+                    "contactCritterTrackSupport": "Contact CritterTrack support",
+                    "relatedArticles": "Related articles",
+                    "contactSupport": "Contact support"
+            },
+            "targetOutcome": {
+                    "potentialPairingsFound": "Potential Pairings Found ({{count}})",
+                    "unconfirmedPairingsExplanation": "These pairs have at least one parent whose genetic code doesn't fully specify a trait needed for this outcome (e.g. \"Ay/-\"), so a percentage can't be calculated • but the outcome may still be possible."
+            },
+            "publicPages": {
+                    "enlargedView": "Enlarged view"
+            }
+    },
 };

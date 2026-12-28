@@ -842,7 +842,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         to={`/user/${profile.id_public}/info-adoption`}
                         className={({ isActive }) => `flex-shrink-0 whitespace-nowrap text-center px-3 py-2.5 text-sm font-semibold border-b-2 transition -mb-px ${isActive ? 'border-primary text-primary dark:text-dark-primary' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:border-gray-300 dark:hover:border-dark-border'}`}
                     >
-                        Info &amp; Adoption
+                        {t('audit.publicProfile.infoAndAdoption')}
                     </NavLink>
                 )}
                 {publicLitters.length > 0 && (
@@ -850,7 +850,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         to={`/user/${profile.id_public}/litters`}
                         className={({ isActive }) => `flex-shrink-0 whitespace-nowrap text-center px-3 py-2.5 text-sm font-semibold border-b-2 transition -mb-px ${isActive ? 'border-primary text-primary dark:text-dark-primary' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:border-gray-300 dark:hover:border-dark-border'}`}
                     >
-                        Pairings ({publicLitters.length})
+                        {t('audit.publicProfile.pairingsCount', { count: publicLitters.length })}
                     </NavLink>
                 )}
                 {animals.some(a => a.isForSale || a.availableForBreeding) && (
@@ -873,7 +873,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     to={`/user/${profile.id_public}/ratings`}
                     className={({ isActive }) => `flex-shrink-0 whitespace-nowrap text-center px-3 py-2.5 text-sm font-semibold border-b-2 transition -mb-px ${isActive ? 'border-primary text-primary dark:text-dark-primary' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:border-gray-300 dark:hover:border-dark-border'}`}
                 >
-                    Ratings{ratingData.count > 0 && ` (${ratingData.count})`}
+                    {t('audit.publicProfile.ratings')}{ratingData.count > 0 && ` (${ratingData.count})`}
                 </NavLink>
             </div>
 
@@ -1173,7 +1173,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                 )}
                                 {isStud && studLabel && (
                                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 dark:text-dark-accent-purple bg-purple-50 dark:bg-dark-accent-purple-bg border border-purple-200 dark:border-dark-accent-purple/60 rounded-full px-2 py-0.5 w-fit">
-                                        <Heart size={11} /> Stud – {studLabel}
+                                        <Heart size={11} /> {t('audit.publicProfile.studLabel', { label: studLabel })}
                                     </span>
                                 )}
                             </div>
@@ -1214,7 +1214,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     value={placementFilter}
     onChange={(e) => setPlacementFilter(e.target.value)}
     data-tutorial-target="for-sale-placement-filter"
-    aria-label="Sale placement type"
+    aria-label={t('audit.publicProfile.salePlacementType')}
     className="p-1.5 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg shadow-sm focus:ring-primary focus:border-primary transition"
 >
     <option value="all">{t('marketplace.allPlacementTypes', { defaultValue: 'All placements' })}</option>
@@ -1258,7 +1258,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                 );
             })()}
 
-            {/* Info & Adoption Tab */}
+            {/* {t('audit.publicProfile.infoAndAdoption')} Tab */}
             {activeTab === 'info-adoption' && hasBreederInfo && (
                 <div className="space-y-2">
                     {[

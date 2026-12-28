@@ -1291,7 +1291,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 <div className="text-yellow-400 text-xl">
                                     {[1,2,3,4,5].map(n => <span key={n}>{n <= Math.round(myReceivedRatings.average) ? <Star size={16} className="inline-block align-middle fill-current text-amber-400" /> : <Star size={16} className="inline-block align-middle text-gray-200 dark:text-dark-border" />}</span>)}
                                 </div>
-                                <div className="text-xs text-gray-500 dark:text-dark-text-muted">{myReceivedRatings.count} rating{myReceivedRatings.count !== 1 ? 's' : ''}</div>
+                                <div className="text-xs text-gray-500 dark:text-dark-text-muted">{t('audit.profile.ratingCount', { count: myReceivedRatings.count })}</div>
                             </div>
                             <div className="flex-1 space-y-1">
                                 {[5,4,3,2,1].map(star => (
@@ -1429,7 +1429,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     onChange={(e) => { setAoSpecies(e.target.value); setAoField(''); }}
                                     className="p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary"
                                 >
-                                    <option value="">All species ({appearanceOptions.length})</option>
+                                    <option value="">{t('audit.profile.allSpecies', { count: appearanceOptions.length })}</option>
                                     {aoSpeciesList.map(sp => (
                                         <option key={sp} value={sp}>{sp} ({appearanceOptions.filter(o => o.species === sp).length})</option>
                                     ))}
@@ -1744,7 +1744,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
                                                     <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary uppercase capitalize flex-1">{section}</span>
                                                     <span className="text-xs text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 rounded-full px-2 py-0.5 font-medium">
-                                                        {info.conflicts.length} duplicate{info.conflicts.length !== 1 ? 's' : ''}
+                                                        {t('audit.profile.duplicateCount', { count: info.conflicts.length })}
                                                     </span>
                                                     <select
                                                         value={bulkAction}
@@ -1819,13 +1819,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             {importResult.written && (
                                 <div className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5 mb-2">
                                     {Object.entries(importResult.written).map(([s, n]) => (
-                                        <p key={s}><span className="capitalize font-medium">{s}</span>: {n} written{importResult.skipped?.[s] ? `, ${importResult.skipped[s]} skipped` : ''}</p>
+                                        <p key={s}><span className="capitalize font-medium">{s}</span>: {t('audit.profile.writtenCount', { count: n })}{importResult.skipped?.[s] ? `, ${t('audit.profile.skippedCount', { count: importResult.skipped[s] })}` : ''}</p>
                                     ))}
                                 </div>
                             )}
                             {importResult.errors?.length > 0 && (
                                 <div className="mt-2">
-                                    <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1"><AlertTriangle size={13} /> {importResult.errors.length} error(s):</p>
+                                    <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1"><AlertTriangle size={13} /> {t('audit.profile.errorCount', { count: importResult.errors.length })}:</p>
                                     <ul className="text-xs text-red-600 dark:text-red-300 list-disc list-inside mt-1 space-y-0.5 max-h-32 overflow-y-auto">
                                         {importResult.errors.map((e, i) => (
                                             <li key={i}>[{e.section}] {e.id}: {e.error}</li>
@@ -2006,15 +2006,15 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 <div>
                                     <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                                         <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">
-                                            Animals &mdash; {zePreview.animals.total} total
+                                            {t('audit.profile.animalsTotal', { count: zePreview.animals.total })}
                                             {zePreview.animals.conflicts?.length > 0 && (() => {
                                                 const high = zePreview.animals.conflicts.filter(c => c.confidence !== 'possible').length;
                                                 const possible = zePreview.animals.conflicts.filter(c => c.confidence === 'possible').length;
                                                 return (
                                                     <span className="ml-2 text-xs font-normal">
-                                                        {high > 0 && <span className="text-amber-600 dark:text-amber-400">{high} duplicate{high !== 1 ? 's' : ''}</span>}
+                                                        {high > 0 && <span className="text-amber-600 dark:text-amber-400">{t('audit.profile.duplicateCount', { count: high })}</span>}
                                                         {high > 0 && possible > 0 && <span className="text-gray-400 dark:text-dark-text-muted"> · </span>}
-                                                        {possible > 0 && <span className="text-orange-500">{possible} possible match{possible !== 1 ? 'es' : ''}</span>}
+                                                        {possible > 0 && <span className="text-orange-500">{t('audit.profile.possibleMatchCount', { count: possible })}</span>}
                                                     </span>
                                                 );
                                             })()}
@@ -2097,7 +2097,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                         <td colSpan="9" className="px-3 pb-2 pt-0">
                                                                             {zeManualMappings[a.zeRegNum] ? (
                                                                                 <div className="flex items-center gap-2 text-xs pt-1">
-                                                                                    <span className="text-blue-700 dark:text-blue-400">&#x21AA; Mapped to <span className="font-mono font-semibold">{zeManualMappings[a.zeRegNum].id_public}</span> &mdash; {zeManualMappings[a.zeRegNum].name}</span>
+                                                                                    <span className="text-blue-700 dark:text-blue-400">&#x21AA; {t('audit.profile.mappedTo')} <span className="font-mono font-semibold">{zeManualMappings[a.zeRegNum].id_public}</span> &mdash; {zeManualMappings[a.zeRegNum].name}</span>
                                                                                     <button type="button" onClick={() => setZeManualMappings(prev => { const n = { ...prev }; delete n[a.zeRegNum]; return n; })}
                                                                                         className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                                 </div>
@@ -2155,7 +2155,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                             onClick={() => setZeMappingSearch({ regNum: a.zeRegNum, query: '', results: [], loading: false })}
                                                                                             className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline"
                                                                                         >
-                                                                                            + Map to existing CT animal (for parent links)
+                                                                                            {t('audit.profile.mapToExistingAnimalForParents')}
                                                                                         </button>
                                                                                     )}
                                                                                 </div>
@@ -2197,7 +2197,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         </div>
                                     </div>
                                     <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-1">
-                                        {zeSelectedAnimals.size} of {zePreview.animals.total} selected
+                                        {t('audit.profile.selectedOfTotal', { selected: zeSelectedAnimals.size, total: zePreview.animals.total })}
                                         {(() => {
                                             const dupeLinks = [...zeSelectedAnimals].filter(r => {
                                                 const c = zePreview.animals.conflicts?.find(x => x.zeRegNum === r);
@@ -2213,7 +2213,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             {zePreview.litters?.items?.length > 0 && (
                                 <div>
                                     <div className="flex items-center justify-between mb-2">
-                                        <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">Litters &mdash; {zePreview.litters.total} total</h5>
+                                        <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">{t('audit.profile.littersTotal', { count: zePreview.litters.total })}</h5>
                                         <div className="flex gap-2 text-xs">
                                             <button type="button" onClick={() => setZeSelectedLitters(new Set(zePreview.litters.items.map(l => l.litterIndex)))} className="text-primary hover:underline">{t('profile.edit.selectAll')}</button>
                                             <button type="button" onClick={() => setZeSelectedLitters(new Set())} className="text-gray-400 dark:text-dark-text-muted hover:underline">{t('profile.edit.deselectAll')}</button>
@@ -2328,12 +2328,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> {t('profile.edit.zooeasyImportComplete')}</p>
                             <div className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5 mb-2">
                                 {zeResult.written && Object.entries(zeResult.written).map(([s, n]) => (
-                                    <p key={s}><span className="capitalize font-medium">{s}</span>: {n} imported{zeResult.skipped?.[s] ? `, ${zeResult.skipped[s]} skipped (duplicates)` : ''}</p>
+                                    <p key={s}><span className="capitalize font-medium">{s}</span>: {t('audit.profile.importedCount', { count: n })}{zeResult.skipped?.[s] ? `, ${t('audit.profile.skippedDuplicatesCount', { count: zeResult.skipped[s] })}` : ''}</p>
                                 ))}
                             </div>
                             {zeResult.errors?.length > 0 && (
                                 <div className="mt-2">
-                                    <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1"><AlertTriangle size={13} /> {zeResult.errors.length} error(s):</p>
+                                    <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1"><AlertTriangle size={13} /> {t('audit.profile.errorCount', { count: zeResult.errors.length })}:</p>
                                     <ul className="text-xs text-red-600 dark:text-red-300 list-disc list-inside mt-1 space-y-0.5 max-h-32 overflow-y-auto">
                                         {zeResult.errors.map((e, i) => (
                                             <li key={i}>[{e.section}] {e.id}: {e.error}</li>
@@ -2488,15 +2488,15 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 <div>
                                     <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                                         <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">
-                                            Animals &mdash; {ktkPreview.animals.total} total
+                                            {t('audit.profile.animalsTotal', { count: ktkPreview.animals.total })}
                                             {ktkPreview.animals.conflicts?.length > 0 && (() => {
                                                 const high     = ktkPreview.animals.conflicts.filter(c => c.confidence !== 'possible').length;
                                                 const possible = ktkPreview.animals.conflicts.filter(c => c.confidence === 'possible').length;
                                                 return (
                                                     <span className="ml-2 text-xs font-normal">
-                                                        {high > 0 && <span className="text-amber-600 dark:text-amber-400">{high} duplicate{high !== 1 ? 's' : ''}</span>}
+                                                        {high > 0 && <span className="text-amber-600 dark:text-amber-400">{t('audit.profile.duplicateCount', { count: high })}</span>}
                                                         {high > 0 && possible > 0 && <span className="text-gray-400 dark:text-dark-text-muted"> · </span>}
-                                                        {possible > 0 && <span className="text-orange-500">{possible} possible match{possible !== 1 ? 'es' : ''}</span>}
+                                                        {possible > 0 && <span className="text-orange-500">{t('audit.profile.possibleMatchCount', { count: possible })}</span>}
                                                     </span>
                                                 );
                                             })()}
@@ -2576,7 +2576,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                         <td colSpan="7" className="px-3 pb-2 pt-0">
                                                                             {ktkManualMappings[aKey] ? (
                                                                                 <div className="flex items-center gap-2 text-xs pt-1">
-                                                                                    <span className="text-blue-700 dark:text-blue-400">&#x21AA; Mapped to <span className="font-mono font-semibold">{ktkManualMappings[aKey].id_public}</span> &mdash; {ktkManualMappings[aKey].name}</span>
+                                                                                    <span className="text-blue-700 dark:text-blue-400">&#x21AA; {t('audit.profile.mappedTo')} <span className="font-mono font-semibold">{ktkManualMappings[aKey].id_public}</span> &mdash; {ktkManualMappings[aKey].name}</span>
                                                                                     <button type="button" onClick={() => setKtkManualMappings(prev => { const n = { ...prev }; delete n[aKey]; return n; })}
                                                                                         className="text-gray-400 dark:text-dark-text-muted hover:text-red-500 transition ml-1" title={t('profile.edit.removeMapping')}><X size={11} /></button>
                                                                                 </div>
@@ -2634,7 +2634,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                             onClick={() => setKtkMappingSearch({ registration: aKey, query: '', results: [], loading: false })}
                                                                                             className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline"
                                                                                         >
-                                                                                            + Map to existing CT animal (for parent links)
+                                                                                            {t('audit.profile.mapToExistingAnimalForParents')}
                                                                                         </button>
                                                                                     )}
                                                                                 </div>
@@ -2676,7 +2676,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         </div>
                                     </div>
                                     <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-1">
-                                        {ktkSelectedAnimals.size} of {ktkPreview.animals.total} selected
+                                        {t('audit.profile.selectedOfTotal', { selected: ktkSelectedAnimals.size, total: ktkPreview.animals.total })}
                                         {(() => {
                                             const dupeLinks = [...ktkSelectedAnimals].filter(r => {
                                                 const c = ktkPreview.animals.conflicts?.find(x => (x.registration || x.kintrakId) === r);
@@ -2692,7 +2692,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             {ktkPreview.litters?.items?.length > 0 && (
                                 <div>
                                     <div className="flex items-center justify-between mb-2">
-                                        <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">Breeding Records &mdash; {ktkPreview.litters.total} total</h5>
+                                        <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">{t('audit.profile.breedingRecordsTotal', { count: ktkPreview.litters.total })}</h5>
                                         <div className="flex gap-2 text-xs">
                                             <button type="button" onClick={() => setKtkSelectedLitters(new Set(ktkPreview.litters.items.map(l => l.litterIndex)))} className="text-primary hover:underline">{t('profile.edit.selectAll')}</button>
                                             <button type="button" onClick={() => setKtkSelectedLitters(new Set())} className="text-gray-400 dark:text-dark-text-muted hover:underline">{t('profile.edit.deselectAll')}</button>
@@ -2941,12 +2941,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1.5 mb-2"><CheckCircle size={16} /> {t('profile.edit.kintraksImportComplete')}</p>
                             <div className="text-sm text-gray-700 dark:text-dark-text-secondary space-y-0.5 mb-2">
                                 {ktkResult.written && Object.entries(ktkResult.written).map(([s, n]) => (
-                                    <p key={s}><span className="capitalize font-medium">{s}</span>: {n} imported{ktkResult.skipped?.[s] ? `, ${ktkResult.skipped[s]} skipped (duplicates)` : ''}</p>
+                                    <p key={s}><span className="capitalize font-medium">{s}</span>: {t('audit.profile.importedCount', { count: n })}{ktkResult.skipped?.[s] ? `, ${t('audit.profile.skippedDuplicatesCount', { count: ktkResult.skipped[s] })}` : ''}</p>
                                 ))}
                             </div>
                             {ktkResult.errors?.length > 0 && (
                                 <div className="mt-2">
-                                    <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1"><AlertTriangle size={13} /> {ktkResult.errors.length} error(s):</p>
+                                    <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1"><AlertTriangle size={13} /> {t('audit.profile.errorCount', { count: ktkResult.errors.length })}:</p>
                                     <ul className="text-xs text-red-600 dark:text-red-300 list-disc list-inside mt-1 space-y-0.5 max-h-32 overflow-y-auto">
                                         {ktkResult.errors.map((e, i) => (
                                             <li key={i}>[{e.section}] {e.id}: {e.error}</li>
@@ -3038,12 +3038,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between flex-wrap gap-2">
                                     <h5 className="font-semibold text-gray-700 dark:text-dark-text-secondary">
-                                        {sbPreview.total} animal{sbPreview.total !== 1 ? 's' : ''} found
+                                        {t('audit.profile.animalsFoundCount', { count: sbPreview.total })}
                                         {(highConflictCount > 0 || possibleConflictCount > 0) && (
                                             <span className="ml-2 text-xs font-normal">
-                                                {highConflictCount > 0 && <span className="text-amber-600 dark:text-amber-400">{highConflictCount} duplicate{highConflictCount !== 1 ? 's' : ''}</span>}
+                                                {highConflictCount > 0 && <span className="text-amber-600 dark:text-amber-400">{t('audit.profile.duplicateCount', { count: highConflictCount })}</span>}
                                                 {highConflictCount > 0 && possibleConflictCount > 0 && <span className="text-gray-400 dark:text-dark-text-muted"> • </span>}
-                                                {possibleConflictCount > 0 && <span className="text-orange-500">{possibleConflictCount} possible match{possibleConflictCount !== 1 ? 'es' : ''}</span>}
+                                                {possibleConflictCount > 0 && <span className="text-orange-500">{t('audit.profile.possibleMatchCount', { count: possibleConflictCount })}</span>}
                                             </span>
                                         )}
                                     </h5>
@@ -3186,7 +3186,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                     <td colSpan="5" className="px-3 pb-2 pt-0">
                                                                         {sbManualMappings[a.sbId] ? (
                                                                             <div className="flex items-center gap-2 text-xs pt-1">
-                                                                                <span className="text-blue-700 dark:text-blue-400">&#x21AA; Mapped to <span className="font-mono font-semibold">{sbManualMappings[a.sbId].id_public}</span> &mdash; {sbManualMappings[a.sbId].name}</span>
+                                                                                <span className="text-blue-700 dark:text-blue-400">&#x21AA; {t('audit.profile.mappedTo')} <span className="font-mono font-semibold">{sbManualMappings[a.sbId].id_public}</span> &mdash; {sbManualMappings[a.sbId].name}</span>
                                                                                 <button type="button" onClick={() => setSbMappingSearch({ sbId: a.sbId, query: '', results: [], loading: false })}
                                                                                     className="text-xs text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline ml-1">{t('profile.edit.change')}</button>
                                                                                 <button type="button" onClick={() => { setSbManualMappings(prev => { const n = { ...prev }; delete n[a.sbId]; return n; }); setSbMappingSearch({ sbId: null, query: '', results: [], loading: false }); }}
@@ -3247,7 +3247,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                                         onClick={() => setSbMappingSearch({ sbId: a.sbId, query: '', results: [], loading: false })}
                                                                                         className="text-xs text-blue-600 hover:text-blue-800 hover:underline"
                                                                                     >
-                                                                                        + Map to existing CT animal (for parent links)
+                                                                                        {t('audit.profile.mapToExistingAnimalForParents')}
                                                                                     </button>
                                                                                 )}
                                                                             </div>
@@ -3264,7 +3264,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 </div>
 
                                 <p className="text-xs text-gray-400 dark:text-dark-text-muted">
-                                    {selectedNewCount} of {sbItems.filter(isNewAnimal).length} new animal{sbItems.filter(isNewAnimal).length !== 1 ? 's' : ''} selected
+                                    {t('audit.profile.newAnimalsSelected', { selected: selectedNewCount, total: sbItems.filter(isNewAnimal).length })}
                                     {(() => {
                                         const dupeLinks = [...sbSelectedIds].filter(id => {
                                             const c = sbConflicts.find(x => x.sbId === id);
@@ -3340,10 +3340,10 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {sbResult && (
                         <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700/60 rounded-lg text-sm space-y-1">
                             <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1"><CheckCircle size={14} /> {t('profile.edit.importComplete2')}</p>
-                            <p className="text-green-700 dark:text-green-400">{sbResult.written?.animals ?? 0} animal{sbResult.written?.animals !== 1 ? 's' : ''} imported · {sbResult.skipped?.animals ?? 0} skipped · {sbResult.parentLinked ?? 0} parent link{sbResult.parentLinked !== 1 ? 's' : ''} set{sbResult.stubsLinked > 0 ? ` · ${sbResult.stubsLinked} stub${sbResult.stubsLinked !== 1 ? 's' : ''} linked` : ''}{sbResult.imagesUploaded > 0 ? ` · ${sbResult.imagesUploaded} image${sbResult.imagesUploaded !== 1 ? 's' : ''} uploaded` : ''}</p>
+                            <p className="text-green-700 dark:text-green-400">{t('audit.profile.importSummary', { imported: sbResult.written?.animals ?? 0, skipped: sbResult.skipped?.animals ?? 0, parentLinks: sbResult.parentLinked ?? 0 })}{sbResult.stubsLinked > 0 ? ` · ${sbResult.stubsLinked} stub${sbResult.stubsLinked !== 1 ? 's' : ''} linked` : ''}{sbResult.imagesUploaded > 0 ? ` · ${sbResult.imagesUploaded} image${sbResult.imagesUploaded !== 1 ? 's' : ''} uploaded` : ''}</p>
                             {sbResult.errors?.length > 0 && (
                                 <div>
-                                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">{sbResult.errors.length} error(s):</p>
+                                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">{t('audit.profile.errorCount', { count: sbResult.errors.length })}:</p>
                                     <ul className="text-xs text-red-500 dark:text-red-300 list-disc list-inside max-h-24 overflow-y-auto">
                                         {sbResult.errors.map((e, i) => <li key={i}>#{e.sbId}: {e.error}</li>)}
                                     </ul>

@@ -151,7 +151,7 @@ const LitterSyncConflictModal = ({ items, onResolve, onSkip }) => {
                         <div key={item.litter._id} className="space-y-3">
                             {items.length > 1 && (
                                 <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                                    Litter {item.litter.litter_id_public}
+                                    {t('audit.modals.litter')} {item.litter.litter_id_public}
                                 </div>
                             )}
                             {item.conflicts.map(c => {

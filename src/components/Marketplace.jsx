@@ -839,7 +839,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                 <div className="text-sm text-gray-600 dark:text-dark-text mb-3">
                     <span>{getLocalizedSpeciesName(animal.species)}</span>
                     {age && <span className="mx-1">•</span>}
-                    {age && <span>{age} old</span>}
+                    {age && <span>{age} {t('audit.marketplace.old')}</span>}
                     {(() => {
                         const variety = [animal.color, animal.markings, animal.coat, animal.earset].filter(Boolean).join(' ');
                         return variety && (
@@ -867,7 +867,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                         <div className="flex items-center gap-2 text-purple-700">
                             <Heart size={16} />
                             <span className="font-medium">
-                                Stud Fee: {formatPrice(animal.studFeeAmount, animal.studFeeCurrency)}
+                                {t('audit.marketplace.studFee')}: {formatPrice(animal.studFeeAmount, animal.studFeeCurrency)}
                             </span>
                         </div>
                     )}

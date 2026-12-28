@@ -224,7 +224,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                 <div className="flex items-start gap-2 text-sm px-3 py-2 mb-6 rounded-lg bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text">
                   <Info size={16} className="flex-shrink-0 mt-0.5" />
                   <span>
-                    Sire and dam share {common.length} assigned breeding line{common.length !== 1 ? 's' : ''}: <span className="font-semibold">{common.map(l => l.name).join(', ')}</span>.
+                    {t('audit.coi.sharedLines', { count: common.length })}: <span className="font-semibold">{common.map(l => l.name).join(', ')}</span>.
                   </span>
                 </div>
               );
@@ -234,7 +234,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                 <div className="flex items-start gap-2 text-sm px-3 py-2 mb-6 rounded-lg bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text">
                   <Info size={16} className="flex-shrink-0 mt-0.5" />
                   <span>
-                    Sire and dam are from different breeding lines • Sire: <span className="font-semibold">{sireOnly.map(l => l.name).join(', ')}</span>, Dam: <span className="font-semibold">{damOnly.map(l => l.name).join(', ')}</span>. No shared lines detected.
+                    {t('audit.coi.differentLines', { sireLines: sireOnly.map(l => l.name).join(', '), damLines: damOnly.map(l => l.name).join(', ') })}
                   </span>
                 </div>
               );
@@ -297,7 +297,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                   <span className="text-4xl font-bold text-primary">{(coiResult.inbreedingCoefficient ?? 0).toFixed(2)}%</span>
                   <span className="text-sm text-gray-500 dark:text-dark-text-muted">{t('tools.coi')}</span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-2">Calculated over {coiResult.generations} generations.</p>
+                <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-2">{t('audit.coi.calculatedOver', { count: coiResult.generations })}</p>
               </div>
 
               {(() => {
@@ -314,7 +314,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                   <div className="mt-6 pt-6 border-t border-gray-200 dark:border-dark-text">
                     <h4 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-4 text-center flex items-center justify-center gap-2">
                       <Dna size={20} />
-                      Common Ancestors ({ancestors.length})
+                      {t('audit.coi.commonAncestors', { count: ancestors.length })}
                     </h4>
                     <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
                       {ancestors.map((ancestor, index) => (
@@ -353,7 +353,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-dark-text flex-shrink-0">
               <h3 className="text-base sm:text-lg font-bold text-gray-800 dark:text-dark-text flex items-center gap-2 truncate">
                 <Network size={18} className="flex-shrink-0" />
-                <span className="truncate">Expected Family Tree • {getFullName(sire)} &times; {getFullName(dam)}</span>
+                <span className="truncate">{t('audit.coi.expectedFamilyTree')} • {getFullName(sire)} &times; {getFullName(dam)}</span>
               </h3>
               <button onClick={() => setShowFamilyTree(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-dark-surface-hover rounded-lg flex-shrink-0" aria-label={t('tools.close')}>
                 <X size={20} className="text-gray-600 dark:text-dark-text-secondary" />

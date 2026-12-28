@@ -299,7 +299,7 @@ const PublicAnimalPage = () => {
                         </button>
                         <img 
                             src={enlargedImageUrl} 
-                            alt="Enlarged view" 
+                            alt={t('audit.publicPages.enlargedView')} 
                             className="max-w-full max-h-[75vh] object-contain"
                             onClick={(e) => e.stopPropagation()}
                         />

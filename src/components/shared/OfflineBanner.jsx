@@ -2,11 +2,13 @@
 // visible across every route regardless of auth state. Also shows a live count of
 // offline-queued writes (see offlineQueue.js) still waiting to sync.
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { WifiOff, RefreshCw } from 'lucide-react';
 import useOnlineStatus from '../../hooks/useOnlineStatus';
 import useQueuedWriteCount from '../../hooks/useQueuedWriteCount';
 
 const OfflineBanner = () => {
+    const { t } = useTranslation();
     const isOnline = useOnlineStatus();
     const queuedCount = useQueuedWriteCount();
 
@@ -17,12 +19,12 @@ const OfflineBanner = () => {
             {isOnline ? (
                 <>
                     <RefreshCw size={16} className="animate-spin" />
-                    Syncing {queuedCount} pending change{queuedCount === 1 ? '' : 's'}…
+                    {t('audit.offline.syncing', { count: queuedCount })}
                 </>
             ) : (
                 <>
                     <WifiOff size={16} />
-                    You're offline{queuedCount > 0 ? ` — ${queuedCount} change${queuedCount === 1 ? '' : 's'} will sync once you're back online.` : ' — some features may not work until your connection returns.'}
+                    {queuedCount > 0 ? t('audit.offline.offlineWithChanges', { count: queuedCount }) : t('audit.offline.offlineNoChanges')}
                 </>
             )}
         </div>

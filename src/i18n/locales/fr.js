@@ -6973,4 +6973,86 @@ lineageAnimalsQueued_other: '{{count}} en attente',
     errorSending: 'Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer plus tard.',
     footerNote: 'L’envoi d’une demande est la première étape du processus d’adoption. Cela ne réserve pas automatiquement un animal. Chaque adoption est discutée et confirmée individuellement.'
 },
+    audit: {
+            "animalDetail": {
+                    "born": "nés"
+            },
+            "records": {
+                    "repeatsEvery": "Répétition tous les {{interval}} {{unit}}"
+            },
+            "genetics": {
+                    "add": "+ Ajouter",
+                    "alsoKnownAs": "Aussi connu sous le nom :",
+                    "genotypeCount_one": "{{count}} génotype",
+                    "genotypeCount_other": "{{count}} génotypes",
+                    "selectAnimalForSire": "Sélectionner un animal pour le père",
+                    "selectAnimalForDam": "Sélectionner un animal pour la mère"
+            },
+            "marketplace": {
+                    "old": "âgé",
+                    "studFee": "Frais de saillie"
+            },
+            "modals": {
+                    "litter": "Portée"
+            },
+            "profile": {
+                    "ratingCount_one": "{{count}} évaluation",
+                    "ratingCount_other": "{{count}} évaluations",
+                    "allSpecies": "Toutes les espèces ({{count}})",
+                    "duplicateCount_one": "{{count}} doublon",
+                    "duplicateCount_other": "{{count}} doublons",
+                    "writtenCount": "{{count}} écrit(s)",
+                    "skippedCount": "{{count}} ignoré(s)",
+                    "errorCount_one": "{{count}} erreur",
+                    "errorCount_other": "{{count}} erreurs",
+                    "animalsTotal": "Animaux — {{count}} au total",
+                    "possibleMatchCount_one": "{{count}} correspondance possible",
+                    "possibleMatchCount_other": "{{count}} correspondances possibles",
+                    "mappedTo": "Associé à",
+                    "mapToExistingAnimalForParents": "+ Associer à un animal CT existant (pour les liens de parenté)",
+                    "selectedOfTotal": "{{selected}} sur {{total}} sélectionné(s)",
+                    "littersTotal": "Portées — {{count}} au total",
+                    "importedCount": "{{count}} importé(s)",
+                    "skippedDuplicatesCount": "{{count}} ignoré(s) (doublons)",
+                    "breedingRecordsTotal": "Dossiers de reproduction — {{count}} au total",
+                    "animalsFoundCount_one": "{{count}} animal trouvé",
+                    "animalsFoundCount_other": "{{count}} animaux trouvés",
+                    "newAnimalsSelected": "{{selected}} sur {{total}} nouveaux animaux sélectionnés",
+                    "importSummary": "{{imported}} animaux importés · {{skipped}} ignorés · {{parentLinks}} liens de parenté définis"
+            },
+            "publicProfile": {
+                    "infoAndAdoption": "Informations et adoption",
+                    "pairingsCount_one": "Accouplement ({{count}})",
+                    "pairingsCount_other": "Accouplements ({{count}})",
+                    "ratings": "Évaluations",
+                    "studLabel": "Reproducteur – {{label}}",
+                    "salePlacementType": "Type de placement à la vente"
+            },
+            "offline": {
+                    "syncing_one": "Synchronisation de {{count}} modification en attente…",
+                    "syncing_other": "Synchronisation de {{count}} modifications en attente…",
+                    "offlineWithChanges_one": "Vous êtes hors ligne — {{count}} modification sera synchronisée dès le rétablissement de la connexion.",
+                    "offlineWithChanges_other": "Vous êtes hors ligne — {{count}} modifications seront synchronisées dès le rétablissement de la connexion.",
+                    "offlineNoChanges": "Vous êtes hors ligne — certaines fonctionnalités peuvent ne pas fonctionner tant que la connexion n'est pas rétablie."
+            },
+            "coi": {
+                    "sharedLines_one": "Le père et la mère partagent {{count}} lignée de reproduction attribuée", "sharedLines_other": "Le père et la mère partagent {{count}} lignées de reproduction attribuées",
+                    "differentLines": "Le père et la mère appartiennent à des lignées de reproduction différentes • Père : {{sireLines}}, Mère : {{damLines}}. Aucune lignée commune détectée.",
+                    "calculatedOver": "Calculé sur {{count}} générations.",
+                    "commonAncestors": "Ancêtres communs ({{count}})",
+                    "expectedFamilyTree": "Arbre généalogique prévu"
+            },
+            "help": {
+                    "contactCritterTrackSupport": "Contacter le support CritterTrack",
+                    "relatedArticles": "Articles associés",
+                    "contactSupport": "Contacter le support"
+            },
+            "targetOutcome": {
+                    "potentialPairingsFound": "Accouplements potentiels trouvés ({{count}})",
+                    "unconfirmedPairingsExplanation": "Ces couples ont au moins un parent dont le code génétique ne précise pas entièrement un caractère nécessaire à ce résultat (par ex. « Ay/- »). Un pourcentage ne peut donc pas être calculé, mais le résultat peut rester possible."
+            },
+            "publicPages": {
+                    "enlargedView": "Vue agrandie"
+            }
+    },
 };

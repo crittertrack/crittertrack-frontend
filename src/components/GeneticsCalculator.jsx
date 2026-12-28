@@ -3076,7 +3076,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                   onClick={() => addPossibleHet(setParent1PossibleHets, possibleHetLoci)}
                   className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded transition"
                 >
-                  + Add
+                  {t('audit.genetics.add')}
                 </button>
               </div>
               {parent1PossibleHets.length === 0 ? (
@@ -3124,7 +3124,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             </p>
             {parent1Result.alternates && parent1Result.alternates.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-600 dark:text-dark-text-secondary italic mb-1 sm:mb-2">
-                Also known as: {parent1Result.alternates.join(', ')}
+                {t('audit.genetics.alsoKnownAs')} {parent1Result.alternates.join(', ')}
               </p>
             )}
             {parent1Result.notes && parent1Result.notes.length > 0 && (
@@ -3202,7 +3202,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                   onClick={() => addPossibleHet(setParent2PossibleHets, possibleHetLoci)}
                   className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded transition"
                 >
-                  + Add
+                  {t('audit.genetics.add')}
                 </button>
               </div>
               {parent2PossibleHets.length === 0 ? (
@@ -3250,7 +3250,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             </p>
             {parent2Result.alternates && parent2Result.alternates.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-600 dark:text-dark-text-secondary italic mb-1 sm:mb-2">
-                Also known as: {parent2Result.alternates.join(', ')}
+                {t('audit.genetics.alsoKnownAs')} {parent2Result.alternates.join(', ')}
               </p>
             )}
             {parent2Result.notes && parent2Result.notes.length > 0 && (
@@ -3366,7 +3366,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                         </div>
                         {result.alternates && result.alternates.length > 0 && (
                           <p className="text-sm text-gray-600 dark:text-dark-text-secondary italic mt-1">
-                            Also known as: {result.alternates.join(', ')}
+                            {t('audit.genetics.alsoKnownAs')} {result.alternates.join(', ')}
                           </p>
                         )}
                         {result.notes && result.notes.length > 0 && (
@@ -3380,7 +3380,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                           onClick={() => togglePhenotype(idx)}
                           className="px-3 py-1 text-sm bg-purple-100 dark:bg-dark-accent-purple/20 hover:bg-purple-200 dark:hover:bg-dark-accent-purple/40 text-purple-800 dark:text-dark-accent-purple rounded-lg transition flex items-center gap-1"
                         >
-                          {expandedPhenotypes[idx] ? '▲' : '▼'} {result.genotypes.length} genotype{result.genotypes.length !== 1 ? 's' : ''}
+                          {expandedPhenotypes[idx] ? '▲' : '▼'} {t('audit.genetics.genotypeCount', { count: result.genotypes.length })}
                         </button>
                         {authToken && (
                           <button
@@ -3524,7 +3524,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               <div className="bg-white dark:bg-dark-card-bg rounded-lg p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text">
-                    Select Animal for {selectingForParent === 'parent1' ? 'Sire' : 'Dam'}
+                    {t(selectingForParent === 'parent1' ? 'audit.genetics.selectAnimalForSire' : 'audit.genetics.selectAnimalForDam')}
                   </h3>
                   <button
                     onClick={closeAnimalSelector}

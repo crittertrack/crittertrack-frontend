@@ -253,7 +253,7 @@ export const RecordsTabContent = ({ animal }) => {
                                         <p className="text-sm text-gray-700 dark:text-dark-text-secondary">{formatDate(milestone.startDate)}</p>
                                         {milestone.interval && (
                                             <p className="text-xs text-gray-600 dark:text-dark-text-secondary mt-1">
-                                                Repeats every {milestone.interval} {milestone.intervalUnit}(s)
+                                                {t('audit.records.repeatsEvery', { interval: milestone.interval, unit: milestone.intervalUnit })}
                                             </p>
                                         )}
                                         {milestone.description && (

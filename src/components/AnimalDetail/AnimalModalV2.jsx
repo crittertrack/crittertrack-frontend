@@ -2149,7 +2149,7 @@ useEffect(() => {
                                             )}
 
                                             <span>
-                                                {offspringList.length} born
+                                                {offspringList.length} {t('audit.animalDetail.born')}
                                             </span>
 
                                             {coi != null && (

@@ -623,7 +623,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
           to="/report"
           className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:underline dark:text-dark-primary"
         >
-          Contact CritterTrack support <ArrowRight size={14} />
+          {t('audit.help.contactCritterTrackSupport')} <ArrowRight size={14} />
         </Link>
       </footer>
     </main>
@@ -876,7 +876,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           {relatedArticles.length > 0 && (
             <section className="rounded-xl border border-gray-200 p-3 dark:border-dark-border">
               <h3 className="flex items-center gap-2 text-xs font-bold text-gray-900 dark:text-dark-text">
-                <BookOpen size={15} /> Related articles
+                <BookOpen size={15} /> {t('audit.help.relatedArticles')}
               </h3>
               <div className="mt-2 space-y-1">
                 {relatedArticles.map(item => (
@@ -899,7 +899,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
             <h3 className="text-xs font-bold text-gray-900 dark:text-dark-text">{t('help.stillNeedHelp')}</h3>
             <p className="mt-1 text-[11px] text-gray-600 dark:text-dark-text-secondary">{t('help.ourSupportTeamIsHere')}</p>
             <Link to="/report" className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:text-emerald-200 dark:hover:bg-emerald-900/40">
-              Contact support <ArrowRight size={13} />
+              {t('audit.help.contactSupport')} <ArrowRight size={13} />
             </Link>
           </section>
         </div>
