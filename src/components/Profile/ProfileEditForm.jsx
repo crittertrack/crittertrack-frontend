@@ -905,7 +905,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     className="flex items-center text-gray-600 dark:text-dark-text-muted hover:text-gray-800 dark:hover:text-dark-text transition" 
                     disabled={profileLoading || securityLoading || passwordLoading}
                 >
-                    <ArrowLeft size={18} className="mr-1" /> Back to Profile
+                    <ArrowLeft size={18} className="mr-1" />{t('profile.edit.backToProfile')}
                 </button>
             </div>
             
@@ -971,7 +971,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted rounded-lg focus:ring-primary focus:border-primary transition box-border resize-none" 
                             disabled={profileLoading}
                         />
-                        {bio && <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">{bio.length}/1000 characters · {bio.split('\n').length}/15 lines</p>}
+                        {bio && <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">{bio.length} {t('profile.edit.bioCharacters')} · {bio.split('\n').length}{t('profile.edit.bioLines')}</p>}
 
                         <select value={country} onChange={(e) => { setCountry(e.target.value); if (e.target.value !== 'US') setUsState(''); }}
                         className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition box-border" disabled={profileLoading}>
@@ -1202,12 +1202,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 onClick={() => setBreederInfo(v => ({ ...v, customFields: [...v.customFields, { title: '', value: '' }] }))}
                                 className="flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent/80 disabled:opacity-50 transition"
                             >
-                                <Plus size={15} /> Add Field
+                                <Plus size={15} />{t('profile.edit.addField')}
                             </button>
                         )}
                     </div>
                     {breederInfo.customFields.length === 0 && (
-                        <p className="text-sm text-gray-400 dark:text-dark-text-muted italic">No custom fields yet. Click &ldquo;Add Field&rdquo; to create one.</p>
+                        <p className="text-sm text-gray-400 dark:text-dark-text-muted italic">{t('profile.edit.noCustomFields')}</p>
                     )}
                     <div className="space-y-4">
                         {breederInfo.customFields.map((cf, idx) => (
@@ -1246,7 +1246,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     }}
                                     rows={3}
                                     maxLength={2000}
-                                    placeholder={"Enter content\u2026"}
+                                    placeholder={t('profile.edit.enterContent')}
                                     className="w-full p-2 text-sm border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition box-border resize-none"
                                     disabled={breederInfoLoading}
                                 />
@@ -1261,7 +1261,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         className="bg-accent hover:bg-accent/90 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 flex items-center justify-center disabled:opacity-50"
                     >
                         {breederInfoLoading ? <Loader2 className="animate-spin mr-2" size={20} /> : <Save size={20} className="mr-2" />}
-                        Save Info &amp; Adoption
+                        {t('profile.edit.saveInfoAndAdoption')}
                     </button>
                 </div>
             </form>
@@ -1328,7 +1328,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             {activeTab === 'breeding-lines' && (
                 <div className="p-4 sm:p-6 border dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-surface space-y-5">
                     <h3 className="text-xl font-semibold text-gray-800 dark:text-dark-text border-b dark:border-dark-border pb-2 flex items-center gap-1.5"><TableOfContents size={16} className="flex-shrink-0 text-gray-400 dark:text-dark-text-muted" /> {t('profile.edit.breedingLines')}</h3>
-                    <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Define up to 10 personal breeding lines. These are private and only visible to you. Assign them to animals in the animal&apos;s detail view under the Identification tab.</p>
+                    <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{t('profile.edit.breedingLinesDescription')}</p>
                     <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.edit.toggleALineOffTo')}</p>
                     <div className="space-y-3">
                         {localBLDefs.map((line, idx) => {
@@ -1350,7 +1350,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder={`Line ${idx + 1} name`}
+                                    placeholder={t('profile.edit.lineName', { n: idx + 1 })}
                                     value={line.name}
                                     maxLength={30}
                                     onChange={(e) => setLocalBLDefs(localBLDefs.map((l, i) => i === idx ? { ...l, name: e.target.value } : l))}
@@ -1363,7 +1363,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             type="button"
                                             onClick={() => setLocalBLDefs(localBLDefs.map((l, i) => i === idx ? { ...l, enabled: !isEnabled } : l))}
                                             className={`p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover flex-shrink-0 ${isEnabled ? 'text-gray-500 dark:text-dark-text-muted' : 'text-gray-400 dark:text-dark-text-muted'}`}
-                                            title={isEnabled ? 'Active - visible throughout the site. Click to hide.' : 'Hidden - not shown anywhere. Click to show.'}
+                                            title={isEnabled ? t('profile.edit.lineActiveTitle') : t('profile.edit.lineHiddenTitle')}
                                         >
                                             {isEnabled ? <Eye size={16} /> : <EyeOff size={16} />}
                                         </button>
@@ -1402,9 +1402,9 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-5 rounded-lg shadow-md transition duration-150 flex items-center gap-2 disabled:opacity-50"
                         >
                             {blSaving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                            {blSaving ? 'Saving?' : 'Save Breeding Lines'}
+                            {blSaving ? t('profile.edit.savingBreedingLines') : t('profile.edit.saveBreedingLines')}
                         </button>
-                        {blSaved && <span className="text-sm text-green-600 font-medium">&#x2713; Saved to your account!</span>}
+                        {blSaved && <span className="text-sm text-green-600 font-medium">{t('profile.edit.savedToAccount')}</span>}
                     </div>
                 </div>
             )}
@@ -1534,12 +1534,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {t('profile.edit.addASeparateVerifiedEmail')}
                 </p>
                 {recoveryEmailVerified && !recoveryEmailPending && (
-                    <p className="text-sm text-green-700 dark:text-green-400">Verified recovery email: {recoveryEmail}</p>
+                    <p className="text-sm text-green-700 dark:text-green-400">{t('profile.edit.verifiedRecoveryEmail', { email: recoveryEmail })}</p>
                 )}
                 {recoveryEmailPending ? (
                     <form onSubmit={handleRecoveryEmailVerify} className="space-y-4">
                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                            Enter the 6-digit code sent to {recoveryEmail}. It expires in 10 minutes.
+                            {t('profile.edit.enterVerificationCode', { email: recoveryEmail })}
                         </p>
                         <input
                             type="text"
@@ -1632,7 +1632,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                     <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2">{t('profile.edit.format')}</p>
                     <div className="flex gap-5 mb-4">
-                        {[['json','JSON (single file)'],['csv','CSV (zip bundle)'],['xlsx','Excel (.xlsx)']].map(([val, label]) => (
+                        {[['json', t('profile.edit.formatJSON')],['csv', t('profile.edit.formatCSV')],['xlsx', t('profile.edit.formatExcel')]].map(([val, label]) => (
                             <label key={val} className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-dark-text-secondary cursor-pointer">
                                 <input type="radio" name="exportFmt" value={val} checked={exportFormat === val} onChange={() => setExportFormat(val)} />
                                 {label}
@@ -1670,7 +1670,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         disabled={exportLoading}
                         className="ml-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 disabled:opacity-50"
                     >
-                        <Download size={16} /> Download Template
+                        <Download size={16} />{t('profile.edit.downloadTemplate')}
                     </button>
                 </div>
 
@@ -1732,7 +1732,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             {Object.entries(importPreview).some(([_s, info]) => info.conflicts?.length > 0) && (
                                 <div className="space-y-3">
                                     <p className="text-sm font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                                        <AlertTriangle size={15} /> Duplicate records found • choose how to handle each section:
+                                        <AlertTriangle size={15} />{t('profile.edit.duplicateRecordsFound')}
                                     </p>
                                     {Object.entries(importPreview).map(([section, info]) => {
                                         if (!info.conflicts?.length) return null;

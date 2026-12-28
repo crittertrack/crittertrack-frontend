@@ -1085,7 +1085,7 @@ export default {
                 chestGirth: 'Tour de poitrine',
                 bodyGirth: 'Tour de corps',
                 bodyCondition: 'État corporel'
-            }
+            },
         },
         health: {
             statusAndPreventiveCare: 'État de santé et soins préventifs',
@@ -1154,7 +1154,7 @@ export default {
                 skipped: 'Ignorée',
                 missed: 'Manquée',
                 pending: 'À administrer'
-            }
+            },
         },
         behavior: {
             temperamentAndSocial: 'Tempérament et socialisation',
@@ -1497,30 +1497,30 @@ export default {
             birthDate: 'Born: {{date}}'
         },
         owned: 'Possédé',
-public: 'Public',
-private: 'Privé',
-animal: 'Animal',
-variety: 'Variété',
-enclosure: 'Enclos',
-currentOwner: 'Propriétaire actuel',
-anonymous: 'Anonyme',
-profileLink: 'Lien du profil',
-location: 'Emplacement',
-source: 'Origine',
-uncle: 'Oncle',
-aunt: 'Tante',
-auntUncle: 'Tante / Oncle',
-grandfather: 'Grand-père',
-grandmother: 'Grand-mère',
-grandparent: 'Grand-parent',
-greatGrandfather: 'Arrière-grand-père',
-greatGrandmother: 'Arrière-grand-mère',
-greatGrandparent: 'Arrière-grand-parent',
-weight: 'Poids',
-birthdate: 'Date de naissance',
-purchaseDate: 'Date d’achat',
-owner: 'Propriétaire',
-breeder: 'Éleveur'
+        public: 'Public',
+        private: 'Privé',
+        animal: 'Animal',
+        variety: 'Variété',
+        enclosure: 'Enclos',
+        currentOwner: 'Propriétaire actuel',
+        anonymous: 'Anonyme',
+        profileLink: 'Lien du profil',
+        location: 'Emplacement',
+        source: 'Origine',
+        uncle: 'Oncle',
+        aunt: 'Tante',
+        auntUncle: 'Tante / Oncle',
+        grandfather: 'Grand-père',
+        grandmother: 'Grand-mère',
+        grandparent: 'Grand-parent',
+        greatGrandfather: 'Arrière-grand-père',
+        greatGrandmother: 'Arrière-grand-mère',
+        greatGrandparent: 'Arrière-grand-parent',
+        weight: 'Poids',
+        birthdate: 'Date de naissance',
+        purchaseDate: 'Date d’achat',
+        owner: 'Propriétaire',
+        breeder: 'Éleveur'
     },
     animalForm: {
         createNewAnimal: 'Créer un nouvel animal',
@@ -1680,7 +1680,7 @@ breeder: 'Éleveur'
                 foodPreferences: 'ex. difficile, refuse certains aliments, compétition, stocke la nourriture',
                 bondingBehavior: 'ex. recherche son humain, montre de l’affection, s’attache à des personnes précises',
                 sensoryNotes: 'ex. évite certaines textures, panique aux bruits forts, préfère l’obscurité'
-            }
+            },
         },
         behavior: {
             workingRoleCertifications: 'Rôle de travail et certifications',
@@ -1771,7 +1771,7 @@ breeder: 'Éleveur'
                 mildlySensitive: 'Légèrement sensible',
                 highlySensitive: 'Très sensible',
                 prefersDim: 'Préfère une faible luminosité'
-            }
+            },
         },
         identification: {
             additionalIdentifiers: 'Identifiants supplémentaires',
@@ -1920,8 +1920,8 @@ breeder: 'Éleveur'
                     albinoCandy: 'Albino / Candy (multi-allélique)',
                     laceGhi: 'Lace / GHI (multi-allélique)',
                     recessiveGenes: 'Gènes récessifs'
-                }
-            }
+                },
+            },
         },
         health: {
             manualOverride: 'Remplacement manuel',
@@ -1988,7 +1988,7 @@ breeder: 'Éleveur'
                     weeks: 'Semaines',
                     months: 'Mois',
                     years: 'Ans'
-                }
+                },
             },
             clearances: {
                 addTitle: 'Ajouter une attestation de santé',
@@ -2056,28 +2056,32 @@ breeder: 'Éleveur'
                 clearanceRequired: 'Saisissez le type, le résultat et la date de délivrance de l’attestation.',
                 labResultRequired: 'Saisissez au moins une date et le nom du test.',
                 vetVisitRequired: 'Saisissez au moins une date et le motif de la visite.'
-            }
+            },
         },
         merle: 'Merle',
-redRosette: 'Rouge et rosette',
-yourAnimals: 'Vos animaux ({count})',
-globalAnimals: 'Animaux de la base globale ({count})',
-editImage: 'Modifier l’image',
-rotation: 'Rotation',
-rotate90: 'Pivoter de 90°',
-stock: 'Stock',
-date: 'Date',
-pregnancyHistory: 'Historique des gestations',
-viaGrandsire: 'Par le grand-père paternel',
-viaGranddam: 'Par la grand-mère paternelle',
-week: 'semaine',
-month: 'mois',
-year: 'an',
-pinnedEvents: 'Événements épinglés',
-addShowEvent: '+ Ajouter un événement d’exposition',
-customizingSections: 'Personnalisation des sections pour : {species}',
-removeItem: 'Supprimer',
-pinnedEventAdd: '+ Ajouter un événement épinglé'
+        redRosette: 'Rouge et rosette',
+        yourAnimals: 'Vos animaux ({count})',
+        globalAnimals: 'Animaux de la base globale ({count})',
+        editImage: 'Modifier l’image',
+        rotation: 'Rotation',
+        rotate90: 'Pivoter de 90°',
+        stock: 'Stock',
+        date: 'Date',
+        pregnancyHistory: 'Historique des gestations',
+        viaGrandsire: 'Par le grand-père paternel',
+        viaGranddam: 'Par la grand-mère paternelle',
+        week: 'semaine',
+        month: 'mois',
+        year: 'an',
+        pinnedEvents: 'Événements épinglés',
+        addShowEvent: '+ Ajouter un événement d’exposition',
+        customizingSections: 'Personnalisation des sections pour : {species}',
+        removeItem: 'Supprimer',
+        pinnedEventAdd: '+ Ajouter un événement épinglé',
+        behavioralTemperament: 'Behavioral Temperament',
+        confidence: 'Confidence',
+        handling: 'Handling',
+        activityLevel: 'Activity Level'
     },
     animalHome: {
         totalAnimals: 'Nombre total d’animaux',
@@ -2227,7 +2231,7 @@ pinnedEventAdd: '+ Ajouter un événement épinglé'
             senior: 'Âgé',
             mixed: 'Mixte',
             unknown: 'Inconnu'
-        }
+        },
     },
     globalSearch: {
         placeholder: 'Rechercher des utilisateurs, des animaux ou des ID…',
@@ -2553,7 +2557,7 @@ pinnedEventAdd: '+ Ajouter un événement épinglé'
             feedbackSent: 'Merci ! Votre retour nous aidera à améliorer la personnalisation des espèces.',
             feedbackFailedTitle: 'Erreur',
             feedbackFailed: 'Impossible d’envoyer votre retour. Veuillez réessayer.'
-        }
+        },
     },
     archive: {
         title: 'Archives',
@@ -2998,13 +3002,13 @@ pinnedEventAdd: '+ Ajouter un événement épinglé'
             removeSupply: 'Retirer {{name}}',
             supplyQuantity: 'Quantité de {{name}}',
             supplyUnit: 'Unité de {{name}}',
-           lightTimeFormat_12h: '12 heures',
-lightTimeFormat_24h: '24 heures',
+            lightTimeFormat_12h: '12 heures',
+            lightTimeFormat_24h: '24 heures',
             units: {
                 in: 'in',
                 cm: 'cm',
                 m: 'm'
-            }
+            },
         },
         locationManager: {
             title: 'Gérer les emplacements',
@@ -3355,7 +3359,7 @@ lightTimeFormat_24h: '24 heures',
                 equipment: 'Équipement et installation',
                 purchase: 'Achats d\'animaux',
                 other: 'Autre'
-            }
+            },
         },
         source: {
             feeding: 'Alimentation',
@@ -3424,7 +3428,7 @@ lightTimeFormat_24h: '24 heures',
             addExpense: 'Ajouter une dépense',
             loading: 'Chargement des finances...',
             loadError: 'Impossible de charger les finances.'
-        }
+        },
     },
     community: {
         title: 'Communauté',
@@ -3462,7 +3466,7 @@ lightTimeFormat_24h: '24 heures',
         selectOption: 'Veuillez sélectionner une option.',
         voteFailed: 'Échec de l\'envoi du vote.',
         vote: 'Voter',
-latestNews: 'Dernières actualités'
+        latestNews: 'Dernières actualités'
     },
     contacts: {
         bredAnimalsHeading: 'Animaux élevés ({{count}})',
@@ -3635,7 +3639,7 @@ latestNews: 'Dernières actualités'
             nth: 'Ancêtre ({{count}} générations en arrière)',
             child: 'Descendant direct',
             descendant: 'Descendant ({{count}} générations)'
-        }
+        },
     },
     familyTree: {
         title: 'Explorateur d\'arbre généalogique',
@@ -3802,7 +3806,7 @@ latestNews: 'Dernières actualités'
             month_other: 'mois',
             year_one: 'an',
             year_other: 'ans'
-        }
+        },
     },
     supplies: {
         currency: 'Devise :',
@@ -4288,7 +4292,7 @@ latestNews: 'Dernières actualités'
                 warnConfirm: 'Avertissement :\n{{warnings}}\n\nEnregistrer quand même ?',
                 photoTooLarge: 'Cette photo est trop volumineuse ({{kb}} Ko). Choisissez une image plus petite ou recadrez-la d\'abord.',
                 uploadFailed: 'Échec de l\'envoi de l\'image'
-            }
+            },
         },
         statusEgg: {
             mated: 'Appariée',
@@ -4501,7 +4505,7 @@ latestNews: 'Dernières actualités'
                 someAvailableForPlacement: 'Certains disponibles pour un placement',
                 entireLitterAvailable: 'Toute la portée disponible',
                 alreadyReservedAllocated: 'Déjà réservés / attribués'
-            }
+            },
         },
         warn: {
             stillbornExceedsTotal: 'Les mort-nés ({{stillborn}}) dépassent le total des naissances ({{total}}).',
@@ -4945,8 +4949,8 @@ latestNews: 'Dernières actualités'
                 unlinkedNoRefresh: 'Le petit a été délié, mais les vues de la portée n\'ont pas pu être actualisées.',
                 errUnlink: 'Échec de la dissociation du petit de cette portée.',
                 litterIdSuffix: ' / {{id}}'
-            }
-        }
+            },
+        },
     },
     fieldLabels: {
         morph: 'Morph',
@@ -5427,7 +5431,7 @@ latestNews: 'Dernières actualités'
             },
             evCare: 'Mises à jour du programme de soins',
             evField: 'Modifications de champs'
-        }
+        },
     },
     modals: {
         thankYouForYourContribution: 'Merci pour votre contribution ! Notre équipe examinera votre envoi.',
@@ -5767,7 +5771,28 @@ latestNews: 'Dernières actualités'
                 data: 'Exportez ou importez vos données CritterTrack pour une sauvegarde ou une migration.',
                 account: 'Gérez votre e-mail de connexion, votre mot de passe et les paramètres de sécurité du compte.'
             },
-            uploadFileHelp: 'Envoyez un fichier <c>.json</c>, <c>.zip</c> (lot CSV) ou <c>.xlsx</c>/<c>.xls</c> précédemment exporté depuis CritterTrack ou une autre application de pedigree.'
+            uploadFileHelp: 'Envoyez un fichier <c>.json</c>, <c>.zip</c> (lot CSV) ou <c>.xlsx</c>/<c>.xls</c> précédemment exporté depuis CritterTrack ou une autre application de pedigree.',
+            noCustomFields: 'No custom fields yet. Click "Add Field" to create one.',
+            addField: 'Add Field',
+            enterContent: 'Enter content…',
+            saveInfoAndAdoption: 'Save Info & Adoption',
+            breedingLinesDescription: 'Define up to 10 personal breeding lines. These are private and only visible to you. Assign them to animals in the animal\'s detail view under the Identification tab.',
+            lineName: 'Line {{n}} name',
+            savingBreedingLines: 'Saving?',
+            saveBreedingLines: 'Save Breeding Lines',
+            savedToAccount: '✓ Saved to your account!',
+            backToProfile: 'Back to Profile',
+            lineActiveTitle: 'Active - visible throughout the site. Click to hide.',
+            lineHiddenTitle: 'Hidden - not shown anywhere. Click to show.',
+            verifiedRecoveryEmail: 'Verified recovery email: {{email}}',
+            enterVerificationCode: 'Enter the 6-digit code sent to {{email}}. It expires in 10 minutes.',
+            formatJSON: 'JSON (single file)',
+            formatCSV: 'CSV (zip bundle)',
+            formatExcel: 'Excel (.xlsx)',
+            downloadTemplate: 'Download Template',
+            duplicateRecordsFound: 'Duplicate records found • choose how to handle each section:',
+            bioCharacters: 'characters',
+            bioLines: 'lines'
         },
         public: {
             loading: 'Chargement...',
@@ -5858,10 +5883,10 @@ latestNews: 'Dernières actualités'
             submitRating: 'Envoyer l\'avis',
             dateUnknown: 'date inconnue',
             animalAlt: 'Animal',
-back: 'Retour',
-anonymousBreeder: 'Éleveur anonyme',
-reportProfile: 'Signaler ce profil'
-}
+            back: 'Retour',
+            anonymousBreeder: 'Éleveur anonyme',
+            reportProfile: 'Signaler ce profil'
+        },
     },
     reports: {
         category: {
@@ -5996,11 +6021,11 @@ reportProfile: 'Signaler ce profil'
             reportThisContent: 'Signaler ce contenu',
             report: 'Signaler',
             invalidImageFile: '"{{name}}" n’est pas un fichier image valide.',
-writeReportInEnglish: 'Veuillez rédiger votre signalement en anglais • notre équipe ne peut examiner que les signalements rédigés en anglais.',
-placeholderBug: 'Décrivez le problème en détail. Que s’est-il passé ? Que vous attendiez-vous à voir se produire ?',
-placeholderFeatureRequest: 'Décrivez la fonctionnalité que vous aimeriez voir. Comment fonctionnerait-elle ? Pourquoi serait-elle utile ?',
-placeholderFeedback: 'Partagez vos commentaires, vos idées ou vos questions...'
-}
+            writeReportInEnglish: 'Veuillez rédiger votre signalement en anglais • notre équipe ne peut examiner que les signalements rédigés en anglais.',
+            placeholderBug: 'Décrivez le problème en détail. Que s’est-il passé ? Que vous attendiez-vous à voir se produire ?',
+            placeholderFeatureRequest: 'Décrivez la fonctionnalité que vous aimeriez voir. Comment fonctionnerait-elle ? Pourquoi serait-elle utile ?',
+            placeholderFeedback: 'Partagez vos commentaires, vos idées ou vos questions...'
+        },
     },
     notifications: {
         hub: {
@@ -6024,10 +6049,10 @@ placeholderFeedback: 'Partagez vos commentaires, vos idées ou vos questions...'
             info: 'Info',
             systemLabel: 'Système : {{label}}',
             remindersAndNews: 'Rappels et actualités',
-unnamedLitter: 'Portée sans nom',
-inDays: 'Dans {{count}} j',
-dueToday: 'Prévu aujourd’hui',
-overdue: 'En retard de {{count}} j'
+            unnamedLitter: 'Portée sans nom',
+            inDays: 'Dans {{count}} j',
+            dueToday: 'Prévu aujourd’hui',
+            overdue: 'En retard de {{count}} j'
         },
         panel: {
             litterAssignment: 'Affectation à une portée · {{role}}',
@@ -6102,7 +6127,7 @@ overdue: 'En retard de {{count}} j'
             reportABugOrIssue: 'Signaler un bug ou un problème',
             helpfulResources: 'Ressources utiles',
             seeAllSupporters: 'Voir tous les soutiens'
-        }
+        },
     },
     messaging: {
         blockConfirm: 'Bloquer {{name}} ?',
@@ -6176,17 +6201,17 @@ overdue: 'En retard de {{count}} j'
         urgentAlert: 'ALERTE URGENTE',
         importantNotice: 'Avis important',
         iUnderstand: 'J\'ai compris',
-       totalVotes: 'Nombre total de votes : {{count}}',
-systemMessage: 'Message système',
-pollEndsAt: 'Sondage terminé',
-pollEnd: 'Fin : {{date}}',
-voting: 'Vote en cours...',
-vote: 'Voter',
-multipleAllowed: '(Plusieurs choix possibles)',
-votesPercent: '{{votes}} votes ({{percentage}} %)',
-add: 'Ajouter',
-failedToAddOption: 'Échec de l’ajout de l’option',
-clickToViewAnimal: 'Cliquer pour voir l’animal'
+        totalVotes: 'Nombre total de votes : {{count}}',
+        systemMessage: 'Message système',
+        pollEndsAt: 'Sondage terminé',
+        pollEnd: 'Fin : {{date}}',
+        voting: 'Vote en cours...',
+        vote: 'Voter',
+        multipleAllowed: '(Plusieurs choix possibles)',
+        votesPercent: '{{votes}} votes ({{percentage}} %)',
+        add: 'Ajouter',
+        failedToAddOption: 'Échec de l’ajout de l’option',
+        clickToViewAnimal: 'Cliquer pour voir l’animal'
     },
     marketplace: {
         contactForPrice: 'Contactez-nous pour le prix',
@@ -6246,8 +6271,8 @@ clickToViewAnimal: 'Cliquer pour voir l’animal'
         pet: 'Animal de compagnie uniquement',
         breeder: 'Éleveur uniquement',
         petBreeder: 'Animal de compagnie & éleveur',
-       pageOf: 'Page {page} sur {total}',
-listingsFound: '{{count}} annonces trouvées'
+        pageOf: 'Page {page} sur {total}',
+        listingsFound: '{{count}} annonces trouvées'
     },
     tools: {
         selectSpeciesFirst: 'Choisissez d\'abord une espèce ci-dessus...',
@@ -6509,14 +6534,14 @@ listingsFound: '{{count}} annonces trouvées'
         searchAnimalsByNameOr: 'Rechercher des animaux par nom ou ID...',
         noGeneticCodeSet: 'Aucun code génétique défini',
         asReference: 'À titre de référence',
-ignoredConfirmedAbove: '(ignoré • confirmé ci-dessus)',
-noSpeciesFoundInCollection: 'Aucun(e) {{gender}} {{species}} trouvé(e) dans votre collection.',
-standard: 'Standard',
-lethalDoubleDominant: 'LÉTAL (double dominant) : {{phenotype}}',
-lethalHomozygousDominantRed: 'LÉTAL : Rouge dominant homozygote',
-lethalCombination: 'COMBINAISON LÉTALE',
-phenotypes: 'phénotypes',
-genotypes: 'génotypes'
+        ignoredConfirmedAbove: '(ignoré • confirmé ci-dessus)',
+        noSpeciesFoundInCollection: 'Aucun(e) {{gender}} {{species}} trouvé(e) dans votre collection.',
+        standard: 'Standard',
+        lethalDoubleDominant: 'LÉTAL (double dominant) : {{phenotype}}',
+        lethalHomozygousDominantRed: 'LÉTAL : Rouge dominant homozygote',
+        lethalCombination: 'COMBINAISON LÉTALE',
+        phenotypes: 'phénotypes',
+        genotypes: 'génotypes'
     },
     help: {
         crittertrackHelpCenter: 'Centre d\'aide CritterTrack',
@@ -6759,9 +6784,50 @@ genotypes: 'génotypes'
         },
         logoAlt: 'Logo de la Mousery Morningstar'
     },
-   scheduleValue: '{frequency} (dernier effectué : {lastDone})',
-anonymousBreeder: 'Éleveur anonyme',
-failedToCreateAnimals: 'Échec de la création des animaux.',
-createAnimals: 'Créer {{count}} animaux',
-favoriteStatusError: 'Impossible de charger le statut des favoris.'
+    scheduleValue: '{frequency} (dernier effectué : {lastDone})',
+    anonymousBreeder: 'Éleveur anonyme',
+    failedToCreateAnimals: 'Échec de la création des animaux.',
+    createAnimals: 'Créer {{count}} animaux',
+    favoriteStatusError: 'Impossible de charger le statut des favoris.',
+    animalFormOptions: {
+        veryConfident: 'Very confident',
+        somewhatConfident: 'Somewhat confident',
+        average: 'Average',
+        somewhatTimid: 'Somewhat timid',
+        veryTimid: 'Very timid',
+        easyToHandle: 'Easy to handle',
+        requiresPatience: 'Requires patience',
+        needsGloves: 'Needs gloves',
+        notForBeginners: 'Not for beginners',
+        veryInteractive: 'Very interactive',
+        friendly: 'Friendly',
+        playful: 'Playful',
+        docile: 'Docile',
+        aggressive: 'Aggressive',
+        skittish: 'Skittish',
+        bold: 'Bold',
+        shy: 'Shy',
+        veryActive: 'Very active',
+        highActivity: 'High activity',
+        moderateActivity: 'Moderate activity',
+        lowActivity: 'Low activity',
+        veryPlayful: 'Very playful',
+        calmAndRelaxed: 'Calm and relaxed'
+    },
+    animalFormUI: {
+        finishAndAddToGallery: 'Finish & Add to Gallery',
+        nextImage: 'Next Image',
+        uploading: 'Uploading...',
+        uploadDocument: 'Upload Document',
+        searchCTCAnimal: 'Search CTC Animal?',
+        addMilestone: 'Add Milestone',
+        editImageProgress: 'Edit Image ({{progress}})',
+        greatGrandsire: 'Great-Grandsire',
+        greatGranddam: 'Great-Granddam',
+        nameDashboardTab: 'Name (Dashboard tab)',
+        speciesDashboardTab: 'Species (Dashboard tab)',
+        genderDashboardTab: 'Gender (Dashboard tab)',
+        statusDashboardTab: 'Status (Dashboard tab)',
+        quarantineStartDateHealthTab: 'Quarantine Start Date (Health tab)'
+    },
 };

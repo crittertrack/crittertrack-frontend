@@ -7133,7 +7133,7 @@ const AnimalFormModalV2 = ({
                                                 {/* Pinned Events */}
                                                 {pinnedEvents_filtered.length > 0 && (
                                                     <div className="space-y-2">
-                                                        <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase">📌 Pinned Events</h4>
+                                                        <h4 className="text-xs font-semibold text-gray-600 dark:text-dark-text-secondary uppercase">{t('animals.form.pinnedEvents')}</h4>
                                                         {pinnedEvents_filtered.map(event => (
                                                             <div key={event.id} className="border-l-4 border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg">
                                                                 <div className="flex items-start justify-between">
@@ -7405,7 +7405,7 @@ const AnimalFormModalV2 = ({
                                             setFormData(prev => ({ ...prev, ownershipHistory: [...(prev.ownershipHistory || []), entry] }));
                                             setOhOwnerName(''); setOhCountry(''); setOhSelectedUser(null); setOhUserSearch(''); setOhUserResults([]); setOhOwnershipType(''); setOhStartDate('');
                                         }} className="w-full py-1.5 bg-gray-700 hover:bg-gray-800 text-white text-sm rounded transition disabled:opacity-40 disabled:cursor-not-allowed">
-                                            + Add Entry
+                                            {t('animals.form.addEntry')}
                                         </button>
                                     </div>
                                 </FormSection>
@@ -7424,7 +7424,7 @@ const AnimalFormModalV2 = ({
                                                 <input type="text" value={newShow.score} onChange={(e) => setNewShow({ ...newShow, score: e.target.value })} placeholder={t('animals.form.scorePlacementEG95')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                 <textarea value={newShow.judgeComments} onChange={(e) => setNewShow({ ...newShow, judgeComments: e.target.value })} placeholder={t('animals.form.judgeComments')} rows="2" className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text md:col-span-2 lg:col-span-1" />
                                             </div>
-                                            <button type="button" onClick={addShow} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">+ Add Show Event</button>
+                                            <button type="button" onClick={addShow} className="w-full px-3 py-1.5 bg-primary dark:bg-dark-primary text-black rounded-md text-xs font-medium">{t('animals.form.addShowEvent')}</button>
                                         </div>
                                         {(parseJsonArrayField(formData.shows) || []).map((show, i) => (
                                             <div key={i} className="flex justify-between items-start text-xs p-2 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded border border-purple-200 dark:border-purple-700/60">

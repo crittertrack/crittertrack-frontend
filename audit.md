@@ -11,6 +11,6 @@ Total files with hardcoded English strings: **41**
 - `AnimalManagementPanel.jsx` (admin) — 44
 - `BackupManagementTab.jsx` (admin) — 40
 - `EnhancedAdminPanel.jsx` — 19
-- `Profile/ProfileEditForm.jsx` — 54
+- `Profile/ProfileEditForm.jsx` — 54 (done — all user-facing strings converted to `t('profile.edit.*')`; keys added to `en.js`)
 
 ## Completed (removed from audit)

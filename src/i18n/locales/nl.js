@@ -1087,7 +1087,7 @@ export default {
                 chestGirth: 'Borstomvang',
                 bodyGirth: 'Lichaamsomvang',
                 bodyCondition: 'Lichaamsconditie'
-            }
+            },
         },
         health: {
             statusAndPreventiveCare: 'Gezondheidsstatus & preventieve zorg',
@@ -1156,7 +1156,7 @@ export default {
                 skipped: 'Overgeslagen',
                 missed: 'Gemist',
                 pending: 'Te geven'
-            }
+            },
         },
         behavior: {
             temperamentAndSocial: 'Temperament & sociaal gedrag',
@@ -1682,7 +1682,7 @@ export default {
                 foodPreferences: 'bijv. Kieskeurige eter, weigert bepaalde voeding, competitief eetgedrag, hamstert voedsel',
                 bondingBehavior: 'bijv. Zoekt de verzorger op, toont genegenheid, hecht zich aan specifieke personen, vormt hiërarchieën',
                 sensoryNotes: 'bijv. Vermijdt bepaalde texturen, harde geluiden veroorzaken paniek, geeft de voorkeur aan duisternis'
-            }
+            },
         },
         behavior: {
             workingRoleCertifications: 'Werkrol & certificeringen',
@@ -1773,7 +1773,7 @@ export default {
                 mildlySensitive: 'Licht gevoelig',
                 highlySensitive: 'Zeer gevoelig',
                 prefersDim: 'Geeft de voorkeur aan gedimd licht'
-            }
+            },
         },
         identification: {
             additionalIdentifiers: 'Aanvullende identificatiegegevens',
@@ -1922,8 +1922,8 @@ export default {
                     albinoCandy: 'Albino / Candy (meerdere allelen)',
                     laceGhi: 'Lace / GHI (meerdere allelen)',
                     recessiveGenes: 'Recessieve genen'
-                }
-            }
+                },
+            },
         },
         health: {
             manualOverride: 'Handmatige aanpassing',
@@ -1990,7 +1990,7 @@ export default {
                     weeks: 'Weken',
                     months: 'Maanden',
                     years: 'Jaren'
-                }
+                },
             },
             clearances: {
                 addTitle: 'Gezondheidsverklaring toevoegen',
@@ -2058,7 +2058,7 @@ export default {
                 clearanceRequired: 'Vul het type gezondheidsverklaring, het resultaat en de afgiftedatum in.',
                 labResultRequired: 'Vul minimaal een datum en de naam van de test in.',
                 vetVisitRequired: 'Vul minimaal een datum en de reden van het bezoek in.'
-            }
+            },
         },
         merle: 'Merle',
         redRosette: 'Rood & Rosette',
@@ -2079,7 +2079,11 @@ export default {
         addShowEvent: '+ Showgebeurtenis toevoegen',
         customizingSections: 'Secties aanpassen voor: {species}',
         removeItem: 'Verwijderen',
-        pinnedEventAdd: '+ Vastgemaakte gebeurtenis toevoegen'
+        pinnedEventAdd: '+ Vastgemaakte gebeurtenis toevoegen',
+        behavioralTemperament: 'Behavioral Temperament',
+        confidence: 'Confidence',
+        handling: 'Handling',
+        activityLevel: 'Activity Level'
     },
     animalHome: {
         totalAnimals: 'Totaal aantal dieren',
@@ -2229,7 +2233,7 @@ export default {
             senior: 'Senior',
             mixed: 'Gemengd',
             unknown: 'Onbekend'
-        }
+        },
     },
     globalSearch: {
         placeholder: 'Zoek gebruikers, dieren of ID’s…',
@@ -2555,7 +2559,7 @@ export default {
             feedbackSent: 'Bedankt! Je feedback helpt ons de soortaanpassingen te verbeteren.',
             feedbackFailedTitle: 'Fout',
             feedbackFailed: 'Feedback verzenden mislukt. Probeer het opnieuw.'
-        }
+        },
     },
     archive: {
         title: 'Archief',
@@ -3006,7 +3010,7 @@ export default {
                 in: 'in',
                 cm: 'cm',
                 m: 'm'
-            }
+            },
         },
         locationManager: {
             title: 'Locaties beheren',
@@ -3357,7 +3361,7 @@ export default {
                 equipment: 'Uitrusting en inrichting',
                 purchase: 'Aankoop van dieren',
                 other: 'Overig'
-            }
+            },
         },
         source: {
             feeding: 'Voeren',
@@ -3426,7 +3430,7 @@ export default {
             addExpense: 'Uitgave toevoegen',
             loading: 'Financiën laden...',
             loadError: 'Financiën konden niet worden geladen.'
-        }
+        },
     },
     community: {
         title: 'Gemeenschap',
@@ -3637,7 +3641,7 @@ export default {
             nth: 'Voorouder ({{count}} generaties terug)',
             child: 'Jong',
             descendant: 'Afstammeling ({{count}} generaties verder)'
-        }
+        },
     },
     familyTree: {
         title: 'Stamboomverkenner',
@@ -3804,7 +3808,7 @@ export default {
             month_other: 'maanden',
             year_one: 'jaar',
             year_other: 'jaar'
-        }
+        },
     },
     supplies: {
         currency: 'Valuta:',
@@ -4290,7 +4294,7 @@ export default {
                 warnConfirm: 'Waarschuwing:\\n{{warnings}}\\n\\nToch opslaan?',
                 photoTooLarge: 'Deze foto is te groot ({{kb}} KB). Kies een kleinere afbeelding of snijd de foto eerst bij.',
                 uploadFailed: 'Afbeelding uploaden mislukt'
-            }
+            },
         },
         statusEgg: {
             mated: 'Gekoppeld',
@@ -4503,7 +4507,7 @@ export default {
                 someAvailableForPlacement: 'Enkele beschikbaar voor herplaatsing',
                 entireLitterAvailable: 'Hele nest beschikbaar voor herplaatsing',
                 alreadyReservedAllocated: 'Al gereserveerd / toegewezen'
-            }
+            },
         },
         warn: {
             stillbornExceedsTotal: 'Het aantal doodgeboren jongen ({{stillborn}}) is hoger dan het totaal aantal geboren jongen ({{total}}).',
@@ -4947,8 +4951,8 @@ export default {
                 unlinkedNoRefresh: 'De nakomeling is ontkoppeld, maar de nestweergaven konden niet worden vernieuwd.',
                 errUnlink: 'Ontkoppelen van de nakomeling van dit nest mislukt.',
                 litterIdSuffix: ' / {{id}}'
-            }
-        }
+            },
+        },
     },
     fieldLabels: {
         morph: 'Morf',
@@ -5429,7 +5433,7 @@ export default {
             },
             evCare: 'Wijzigingen in verzorgingsschema',
             evField: 'Veldwijzigingen'
-        }
+        },
     },
     modals: {
         thankYouForYourContribution: 'Bedankt voor je bijdrage! Ons team zal je inzending beoordelen.',
@@ -5769,7 +5773,28 @@ export default {
                 data: 'Exporteer of importeer je CritterTrack-gegevens voor back-ups of migratie.',
                 account: 'Beheer je inlog-e-mailadres, wachtwoord en accountbeveiligingsinstellingen.'
             },
-            uploadFileHelp: 'Upload een bestand van het type <c>.json</c>, <c>.zip</c> (CSV-bundel), <c>.xlsx</c> of <c>.xls</c> dat eerder is geëxporteerd vanuit CritterTrack of een andere stamboomapp.'
+            uploadFileHelp: 'Upload een bestand van het type <c>.json</c>, <c>.zip</c> (CSV-bundel), <c>.xlsx</c> of <c>.xls</c> dat eerder is geëxporteerd vanuit CritterTrack of een andere stamboomapp.',
+            noCustomFields: 'No custom fields yet. Click "Add Field" to create one.',
+            addField: 'Add Field',
+            enterContent: 'Enter content…',
+            saveInfoAndAdoption: 'Save Info & Adoption',
+            breedingLinesDescription: 'Define up to 10 personal breeding lines. These are private and only visible to you. Assign them to animals in the animal\'s detail view under the Identification tab.',
+            lineName: 'Line {{n}} name',
+            savingBreedingLines: 'Saving?',
+            saveBreedingLines: 'Save Breeding Lines',
+            savedToAccount: '✓ Saved to your account!',
+            backToProfile: 'Back to Profile',
+            lineActiveTitle: 'Active - visible throughout the site. Click to hide.',
+            lineHiddenTitle: 'Hidden - not shown anywhere. Click to show.',
+            verifiedRecoveryEmail: 'Verified recovery email: {{email}}',
+            enterVerificationCode: 'Enter the 6-digit code sent to {{email}}. It expires in 10 minutes.',
+            formatJSON: 'JSON (single file)',
+            formatCSV: 'CSV (zip bundle)',
+            formatExcel: 'Excel (.xlsx)',
+            downloadTemplate: 'Download Template',
+            duplicateRecordsFound: 'Duplicate records found • choose how to handle each section:',
+            bioCharacters: 'characters',
+            bioLines: 'lines'
         },
         public: {
             loading: 'Laden...',
@@ -5863,7 +5888,7 @@ export default {
             back: 'Terug',
             anonymousBreeder: 'Anonieme fokker',
             reportProfile: 'Dit profiel rapporteren'
-        }
+        },
     },
     reports: {
         category: {
@@ -6002,7 +6027,7 @@ export default {
             placeholderBug: 'Beschrijf de bug in detail. Wat is er gebeurd? Wat verwachtte je dat er zou gebeuren?',
             placeholderFeatureRequest: 'Beschrijf de functie die je zou willen zien. Hoe zou die werken? Waarom zou die nuttig zijn?',
             placeholderFeedback: 'Deel je feedback, gedachten of vragen...'
-        }
+        },
     },
     notifications: {
         hub: {
@@ -6104,7 +6129,7 @@ export default {
             reportABugOrIssue: 'Een bug of probleem melden',
             helpfulResources: 'Nuttige informatiebronnen',
             seeAllSupporters: 'Alle supporters bekijken'
-        }
+        },
     },
     messaging: {
         blockConfirm: '{{name}} blokkeren?',
@@ -6765,5 +6790,46 @@ export default {
     anonymousBreeder: 'Anonieme fokker',
     failedToCreateAnimals: 'Dieren aanmaken mislukt.',
     createAnimals: '{{count}} dieren aanmaken',
-    favoriteStatusError: 'Favorietenstatus kon niet worden geladen.'
+    favoriteStatusError: 'Favorietenstatus kon niet worden geladen.',
+    animalFormOptions: {
+        veryConfident: 'Very confident',
+        somewhatConfident: 'Somewhat confident',
+        average: 'Average',
+        somewhatTimid: 'Somewhat timid',
+        veryTimid: 'Very timid',
+        easyToHandle: 'Easy to handle',
+        requiresPatience: 'Requires patience',
+        needsGloves: 'Needs gloves',
+        notForBeginners: 'Not for beginners',
+        veryInteractive: 'Very interactive',
+        friendly: 'Friendly',
+        playful: 'Playful',
+        docile: 'Docile',
+        aggressive: 'Aggressive',
+        skittish: 'Skittish',
+        bold: 'Bold',
+        shy: 'Shy',
+        veryActive: 'Very active',
+        highActivity: 'High activity',
+        moderateActivity: 'Moderate activity',
+        lowActivity: 'Low activity',
+        veryPlayful: 'Very playful',
+        calmAndRelaxed: 'Calm and relaxed'
+    },
+    animalFormUI: {
+        finishAndAddToGallery: 'Finish & Add to Gallery',
+        nextImage: 'Next Image',
+        uploading: 'Uploading...',
+        uploadDocument: 'Upload Document',
+        searchCTCAnimal: 'Search CTC Animal?',
+        addMilestone: 'Add Milestone',
+        editImageProgress: 'Edit Image ({{progress}})',
+        greatGrandsire: 'Great-Grandsire',
+        greatGranddam: 'Great-Granddam',
+        nameDashboardTab: 'Name (Dashboard tab)',
+        speciesDashboardTab: 'Species (Dashboard tab)',
+        genderDashboardTab: 'Gender (Dashboard tab)',
+        statusDashboardTab: 'Status (Dashboard tab)',
+        quarantineStartDateHealthTab: 'Quarantine Start Date (Health tab)'
+    },
 };
