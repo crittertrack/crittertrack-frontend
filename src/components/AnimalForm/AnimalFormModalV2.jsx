@@ -405,8 +405,8 @@ return (
             {/* Header */}
             <div className="flex justify-between items-center border-b pb-3 mb-4">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text">
-                    {title} Selector
-                </h3>
+  {t('common.selector', { title })}
+</h3>
                 <button
                     type="button"
                     onClick={onClose}
@@ -873,8 +873,8 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
                             <div className="text-center px-4">
                                 <AlertTriangle size={28} className="mx-auto text-amber-500 mb-2" />
                                 <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                                    Couldn't load a preview for this photo • it may be too large or an unsupported format. Try Skip or pick a different photo.
-                                </p>
+  {t('common.photoPreviewUnavailable')}
+</p>
                             </div>
                         )}
                         {!previewError && cropMode && imageBox && (
@@ -913,8 +913,8 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
                         {/* Rotate */}
                         <div>
                             <label className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary block mb-2">
-                                Rotation: {rotation}°
-                            </label>
+  {t('common.rotation')}: {rotation}°
+</label>
                             <div className="flex gap-2">
                                 <button
                                     type="button"
@@ -923,8 +923,8 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
                                     className="flex-1 px-3 py-2 bg-primary dark:bg-dark-primary text-black rounded-md text-sm font-medium hover:bg-primary-dark disabled:opacity-50 flex items-center justify-center gap-2"
                                 >
                                     <RotateCcw size={16} />
-                                    Rotate 90°
-                                </button>
+{t('common.rotate90')}
+</button>
                                 <select
                                     value={rotation}
                                     onChange={(e) => setRotation(parseInt(e.target.value))}
@@ -1011,7 +1011,8 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
                         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-lg p-3">
                             <p className="text-xs text-blue-800 dark:text-blue-300">
                                 <strong>{t('animals.form.original')}</strong> {(current.size / 1024).toFixed(1)}KB →{' '}
-                                <strong>{t('animals.form.afterCompression')}</strong> ~100-150KB (estimated)
+                                <strong>{t('animals.form.afterCompression')}</strong>{' '}
+~100–150KB ({t('common.estimated')})
                             </p>
                             {fileSizeWarning && (
                                 <p className="text-xs text-amber-700 dark:text-amber-300 mt-2 flex items-center gap-1">
@@ -3463,8 +3464,13 @@ const AnimalFormModalV2 = ({
                 if (show?.date) {
                     const titleText = show.titleEarned ? ` - ${show.titleEarned}` : '';
                     const scoreText = show.score ? ` (${show.score})` : '';
-                    addEvent('show', show.date, `Show: ${show.showName}${titleText}`, `Judge: ${show.judgeName || 'Unknown'}${scoreText}${show.judgeComments ? ` - ${show.judgeComments}` : ''}`, `show-${show.date}-${idx}`);
-                }
+addEvent(
+  'show',
+  show.date,
+  `${t('shows.show')}: ${show.showName}${titleText}`,
+  `${t('shows.judge')}: ${show.judgeName || t('common.unknown')}${scoreText}${show.judgeComments ? ` - ${show.judgeComments}` : ''}`,
+  `show-${show.date}-${idx}`
+);                }
             });
         }
 
@@ -5280,8 +5286,11 @@ const AnimalFormModalV2 = ({
                                                                         className={`w-full text-left px-3 py-2 text-xs rounded-md transition-colors ${selectedMedicationSupply?.id === supply.id || selectedMedicationSupply?._id === supply._id ? 'bg-primary dark:bg-dark-primary text-black' : 'hover:bg-gray-100 dark:hover:bg-dark-surface-hover'}`}
                                                                     >
                                                                         <div className="font-medium">{supply.name}</div>
-                                                                        {supply.quantity && <div className="text-xs text-gray-600 dark:text-dark-text-secondary">Stock: {supply.quantity}</div>}
-                                                                    </button>
+{supply.quantity && (
+  <div className="text-xs text-gray-600 dark:text-dark-text-secondary">
+    {t('supplies.stock')}: {supply.quantity}
+  </div>
+)}                                                                    </button>
                                                                 ))
                                                             ) : (
                                                                 <div className="px-3 py-2 text-xs text-gray-500 dark:text-dark-text-muted text-center">{t('animalForm.health.treatment.noSupplies')}</div>
@@ -5452,7 +5461,8 @@ const AnimalFormModalV2 = ({
                                         {(parseJsonArrayField(formData.parasitePreventionSchedule) || []).filter(Boolean).map((schedule, i) => (
                                             <div key={i} className="flex justify-between items-center text-xs p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-700/60">
                                                 <span>
-                                                    <strong>{schedule.treatment}</strong> starting {schedule.startDate}
+                                                    <strong>{schedule.treatment}</strong>{' '}
+{t('schedule.starting')} {schedule.startDate}
                                                     {schedule.interval && schedule.intervalUnit ? ` (every ${schedule.interval} ${schedule.intervalUnit}s)` : ''}
                                                 </span>
                                                 <button type="button" onClick={() => removeArrayItem('parasitePreventionSchedule', i)}><Trash2 size={14} className="text-red-500" /></button>
@@ -5502,10 +5512,14 @@ const AnimalFormModalV2 = ({
                                                             <div className="flex-1 text-xs">
                                                                 <p className="font-semibold text-gray-800 dark:text-dark-text">{clearance.clearanceType}</p>
                                                                 <p className="text-gray-600 dark:text-dark-text-secondary">{t('animalForm.health.clearances.result')} <span className="font-medium">{clearance.result}</span></p>
-                                                                <p className="text-gray-600 dark:text-dark-text-secondary">Date: {formatDate(clearance.dateIssued)}</p>
-                                                                {clearance.certificateId && <p className="text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.health.id')}: <span className="font-mono text-xs">{clearance.certificateId}</span></p>}
-                                                                {clearance.notes && <p className="text-gray-600 dark:text-dark-text-secondary mt-1 italic">Note: {clearance.notes}</p>}
-                                                            </div>
+<p className="text-gray-600 dark:text-dark-text-secondary">
+  {t('common.date')}: {formatDate(clearance.dateIssued)}
+</p>                                                                {clearance.certificateId && <p className="text-gray-600 dark:text-dark-text-secondary">{t('animalDetail.health.id')}: <span className="font-mono text-xs">{clearance.certificateId}</span></p>}
+{clearance.notes && (
+  <p className="text-gray-600 dark:text-dark-text-secondary mt-1 italic">
+    {t('common.note')}: {clearance.notes}
+  </p>
+)}                                                            </div>
                                                             <button type="button" onClick={() => removeArrayItem('healthClearances', i)} className="ml-2 flex-shrink-0">
                                                                 <Trash2 size={14} className="text-red-500" />
                                                             </button>
@@ -6534,11 +6548,14 @@ const AnimalFormModalV2 = ({
                                     <div className="space-y-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-lg mb-3">
                                         <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animals.form.autoCalculatedFromLitters')}</h4>
                                         <div className="space-y-1 text-sm text-gray-700 dark:text-dark-text-secondary">
-                                            <div>📋 Planned Mating: {formData.isPlannedMating ? '✓' : '✗'}</div>
-                                            <div>⚡ In Mating: {formData.isInMating ? '✓' : '✗'}</div>
-                                            {formData.gender !== 'Male' && <div>🤰 {fieldLabel('isPregnant', 'Pregnant')}: {formData.isPregnant ? '✓' : '✗'}</div>}
-                                            {formData.gender !== 'Male' && !hiddenField('isNursing') && <div>🍼 Nursing: {formData.isNursing ? '✓' : '✗'}</div>}
-                                        </div>
+<div> 📋 {t('breeding.plannedMating')}: {formData.isPlannedMating ? '✓' : '✗'} </div>                                            
+<div> ⚡ {t('breeding.inMating')}: {formData.isInMating ? '✓' : '✗'} </div>                                            
+{formData.gender !== 'Male' && <div>🤰 {fieldLabel('isPregnant', 'Pregnant')}: {formData.isPregnant ? '✓' : '✗'}</div>}
+{formData.gender !== 'Male' && !hiddenField('isNursing') && (
+  <div>
+    🍼 {t('breeding.nursing')}: {formData.isNursing ? '✓' : '✗'}
+  </div>
+)}                                        </div>
                                         {(formData.isPlannedMating || formData.isInMating || (formData.gender !== 'Male' && (formData.isPregnant || formData.isNursing))) && (
                                             <button
                                                 type="button"
@@ -6577,11 +6594,23 @@ const AnimalFormModalV2 = ({
                                         <div className="space-y-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700/60 rounded-lg">
                                             <div className="flex items-center gap-2"><input type="checkbox" className="w-4 h-4" checked={!!formData.isPlannedMating} onChange={(e) => setFormData(p => ({...p, isPlannedMating: e.target.checked}))} /> <label className="text-xs font-medium">{t('animals.form.markAsPlannedMating')}</label></div>
                                             <div className="flex items-center gap-2"><input type="checkbox" className="w-4 h-4" checked={!!formData.isInMating} onChange={(e) => setFormData(p => ({...p, isInMating: e.target.checked}))} /> <label className="text-xs font-medium">{t('animals.form.markAsInMating')}</label></div>
-                                            {formData.gender !== 'Male' && <div className="flex items-center gap-2"><input type="checkbox" className="w-4 h-4" checked={!!formData.isPregnant} onChange={(e) => setFormData(p => ({...p, isPregnant: e.target.checked}))} /> <label className="text-xs font-medium">Mark as: {fieldLabel('isPregnant', 'Pregnant')}</label></div>}
-                                            {formData.gender !== 'Male' && formData.pregnancyHistory && formData.pregnancyHistory.length > 0 && (
+{formData.gender !== 'Male' && (
+  <div className="flex items-center gap-2">
+    <input
+      type="checkbox"
+      className="w-4 h-4"
+      checked={!!formData.isPregnant}
+      onChange={(e) => setFormData(p => ({ ...p, isPregnant: e.target.checked }))}
+    />
+    <label className="text-xs font-medium">
+      {t('common.markAs')}: {fieldLabel('isPregnant', t('breeding.pregnant'))}
+    </label>
+  </div>
+)}                                            {formData.gender !== 'Male' && formData.pregnancyHistory && formData.pregnancyHistory.length > 0 && (
                                                 <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/60 rounded-lg space-y-1">
-                                                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">Pregnancy History ({formData.pregnancyHistory.length})</p>
-                                                    <div className="space-y-1">
+<p className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+  {t('breeding.pregnancyHistory')} ({formData.pregnancyHistory.length})
+</p>                                                    <div className="space-y-1">
                                                         {formData.pregnancyHistory.map((date, idx) => (
                                                             <div key={idx} className="flex items-center justify-between text-xs p-1 bg-white dark:bg-dark-card-bg border border-blue-100 dark:border-blue-700/60 rounded">
                                                                 <span>🤰 {new Date(date + 'T00:00:00').toLocaleDateString()}</span>
@@ -6795,8 +6824,11 @@ const AnimalFormModalV2 = ({
                                     <div className="p-2 bg-red-50 dark:bg-red-900/20 border-2 border-red-400 rounded-lg flex items-start gap-2 mb-1">
                                         <AlertTriangle size={16} className="text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                                         <p className="text-xs text-red-800 dark:text-red-300 leading-snug">
-                                            <span className="font-bold uppercase">{t('animals.form.manualNoteOnly')}</span> • does <b>{t('animals.form.not')}</b> create a Litter, link offspring, or affect pedigree/COI. Use <b>{t('animals.form.litterManagement')}</b> to record a real litter.
-                                        </p>
+<span className="font-bold uppercase">{t('animals.form.manualNoteOnly')}</span>{' '}
+• {t('animals.form.manualNoteWarning', {
+  not: t('animals.form.not'),
+  litterManagement: t('animals.form.litterManagement'),
+})}                                        </p>
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div>
@@ -7480,8 +7512,15 @@ const AnimalFormModalV2 = ({
                                                 <div className="flex-1">
                                                     <div className="font-semibold text-purple-900">{show.showName}</div>
                                                     <div className="text-gray-700 dark:text-dark-text-secondary">{show.date}: {show.titleEarned || '(no title)'}</div>
-                                                    {show.judgeName && <div className="text-gray-600 dark:text-dark-text-secondary">Judge: {show.judgeName}</div>}
-                                                    {show.score && <div className="text-gray-600 dark:text-dark-text-secondary">Score: {show.score}</div>}
+{show.judgeName && (
+  <div className="text-gray-600 dark:text-dark-text-secondary">
+    {t('shows.judge')}: {show.judgeName}
+  </div>
+)}                                                    {show.score && (
+  <div className="text-gray-600 dark:text-dark-text-secondary">
+    {t('shows.score')}: {show.score}
+  </div>
+)}
                                                     {show.judgeComments && <div className="text-gray-600 dark:text-dark-text-secondary italic">{show.judgeComments}</div>}
                                                 </div>
                                                 <button type="button" onClick={() => removeArrayItem('shows', i)} className="ml-2"><Trash2 size={14} className="text-red-500" /></button>
@@ -7586,8 +7625,11 @@ const AnimalFormModalV2 = ({
                             <div className="space-y-4">
                                 <div className="flex items-start justify-between gap-3 flex-wrap">
                                     <div>
-                                        <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary">Customizing sections for: {formData.species || 'this species'}</h3>
-                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1 max-w-lg">{t('animals.form.hideTabsOrSectionsYou')}</p>
+<h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary">
+  {t('animals.form.customizingSectionsFor', {
+    species: formData.species || t('animals.form.thisSpecies'),
+  })}
+</h3>                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1 max-w-lg">{t('animals.form.hideTabsOrSectionsYou')}</p>
                                     </div>
                                     <div className="text-xs font-medium flex items-center gap-1.5 flex-shrink-0 h-5">
                                         {prefSaveStatus === 'saving' && (
