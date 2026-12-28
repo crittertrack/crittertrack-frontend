@@ -265,7 +265,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
             >
-                My Reports {!myReportsLoading && `(${myReports.length})`}
+                {t('reports.page.myReports')} {!myReportsLoading && `(${myReports.length})`}
             </button>
         </div>
     );
@@ -400,7 +400,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     {/* Category Selection */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-3">
-                            What type of report is this? *
+                            {t('reports.page.reportType')} *
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             {CATEGORY_OPTIONS.map(opt => (
@@ -429,7 +429,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                     {/* Description */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-dark-text mb-2">
-                            Description *
+                            {t('reports.page.description')} *
                         </label>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                             {t('reports.ui.writeReportInEnglish')}

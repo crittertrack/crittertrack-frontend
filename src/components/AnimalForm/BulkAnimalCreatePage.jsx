@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, X } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
@@ -101,7 +101,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
     e.preventDefault();
     if (submitting) return;
     if (missingNames.length > 0) {
-      setSubmitError(`${missingNames.length} row(s) are missing a name. All rows must have a name.`);
+      setSubmitError(t('animals.ui.bulkMissingNames', { count: missingNames.length }));
       return;
     }
     if (rows.length < 2) return;
@@ -132,11 +132,14 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
       if (createdCount > 0) window.dispatchEvent(new Event('animals-changed'));
 
       if (result?.errors?.length > 0) {
-        setSubmitError(`Created ${createdCount} animals. ${result.errors.map((error) => error.message).join('; ')}`);
+        setSubmitError(t('animals.ui.bulkCreatedWithErrors', {
+          count: createdCount,
+          errors: result.errors.map((error) => error.message).join('; '),
+        }));
       } else if (createdCount > 0) {
         if (onClose) onClose();
       } else {
-        setSubmitError('No animals were created. Please check the response and try again.');
+        setSubmitError(t('animals.ui.bulkNoneCreated'));
       }
     } catch (err) {
       console.error('[BULK] create failed', err);
@@ -165,7 +168,7 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
             <div className="flex-1 min-w-[160px]">
               <label htmlFor="bulk-animal-quantity" className="block text-xs font-semibold text-gray-500 dark:text-dark-text-secondary uppercase tracking-wide mb-1">{t('animals.ui.quantity')}</label>
               <input id="bulk-animal-quantity" type="number" value={quantity} onChange={handleQuantityChange} min={2} max={BATCH_LIMIT} disabled={submitting} className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-dark-border" />
-              <p className="text-xs text-gray-400 dark:text-dark-text-secondary mt-1">{rows.length} animals will be created.</p>
+              <p className="text-xs text-gray-400 dark:text-dark-text-secondary mt-1">{t('animals.ui.bulkWillCreate', { count: rows.length })}</p>
             </div>
           </div>
 
@@ -175,9 +178,9 @@ const BulkAnimalCreatePage = ({ species, onClose }) => {
               {submitResults && (
                 <div className="mt-2 text-sm">
                   <p className="font-semibold mb-1">{t('animals.ui.results')}</p>
-                  <p className="text-green-700 dark:text-green-300">Created: {submitResults.created?.length || 0}</p>
+                  <p className="text-green-700 dark:text-green-300">{t('animals.ui.bulkCreatedCount', { count: submitResults.created?.length || 0 })}</p>
                   {submitResults.errors?.length > 0 && (
-                    <p className="text-red-700 dark:text-red-300">Errors: {submitResults.errors.map((error) => error.message).join('; ')}</p>
+                    <p className="text-red-700 dark:text-red-300">{t('animals.ui.bulkErrors', { errors: submitResults.errors.map((error) => error.message).join('; ') })}</p>
                   )}
                 </div>
               )}

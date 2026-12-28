@@ -13,7 +13,7 @@ const FALLBACK_CATEGORIES = ['Mammal', 'Reptile', 'Bird', 'Fish', 'Amphibian', '
 // the web Lite experience matches native exactly, instead of the full site's multi-page
 // select-species -> add-animal form. Multi-step: quick-pick an already-owned species -> or
 // browse by category -> species, then fill in the animal's details.
-const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}, extraFields = {}, title = 'Add Animal' }) => {
+const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}, extraFields = {}, title }) => {
     const { t } = useTranslation();
     const [allSpecies, setAllSpecies] = useState([]); // [{ name, category }]
     const [ownedSpecies, setOwnedSpecies] = useState([]); // string[]
@@ -104,7 +104,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
         }
     };
 
-    const headerTitle = step === 'category' ? 'Select Category' : step === 'species' ? (category || 'Select Species') : title;
+    const headerTitle = step === 'category' ? t('animals.ui.selectCategory') : step === 'species' ? (category || t('animals.ui.selectSpecies')) : (title || t('animalList.addAnimal'));
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -131,7 +131,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                                 ))}
                             </div>
                             <button type="button" onClick={() => goto('category')} className="w-full mt-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed border-gray-300 dark:border-dark-border text-sm font-semibold text-accent dark:text-dark-accent">
-                                <Plus size={15} /> New Species
+                                <Plus size={15} /> {t('animals.ui.newSpecies')}
                             </button>
                         </div>
                     ) : step === 'category' ? (
@@ -189,7 +189,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                                     onClick={() => goto(ownedSpecies.length ? 'quickPick' : 'category')}
                                     className="text-xs font-semibold text-accent dark:text-dark-accent underline"
                                 >
-                                    {form.species || 'Choose species'} · Change
+                                    {form.species || t('animals.ui.chooseSpecies')} · {t('animals.ui.changeSpecies')}
                                 </button>
                             </div>
                             <div className="grid grid-cols-4 gap-2">
@@ -210,13 +210,13 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                                 <div>
                                     <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.gender')}</label>
                                     <select value={form.gender} onChange={set('gender')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm">
-                                        {GENDER_OPTIONS.map((g) => <option key={g} value={g}>{g}</option>)}
+                                        {GENDER_OPTIONS.map((g) => <option key={g} value={g}>{t(`animals.ui.gender${g}`)}</option>)}
                                     </select>
                                 </div>
                                 <div>
                                     <label className="text-xs font-semibold text-gray-500 dark:text-dark-text-muted">{t('animals.ui.status2')}</label>
                                     <select value={form.status} onChange={set('status')} className="w-full mt-1 px-2 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm">
-                                        {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                                        {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{t(`animals.ui.status${s}`)}</option>)}
                                     </select>
                                 </div>
                             </div>
@@ -234,7 +234,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                             </div>
                             <button type="submit" disabled={saving || !form.species} className="w-full flex items-center justify-center gap-2 bg-accent dark:bg-dark-accent text-white font-semibold py-2.5 rounded-lg disabled:opacity-60">
                                 {saving && <Loader2 size={16} className="animate-spin" />}
-                                {saving ? 'Adding…' : 'Add Animal'}
+                                {saving ? t('animals.ui.adding') : t('animalList.addAnimal')}
                             </button>
                         </form>
                     )}

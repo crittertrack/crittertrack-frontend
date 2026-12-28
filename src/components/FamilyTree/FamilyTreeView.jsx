@@ -268,7 +268,7 @@ const FamilyTreeView = ({
                   return response.data;
               } catch (e) {
                   console.warn(`Could not fetch animal ${id}`);
-                  return { id_public: id, name: 'Unknown', isPlaceholder: true };
+                  return { id_public: id, name: i18n.t('misc.unknown'), isPlaceholder: true };
               }
           };
 
@@ -1032,7 +1032,7 @@ const FamilyTreeView = ({
                             const isFemale = animal.gender === 'Female';
                             const borderColor = isMale ? themeColors['info-blue'] : isFemale ? '#ec4899' : '#9ca3af';
                             const bgColor = isMale ? themeColors['pedigree-male-bg'] : isFemale ? themeColors['pedigree-female-bg'] : '#eef2f7';
-                            const displayName = formatAnimalDisplayName(animal) || 'Unnamed';
+                            const displayName = formatAnimalDisplayName(animal) || t('misc.unknown');
                             const imageSrc = animal.imageUrl || animal.photoUrl || null;
 
                             return (
@@ -1083,8 +1083,13 @@ const FamilyTreeView = ({
                                 <div className="flex items-center gap-2">
                                     <Loader2 size={16} className="animate-spin flex-shrink-0" />
                                     <span>
-                                        Loading lineage{loadProgress.found > 0 ? ` • ${loadProgress.found} animal${loadProgress.found === 1 ? '' : 's'} found` : '...'}
-                                        {loadProgress.pending > 0 ? ` (${loadProgress.pending} queued)` : ''}
+                                        {t('misc.loadingLineage')}
+                                        {loadProgress.found > 0
+                                            ? ` • ${t('misc.lineageAnimalsFound', { count: loadProgress.found })}`
+                                            : '...'}
+                                        {loadProgress.pending > 0
+                                            ? ` (${t('misc.lineageAnimalsQueued', { count: loadProgress.pending })})`
+                                            : ''}
                                     </span>
                                 </div>
                                 <div className="h-1 w-full rounded-full bg-gray-200 overflow-hidden">

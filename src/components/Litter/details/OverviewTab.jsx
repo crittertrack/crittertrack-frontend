@@ -335,7 +335,7 @@ export default function OverviewTab({
             </Panel>
             {isBlank(litter.pairingNotes)
                 ? null
-                : <Panel title="Pairing Notes" testId="pairing-notes-panel">
+                : <Panel title={t('litters.identity.pairingNotes')} testId="pairing-notes-panel">
                     <p className="text-sm text-gray-800 dark:text-dark-text whitespace-pre-wrap">{litter.pairingNotes}</p>
                   </Panel>}
 

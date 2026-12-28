@@ -238,10 +238,10 @@ export default function ReportModal({
 
                             <div className="form-group">
                                 <label htmlFor="description">
-                                    Additional details ({description.length}/2000) *
+                                    {t('reports.ui.additionalDetails')} ({description.length}/2000) *
                                 </label>
                                 <p className="report-language-hint">
-                                    Please write in English • our team can only review reports written in English.
+                                    {t('reports.ui.writeInEnglishHint')}
                                 </p>
                                 <textarea
                                     id="description"
@@ -270,7 +270,7 @@ export default function ReportModal({
                                     className="btn-submit"
                                     disabled={loading}
                                 >
-                                    {loading ? 'Submitting...' : 'Submit Report'}
+                                    {loading ? t('reports.ui.submitting') : t('reports.ui.submitReport')}
                                 </button>
                             </div>
                         </form>

@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { ReactFlow, Controls, Background } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -10,6 +11,7 @@ import { Mars, Venus, Cat } from 'lucide-react';
 // ============================================================
 
 const DirectParentTreeNode = ({ node, onNodeClick, onViewAnimal }) => {
+  const { t } = useTranslation();
   const { image, label } = node.data;
   const isMale = node.data.gender === 'Male';
   const isFemale = node.data.gender === 'Female';
@@ -89,6 +91,7 @@ const DirectParentTree = ({
   onViewAnimal,
   onError,
 }) => {
+  const { t } = useTranslation();
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -155,7 +158,7 @@ const DirectParentTree = ({
           return response.data;
         } catch (error) {
           if (!cancelled) onError?.(error);
-          return { id_public: id, name: 'Unknown' };
+          return { id_public: id, name: t('misc.unknown') };
         }
       };
 
@@ -535,7 +538,7 @@ const DirectParentTree = ({
                         animal?.suffix,
                       ]
                         .filter(Boolean)
-                        .join(' ') || 'Unknown'}
+                        .join(' ') || t('misc.unknown')}
                     </span>
                   </div>
 
@@ -556,7 +559,11 @@ const DirectParentTree = ({
                       textAlign: 'center',
                     }}
                   >
-                    {animal?.status || 'Unknown'}
+                    {
+                      animal?.status
+                        ? t(`animalList.${String(animal.status).toLowerCase()}`, { defaultValue: animal.status })
+                        : t('misc.unknown')
+                    }
                   </div>
                 </div>
               ),
@@ -705,7 +712,7 @@ const DirectParentTree = ({
     return () => {
       cancelled = true;
     };
-  }, [focusAnimalId, focusAnimal, authToken, maxDepth, onError]);
+  }, [focusAnimalId, focusAnimal, authToken, maxDepth, onError, t]);
 
   if (loading) {
     return (
@@ -717,7 +724,7 @@ const DirectParentTree = ({
           height: '100%',
         }}
       >
-        Loading…
+        {t('animals.ui.loadingFamilyTree')}
       </div>
     );
   }

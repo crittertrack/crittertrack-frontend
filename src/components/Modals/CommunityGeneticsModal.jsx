@@ -44,7 +44,7 @@ const CommunityGeneticsModal = ({ species, onClose, authToken, API_BASE_URL, sho
             <div className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center mb-4">
                     <h3 className="text-2xl font-bold text-gray-800">
-                        Submit Genetics Info for {species}
+                        {t('modals.submitGeneticsInfoFor', { species })}
                     </h3>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
                         <X size={24} />
@@ -53,15 +53,14 @@ const CommunityGeneticsModal = ({ species, onClose, authToken, API_BASE_URL, sho
                 
                 <div className="bg-blue-50 p-4 rounded-lg mb-6">
                     <p className="text-sm text-blue-900">
-                        Help us build a comprehensive genetics database! Share your knowledge about {species} genetics.
-                        {t('modals.yourSubmissionMayBeUsed')}
+                        {t('modals.helpBuildGeneticsDatabase', { species })} {t('modals.yourSubmissionMayBeUsed')}
                     </p>
                 </div>
                 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            What genes/loci exist for {species}? *
+                            {t('modals.whatGenesLociExistFor', { species })}
                         </label>
                         <textarea
                             required
@@ -76,7 +75,7 @@ const CommunityGeneticsModal = ({ species, onClose, authToken, API_BASE_URL, sho
                     
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            What are the possible allele combinations? *
+                            {t('modals.possibleAlleleCombinations')}
                         </label>
                         <textarea
                             required
@@ -142,7 +141,7 @@ const CommunityGeneticsModal = ({ species, onClose, authToken, API_BASE_URL, sho
                                     {t('modals.submitting')}
                                 </>
                             ) : (
-                                'Submit Genetics Info'
+                                t('modals.submitGeneticsInfo')
                             )}
                         </button>
                         <button

@@ -74,8 +74,8 @@ const UserProfileCard = ({ userProfile, API_BASE_URL }) => {
     if (!userProfile) return null;
 
     const formattedCreationDate = userProfile.creationDate
-        ? new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(userProfile.creationDate))
-        : 'N/A';
+        ? new Intl.DateTimeFormat(i18n.language || 'en', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(userProfile.creationDate))
+        : i18n.t('common.notAvailable');
 
     const isPersonalNameVisible = userProfile.showPersonalName ?? true;
     const isBreederNameVisible = userProfile.showBreederName ?? false;
@@ -102,7 +102,7 @@ const UserProfileCard = ({ userProfile, API_BASE_URL }) => {
 
                 {(!isPersonalNameVisible && !isBreederNameVisible) && (
                     <h3 className="text-xs font-bold text-gray-500">
-                        (Name Hidden)
+                        {i18n.t('profile.public.nameHidden')}
                     </h3>
                 )}
             </div>
