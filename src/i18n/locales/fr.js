@@ -632,6 +632,8 @@ export default {
     animalDetail: {
         tabs: {
             dashboard: 'Tableau de bord',
+            genetics: 'Génétique',
+            carriedGenes: 'Gènes portés',
             identification: 'Identification',
             appearance: 'Apparence',
             health: 'Santé',
@@ -1524,6 +1526,7 @@ export default {
     },
     animalForm: {
         createNewAnimal: 'Créer un nouvel animal',
+        petBreeder: 'Animal de compagnie et reproducteur',
         editAnimal: 'Modifier l’animal',
         editTitle: 'Modifier {{name}}',
         editTitleAdmin: 'Modifier {{name}} (administrateur)',
@@ -5136,6 +5139,8 @@ export default {
             global: 'Global',
             searchScope: 'Portée de la recherche :',
             searchByNameOrId: 'Rechercher par nom ou ID...',
+            yourAnimals: 'Vos animaux',
+            globalAnimals: 'Animaux globaux',
             noAnimalsFound: 'Aucun animal trouvé.',
             clearSelection: 'Effacer la sélection',
             preview: 'Aperçu',

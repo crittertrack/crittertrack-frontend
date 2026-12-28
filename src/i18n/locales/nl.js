@@ -634,6 +634,8 @@ export default {
     animalDetail: {
         tabs: {
             dashboard: 'Overzicht',
+           genetics: 'Genetica',
+            carriedGenes: 'drager genen',
             identification: 'Identificatie',
             appearance: 'Uiterlijk',
             health: 'Gezondheid',
@@ -1526,6 +1528,7 @@ export default {
     },
     animalForm: {
         createNewAnimal: 'Nieuw dier aanmaken',
+        petBreeder: 'Huisdier & Fokdier',
         editAnimal: 'Dier bewerken',
         editTitle: '{{name}} bewerken',
         editTitleAdmin: '{{name}} bewerken (beheerder)',
@@ -5138,6 +5141,8 @@ export default {
             global: 'Globaal',
             searchScope: 'Zoekbereik:',
             searchByNameOrId: 'Zoeken op naam of ID...',
+            yourAnimals: 'Je dieren',
+            globalAnimals: 'Alle dieren',
             noAnimalsFound: 'Geen dieren gevonden.',
             clearSelection: 'Selectie wissen',
             preview: 'Voorbeeld',

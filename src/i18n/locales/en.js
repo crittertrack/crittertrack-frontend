@@ -634,6 +634,8 @@ export default {
     animalDetail: {
         tabs: {
             dashboard: 'Dashboard',
+            genetics: 'Genetics',
+            carriedGenes: 'carried genes',
             identification: 'Identification',
             appearance: 'Appearance',
             health: 'Health',
@@ -1526,6 +1528,7 @@ export default {
     },
     animalForm: {
         behavioralTemperament: 'Behavioral Temperament',
+        petBreeder: 'Pet & breeder',
         confidence: 'Confidence',
         handling: 'Handling',
         activityLevel: 'Activity Level',
@@ -5179,6 +5182,8 @@ export default {
             global: 'Global',
             searchScope: 'Search Scope:',
             searchByNameOrId: 'Search by Name or ID...',
+            yourAnimals: 'Your Animals',
+            globalAnimals: 'Global Animals',
             noAnimalsFound: 'No animals found.',
             clearSelection: 'Clear Selection',
             preview: 'Preview',
