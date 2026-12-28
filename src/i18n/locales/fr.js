@@ -632,8 +632,6 @@ export default {
     animalDetail: {
         tabs: {
             dashboard: 'Tableau de bord',
-            genetics: 'Génétique',
-            carriedGenes: 'Gènes portés',
             identification: 'Identification',
             appearance: 'Apparence',
             health: 'Santé',
@@ -1214,6 +1212,8 @@ export default {
             unknown: 'Inconnu'
         },
         notOwned: 'Non détenu',
+        genetics: 'Génétique',
+        carriedGenes: 'Gènes portés',
         forSale: 'À vendre',
         stud: 'Reproducteur',
         markOwned: 'Marquer comme détenu',
@@ -6131,7 +6131,10 @@ export default {
             supportCrittertrackOnKoFi: 'Soutenez CritterTrack sur Ko-fi ! Votre soutien peut nous amener sur iOS !',
             reportABugOrIssue: 'Signaler un bug ou un problème',
             helpfulResources: 'Ressources utiles',
-            seeAllSupporters: 'Voir tous les soutiens'
+            seeAllSupporters: 'Voir tous les soutiens',
+            thankYouSubscription: 'Merci {{name}} d’abonnement en tant que {{tier}} !',
+            thankYouSupport: 'Merci {{name}} pour votre soutien !'
+
         },
     },
     messaging: {

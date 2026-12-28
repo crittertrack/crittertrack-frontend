@@ -634,8 +634,6 @@ export default {
     animalDetail: {
         tabs: {
             dashboard: 'Overzicht',
-           genetics: 'Genetica',
-            carriedGenes: 'drager genen',
             identification: 'Identificatie',
             appearance: 'Uiterlijk',
             health: 'Gezondheid',
@@ -1216,6 +1214,8 @@ export default {
             unknown: 'Onbekend'
         },
         notOwned: 'Niet in eigendom',
+        genetics: 'Genetica',
+        carriedGenes: 'drager genen',
         forSale: 'Te koop',
         stud: 'Dekdier',
         markOwned: 'Markeren als eigen dier',
@@ -6133,7 +6133,10 @@ export default {
             supportCrittertrackOnKoFi: 'Steun CritterTrack op Ko-fi! Met jouw steun kunnen we ook een iOS-app realiseren!',
             reportABugOrIssue: 'Een bug of probleem melden',
             helpfulResources: 'Nuttige informatiebronnen',
-            seeAllSupporters: 'Alle supporters bekijken'
+            seeAllSupporters: 'Alle supporters bekijken',
+            thankYouSubscription: 'Bedankt {{name}} voor het inschrijven als {{tier}}!',
+            thankYouSupport: 'Bedankt {{name}} voor je steun!'
+
         },
     },
     messaging: {

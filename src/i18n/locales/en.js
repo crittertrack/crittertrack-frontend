@@ -634,8 +634,6 @@ export default {
     animalDetail: {
         tabs: {
             dashboard: 'Dashboard',
-            genetics: 'Genetics',
-            carriedGenes: 'carried genes',
             identification: 'Identification',
             appearance: 'Appearance',
             health: 'Health',
@@ -1216,6 +1214,8 @@ export default {
             unknown: 'Unknown'
         },
         notOwned: 'Not Owned',
+        genetics: 'Genetics',
+        carriedGenes: 'carried genes',
         forSale: 'For Sale',
         stud: 'Stud',
         markOwned: 'Mark as Owned',
@@ -6174,7 +6174,10 @@ export default {
             supportCrittertrackOnKoFi: 'Support CritterTrack on Ko-fi! Your support can bring us to iOS!',
             reportABugOrIssue: 'Report a Bug or Issue',
             helpfulResources: 'Helpful Resources',
-            seeAllSupporters: 'See All Supporters'
+            seeAllSupporters: 'See All Supporters',
+            thankYouSubscription: 'Thank you {{name}} for subscribing as {{tier}}!',
+            thankYouSupport: 'Thank you {{name}} for your support!'
+
         }
     },
     messaging: {
