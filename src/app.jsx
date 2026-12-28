@@ -1439,7 +1439,7 @@ if (!isPublicRoute) {
         if (showProfileMenu || showToolsMenu || showFinanceMenu || showCommunityMenu) document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showProfileMenu, showToolsMenu, showFinanceMenu, showCommunityMenu]);
-	
+    
     // Fetch global species list
     useEffect(() => {
         const fetchSpeciesAndConfigs = async () => {
@@ -1466,7 +1466,7 @@ if (!isPublicRoute) {
         };
         fetchSpeciesAndConfigs();
     }, [API_BASE_URL]);
-	
+    
     const handleSubmitFeedback = async (e) => {
         e.preventDefault();
         if (!feedbackSpecies || !feedbackText.trim()) return;
@@ -1775,7 +1775,7 @@ if (!isPublicRoute) {
                                 onClick={() => navigate('/')}
                                 className="px-3 py-2 bg-gray-200 dark:bg-dark-surface hover:bg-gray-300 dark:hover:bg-dark-surface-hover text-gray-700 dark:text-dark-text font-semibold rounded-lg transition flex items-center"
                             >
-                                <LogIn size={18} className="mr-1" /> Login
+                                <LogIn size={18} className="mr-1" /> {t('auth.login')}
                             </button>
                         </div>
                     </header>

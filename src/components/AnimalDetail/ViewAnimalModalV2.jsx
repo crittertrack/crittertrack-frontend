@@ -1610,7 +1610,7 @@ useEffect(() => {
                                             litter.weaningDate) && (
                                             <div className="bg-white dark:bg-dark-card-bg rounded-xl border border-gray-200 dark:border-dark-border p-3 shadow-sm">
                                                 <h4 className="text-[10px] font-semibold text-gray-500 dark:text-dark-text-muted uppercase tracking-wide mb-2">
-                                                    Breeding &amp; Birth
+                                                    {t('animalDetail.breeding.breedingAndBirth')}
                                                 </h4>
 
                                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm">

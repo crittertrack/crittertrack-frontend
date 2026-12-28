@@ -272,11 +272,11 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
     const [imagesLoaded, setImagesLoaded] = useState(false);
     const [stackedPedigree, setStackedPedigree] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
-    const [generations, setGenerations] = useState(inline && inlineGenerations ? inlineGenerations : 4); // 1–4
+    const [generations, setGenerations] = useState(inline && inlineGenerations ? inlineGenerations : 4); // 1ï¿½4
     // Load persisted cert prefs from localStorage (shared across all animals for this user)
     const _savedPrefs = (() => { try { return JSON.parse(localStorage.getItem('ct_cert_prefs') || '{}'); } catch { return {}; } })();
-    const [certTextTopRight, setCertTextTopRight] = useState(_savedPrefs.certTextTopRight ?? 'Certificate of Origin');
-    const [certTextBottomLeft, setCertTextBottomLeft] = useState(_savedPrefs.certTextBottomLeft ?? 'This pedigree is not recognized by the state');
+    const [certTextTopRight, setCertTextTopRight] = useState(_savedPrefs.certTextTopRight ?? t('animals.ui.certificateOfOrigin'));
+    const [certTextBottomLeft, setCertTextBottomLeft] = useState(_savedPrefs.certTextBottomLeft ?? t('animals.ui.pedigreeNotRecognized'));
     const [certFontColor, setCertFontColor] = useState(_savedPrefs.certFontColor ?? '#111827');
     const [certBorderColor, setCertBorderColor] = useState(_savedPrefs.certBorderColor ?? '#374151');
     const [certBgColor, setCertBgColor] = useState(_savedPrefs.certBgColor ?? '#ffffff');
@@ -359,10 +359,10 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             };
         };
         const d = JSON.parse(JSON.stringify(pedigreeData));
-        // Level 1 • parents
+        // Level 1 ï¿½ parents
         if (!d.father && manualData.sire) d.father = slotToAnimal(manualData.sire);
         if (!d.mother && manualData.dam)  d.mother = slotToAnimal(manualData.dam);
-        // Level 2 • grandparents
+        // Level 2 ï¿½ grandparents
         if (d.father) {
             if (!d.father.father && manualData.sireSire) d.father.father = slotToAnimal(manualData.sireSire);
             if (!d.father.mother && manualData.sireDam)  d.father.mother = slotToAnimal(manualData.sireDam);
@@ -371,7 +371,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             if (!d.mother.father && manualData.damSire) d.mother.father = slotToAnimal(manualData.damSire);
             if (!d.mother.mother && manualData.damDam)  d.mother.mother = slotToAnimal(manualData.damDam);
         }
-        // Level 3 • great-grandparents
+        // Level 3 ï¿½ great-grandparents
         if (d.father?.father) {
             if (!d.father.father.father && manualData.sireSireSire) d.father.father.father = slotToAnimal(manualData.sireSireSire);
             if (!d.father.father.mother && manualData.sireSireDam)  d.father.father.mother = slotToAnimal(manualData.sireSireDam);
@@ -1035,9 +1035,9 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 <>
                                     <div style={{ fontSize: nameSize, fontWeight: 700, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>
                                         <AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-start justify-start gap-1 text-left" wrapperStyle={{ display: 'inline-flex', alignItems: 'flex-start', justifyContent: 'flex-start', gap: '0.25rem', textAlign: 'left', maxWidth: '100%' }} textClassName="leading-[1.4]" flagClassName="inline-block h-4 w-5 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden mt-[1px]" />
-                                        {variety ? <span style={{ fontWeight: 400, marginLeft: 4 }}>· {variety}</span> : null}
+                                        {variety ? <span style={{ fontWeight: 400, marginLeft: 4 }}>ï¿½ {variety}</span> : null}
                                     </div>
-                                    <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>{[animal.birthDate ? formatDate(animal.birthDate) : null, animal.breederName !== t('anonymousBreeder') ? animal.breederName : null].filter(Boolean).join(' · ')}</div>
+                                    <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>{[animal.birthDate ? formatDate(animal.birthDate) : null, animal.breederName !== t('anonymousBreeder') ? animal.breederName : null].filter(Boolean).join(' ï¿½ ')}</div>
                                 </>
                             )
                         ) : (
@@ -1213,7 +1213,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         if (animal.isLitterRoot) {
             const litter = animal.litterInfo || {};
             const imgSrc = getOrderedLitterImages(litter.images)[0]?.image.url || null;
-            const idLabel = [litter.litter_id_public, litter.breedingPairCodeName].filter(Boolean).join(' · ');
+            const idLabel = [litter.litter_id_public, litter.breedingPairCodeName].filter(Boolean).join(' ï¿½ ');
             const totalBorn = litter.litterSizeBorn ?? litter.numberBorn ?? null;
             const litterCardBg = themeColors['accent-purple-bg'];
             const litterCardBorder = themeColors['accent-purple'];
@@ -1329,7 +1329,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             </tr>
                             {animal.geneticCode && (
                                 <tr>
-                                    <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{animal.species === 'Ball Python' ? 'Genetics:' : 'Genotype:'}</td>
+                                    <td style={{ color: '#6b7280', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{animal.species === 'Ball Python' ? t('animalDetail.genetics') : t('animalDetail.appearance.genotype')}</td>
                                     <td style={{ color: certFontColor, fontFamily: animal.species === 'Ball Python' ? 'inherit' : 'monospace', wordBreak: 'break-word' }}>{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</td>
                                 </tr>
                             )}
@@ -1499,7 +1499,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                     const isFemale = a?.gender === 'Female' || (a?.gender !== 'Male' && n.isSire === false);
                     const borderColor = isUnknown ? '#9ca3af' : isMale ? themeColors['info-blue'] : isFemale ? '#934E69' : '#64748b';
                     const bgColor = isUnknown ? '#e5e7eb' : '#f9fafb';
-                    const fullName = a && !a.isHidden ? formatAnimalDisplayName(a) : 'Unknown';
+                    const fullName = a && !a.isHidden ? formatAnimalDisplayName(a) : t('animalDetail.unknown');
                     const clickable = !!(a && !a.isHidden && a.id_public);
 
                     return (
@@ -1545,7 +1545,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         const parts = [];
         if (showPersonalName && personalName) parts.push(personalName);
         if (showBreederName && breederName) parts.push(breederName);
-        return parts.join(' · ') || id_public || i18n.t('anonymousBreeder');
+        return parts.join(' ï¿½ ') || id_public || i18n.t('anonymousBreeder');
     };
     const getProfileImage = (profile) => profile && (profile.profileImage || profile.profileImageUrl || profile.imageUrl || profile.avatarUrl || profile.avatar || profile.profile_image);
 
@@ -1586,7 +1586,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             {/* -- Header row: Species | Title ------------------------ */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4, borderBottom: `1px solid ${certBorderColor}`, paddingBottom: 4 }}>
                 <div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 700, color: certFontColor, lineHeight: 1.2 }}>{subject?.species || 'Unknown Species'}</div>
+                    <div style={{ fontSize: '1.4rem', fontWeight: 700, color: certFontColor, lineHeight: 1.2 }}>{subject?.species || t('animals.ui.unknownSpecies')}</div>
                     {subject?.species && getSpeciesLatinName(subject.species) && (
                         <div style={{ fontSize: '0.75rem', fontStyle: 'italic', color: '#6b7280' }}>{getSpeciesLatinName(subject.species)}</div>
                     )}
@@ -1608,8 +1608,8 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                 <div style={{ width: '50%', paddingLeft: 10, borderLeft: `1px dashed ${certBorderColor}`, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
                         {[
-                            { label: 'Breeder', profile: ownerProfile },
-                            { label: 'Current Owner', profile: currentOwnerProfile },
+                            { label: t('animalDetail.breeder'), profile: ownerProfile },
+                            { label: t('animalDetail.currentOwner'), profile: currentOwnerProfile },
                         ].filter(({ profile }) => profile).map(({ label, profile }) => {
                             const img = getProfileImage(profile);
                             const name = getDisplayName(profile);
@@ -1905,7 +1905,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                             onClick={() => setShowCustomPanel(p => !p)}
                             className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border transition ${showCustomPanel ? 'bg-primary/10 border-primary text-primary' : 'border-gray-300 text-gray-600 hover:bg-gray-100'}`}
                         >
-                            <Palette size={13} /> Customise
+                            <Palette size={13} /> {t('animalDetail.tabs.customize')}
                         </button>
 
                         <div className="flex items-center gap-1 sm:gap-2">
@@ -1914,21 +1914,21 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 disabled={!imagesLoaded || isSaving}
                                 data-tutorial-target="download-pdf-btn"
                                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 font-semibold rounded-lg transition text-xs sm:text-base ${imagesLoaded && !isSaving ? 'bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black cursor-pointer' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
-                                title={!imagesLoaded ? 'Waiting for images to load...' : isSaving ? 'Generating pedigree PDF...' : 'Download PDF'}
+                                title={!imagesLoaded ? t('animals.ui.waitingForImages') : isSaving ? t('animals.ui.generatingPedigreePdf') : t('animals.ui.downloadPdf')}
                             >
                                 {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-                                <span className="hidden sm:inline">{isSaving ? 'Saving...' : imagesLoaded ? 'Save PDF' : 'Loading...'}</span>
+                                <span className="hidden sm:inline">{isSaving ? t('animals.ui.saving') : imagesLoaded ? t('animals.ui.savePdf') : t('animals.ui.loading')}</span>
                                 <span className="sm:hidden">{isSaving ? '...' : imagesLoaded ? 'PDF' : '...'}</span>
                             </button>
                             <button
                                 onClick={downloadImage}
                                 disabled={!imagesLoaded || isSaving}
                                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 font-semibold rounded-lg transition text-xs sm:text-base ${imagesLoaded && !isSaving ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 cursor-pointer' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
-                                title={!imagesLoaded ? 'Waiting for images to load...' : isSaving ? 'Generating pedigree image...' : `Save as Image (A4 ${vertical ? 'Portrait' : 'Landscape'})`}
+                                title={!imagesLoaded ? t('animals.ui.waitingForImages') : isSaving ? t('animals.ui.generatingPedigreeImage') : t('animals.ui.saveAsImage', { orientation: t(vertical ? 'animals.ui.portrait' : 'animals.ui.landscape') })}
                             >
                                 {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Images size={16} />}
-                                <span className="hidden sm:inline">{isSaving ? 'Saving...' : imagesLoaded ? 'Save Image' : 'Loading...'}</span>
-                                <span className="sm:hidden">{isSaving ? '...' : imagesLoaded ? 'Img' : '...'}</span>
+                                <span className="hidden sm:inline">{isSaving ? t('animals.ui.saving') : imagesLoaded ? t('animals.ui.saveImage') : t('animals.ui.loading')}</span>
+                                <span className="sm:hidden">{isSaving ? '...' : imagesLoaded ? t('animals.ui.imageShort') : '...'}</span>
                             </button>
                         </div>
                     </div>
