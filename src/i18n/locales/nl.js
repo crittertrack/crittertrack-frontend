@@ -6876,7 +6876,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
         stellarQuality: 'uitstekende kwaliteit',
         for: 'Voor',
         everyLittleSnout: 'in elke kleine snoet!',
-        welcomeMessage: 'Welkom bij Mousery Morningstar, een kleine mousery in Nederland gewijd aan het fokken en verzorging van kleurmuizen.',
+        welcomeMessage: 'Welkom bij Mousery Morningstar, een kleine mousery in Nederland gewijd aan het fokken en de verzorging van kleurmuizen.',
         introduction: 'Mijn passie ligt bij de prachtige variatie aan vachtkleuren, patronen en genetica. Daarbij staan gezondheid, een fijn karakter en verantwoord fokken altijd voorop. Elke muis krijgt de zorg en aandacht die ze verdient. Ik streef ernaar gezonde, sociale muizen met een fijn karakter te fokken.',
         infoAboutMice: 'Hier vind je informatie over mijn muizen, foklijnen, geplaatste nestjes en beschikbare jongen, evenals een klein inzicht in het werk en de passie achter de mousery.',
         fellowEnthusiast: 'Of je nu een gelijkgestemde muizenliefhebber, fokker bent of gewoon benieuwd naar deze prachtige dieren, je bent van harte welkom!',
@@ -6943,7 +6943,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                     socialLink: 'Koppelen van muizen',
                     socialAfter: ' richtlijnen elke keer wanneer onbekende muizen worden geïntroduceerd, waar van toepassing.',
                     healthTitle: 'Gezondheid en levenslange verantwoordelijkheid',
-                    healthText: 'U bent verantwoordelijk voor het opvolgen van de gezondheid en het welzijn van de muizen en het vinden van passende dierenartszorg waar nodig. Het adopteren is een levenslange verbinding; als u een muis niet meer kunt houden, neem dan contact op met  om de beschikbare opties te bespreken.'
+                    healthText: 'U bent verantwoordelijk voor het opvolgen van de gezondheid en het welzijn van de muizen en het vinden van passende dierenartszorg waar nodig. Het adopteren is een levenslange verbinding; als u een muis niet meer kunt houden, neem dan contact op met mij om de beschikbare opties te bespreken.'
                 },
                 '02': {
                     title: 'Gezondheidsgarantie',
@@ -6952,8 +6952,8 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                     guaranteeText: 'Elke muis die wordt gekocht bij Mousery Morningstar heeft zijn eigen gezondheidsgarantie, die begint op de ophaaldatum. Als een muis binnen deze periode overlijdt als gevolg van een congénitale afwijking, heeft de eigenaar het recht om één muis gratis te kiezen ter vervanging van die specifieke muis.',
                     conditionsTitle: 'Garantievoorwaarden',
                     conditionsText: 'Na de overdracht van de muizen kan een garantieclaim alleen in overweging worden genomen als er bewijs is dat de oorzaak van het overlijden een afwijking was die voortkwam uit de mousery of een genetische voorafgaande voorwaarde.',
-                    checkingTitle: 'Controle van uw muizen bij verzameling',
-                    checkingText: 'Bij de verzameling bent u verantwoordelijk voor het controleren van het geslacht, de gezondheid en de fysieke toestand van elke muis en het bevestigen dat u ze accepteert. Alle twijfels of bezwaren moeten vóór de overdracht worden gemeld. Als u een muis niet accepteert, wordt het verkoopcontract voor die muis opgelost.'
+                    checkingTitle: 'Controle van uw muizen bij het ophalen',
+                    checkingText: 'Bij het ophalen bent u verantwoordelijk voor het controleren van het geslacht, de gezondheid en de fysieke toestand van elke muis en te bevestigen dat u ze accepteert. Alle twijfels of bezwaren moeten vóór de overdracht worden gemeld. Als u een muis niet accepteert, wordt het verkoopcontract voor die muis ontbonden.'
                 },
                 '03': {
                     title: 'Reserveringen en aanbetalingen',
@@ -7018,7 +7018,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                 },
                 '08': {
                     title: 'Naleving',
-                    summary: 'De adoptievereisten en de overeengekomen voorwaarden zijn er om het welzijn van de muizen te beschermen en een verantwoordelijke plaatsing te waarborgen. Naleving kan de toegang tot de mouser beïnvloeden.',
+                    summary: 'De adoptievereisten en de overeengekomen voorwaarden zijn er om het welzijn van de muizen te beschermen en een verantwoordelijke plaatsing te waarborgen. Het niet nakomen van deze voorwaarden kan de toegang tot de mousery beïnvloeden.',
                     text: 'Als de eigenaar niet voldoet aan de eisen of de overeengekomen voorwaarden in dit beleid, behoudt de mousery zich het recht voor om toekomstige reserveringen of verkopen te weigeren. De mousery behoudt zich ook het recht voor om verdere begeleiding of ondersteuning te weigeren in gevallen van niet-naleving.'
                 }
             }
