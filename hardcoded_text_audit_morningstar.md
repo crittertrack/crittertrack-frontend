@@ -49,24 +49,7 @@ The `guideSections` arrays in all three files (titles + paragraphs like "Budget 
 | src\components\pages\home\BreedingFemales.jsx | 207 | Loading breeding females... |
 | src\components\pages\home\BreedingFemales.jsx | 218 | females |
 | src\components\pages\home\BreedingFemales.jsx | 280 | No females in this project yet. |
-| src\components\pages\home\BreedingLines.jsx | 94 | No photograph |
-| src\components\pages\home\BreedingLines.jsx | 159 | Breeding direction |
-| src\components\pages\home\BreedingLines.jsx | 170 | Background & development |
-| src\components\pages\home\BreedingLines.jsx | 173 | The animals and genetic backgrounds that have shaped this project. |
-| src\components\pages\home\BreedingLines.jsx | 199 | Breeding lines |
-| src\components\pages\home\BreedingLines.jsx | 202 | At Mousery Morningstar, my breeding program is centred around two main projects: Merle and Red & Rosette. Each has its own history, genetic background and direction for development. |
-| src\components\pages\home\BreedingLines.jsx | 207 | These projects are not restricted to particular coat types or varieties. I am open to incorporating different genetic backgrounds, coat lengths and textures, including Texel, whenever they can contribute something valuable to the breeding program. The focus remains on the individual animal and the qualities it can bring to future generations. |
-| src\components\pages\home\BreedingLines.jsx | 219 | Merle |
-| src\components\pages\home\BreedingLines.jsx | 225 | The Merle project is currently focused on improving stability throughout the line. In the existing population, stress sensitivity, health resilience and maternal qualities are areas that need particular attention. |
-| src\components\pages\home\BreedingLines.jsx | 231 | My aim is to develop a more confident, resilient and dependable line, with improvements in both health and behaviour becoming more consistent across generations. |
-| src\components\pages\home\BreedingLines.jsx | 236 | Alongside this, I want to introduce and develop more pied Merles, expanding the variety within the project while maintaining its overall quality. |
-| src\components\pages\home\BreedingLines.jsx | 250 | Red & Rosette |
-| src\components\pages\home\BreedingLines.jsx | 257 | The Red & Rosette project focuses on preserving the qualities already established within the line, particularly temperament, body type, health, longevity and stress stability. |
-| src\components\pages\home\BreedingLines.jsx | 262 | Alongside maintaining these characteristics, I want to work towards a more substantial presence of pied varieties and continue exploring new combinations. |
-| src\components\pages\home\BreedingLines.jsx | 267 | The main varieties include Dominant Red and Rosette, with additional work involving black, chocolate, tricolour and agouti-based colours such as cinnamon. |
-| src\components\pages\home\BreedingLines.jsx | 272 | Red tricolour is another direction I would like to explore, alongside the possibility of introducing flame-point. |
-| src\components\pages\home\BreedingLines.jsx | 282 | Ongoing development |
-| src\components\pages\home\BreedingLines.jsx | 285 | Both projects continue to evolve through carefully considered pairings, the introduction of new genetic backgrounds and the evaluation of each generation. Historical origins remain an important part of the breeding program, but they do not determine an animal's contribution on their own. Individual qualities, family background and breeding results all play a role in deciding how each animal can contribute to the future of the lines. |
+
 | src\components\pages\home\BreedingMales.jsx | 187 | Breeding males |
 | src\components\pages\home\BreedingMales.jsx | 191 | Meet the males currently part of my breeding program. Select an animal to learn more about him, his background and his contribution to my breeding projects. |
 | src\components\pages\home\BreedingMales.jsx | 224 | Loading breeding males... |

@@ -6862,8 +6862,8 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             enquiryFirstStep: 'Een aanvraag is de eerste stap in het adoptieproces. Het reserveert niet automatisch een dier. Alle reserveringen worden individueel besproken en bevestigd.'
         },
         breedingObjectives: {
-            title: 'Broeddoelstellingen',
-            intro: 'Bij Mousery Morningstar richt mijn fokprogramma zich op de geleidelijke verbetering van de fancy mouse als geheel. Gezondheid, temperament en een goede lichaamsbouw vormen de basis van mijn selectie. Ik heb er bewust voor gekozen mijn fokprogramma niet te beperken tot één bepaalde kleur of variëteit. Hoewel ik persoonlijke voorkeuren heb, telt de bijdrage van een dier aan het programma veel meer dan zijn uiterlijk.',
+            title: 'Fokdoelen',
+            intro: 'Bij Mousery Morningstar richt mijn fokprogramma zich op de geleidelijke verbetering van de kleurmuis als geheel. Gezondheid, temperament en een goede lichaamsbouw vormen de basis van mijn selectie. Ik heb er bewust voor gekozen mijn fokprogramma niet te beperken tot één bepaalde kleur of variëteit. Hoewel ik persoonlijke voorkeuren heb, telt de bijdrage van een dier aan het programma veel meer dan zijn uiterlijk.',
             priorities: 'Mijn prioriteiten vormen geen starre checklist waarbij elk dier op elk onderdeel even sterk moet zijn. Selectie houdt in dat ik het dier zelf beoordeel, evenals zijn achtergrond, zijn potentiële bijdrage en de resultaten van eerdere generaties.',
             backToHome: 'Terug naar Home',
             readMore: 'Lees meer',
@@ -6884,12 +6884,12 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                     humanHeading: 'Gedrag tegenover mensen',
                     otherMiceHeading: 'Gedrag tegenover andere muizen',
                     content: {
-                        1: 'Mijn ideale muis kan worden opgepakt door onbekende mensen, ongeacht hun leeftijd of ervaring. Ik waardeer dieren die beheersbaar en rustig blijven tijdens verschillende vormen van hantering. Ze moeten in staat zijn om ongemak te communiceren zonder direct te springen of te bijten.',
-                        2: 'Vocalisatie en andere uitingen van ongenoegen zijn acceptabele communicatiemiddelen. Ik verwacht niet dat een dier elke interactie prettig vindt, maar wel dat het een voldoende stabiel temperament heeft dat hantering niet routinematig leidt tot extreme defensieve reacties.',
-                        3: 'Een mate van verlegenheid, lager zelfvertrouwen of verhoogde stressgevoeligheid kan bij fokdieren geaccepteerd worden, afhankelijk van hun algehele waarde en wat ze aan het programma bijdragen. In uitzonderlijke gevallen kunnen deze kenmerken afgewogen worden tegen anders waardevolle kwaliteiten die elders moeilijk te vinden zijn.',
-                        4: 'Sociaal gedrag is even belangrijk. Ik verwacht dat muizen effectief communiceren, een hiërarchie vormen en een stabiel sociaal evenwicht bereiken zonder menselijke tussenkomst. Eerste onenigheden, achtervolgen, dekkingen en dominantievertoon zijn natuurlijke delen van het vestigen van een hackorde en worden niet automatisch als problematisch gezien.',
-                        5: 'Echter, blijvend achtervolgen, terugkerende onenigheden, zware hulpbronbewaking en echt agressief gedrag zijn onaanvaardbaar. Ik besteed bijzondere aandacht aan dieren die domineren ondanks duidelijke onderdanigheid van hun metgezellen.',
-                        6: 'Agressief en territoriaal gedrag, inclusief knijpen, bijten en aanvallen, zijn absolute uitsluitingscriteria. Dieren die dit vertonen worden altijd gekoeld, ongeacht hun potentiële fokwaarde. Dit is een niet-onderhandelbaar onderdeel van mijn selectiebeleid.'
+                        1: 'Mijn ideale muis kan worden opgepakt door onbekende mensen, ongeacht hun leeftijd of ervaring. Ik waardeer dieren die beheersbaar en rustig blijven tijdens verschillende vormen van hanteren. Ze moeten in staat zijn om ongemak te communiceren zonder direct te springen of te bijten.',
+                        2: 'Vocalisatie en andere uitingen van ongenoegen zijn acceptabele communicatiemiddelen. Ik verwacht niet dat een dier elke interactie prettig vindt, maar wel dat het een voldoende stabiel temperament heeft dat hanteren niet routinematig leidt tot extreme defensieve reacties.',
+                        3: 'Een mate van verlegenheid, lager zelfvertrouwen of verhoogde stressgevoeligheid kan bij fokdieren geaccepteerd worden, afhankelijk van hun algehele waarde en wat ze aan het programma bijdragen. In uitzonderlijke gevallen kunnen deze kenmerken afgewogen worden tegen andere waardevolle kwaliteiten die elders moeilijk te vinden zijn.',
+                        4: 'Sociaal gedrag is even belangrijk. Ik verwacht dat muizen effectief communiceren, een hiërarchie vormen en een stabiel sociaal evenwicht bereiken zonder menselijke tussenkomst. Kleine onenigheden, achtervolgen, dekkingen en dominantievertoon zijn natuurlijke delen van het vestigen van een rangorde en worden niet automatisch als problematisch gezien.',
+                        5: 'Echter, blijvend achtervolgen, terugkerende onenigheden, het claimen van voer of objecten en echt agressief gedrag zijn onaanvaardbaar. Ik besteed veel aandacht aan dieren die domineren ondanks duidelijke onderdanigheid van hun metgezellen.',
+                        6: 'Agressief en territoriaal gedrag, inclusief happen, bijten en aanvallen, zijn absolute uitsluitingscriteria. Dieren die dit vertonen worden altijd uitgeselecteerd, ongeacht hun potentiële fokwaarde. Dit is een niet-onderhandelbaar onderdeel van mijn selectiebeleid.'
                     }
                 },                '03': {
                     title: 'Lichaamsbouw & structuur',
@@ -6901,27 +6901,131 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                     }
                 },                '04': {
                     title: 'Kleuren & variëteiten',
-                    summary: 'Ik heb een bijzondere waardering voor merle- en rosette-variëteiten, maar ik beperk mijn programma niet tot specifieke kleuren of vachtsoorten. Fokwaarde gaat altijd voor uiterlijk.',
+                    summary: 'Ik heb een bijzondere waardering voor merle- en borstel-variëteiten, maar ik beperk mijn programma niet tot specifieke kleuren of vachtsoorten. Fokwaarde gaat altijd voor uiterlijk.',
                     content: {
-                        1: 'Hoewel ik mijn fokprogramma niet beperk tot specifieke kleuren of variëteiten, heb ik natuurlijk persoonlijke interesses en voorkeuren. Ik heb een bijzondere waardering voor merle in zwart, chocolade en pied, evenals rosette in zwart, chocolade, rood, pied en driekleur.',
+                        1: 'Hoewel ik mijn fokprogramma niet beperk tot specifieke kleuren of variëteiten, heb ik natuurlijk persoonlijke interesses en voorkeuren. Ik heb een bijzondere waardering voor merle in zwart, chocolade en bont, evenals borstel in zwart, chocolade, rood, bont en driekleur.',
                         2: 'Deze voorkeuren bepalen niet de fokgeschiktheid. Ik werk met een breed scala aan andere kleuren en variëteiten wanneer een dier voldoet aan mijn andere selectiecriteria of iets waardevols bijdraagt. Uiterlijk alleen is nooit een reden om gezondheid, temperament of lichaamsbouw over het hoofd te zien.'
                     }
                 },                '05': {
                     title: 'Genetica & fokstrategieën',
-                    summary: 'Koppels worden geselecteerd op basis van zowel de kwaliteiten van de individuele dieren als de potentie van hun combinatie. Ik gebruik uitkruising, lijnfokken en inteelt als bewuste instrumenten voor selectie en evaluatie.',
+                    summary: 'Koppels worden geselecteerd op basis van zowel de kwaliteiten van de individuele dieren als de potentie van hun combinatie. Ik gebruik uitkruisen, lijnteelt en inteelt als bewuste instrumenten voor selectie en evaluatie.',
                     content: {
                         1: 'Mijn fokbeslissingen worden niet alleen gebaseerd op de kwaliteiten van individuele dieren, maar ook op wat hun combinatie kan bijdragen aan toekomstige generaties. Ik overweeg complementaire sterke en zwakke punten bij het selecteren van fokparen, met de bedoeling om wenselijke kenmerken te verbeteren en te consolideren over tijd.',
-                        2: 'Ik werk met uitkruising, lijnfokken en inteelt als bewuste fokstrategieën. Afhankelijk van het doel kunnen deze benaderingen worden gebruikt om genetische diversiteit te introduceren, bepaalde kenmerken te consolideren, hun overerving te evalueren of te selecteren tegen ongewenste eigenschappen. De keuze van de strategie hangt af van de individuele dieren, hun achtergrond en de specifieke doelen van een koppel.'
+                        2: 'Ik werk met uitkruisen, lijnteelt en inteelt als bewuste fokstrategieën. Afhankelijk van het doel kunnen deze benaderingen worden gebruikt om genetische diversiteit te introduceren, bepaalde kenmerken te consolideren, hun overerving te evalueren of te selecteren tegen ongewenste eigenschappen. De keuze van de strategie hangt af van de individuele dieren, hun achtergrond en de specifieke doelen van een koppel.'
                     }
                 },                '06': {
                     title: 'Continue verbetering',
-                    summary: 'Een foc-programma is nooit af. Elke generatie levert nieuwe informatie op die helpt bij het vormgeven van toekomstige beslissingen en het geleidelijk verbeteren van de kwaliteit van mijn lijnen.',
+                    summary: 'Een fokprogramma is nooit af. Elke generatie levert nieuwe informatie op die helpt bij het vormgeven van toekomstige beslissingen en het geleidelijk verbeteren van de kwaliteit van mijn lijnen.',
                     content: {
                         1: 'Een fokprogramma is nooit echt afgerond. Mijn doelstellingen blijven evolueren naarmat ik ervaring opdoe, nakomelingen evalueer, informatie verzamel over gevestigde lijnen en toegang krijg tot nieuw genetisch materiaal.',
                         2: 'Elke generatie biedt een nieuwe kans om te leren, te heroverwegen en meer geïnformeerde beslissingen te nemen. Mijn doel is niet om te streven naar een vast ideaal, maar om consistente, doordachte verbeteringen aan te brengen in de gezondheid, het temperament en de algehele kwaliteit van mijn lijnen.'
                     }
                 }
             }
+        },
+        breedingLines: {
+            title: 'Foklijnen',
+            backToHome: 'Terug naar Home',
+            intro: 'Bij Mousery Morningstar draait mijn fokprogramma om twee hoofdprojecten: Merle en Rood & Rosette. Elk project heeft zijn eigen geschiedenis, genetische achtergrond en ontwikkelingsrichting.',
+            intro2: 'Deze projecten zijn niet beperkt tot bepaalde vachttypen of variëteiten. Ik sta open voor verschillende genetische achtergronden, vachtlengtes en vachtstructuren, waaronder Texel, wanneer ze iets waardevols aan het fokprogramma kunnen bijdragen. De nadruk blijft liggen op het individuele dier en de kwaliteiten die het kan doorgeven aan toekomstige generaties.',
+            direction: 'Fokrichting',
+            backgroundHeading: 'Achtergrond & ontwikkeling',
+            backgroundSubtitle: 'De dieren en genetische achtergronden die dit project hebben gevormd.',
+            noPhoto: 'Geen foto',
+            ongoing: 'Voortdurende ontwikkeling',
+            ongoingText: 'Beide projecten blijven zich ontwikkelen door zorgvuldig overwogen combinaties, de introductie van nieuwe genetische achtergronden en de beoordeling van elke generatie. De historische oorsprong blijft een belangrijk onderdeel van het fokprogramma, maar bepaalt op zichzelf niet wat een dier kan bijdragen. Individuele kwaliteiten, familieachtergrond en fokresultaten spelen allemaal een rol bij de beslissing hoe elk dier kan bijdragen aan de toekomst van de lijnen.',
+            merle: {
+                title: 'Merle',
+                subtitle: 'Stabiliteit, ontwikkeling & bonte variëteiten',
+                imageAlt: 'Merle-fokmuis van de huidige generatie',
+                direction: {
+                    1: 'Het Merle-project richt zich momenteel op het verbeteren van de stabiliteit binnen de hele lijn. In de huidige populatie vragen stressgevoeligheid, weerstand en moedereigenschappen om extra aandacht.',
+                    2: 'Mijn doel is een zelfverzekerdere, veerkrachtigere en betrouwbaardere lijn te ontwikkelen, waarin verbeteringen in zowel gezondheid als gedrag over de generaties heen steeds consistenter worden.',
+                    3: 'Daarnaast wil ik meer bonte Merles introduceren en ontwikkelen, om de variatie binnen het project te vergroten met behoud van de algehele kwaliteit.'
+                }
+            },
+            redRosette: {
+                title: 'Rood & Rosette',
+                subtitle: 'Behoud, variatie & verdere ontwikkeling',
+                imageAlt: 'Rood & Rosette-fokmuis van de huidige generatie',
+                direction: {
+                    1: 'Het Rood & Rosette-project richt zich op het behoud van de kwaliteiten die al in de lijn zijn vastgelegd, met name temperament, lichaamstype, gezondheid, levensduur en stressbestendigheid.',
+                    2: 'Naast het behoud van deze eigenschappen wil ik toewerken naar een groter aandeel bonte variëteiten en nieuwe combinaties blijven verkennen.',
+                    3: 'De belangrijkste variëteiten zijn dominant rood en borstel. Daarnaast werk ik met zwart, chocolade, driekleur en op agouti gebaseerde kleuren zoals kaneel.',
+                    4: 'Rood driekleur is een andere richting die ik graag wil verkennen, naast de mogelijkheid om flame-point te introduceren.'
+                }
+            },
+            history: {
+                merle: {
+                    founders: {
+                        label: 'Oorspronkelijke grondleggers',
+                        description: 'De oorspronkelijke basis van het Merle-project.'
+                    },
+                    introductions: {
+                        label: 'Latere genetische introducties',
+                        description: 'Aanvullende achtergronden die hebben geholpen het project uit te breiden en te ontwikkelen.'
+                    }
+                },
+                redRosette: {
+                    founders: {
+                        label: 'Oorspronkelijke grondleggers',
+                        description: 'De oorspronkelijke basis van het Rood & Rosette-project.'
+                    },
+                    additions: {
+                        label: 'Latere toevoegingen',
+                        description: 'Verdere bijdragen aan de ontwikkeling van het project.'
+                    },
+                    revival: {
+                        label: 'Recente heropleving',
+                        description: 'Een vernieuwde richting, waarin terugkerende oorspronkelijke genetica wordt gecombineerd met nieuw bloed.'
+                    }
+                },
+                notes: {
+                    legacy: 'Oorspronkelijke genetica',
+                    newRedLine: 'Nieuwe genetica voor de rode lijn'
+                }
+            }
+        },
+        enquire: {
+            title: 'Interesse tonen',
+            subtitle: 'Interesse in een van onze muizen? Vul het onderstaande formulier in. Ik neem contact met je op om de details van het verwelkomen van ze in je huis te bespreken.',
+            successMessage: 'Bedankt voor je interesse! Je aanvraag is verzonden. Ik neem zo snel mogelijk contact met je op.',
+            backToHome: 'Terug naar startpagina',
+            enquiryAbout: 'Aanvraag over',
+            sex: 'Geslacht',
+            age: 'Leeftijd',
+            placement: 'Plaatsing',
+            price: 'Prijs',
+            expectedToMove: 'Verwachte verhuisdatum',
+            yourName: 'Je naam',
+            emailAddress: 'E-mailadres',
+            phoneNumber: 'Telefoonnummer',
+            contactPreference: 'Voorkeur voor contact',
+            contactPrefWhatsApp: 'WhatsApp (mijn voorkeur)',
+            contactPrefEmail: 'Alleen e-mail – ik wil absoluut niet via WhatsApp worden benaderd',
+            enquiryPurpose: 'Informeer je naar huisdieren of fokdieren?',
+            purposePets: 'Huisdieren – ik wil muizen als huisdier',
+            purposeBreeding: 'Fokdoeleinden – ik wil met ze fokken',
+            enclosureType: 'Type/grootte van het verblijf',
+            existingMice: 'Heb je al muizen?',
+            yes: 'Ja',
+            no: 'Nee',
+            existingMiceCount: 'Aantal muizen dat je al hebt',
+            acknowledgementsHeading: 'Bevestigingen & informatie',
+            adoptionProcessRead: 'Ik heb het adoptieproces gelezen',
+            introducingMiceRead: 'Ik heb de pagina over het introduceren van muizen gelezen (indien van toepassing)',
+            keepingCareAgree: 'Ik heb de richtlijnen voor houden en verzorging gelezen en ga ermee akkoord',
+            adoptionPoliciesAgree: 'Ik heb de adoptievoorwaarden gelezen en ga ermee akkoord',
+            notConfirmedReservation: 'Ik begrijp dat het versturen van deze aanvraag geen bevestigde reservering inhoudt',
+            disabledNotice: 'De verzendknop blijft uitgeschakeld totdat alle verplichte velden zijn ingevuld en de verplichte bevestigingen zijn aangevinkt.',
+            messageLabel: 'Je bericht',
+            resetForm: 'Formulier wissen',
+            sendForm: 'Versturen',
+            sending: 'Verzenden…',
+            errorRequiredFields: 'Vul alle verplichte velden in.',
+            errorPolicyAgreements: 'Ga akkoord met alle beleidsbevestigingen.',
+            errorSending: 'Er is iets misgegaan bij het verzenden van je aanvraag. Probeer het later opnieuw.',
+            footerNote: 'Een aanvraag versturen is de eerste stap in het adoptieproces. Dit betekent niet automatisch dat een dier voor je gereserveerd is. Elke adoptie wordt afzonderlijk besproken en bevestigd.'
         },
         animalPhotograph: 'Dierenfoto',
         variety: 'Variëteit',
@@ -7137,11 +7241,6 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             breederRegistration: 'Fokkerregistratie',
             ubn: 'UBN: 6976781',
             closing: 'Bedankt voor je interesse in Mousery Morningstar. Ik hoop dat je geniet van het ontdekken van meer over mijn muizen, mijn foklijnen en het onderzoek, de toewijding en de passie erachter.'
-        },
-        availableForReservation: {
-            title: 'Beschikbaar voor reservering',
-            subtitle: 'Muizen die gereserveerd kunnen worden voor toekomstige adoptie.',
-            none: 'Er zijn momenteel geen muizen beschikbaar voor reservering.'
         },
         readyForAdoption: {
             title: 'Klaar voor adoptie',
@@ -7456,47 +7555,6 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
         statusDashboardTab: 'Status (Dashboard tab)',
         quarantineStartDateHealthTab: 'Quarantine Start Date (Health tab)'
     },
-    enquire: {
-    title: 'Interesse tonen',
-    subtitle: 'Interesse in een van onze muizen? Vul het onderstaande formulier in. Ik neem contact met je op om de details van het verwelkomen van ze in je huis te bespreken.',
-    successMessage: 'Bedankt voor je interesse! Je aanvraag is verzonden. Ik neem zo snel mogelijk contact met je op.',
-    backToHome: 'Terug naar startpagina',
-    enquiryAbout: 'Aanvraag over',
-    sex: 'Geslacht',
-    age: 'Leeftijd',
-    placement: 'Plaatsing',
-    price: 'Prijs',
-    expectedToMove: 'Verwachte verhuisdatum',
-    yourName: 'Je naam',
-    emailAddress: 'E-mailadres',
-    phoneNumber: 'Telefoonnummer',
-    contactPreference: 'Voorkeur voor contact',
-    contactPrefWhatsApp: 'WhatsApp (mijn voorkeur)',
-    contactPrefEmail: 'Alleen e-mail – ik wil absoluut niet via WhatsApp worden benaderd',
-    enquiryPurpose: 'Informeer je naar huisdieren of fokdieren?',
-    purposePets: 'Huisdieren – ik wil muizen als huisdier',
-    purposeBreeding: 'Fokdoeleinden – ik wil met ze fokken',
-    enclosureType: 'Type/grootte van het verblijf',
-    existingMice: 'Heb je al muizen?',
-    yes: 'Ja',
-    no: 'Nee',
-    existingMiceCount: 'Aantal muizen dat je al hebt',
-    acknowledgementsHeading: 'Bevestigingen & informatie',
-    adoptionProcessRead: 'Ik heb het adoptieproces gelezen',
-    introducingMiceRead: 'Ik heb de pagina over het introduceren van muizen gelezen (indien van toepassing)',
-    keepingCareAgree: 'Ik heb de richtlijnen voor houden en verzorging gelezen en ga ermee akkoord',
-    adoptionPoliciesAgree: 'Ik heb de adoptievoorwaarden gelezen en ga ermee akkoord',
-    notConfirmedReservation: 'Ik begrijp dat het versturen van deze aanvraag geen bevestigde reservering inhoudt',
-    disabledNotice: 'De verzendknop blijft uitgeschakeld totdat alle verplichte velden zijn ingevuld en de verplichte bevestigingen zijn aangevinkt.',
-    messageLabel: 'Je bericht',
-    resetForm: 'Formulier wissen',
-    sendForm: 'Versturen',
-    sending: 'Verzenden…',
-    errorRequiredFields: 'Vul alle verplichte velden in.',
-    errorPolicyAgreements: 'Ga akkoord met alle beleidsbevestigingen.',
-    errorSending: 'Er is iets misgegaan bij het verzenden van je aanvraag. Probeer het later opnieuw.',
-    footerNote: 'Een aanvraag versturen is de eerste stap in het adoptieproces. Dit betekent niet automatisch dat een dier voor je gereserveerd is. Elke adoptie wordt afzonderlijk besproken en bevestigd.'
-},
     audit: {
             "animalDetail": {
                     "born": "geboren"

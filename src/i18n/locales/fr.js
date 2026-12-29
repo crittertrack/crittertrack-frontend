@@ -6874,7 +6874,7 @@ lineageAnimalsQueued_other: '{{count}} en attente',
                         1: 'La santé est la plus haute priorité dans mon programme d’élevage. Cela inclut la longévité, la résistance générale, la résilience et la capacité à se remettre d’une maladie et de facteurs de stress environnementaux. Je valorise les animaux naturellement robustes, plutôt que de compter sur une intervention constante pour maintenir leur santé apparente.',
                         2: 'Mes lignées actuelles ont généralement une durée de vie d’environ 1,5 à 1,8 an. C’est la base que je m’efforce de maintenir, avec l’ambition à long terme d’améliorer graduellement vers 1,8 à 2 ans. Je reconnais qu’établir cela de manière cohérente est un défi considérable avec le matériel d’élevage actuellement disponible.',
                         3: 'L’historique familial joue un rôle important dans mes décisions. Les animaux issus de familles présentant des problèmes de santé connus ne sont pas automatiquement exclus, mais ils nécessitent un examen beaucoup plus poussé. Dans ces cas, je peux délibérément reporter la reproduction jusqu’à un âge plus avancé, laissant plus de temps pour évaluer leur stabilité, leur santé et leurs problèmes médicaux potentiels.',
-                        4: 'J’accorde une valeur particulière à l’observation de la résistance et du rétablissement naturels. Mon approche favorise généralement l’observation de la façon dont un animal réagit aux défis de santé, tout en apportant des soins de soutien si nécessaire. Le bien-être animal passe toujours en priorité, et le soulagement de la douleur ou l’euthanasie est pratiqué lorsque approprié.'
+                        4: 'J’accorde une valeur particulière à l’observation de la résistance et du rétablissement naturels. Mon approche favorise généralement l’observation de la façon dont un animal réagit aux défis de santé, tout en apportant des soins de soutien si nécessaire. Le bien-être animal passe toujours en priorité, et le soulagement de la douleur ou l’euthanasie sont pratiqués lorsque cela est approprié.'
                     }
                 },                '02': {
                     title: 'Tempérament et comportement',
@@ -6882,11 +6882,11 @@ lineageAnimalsQueued_other: '{{count}} en attente',
                     humanHeading: 'Comportement envers les humains',
                     otherMiceHeading: 'Comportement envers les autres souris',
                     content: {
-                        1: 'Ma souris idéale peut être manipulée par des personnes inconnues, quelle que soit leur âge ou leur expérience. Je valorise les animaux qui restent gérables et calmes pendant différentes formes de manipulation. Ils doivent pouvoir communiquer leur malaise sans immédiatement recourir à des sauts ou des morsures excessifs.',
-                        2: 'La vocalisation et d’autres expressions de mécontentement sont des formes de communication acceptables. Je ne m’attends pas à ce qu’un animal apprécie chaque interaction, mais je m’attends à ce qu’il ait un temperament suffisamment stable pour que la manipulation n’entraîne pas de réactions défensives extrêmes de manière routinière.',
+                        1: 'Ma souris idéale peut être manipulée par des personnes inconnues, quels que soient leur âge ou leur expérience. Je valorise les animaux qui restent gérables et calmes pendant différentes formes de manipulation. Ils doivent pouvoir communiquer leur malaise sans immédiatement recourir à des sauts ou des morsures excessifs.',
+                        2: 'La vocalisation et d’autres expressions de mécontentement sont des formes de communication acceptables. Je ne m’attends pas à ce qu’un animal apprécie chaque interaction, mais je m’attends à ce qu’il ait un tempérament suffisamment stable pour que la manipulation n’entraîne pas régulièrement de réactions défensives extrêmes.',
                         3: 'Une certaine timidité, un manque de confiance ou une sensibilité accrue au stress peut être acceptée chez les animaux de reproduction, selon leur valeur globale et ce qu’ils peuvent apporter au programme. Dans des cas exceptionnels, ces caractéristiques peuvent être pesées contre des qualités précieuses par ailleurs qui seraient difficiles à obtenir ailleurs.',
-                        4: 'Le comportement social est tout aussi important. On s’espore attend que les souris communiquent efficacement, établissent une hiérarchie et atteignent un équilibre social stable sans intervention humaine. Les premières désaccords, les poursuites, les montures et les manifestations de domination font partie naturelle de l’établissement d’une hiérarchie et ne sont pas automatiquement considérés comme problématiques.',
-                        5: 'Cependant, les poursuites persistantes, les désaccords récurrents, la garde des ressources importante et une véritable agression sont inacceptables. Je prête une attention particulière aux animaux qui continuent à dominer malgré un comportement de soumission clair de la part de leurs compagnons.',
+                        4: 'Le comportement social est tout aussi important. J’attends des souris qu’elles communiquent efficacement, établissent une hiérarchie et atteignent un équilibre social stable sans intervention humaine. Les premiers désaccords, les poursuites, les chevauchements et les manifestations de domination font partie naturelle de l’établissement d’une hiérarchie et ne sont pas automatiquement considérés comme problématiques.',
+                        5: 'Cependant, les poursuites persistantes, les désaccords récurrents, la protection excessive des ressources et une véritable agression sont inacceptables. Je prête une attention particulière aux animaux qui continuent à dominer malgré un comportement de soumission clair de la part de leurs compagnons.',
                         6: 'Les comportements agressifs et territoriaux, y compris les pincements, les morsures et les attaques, sont des disqualifications absolues. Les animaux présentant ces comportements sont toujours éliminés, quelle que soit leur valeur d’élevage potentielle. C’est une partie non négociable de ma politique de sélection.'
                     }
                 },                '03': {
@@ -6899,17 +6899,17 @@ lineageAnimalsQueued_other: '{{count}} en attente',
                     }
                 },                '04': {
                     title: 'Couleurs et variétés',
-                    summary: 'J’ai une appréciation particulière pour les merles et les rosette, mais je ne restreins pas mon programme d’élevage à des couleurs ou types de robe spécifiques. La valeur d’élevage passe toujours avant l’apparence.',
+                    summary: 'J’ai une appréciation particulière pour les merles et les rosettes, mais je ne restreins pas mon programme d’élevage à des couleurs ou types de robe spécifiques. La valeur d’élevage passe toujours avant l’apparence.',
                     content: {
-                        1: 'Bien que j-ne pas restreindre mon programme d’élevage à des couleurs ou variétés spécifiques, j’ai naturellement des intérêts et des préférences personnelles. J’ai une appréciation particulière pour le merle en noir, chocolat et pied, ainsi que le rosette en noir, chocolat, rouge, pied et tricolore.',
-                        2: 'Ces préférences ne déterminent pas l’aptitude à l’élevage. Je travaille avec toute une gamme d’autres couleurs et variétés chaque fois qu’un animal répond à mes autres critères de sélection ou a quelque chose de précieux à apporter. L’apparence seule n’est jamais une raison d’oublier la santé, le tempérament ou la conformation.'
+                        1: 'Bien que je ne restreigne pas mon programme d’élevage à des couleurs ou variétés spécifiques, j’ai naturellement des intérêts et des préférences personnelles. J’ai une appréciation particulière pour le merle en noir, chocolat et pie, ainsi que le rosette en noir, chocolat, rouge, pie et tricolore.',
+                        2: 'Ces préférences ne déterminent pas l’aptitude à l’élevage. Je travaille avec toute une gamme d’autres couleurs et variétés chaque fois qu’un animal répond à mes autres critères de sélection ou a quelque chose de précieux à apporter. L’apparence seule n’est jamais une raison de négliger la santé, le tempérament ou la conformation.'
                     }
                 },                '05': {
                     title: 'Génétique et élevage',
-                    summary: 'Je sélectionne les couples en fonction des qualités individuelles et du potentiel de leur combinaison. J’utilise l’hybridation, la consanguinité et l’inbreeding comme outils délibérés de sélection et d’évaluation.',
+                    summary: 'Je sélectionne les couples en fonction des qualités individuelles et du potentiel de leur combinaison. J’utilise l’outcross, l’élevage en lignée et la consanguinité comme outils délibérés de sélection et d’évaluation.',
                     content: {
                         1: 'Mes décisions d’élevage ne reposent pas seulement sur les qualités des animaux individuels, mais aussi sur ce que leur combinaison peut apporter aux générations futures. Je considère les forces et faiblesses complémentaires lors du choix des couples de reproduction, dans l’intention d’améliorer et de consolider les caractéristiques désirables au fil du temps.',
-                        2: 'Je travaille avec l’hybridation, la consanguinité et l’inbreeding comme stratégies d’élevage délibérées. Selon l’objectif, ces approches peuvent être utilisées pour introduire de la diversité génétique, consolider des traits particuliers, évaluer leur hérédité ou sélectionner contre des caractéristiques indésirables. Le choix de la stratégie dépend des animaux individuels, de leurs antécédents et des objectifs spécifiques d’un accouplement.'
+                        2: 'Je travaille avec l’outcross, l’élevage en lignée et la consanguinité comme stratégies d’élevage délibérées. Selon l’objectif, ces approches peuvent être utilisées pour introduire de la diversité génétique, consolider des traits particuliers, évaluer leur hérédité ou sélectionner contre des caractéristiques indésirables. Le choix de la stratégie dépend des animaux individuels, de leurs antécédents et des objectifs spécifiques d’un accouplement.'
                     }
                 },                '06': {
                     title: 'Amélioration continue',
@@ -6927,6 +6927,110 @@ lineageAnimalsQueued_other: '{{count}} en attente',
 
 
 
+        breedingLines: {
+            title: 'Lignées d’élevage',
+            backToHome: 'Retour à l’accueil',
+            intro: 'Chez Mousery Morningstar, mon programme d’élevage s’articule autour de deux projets principaux : Merle et Rouge et rosette. Chacun a sa propre histoire, son patrimoine génétique et son orientation de développement.',
+            intro2: 'Ces projets ne se limitent pas à des types de pelage ou à des variétés en particulier. J’accueille volontiers des origines génétiques, des longueurs et des textures de pelage différentes, y compris le Texel, dès lors qu’elles peuvent apporter quelque chose de précieux au programme d’élevage. L’accent reste mis sur l’animal lui-même et sur les qualités qu’il peut transmettre aux générations futures.',
+            direction: 'Orientation d’élevage',
+            backgroundHeading: 'Origines et développement',
+            backgroundSubtitle: 'Les animaux et les origines génétiques qui ont façonné ce projet.',
+            noPhoto: 'Aucune photo',
+            ongoing: 'Développement continu',
+            ongoingText: 'Les deux projets continuent d’évoluer grâce à des accouplements mûrement réfléchis, à l’introduction de nouvelles origines génétiques et à l’évaluation de chaque génération. Les origines historiques restent une part importante du programme d’élevage, mais elles ne déterminent pas à elles seules la contribution d’un animal. Les qualités individuelles, les antécédents familiaux et les résultats d’élevage jouent tous un rôle lorsqu’il s’agit de décider comment chaque animal peut contribuer à l’avenir des lignées.',
+            merle: {
+                title: 'Merle',
+                subtitle: 'Stabilité, développement et variétés pie',
+                imageAlt: 'Souris reproductrice Merle de la génération actuelle',
+                direction: {
+                    1: 'Le projet Merle vise actuellement à améliorer la stabilité de l’ensemble de la lignée. Dans la population existante, la sensibilité au stress, la résilience en matière de santé et les qualités maternelles demandent une attention particulière.',
+                    2: 'Mon objectif est de développer une lignée plus confiante, plus résiliente et plus fiable, avec des améliorations de la santé et du comportement de plus en plus constantes au fil des générations.',
+                    3: 'En parallèle, je souhaite introduire et développer davantage de Merles pie, afin d’élargir la variété au sein du projet tout en préservant sa qualité globale.'
+                }
+            },
+            redRosette: {
+                title: 'Rouge et rosette',
+                subtitle: 'Préservation, variété et développement continu',
+                imageAlt: 'Souris reproductrice Rouge et rosette de la génération actuelle',
+                direction: {
+                    1: 'Le projet Rouge et rosette vise à préserver les qualités déjà établies au sein de la lignée, en particulier le tempérament, le type corporel, la santé, la longévité et la résistance au stress.',
+                    2: 'Tout en conservant ces caractéristiques, je souhaite donner une place plus importante aux variétés pie et continuer à explorer de nouvelles combinaisons.',
+                    3: 'Les principales variétés sont le rouge dominant et le rosette, avec un travail complémentaire sur le noir, le chocolat, le tricolore et les couleurs à base agouti, comme le cannelle.',
+                    4: 'Le tricolore rouge est une autre direction que j’aimerais explorer, tout comme la possibilité d’introduire le flame-point.'
+                }
+            },
+            history: {
+                merle: {
+                    founders: {
+                        label: 'Fondateurs d’origine',
+                        description: 'La base d’origine du projet Merle.'
+                    },
+                    introductions: {
+                        label: 'Introductions génétiques ultérieures',
+                        description: 'Des origines supplémentaires qui ont contribué à élargir et à développer le projet.'
+                    }
+                },
+                redRosette: {
+                    founders: {
+                        label: 'Fondateurs d’origine',
+                        description: 'La base d’origine du projet Rouge et rosette.'
+                    },
+                    additions: {
+                        label: 'Ajouts ultérieurs',
+                        description: 'D’autres contributions au développement du projet.'
+                    },
+                    revival: {
+                        label: 'Renouveau récent',
+                        description: 'Une orientation renouvelée, associant le retour de la génétique d’origine à du sang neuf.'
+                    }
+                },
+                notes: {
+                    legacy: 'Génétique d’origine',
+                    newRedLine: 'Nouvelle génétique pour la lignée rouge'
+                }
+            }
+        },
+        enquire: {
+            title: 'Manifester son intérêt',
+            subtitle: 'Intéressé(e) par l’une de nos souris ? Remplissez le formulaire ci-dessous et je vous recontacterai pour discuter des détails de leur accueil chez vous.',
+            successMessage: 'Merci pour votre intérêt ! Votre demande a bien été envoyée et je vous répondrai dès que possible.',
+            backToHome: 'Retour à l’accueil',
+            enquiryAbout: 'Demande concernant',
+            sex: 'Sexe',
+            age: 'Âge',
+            placement: 'Placement',
+            price: 'Prix',
+            expectedToMove: 'Date prévue d’arrivée',
+            yourName: 'Votre nom',
+            emailAddress: 'Adresse e-mail',
+            phoneNumber: 'Numéro de téléphone',
+            contactPreference: 'Préférence de contact',
+            contactPrefWhatsApp: 'WhatsApp (ma préférence)',
+            contactPrefEmail: 'E-mail uniquement – je ne souhaite absolument pas être contacté(e) via WhatsApp',
+            enquiryPurpose: 'Souhaitez-vous des animaux de compagnie ou des reproducteurs ?',
+            purposePets: 'Animaux de compagnie – je souhaite acheter des souris comme animaux de compagnie',
+            purposeBreeding: 'Reproduction – je souhaite faire reproduire ces souris',
+            enclosureType: 'Type / taille de l’habitat',
+            existingMice: 'Avez-vous déjà des souris ?',
+            yes: 'Oui',
+            no: 'Non',
+            existingMiceCount: 'Nombre de souris déjà présentes',
+            acknowledgementsHeading: 'Accords et informations',
+            adoptionProcessRead: 'J’ai lu le processus d’adoption',
+            introducingMiceRead: 'J’ai lu la page sur l’introduction des souris (le cas échéant)',
+            keepingCareAgree: 'J’ai lu et j’accepte les recommandations concernant la garde et les soins',
+            adoptionPoliciesAgree: 'J’ai lu et j’accepte les conditions d’adoption',
+            notConfirmedReservation: 'Je comprends que l’envoi de cette demande ne constitue pas une réservation confirmée',
+            disabledNotice: 'Le bouton d’envoi restera désactivé tant que les champs obligatoires ne seront pas remplis et que les confirmations requises ne seront pas cochées.',
+            messageLabel: 'Votre message',
+            resetForm: 'Réinitialiser le formulaire',
+            sendForm: 'Envoyer le formulaire',
+            sending: 'Envoi en cours…',
+            errorRequiredFields: 'Veuillez remplir tous les champs obligatoires.',
+            errorPolicyAgreements: 'Veuillez accepter toutes les conditions de l’adoption.',
+            errorSending: 'Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer plus tard.',
+            footerNote: 'L’envoi d’une demande est la première étape du processus d’adoption. Cela ne réserve pas automatiquement un animal. Chaque adoption est discutée et confirmée individuellement.'
+        },
 animalPhotograph: 'Photo de l’animal',
         variety: 'Variété',
         geneticCode: 'Code génétique',
@@ -7135,11 +7239,6 @@ animalPhotograph: 'Photo de l’animal',
             breederRegistration: 'Enregistrement d\'éleveur',
             ubn: 'UBN : 6976781',
             closing: 'Merci de vous intéresser à moi et à Mousery Morningstar. J\'espère que vous apprécierez découvrir davantage mes souris, mes lignées d\'élevage et la recherche, le dévouement et la passion qui les animent.'
-        },
-        availableForReservation: {
-            title: 'Disponibles à la réservation',
-            subtitle: 'Souris pouvant être réservées pour une adoption future.',
-            none: 'Aucune souris n’est actuellement disponible à la réservation.'
         },
         readyForAdoption: {
             title: 'Prêts à l’adoption',
@@ -7455,47 +7554,6 @@ animalPhotograph: 'Photo de l’animal',
         statusDashboardTab: 'Statut (onglet Tableau de bord)',
         quarantineStartDateHealthTab: 'Date de début de quarantaine (onglet Santé)'
     },
-    enquire: {
-    title: 'Manifester son intérêt',
-    subtitle: 'Intéressé(e) par l’une de nos souris ? Remplissez le formulaire ci-dessous et je vous recontacterai pour discuter des détails de leur accueil chez vous.',
-    successMessage: 'Merci pour votre intérêt ! Votre demande a bien été envoyée et je vous répondrai dès que possible.',
-    backToHome: 'Retour à l’accueil',
-    enquiryAbout: 'Demande concernant',
-    sex: 'Sexe',
-    age: 'Âge',
-    placement: 'Placement',
-    price: 'Prix',
-    expectedToMove: 'Date prévue d’arrivée',
-    yourName: 'Votre nom',
-    emailAddress: 'Adresse e-mail',
-    phoneNumber: 'Numéro de téléphone',
-    contactPreference: 'Préférence de contact',
-    contactPrefWhatsApp: 'WhatsApp (ma préférence)',
-    contactPrefEmail: 'E-mail uniquement – je ne souhaite absolument pas être contacté(e) via WhatsApp',
-    enquiryPurpose: 'Souhaitez-vous des animaux de compagnie ou des reproducteurs ?',
-    purposePets: 'Animaux de compagnie – je souhaite acheter des souris comme animaux de compagnie',
-    purposeBreeding: 'Reproduction – je souhaite faire reproduire ces souris',
-    enclosureType: 'Type / taille de l’habitat',
-    existingMice: 'Avez-vous déjà des souris ?',
-    yes: 'Oui',
-    no: 'Non',
-    existingMiceCount: 'Nombre de souris déjà présentes',
-    acknowledgementsHeading: 'Accords et informations',
-    adoptionProcessRead: 'J’ai lu le processus d’adoption',
-    introducingMiceRead: 'J’ai lu la page sur l’introduction des souris (le cas échéant)',
-    keepingCareAgree: 'J’ai lu et j’accepte les recommandations concernant la garde et les soins',
-    adoptionPoliciesAgree: 'J’ai lu et j’accepte les conditions d’adoption',
-    notConfirmedReservation: 'Je comprends que l’envoi de cette demande ne constitue pas une réservation confirmée',
-    disabledNotice: 'Le bouton d’envoi restera désactivé tant que les champs obligatoires ne seront pas remplis et que les confirmations requises ne seront pas cochées.',
-    messageLabel: 'Votre message',
-    resetForm: 'Réinitialiser le formulaire',
-    sendForm: 'Envoyer le formulaire',
-    sending: 'Envoi en cours…',
-    errorRequiredFields: 'Veuillez remplir tous les champs obligatoires.',
-    errorPolicyAgreements: 'Veuillez accepter toutes les conditions de l’adoption.',
-    errorSending: 'Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer plus tard.',
-    footerNote: 'L’envoi d’une demande est la première étape du processus d’adoption. Cela ne réserve pas automatiquement un animal. Chaque adoption est discutée et confirmée individuellement.'
-},
     audit: {
             "animalDetail": {
                     "born": "nés"
