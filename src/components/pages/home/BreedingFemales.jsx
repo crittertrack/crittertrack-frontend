@@ -15,6 +15,13 @@ import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 // Fixed breeder identity: Mousery Morningstar (CTU2).
 const FIXED_CREATOR_ID = 'CTU2';
 
+// Project values are stored in English on the animals; only their labels are translated.
+const PROJECT_LABEL_KEYS = {
+  All: 'homePages.breedingFemales.filterAll',
+  Merle: 'homePages.breedingLines.merle.title',
+  'Red & Rosette': 'homePages.breedingLines.redRosette.title',
+};
+
 // --------------------------------------------------
 // REUSABLE COMPONENTS
 // --------------------------------------------------
@@ -28,7 +35,7 @@ function AnimalImage({ image, name, className = '' }) {
       {image ? (
         <img
           src={image}
-          alt={name || 'Animal'}
+          alt={name || t('homePages.animalPhotograph')}
           className="w-full h-full object-cover"
         />
       ) : (
@@ -46,8 +53,12 @@ function AnimalImage({ image, name, className = '' }) {
 // --------------------------------------------------
 
 export default function BreedingFemales() {
+  const { t } = useTranslation();
   const [selectedProject, setSelectedProject] = useState('All');
   const navigate = useNavigate();
+
+  const projectLabel = (project) =>
+    PROJECT_LABEL_KEYS[project] ? t(PROJECT_LABEL_KEYS[project]) : project;
 
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +96,7 @@ export default function BreedingFemales() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError('Failed to load breeding females.');
+          setError('homePages.breedingFemales.loadError');
           console.error(
             '[BreedingFemales] Error fetching animals:',
             err
@@ -165,24 +176,22 @@ export default function BreedingFemales() {
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
             >
               <ArrowLeft size={16} />
-              Back to Home
+              {t('homePages.breedingFemales.backToHome')}
             </NavLink>
           </nav>
 
           <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
-            Breeding females
+            {t('homePages.breedingFemales.title')}
           </h1>
 
           <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-7">
-            Meet the females currently part of my breeding program. Select an
-            animal to learn more about her, her background and her contribution
-            to my breeding projects.
+            {t('homePages.breedingFemales.intro')}
           </p>
 
           {/* Project filters */}
           <div className="mb-7">
             <p className="text-sm font-semibold text-gray-700 dark:text-dark-text mb-3">
-              Breeding project
+              {t('homePages.breedingFemales.projectFilter')}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -196,7 +205,7 @@ export default function BreedingFemales() {
                       : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
                   }`}
                 >
-                  {project}
+                  {projectLabel(project)}
                 </button>
               ))}
             </div>
@@ -205,17 +214,17 @@ export default function BreedingFemales() {
           {/* Loading, errors and gallery */}
           {loading ? (
             <div className="text-center py-12 text-gray-500 dark:text-dark-text-secondary">
-              Loading breeding females...
+              {t('homePages.breedingFemales.loading')}
             </div>
           ) : error ? (
             <div className="text-center py-12 text-red-600">
-              {error}
+              {t(error)}
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between mb-4">
                 <p className="text-sm text-gray-500 dark:text-dark-text-secondary">
-                  {projectFilteredAnimals.length} females
+                  {t('homePages.breedingFemales.count', { count: projectFilteredAnimals.length })}
                 </p>
               </div>
 
@@ -262,7 +271,7 @@ export default function BreedingFemales() {
                               key={project}
                               className="text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary"
                             >
-                              {project}
+                              {projectLabel(project)}
                             </span>
                           ))}
                         </div>
@@ -278,7 +287,7 @@ export default function BreedingFemales() {
                   />
 
                   <p className="text-gray-700 dark:text-dark-text font-medium">
-                    No females in this project yet.
+                    {t('homePages.breedingFemales.none')}
                   </p>
                 </div>
               )}
