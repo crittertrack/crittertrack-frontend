@@ -13,6 +13,8 @@ import {
 import apiClient from '../../../utils/apiClient';
 import { formatDateShort } from '../../../utils/dateFormatter';
 import { computeConfirmedOffspringTraits } from '../../../utils/expectedOffspring';
+import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import { getProjectLabel } from '../../../utils/projectLabel';
 import AnimalImage from '../../shared/AnimalImage';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import { useTranslation } from 'react-i18next';
@@ -105,9 +107,10 @@ const getCOI = (litter) => {
 };
 
 function ParentBlock({ animal, role, fallbackId }) {
+  const { t } = useTranslation();
   const hasAnimal = !!animal;
 
-  const fallbackName = fallbackId || `${role} not recorded`;
+  const fallbackName = fallbackId || (role === 'Sire' ? t('homePages.litters.sireNotRecorded') : t('homePages.litters.damNotRecorded'));
 
   const gender = hasAnimal
     ? (animal.gender ?? animal.sex)
@@ -127,7 +130,7 @@ function ParentBlock({ animal, role, fallbackId }) {
         {image ? (
           <AnimalImage
             src={image}
-            alt={name}
+            alt={formatAnimalDisplayName(animal)}
             className="w-full h-full object-cover"
             iconSize={24}
             FallbackIcon={ImageIcon}
@@ -159,7 +162,7 @@ function ParentBlock({ animal, role, fallbackId }) {
         <div className="flex flex-wrap justify-center gap-1 mt-1.5">
           {projects.map((project) => (
             <span key={project} className={PILL}>
-              {project}
+              {getProjectLabel(t, project)}
             </span>
           ))}
         </div>
@@ -183,6 +186,7 @@ function COIBlock({ value }) {
 }
 
 function BirthDate({ date }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 min-w-0">
       <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
@@ -191,11 +195,11 @@ function BirthDate({ date }) {
 
       <div className="min-w-0">
         <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
-          Born on
+          {t('homePages.litters.bornOn')}
         </p>
 
         <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">
-          {formatDateShort(date || '') || 'Date not specified'}
+          {formatDateShort(date || '') || t('homePages.litters.dateNotSpecified')}
         </p>
       </div>
     </div>
@@ -205,6 +209,7 @@ function BirthDate({ date }) {
 // Retrieves actual publicly displayed offspring and calculates
 // confirmed traits using the same function as GeneticsTab.
 function ConfirmedOffspring({ litter }) {
+  const { t } = useTranslation();
   const [offspring, setOffspring] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -365,16 +370,16 @@ function ConfirmedOffspring({ litter }) {
         {/* OFFSPRING COUNTS */}
         <div className="min-w-0">
           <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
-            Offspring
+            {t('homePages.litters.offspring')}
           </h3>
 
           {loading ? (
             <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-              Loading...
+              {t('homePages.litters.loadingCounts')}
             </p>
           ) : error ? (
             <p className="text-xs text-red-500 italic">
-              Unable to load counts.
+              {t('homePages.litters.countsError')}
             </p>
           ) : (
             <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
@@ -426,16 +431,16 @@ function ConfirmedOffspring({ litter }) {
       {/* CONFIRMED OFFSPRING */}
       <div>
         <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
-          Confirmed offspring
+          {t('homePages.litters.confirmedOffspring')}
         </h3>
 
         {loading ? (
           <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-            Loading confirmed offspring...
+            {t('homePages.litters.loadingConfirmed')}
           </p>
         ) : error ? (
           <p className="text-xs text-red-500 italic">
-            Unable to load confirmed offspring.
+            {t('homePages.litters.confirmedError')}
           </p>
         ) : uniqueVarieties.length > 0 ? (
           <div className="flex flex-wrap gap-2">
@@ -451,8 +456,8 @@ function ConfirmedOffspring({ litter }) {
         ) : (
           <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
             {offspring.length > 0
-              ? 'No confirmed varieties recorded'
-              : 'No publicly linked offspring found'}
+              ? t('homePages.litters.noConfirmedVarieties')
+              : t('homePages.litters.noLinkedOffspring')}
           </p>
         )}
       </div>
@@ -510,7 +515,7 @@ export default function PastLitters() {
 
         console.error('[PastLitters] Failed to fetch litters:', err);
 
-        setError('Unable to load past litters.');
+        setError('homePages.litters.past.loadError');
         setLitters([]);
       } finally {
         if (!cancelled) {
@@ -572,6 +577,15 @@ export default function PastLitters() {
     return matchesProject && matchesYear;
   });
 
+  let emptyMessageKey = 'homePages.litters.past.none';
+  if (selectedProject !== 'All' && selectedYear !== 'All') {
+    emptyMessageKey = 'homePages.litters.past.noneProjectYear';
+  } else if (selectedProject !== 'All') {
+    emptyMessageKey = 'homePages.litters.past.noneProject';
+  } else if (selectedYear !== 'All') {
+    emptyMessageKey = 'homePages.litters.past.noneYear';
+  }
+
   // Summary statistics.
   const totalPast = litters.length;
 
@@ -603,18 +617,18 @@ export default function PastLitters() {
               to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
             >
-              <span>←</span> Back to Home
+              <span>←</span> {t('homePages.litters.backToHome')}
             </NavLink>
           </nav>
 
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
-                Past litters
+                {t('homePages.litters.past.title')}
               </h1>
 
               <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-                Below you'll find an overview of litters that have been weaned.
+                {t('homePages.litters.past.intro')}
               </p>
             </div>
 
@@ -631,7 +645,7 @@ export default function PastLitters() {
                       : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
                   }`}
                 >
-                  {project}
+                  {getProjectLabel(t, project)}
                 </button>
               ))}
 
@@ -655,28 +669,23 @@ export default function PastLitters() {
 
           {loading ? (
             <div className="text-center py-16 text-gray-500 dark:text-dark-text-secondary">
-              Loading past litters...
+              {t('homePages.litters.past.loading')}
             </div>
           ) : error ? (
             <div className="text-center py-12 text-red-600">
-              {error}
+              {t(error)}
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-700 dark:text-dark-text font-medium">
-                {`No past litters found${
-                  selectedProject !== 'All'
-                    ? ` in the "${selectedProject}" project`
-                    : ''
-                }${
-                  selectedYear !== 'All'
-                    ? ` for ${selectedYear}`
-                    : ''
-                }.`}
+                {t(emptyMessageKey, {
+                  project: getProjectLabel(t, selectedProject),
+                  year: selectedYear,
+                })}
               </p>
 
               <p className="text-gray-500 dark:text-dark-text-muted text-sm mt-2">
-                Once a litter is marked as weaned, it will appear here.
+                {t('homePages.litters.past.emptyHint')}
               </p>
             </div>
           ) : (

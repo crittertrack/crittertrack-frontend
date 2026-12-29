@@ -31,14 +31,14 @@ const FIXED_CREATOR_ID = 'CTU2';
 // HELPERS
 // --------------------------------------------------
 
-const formatPrice = (amount, currency) => {
+const formatPrice = (t, amount, currency) => {
   if (
     currency === 'Negotiable' ||
     amount === null ||
     amount === undefined ||
     amount === ''
   ) {
-    return 'Negotiable';
+    return t('homePages.readyForAdoption.negotiable');
   }
 
   return `${getCurrencySymbol(currency)}${amount}`;
@@ -181,7 +181,7 @@ function AnimalImage({ image, name, className = '' }) {
       {image ? (
         <img
           src={image}
-          alt={name || 'Animal'}
+          alt={name || t('homePages.animalPhotograph')}
           className="w-full h-full object-cover"
           loading="lazy"
         />
@@ -290,7 +290,7 @@ export default function AvailableForReservation() {
           setAnimals([]);
           setParentAnimals({});
           setError(
-            'Unable to load available mice. Please try again later.'
+            'homePages.readyForAdoption.loadError'
           );
         }
       } finally {
@@ -401,7 +401,7 @@ export default function AvailableForReservation() {
 
             {!loading && !error && (
               <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
-                {filteredAnimals.length} animals
+                {t('homePages.readyForAdoption.count', { count: filteredAnimals.length })}
               </span>
             )}
           </div>
@@ -469,7 +469,7 @@ export default function AvailableForReservation() {
               />
 
               <p className="text-sm text-red-600 dark:text-red-400">
-                {error}
+                {t(error)}
               </p>
             </div>
           )}
@@ -487,8 +487,8 @@ export default function AvailableForReservation() {
                     const placement = placementLabel(animal.salePlacementType);
 
                     const age = animalBirthDate
-                      ? formatAnimalAge(animalBirthDate)?.label || 'Unknown'
-                      : 'Unknown';
+                      ? formatAnimalAge(animalBirthDate)?.label || t('homePages.readyForAdoption.unknown')
+                      : t('homePages.readyForAdoption.unknown');
 
                     const GenderIcon = getGenderIcon(animal.gender);
                     const normalizedGender = normalizeGender(animal.gender);
@@ -508,7 +508,7 @@ export default function AvailableForReservation() {
                       return (
                         <div className="min-w-0 flex-1">
                           <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
-                            {label}
+                            {label === 'Dam' ? t('homePages.readyForAdoption.dam') : t('homePages.readyForAdoption.sire')}
                           </p>
 
                           {detailUrl ? (
@@ -598,7 +598,7 @@ export default function AvailableForReservation() {
                               <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
                                 {animalBirthDate
                                   ? formatDateShort(animalBirthDate)
-                                  : 'Unknown'}
+                                  : t('homePages.readyForAdoption.unknown')}
                               </p>
                             </div>
 
@@ -626,7 +626,7 @@ export default function AvailableForReservation() {
                               </p>
 
                               <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
-                                {placement || 'Not specified'}
+                                {placement || t('homePages.readyForAdoption.notSpecified')}
                               </p>
                             </div>
 
@@ -637,6 +637,7 @@ export default function AvailableForReservation() {
 
                               <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
                                 {formatPrice(
+                                  t,
                                   animal.salePriceAmount,
                                   animal.salePriceCurrency
                                 )}
@@ -657,7 +658,7 @@ export default function AvailableForReservation() {
                             <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
                               {movingDate
                                 ? formatDateShort(movingDate)
-                                : 'To be determined'}
+                                : t('homePages.availableForReservation.toBeDetermined')}
                             </p>
                           </div>
 
@@ -712,7 +713,11 @@ export default function AvailableForReservation() {
                   <p className="text-gray-700 dark:text-dark-text font-medium">
                     {availableAnimals.length === 0
                       ? t('homePages.availableForReservation.noYoungMice')
-                      : t('homePages.availableForReservation.noGenderedMice', { gender: genderFilter === 'female' ? 'female' : 'male' })}
+                      : t('homePages.availableForReservation.noGenderedMice', {
+                          gender: genderFilter === 'female'
+                            ? t('homePages.availableForReservation.female')
+                            : t('homePages.availableForReservation.male'),
+                        })}
                   </p>
 
                   <p className="text-sm text-gray-500 dark:text-dark-text-secondary mt-2">

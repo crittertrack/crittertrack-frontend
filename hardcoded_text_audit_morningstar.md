@@ -43,18 +43,7 @@ The `guideSections` arrays in all three files (titles + paragraphs like "Budget 
 | src\components\pages\home\BreedingFemaleDetail.jsx | 1275 | Confidence |
 | src\components\pages\home\BreedingFemaleDetail.jsx | 1280 | No temperament or behaviour information has been recorded yet. |
 | src\components\pages\home\BreedingFemaleDetail.jsx | 1293 | 's offspring |
-| src\components\pages\home\BreedingFemales.jsx | 172 | Breeding females |
-| src\components\pages\home\BreedingFemales.jsx | 176 | Meet the females currently part of my breeding program. Select an animal to learn more about her, her background and her contribution to my breeding projects. |
-| src\components\pages\home\BreedingFemales.jsx | 184 | Breeding project |
-| src\components\pages\home\BreedingFemales.jsx | 207 | Loading breeding females... |
-| src\components\pages\home\BreedingFemales.jsx | 218 | females |
-| src\components\pages\home\BreedingFemales.jsx | 280 | No females in this project yet. |
 
-| src\components\pages\home\BreedingMales.jsx | 187 | Breeding males |
-| src\components\pages\home\BreedingMales.jsx | 191 | Meet the males currently part of my breeding program. Select an animal to learn more about him, his background and his contribution to my breeding projects. |
-| src\components\pages\home\BreedingMales.jsx | 224 | Loading breeding males... |
-| src\components\pages\home\BreedingMales.jsx | 235 | males |
-| src\components\pages\home\BreedingMales.jsx | 299 | No males in this project yet. |
 
 | src\components\pages\home\CareGuidelines.jsx | 23 | Provide a secure enclosure with a maximum bar spacing of |
 | src\components\pages\home\CareGuidelines.jsx | 24 | 8 mm |

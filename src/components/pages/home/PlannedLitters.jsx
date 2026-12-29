@@ -12,6 +12,8 @@ import apiClient from '../../../utils/apiClient';
 import { formatDateShort } from '../../../utils/dateFormatter';
 import { deriveStoredStatus } from '../../../utils/litterStatus';
 import { computeExpectedOffspring } from '../../../utils/expectedOffspring';
+import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
+import { getProjectLabel } from '../../../utils/projectLabel';
 import AnimalImage from '../../shared/AnimalImage';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import { useTranslation } from 'react-i18next';
@@ -101,9 +103,10 @@ const getCOI = (litter) => {
 };
 
 function ParentBlock({ animal, role, fallbackId }) {
+  const { t } = useTranslation();
   const hasAnimal = !!animal;
 
-  const fallbackName = fallbackId || `${role} not recorded`;
+  const fallbackName = fallbackId || (role === 'Sire' ? t('homePages.litters.sireNotRecorded') : t('homePages.litters.damNotRecorded'));
 
   const gender = hasAnimal
     ? (animal.gender ?? animal.sex)
@@ -123,7 +126,7 @@ function ParentBlock({ animal, role, fallbackId }) {
         {image ? (
           <AnimalImage
             src={image}
-            alt={name}
+            alt={formatAnimalDisplayName(animal)}
             className="w-full h-full object-cover"
             iconSize={24}
             FallbackIcon={ImageIcon}
@@ -155,7 +158,7 @@ function ParentBlock({ animal, role, fallbackId }) {
         <div className="flex flex-wrap justify-center gap-1 mt-1.5">
           {projects.map((project) => (
             <span key={project} className={PILL}>
-              {project}
+              {getProjectLabel(t, project)}
             </span>
           ))}
         </div>
@@ -179,6 +182,7 @@ function COIBlock({ value }) {
 }
 
 function PlannedDate({ date }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-3">
       <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
@@ -187,11 +191,11 @@ function PlannedDate({ date }) {
 
       <div className="min-w-0">
         <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
-          Planned for
+          {t('homePages.litters.planned.date')}
         </p>
 
         <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">
-          {formatDateShort(date || '') || 'Date not specified'}
+          {formatDateShort(date || '') || t('homePages.litters.dateNotSpecified')}
         </p>
       </div>
     </div>
@@ -201,6 +205,7 @@ function PlannedDate({ date }) {
 // Uses only the parent genetic codes already present in the litter response.
 // No additional animal API requests are made from this component.
 function ExpectedOffspring({ litter }) {
+  const { t } = useTranslation();
   const sire = litter.sireAnimal || {};
   const dam = litter.damAnimal || {};
 
@@ -245,7 +250,7 @@ function ExpectedOffspring({ litter }) {
   return (
     <div>
       <h3 className="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted mb-3">
-        Expected offspring
+        {t('homePages.litters.expectedOffspring')}
       </h3>
 
       {uniqueVarieties.length > 0 ? (
@@ -261,7 +266,7 @@ function ExpectedOffspring({ litter }) {
         </div>
       ) : (
         <p className="text-xs text-gray-400 dark:text-dark-text-muted italic">
-          No expected varieties recorded
+          {t('homePages.litters.noExpectedVarieties')}
         </p>
       )}
     </div>
@@ -269,6 +274,7 @@ function ExpectedOffspring({ litter }) {
 }
 
 export default function PlannedLitters() {
+  const { t } = useTranslation();
   const [selectedProject, setSelectedProject] = useState('All');
   const [pairings, setPairings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -308,7 +314,7 @@ export default function PlannedLitters() {
           err
         );
 
-        setError('Unable to load planned litters.');
+        setError('homePages.litters.planned.loadError');
         setPairings([]);
       } finally {
         if (!cancelled) {
@@ -353,18 +359,18 @@ export default function PlannedLitters() {
               to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
             >
-              <span>←</span> Back to Home
+              <span>←</span> {t('homePages.litters.backToHome')}
             </NavLink>
           </nav>
 
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
-                Planned pairings
+                {t('homePages.litters.planned.title')}
               </h1>
 
               <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-                Below you'll find an overview of the pairings we have planned.
+                {t('homePages.litters.planned.intro')}
               </p>
             </div>
 
@@ -379,7 +385,7 @@ export default function PlannedLitters() {
                       : 'bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary hover:bg-pink-100 dark:hover:bg-gray-700'
                   }`}
                 >
-                  {project}
+                  {getProjectLabel(t, project)}
                 </button>
               ))}
             </div>
@@ -387,22 +393,22 @@ export default function PlannedLitters() {
 
           {loading ? (
             <div className="text-center py-16 text-gray-500 dark:text-dark-text-secondary">
-              Loading planned litters...
+              {t('homePages.litters.planned.loading')}
             </div>
           ) : error ? (
             <div className="text-center py-12 text-red-600">
-              {error}
+              {t(error)}
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-700 dark:text-dark-text font-medium">
                 {selectedProject === 'All'
-                  ? 'There are currently no planned litters.'
-                  : `No planned litters in the "${selectedProject}" project yet.`}
+                  ? t('homePages.litters.planned.none')
+                  : t('homePages.litters.planned.noneProject', { project: getProjectLabel(t, selectedProject) })}
               </p>
 
               <p className="text-gray-500 dark:text-dark-text-muted text-sm mt-2">
-                Keep an eye on this page for updates!
+                {t('homePages.litters.keepAnEye')}
               </p>
             </div>
           ) : (
