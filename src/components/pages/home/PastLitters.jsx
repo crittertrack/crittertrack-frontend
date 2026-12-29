@@ -15,6 +15,7 @@ import { formatDateShort } from '../../../utils/dateFormatter';
 import { computeConfirmedOffspringTraits } from '../../../utils/expectedOffspring';
 import { formatAnimalDisplayName } from '../../../utils/animalDisplayName';
 import { getProjectLabel } from '../../../utils/projectLabel';
+import { getTraitLabel } from '../../../utils/traitLabel';
 import AnimalImage from '../../shared/AnimalImage';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import { useTranslation } from 'react-i18next';
@@ -449,7 +450,7 @@ function ConfirmedOffspring({ litter }) {
                 key={variety}
                 className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium bg-primary/20 text-gray-800 dark:bg-primary/15 dark:text-dark-text"
               >
-                {variety}
+                {getTraitLabel(t, variety)}
               </span>
             ))}
           </div>

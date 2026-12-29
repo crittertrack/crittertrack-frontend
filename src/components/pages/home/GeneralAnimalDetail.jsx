@@ -25,6 +25,8 @@ import { isDeadStatus } from '../../../utils/constants';
 import { getAnimalPhenotypeDisplay } from '../../../utils/animalPhenotypeDisplay';
 import AnimalNameWithFlag from '../../../components/AnimalNameWithFlag';
 import { useTranslation } from 'react-i18next';
+import { getProjectLabel } from '../../../utils/projectLabel';
+import { getBehaviorLabel } from '../../../utils/behaviorLabel';
 
 // --------------------------------------------------
 // CONSTANTS
@@ -206,7 +208,7 @@ function formatDate(value) {
   ).padStart(2, '0')}/${date.getFullYear()}`;
 }
 
-function calculateAge(birthDate, deceasedDate = null) {
+function calculateAge(t, birthDate, deceasedDate = null) {
   const birth = parseBirthDate(birthDate);
 
   if (!birth) return null;
@@ -241,15 +243,15 @@ function calculateAge(birthDate, deceasedDate = null) {
   const parts = [];
 
   if (years > 0) {
-    parts.push(`${years} year${years === 1 ? '' : 's'}`);
+    parts.push(t('homePages.animalDetail.years', { count: years }));
   }
 
   if (months > 0) {
-    parts.push(`${months} month${months === 1 ? '' : 's'}`);
+    parts.push(t('homePages.animalDetail.months', { count: months }));
   }
 
   if (days > 0 || parts.length === 0) {
-    parts.push(`${days} day${days === 1 ? '' : 's'}`);
+    parts.push(t('homePages.animalDetail.days', { count: days }));
   }
 
   return parts.join(', ');
@@ -277,7 +279,7 @@ function formatArrayOfObjects(items) {
     .join(', ');
 }
 
-function formatValue(value) {
+function formatValue(t, value) {
   if (Array.isArray(value)) {
     if (value.length > 0 && typeof value[0] === 'object') {
       return formatArrayOfObjects(value);
@@ -287,7 +289,7 @@ function formatValue(value) {
   }
 
   if (typeof value === 'boolean') {
-    return value ? 'Yes' : 'No';
+    return value ? t('homePages.animalDetail.yes') : t('homePages.animalDetail.no');
   }
 
   if (typeof value === 'object') {
@@ -335,6 +337,8 @@ function getPossibleCarriers(animal) {
 // --------------------------------------------------
 
 function AnimalImage({ image, name, className = '' }) {
+  const { t } = useTranslation();
+
   return (
     <div
       className={`relative overflow-hidden bg-page-bg dark:bg-dark-surface ${className}`}
@@ -342,7 +346,7 @@ function AnimalImage({ image, name, className = '' }) {
       {image ? (
         <img
           src={image}
-          alt={name || 'Animal'}
+          alt={name || t('homePages.animalPhotograph')}
           className="h-full w-full object-cover max-w-full"
         />
       ) : (
@@ -356,9 +360,11 @@ function AnimalImage({ image, name, className = '' }) {
 }
 
 function ProjectBadge({ project }) {
+  const { t } = useTranslation();
+
   return (
     <span className="inline-flex items-center rounded-full bg-page-bg px-3 py-1 text-xs font-medium text-gray-700 dark:bg-dark-bg dark:text-dark-text-secondary">
-      {project}
+      {getProjectLabel(t, project)}
     </span>
   );
 }
@@ -375,9 +381,11 @@ function SectionHeading({ icon: Icon, children }) {
 }
 
 function InfoCard({ label, value }) {
+  const { t } = useTranslation();
+
   if (!hasValue(value)) return null;
 
-  const displayValue = formatValue(value);
+  const displayValue = formatValue(t, value);
 
   if (displayValue === null || displayValue === '') return null;
 
@@ -394,12 +402,12 @@ function InfoCard({ label, value }) {
   );
 }
 
-function EmptyMessage({
-  children = 'No information has been added yet.',
-}) {
+function EmptyMessage({ children }) {
+  const { t } = useTranslation();
+
   return (
     <p className="py-2 text-sm italic text-gray-500 dark:text-dark-text-secondary">
-      {children}
+      {children || t('homePages.animalDetail.noInformation')}
     </p>
   );
 }
@@ -801,7 +809,7 @@ const mostRecentLitter = offspringLitters
           />
 
           <p className="text-gray-600 dark:text-dark-text-secondary">
-            Loading animal profile...
+            {t('homePages.animalDetail.loading')}
           </p>
         </div>
       </div>
@@ -822,7 +830,7 @@ const mostRecentLitter = offspringLitters
           />
 
           <p className="text-gray-600 dark:text-dark-text-secondary">
-            No animal found.
+            {t('homePages.animalDetail.notFound')}
           </p>
 
           <button
@@ -830,7 +838,7 @@ const mostRecentLitter = offspringLitters
             onClick={() => navigate('/')}
             className="mt-4 text-accent-purple hover:underline"
           >
-            Back to home
+            {t('homePages.availableForReservation.backToHome')}
           </button>
         </div>
       </div>
@@ -854,8 +862,7 @@ const mostRecentLitter = offspringLitters
     animal.deceasedDate ||
     null;
 
-  const age = calculateAge(
-    animal.birthDate,
+  const age = calculateAge(t, animal.birthDate,
     isDeadStatus(animal.status) ? deceasedDate : null
   );
 
@@ -863,7 +870,7 @@ const mostRecentLitter = offspringLitters
   const father = animal.parents?.father;
 
   const offspringCount = animal.offspring?.length || 0;
-  const breedingStatus = offspringCount > 0 ? 'Proven' : 'Unproven';
+  const breedingStatus = offspringCount > 0 ? t('homePages.animalDetail.proven') : t('homePages.animalDetail.unproven');
 
   const hasBreedingInformation = hasAnyValue([
     animal.availableForBreeding,
@@ -880,7 +887,7 @@ const mostRecentLitter = offspringLitters
   const hasTemperamentInformation = hasAnyValue([
     animal.behavioralTemperament,
     animal.handling,
-    animal.activityLevel,
+    animal.activityLevel || animal.activity,
     animal.confidence,
   ]);
 
@@ -903,7 +910,7 @@ const mostRecentLitter = offspringLitters
             className="mb-7 flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-accent-purple"
           >
             <ArrowLeft size={16} />
-            Back to home
+            {t('homePages.availableForReservation.backToHome')}
           </button>
 
           {/* MAIN PROFILE */}
@@ -926,7 +933,7 @@ const mostRecentLitter = offspringLitters
                       key={`${photo}-${index}`}
                       type="button"
                       onClick={() => setActivePhoto(photo)}
-                      aria-label={`View photograph ${index + 1}`}
+                      aria-label={t('homePages.animalDetail.viewPhoto', { number: index + 1 })}
                       aria-pressed={mainPhoto === photo}
                       className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${
                         mainPhoto === photo
@@ -936,7 +943,7 @@ const mostRecentLitter = offspringLitters
                     >
                       <img
                         src={photo}
-                        alt={`${displayName} photograph ${index + 1}`}
+                        alt={t('homePages.animalDetail.photoAlt', { name: displayName, number: index + 1 })}
                         className="h-full w-full object-cover"
                       />
                     </button>
@@ -951,7 +958,7 @@ const mostRecentLitter = offspringLitters
 
               {animal.isOffspring && (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-accent-purple">
-                  Offspring
+                  {t('homePages.animalDetail.offspring')}
                 </p>
               )}
 
@@ -1005,9 +1012,9 @@ const mostRecentLitter = offspringLitters
 
                     <div>
                       <span className="font-semibold">
-                        Proven Carried Genes
+                        {t('homePages.animalDetail.provenCarriedGenes')}
                       </span>
-                      <p>{formatValue(animal.carrierTraits)}</p>
+                      <p>{formatValue(t, animal.carrierTraits)}</p>
                     </div>
                   </div>
                 )}
@@ -1021,7 +1028,7 @@ const mostRecentLitter = offspringLitters
 
                     <div>
                       <span className="font-semibold">
-                        Possible Carried Genes
+                        {t('homePages.animalDetail.possibleCarriedGenes')}
                       </span>
                       <p>{possibleCarriers.join(', ')}</p>
                     </div>
@@ -1051,7 +1058,7 @@ const mostRecentLitter = offspringLitters
 
                     <div>
                       <span className="font-semibold">
-                        Birthdate &amp; Age
+                        {t('homePages.animalDetail.birthdateAge')}
                       </span>
 
                       <p>
@@ -1064,7 +1071,7 @@ const mostRecentLitter = offspringLitters
 
                     {isDeadStatus(animal.status) && (
                       <span className="ml-1 text-xs text-accent-purple">
-                        Deceased
+                        {t('homePages.animalDetail.deceased')}
                       </span>
                     )}
                   </div>
@@ -1152,7 +1159,7 @@ const mostRecentLitter = offspringLitters
                       className="rounded-lg bg-gray-50 p-4 text-left transition-all hover:ring-1 hover:ring-accent-purple disabled:cursor-default disabled:hover:ring-0 dark:bg-dark-surface"
                     >
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
-                        Mother
+                        {t('homePages.animalDetail.mother')}
                       </p>
 
                       <div className="flex items-center gap-3">
@@ -1178,11 +1185,11 @@ const mostRecentLitter = offspringLitters
                   ) : (
                     <div className="rounded-lg bg-gray-50 p-4 dark:bg-dark-surface">
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
-                        Mother
+                        {t('homePages.animalDetail.mother')}
                       </p>
 
                       <EmptyMessage>
-                        No mother recorded.
+                        {t('homePages.animalDetail.noMother')}
                       </EmptyMessage>
                     </div>
                   )}
@@ -1202,7 +1209,7 @@ const mostRecentLitter = offspringLitters
                       className="rounded-lg bg-gray-50 p-4 text-left transition-all hover:ring-1 hover:ring-accent-purple disabled:cursor-default disabled:hover:ring-0 dark:bg-dark-surface"
                     >
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
-                        Father
+                        {t('homePages.animalDetail.father')}
                       </p>
 
                       <div className="flex items-center gap-3">
@@ -1228,11 +1235,11 @@ const mostRecentLitter = offspringLitters
                   ) : (
                     <div className="rounded-lg bg-gray-50 p-4 dark:bg-dark-surface">
                       <p className="mb-2 text-xs text-gray-500 dark:text-dark-text-secondary">
-                        Father
+                        {t('homePages.animalDetail.father')}
                       </p>
 
                       <EmptyMessage>
-                        No father recorded.
+                        {t('homePages.animalDetail.noFather')}
                       </EmptyMessage>
                     </div>
                   )}
@@ -1240,7 +1247,7 @@ const mostRecentLitter = offspringLitters
                 </div>
               ) : (
                 <EmptyMessage>
-                  No parent or pedigree information has been recorded yet.
+                  {t('homePages.animalDetail.noParents')}
                 </EmptyMessage>
               )}
 
@@ -1255,7 +1262,7 @@ const mostRecentLitter = offspringLitters
                 }
                 className="mt-4 rounded-md bg-accent-purple px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-accent-purple/90"
               >
-                See full profile
+                {t('homePages.animalDetail.seeFullProfile')}
               </button>
             </ProfileSection>
 
@@ -1263,7 +1270,7 @@ const mostRecentLitter = offspringLitters
 
             <ProfileSection
               icon={Heart}
-              title={`About ${displayName}`}
+              title={t('homePages.animalDetail.about', { name: displayName })}
             >
               {animal.about ? (
                 <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-dark-text-secondary">
@@ -1271,7 +1278,7 @@ const mostRecentLitter = offspringLitters
                 </p>
               ) : (
                 <EmptyMessage>
-                  No introduction has been added for this animal yet.
+                  {t('homePages.animalDetail.noAbout')}
                 </EmptyMessage>
               )}
             </ProfileSection>
@@ -1285,22 +1292,22 @@ const mostRecentLitter = offspringLitters
               {hasBreedingInformation ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <InfoCard
-                    label="Breeding status"
+                    label={t('homePages.animalDetail.breedingStatus')}
                     value={breedingStatus}
                   />
 
                   <InfoCard
-                    label="Amount of litters"
+                    label={t('homePages.animalDetail.litterCount')}
                     value={totalLitters}
                   />
 
                   <InfoCard
-                    label="Amount of offspring"
+                    label={t('homePages.animalDetail.offspringCount')}
                     value={offspringCount}
                   />
 
                   <InfoCard
-                    label="Last litter born"
+                    label={t('homePages.animalDetail.lastLitterBorn')}
                     value={
                       lastLitterDate
                         ? formatDate(lastLitterDate)
@@ -1310,7 +1317,7 @@ const mostRecentLitter = offspringLitters
                 </div>
               ) : (
                 <EmptyMessage>
-                  No breeding information has been recorded yet.
+                  {t('homePages.animalDetail.noBreedingInfo')}
                 </EmptyMessage>
               )}
             </ProfileSection>
@@ -1324,28 +1331,28 @@ const mostRecentLitter = offspringLitters
               {hasTemperamentInformation ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <InfoCard
-                    label="Behavioral Temperament"
-                    value={animal.behavioralTemperament}
+                    label={t('homePages.animalDetail.behavioralTemperament')}
+                    value={getBehaviorLabel(t, animal.behavioralTemperament)}
                   />
 
                   <InfoCard
-                    label="Handling"
-                    value={animal.handling}
+                    label={t('homePages.animalDetail.handling')}
+                    value={getBehaviorLabel(t, animal.handling)}
                   />
 
                   <InfoCard
-                    label="Activity Level"
-                    value={animal.activityLevel}
+                    label={t('homePages.animalDetail.activityLevel')}
+                    value={getBehaviorLabel(t, animal.activityLevel || animal.activity)}
                   />
 
                   <InfoCard
-                    label="Confidence"
-                    value={animal.confidence}
+                    label={t('homePages.animalDetail.confidence')}
+                    value={getBehaviorLabel(t, animal.confidence)}
                   />
                 </div>
               ) : (
                 <EmptyMessage>
-                  No temperament or behaviour information has been recorded yet.
+                  {t('homePages.animalDetail.noTemperament')}
                 </EmptyMessage>
               )}
             </ProfileSection>
@@ -1359,11 +1366,11 @@ const mostRecentLitter = offspringLitters
 
               <div className="mb-5 flex items-center justify-between gap-3">
                 <SectionHeading icon={PawPrint}>
-                  {displayName}'s offspring
+                  {t('homePages.animalDetail.offspringOf', { name: displayName })}
                 </SectionHeading>
 
                 <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
-                  {animal.offspring.length} animals
+                  {t('homePages.readyForAdoption.count', { count: animal.offspring.length })}
                 </span>
               </div>
 

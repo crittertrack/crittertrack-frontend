@@ -39,10 +39,10 @@ describe('computeExpectedOffspring', () => {
   });
 
   it.each([
-    ['W/w', 'w/w', 'Dominant White Spot', 'W/- (W/w)'],
-    ['W/w', 'W/w', 'Dominant White Spot', 'W/- (W/w or W/W)'],
-    ['Wsh/w', 'w/w', 'Variegated', 'Wsh/- (Wsh/w)'],
-    ['Wsh/w', 'Wsh/w', 'Variegated', 'Wsh/- (Wsh/w or Wsh/Wsh)'],
+    ['W/w', 'w/w', 'Variegated', 'W/- (W/w)'],
+    ['W/w', 'W/w', 'Variegated', 'W/- (W/w or W/W)'],
+    ['Wsh/w', 'w/w', 'Banded', 'Wsh/- (Wsh/w)'],
+    ['Wsh/w', 'Wsh/w', 'Banded', 'Wsh/- (Wsh/w or Wsh/Wsh)'],
     ['Rw/w', 'w/w', 'Rumpwhite', 'Rw/- (Rw/w)'],
     ['Rw/w', 'Rw/w', 'Rumpwhite', 'Rw/- (Rw/w or Rw/Rw)'],
   ])('shows the W-locus gene for %s x %s', (sire, dam, trait, gene) => {
@@ -50,28 +50,36 @@ describe('computeExpectedOffspring', () => {
     expect(result.find((entry) => entry.trait === trait)).toMatchObject({ gene });
   });
 
+  it('names the merle gene Merle and recognises it in marking text', () => {
+    const result = computeExpectedOffspring('rn/rn', 'rn/rn', 'Fancy Mouse', { includeGenes: true });
+    expect(result.find((entry) => entry.trait === 'Merle')).toMatchObject({ probability: 100, gene: 'rn/rn' });
+
+    const observed = computeConfirmedOffspringTraits([{}], 'Fancy Mouse', [{ color: 'Black', markings: 'Merle' }]);
+    expect(observed.map((entry) => entry.trait)).toEqual(expect.arrayContaining(['Black', 'Merle']));
+  });
+
   it('never produces a mixed W-locus pair such as Wsh/Rw', () => {
     const result = computeExpectedOffspring('Wsh/w', 'Rw/w', 'Fancy Mouse', { includeGenes: true });
-    const variegated = result.find((entry) => entry.trait === 'Variegated');
+    const banded = result.find((entry) => entry.trait === 'Banded');
     const rumpwhite = result.find((entry) => entry.trait === 'Rumpwhite');
-    expect(variegated).toMatchObject({ probability: 33, gene: 'Wsh/- (Wsh/w)' });
+    expect(banded).toMatchObject({ probability: 33, gene: 'Wsh/- (Wsh/w)' });
     expect(rumpwhite).toMatchObject({ probability: 33, gene: 'Rw/- (Rw/w)' });
   });
 
   it('shows Fancy Mouse W-locus traits as X/- with the possible genotypes in brackets', () => {
     const het = computeExpectedOffspring('W/w', 'w/w', 'Fancy Mouse', { includeGenes: true });
-    expect(het.find((entry) => entry.trait === 'Dominant White Spot')).toMatchObject({ probability: 50, gene: 'W/- (W/w)' });
+    expect(het.find((entry) => entry.trait === 'Variegated')).toMatchObject({ probability: 50, gene: 'W/- (W/w)' });
 
     const both = computeExpectedOffspring('W/w', 'W/w', 'Fancy Mouse', { includeGenes: true });
-    expect(both.find((entry) => entry.trait === 'Dominant White Spot')).toMatchObject({ probability: 75, gene: 'W/- (W/w or W/W)' });
+    expect(both.find((entry) => entry.trait === 'Variegated')).toMatchObject({ probability: 75, gene: 'W/- (W/w or W/W)' });
 
     const mixed = computeExpectedOffspring('Wsh/w', 'Rw/w', 'Fancy Mouse', { includeGenes: true });
     // Mixed pairs such as Rw/Wsh are never listed: only X/X or X/w.
-    expect(mixed.find((entry) => entry.trait === 'Variegated')).toMatchObject({ gene: 'Wsh/- (Wsh/w)' });
+    expect(mixed.find((entry) => entry.trait === 'Banded')).toMatchObject({ gene: 'Wsh/- (Wsh/w)' });
     expect(mixed.find((entry) => entry.trait === 'Rumpwhite')).toMatchObject({ gene: 'Rw/- (Rw/w)' });
 
     const wsh = computeExpectedOffspring('Wsh/w', 'Wsh/w', 'Fancy Mouse', { includeGenes: true });
-    expect(wsh.find((entry) => entry.trait === 'Variegated')).toMatchObject({ gene: 'Wsh/- (Wsh/w or Wsh/Wsh)' });
+    expect(wsh.find((entry) => entry.trait === 'Banded')).toMatchObject({ gene: 'Wsh/- (Wsh/w or Wsh/Wsh)' });
 
     const rw = computeExpectedOffspring('Rw/w', 'Rw/w', 'Fancy Mouse', { includeGenes: true });
     expect(rw.find((entry) => entry.trait === 'Rumpwhite')).toMatchObject({ gene: 'Rw/- (Rw/w or Rw/Rw)' });
@@ -102,12 +110,12 @@ describe('computeExpectedOffspring', () => {
     expect(carrierOnly.find((entry) => entry.trait === 'Shorthair')).toMatchObject({ probability: 100, gene: 'Go/- (Go/go)' });
   });
 
-  it('shows Rex as Re/- with the genotypes the cross can produce', () => {
+  it('shows Astrex as Re/- with the genotypes the cross can produce', () => {
     const het = computeExpectedOffspring('Re/re', 'Re/re', 'Fancy Mouse', { includeGenes: true });
-    expect(het.find((entry) => entry.trait === 'Rex')).toMatchObject({ probability: 75, gene: 'Re/- (Re/Re or Re/re)' });
+    expect(het.find((entry) => entry.trait === 'Astrex')).toMatchObject({ probability: 75, gene: 'Re/- (Re/Re or Re/re)' });
 
     const single = computeExpectedOffspring('Re/Re', 're/re', 'Fancy Mouse', { includeGenes: true });
-    expect(single.find((entry) => entry.trait === 'Rex')).toMatchObject({ probability: 100, gene: 'Re/- (Re/re)' });
+    expect(single.find((entry) => entry.trait === 'Astrex')).toMatchObject({ probability: 100, gene: 'Re/- (Re/re)' });
   });
 
   it('treats White-Bellied Agouti like Agouti: dominant-visible Aw/-, carried when hidden', () => {

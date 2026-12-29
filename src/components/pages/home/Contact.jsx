@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   MapPin,
   Info,
@@ -10,13 +10,13 @@ import {
 } from 'lucide-react';
 
 const TOPICS = [
-  { value: 'general', label: 'General question' },
-  { value: 'behaviour', label: 'Behaviour and temperament' },
-  { value: 'health', label: 'Health and welfare' },
-  { value: 'breeding', label: 'Breeding and genetics' },
-  { value: 'care', label: 'Care and husbandry' },
-  { value: 'collaboration', label: 'Collaboration' },
-  { value: 'other', label: 'Something else' },
+  { value: 'general', labelKey: 'homePages.contact.form.topics.general' },
+  { value: 'behaviour', labelKey: 'homePages.contact.form.topics.behaviour' },
+  { value: 'health', labelKey: 'homePages.contact.form.topics.health' },
+  { value: 'breeding', labelKey: 'homePages.contact.form.topics.breeding' },
+  { value: 'care', labelKey: 'homePages.contact.form.topics.care' },
+  { value: 'collaboration', labelKey: 'homePages.contact.form.topics.collaboration' },
+  { value: 'other', labelKey: 'homePages.contact.form.topics.other' },
 ];
 
 const fieldClass =
@@ -76,116 +76,116 @@ export default function Contact() {
       case 'behaviour':
         return (
           <div className="space-y-4">
-            <TextInput label="Names or IDs of the mice" placeholder="e.g. Briar, Dante, CTC1234" />
+            <TextInput label={t('homePages.contact.form.miceNames')} placeholder={t('homePages.contact.form.miceNamesExample')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput label="Number of mice" type="number" min="1" placeholder="e.g. 4" />
-              <Field label="Group composition">
+              <TextInput label={t('homePages.contact.form.miceCount')} type="number" min="1" placeholder={t('homePages.contact.form.miceCountExample')} />
+              <Field label={t('homePages.contact.form.groupComposition')}>
                 <select className={fieldClass} defaultValue="">
-                  <option value="" disabled>Select...</option>
-                  <option>Females</option>
-                  <option>Males</option>
-                  <option>Mixed group</option>
-                  <option>Single mouse</option>
+                  <option value="" disabled>{t('homePages.contact.form.select')}</option>
+                  <option value="Females">{t('homePages.contact.form.females')}</option>
+                  <option value="Males">{t('homePages.contact.form.males')}</option>
+                  <option value="Mixed group">{t('homePages.contact.form.mixedGroup')}</option>
+                  <option value="Single mouse">{t('homePages.contact.form.singleMouse')}</option>
                 </select>
               </Field>
-              <TextInput label="Age(s), approximately" placeholder="e.g. 3–8 months" />
-              <TextInput label="Enclosure dimensions" placeholder="e.g. 80 × 50 × 50 cm" />
+              <TextInput label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.agesExample')} />
+              <TextInput label={t('homePages.contact.form.enclosureSize')} placeholder={t('homePages.contact.form.enclosureSizeExample')} />
             </div>
-            <TextArea label="How are the mice housed together?" placeholder="Tell me about the group, introductions, enclosure layout and any relevant changes." />
-            <TextArea label="What behaviour or concern would you like to ask about?" required placeholder="Describe what you have observed, when it happens and how often." />
+            <TextArea label={t('homePages.contact.form.housedTogether')} placeholder={t('homePages.contact.form.housedTogetherHint')} />
+            <TextArea label={t('homePages.contact.form.behaviourQuestion')} required placeholder={t('homePages.contact.form.behaviourQuestionHint')} />
           </div>
         );
       case 'health':
         return (
           <div className="space-y-4">
-            <TextInput label="Names or IDs of the mice" placeholder="Which animal(s) is this about?" />
+            <TextInput label={t('homePages.contact.form.miceNames')} placeholder={t('homePages.contact.form.whichAnimals')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput label="Age(s), approximately" placeholder="e.g. 6 months" />
-              <Field label="Sex">
+              <TextInput label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.ageExample')} />
+              <Field label={t('homePages.contact.form.sex')}>
                 <select className={fieldClass} defaultValue="">
-                  <option value="" disabled>Select...</option>
-                  <option>Female</option>
-                  <option>Male</option>
-                  <option>Multiple / mixed</option>
-                  <option>Unknown</option>
+                  <option value="" disabled>{t('homePages.contact.form.select')}</option>
+                  <option value="Female">{t('homePages.contact.form.female')}</option>
+                  <option value="Male">{t('homePages.contact.form.male')}</option>
+                  <option value="Multiple / mixed">{t('homePages.contact.form.multipleMixed')}</option>
+                  <option value="Unknown">{t('homePages.contact.form.unknown')}</option>
                 </select>
               </Field>
             </div>
-            <TextArea label="What have you noticed?" required placeholder="Describe the signs or changes you have observed." />
-            <TextInput label="When did it start?" placeholder="e.g. Yesterday, or gradually over two weeks" />
-            <Field label="Has a veterinarian been consulted?">
+            <TextArea label={t('homePages.contact.form.noticed')} required placeholder={t('homePages.contact.form.noticedHint')} />
+            <TextInput label={t('homePages.contact.form.started')} placeholder={t('homePages.contact.form.startedExample')} />
+            <Field label={t('homePages.contact.form.vetConsulted')}>
               <select className={fieldClass} defaultValue="">
-                <option value="" disabled>Select...</option>
-                <option>Yes</option>
-                <option>No</option>
-                <option>Appointment planned</option>
+                <option value="" disabled>{t('homePages.contact.form.select')}</option>
+                <option value="Yes">{t('homePages.contact.form.yes')}</option>
+                <option value="No">{t('homePages.contact.form.no')}</option>
+                <option value="Appointment planned">{t('homePages.contact.form.appointmentPlanned')}</option>
               </select>
             </Field>
-            <TextArea label="Relevant background (optional)" placeholder="Any known medical history, recent changes, medication or other context?" />
+            <TextArea label={t('homePages.contact.form.background')} placeholder={t('homePages.contact.form.backgroundHint')} />
             <p className="text-xs text-gray-500 dark:text-dark-text-secondary">
-              This form is not an emergency or veterinary service. For urgent concerns, contact a veterinarian directly.
+              {t('homePages.contact.form.notEmergency')}
             </p>
           </div>
         );
       case 'breeding':
         return (
           <div className="space-y-4">
-            <TextInput label="Animals or varieties involved (optional)" placeholder="Names, IDs, colours or varieties" />
-            <Field label="What does your question concern?">
+            <TextInput label={t('homePages.contact.form.animalsInvolved')} placeholder={t('homePages.contact.form.animalsInvolvedHint')} />
+            <Field label={t('homePages.contact.form.questionConcerns')}>
               <select className={fieldClass} defaultValue="">
-                <option value="" disabled>Select...</option>
-                <option>Genetics</option>
-                <option>Pairing or breeding plans</option>
-                <option>Pregnancy or litter</option>
-                <option>Selection and breeding goals</option>
-                <option>General breeding question</option>
+                <option value="" disabled>{t('homePages.contact.form.select')}</option>
+                <option value="Genetics">{t('homePages.contact.form.genetics')}</option>
+                <option value="Pairing or breeding plans">{t('homePages.contact.form.pairingPlans')}</option>
+                <option value="Pregnancy or litter">{t('homePages.contact.form.pregnancyLitter')}</option>
+                <option value="Selection and breeding goals">{t('homePages.contact.form.selectionGoals')}</option>
+                <option value="General breeding question">{t('homePages.contact.form.generalBreeding')}</option>
               </select>
             </Field>
-            <TextArea label="Relevant genetic or pedigree information (optional)" placeholder="Include any known genes, ancestry or relevant background." />
-            <TextArea label="What would you like to know?" required placeholder="Describe your question." />
+            <TextArea label={t('homePages.contact.form.geneticInfo')} placeholder={t('homePages.contact.form.geneticInfoHint')} />
+            <TextArea label={t('homePages.contact.form.likeToKnow')} required placeholder={t('homePages.contact.form.describeQuestion')} />
           </div>
         );
       case 'care':
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput label="Number of mice" type="number" min="1" placeholder="e.g. 4" />
-              <Field label="Sex composition">
+              <TextInput label={t('homePages.contact.form.miceCount')} type="number" min="1" placeholder={t('homePages.contact.form.miceCountExample')} />
+              <Field label={t('homePages.contact.form.sexComposition')}>
                 <select className={fieldClass} defaultValue="">
-                  <option value="" disabled>Select...</option>
-                  <option>Females</option>
-                  <option>Males</option>
-                  <option>Mixed group</option>
+                  <option value="" disabled>{t('homePages.contact.form.select')}</option>
+                  <option value="Females">{t('homePages.contact.form.females')}</option>
+                  <option value="Males">{t('homePages.contact.form.males')}</option>
+                  <option value="Mixed group">{t('homePages.contact.form.mixedGroup')}</option>
                 </select>
               </Field>
-              <TextInput label="Age(s), approximately" placeholder="e.g. 3–8 months" />
-              <TextInput label="Enclosure dimensions" placeholder="e.g. 80 × 50 × 50 cm" />
+              <TextInput label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.agesExample')} />
+              <TextInput label={t('homePages.contact.form.enclosureSize')} placeholder={t('homePages.contact.form.enclosureSizeExample')} />
             </div>
-            <TextArea label="Tell me about the current setup" placeholder="You can include enclosure type, bedding, wheel, enrichment, diet and group setup." />
-            <TextArea label="What would you like advice about?" required placeholder="Describe your question." />
+            <TextArea label={t('homePages.contact.form.currentSetup')} placeholder={t('homePages.contact.form.currentSetupHint')} />
+            <TextArea label={t('homePages.contact.form.adviceAbout')} required placeholder={t('homePages.contact.form.describeQuestion')} />
           </div>
         );
       case 'collaboration':
         return (
           <div className="space-y-4">
-            <TextInput label="Organisation or mousery (optional)" placeholder="Name, if applicable" />
-            <TextArea label="What kind of collaboration do you have in mind?" required placeholder="Tell me a little about your idea and what you would like to discuss." />
+            <TextInput label={t('homePages.contact.form.organisation')} placeholder={t('homePages.contact.form.organisationHint')} />
+            <TextArea label={t('homePages.contact.form.collaborationKind')} required placeholder={t('homePages.contact.form.collaborationHint')} />
           </div>
         );
       case 'other':
       case 'general':
         return (
           <TextArea
-            label="What would you like to ask?"
+            label={t('homePages.contact.form.likeToAsk')}
             required
             rows={5}
-            placeholder="Please include any background information that might help me answer."
+            placeholder={t('homePages.contact.form.likeToAskHint')}
           />
         );
       default:
         return (
           <p className="text-sm text-gray-500 dark:text-dark-text-secondary">
-            Select a topic above to see the questions relevant to your enquiry.
+            {t('homePages.contact.form.selectTopicFirst')}
           </p>
         );
     }
@@ -214,12 +214,10 @@ export default function Contact() {
           {/* General contact information */}
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
-              General contact information
+              {t('homePages.contact.form.generalTitle')}
             </h2>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              You are welcome to get in touch if you have a general question about
-              Mousery Morningstar, my mice, care, breeding, or the information
-              shared on this website.
+              {t('homePages.contact.form.generalText')}
             </p>
             <div className="flex items-start gap-3 rounded-lg bg-page-bg dark:bg-dark-surface p-4">
               <MapPin size={19} className="shrink-0 text-primary mt-0.5" />
@@ -231,7 +229,7 @@ export default function Contact() {
                   {t('homePages.contact.country')}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
-                  Exact address and collection details are shared when relevant and arranged individually.
+                  {t('homePages.contact.form.addressNote')}
                 </p>
               </div>
             </div>
@@ -242,14 +240,10 @@ export default function Contact() {
             <Info size={19} className="shrink-0 text-primary mt-0.5" />
             <div className="space-y-1">
               <h2 className="font-semibold text-gray-800 dark:text-dark-text">
-                Interested in an available mouse?
+                {t('homePages.contact.form.availableMouseTitle')}
               </h2>
               <p className="text-sm text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-                Please do not use this contact form to enquire about mice available
-                for reservation. Instead, use the <strong>Show Interest</strong>{' '}
-                button on the relevant animal&apos;s availability listing. This
-                keeps your enquiry connected to the correct animal and the
-                reservation process.
+                <Trans i18nKey="homePages.contact.form.availableMouseText" t={t} components={{ strong: <strong /> }} />
               </p>
             </div>
           </section>
@@ -262,48 +256,48 @@ export default function Contact() {
             <section className="space-y-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
-                  Your contact details
+                  {t('homePages.contact.form.detailsTitle')}
                 </h2>
                 <p className="text-sm text-gray-600 dark:text-dark-text-secondary mt-1">
-                  First, let me know who I am speaking with and how I can reply.
+                  {t('homePages.contact.form.detailsText')}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <TextInput
-                  label="Name"
+                  label={t('homePages.contact.form.name')}
                   required
                   value={form.name}
                   onChange={(e) => updateForm('name', e.target.value)}
-                  placeholder="Your name"
+                  placeholder={t('homePages.contact.form.yourName')}
                   autoComplete="name"
                 />
                 <TextInput
-                  label="Email address"
+                  label={t('homePages.contact.form.emailAddress')}
                   type="email"
                   required
                   value={form.email}
                   onChange={(e) => updateForm('email', e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={t('homePages.contact.form.emailExample')}
                   autoComplete="email"
                 />
                 <TextInput
-                  label="Country (optional)"
+                  label={t('homePages.contact.form.countryOptional')}
                   value={form.country}
                   onChange={(e) => updateForm('country', e.target.value)}
-                  placeholder="Where are you contacting me from?"
+                  placeholder={t('homePages.contact.form.countryHint')}
                   autoComplete="country-name"
                 />
               </div>
 
               <div>
                 <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-                  Preferred way to receive a reply
+                  {t('homePages.contact.form.replyTitle')}
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { value: 'Email', icon: Mail, description: 'Reply by email' },
-                    { value: 'WhatsApp', icon: MessageCircle, description: 'Reply via WhatsApp' },
+                    { value: 'Email', label: t('homePages.contact.form.email'), icon: Mail, description: t('homePages.contact.form.emailDescription') },
+                    { value: 'WhatsApp', label: 'WhatsApp', icon: MessageCircle, description: t('homePages.contact.form.whatsAppDescription') },
                   ].map((option) => {
                     const Icon = option.icon;
                     const selected = contactPreference === option.value;
@@ -321,7 +315,7 @@ export default function Contact() {
                         <div className="flex items-center gap-2 mb-1">
                           <Icon size={17} className="text-primary" />
                           <span className="text-sm font-semibold text-gray-800 dark:text-dark-text">
-                            {option.value}
+                            {option.label}
                           </span>
                         </div>
                         <p className="text-xs text-gray-500 dark:text-dark-text-secondary">
@@ -334,7 +328,7 @@ export default function Contact() {
                 {contactPreference === 'WhatsApp' && (
                   <div className="mt-3">
                     <TextInput
-                      label="Phone / WhatsApp number"
+                      label={t('homePages.contact.form.phone')}
                       type="tel"
                       required
                       value={form.phone}
@@ -350,26 +344,24 @@ export default function Contact() {
             <section className="border-t border-gray-200 dark:border-gray-700 pt-6 space-y-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
-                  What would you like to contact me about?
+                  {t('homePages.contact.form.topicTitle')}
                 </h2>
                 <p className="text-sm text-gray-600 dark:text-dark-text-secondary mt-1">
-                  Choose the topic that best matches your question. I&apos;ll ask
-                  for a little relevant background so I can respond more
-                  effectively.
+                  {t('homePages.contact.form.topicText')}
                 </p>
               </div>
 
-              <Field label="Subject" required>
+              <Field label={t('homePages.contact.form.subject')} required>
                 <select
                   className={fieldClass}
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   required
                 >
-                  <option value="" disabled>Select a topic...</option>
+                  <option value="" disabled>{t('homePages.contact.form.selectTopic')}</option>
                   {TOPICS.map((item) => (
                     <option key={item.value} value={item.value}>
-                      {item.label}
+                      {t(item.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -384,26 +376,22 @@ export default function Contact() {
 
             <section className="border-t border-gray-200 dark:border-gray-700 pt-6 space-y-3">
               <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
-                Anything else?
+                {t('homePages.contact.form.anythingElse')}
               </h2>
               <TextArea
-                label="Additional information (optional)"
+                label={t('homePages.contact.form.additional')}
                 rows={4}
-                placeholder="Add anything else that might help me understand your question."
+                placeholder={t('homePages.contact.form.additionalHint')}
               />
               <p className="text-xs text-gray-500 dark:text-dark-text-secondary">
-                If a photo or video would help explain your question, you can
-                mention that here. File attachments can be added when the form
-                submission system is connected.
+                {t('homePages.contact.form.attachmentsNote')}
               </p>
             </section>
 
             <div className="rounded-lg bg-page-bg dark:bg-dark-surface p-3 flex items-start gap-2">
               <Info size={16} className="shrink-0 text-primary mt-0.5" />
               <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-                This form is currently a layout and interaction preview. It does
-                not send or store submissions yet; a submission endpoint still
-                needs to be connected.
+                {t('homePages.contact.form.previewNote')}
               </p>
             </div>
 
@@ -411,9 +399,9 @@ export default function Contact() {
               type="button"
               disabled
               className="w-full rounded-xl bg-primary text-gray-900 font-semibold py-3 text-sm opacity-60 cursor-not-allowed"
-              title="Contact form submission is not connected yet"
+              title={t('homePages.contact.form.submitDisabledTitle')}
             >
-              Contact form submission not connected yet
+              {t('homePages.contact.form.submitDisabled')}
             </button>
           </form>
         </main>

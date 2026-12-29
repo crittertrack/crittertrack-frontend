@@ -83,9 +83,9 @@ const MOUSE_ALLELE_TRAITS = {
   S: { s: 'Pied' },
   Bt: { bt: 'Belted' },
   U: { U: 'Umbrous' },
-  W: { W: 'Dominant White Spot', Wsh: 'Variegated', Rw: 'Rumpwhite' },
+  W: { W: 'Variegated', Wsh: 'Banded', Rw: 'Rumpwhite' },
   Spl: { Spl: 'Splashed' },
-  Rn: { rn: 'Roan' },
+  Rn: { rn: 'Merle' },
   Si: { si: 'Silvered' },
   Mobr: { Mobr: 'Brindle' },
   Go: { Go: 'Shorthair', go: 'Longhair' },
@@ -563,7 +563,7 @@ function mouseWLocusDetail(genotypes, trait) {
 }
 
 /**
- * Text appended to a dominant coat gene (Shorthair, Rex): the genotypes this cross can
+ * Text appended to a dominant coat gene (Shorthair, Astrex): the genotypes this cross can
  * actually produce, homozygous first, e.g. "Go/Go or Go/go" or "Re/Re or Re/re".
  */
 function mouseDominantLocusDetail(genotypes) {

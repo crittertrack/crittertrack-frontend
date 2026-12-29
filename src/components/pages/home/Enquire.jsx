@@ -59,7 +59,7 @@ export default function Enquire() {
       amount === undefined ||
       amount === ''
     ) {
-      return 'Negotiable';
+      return t('homePages.readyForAdoption.negotiable');
     }
     return `${getCurrencySymbol(currency)}${amount}`;
   };
@@ -87,6 +87,10 @@ export default function Enquire() {
     return d;
   };
 
+  // The number of mice is only required when the visitor already has mice
+  const hasValidMiceCount =
+    formData.hasExistingMice !== 'yes' || Number(formData.existingMiceCount) >= 1;
+
   const [animal, setAnimal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error'
@@ -97,8 +101,8 @@ export default function Enquire() {
   // ------------------------------------------------
   const animalBirthDate = animal ? getAnimalBirthDate(animal) : null;
   const animalAgeLabel = animalBirthDate
-    ? formatAnimalAge(animalBirthDate)?.label || 'Unknown'
-    : 'Unknown';
+    ? formatAnimalAge(animalBirthDate)?.label || t('homePages.readyForAdoption.unknown')
+    : t('homePages.readyForAdoption.unknown');
   const placement = animal
     ? getSalePlacementTypeLabel(animal.salePlacementType)
     : null;
@@ -159,7 +163,9 @@ export default function Enquire() {
       !formData.email.trim() ||
       !formData.phone.trim() ||
       !formData.contactPreference ||
-      !formData.enquiryPurpose
+      !formData.enquiryPurpose ||
+      !formData.enclosureType.trim() ||
+      !hasValidMiceCount
     ) {
       setErrorMessage(t('homePages.enquire.errorRequiredFields'));
       setSubmitStatus('error');
@@ -186,8 +192,9 @@ export default function Enquire() {
         message: formData.message.trim(),
         contactPreference: formData.contactPreference,
         enquiryPurpose: formData.enquiryPurpose,
-        enclosureType: formData.enclosureType,
-        existingMiceCount: formData.existingMiceCount,
+        enclosureType: formData.enclosureType.trim(),
+        existingMiceCount:
+          formData.hasExistingMice === 'yes' ? formData.existingMiceCount : '',
         ...(animalId ? { animalId } : {}),
         ...(animalId && animal
           ? { animalName: animal.name || '', animalGender: animal.gender || animal.sex || '' }
@@ -228,13 +235,16 @@ export default function Enquire() {
     return (
       !!formData.name.trim() &&
       !!formData.email.trim() &&
+      !!formData.phone.trim() &&
       !!formData.contactPreference &&
       !!formData.enquiryPurpose &&
+      !!formData.enclosureType.trim() &&
+      hasValidMiceCount &&
       formData.policyAgreements.keepingCare &&
       formData.policyAgreements.adoptionPolicies &&
       formData.policyAgreements.notConfirmedReservation
     );
-  }, [formData]);
+  }, [formData, hasValidMiceCount]);
 
   // ------------------------------------------------
   // SUCCESS STATE
@@ -274,7 +284,7 @@ export default function Enquire() {
               to="/"
               className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
             >
-              <ArrowLeft size={16} /> Back home
+              <ArrowLeft size={16} /> {t('homePages.enquire.backToHome')}
             </NavLink>
           </nav>
 
@@ -299,7 +309,7 @@ export default function Enquire() {
                   {animal.imageUrl || animal.photoUrl ? (
                     <img
                       src={animal.imageUrl || animal.photoUrl}
-                      alt={animal.name || 'Animal'}
+                      alt={animal.name || t('homePages.enquire.animalAlt')}
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -343,7 +353,9 @@ export default function Enquire() {
                         {t('homePages.enquire.sex')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text capitalize">
-                        {animal.gender || animal.sex || '—'}
+                        {normalizeGender(animal.gender || animal.sex)
+                          ? t(`marketplace.${normalizeGender(animal.gender || animal.sex)}`)
+                          : animal.gender || animal.sex || '—'}
                       </p>
                     </div>
                     <div className="min-w-0">
@@ -359,7 +371,7 @@ export default function Enquire() {
                         {t('homePages.enquire.placement')}
                       </p>
                       <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
-                        {placement || 'Not specified'}
+                        {placement || t('homePages.readyForAdoption.notSpecified')}
                       </p>
                     </div>
                     <div className="min-w-0">
@@ -400,7 +412,7 @@ export default function Enquire() {
                 onChange={handleChange('name')}
                 required
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                placeholder="John Doe"
+                placeholder={t('homePages.enquire.namePlaceholder')}
               />
             </div>
 
@@ -416,7 +428,7 @@ export default function Enquire() {
                 onChange={handleChange('email')}
                 required
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                placeholder="you@example.com"
+                placeholder={t('homePages.contact.form.emailExample')}
               />
             </div>
 
@@ -510,7 +522,7 @@ export default function Enquire() {
                 onChange={(e) => setFormData((prev) => ({ ...prev, enclosureType: e.target.value }))}
                 required
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                placeholder="e.g. 20 gallon tank, 80cm x 40cm enclosure"
+                placeholder={t('homePages.enquire.enclosurePlaceholder')}
               />
             </div>
 
@@ -547,17 +559,17 @@ export default function Enquire() {
             {formData.hasExistingMice === 'yes' && (
               <div className="mb-4">
                 <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                  {t('homePages.enquire.existingMice')} <span className="text-red-500">*</span>
+                  {t('homePages.enquire.existingMiceCount')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
                   name="existingMiceCount"
                   value={formData.existingMiceCount}
                   onChange={(e) => setFormData((prev) => ({ ...prev, existingMiceCount: e.target.value }))}
-                  min="0"
+                  min="1"
                   required
                   className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                  placeholder="How many mice do you already have?"
+                  placeholder={t('homePages.enquire.existingMicePlaceholder')}
                 />
               </div>
             )}
@@ -590,7 +602,7 @@ export default function Enquire() {
                     rel="noopener noreferrer"
                     className="text-primary underline hover:text-primary/90 transition"
                   >
-                    here
+                    {t('homePages.enquire.readHere')}
                   </a>
                 </label>
 
@@ -616,7 +628,7 @@ export default function Enquire() {
                     rel="noopener noreferrer"
                     className="text-primary underline hover:text-primary/90 transition"
                   >
-                    here
+                    {t('homePages.enquire.readHere')}
                   </a>
                 </label>
 
@@ -642,7 +654,7 @@ export default function Enquire() {
                     rel="noopener noreferrer"
                     className="text-primary underline hover:text-primary/90 transition"
                   >
-                    here
+                    {t('homePages.enquire.readHere')}
                   </a>
                 </label>
 
@@ -668,7 +680,7 @@ export default function Enquire() {
                     rel="noopener noreferrer"
                     className="text-primary underline hover:text-primary/90 transition"
                   >
-                    here
+                    {t('homePages.enquire.readHere')}
                   </a>
                 </label>
 
@@ -698,7 +710,7 @@ export default function Enquire() {
             {/* Message */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1.5">
-                {t('homePages.enquire.messageLabel')} <span className="text-gray-400">(optional)</span>
+                {t('homePages.enquire.messageLabel')} <span className="text-gray-400">{t('homePages.enquire.optional')}</span>
               </label>
               <textarea
                 name="message"
@@ -706,9 +718,20 @@ export default function Enquire() {
                 onChange={handleChange('message')}
                 rows={4}
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-page-bg dark:bg-dark-surface text-gray-900 dark:text-dark-text px-3 py-2 focus:border-primary focus:outline-none transition-colors"
-                placeholder="Anything else you want to share... (optional)"
+                placeholder={t('homePages.enquire.messagePlaceholder')}
               />
             </div>
+
+            {/* Submission error */}
+            {submitStatus === 'error' && errorMessage && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-300"
+              >
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
             {/* Action buttons row */}
             <div className="flex flex-col sm:flex-row gap-2 mt-2 sm:mt-3">

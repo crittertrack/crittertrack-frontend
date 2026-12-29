@@ -108,7 +108,7 @@ const GENE_LOCI = {
   },
   W: {
     name: 'Dominant Spotting',
-    description: 'Dominant. White spotting patterns. e.g. Banded (W/w), Variegated (Wsh/-), Rumpwhite (Rw/-)',
+    description: 'Dominant. White spotting patterns. e.g. Variegated (W/-), Banded (Wsh/-), Rumpwhite (Rw/-)',
     combinations: [
       'w/w',
       'W/w', 'W/W',
