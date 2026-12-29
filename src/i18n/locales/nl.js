@@ -6861,6 +6861,68 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             checkBackLater: 'Kom later terug voor toekomstige nesten.',
             enquiryFirstStep: 'Een aanvraag is de eerste stap in het adoptieproces. Het reserveert niet automatisch een dier. Alle reserveringen worden individueel besproken en bevestigd.'
         },
+        breedingObjectives: {
+            title: 'Broeddoelstellingen',
+            intro: 'Bij Mousery Morningstar richt mijn fokprogramma zich op de geleidelijke verbetering van de fancy mouse als geheel. Gezondheid, temperament en een goede lichaamsbouw vormen de basis van mijn selectie. Ik heb er bewust voor gekozen mijn fokprogramma niet te beperken tot één bepaalde kleur of variëteit. Hoewel ik persoonlijke voorkeuren heb, telt de bijdrage van een dier aan het programma veel meer dan zijn uiterlijk.',
+            priorities: 'Mijn prioriteiten vormen geen starre checklist waarbij elk dier op elk onderdeel even sterk moet zijn. Selectie houdt in dat ik het dier zelf beoordeel, evenals zijn achtergrond, zijn potentiële bijdrage en de resultaten van eerdere generaties.',
+            backToHome: 'Terug naar Home',
+            readMore: 'Lees meer',
+            readLess: 'Lees minder',
+            sections: {
+                '01': {
+                    title: 'Gezondheid & levensduur',
+                    summary: 'Natuurlijke weerstand, veerkracht en levensduur vormen de basis van mijn fokprogramma. Ik geef voorrang aan dieren die van nature robuust zijn en in staat zijn om te herstellen van gezondheidsproblemen.',
+                    content: {
+                        1: 'Gezondheid heeft binnen mijn fokprogramma de hoogste prioriteit. Dit omvat levensduur, algemene weerstand, veerkracht en het vermogen om te herstellen van ziekte en omgevingsstress. Ik waardeer dieren die van nature robuust zijn, in plaats van te vertrouwen op voortdurende interventie om hun schijnbare gezondheid te behouden.',
+                        2: 'Mijn huidige lijnen hebben over het algemeen een levensduur van ongeveer 1,5 tot 1,8 jaar. Dit is de basislijn die ik probeer te handhaven, met de langetermijnambitie dit geleidelijk te verbeteren naar 1,8 tot 2 jaar. Ik besef dat dit consistent vaststellen een aanzienlijke uitdaging is met het fokmateriaal dat momenteel voor mij beschikbaar is.',
+                        3: 'Familiegeschiedenis speelt een belangrijke rol in mijn beslissingen. Dieren uit families met bekende gezondheidsproblemen worden niet automatisch uitgesloten, maar zij vergen aanzienlijk meer onderzoek. In dergelijke gevallen kan ik het fokken bewust uitstellen tot een latere leeftijd, zodat er meer tijd is om hun stabiliteit, gezondheid en mogelijke medische problemen te beoordelen.',
+                        4: 'Ik hecht veel waarde aan het waarnemen van natuurlijke weerstand en herstel. Mijn aanpak bestaat er doorgaans in om te zien hoe een dier op gezondheidsuitdagingen reageert, terwijl ik waar nodig ondersteunende zorg bied. Het welzijn van het dier gaat altijd voor, en pijnstilling of euthanasie wordt geboden wanneer dat passend is.'
+                    }
+                },                '02': {
+                    title: 'Temperament & gedrag',
+                    summary: 'Ik selecteer op stabiele temperamenten, zowel tegenover mensen als tegenover andere muizen. Vertrouwen, hanteringstolerantie en gezonde sociale communicatie zijn belangrijk, met duidelijke grenzen voor onaanvaardbaar gedrag.',
+                    humanHeading: 'Gedrag tegenover mensen',
+                    otherMiceHeading: 'Gedrag tegenover andere muizen',
+                    content: {
+                        1: 'Mijn ideale muis kan worden opgepakt door onbekende mensen, ongeacht hun leeftijd of ervaring. Ik waardeer dieren die beheersbaar en rustig blijven tijdens verschillende vormen van hantering. Ze moeten in staat zijn om ongemak te communiceren zonder direct te springen of te bijten.',
+                        2: 'Vocalisatie en andere uitingen van ongenoegen zijn acceptabele communicatiemiddelen. Ik verwacht niet dat een dier elke interactie prettig vindt, maar wel dat het een voldoende stabiel temperament heeft dat hantering niet routinematig leidt tot extreme defensieve reacties.',
+                        3: 'Een mate van verlegenheid, lager zelfvertrouwen of verhoogde stressgevoeligheid kan bij fokdieren geaccepteerd worden, afhankelijk van hun algehele waarde en wat ze aan het programma bijdragen. In uitzonderlijke gevallen kunnen deze kenmerken afgewogen worden tegen anders waardevolle kwaliteiten die elders moeilijk te vinden zijn.',
+                        4: 'Sociaal gedrag is even belangrijk. Ik verwacht dat muizen effectief communiceren, een hiërarchie vormen en een stabiel sociaal evenwicht bereiken zonder menselijke tussenkomst. Eerste onenigheden, achtervolgen, dekkingen en dominantievertoon zijn natuurlijke delen van het vestigen van een hackorde en worden niet automatisch als problematisch gezien.',
+                        5: 'Echter, blijvend achtervolgen, terugkerende onenigheden, zware hulpbronbewaking en echt agressief gedrag zijn onaanvaardbaar. Ik besteed bijzondere aandacht aan dieren die domineren ondanks duidelijke onderdanigheid van hun metgezellen.',
+                        6: 'Agressief en territoriaal gedrag, inclusief knijpen, bijten en aanvallen, zijn absolute uitsluitingscriteria. Dieren die dit vertonen worden altijd gekoeld, ongeacht hun potentiële fokwaarde. Dit is een niet-onderhandelbaar onderdeel van mijn selectiebeleid.'
+                    }
+                },                '03': {
+                    title: 'Lichaamsbouw & structuur',
+                    summary: 'Een goede algemene lichaamsbouw gaat altijd voor op persoonlijke voorkeuren. Ik geef prioriteit aan functionele structuur, evenwichtige verhoudingen en fysieke ontwikkeling vóór individuele details.',
+                    content: {
+                        1: 'Algemene lichaamsbouw gaat voor op persoonlijke voorkeuren. Een dier moet eerst voldoen aan mijn verwachtingen voor een solide algehele structuur, lichaamsverhoudingen, fysieke ontwikkeling en functionele anatomie. Persoonlijke voorkeuren mogen nooit ten koste gaan van een goed opgebouwd dier.',
+                        2: 'Binnen die algemene eisen heb ik bijzondere voorkeuren met betrekking tot de vorm van het hoofd en de gezichtsstructuur. Ik geef de voorkeur aan brede, symmetrische hoofden, grote ronde ogen gecentreerd geplaatst, goed afgestelde snuiten zonder vernauwing en oren van gemiddelde grootte die gelijkmatig gepositioneerd en in verhouding zijn tot het hoofd.',
+                        3: 'Deze voorkeuren helpen mijn selectie, maar ze blijven secundair aan de algehele lichaamsbouw en functionele structuur van het dier.'
+                    }
+                },                '04': {
+                    title: 'Kleuren & variëteiten',
+                    summary: 'Ik heb een bijzondere waardering voor merle- en rosette-variëteiten, maar ik beperk mijn programma niet tot specifieke kleuren of vachtsoorten. Fokwaarde gaat altijd voor uiterlijk.',
+                    content: {
+                        1: 'Hoewel ik mijn fokprogramma niet beperk tot specifieke kleuren of variëteiten, heb ik natuurlijk persoonlijke interesses en voorkeuren. Ik heb een bijzondere waardering voor merle in zwart, chocolade en pied, evenals rosette in zwart, chocolade, rood, pied en driekleur.',
+                        2: 'Deze voorkeuren bepalen niet de fokgeschiktheid. Ik werk met een breed scala aan andere kleuren en variëteiten wanneer een dier voldoet aan mijn andere selectiecriteria of iets waardevols bijdraagt. Uiterlijk alleen is nooit een reden om gezondheid, temperament of lichaamsbouw over het hoofd te zien.'
+                    }
+                },                '05': {
+                    title: 'Genetica & fokstrategieën',
+                    summary: 'Koppels worden geselecteerd op basis van zowel de kwaliteiten van de individuele dieren als de potentie van hun combinatie. Ik gebruik uitkruising, lijnfokken en inteelt als bewuste instrumenten voor selectie en evaluatie.',
+                    content: {
+                        1: 'Mijn fokbeslissingen worden niet alleen gebaseerd op de kwaliteiten van individuele dieren, maar ook op wat hun combinatie kan bijdragen aan toekomstige generaties. Ik overweeg complementaire sterke en zwakke punten bij het selecteren van fokparen, met de bedoeling om wenselijke kenmerken te verbeteren en te consolideren over tijd.',
+                        2: 'Ik werk met uitkruising, lijnfokken en inteelt als bewuste fokstrategieën. Afhankelijk van het doel kunnen deze benaderingen worden gebruikt om genetische diversiteit te introduceren, bepaalde kenmerken te consolideren, hun overerving te evalueren of te selecteren tegen ongewenste eigenschappen. De keuze van de strategie hangt af van de individuele dieren, hun achtergrond en de specifieke doelen van een koppel.'
+                    }
+                },                '06': {
+                    title: 'Continue verbetering',
+                    summary: 'Een foc-programma is nooit af. Elke generatie levert nieuwe informatie op die helpt bij het vormgeven van toekomstige beslissingen en het geleidelijk verbeteren van de kwaliteit van mijn lijnen.',
+                    content: {
+                        1: 'Een fokprogramma is nooit echt afgerond. Mijn doelstellingen blijven evolueren naarmat ik ervaring opdoe, nakomelingen evalueer, informatie verzamel over gevestigde lijnen en toegang krijg tot nieuw genetisch materiaal.',
+                        2: 'Elke generatie biedt een nieuwe kans om te leren, te heroverwegen en meer geïnformeerde beslissingen te nemen. Mijn doel is niet om te streven naar een vast ideaal, maar om consistente, doordachte verbeteringen aan te brengen in de gezondheid, het temperament en de algehele kwaliteit van mijn lijnen.'
+                    }
+                }
+            }
+        },
         animalPhotograph: 'Dierenfoto',
         variety: 'Variëteit',
         geneticCode: 'Genetische code',
@@ -6890,6 +6952,12 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             adoptionProcess: 'Adoptieproces',
             ourBreeding: 'Ons fokprogramma',
             breedingObjectives: 'Fokdoelen',
+
+
+
+
+
+
             breedingLines: 'Foklijnen',
             ourMice: 'Onze muizen',
             breedingMales: 'Fokmannetjes',

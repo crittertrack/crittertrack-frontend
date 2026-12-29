@@ -61,16 +61,15 @@ export default function RecordsTimeAndLongTermCommitment() {
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-10 font-sans">
       <div className="max-w-4xl mx-auto">
-        <nav className="mb-6">
-          <NavLink
-            to="/"
-            className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
-          >
-            <span aria-hidden="true">←</span> {t('publicPages.goBack')}
-          </NavLink>
-        </nav>
-
         <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+          <nav className="mb-6">
+            <NavLink
+              to="/"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+            >
+              <span aria-hidden="true">←</span> {t('publicPages.goBack')}
+            </NavLink>
+          </nav>
           <header className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-2">
               Records, Time &amp; Long-term Commitment

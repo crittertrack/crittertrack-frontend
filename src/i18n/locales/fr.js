@@ -6859,7 +6859,75 @@ lineageAnimalsQueued_other: '{{count}} en attente',
             checkBackLater: 'Revenez plus tard pour les prochaines portées.',
             enquiryFirstStep: 'Une demande est la première étape du processus d’adoption. Elle ne réserve pas automatiquement un animal. Toutes les réservations sont discutées et confirmées individuellement.'
         },
-        animalPhotograph: 'Photo de l’animal',
+                breedingObjectives: {
+            title: 'Objectifs d’élevage',
+            intro: 'Chez Mousery Morningstar, mon programme d’élevage vise l’amélioration graduelle de la souris de fantaisie dans son ensemble. Santé, tempérament et conformation correcte sont le fondement de ma sélection. J’ai délibérément choisi de ne pas restreindre mon programme d’élevage à une seule couleur ou variété. Bien que j’aie des préférences personnelles, la contribution d’un animal au programme compte bien plus que son apparence.',
+            priorities: 'Mes priorités ne constituent pas une liste de contrôle rigide où chaque individu doit exceller sur tous les plans. La sélection implique d’évaluer l’animal lui-même, son passé, sa contribution potentielle et les résultats des générations précédentes.',
+            backToHome: 'Retour à l’accueil',
+            readMore: 'Lire la suite',
+            readLess: 'Lire moins',
+            sections: {
+                '01': {
+                    title: 'Santé et longévité',
+                    summary: 'La résistance naturelle, la résilience et la longévité constituent le fondement de mon programme d’élevage. Je privilégie les animaux naturellement robustes et capables de se remettre des problèmes de santé.',
+                    content: {
+                        1: 'La santé est la plus haute priorité dans mon programme d’élevage. Cela inclut la longévité, la résistance générale, la résilience et la capacité à se remettre d’une maladie et de facteurs de stress environnementaux. Je valorise les animaux naturellement robustes, plutôt que de compter sur une intervention constante pour maintenir leur santé apparente.',
+                        2: 'Mes lignées actuelles ont généralement une durée de vie d’environ 1,5 à 1,8 an. C’est la base que je m’efforce de maintenir, avec l’ambition à long terme d’améliorer graduellement vers 1,8 à 2 ans. Je reconnais qu’établir cela de manière cohérente est un défi considérable avec le matériel d’élevage actuellement disponible.',
+                        3: 'L’historique familial joue un rôle important dans mes décisions. Les animaux issus de familles présentant des problèmes de santé connus ne sont pas automatiquement exclus, mais ils nécessitent un examen beaucoup plus poussé. Dans ces cas, je peux délibérément reporter la reproduction jusqu’à un âge plus avancé, laissant plus de temps pour évaluer leur stabilité, leur santé et leurs problèmes médicaux potentiels.',
+                        4: 'J’accorde une valeur particulière à l’observation de la résistance et du rétablissement naturels. Mon approche favorise généralement l’observation de la façon dont un animal réagit aux défis de santé, tout en apportant des soins de soutien si nécessaire. Le bien-être animal passe toujours en priorité, et le soulagement de la douleur ou l’euthanasie est pratiqué lorsque approprié.'
+                    }
+                },                '02': {
+                    title: 'Tempérament et comportement',
+                    summary: 'Je sélectionne des tempéraments stables, tant envers les humains qu’envers les autres souris. La confiance, la tolérance à la manipulation et une communication sociale saine sont importantes, avec des limites claires pour un comportement inacceptable.',
+                    humanHeading: 'Comportement envers les humains',
+                    otherMiceHeading: 'Comportement envers les autres souris',
+                    content: {
+                        1: 'Ma souris idéale peut être manipulée par des personnes inconnues, quelle que soit leur âge ou leur expérience. Je valorise les animaux qui restent gérables et calmes pendant différentes formes de manipulation. Ils doivent pouvoir communiquer leur malaise sans immédiatement recourir à des sauts ou des morsures excessifs.',
+                        2: 'La vocalisation et d’autres expressions de mécontentement sont des formes de communication acceptables. Je ne m’attends pas à ce qu’un animal apprécie chaque interaction, mais je m’attends à ce qu’il ait un temperament suffisamment stable pour que la manipulation n’entraîne pas de réactions défensives extrêmes de manière routinière.',
+                        3: 'Une certaine timidité, un manque de confiance ou une sensibilité accrue au stress peut être acceptée chez les animaux de reproduction, selon leur valeur globale et ce qu’ils peuvent apporter au programme. Dans des cas exceptionnels, ces caractéristiques peuvent être pesées contre des qualités précieuses par ailleurs qui seraient difficiles à obtenir ailleurs.',
+                        4: 'Le comportement social est tout aussi important. On s’espore attend que les souris communiquent efficacement, établissent une hiérarchie et atteignent un équilibre social stable sans intervention humaine. Les premières désaccords, les poursuites, les montures et les manifestations de domination font partie naturelle de l’établissement d’une hiérarchie et ne sont pas automatiquement considérés comme problématiques.',
+                        5: 'Cependant, les poursuites persistantes, les désaccords récurrents, la garde des ressources importante et une véritable agression sont inacceptables. Je prête une attention particulière aux animaux qui continuent à dominer malgré un comportement de soumission clair de la part de leurs compagnons.',
+                        6: 'Les comportements agressifs et territoriaux, y compris les pincements, les morsures et les attaques, sont des disqualifications absolues. Les animaux présentant ces comportements sont toujours éliminés, quelle que soit leur valeur d’élevage potentielle. C’est une partie non négociable de ma politique de sélection.'
+                    }
+                },                '03': {
+                    title: 'Conformation et structure',
+                    summary: 'Une bonne conformation générale passe toujours avant les préférences personnelles. Je privilégie la structure fonctionnelle, les proportions équilibrées et le développement physique avant les détails individuels.',
+                    content: {
+                        1: 'La conformation générale passe avant les préférences personnelles. Un animal doit d’abord répondre à mes attentes concernant une structure globale solide, les proportions du corps, le développement physique et l’anatomie fonctionnelle. Les préférences personnelles ne doivent jamais se faire au détriment d’un animal bien construit.',
+                        2: 'Dans le cadre de ces exigences générales, j’ai des préférences particulières concernant la forme de la tête et la structure faciale. Je favorise les têtes larges et symétriques, les grands yeux ronds placés au centre, les museaux bien alignés sans constriction et des oreilles de taille modérée, régulièrement positionnées et proportionnées à la tête.',
+                        3: 'Ces préférences aident à guider ma sélection, mais elles restent secondaires par rapport à la conformation générale et à la structure fonctionnelle de l’animal.'
+                    }
+                },                '04': {
+                    title: 'Couleurs et variétés',
+                    summary: 'J’ai une appréciation particulière pour les merles et les rosette, mais je ne restreins pas mon programme d’élevage à des couleurs ou types de robe spécifiques. La valeur d’élevage passe toujours avant l’apparence.',
+                    content: {
+                        1: 'Bien que j-ne pas restreindre mon programme d’élevage à des couleurs ou variétés spécifiques, j’ai naturellement des intérêts et des préférences personnelles. J’ai une appréciation particulière pour le merle en noir, chocolat et pied, ainsi que le rosette en noir, chocolat, rouge, pied et tricolore.',
+                        2: 'Ces préférences ne déterminent pas l’aptitude à l’élevage. Je travaille avec toute une gamme d’autres couleurs et variétés chaque fois qu’un animal répond à mes autres critères de sélection ou a quelque chose de précieux à apporter. L’apparence seule n’est jamais une raison d’oublier la santé, le tempérament ou la conformation.'
+                    }
+                },                '05': {
+                    title: 'Génétique et élevage',
+                    summary: 'Je sélectionne les couples en fonction des qualités individuelles et du potentiel de leur combinaison. J’utilise l’hybridation, la consanguinité et l’inbreeding comme outils délibérés de sélection et d’évaluation.',
+                    content: {
+                        1: 'Mes décisions d’élevage ne reposent pas seulement sur les qualités des animaux individuels, mais aussi sur ce que leur combinaison peut apporter aux générations futures. Je considère les forces et faiblesses complémentaires lors du choix des couples de reproduction, dans l’intention d’améliorer et de consolider les caractéristiques désirables au fil du temps.',
+                        2: 'Je travaille avec l’hybridation, la consanguinité et l’inbreeding comme stratégies d’élevage délibérées. Selon l’objectif, ces approches peuvent être utilisées pour introduire de la diversité génétique, consolider des traits particuliers, évaluer leur hérédité ou sélectionner contre des caractéristiques indésirables. Le choix de la stratégie dépend des animaux individuels, de leurs antécédents et des objectifs spécifiques d’un accouplement.'
+                    }
+                },                '06': {
+                    title: 'Amélioration continue',
+                    summary: 'Un programme d’élevage n’est jamais terminé. Chaque génération fournit de nouvelles informations qui aident à façonner les décisions futures et à améliorer progressivement la qualité de mes lignées.',
+                    content: {
+                        1: 'Un programme d’élevage n’est jamais véritablement terminé. Mes objectifs continuent d’évoluer à mesure que j’acquiers de l’expérience, que j’évalue la progéniture, que je rassemble des informations sur les lignées établies et que j’ai accès à du nouveau matériel génétique.',
+                        2: 'Chaque génération offre une autre occasion d’apprendre, de réévaluer et de prendre des décisions plus éclairées. Mon but n’est pas de tendre vers un idéal fixe, mais d’apporter des améliorations cohérentes et réfléchies à la santé, au tempérament et à la qualité globale de mes lignées.'
+                    }
+                }
+            }
+        },
+
+
+
+
+
+
+animalPhotograph: 'Photo de l’animal',
         variety: 'Variété',
         geneticCode: 'Code génétique',
         bredBy: 'Élevé par',
