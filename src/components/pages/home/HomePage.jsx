@@ -172,8 +172,7 @@ function HomeContent() {
       <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
 
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-          Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding
-          and keeping of fancy mice.
+          {t('homePages.welcomeMessage')}
         </p>
 
         {/* Showcase image */}
@@ -187,30 +186,26 @@ function HomeContent() {
         </div>
 
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-          My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while
-          prioritising health, temperament and responsible breeding. Every mouse is raised with care and
-          attention, with the aim of producing healthy, well-socialised animals with wonderful personalities.
+          {t('homePages.introduction')}
         </p>
 
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-          Here, you'll find information about my mice, breeding lines, planned litters and available
-          youngsters, as well as a little insight into the work and passion behind the mousery.
+          {t('homePages.infoAboutMice')}
         </p>
 
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
-          Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful
-          little animals, you're very welcome here!
+          {t('homePages.fellowEnthusiast')}
         </p>
 
         <div className="flex items-center mb-4">
           <a href="/faq" className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/90 transition font-medium text-sm">
-            Frequently Asked Questions
+            {t('homePages.faqLink')}
           </a>
           <span className="text-gray-500 dark:text-dark-text-secondary ml-2 text-sm">→</span>
         </div>
 
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-          Thank you for visiting Mousery Morningstar!
+          {t('homePages.thankYouMessage')}
         </p>
 
       </div>
@@ -333,7 +328,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
             </div>
 
             <h2 className="text-sm font-semibold text-gray-800 dark:text-dark-text uppercase tracking-wider px-4 pt-3 pb-3">
-              Navigation
+              {t('homePages.navigation')}
             </h2>
 
             {menuItems.map((item) => {
@@ -453,13 +448,13 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
                 />
 
                 <h1 className="text-xl sm:text-2xl text-gray-800 dark:text-dark-text italic leading-relaxed text-center sm:text-left">
-  For{' '}
+  {t('homePages.for')}{' '}
   <span style={{ color: '#72ddf1' }}>{t('homePages.passion')}</span>
   ,{' '}
   <span style={{ color: '#f8c5d8' }}>{t('homePages.love')}</span>
   {' & '}
   <span style={{ color: '#fed964' }}>{t('homePages.stellarQuality')}</span>
-  , in every little snout!
+  , {t('homePages.everyLittleSnout')}
 </h1>
 
               </div>

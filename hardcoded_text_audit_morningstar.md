@@ -10,26 +10,7 @@ The `guideSections` arrays in all three files (titles + paragraphs like "Budget 
 
 
 
-| src\components\pages\home\AvailableForReservation.jsx | 363 | Available for reservation |
-| src\components\pages\home\AvailableForReservation.jsx | 367 | Meet part of the newest generations! They're still growing up, but you can already express your interest in welcoming them into your home. |
-| src\components\pages\home\AvailableForReservation.jsx | 371 | Please keep in mind that young mice are still developing. Their appearance, markings, coat characteristics and personalities may change as they grow. My offspring can normally move to their new homes from six weeks of age, with with exceptions where needed. |
-| src\components\pages\home\AvailableForReservation.jsx | 376 | Please read our |
-| src\components\pages\home\AvailableForReservation.jsx | 383 | and |
-| src\components\pages\home\AvailableForReservation.jsx | 388 | Adoption Policies |
-| src\components\pages\home\AvailableForReservation.jsx | 390 | before submitting an enquiry. |
-| src\components\pages\home\AvailableForReservation.jsx | 398 | Growing up in the mousery |
-| src\components\pages\home\AvailableForReservation.jsx | 420 | All ( |
-| src\components\pages\home\AvailableForReservation.jsx | 433 | Females ( |
-| src\components\pages\home\AvailableForReservation.jsx | 448 | Males ( |
-| src\components\pages\home\AvailableForReservation.jsx | 458 | Loading available mice... |
-| src\components\pages\home\AvailableForReservation.jsx | 594 | Birthdate |
-| src\components\pages\home\AvailableForReservation.jsx | 606 | Age |
-| src\components\pages\home\AvailableForReservation.jsx | 624 | Placement |
-| src\components\pages\home\AvailableForReservation.jsx | 634 | Price |
-| src\components\pages\home\AvailableForReservation.jsx | 653 | Expected to move |
-| src\components\pages\home\AvailableForReservation.jsx | 694 | Show interest |
-| src\components\pages\home\AvailableForReservation.jsx | 718 | Please check back later for future litters. |
-| src\components\pages\home\AvailableForReservation.jsx | 733 | An enquiry is the first step in the adoption process. It does not automatically reserve an animal. All reservations are discussed and confirmed individually. |
+
 | src\components\pages\home\BornLitters.jsx | 194 | Born on |
 | src\components\pages\home\BornLitters.jsx | 368 | Offspring |
 | src\components\pages\home\BornLitters.jsx | 377 | Unable to load counts. |
@@ -345,6 +326,7 @@ The `guideSections` arrays in all three files (titles + paragraphs like "Budget 
 | src\components\pages\home\GeneralAnimalDetail.jsx | 1184 | No mother recorded. |
 | src\components\pages\home\GeneralAnimalDetail.jsx | 1204 | Father |
 | src\components\pages\home\GeneralAnimalDetail.jsx | 1234 | No father recorded. |
+
 | src\components\pages\home\HomePage.jsx | 174 | Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding and keeping of fancy mice. |
 | src\components\pages\home\HomePage.jsx | 189 | My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while prioritising health, temperament and responsible breeding. Every mouse is raised with care and attention, with the aim of producing healthy, well-socialised animals with wonderful personalities. |
 | src\components\pages\home\HomePage.jsx | 195 | Here, you'll find information about my mice, breeding lines, planned litters and available youngsters, as well as a little insight into the work and passion behind the mousery. |
@@ -353,6 +335,7 @@ The `guideSections` arrays in all three files (titles + paragraphs like "Budget 
 | src\components\pages\home\HomePage.jsx | 335 | Navigation |
 | src\components\pages\home\HomePage.jsx | 455 | For |
 | src\components\pages\home\HomePage.jsx | 461 | , in every little snout! |
+
 | src\components\pages\home\IntroducingMice.jsx | 15 | Neutral enclosure |
 | src\components\pages\home\IntroducingMice.jsx | 16 | Use a clean, secure enclosure that has been thoroughly cleaned and stripped of previous smells and furnishings. I recommend a |
 | src\components\pages\home\IntroducingMice.jsx | 16 | Ferplast Duna or a similar enclosure with solid sides and no bars |

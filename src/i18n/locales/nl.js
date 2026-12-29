@@ -6874,6 +6874,15 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
         passion: 'passie',
         love: 'liefde',
         stellarQuality: 'uitstekende kwaliteit',
+        for: 'Voor',
+        everyLittleSnout: 'in elke kleine snoet!',
+        welcomeMessage: 'Welkom bij Mousery Morningstar, een kleine mousery in Nederland gewijd aan het fokken en verzorging van kuilmuizen.',
+        introduction: 'Mijn passie ligt in het verkennen van de prachtige variëteit aan vachtkleuren, patronen en genetica, terwijl ik uitgaat op gezondheid, karakter en verantwoord fokken. Elke muis wordt met zorg en aandacht opgevangen, met het doel om gezonde, goed gesocialiseerde dieren met geweldige persoonlijkheid voort te brengen.',
+        infoAboutMice: 'Hier vind je informatie over mijn muizen, foklijnen, geplaatste nestjes en beschikbare jongen, evenals een klein inzicht in het werk en de passie achter de mousery.',
+        fellowEnthusiast: 'Of je nu een gelijkgestemde muizenliefhebber, fokker bent of gewoon benieuwd naar deze prachtige dieren, je bent van harte welkom!',
+        thankYouMessage: 'Bedankt voor je bezoek aan Mousery Morningstar!',
+        faqLink: 'Veelgestelde vragen',
+        navigation: 'Navigatie',
         showcaseAlt: 'Presentatie van Mousery Morningstar',
         aboutMeAlt: 'Dani - Mousery Morningstar',
         adoptionPolicies: {
@@ -7041,7 +7050,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             health: 'Gezondheid',
             physicalCondition: 'Lichamelijke conditie',
             title: 'Adoptieproces',
-            subtitle: "Wil je muizen adopteren bij Mousery Morningstar? Hier is een stap-voor-stap gids van wat je kunt verwachten, van je eerste aanvraag tot het welkom worden van je nieuwe huisgenoten.",
+            subtitle: "Wil je muizen adopteren bij Mousery Morningstar? Hier is een stap-voor-stap gids van wat je kunt verwachten, van je eerste aanvraag tot het welkom heten van je nieuwe huisgenoten.",
             showLess: 'Minder weergeven',
             readMore: 'Lees meer',
             '01': {
@@ -7050,7 +7059,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                   "Overweeg je om muizen te adopteren bij Mousery Morningstar? Neem voordat je contact opneemt even de tijd om ons Adoptiebeleid te lezen en vertrouwd te raken met onze huisvestings-, verzorgings- en adoptievereisten.",
                 beforeEnquiry: 'Voordat je een aanvraag doet',
                 beforeEnquiryText:
-                  "Lees het Adoptiebeleid zorgvuldig voordat je contact met me opneemt. Het bevat belangrijke informatie over mijn adoptievereisten, huisvestingsnormen en de verantwoordelijkheden die komen kijken bij het houden van fancy muizen.",
+                  "Lees het Adoptiebeleid zorgvuldig voordat je contact met me opneemt. Het bevat belangrijke informatie over mijn adoptievereisten, huisvestingsnormen en de verantwoordelijkheden die komen kijken bij het houden van kleurmuizen.",
                 housingRequirements:
                   "Zorg ervoor dat je de huisvestingsvereisten begrijpt, inclusief geschikte verblijfsafmetingen, sociale huisvesting en de doorlopende kosten van het houden van muizen.",
                 longTermCommitment:
@@ -7065,7 +7074,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                 choosingMiceText:
                   "Beschikbare muizen worden gepresenteerd via foto's, en je kunt de muizen die je interesseren kiezen op basis van hun foto's. Dit is de standaardmanier waarop ik adopties beheer.",
                 moreAboutMouse:
-                  "Als je meer wilt weten over een bepaalde muis, kun je altijd vragen naar haar persoonlijkheid, temperament en individuele kenmerken. Ik deel graag wat ik bij haar heb waargenomen.",
+                  "Als je meer wilt weten over een bepaalde muis, kun je altijd vragen naar de persoonlijkheid, temperament en individuele kenmerken. Ik deel graag meer informatie op aanvraag.",
                 preferMeetInPerson:
                   'Kom je de muizen liever persoonlijk ontmoeten?',
                 inPersonNotStandard:
@@ -7075,8 +7084,8 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             '03': {
                 title: 'Reserveren',
                 summary:
-                  'Zodra je je muizen hebt gekozen, bespreken we de details en bevestigen we of de reservering kan doorgaan. Een reservering is pas veiliggesteld zodra de vereiste aanbetaling is ontvangen.',
-                securingYourReservation: 'Je reservering veiligstellen',
+                  'Zodra je je muizen hebt gekozen, bespreken we de details en bevestigen we of de reservering kan doorgaan. Een reservering is pas vastgesteld zodra de vereiste aanbetaling is ontvangen.',
+                securingYourReservation: 'Je reservering vaststellen',
                 depositRequired:
                   'Zodra we het samen eens zijn over de reservering, is een aanbetaling van 50% van de totale adoptieprijs vereist.',
                 depositMustPayBefore: 'De aanbetaling moet binnen ',
@@ -7084,30 +7093,30 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                 depositMustPayAfter:
                   ' na goedkeuring van de reservering worden betaald.',
                 depositReceived:
-                  'Je reservering is pas veiliggesteld zodra de aanbetaling is ontvangen.',
+                  'Je reservering is pas vastgesteld zodra de aanbetaling is ontvangen.',
                 depositNonRefundable:
                   'De aanbetaling wordt niet terugbetaald als je besluit de adoptie niet voort te zetten.',
-                planningCollection: 'Ophalen plannen',
+                planningCollection: 'Ophaalafspraak plannen',
                 offspringAge:
                   'Mijn nakomelingen kunnen normaal gesproken vanaf zes weken oud naar hun nieuwe huis verhuizen, met uitzonderingen waar nodig.',
                 collectionDateOlderBefore:
                   'Voor muizen die zes weken of ouder zijn, moet een afgesproken ophaaldatum binnen ',
                 collectionDateOlderStrong: '14 dagen',
                 collectionDateOlderAfter:
-                  ' na het veiligstellen van de reservering worden geregeld.',
+                  ' na het vaststellen van de reservering worden geregeld.',
                 collectionDateYounger:
                   'Voor jongere muizen begint deze periode van 14 dagen op de datum waarop ze zes weken oud worden.',
                 actualCollectionDate:
                   'De daadwerkelijke ophaaldatum kan later zijn dan deze periode van 14 dagen.',
                 petFairException:
-                  'Deze afspraakvereiste geldt niet voor ophaalacties op een dierenbeurs.',
+                  'Deze afspraakvereiste geldt niet voor ophaalafspraken op een beurs.',
                 socialHousingArrangements: 'Sociale huisvesting',
                 femalesTogether:
-                  'Vrouwtjes worden normaal gesproken alleen bij andere muizen geplaatst, of wanneer er al muizen aanwezig zijn in hun nieuwe huis. Muizen zijn zeer sociale dieren en mogen niet alleen worden gehouden.',
+                  'Vrouwtjes worden normaal gesproken alleen samen met andere vrouwtjes geplaatst, of wanneer er al vrouwelijke muizen aanwezig zijn in hun nieuwe huis. Muizen zijn zeer sociale dieren en mogen niet alleen worden gehouden.',
                 malesSolitary:
                   'Mannetjes worden uitsluitend voor solitaire huisvesting geplaatst. Mannetjes samenhouden wordt niet aanbevolen en is niet toegestaan onder mijn Adoptiebeleid.',
                 depositExpiry:
-                  'Als de aanbetaling niet binnen 48 uur is ontvangen, of als er geen ophaaldatum is geregeld binnen de toepasselijke periode van 14 dagen, verloopt de reservering automatisch zonder verdere kennisgeving.',
+                  'Als de aanbetaling niet binnen 48 uur is ontvangen, of als er geen ophaaldatum is afgesproken binnen de toepasselijke periode van 14 dagen, verloopt de reservering automatisch zonder verdere kennisgeving.',
                 readFullPolicy: 'Lees het volledige Adoptiebeleid'
             },
             '04': {
@@ -7116,7 +7125,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                   'Zorg ervoor dat je huis en vervoersregelingen klaar zijn vóór de ophaaldag. Een geschikte omgeving, veilig vervoer en een goede voorbereiding op de introducties helpen je nieuwe muizen om comfortabel te wennen.',
                 preparingAtHome: 'Voorbereiden thuis',
                 preparedEnclosure:
-                  'Zorg voor een geschikte en volledig voorbereide verblijfplaats vóór de ophaaldag.',
+                  'Zorg voor een geschikt en volledig voorbereid verblijf vóór de ophaaldag.',
                 supplies:
                   'Zorg ervoor dat je alle benodigde benodigdheden en apparatuur hebt.',
                 introduceExisting:
@@ -7135,7 +7144,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                 bringCarrier:
                   'Breng een geschikte en veilige transportbox mee die geschikt is voor muizen.',
                 cardboardNotAccepted:
-                  'Kartonnen dozen en improvisaties worden niet geaccepteerd. Muizen erdoor kunnen kauwen en ontsnappen.',
+                  'Kartonnen dozen en improvisaties worden niet geaccepteerd. Muizen kunnen erdoor knagen en ontsnappen.',
                 carrierVentilation:
                   'De transportbox moet voldoende ventilatie bieden en ervoor zorgen dat muizen niet kunnen ontsnappen tijdens het vervoer.',
                 protectionAgainstWeather: 'Bescherming tegen het weer',
@@ -7149,7 +7158,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             '05': {
                 title: 'Ophaaldag',
                 summary:
-                  'De ophaaldag is aangebroken! We zullen de overdracht samen doen, wat je de gelegenheid geeft om je nieuwe muizen te controleren voordat ze hun reis naar hun nieuwe huis beginnen.',
+                  'De ophaaldag is aangebroken! We zullen de overdracht samen rustig doorlopen, wat je de gelegenheid geeft om je nieuwe muizen te controleren voordat ze hun reis naar hun nieuwe huis beginnen.',
                 checkingYourMice: 'Je muizen controleren',
                 checkResponsibility:
                   'Bij de ophaaldag is het je eigen verantwoordelijkheid om elke muis zelf te beoordelen en te bevestigen dat je tevreden bent over hun:',
@@ -7186,9 +7195,9 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                   'Zorg ervoor dat ze comfortabel wennen aan hun nieuwe omgeving.',
                 observe3:
                   'Als je iets ongebruikelijks of zorgwekkends opmerkt, aarzel dan niet om contact met me op te nemen om vragen te stellen.',
-                noteAboutVeterinaryCare: 'Een noot over dierenartsbehandeling',
+                noteAboutVeterinaryCare: 'Een noot over medische zorgen',
                 notAVet:
-                  'Vergeet niet dat ik geen dierenarts ben. Als je zorgen hebt over de gezondheid van je muizen, of in geval van twijfel, raadpleeg dan een gekwalificeerde dierenarts. Stel dierenartsbehandeling niet uit terwijl je op een antwoord van mij wacht.',
+                  'Vergeet niet dat ik geen dierenarts ben. Als je zorgen hebt over de gezondheid van je muizen, of in geval van twijfel, raadpleeg dan een gekwalificeerde dierenarts. Stel een dierenartsbezoek niet uit terwijl je op een antwoord van mij wacht.',
                 introductionsToExistingMice: 'Introducties met bestaande muizen',
                 introductionReminder1:
                   'Als je ervoor hebt gekozen om je nieuwe muizen aan een bestaande groep voor te stellen, zorg er dan voor dat je een goed introductieproces volgt. Plaats nooit onbekende muizen direct in het verblijf van een gevestigde groep.',
@@ -7196,7 +7205,7 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
                   'Meer weten over het introduceren van muizen',
                 keepInTouch: 'Houd contact!',
                 keepInTouch1:
-                  'Hoewel je muizen een nieuw thuis hebben gevonden, wil ik graag weten hoe het met ze gaat! Updates, foto\'s en kleine verhaaltjes over hun leven zijn altijd zeer welkom. Ze opgroeien, zich ontwikkelen en deel uitmaken van je gezin zien is een van de meest waardevolle dingen van het fokken voor mij.',
+                  'Hoewel je muizen een nieuw thuis hebben gevonden, wil ik graag weten hoe het met ze gaat! Updates, foto\'s en kleine verhaaltjes over hun leven zijn altijd zeer welkom. Ze zien opgroeien, zich zien ontwikkelen en deel uitmaken van je gezin, is een van de meest waardevolle dingen van het fokken voor mij.',
                 keepInTouch2:
                   'Jouw updates helpen mij ook de ontwikkeling van mijn lijnen te volgen, te leren van mijn fokbeslissingen en de gezondheid, het temperament en de kwaliteit van toekomstige generaties continu te verbeteren. Updates delen is uiteraard volledig vrijwillig, maar wees ervan bewust dat elke kleine update wordt gewaardeerd!',
                 readAdoptionPolicy2: 'Lees het Adoptiebeleid'
