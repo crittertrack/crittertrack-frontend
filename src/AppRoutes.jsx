@@ -821,25 +821,25 @@ export function AppRoutes({
           <Route path="/past-litters" element={<HomePage />} />
           <Route path="/ready-for-adoption" element={<HomePage />} />
           <Route path="/available-for-reservation" element={<HomePage />} />
-          <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
+          <Route path="/care-guidelines" element={<HomePage />} />
 
           <Route path="/about-me" element={<HomePage />} />
-          <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
-          <Route path="/faq" element={<FAQPage />} />
+          <Route path="/adoption-policies" element={<HomePage />} />
+          <Route path="/faq" element={<HomePage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/enquire" element={<EnquirePage />} />
           <Route path="/introducing-mice" element={<HomePage />} />
-          <Route path="/summary-guide" element={<SummaryBreedingPage />} />
-          <Route path="/experience-and-mentorship" element={<ExperienceAndMentorshipPage />} />
-          <Route path="/space-housing-and-equipment" element={<SpaceHousingAndEquipmentPage />} />
-          <Route path="/genetics-and-inheritance" element={<GeneticsAndInheritancePage />} />
-          <Route path="/selecting-breeding-mice" element={<SelectingBreedingMicePage />} />
-          <Route path="/health-and-welfare" element={<HealthVeterinaryCareAndWelfarePage />} />
-          <Route path="/quarantine-and-biosecurity" element={<QuarantineBiosecurityPage />} />
-          <Route path="/pregnancy-birth-and-litter-care" element={<PregnancyBirthAndLitterCarePage />} />
-          <Route path="/finances" element={<FinancesAndBudgetingPage />} />
-          <Route path="/offspring-and-placement" element={<OffspringSurplusMalesAndPlacementPage />} />
-          <Route path="/time-records-and-commitment" element={<RecordsTimeAndLongTermCommitmentPage />} />
+          <Route path="/summary-guide" element={<HomePage />} />
+          <Route path="/experience-and-mentorship" element={<HomePage />} />
+          <Route path="/space-housing-and-equipment" element={<HomePage />} />
+          <Route path="/genetics-and-inheritance" element={<HomePage />} />
+          <Route path="/selecting-breeding-mice" element={<HomePage />} />
+          <Route path="/health-and-welfare" element={<HomePage />} />
+          <Route path="/quarantine-and-biosecurity" element={<HomePage />} />
+          <Route path="/pregnancy-birth-and-litter-care" element={<HomePage />} />
+          <Route path="/finances" element={<HomePage />} />
+          <Route path="/offspring-and-placement" element={<HomePage />} />
+          <Route path="/time-records-and-commitment" element={<HomePage />} />
         </>
       )}
       

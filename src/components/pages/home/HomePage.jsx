@@ -34,6 +34,17 @@ import CareGuidelines from './CareGuidelines';
 import AdoptionPolicies from './AdoptionPolicies';
 import FAQ from './FAQ';
 import Contact from './Contact';
+import SummaryGuide from '../../pages/SummaryGuide';
+import ExperienceAndMentorship from '../../pages/ExperienceAndMentorship';
+import SpaceHousingAndEquipment from '../../pages/SpaceHousingAndEquipment';
+import GeneticsAndInheritance from '../../pages/GeneticsAndInheritance';
+import SelectingBreedingMice from '../../pages/SelectingBreedingMice';
+import HealthVeterinaryCareAndWelfare from '../../pages/HealthVeterinaryCareAndWelfare';
+import QuarantineBiosecurity from '../../pages/QuarantineBiosecurity';
+import PregnancyBirthAndLitterCare from '../../pages/PregnancyBirthAndLitterCare';
+import FinancesAndBudgeting from '../../pages/FinancesAndBudgeting';
+import OffspringSurplusMalesAndPlacement from '../../pages/OffspringSurplusMalesAndPlacement';
+import RecordsTimeAndLongTermCommitment from '../../pages/RecordsTimeAndLongTermCommitment';
 import ThemeToggle from '../../ThemeToggle';
 import LanguageSwitcher from '../../LanguageSwitcher';
 import apiClient from '../../../utils/apiClient';
@@ -43,97 +54,97 @@ import apiClient from '../../../utils/apiClient';
 const menuItems = [
   {
     id: 'home',
-    label: 'Home',
+    label: 'homePages.nav.home',
     href: '/',
     icon: <Home size={16} />,
     children: null,
   },
   {
     id: 'about',
-    label: 'About',
+    label: 'homePages.nav.about',
     href: '#',
     icon: <User size={16} />,
     children: [
-      { label: 'About me', href: '/about-me' },
-      { label: 'Adoption process', href: '/adoption-process' },
+      { label: 'homePages.nav.aboutMe', href: '/about-me' },
+      { label: 'homePages.nav.adoptionProcess', href: '/adoption-process' },
     ],
   },
   {
     id: 'breeding',
-    label: 'Our breeding',
+    label: 'homePages.nav.ourBreeding',
     href: '#',
     icon: <PawPrint size={16} />,
     children: [
-      { label: 'Breeding objectives', href: '/breeding-objectives' },
-      { label: 'Breeding lines', href: '/breeding-lines' },
+      { label: 'homePages.nav.breedingObjectives', href: '/breeding-objectives' },
+      { label: 'homePages.nav.breedingLines', href: '/breeding-lines' },
     ],
   },
   {
     id: 'mice',
-    label: 'Our mice',
+    label: 'homePages.nav.ourMice',
     href: '#',
     icon: <Mouse size={16} />,
     children: [
-      { label: 'Breeding males', href: '/breeding-males' },
-      { label: 'Breeding females', href: '/breeding-females' },
+      { label: 'homePages.nav.breedingMales', href: '/breeding-males' },
+      { label: 'homePages.nav.breedingFemales', href: '/breeding-females' },
     ],
   },
   {
     id: 'pairings',
-    label: 'Pairings',
+    label: 'homePages.nav.pairings',
     href: '#',
     icon: <Layers size={16} />,
     children: [
-      { label: 'Planned pairings', href: '/planned-litters' },
-      { label: 'Mated pairings', href: '/mated-litters' },
-      { label: 'Born pairings', href: '/born-litters' },
-      { label: 'Past pairings', href: '/past-litters' },
+      { label: 'homePages.nav.plannedPairings', href: '/planned-litters' },
+      { label: 'homePages.nav.matedPairings', href: '/mated-litters' },
+      { label: 'homePages.nav.bornPairings', href: '/born-litters' },
+      { label: 'homePages.nav.pastPairings', href: '/past-litters' },
     ],
   },
   {
     id: 'available',
-    label: 'Available mice',
+    label: 'homePages.nav.availableMice',
     href: '#',
     icon: <Egg size={16} />,
     children: [
-      { label: 'Available for reservation', href: '/available-for-reservation' },
-      { label: 'Ready for adoption', href: '/ready-for-adoption' },
+      { label: 'homePages.nav.availableForReservation', href: '/available-for-reservation' },
+      { label: 'homePages.nav.readyForAdoption', href: '/ready-for-adoption' },
     ],
   },
   {
     id: 'information',
-    label: 'Information',
+    label: 'homePages.nav.information',
     href: '#',
     icon: <Shield size={16} />,
     children: [
-      { label: 'Keeping & care guidelines', href: '/care-guidelines' },
-      { label: 'Adoption policies', href: '/adoption-policies' },
-      { label: 'Frequently asked questions', href: '/faq' },
-      { label: 'Introducing mice', href: '/introducing-mice' },
+      { label: 'homePages.nav.careGuidelines', href: '/care-guidelines' },
+      { label: 'homePages.nav.adoptionPolicies', href: '/adoption-policies' },
+      { label: 'homePages.nav.faqMenu', href: '/faq' },
+      { label: 'homePages.nav.introducingMice', href: '/introducing-mice' },
     ],
   },
   {
     id: 'Breeding',
-    label: 'Guide to Breeding',
+    label: 'homePages.nav.guideToBreeding',
     href: '#',
     icon: <Shield size={16} />,
     children: [
-      { label: 'Summary Guide', href: '/summary-guide' },
-      { label: 'Experience & Mentorship', href: '/experience-and-mentorship' },
-      { label: 'Space, Housing & Equipment', href: '/space-housing-and-equipment' },
-      { label: 'Genetics & Inheritance', href: '/genetics-and-inheritance' },
-      { label: 'Selecting Breeding Mice', href: '/selecting-breeding-mice' },
-      { label: 'Health & Welfare', href: '/health-and-welfare' },
-      { label: 'Quarantine & Biosecurity', href: '/quarantine-and-biosecurity' },
-      { label: 'Pregnancy, Birth & Litter Care', href: '/pregnancy-birth-and-litter-care' },
-      { label: 'Finances', href: '/finances' },
-      { label: 'Planning for Offspring & Placement', href: '/offspring-and-placement' },
-      { label: 'Time, Records & Long-term Commitment', href: '/time-records-and-commitment' },
+      { label: 'homePages.nav.summaryGuide', href: '/summary-guide' },
+      { label: 'homePages.nav.experienceMentorship', href: '/experience-and-mentorship' },
+      { label: 'homePages.nav.spaceHousingEquipment', href: '/space-housing-and-equipment' },
+      { label: 'homePages.nav.geneticsInheritance', href: '/genetics-and-inheritance' },
+      { label: 'homePages.nav.selectingBreedingMice', href: '/selecting-breeding-mice' },
+      { label: 'homePages.nav.healthWelfare', href: '/health-and-welfare' },
+      { label: 'homePages.nav.quarantineBiosecurity', href: '/quarantine-and-biosecurity' },
+      { label: 'homePages.nav.pregnancyBirthLitterCare', href: '/pregnancy-birth-and-litter-care' },
+      { label: 'homePages.nav.finances', href: '/finances' },
+      { label: 'homePages.nav.offspringPlacement', href: '/offspring-and-placement' },
+      { label: 'homePages.nav.timeRecordsCommitment', href: '/time-records-and-commitment' },
     ],
   },
   {
     id: 'contact',
-    label: 'Contact',
+    label: 'homePages.nav.contact',
     href: '/contact',
     icon: <Mail size={16} />,
     children: null,
@@ -160,6 +171,17 @@ const SubpageMap = {
   '/faq': FAQ,
   '/introducing-mice': IntroducingMice,
   '/contact': Contact,
+  '/summary-guide': SummaryGuide,
+  '/experience-and-mentorship': ExperienceAndMentorship,
+  '/space-housing-and-equipment': SpaceHousingAndEquipment,
+  '/genetics-and-inheritance': GeneticsAndInheritance,
+  '/selecting-breeding-mice': SelectingBreedingMice,
+  '/health-and-welfare': HealthVeterinaryCareAndWelfare,
+  '/quarantine-and-biosecurity': QuarantineBiosecurity,
+  '/pregnancy-birth-and-litter-care': PregnancyBirthAndLitterCare,
+  '/finances': FinancesAndBudgeting,
+  '/offspring-and-placement': OffspringSurplusMalesAndPlacement,
+  '/time-records-and-commitment': RecordsTimeAndLongTermCommitment,
   // REMOVED: '/morningstar/animal': GeneralAnimalDetail - now handled by AppRoutes properly
 };
 
@@ -356,7 +378,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
                       }`}
                   >
                     {item.icon}
-                    {item.label}
+                    {t(item.label)}
                   </a>
                 );
               }
@@ -383,7 +405,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
                   >
                     {item.icon}
 
-                    {item.label}
+                    {t(item.label)}
 
                     <ChevronDown
                       size={14}
@@ -415,7 +437,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
                               }`}
                           >
                             <ArrowRight size={12} className="shrink-0" />
-                            {child.label}
+                            {t(child.label)}
                           </a>
                         );
                       })}
