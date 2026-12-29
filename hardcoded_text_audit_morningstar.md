@@ -327,14 +327,6 @@ The `guideSections` arrays in all three files (titles + paragraphs like "Budget 
 | src\components\pages\home\GeneralAnimalDetail.jsx | 1204 | Father |
 | src\components\pages\home\GeneralAnimalDetail.jsx | 1234 | No father recorded. |
 
-| src\components\pages\home\HomePage.jsx | 174 | Welcome to Mousery Morningstar, a small-scale mousery in the Netherlands dedicated to the breeding and keeping of fancy mice. |
-| src\components\pages\home\HomePage.jsx | 189 | My passion lies in exploring the beautiful variety of coat colours, patterns and genetics while prioritising health, temperament and responsible breeding. Every mouse is raised with care and attention, with the aim of producing healthy, well-socialised animals with wonderful personalities. |
-| src\components\pages\home\HomePage.jsx | 195 | Here, you'll find information about my mice, breeding lines, planned litters and available youngsters, as well as a little insight into the work and passion behind the mousery. |
-| src\components\pages\home\HomePage.jsx | 200 | Whether you're a fellow mouse enthusiast, a fellow breeder or simply curious about these wonderful little animals, you're very welcome here! |
-| src\components\pages\home\HomePage.jsx | 212 | Thank you for visiting Mousery Morningstar! |
-| src\components\pages\home\HomePage.jsx | 335 | Navigation |
-| src\components\pages\home\HomePage.jsx | 455 | For |
-| src\components\pages\home\HomePage.jsx | 461 | , in every little snout! |
 
 | src\components\pages\home\IntroducingMice.jsx | 15 | Neutral enclosure |
 | src\components\pages\home\IntroducingMice.jsx | 16 | Use a clean, secure enclosure that has been thoroughly cleaned and stripped of previous smells and furnishings. I recommend a |

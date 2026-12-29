@@ -92,21 +92,7 @@ const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const HomePage = lazy(() => import('./components/pages/home/HomePage'));
-const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidelines'));
-const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
-const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
 const ContactPage = lazy(() => import('./components/pages/home/Contact'));
-const SummaryBreedingPage = lazy(() => import('./components/pages/home/SummaryGuide.jsx'));
-const ExperienceAndMentorshipPage = lazy(() => import('./components/pages/ExperienceAndMentorship'));
-const SpaceHousingAndEquipmentPage = lazy(() => import('./components/pages/SpaceHousingAndEquipment'));
-const GeneticsAndInheritancePage = lazy(() => import('./components/pages/GeneticsAndInheritance'));
-const SelectingBreedingMicePage = lazy(() => import('./components/pages/SelectingBreedingMice'));
-const HealthVeterinaryCareAndWelfarePage = lazy(() => import('./components/pages/HealthVeterinaryCareAndWelfare'));
-const QuarantineBiosecurityPage = lazy(() => import('./components/pages/QuarantineBiosecurity'));
-const PregnancyBirthAndLitterCarePage = lazy(() => import('./components/pages/PregnancyBirthAndLitterCare'));
-const FinancesAndBudgetingPage = lazy(() => import('./components/pages/FinancesAndBudgeting'));
-const OffspringSurplusMalesAndPlacementPage = lazy(() => import('./components/pages/OffspringSurplusMalesAndPlacement'));
-const RecordsTimeAndLongTermCommitmentPage = lazy(() => import('./components/pages/RecordsTimeAndLongTermCommitment'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
@@ -2944,23 +2930,23 @@ const AppRouter = () => {
                         <Route path="/past-litters" element={<HomePage />} />
                         <Route path="/ready-for-adoption" element={<HomePage />} />
                         <Route path="/available-for-reservation" element={<HomePage />} />
-                        <Route path="/care-guidelines" element={<CareGuidelinesPage />} />
-                        <Route path="/adoption-policies" element={<AdoptionPoliciesPage />} />
-                        <Route path="/faq" element={<FAQPage />} />
+                        <Route path="/care-guidelines" element={<HomePage />} />
+                        <Route path="/adoption-policies" element={<HomePage />} />
+                        <Route path="/faq" element={<HomePage />} />
                         <Route path="/contact" element={<ContactPage />} />
                         <Route path="/introducing-mice" element={<HomePage />} />
                         <Route path="/enquire" element={<EnquirePage />} />
-                        <Route path="/summary-guide" element={<SummaryBreedingPage />} />
-                        <Route path="/experience-and-mentorship" element={<ExperienceAndMentorshipPage />} />
-                        <Route path="/space-housing-and-equipment" element={<SpaceHousingAndEquipmentPage />} />
-                        <Route path="/genetics-and-inheritance" element={<GeneticsAndInheritancePage />} />
-                        <Route path="/selecting-breeding-mice" element={<SelectingBreedingMicePage />} />
-                        <Route path="/health-and-welfare" element={<HealthVeterinaryCareAndWelfarePage />} />
-                        <Route path="/quarantine-and-biosecurity" element={<QuarantineBiosecurityPage />} />
-                        <Route path="/pregnancy-birth-and-litter-care" element={<PregnancyBirthAndLitterCarePage />} />
-                        <Route path="/finances" element={<FinancesAndBudgetingPage />} />
-                        <Route path="/offspring-and-placement" element={<OffspringSurplusMalesAndPlacementPage />} />
-                        <Route path="/time-records-and-commitment" element={<RecordsTimeAndLongTermCommitmentPage />} />
+                        <Route path="/summary-guide" element={<HomePage />} />
+                        <Route path="/experience-and-mentorship" element={<HomePage />} />
+                        <Route path="/space-housing-and-equipment" element={<HomePage />} />
+                        <Route path="/genetics-and-inheritance" element={<HomePage />} />
+                        <Route path="/selecting-breeding-mice" element={<HomePage />} />
+                        <Route path="/health-and-welfare" element={<HomePage />} />
+                        <Route path="/quarantine-and-biosecurity" element={<HomePage />} />
+                        <Route path="/pregnancy-birth-and-litter-care" element={<HomePage />} />
+                        <Route path="/finances" element={<HomePage />} />
+                        <Route path="/offspring-and-placement" element={<HomePage />} />
+                        <Route path="/time-records-and-commitment" element={<HomePage />} />
                         {/* Morningstar animal detail routes — pass auth state/actions so that
                             login success can persist and navigate to /breeding-admin. */}
                         <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
