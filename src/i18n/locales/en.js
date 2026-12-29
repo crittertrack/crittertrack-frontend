@@ -6854,7 +6854,20 @@ lineageAnimalsQueued_other: '{{count}} queued',
         goBack: 'Go Back',
         loginRegister: 'Login / Register',
         goHome: 'Go to Home',
-        home: 'Home'
+        home: 'Home',
+        experienceTitle: 'Experience & Mentorship',
+        experienceSubtitle: 'Getting some experience before you start breeding',
+        experienceNotice: 'I would not recommend starting a breeding program while you are still learning the basics of keeping mice. Breeding adds another layer of responsibility, and it is much easier to deal with that when everyday care and mouse behaviour are already familiar to you.',
+        experienceGuidesNote: 'These guides reflect my own approach and experience. Where I describe a personal recommendation, it should not be read as a universal standard. This is educational material and does not replace veterinary advice or checking applicable local requirements.',
+        financesTitle: 'Finances & Budgeting',
+        financesSubtitle: 'Making sure you can care for every mouse, even when plans change',
+        financesNotice: 'I would not start breeding unless I could afford to keep every mouse I produce. That is the most useful way I can think of to look at the finances. Sales and reservations are never guaranteed, and the animals still need care whether they find a home or not.',
+        geneticsTitle: 'Genetics & Inheritance',
+        geneticsSubtitle: 'The basics to understand before choosing a pairing',
+        geneticsNotice: 'You do not need to know everything about genetics before your first pairing. You do need to understand the basics, know what traits you are working with and be prepared to research anything you are unsure about. Guessing based on appearance is not a good way to plan a pairing.',
+        healthTitle: 'Health, Veterinary Care & Welfare',
+        healthSubtitle: 'Being prepared for illness, emergencies and difficult decisions',
+        healthNotice: 'Breeding means taking responsibility for the health of the mother and every pup, including the ones that may not develop as expected. Not every problem can be prevented, and not every mouse can be saved. You need to be prepared for both the practical and the difficult parts.'
     },
     appRoutes: {
         pageLoadFailed: 'This page failed to load.',
@@ -6883,7 +6896,99 @@ lineageAnimalsQueued_other: '{{count}} queued',
             minAge: 'Minimum adopter age: 16 years (or with parental consent)',
             housing: 'Suitable housing must be in place for adoption',
             agreement: 'Sign the adoption agreement',
-            followUp: 'Follow-up checks after adoption are possible'
+            followUp: 'Follow-up checks after adoption are possible',
+            sections: {
+                '01': {
+                    title: 'Adopter Responsibilities & Care Requirements',
+                    summary: 'Adopting mice comes with an ongoing responsibility to provide appropriate housing, care and a safe, suitable home throughout their lives. Please familiarise yourself with the care and introduction requirements before reserving.',
+                    housingTitle: 'Housing, feeding & daily care',
+                    housingBefore: 'By reserving or purchasing mice from Mousery Morningstar, you agree to provide suitable housing, nutrition, enrichment and daily care in accordance with the ',
+                    housingLink: 'Keeping & Care Guidelines',
+                    housingAfter: '. These guidelines form part of the requirements for adopting my mice.',
+                    socialTitle: 'Social needs & introductions',
+                    socialBefore: 'You agree to keep the mice in the appropriate social arrangements for their sex and to follow the ',
+                    socialLink: 'Introducing Mice',
+                    socialAfter: ' guidelines whenever introducing unfamiliar mice, where applicable.',
+                    healthTitle: 'Health & lifelong responsibility',
+                    healthText: 'You are responsible for monitoring the mice\'s health and wellbeing and arranging appropriate veterinary care whenever necessary. Adoption is a lifelong commitment; if you can no longer keep a mouse, please contact the mousery to discuss the available options.'
+                },
+                '02': {
+                    title: 'Health Guarantee',
+                    summary: 'Each mouse has an individual six-month health guarantee. The guarantee applies to a qualifying death caused by a congenital defect and provides a replacement mouse for that particular loss.',
+                    guaranteeTitle: 'Six-month guarantee per mouse',
+                    guaranteeText: 'Each mouse adopted from Mousery Morningstar has its own six-month health guarantee, starting on the date of collection. If a mouse passes away within this period as a result of a congenital defect, the adopter is entitled to choose one replacement mouse free of charge for that particular mouse.',
+                    conditionsTitle: 'Conditions of the guarantee',
+                    conditionsText: 'After the mice have been handed over, a guarantee claim can only be considered where there is demonstrable evidence that the cause of death was a defect originating from the mousery or a genetic predisposition.',
+                    checkingTitle: 'Checking your mice at collection',
+                    checkingText: 'At collection, you are responsible for checking each mouse\'s sex, health and physical condition and confirming that you are happy to accept them. Any doubts or concerns must be raised before handover. If you do not accept a mouse, the sale agreement for that mouse is dissolved.'
+                },
+                '03': {
+                    title: 'Reservations & Deposits',
+                    summary: 'A reservation is made by mutual agreement and is secured once the required payment has been received. Deposit and collection-scheduling deadlines apply to every reservation.',
+                    securingTitle: 'Securing your reservation',
+                    securing1Before: 'Once the reservation has been mutually agreed, a deposit of 50% of the total adoption cost is required within ',
+                    securing1Strong: '48 hours',
+                    securing1After: '.',
+                    securing2: 'Your reservation is only secured once the deposit has been received.',
+                    securing3: 'If you decide not to proceed with the adoption, the deposit is non-refundable.',
+                    securing4: 'Reservations involving third-party transport require full payment of the total adoption cost in advance to secure the reservation.',
+                    arrangingTitle: 'Arranging collection',
+                    arranging1Before: 'For mice that are already six weeks or older, a collection date must be agreed upon within ',
+                    arranging1Strong: '14 days',
+                    arranging1After: ' of the reservation being confirmed.',
+                    arranging2: 'For mice younger than six weeks, the 14-day period starts on the date they reach six weeks of age.',
+                    arranging3: 'The agreed collection date itself does not have to fall within those 14 days.',
+                    arranging4: 'This collection-scheduling deadline does not apply to collections arranged at a show.',
+                    expiry: 'If the deposit is not received within 48 hours, or no collection date has been agreed upon within the applicable 14-day period, the reservation automatically expires without further notice.'
+                },
+                '04': {
+                    title: 'Collection & Handover',
+                    summary: 'Collection is the moment to check that the mice are as expected and that you are happy to accept them. Please raise any concerns before the handover is completed.',
+                    checkingTitle: 'Checking and accepting the mice',
+                    checking1: 'At collection, you are responsible for assessing each mouse and confirming that you are satisfied with their sex, health and physical condition. Please check them carefully before accepting them.',
+                    checking2: 'If you have doubts or are not satisfied with a mouse, you must discuss this with me before the handover. If a mouse is not accepted, the sale agreement for that mouse is dissolved.',
+                    paymentTitle: 'Payment & handover',
+                    paymentText: 'Unless the total adoption cost has already been paid in advance, any remaining amount is due at collection. Once the mice have been handed over, their ongoing care and wellbeing become your responsibility, subject to the applicable health guarantee.'
+                },
+                '05': {
+                    title: 'Rescheduling & Missed Appointments',
+                    summary: 'If you cannot attend an agreed collection appointment, please let me know as soon as possible. A one-time rescheduling arrangement is available when you provide notice for a valid reason.',
+                    reschedulingTitle: 'Rescheduling an appointment',
+                    rescheduling1: 'If you cannot attend the agreed collection appointment for a valid reason, such as illness, you must notify the mousery as soon as possible.',
+                    rescheduling2: 'You may reschedule the appointment once.',
+                    rescheduling3Before: 'A new collection date must be agreed upon within ',
+                    rescheduling3Strong: 'seven days',
+                    rescheduling3After: ' of notifying the mousery.',
+                    rescheduling4: 'The new collection date itself does not have to take place within those seven days.',
+                    missedTitle: 'Missed appointments',
+                    missed1: 'If you fail to attend an appointment without notifying the mousery beforehand, the reservation and the purchase guarantee expire. The mousery also reserves the right to refuse future reservations or sales.',
+                    missed2: 'For third-party transport, failure to attend the agreed collection arrangement results in immediate cancellation of the reservation without a refund, unless otherwise agreed.'
+                },
+                '06': {
+                    title: 'Pedigrees & Lineage',
+                    summary: 'Pedigrees are available on request. Keeping ownership records up to date helps the mousery maintain accurate information about its lines across generations.',
+                    pedigreeTitle: 'Pedigree information',
+                    pedigreeText: 'Pedigrees are available upon request.',
+                    ownershipTitle: 'Ownership transfers',
+                    ownership1: 'If an adopted mouse changes owner, you must inform the mousery and provide the new owner\'s contact details so that we can keep track of the animal and maintain accurate lineage records.',
+                    ownership2Before: 'If you use ',
+                    ownershipLink: 'CritterTrack.net',
+                    ownership2After: ', I can transfer the animal to the new owner\'s account. This allows both the new owner and the mousery to keep the animal\'s administrative records up to date. Using CritterTrack is entirely optional.'
+                },
+                '07': {
+                    title: 'Rehoming & Returns',
+                    summary: 'If you can no longer keep a mouse adopted from Mousery Morningstar, please contact the mousery. Mice originating from the mousery may always be returned.',
+                    rehomeTitle: 'If you need to rehome a mouse',
+                    rehomeText: 'You must notify the mousery if you need to find a new home for an adopted mouse. Please get in touch before making other arrangements so we can discuss the situation and help ensure that the mouse\'s welfare remains the priority.',
+                    returnsTitle: 'Returning mice',
+                    returnsText: 'Mice originating from Mousery Morningstar may always be returned to the mousery. Please contact me to arrange their return.'
+                },
+                '08': {
+                    title: 'Non-compliance',
+                    summary: 'The adoption requirements and agreed terms are in place to protect the welfare of the mice and maintain responsible placement. Failure to comply may affect future access to the mousery.',
+                    text: 'If the adopter does not meet the requirements or terms agreed to in this policy, the mousery reserves the right to refuse future reservations or sales. The mousery also reserves the right to decline further advice or support in cases of non-compliance.'
+                }
+            }
         },
         careGuidelines: {
             title: 'Keeping & care guidelines',
@@ -6910,6 +7015,28 @@ lineageAnimalsQueued_other: '{{count}} queued',
             hidingSpots: 'Provide multiple hiding spots and resources to reduce competition',
             neutering: 'Neutering options if keeping mixed-sex groups'
         },
+        aboutMe: {
+            title: 'About Me',
+            intro: 'My name is Dani, and I have been a hobby breeder of fancy mice since December 2018. What began as an interest in these fascinating little animals has grown into a lasting passion for genetics, coat varieties, scientific research and responsible breeding.',
+            centralPrinciple: 'Mousery Morningstar is built around one central principle:',
+            healthFirst: 'health and temperament always come first.',
+            belief: 'I believe that beautiful colours and patterns should go hand in hand with healthy, well-adjusted mice with wonderful personalities. My aim is to contribute to the fancy mouse hobby through carefully considered pairings, thoughtful breeding decisions and a long-term commitment to the quality and well-being of my lines.',
+            geneticsTitle: 'Genetics & Research',
+            geneticsParagraphIntro: 'One of the aspects I find most fascinating is the science behind mouse genetics. I dedicate a considerable amount of time to studying inheritance, coat colours, patterns and genetic variations, combining research and practical breeding experience to deepen my understanding. This passion has also led me to write',
+            geneticsBookLink: 'a book on mouse genetics',
+            geneticsParagraphOutro: ', bringing together knowledge and information to make this complex subject more accessible to others.',
+            sharingTitle: 'Sharing Knowledge',
+            sharingParagraph1: 'Sharing knowledge is an equally important part of what I do. I enjoy mentoring both new and experienced breeders, helping them navigate genetics, breeding decisions and the many questions that come with keeping and breeding fancy mice. I strongly believe that knowledge grows when it is shared, and that collaboration and open communication are essential to the continued development of our hobby.',
+            sharingParagraph2: 'Beyond breeding and research, I place great value on honesty, approachability and good communication. Whether I am helping a new owner, exchanging ideas with fellow breeders or discussing a particular breeding project, I want to offer thoughtful advice and support. There is always more to learn, and I believe that even experienced breeders should remain open to new insights and perspectives.',
+            mouseryTitle: 'About Mousery Morningstar',
+            location: 'Mousery Morningstar is based in Waddinxveen, the Netherlands.',
+            qualification: 'Qualification',
+            mbo: 'Dutch MBO qualification',
+            belsluithouders: 'Besluithouders Overige Zoogdieren',
+            breederRegistration: 'Breeder registration',
+            ubn: 'UBN: 6976781',
+            closing: 'Thank you for taking an interest in me and Mousery Morningstar. I hope you enjoy discovering more about my mice, my breeding lines and the research, dedication and passion behind them.'
+        },
         availableForReservation: {
             title: 'Available for reservation',
             subtitle: 'Mice that can be reserved for future adoption.',
@@ -6929,6 +7056,97 @@ lineageAnimalsQueued_other: '{{count}} queued',
             physicalCondition: 'Physical condition'
         },
         logoAlt: 'Mousery Morningstar Logo'
+    },
+    financesGuide: {
+        budgetForEveryMouse: {
+            title: 'Budget for every mouse',
+            p1: 'Think of every mouse you produce as a pet you may need to keep for its entire life. That includes suitable housing, food, bedding, enrichment, routine care and veterinary treatment. It also includes the possibility that an animal may need to live alone or stay with you much longer than expected.',
+            p2: 'If your budget only works when most of the litter is placed quickly, you are relying on the best-case scenario. Make sure you can cover the animals that remain with you too.'
+        },
+        doNotRelyOnSales: {
+            title: 'Do not rely on sales to pay the bills',
+            p1: 'Do not build your breeding budget around expected sales, reservations or adoption fees. Enquiries can fall through, people can change their minds and some animals may not be suitable for placement.',
+            p2: 'Income from placements should not be what makes it possible to feed or house the animals you already have. You need to be able to provide for them regardless.'
+        },
+        planForVeterinaryCosts: {
+            title: 'Plan for veterinary costs',
+            p1: 'Routine care is predictable; veterinary costs are not. A mouse may need an appointment, medication, treatment or emergency care at a time you did not plan for. If several animals need attention, the costs can add up quickly.',
+            p2: 'Set aside money for veterinary care before you start. There is no single amount that will suit every breeder, because it depends on your numbers, local veterinary costs and the resources you have available. What matters is having a realistic plan and being able to act when an animal needs help.'
+        },
+        includeEquipmentAndReplacementCosts: {
+            title: 'Include equipment and replacement costs',
+            p1: 'Enclosures, bottles, food dishes, bedding, nesting material and cleaning supplies all need replacing eventually. You may also need extra enclosures when groups need to be separated or when a placement falls through.',
+            p2: 'Do not forget the cost of keeping spare capacity. Having somewhere safe to put an animal is part of being able to care for it.'
+        },
+        beHonestAboutLimits: {
+            title: 'Be honest about your limits',
+            p1: 'Before making a pairing, ask yourself whether you could afford the litter if none of the youngsters were placed. Could you keep the males separately if they became incompatible? Could you pay for veterinary care and still provide the everyday supplies everyone needs?',
+            p2: 'If the answer is no, reduce the number of planned litters or wait until your finances are in a better position. It is much better to plan within your means than to produce animals and hope the costs work themselves out.'
+        }
+    },
+    geneticsGuide: {
+        whatYouSeeIsNotEverything: {
+            title: 'What you see is not everything',
+            p1: "A mouse's visible colour, coat or marking is its phenotype. Its genotype is the genetic information it carries, including genes that may not be visible. Two mice can look alike but have different genetic backgrounds, and a mouse can carry a gene without showing it.",
+            p2: 'This matters particularly with recessive traits. A mouse carrying one copy of a recessive variant may look completely unaffected. If both parents carry the same recessive variant, some of their offspring may inherit a copy from each parent and show the trait, even though neither parent did.',
+            p3: 'Do not assume a mouse cannot carry something just because you cannot see it. Keep track of what is known, what is suspected and what is still uncertain.'
+        },
+        learnTraitsYouWorkWith: {
+            title: 'Learn the traits you work with',
+            p1: 'Before working with a colour, marking or coat type, look into how it is inherited and whether there are known health or welfare concerns. Some combinations can cause developmental problems, reduced viability or non-viable offspring.',
+            p2: 'Do not assume that every unusual-looking trait works in the same way. The risks are specific to the genes and combinations involved. If you cannot find reliable information about a trait or you are unsure about a pairing, wait and ask someone with relevant experience rather than guessing.'
+        },
+        inbreedingLinebreedingOutcrossing: {
+            title: 'Inbreeding, linebreeding and outcrossing',
+            p1: 'Inbreeding means pairing closely related animals. It increases homozygosity, which makes it more likely that offspring receive two copies of the same genetic variant. This can help reveal recessive traits or hidden health, behavioural and structural problems that are already present in a line. Inbreeding does not create harmful variants simply because two mice are related; it makes existing variants more likely to meet in two copies.',
+            p2: 'A litter without obvious problems does not prove that a line is free of every hidden issue. You need to look at results over time and keep records of what appears in different generations.',
+            p3: 'Linebreeding uses more distant relationships to maintain or consolidate traits within a family line. It can help make characteristics more consistent, but it still needs careful selection and monitoring.',
+            p4: 'Outcrossing brings in a less-related animal to add genetic diversity or introduce useful traits. It is not automatically an improvement. The incoming mouse needs to be assessed just as carefully for health, temperament, structure and background.'
+        },
+        keepRecords: {
+            title: 'Keep records and look at the whole line',
+            p1: 'Record parentage, known ancestry, visible traits, suspected carriers and litter outcomes. Include health or developmental concerns, even when they are not what you expected to find. Good records help you make decisions across generations instead of relying on memory.',
+            p2: 'Look at more than the individual mouse. Information about parents, siblings and previous litters can help you recognise patterns that may not be obvious in one animal.'
+        },
+        pedigrees: {
+            title: 'Pedigrees are useful, but they are not a guarantee',
+            p1: 'A pedigree helps you understand ancestry and relationships.',
+            p2: 'It cannot tell you everything about an animal\'s health or every gene it carries, and it does not guarantee that the mouse is suitable for breeding.',
+            p3: 'You do not need to understand every pedigree convention before you start learning about genetics.',
+            p4: 'Build your knowledge as you go, and ask for help when you reach something you cannot confidently interpret.'
+        },
+        useApproachesThoughtfully: {
+            title: 'Use the different approaches thoughtfully',
+            p1: 'In my view, inbreeding, linebreeding and outcrossing are all tools a breeder should understand. None is automatically good or bad on its own. What matters is why you are using it, what you know about the animals involved and whether you are prepared to change direction when the results call for it.',
+            p2: 'Genetics can be very specific to the trait. Check reliable references and speak to an experienced breeder before making pairings where inheritance or welfare risks are unclear.'
+        }
+    },
+    healthGuide: {
+        learnWhatIsNormal: {
+            title: 'Learn what is normal for your mice',
+            p1: "Mice are very good at hiding illness. By the time you notice obvious symptoms, a problem may already have progressed quite far. This is why daily observation matters. Get familiar with each mouse's normal activity, appetite, breathing, posture, body condition and behaviour.",
+            p2: 'Do not wait for a mouse to look seriously unwell before taking a change seriously. If something seems wrong, seek veterinary advice promptly. A breeder should know where to go for help before an emergency happens.'
+        },
+        haveVeterinarySupport: {
+            title: 'Have veterinary support',
+            p1: 'Find a veterinarian who is willing and able to see mice, and know how you will contact them outside normal opening hours. Not every veterinary practice has the same experience with small rodents, so it is worth finding out in advance.',
+            p2: 'Veterinary treatment options for mice can be limited, and their condition can change quickly. You may sometimes need to make decisions without having a perfect solution available. Ask your veterinarian about the options for the individual animal rather than relying on general advice from other keepers.'
+        },
+        beReadyForDifficultWelfareDecisions: {
+            title: 'Be ready for difficult welfare decisions',
+            p1: 'Sadly, there are situations where treatment is not realistic or where an animal is suffering and is unlikely to recover. Humane euthanasia may be the kindest option. You should know how to access this through a veterinarian or another legally permitted and appropriately competent route.',
+            p2: 'This is not something to leave until you are facing an emergency. Think about it beforehand and make sure you have a realistic plan. I am not going to provide euthanasia instructions here; decisions and methods need to be handled safely, humanely and within applicable requirements.'
+        },
+        watchMothersAndLitters: {
+            title: 'Watch mothers and litters',
+            p1: "Pregnancy, birth and nursing all bring their own risks. Keep an eye on the mother's condition and behaviour, and check that the pups appear to be developing. If the mother seems unwell, is struggling or you are concerned about the litter, contact a veterinarian.",
+            p2: "Not every pup will thrive. If a youngster is clearly suffering or failing to develop, seek veterinary guidance rather than prolonging suffering because you feel you have to save every pup. These can be difficult decisions, but the animal's welfare has to come first."
+        },
+        budgetForTheUnexpected: {
+            title: 'Budget for the unexpected',
+            p1: 'Routine costs are only part of keeping breeding mice. You also need to be able to pay for veterinary consultations, treatment and emergencies. Do not assume that because your mice are healthy now, they will never need veterinary care.',
+            p2: 'Set money aside before you start breeding. Your ability to care for the animals should not depend on whether a litter sells or whether an unexpected bill happens to arrive at a convenient time.'
+        }
     },
     scheduleValue: '{frequency} (last done: {lastDone})',
     anonymousBreeder: 'Anonymous Breeder',

@@ -65,15 +65,15 @@ export default function ExperienceAndMentorship() {
         <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
           <header className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-2">
-              Experience &amp; Mentorship
+              {t('publicPages.experienceTitle')}
             </h1>
 
             <p className="text-gray-600 dark:text-dark-text-secondary italic leading-relaxed mb-5">
-              Getting some experience before you start breeding
+              {t('publicPages.experienceSubtitle')}
             </p>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              I would not recommend starting a breeding program while you are still learning the basics of keeping mice. Breeding adds another layer of responsibility, and it is much easier to deal with that when everyday care and mouse behaviour are already familiar to you.
+              {t('publicPages.experienceNotice')}
             </p>
           </header>
 
@@ -97,7 +97,7 @@ export default function ExperienceAndMentorship() {
           </div>
 
           <p className="border-t border-gray-200 dark:border-gray-700 mt-8 pt-5 text-sm italic text-gray-500 dark:text-dark-text-secondary leading-relaxed">
-            These guides reflect my own approach and experience. Where I describe a personal recommendation, it should not be read as a universal standard. This is educational material and does not replace veterinary advice or checking applicable local requirements.
+            {t('publicPages.experienceGuidesNote')}
           </p>
         </main>
       </div>

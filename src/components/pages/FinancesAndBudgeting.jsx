@@ -2,46 +2,46 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-const guideSections = [
-  {
-    title: 'Budget for every mouse',
-    paragraphs: [
-      'Think of every mouse you produce as a pet you may need to keep for its entire life. That includes suitable housing, food, bedding, enrichment, routine care and veterinary treatment. It also includes the possibility that an animal may need to live alone or stay with you much longer than expected.',
-      'If your budget only works when most of the litter is placed quickly, you are relying on the best-case scenario. Make sure you can cover the animals that remain with you too.'
-    ]
-  },
-  {
-    title: 'Do not rely on sales to pay the bills',
-    paragraphs: [
-      'Do not build your breeding budget around expected sales, reservations or adoption fees. Enquiries can fall through, people can change their minds and some animals may not be suitable for placement.',
-      'Income from placements should not be what makes it possible to feed or house the animals you already have. You need to be able to provide for them regardless.'
-    ]
-  },
-  {
-    title: 'Plan for veterinary costs',
-    paragraphs: [
-      'Routine care is predictable; veterinary costs are not. A mouse may need an appointment, medication, treatment or emergency care at a time you did not plan for. If several animals need attention, the costs can add up quickly.',
-      'Set aside money for veterinary care before you start. There is no single amount that will suit every breeder, because it depends on your numbers, local veterinary costs and the resources you have available. What matters is having a realistic plan and being able to act when an animal needs help.'
-    ]
-  },
-  {
-    title: 'Include equipment and replacement costs',
-    paragraphs: [
-      'Enclosures, bottles, food dishes, bedding, nesting material and cleaning supplies all need replacing eventually. You may also need extra enclosures when groups need to be separated or when a placement falls through.',
-      'Do not forget the cost of keeping spare capacity. Having somewhere safe to put an animal is part of being able to care for it.'
-    ]
-  },
-  {
-    title: 'Be honest about your limits',
-    paragraphs: [
-      'Before making a pairing, ask yourself whether you could afford the litter if none of the youngsters were placed. Could you keep the males separately if they became incompatible? Could you pay for veterinary care and still provide the everyday supplies everyone needs?',
-      'If the answer is no, reduce the number of planned litters or wait until your finances are in a better position. It is much better to plan within your means than to produce animals and hope the costs work themselves out.'
-    ]
-  }
-];
-
 export default function FinancesAndBudgeting() {
   const { t } = useTranslation();
+
+  const guideSections = [
+    {
+      title: t('financesGuide.budgetForEveryMouse.title'),
+      paragraphs: [
+        t('financesGuide.budgetForEveryMouse.p1'),
+        t('financesGuide.budgetForEveryMouse.p2')
+      ]
+    },
+    {
+      title: t('financesGuide.doNotRelyOnSales.title'),
+      paragraphs: [
+        t('financesGuide.doNotRelyOnSales.p1'),
+        t('financesGuide.doNotRelyOnSales.p2')
+      ]
+    },
+    {
+      title: t('financesGuide.planForVeterinaryCosts.title'),
+      paragraphs: [
+        t('financesGuide.planForVeterinaryCosts.p1'),
+        t('financesGuide.planForVeterinaryCosts.p2')
+      ]
+    },
+    {
+      title: t('financesGuide.includeEquipmentAndReplacementCosts.title'),
+      paragraphs: [
+        t('financesGuide.includeEquipmentAndReplacementCosts.p1'),
+        t('financesGuide.includeEquipmentAndReplacementCosts.p2')
+      ]
+    },
+    {
+      title: t('financesGuide.beHonestAboutLimits.title'),
+      paragraphs: [
+        t('financesGuide.beHonestAboutLimits.p1'),
+        t('financesGuide.beHonestAboutLimits.p2')
+      ]
+    }
+  ];
 
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-10 font-sans">
@@ -58,18 +58,15 @@ export default function FinancesAndBudgeting() {
         <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
           <header className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-2">
-              Finances &amp; Budgeting
+              {t('publicPages.financesTitle')}
             </h1>
 
             <p className="text-gray-600 dark:text-dark-text-secondary italic leading-relaxed mb-5">
-              Making sure you can care for every mouse, even when plans change
+              {t('publicPages.financesSubtitle')}
             </p>
 
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
-              I would not start breeding unless I could afford to keep every
-              mouse I produce. That is the most useful way I can think of to
-              look at the finances. Sales and reservations are never guaranteed,
-              and the animals still need care whether they find a home or not.
+              {t('publicPages.financesNotice')}
             </p>
           </header>
 

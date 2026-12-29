@@ -3,95 +3,13 @@
 Unique user-facing hardcoded strings found in JSX text nodes and user-facing JSX attributes (placeholder, title, aria-label, alt, label, summary, etc.), from .jsx/.js files under `src/`.
 
 | File | Line | Text |
-|---|---|---|
-| src\components\pages\ExperienceAndMentorship.jsx | 67 | Experience & Mentorship |
-| src\components\pages\ExperienceAndMentorship.jsx | 71 | Getting some experience before you start breeding |
-| src\components\pages\ExperienceAndMentorship.jsx | 75 | I would not recommend starting a breeding program while you are still learning the basics of keeping mice. Breeding adds another layer of responsibility, and it is much easier to deal with that when everyday care and mouse behaviour are already familiar to you. |
-| src\components\pages\ExperienceAndMentorship.jsx | 99 | These guides reflect my own approach and experience. Where I describe a personal recommendation, it should not be read as a universal standard. This is educational material and does not replace veterinary advice or checking applicable local requirements. |
-| src\components\pages\FinancesAndBudgeting.jsx | 60 | Finances & Budgeting |
-| src\components\pages\FinancesAndBudgeting.jsx | 64 | Making sure you can care for every mouse, even when plans change |
-| src\components\pages\FinancesAndBudgeting.jsx | 68 | I would not start breeding unless I could afford to keep every mouse I produce. That is the most useful way I can think of to look at the finances. Sales and reservations are never guaranteed, and the animals still need care whether they find a home or not. |
-| src\components\pages\GeneticsAndInheritance.jsx | 72 | Genetics & Inheritance |
-| src\components\pages\GeneticsAndInheritance.jsx | 76 | The basics to understand before choosing a pairing |
-| src\components\pages\GeneticsAndInheritance.jsx | 80 | You do not need to know everything about genetics before your first pairing. You do need to understand the basics, know what traits you are working with and be prepared to research anything you are unsure about. Guessing based on appearance is not a good way to plan a pairing. |
-| src\components\pages\HealthVeterinaryCareAndWelfare.jsx | 60 | Health, Veterinary Care & Welfare |
-| src\components\pages\HealthVeterinaryCareAndWelfare.jsx | 64 | Being prepared for illness, emergencies and difficult decisions |
-| src\components\pages\HealthVeterinaryCareAndWelfare.jsx | 68 | Breeding means taking responsibility for the health of the mother and every pup, including the ones that may not develop as expected. Not every problem can be prevented, and not every mouse can be saved. You need to be prepared for both the practical and the difficult parts. |
-| src\components\pages\home\AboutMe.jsx | 25 | Back to Home |
-| src\components\pages\home\AboutMe.jsx | 29 | About me |
-| src\components\pages\home\AboutMe.jsx | 35 | My name is Dani, and I have been a hobby breeder of fancy mice since December 2018. What began as an interest in these fascinating little animals has grown into a lasting passion for genetics, coat varieties, scientific research and responsible breeding. |
-| src\components\pages\home\AboutMe.jsx | 41 | Mousery Morningstar is built around one central principle: |
-| src\components\pages\home\AboutMe.jsx | 43 | health and temperament always come first. |
-| src\components\pages\home\AboutMe.jsx | 45 | I believe that beautiful colours and patterns should go hand in hand with healthy, well-adjusted mice with wonderful personalities. My aim is to contribute to the fancy mouse hobby through carefully considered pairings, thoughtful breeding decisions and a long-term commitment to the quality and well-being of my lines. |
-| src\components\pages\home\AboutMe.jsx | 56 | Genetics & Research |
-| src\components\pages\home\AboutMe.jsx | 60 | One of the aspects I find most fascinating is the science behind mouse genetics. I dedicate a considerable amount of time to studying inheritance, coat colours, patterns and genetic variations, combining research and practical breeding experience to deepen my understanding. This passion has also led me to write |
-| src\components\pages\home\AboutMe.jsx | 70 | a book on mouse genetics |
-| src\components\pages\home\AboutMe.jsx | 72 | , bringing together knowledge and information to make this complex subject more accessible to others. |
-| src\components\pages\home\AboutMe.jsx | 98 | Sharing Knowledge |
-| src\components\pages\home\AboutMe.jsx | 102 | Sharing knowledge is an equally important part of what I do. I enjoy mentoring both new and experienced breeders, helping them navigate genetics, breeding decisions and the many questions that come with keeping and breeding fancy mice. I strongly believe that knowledge grows when it is shared, and that collaboration and open communication are essential to the continued development of our hobby. |
-| src\components\pages\home\AboutMe.jsx | 110 | Beyond breeding and research, I place great value on honesty, approachability and good communication. Whether I am helping a new owner, exchanging ideas with fellow breeders or discussing a particular breeding project, I want to offer thoughtful advice and support. There is always more to learn, and I believe that even experienced breeders should remain open to new insights and perspectives. |
-| src\components\pages\home\AboutMe.jsx | 124 | About Mousery Morningstar |
-| src\components\pages\home\AboutMe.jsx | 128 | Mousery Morningstar is based in Waddinxveen, the Netherlands. |
-| src\components\pages\home\AboutMe.jsx | 135 | Qualification |
-| src\components\pages\home\AboutMe.jsx | 138 | Dutch MBO qualification |
-| src\components\pages\home\AboutMe.jsx | 141 | Besluithouders Overige Zoogdieren |
-| src\components\pages\home\AboutMe.jsx | 147 | Breeder registration |
-| src\components\pages\home\AboutMe.jsx | 150 | UBN: 6976781 |
-| src\components\pages\home\AboutMe.jsx | 162 | Thank you for taking an interest in me and Mousery Morningstar. I hope you enjoy discovering more about my mice, my breeding lines and the research, dedication and passion behind them. |
-| src\components\pages\home\AdoptionPolicies.jsx | 24 | Housing, feeding & daily care |
-| src\components\pages\home\AdoptionPolicies.jsx | 27 | By reserving or purchasing mice from Mousery Morningstar, you agree to provide suitable housing, nutrition, enrichment and daily care in accordance with the |
-| src\components\pages\home\AdoptionPolicies.jsx | 30 | . These guidelines form part of the requirements for adopting my mice. |
-| src\components\pages\home\AdoptionPolicies.jsx | 33 | Social needs & introductions |
-| src\components\pages\home\AdoptionPolicies.jsx | 36 | You agree to keep the mice in the appropriate social arrangements for their sex and to follow the |
-| src\components\pages\home\AdoptionPolicies.jsx | 38 | guidelines whenever introducing unfamiliar mice, where applicable. |
-| src\components\pages\home\AdoptionPolicies.jsx | 41 | Health & lifelong responsibility |
-| src\components\pages\home\AdoptionPolicies.jsx | 44 | You are responsible for monitoring the mice's health and wellbeing and arranging appropriate veterinary care whenever necessary. Adoption is a lifelong commitment; if you can no longer keep a mouse, please contact the mousery to discuss the available options. |
-| src\components\pages\home\AdoptionPolicies.jsx | 60 | Six-month guarantee per mouse |
-| src\components\pages\home\AdoptionPolicies.jsx | 63 | Each mouse adopted from Mousery Morningstar has its own six-month health guarantee, starting on the date of collection. If a mouse passes away within this period as a result of a congenital defect, the adopter is entitled to choose one replacement mouse free of charge for that particular mouse. |
-| src\components\pages\home\AdoptionPolicies.jsx | 70 | Conditions of the guarantee |
-| src\components\pages\home\AdoptionPolicies.jsx | 73 | After the mice have been handed over, a guarantee claim can only be considered where there is demonstrable evidence that the cause of death was a defect originating from the mousery or a genetic predisposition. |
-| src\components\pages\home\AdoptionPolicies.jsx | 79 | Checking your mice at collection |
-| src\components\pages\home\AdoptionPolicies.jsx | 82 | At collection, you are responsible for checking each mouse's sex, health and physical condition and confirming that you are happy to accept them. Any doubts or concerns must be raised before handover. If you do not accept a mouse, the sale agreement for that mouse is dissolved. |
-| src\components\pages\home\AdoptionPolicies.jsx | 99 | Securing your reservation |
-| src\components\pages\home\AdoptionPolicies.jsx | 103 | Once the reservation has been mutually agreed, a deposit of 50% of the total adoption cost is required within |
-| src\components\pages\home\AdoptionPolicies.jsx | 105 | 48 hours |
-| src\components\pages\home\AdoptionPolicies.jsx | 107 | Your reservation is only secured once the deposit has been received. |
-| src\components\pages\home\AdoptionPolicies.jsx | 110 | If you decide not to proceed with the adoption, the deposit is non-refundable. |
-| src\components\pages\home\AdoptionPolicies.jsx | 114 | Reservations involving third-party transport require full payment of the total adoption cost in advance to secure the reservation. |
-| src\components\pages\home\AdoptionPolicies.jsx | 120 | Arranging collection |
-| src\components\pages\home\AdoptionPolicies.jsx | 124 | For mice that are already six weeks or older, a collection date must be agreed upon within |
-| src\components\pages\home\AdoptionPolicies.jsx | 126 | of the reservation being confirmed. |
-| src\components\pages\home\AdoptionPolicies.jsx | 129 | For mice younger than six weeks, the 14-day period starts on the date they reach six weeks of age. |
-| src\components\pages\home\AdoptionPolicies.jsx | 133 | The agreed collection date itself does not have to fall within those 14 days. |
-| src\components\pages\home\AdoptionPolicies.jsx | 137 | This collection-scheduling deadline does not apply to collections arranged at a show. |
-| src\components\pages\home\AdoptionPolicies.jsx | 142 | If the deposit is not received within 48 hours, or no collection date has been agreed upon within the applicable 14-day period, the reservation automatically expires without further notice. |
-| src\components\pages\home\AdoptionPolicies.jsx | 157 | Checking and accepting the mice |
-| src\components\pages\home\AdoptionPolicies.jsx | 160 | At collection, you are responsible for assessing each mouse and confirming that you are satisfied with their sex, health and physical condition. Please check them carefully before accepting them. |
-| src\components\pages\home\AdoptionPolicies.jsx | 166 | If you have doubts or are not satisfied with a mouse, you must discuss this with me before the handover. If a mouse is not accepted, the sale agreement for that mouse is dissolved. |
-| src\components\pages\home\AdoptionPolicies.jsx | 171 | Payment & handover |
-| src\components\pages\home\AdoptionPolicies.jsx | 174 | Unless the total adoption cost has already been paid in advance, any remaining amount is due at collection. Once the mice have been handed over, their ongoing care and wellbeing become your responsibility, subject to the applicable health guarantee. |
-| src\components\pages\home\AdoptionPolicies.jsx | 190 | Rescheduling an appointment |
-| src\components\pages\home\AdoptionPolicies.jsx | 194 | If you cannot attend the agreed collection appointment for a valid reason, such as illness, you must notify the mousery as soon as possible. |
-| src\components\pages\home\AdoptionPolicies.jsx | 199 | You may reschedule the appointment once. |
-| src\components\pages\home\AdoptionPolicies.jsx | 202 | A new collection date must be agreed upon within |
-| src\components\pages\home\AdoptionPolicies.jsx | 203 | seven days |
-| src\components\pages\home\AdoptionPolicies.jsx | 204 | of notifying the mousery. |
-| src\components\pages\home\AdoptionPolicies.jsx | 206 | The new collection date itself does not have to take place within those seven days. |
-| src\components\pages\home\AdoptionPolicies.jsx | 211 | Missed appointments |
-| src\components\pages\home\AdoptionPolicies.jsx | 214 | If you fail to attend an appointment without notifying the mousery beforehand, the reservation and the purchase guarantee expire. The mousery also reserves the right to refuse future reservations or sales. |
-| src\components\pages\home\AdoptionPolicies.jsx | 220 | For third-party transport, failure to attend the agreed collection arrangement results in immediate cancellation of the reservation without a refund, unless otherwise agreed. |
-| src\components\pages\home\AdoptionPolicies.jsx | 235 | Pedigree information |
-| src\components\pages\home\AdoptionPolicies.jsx | 238 | Pedigrees are available upon request. |
-| src\components\pages\home\AdoptionPolicies.jsx | 241 | Ownership transfers |
-| src\components\pages\home\AdoptionPolicies.jsx | 244 | If an adopted mouse changes owner, you must inform the mousery and provide the new owner's contact details so that we can keep track of the animal and maintain accurate lineage records. |
-| src\components\pages\home\AdoptionPolicies.jsx | 249 | If you use |
-| src\components\pages\home\AdoptionPolicies.jsx | 256 | CritterTrack.net |
-| src\components\pages\home\AdoptionPolicies.jsx | 258 | , I can transfer the animal to the new owner's account. This allows both the new owner and the mousery to keep the animal's administrative records up to date. Using CritterTrack is entirely optional. |
-| src\components\pages\home\AdoptionPolicies.jsx | 274 | If you need to rehome a mouse |
-| src\components\pages\home\AdoptionPolicies.jsx | 277 | You must notify the mousery if you need to find a new home for an adopted mouse. Please get in touch before making other arrangements so we can discuss the situation and help ensure that the mouse's welfare remains the priority. |
-| src\components\pages\home\AdoptionPolicies.jsx | 283 | Returning mice |
-| src\components\pages\home\AdoptionPolicies.jsx | 286 | Mice originating from Mousery Morningstar may always be returned to the mousery. Please contact me to arrange their return. |
-| src\components\pages\home\AdoptionPolicies.jsx | 300 | If the adopter does not meet the requirements or terms agreed to in this policy, the mousery reserves the right to refuse future reservations or sales. The mousery also reserves the right to decline further advice or support in cases of non-compliance. |
+
+The `guideSections` arrays in all three files (titles + paragraphs like "Budget for every mouse", "What you see is not everything", "Learn what is normal for your mice") are still hardcoded English prose but were not flagged in your original list. Let me know if you'd like those converted to `t()` keys too.
+
+
+
+
+
 | src\components\pages\home\AdoptionProcess.jsx | 26 | Before enquiring |
 | src\components\pages\home\AdoptionProcess.jsx | 29 | Please read the Adoption Policy carefully before contacting me. It contains important information about my adoption requirements, housing standards and the responsibilities involved in keeping fancy mice. |
 | src\components\pages\home\AdoptionProcess.jsx | 34 | Make sure you understand the housing requirements, including appropriate enclosure sizes, social housing arrangements and the ongoing costs of keeping mice. |

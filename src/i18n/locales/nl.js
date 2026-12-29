@@ -6812,7 +6812,20 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
         goBack: 'Terug',
         loginRegister: 'Inloggen / Registreren',
         goHome: 'Naar de startpagina',
-        home: 'Home'
+        home: 'Home',
+        experienceTitle: 'Ervaring & Mentorschap',
+        experienceSubtitle: 'Ervaring opdoen voordat je begint met fokken',
+        experienceNotice: 'Ik raad niet aan om met een fokprogramma te beginnen terwijl je nog de basis van het houden van muizen leert. Fokken voegt een extra laag van verantwoordelijkheid toe, en het is veel makkelijker om daarmee om te gaan als de dagelijkse verzorging en het gedrag van muizen al vertrouwd voor je zijn.',
+        experienceGuidesNote: 'Deze gidsen weerspiegelen mijn eigen aanpak en ervaring. Waar ik een persoonlijke aanbeveling beschrijf, mag dat niet worden gelezen als een universele standaard. Dit is educatief materiaal en vervangt geen dierenartsadvies of het controleren van toepasselijke lokale vereisten.',
+        financesTitle: 'Financiën & Budget',
+        financesSubtitle: 'Ervoor zorgen dat je voor iedere muis kunt zorgen, zelfs als de plannen veranderen',
+        financesNotice: 'Ik zou niet met fokken beginnen tenzij ik iedere muis die ik produceer zou kunnen onderhouden. Dat is de meest nuttige manier om naar de financiën te kijken. Verkopen en reserveringen zijn nooit gegarandeerd, en de dieren hebben altijd zorg nodig, of ze nu een thuis vinden of niet.',
+        geneticsTitle: 'Genetica & Erfelijkheid',
+        geneticsSubtitle: 'De basisbeginselen om te begrijpen voordat je een koppeling kiest',
+        geneticsNotice: 'Je hoeft niet alles over genetica te weten voordat je voor het eerst koppelt. Je moet wel de basisbeginselen begrijpen, weten welke eigenschappen je hebt en bereid zijn om alles te onderzoeken waarover je onzeker bent. Gokken op basis van uiterlijk is geen goede manier om een koppeling te plannen.',
+        healthTitle: 'Gezondheid, Diergeneeskundige Zorg & Welzijn',
+        healthSubtitle: 'Voorbereid zijn op ziekte, noodgevallen en moeilijke beslissingen',
+        healthNotice: 'Fokken betekent verantwoordelijkheid nemen voor de gezondheid van de moeder en elk jong, ook van degenen die zich niet zoals verwacht ontwikkelen. Niet elk probleem kan worden voorkomen, en niet elke muis kan worden gered. Je moet voorbereid zijn op zowel de praktische als de moeilijke kant van het verhaal.'
     },
     appRoutes: {
         pageLoadFailed: 'Deze pagina kon niet worden geladen.',
@@ -6841,7 +6854,99 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             minAge: 'Minimumleeftijd voor adoptie: 16 jaar (of met toestemming van een ouder/verzorger)',
             housing: 'Er moet geschikte huisvesting beschikbaar zijn voor de adoptie',
             agreement: 'Onderteken de adoptieovereenkomst',
-            followUp: 'Na de adoptie kunnen er controles plaatsvinden'
+            followUp: 'Na de adoptie kunnen er controles plaatsvinden',
+            sections: {
+                '01': {
+                    title: 'Verantwoordelijkheden van de adopter en verzorgingsvereisten',
+                    summary: 'Het adopteren van muizen brengt een blijvende verantwoordelijkheid met zich mee om geschikte huisvesting, verzorging en een veilig, geschikt thuis gedurende hun hele levenscyclus te bieden. Bekende je de zorg- en invoervereisten vóór het maken van een reservering.',
+                    housingTitle: 'Huisvesting, voeding en dagelijkse zorg',
+                    housingBefore: 'Door het reserveren of kopen van muizen bij Mousery Morningstar, gaat u akkoord met het bieden van geschikte huisvesting, voeding, verrijking en dagelijkse zorg overeenkomstig de ',
+                    housingLink: 'Houding en verzorgingsrichtlijnen',
+                    housingAfter: '. Deze richtlijnen vormen onderdeel van de eisen voor het adopteren van mijn muizen.',
+                    socialTitle: 'Sociaal contact en invoer',
+                    socialBefore: 'U gaat akkoord met het houden van de muizen in de passende sociale opstelling voor hun geslacht en het volgen van de ',
+                    socialLink: 'Invoeren van muizen',
+                    socialAfter: ' richtieven elke keer wanneer onbekende muizen worden geïntroduceerd, waar van toepassing.',
+                    healthTitle: 'Gezondheid en levenslange verantwoordelijkheid',
+                    healthText: 'U bent verantwoordelijk voor het opvolgen van de gezondheid en het welzijn van de muizen en het vinden van passende dierenartszorg elke keer dat nodig. Het adopteren is een levenslange verbinding; als u een muis niet meer kunt houden, neem dan contact op met de fokker om de beschikbare opties te bespreken.'
+                },
+                '02': {
+                    title: 'Garantie gezondheid',
+                    summary: 'Elke muis heeft een individuele zesmaandenige gezondheidsgarantie. De garantie geldt voor een in aanmerking komend overlijden veroorzaakt door een congénitale afwijking en biedt een vervangingsmuis voor dat specifieke verlies.',
+                    guaranteeTitle: 'Garantie van zes maanden per muis',
+                    guaranteeText: 'Elke muis die wordt gekocht bij Mousery Morningstar heeft zijn eigen zesmaandenige gezondheidsgarantie, die begint op de verzameldatum. Als een muis binnen deze periode overlijdt als gevolg van een congénitale afwijking, heeft de adopter het recht om één vervangingsmuis gratis te kiezen voor die specifieke muis.',
+                    conditionsTitle: 'Garantievoorwaarden',
+                    conditionsText: 'Na de overdracht van de muizen kan een garantieclaim alleen in overweging worden genomen als er bewijs is dat de oorzaak van het overlijden een afwijking was die voortkwam uit de fokker of een genetische voorafgaande voorwaarde.',
+                    checkingTitle: 'Controle van uw muizen bij verzameling',
+                    checkingText: 'Bij de verzameling bent u verantwoordelijk voor het controleren van het geslacht, de gezondheid en de fysieke toestand van elke muis en het bevestigen dat u ze accepteert. Alle twijfels of bezwaren moeten vóór de overdracht worden opgeworveld. Als u een muis niet accepteert, wordt het verkoopcontract voor die muis opgelost.'
+                },
+                '03': {
+                    title: 'Reserveringen en aanbetalingen',
+                    summary: 'Een reservering wordt gemaakt bij wederzijdse overeenstemming en is beveiligd zodra de vereiste betaling is ontvangen. Deadlines voor aanbetaling en het plannen van ophaling gelden voor elke reservering.',
+                    securingTitle: 'Uw reservering beveiligen',
+                    securing1Before: 'Zodra de reservering in onderling overleg is overeengekomen, is een aanbetaling van 50% van de totale adoptiekosten vereist binnen ',
+                    securing1Strong: '48 uur',
+                    securing1After: '.',
+                    securing2: 'Uw reservering is pas beveiligd zodra de aanbetaling is ontvangen.',
+                    securing3: 'Als u besluit niet door te gaan met de adoptie, is de aanbetaling niet retourneerbaar.',
+                    securing4: 'Reserveringen met transport door derden vereisen volledige betaling van de totale adoptiekosten vooraf om de reservering te beveiligen.',
+                    arrangingTitle: 'Ophaling regelen',
+                    arranging1Before: 'Voor muizen die al zes weken of ouder zijn, moet binnen ',
+                    arranging1Strong: '14 dagen',
+                    arranging1After: ' na bevestiging van de reservering een ophaaldatum worden afgesproken.',
+                    arranging2: 'Voor muizen jonger dan zes weken begint de termijn van 14 dagen op de datum waarop ze zes weken oud worden.',
+                    arranging3: 'De afgesproken ophaaldatum zelf hoeft niet binnen die 14 dagen te vallen.',
+                    arranging4: 'Deze deadline voor het plannen van de ophaling geldt niet voor ophalingen die op een show zijn geregeld.',
+                    expiry: 'Als de aanbetaling niet binnen 48 uur is ontvangen, of als binnen de toepasselijke termijn van 14 dagen geen ophaaldatum is afgesproken, vervalt de reservering automatisch zonder verdere kennisgeving.'
+                },
+                '04': {
+                    title: 'Ophaling en overdracht',
+                    summary: 'Ophaling is het moment om te controleren of de muizen zijn zoals verwacht en of u tevreden bent om ze te accepteren. Breng eventuele zorgen vóór het afronden van de overdracht.',
+                    checkingTitle: 'De muizen controleren en accepteren',
+                    checking1: 'Bij ophaling bent u verantwoordelijk voor het beoordelen van elke muis en het bevestigen dat u tevreden bent met hun geslacht, gezondheid en fysieke conditie. Controleer ze zorgvuldig voordat u ze accepteert.',
+                    checking2: 'Als u twijfels heeft of niet tevreden bent over een muis, moet u dit vóór de overdracht met mij bespreken. Als een muis niet wordt geaccepteerd, wordt de verkoopovereenkomst voor die muis ontbonden.',
+                    paymentTitle: 'Betaling en overdracht',
+                    paymentText: 'Tenzij de totale adoptiekosten al vooruit zijn betaald, is het resterende bedrag verschuldigd bij ophaling. Zodra de muizen zijn overgedragen, worden hun verdere verzorging en welzijn uw verantwoordelijkheid, onder voorbehoud van de toepasselijke gezondheidsgarantie.'
+                },
+                '05': {
+                    title: 'Herplannen en gemiste afspraken',
+                    summary: 'Als u een afgesproken ophaalafspraak niet kunt nakomen, laat het me dan zo snel mogelijk weten. Een eenmalige herplanningsregeling is beschikbaar wanneer u zich voor een geldige reden afmeldt.',
+                    reschedulingTitle: 'Een afspraak herplannen',
+                    rescheduling1: 'Als u de afgesproken ophaalafspraak om een geldige reden, zoals ziekte, niet kunt nakomen, moet u de fokker zo snel mogelijk op de hoogte stellen.',
+                    rescheduling2: 'U mag de afspraak één keer herplannen.',
+                    rescheduling3Before: 'Een nieuwe ophaaldatum moet binnen ',
+                    rescheduling3Strong: 'zeven dagen',
+                    rescheduling3After: ' na melding aan de fokker worden afgesproken.',
+                    rescheduling4: 'De nieuwe ophaaldatum zelf hoeft niet binnen die zeven dagen plaats te vinden.',
+                    missedTitle: 'Gemiste afspraken',
+                    missed1: 'Als u een afspraak niet nakomt zonder de fokker vooraf in te lichten, vervallen de reservering en de aankoopgarantie. De fokker behoudt zich ook het recht voor om toekomstige reserveringen of verkopen te weigeren.',
+                    missed2: 'Bij transport door derden leidt het niet nakomen van de afgesproken ophalingsregeling tot onmiddellijke annulering van de reservering zonder restitutie, tenzij anders overeengekomen.'
+                },
+                '06': {
+                    title: 'Pedigrees en afstamming',
+                    summary: 'Pedigrees zijn op aanvraag beschikbaar. Het bijhouden van eigendomsgegevens helpt de fokker om nauwkeurige informatie over zijn lijnen over de generaties te behouden.',
+                    pedigreeTitle: 'Pedigree-informatie',
+                    pedigreeText: 'Pedigrees zijn op aanvraag beschikbaar.',
+                    ownershipTitle: 'Eigendomsoverdrachten',
+                    ownership1: 'Als een geadopteerde muis van eigenaar verandert, moet u de fokker informeren en de contactgegevens van de nieuwe eigenaar verstrekken zodat we het dier kunnen volgen en nauwkeurige afstammingsgegevens kunnen bijhouden.',
+                    ownership2Before: 'Als u ',
+                    ownershipLink: 'CritterTrack.net',
+                    ownership2After: ', kan ik het dier overzetten naar het account van de nieuwe eigenaar. Hiermee kunnen zowel de nieuwe eigenaar als de fokker de administratieve gegevens van het dier actueel houden. Het gebruik van CritterTrack is volledig optioneel.'
+                },
+                '07': {
+                    title: 'Huisvesting veranderen en terugbrengen',
+                    summary: 'Als u een bij Mousery Morningstar geadopteerde muis niet meer kunt houden, neem dan contact op met de fokkerij. Muizen afkomstig van de fokkerij kunnen altijd worden teruggebracht.',
+                    rehomeTitle: 'Als u een muis een nieuw thuis moet geven',
+                    rehomeText: 'U moet de fokker informeren als u een nieuw thuis moet zoeken voor een geadopteerde muis. Neem voordat u andere afspraken maakt contact met ons op zodat we de situatie kunnen bespreken en helpen ervoor te zorgen dat het welzijn van de muis prioriteit blijft.',
+                    returnsTitle: 'Muizen terugbrengen',
+                    returnsText: 'Muizen afkomstig van Mousery Morningstar kunnen altijd naar de fokkerij worden teruggebracht. Neem contact met mij op om hun terugkeer te regelen.'
+                },
+                '08': {
+                    title: 'Naleving',
+                    summary: 'De adoptievereisten en de overeengekomen voorwaarden zijn er om het welzijn van de muizen te beschermen en een verantwoordelijke plaatsing te waarborgen. Naleving kan de toegang tot de fokkerij beïnvloeden.',
+                    text: 'Als de adopter niet voldoet aan de eisen of de overeengekomen voorwaarden in dit beleid, behoudt de fokkerij zich het recht voor om toekomstige reserveringen of verkopen te weigeren. De fokkerij behoudt zich ook het recht voor om verdere begeleiding of ondersteuning te weigeren in gevallen van niet-naleving.'
+                }
+            }
         },
         careGuidelines: {
             title: 'Houding en verzorgingsrichtlijnen',
@@ -6868,6 +6973,28 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             hidingSpots: 'Zorg voor meerdere schuilplaatsen en voldoende middelen om concurrentie te beperken',
             neutering: 'Overweeg castratie of sterilisatie bij het houden van groepen met zowel mannetjes als vrouwtjes'
         },
+        aboutMe: {
+            title: 'Over mij',
+            intro: 'Mijn naam is Dani, en sinds december 2018 ben ik hobbyfokker van fancy muizen. Wat begon als een interesse in deze fascinerende kleine dieren is uitgegroeid tot een blijvende passie voor genetica, vachtvariëteiten, wetenschappelijk onderzoek en verantwoord fokken.',
+            centralPrinciple: 'Mousery Morningstar is opgebouwd rond één centraal principe:',
+            healthFirst: 'gezondheid en karakter gaan altijd voor.',
+            belief: 'Ik geloof dat mooie kleuren en patronen hand in hand moeten gaan met gezonde, evenwichtige muizen met geweldige persoonlijkheden. Mijn doel is bijdragen aan de fancy muis-hobby door zorgvuldig overwogen koppelingen, doordachte fokbeslissingen en een langetermijnverbintenis aan de kwaliteit en het welzijn van mijn lijnen.',
+            geneticsTitle: 'Genetica & Onderzoek',
+            geneticsParagraphIntro: 'Een van de aspecten die ik het meest fascinerend vind, is de wetenschap achter de genetica van muizen. Ik besteed veel tijd aan het bestuderen van overerving, vachtkleuren, patronen en genetische variaties, waarbij ik onderzoek en praktische fokervaring combineer om mijn begrip te verdiepen. Deze passie heeft mij er ook toe gebracht om',
+            geneticsBookLink: 'een boek over muizengenetica',
+            geneticsParagraphOutro: ' te schrijven, waarmee ik kennis en informatie samenbreng om dit complexe onderwerp toegankelijker te maken voor anderen.',
+            sharingTitle: 'Kennis Delen',
+            sharingParagraph1: 'Kennis delen is een net zo belangrijk onderdeel van wat ik doe. Ik help graag nieuwe en ervaren fokkers met genetica, fokbeslissingen en de vele vragen die komen met het houden en fokken van fancy muizen. Ik geloof sterk dat kennis groeit wanneer het gedeeld wordt, en dat samenwerking en open communicatie essentieel zijn voor de voortdurende ontwikkeling van onze hobby.',
+            sharingParagraph2: 'Naast fokken en onderzoek hecht ik grote waarde aan eerlijkheid, benaderbaarheid en goede communicatie. Of ik nu een nieuwe eigenaar help, ideeën uitwissel met mede-fokkers of een bepaald fokproject bespreek, ik wil doordacht advies en steun bieden. Er valt altijd meer te leren, en ik geloof dat zelfs ervaren fokkers open moeten staan voor nieuwe inzichten en perspectieven.',
+            mouseryTitle: 'Over Mousery Morningstar',
+            location: 'Mousery Morningstar is gevestigd in Waddinxveen, Nederland.',
+            qualification: 'Kwalificatie',
+            mbo: 'Nederlandse MBO-kwalificatie',
+            belsluithouders: 'Besluithouders Overige Zoogdieren',
+            breederRegistration: 'Fokkerregistratie',
+            ubn: 'UBN: 6976781',
+            closing: 'Bedankt voor je interesse in mij en Mousery Morningstar. Ik hoop dat je geniet van het ontdekken van meer over mijn muizen, mijn foklijnen en het onderzoek, de toewijding en de passie erachter.'
+        },
         availableForReservation: {
             title: 'Beschikbaar voor reservering',
             subtitle: 'Muizen die gereserveerd kunnen worden voor toekomstige adoptie.',
@@ -6887,6 +7014,97 @@ lineageAnimalsQueued_other: '{{count}} in de wachtrij',
             physicalCondition: 'Lichamelijke conditie'
         },
         logoAlt: 'Logo van Mousery Morningstar'
+    },
+    financesGuide: {
+        budgetForEveryMouse: {
+            title: 'Budget per muis',
+            p1: 'Denk aan elke muis die je voortbrengt als een huisdier dat je misschien zijn hele leven moet houden. Dat omvat geschikte huisvesting, voer, strooisel, verrijking, routinezorg en dierenartsbehandeling. Het omvat ook de mogelijkheid dat een dier alleen moet leven of langer blijft dan verwacht.',
+            p2: 'Als je budget alleen werkt als de meeste van het nest snel geplaatst is, vertrouw je op het beste scenario. Zorg ervoor dat je de dieren die bij je blijven kunt betalen.'
+        },
+        doNotRelyOnSales: {
+            title: 'Rekene niet op verkopen om de rekeningen te betalen',
+            p1: 'Bouw je fokbudget niet op verwachte verkopen, reserveringen of adoptievergoedingen. Vragen kunnen afvallen, mensen kunnen van gedachten veranderen en sommige dieren zijn mogelijk niet geschikt voor plaatsing.',
+            p2: 'Inkomsten uit plaatsingen zouden niet moeten zijn wat het mogelijk maakt om de dieren die je al hebt te voeden of te huisvesten. Je moet ze onder alle omstandigheden kunnen onderhouden.'
+        },
+        planForVeterinaryCosts: {
+            title: 'Plan voor dierenartskosten',
+            p1: 'Routinezorg is voorspelbaar; dierenartskosten niet. Een muis kan een afspraak, medicatie, behandeling of spoedgeval nodig hebben op een moment dat je niet had gepland. Als meerdere dieren aandacht nodig hebben, kunnen de kosten snel oplopen.',
+            p2: 'Zet geld opzij voor dierenartszorg voordat je begint met fokken. Er is geen enkel bedrag dat voor elke fokker geschikt is, omdat het afhangt van je aantal muizen, lokale dierenartskosten en de middelen die je hebt. Wat belangrijk is, is een realistisch plan hebben en in staat zijn te handelen als een dier hulp nodig heeft.'
+        },
+        includeEquipmentAndReplacementCosts: {
+            title: 'Inclusief kosten voor uitrusting en vervanging',
+            p1: 'Kooien, flessen, voerbakken, strooisel, nestmateriaal en schoonmaakmiddelen moeten uiteindelijk allemaal worden vervangen. Je hebt mogelijk ook extra kooien nodig als groepen gescheiden moeten worden of als een plaatsing mislukt.',
+            p2: 'Vergeet niet de kosten van het behouden van reservecapaciteit. Een veilige plek voor een dier hebben is onderdeel van ervoor zorgen dat je ervoor kunt zorgen.'
+        },
+        beHonestAboutLimits: {
+            title: 'Wees eerlijk over je grenzen',
+            p1: 'Voordat je een koppel maakt, vraag jezelf af of je je het nest kunt veroorloven als geen van de jongen geplaatst wordt. Kun je de mannetjes apart houden als ze onverenigbaar worden? Kun je dierenartsbetalingen doen en toch alledaagse benodigdheden voor iedereen verstrekken?',
+            p2: 'Als het antwoord nee is, verminder het aantal geplande nesten of wacht tot je financiën in een betere positie zijn. Het is veel beter om binnen je mogelijkheden te plannen dan dieren te produceren en te hopen dat de kosten zichzelf oplossen.'
+        }
+    },
+    geneticsGuide: {
+        whatYouSeeIsNotEverything: {
+            title: 'Wat je ziet is niet alles',
+            p1: 'De zichtbare kleur, vacht of tekening van een muis is zijn fenotype. Het genotype is de genetische informatie die het draagt, inclusief genen die niet zichtbaar zijn. Twee muizen kunnen er hetzelfde uitzien maar verschillende genetische achtergronden hebben, en een muis kan een gen dragen zonder het te laten zien.',
+            p2: 'Dit is vooral belangrijk bij recessieve eigenschappen. Een muis die één kopie van een recessieve variant draagt kan er volledig onaangedaan uitzien. Als beide ouders dezelfde recessieve variant dragen, kan een deel van hun nakomelingen een kopie van elk ouder erfgen en de eigenschap vertonen, zelfs al vertoonde geen van de ouders het.',
+            p3: 'Neem niet aan dat een muis iets niet kan dragen alleen omdat je het niet ziet. Houd bij wat bekend is, wat vermoed wordt en wat nog onzeker is.'
+        },
+        learnTraitsYouWorkWith: {
+            title: 'Leer de eigenschappen kennen waarmee je werkt',
+            p1: 'Voordat je met een kleur, tekening of vachttype werkt, kijk ernaar hoe het overerft wordt en of er bekende gezondheids- of welzijnskwesties zijn. Sommige combinaties kunnen ontwikkelingsproblemen, verminderde levensvatbaarheid of niet-levensvatbare nakomelingen veroorzaken.',
+            p2: 'Neem niet aan dat elke ongebruikelijke eigenschap op dezelfde manier werkt. De risico\'s zijn specifiek aan de genen en combinaties verbonden. Als je geen betrouwbare informatie kunt vinden over een eigenschap of niet zeker bent over een koppel, wacht dan en vraag iemand met relevante ervaring in plaats van te raden.'
+        },
+        inbreedingLinebreedingOutcrossing: {
+            title: 'Inbreeding, linebreeding en outcrossing',
+            p1: 'Inbreeding betekent het paren van nauw verwante dieren. Het verhoogt de homozygotie, waardoor het waarschijnlijker is dat nakomelingen twee kopieën van dezelfde genetische variant krijgen. Dit kan helpen recessieve eigenschappen of verborgen gezondheids-, gedrags- en structurele problemen te ontdekken die al in een lijn aanwezig zijn. Inbreeding creëert geen schadelijke varianten simpelweg omdat twee muizen verwant zijn; het maakt het waarschijnlijker dat bestaande varianten elkaar in twee kopieën ontmoeten.',
+            p2: 'Een nest zonder duidelijke problemen bewijst niet dat een lijn vrij is van elk verborgen probleem. Je moet naar resultaten kijken over de tijd en bijhouden wat in verschillende generaties verschijnt.',
+            p3: 'Linebreeding gebruikt meer verre relaties om eigenschappen binnen een familie-lijn te behouden of te versterken. Het kan helpen om kenmerken consistenter te maken, maar het vereist nog steeds zorgvuldige selectie en monitoring.',
+            p4: 'Outcrossing brengt een minder verwant dier in om genetische diversiteit toe te voegen of nuttige eigenschappen te introduceren. Het is niet automatisch een verbetering. De binnenkomende muis moet net zo zorgvuldig worden beoordeeld op gezondheid, temperament, bouw en achtergrond.'
+        },
+        keepRecords: {
+            title: 'Houd bijhouden en bekijk de hele lijn',
+            p1: 'Houd ouderlijkheid, bekende afkomst, zichtbare kenmerken, vermoedelijke dragers en nestresultaten bij. Voeg gezondheids- of ontwikkelingsproblemen toe, zelfs als ze niet zijn wat je verwachtte te vinden. Goede bestanden helpen je om beslissingen over generaties te nemen in plaats van op je geheugen af te gaan.',
+            p2: 'Kijk meer dan naar de individuele muis. Informatie over ouders, broers en zussen en eerdere nesten kan je helpen patronen te herkennen die niet duidelijk zijn bij één dier.'
+        },
+        pedigrees: {
+            title: 'Stamboeken zijn nuttig, maar geen garantie',
+            p1: 'Een stamboek helpt je om afstamming en relaties te begrijpen.',
+            p2: 'Het kan je niet alles vertellen over de gezondheid van een dier of elk gen dat het draagt, en het garandeert niet dat de muis geschikt is voor fokken.',
+            p3: 'Je hoeft niet elke stamboekconventie te begrijpen voordat je begint met het leren van genetica.',
+            p4: 'Bouw je kennis op terwijl je gaat, en vraag om hulp als je iets bereikt wat je niet met vertrouwen kunt interpreteren.'
+        },
+        useApproachesThoughtfully: {
+            title: 'Gebruik de verschillende benaderingen doordacht',
+            p1: 'In mijn ogen zijn inbreeding, linebreeding en outcrossing allemaal tools die een fokker moet begrijpen. Geen is automatisch goed of slecht op zich. Wat ertoe doet is waarom je het gebruikt, wat je weet over de betrokken dieren en of je bereid bent de koers te wijzigen wanneer de resultaten dat vereisen.',
+            p2: 'Genetica kan zeer specifiek zijn voor het kenmerk. Raadpleeg betrouwbare referenties en spreek met een ervaren fokker voordat je koppels maakt waar overervings- of welzijnsrisico\'s onduidelijk zijn.'
+        }
+    },
+    healthGuide: {
+        learnWhatIsNormal: {
+            title: 'Leer wat normaal is voor je muizen',
+            p1: 'Muisjes zijn heel goed in het verbergen van ziekte. Op het moment dat je duidelijke symptomen opmerkt, kan een probleem al flink zijn opgeschreden. Daarom is dagelijkse observatie belangrijk. Maak je vertrouwd met de normale activiteit, eetlust, ademhaling, houding, lichaamsconditie en gedrag van elke muis.',
+            p2: 'Wacht niet tot een muis er ernstig ziek uitziet voordat je een verandering serieus neemt. Als iets niet klopt, vraag dan snel dierenartsadvies. Een fokker moet weten waar hij of zij hulp kan krijgen voordat een noodgeval zich voordoet.'
+        },
+        haveVeterinarySupport: {
+            title: 'Zorg voor dierenartssteun',
+            p1: 'Zoek een dierenarts die bereid en in staat is muizen te zien, en weet hoe je hem of haar buiten kantooruren kunt bereiken. Niet elke dierenartspraktijk heeft evenveel ervaring met kleine knaagdieren, dus het is de moeite waard om dit van tevoren uit te zoeken.',
+            p2: 'Dierenartsbehandelingsopties voor muizen kunnen beperkt zijn en hun toestand kan snel veranderen. Je moet soms beslissingen nemen zonder een perfecte oplossing. Vraag je dierenarts naar de opties voor het individuele dier in plaats van te vertrouwen op algemeen advies van andere houders.'
+        },
+        beReadyForDifficultWelfareDecisions: {
+            title: 'Wees bereid moeilijke welzijnsbeslissingen te nemen',
+            p1: 'Helaas zijn er situaties waarin behandeling niet realistisch is of waarin een dier lijdt en onwaarschijnlijk herstelt. Humane euthanasie kan de vriendelijkste optie zijn. Je moet weten hoe je hier toegang toe kunt krijgen via een dierenarts of een andere wettelijk toegelaten en geschikte route.',
+            p2: 'Dit is geen iets om op te schorten tot je een noodgeval hebt. Denk er van tevoren over na en zorg dat je een realistisch plan hebt. Ik ga hier geen euthanasie-instructies geven; beslissingen en methoden moeten veilig, menselijk en binnen de toepasselijke vereisten worden afgehandeld.'
+        },
+        watchMothersAndLitters: {
+            title: 'Houd moeders en nests in de gaten',
+            p1: 'Dracht, geboorte en zuigen brengen allemaal hun eigen risico\'s met zich mee. Houd de conditie en het gedrag van het moer in de gaten en controleer of de jongen zich lijken te ontwikkelen. Als het moer er ziek uitziet, moeite heeft of je bezorgd bent over het nest, neem dan contact op met een dierenarts.',
+            p2: 'Niet elk jong gedijt. Als een jong duidelijk lijdt of zich niet ontwikkelt, vraag dan dierenartsbegeleiding in plaats van lijden te verlengen omdat je het gevoel hebt elk jong te moeten redden. Dit zijn moeilijke beslissingen, maar het welzijn van het dier moet voorop staan.'
+        },
+        budgetForTheUnexpected: {
+            title: 'Budget voor het onverwachte',
+            p1: 'Routinekosten zijn slechts een deel van het houden van fokmuizen. Je moet ook dierenartsconsultaties, behandelingen en noodgevallen kunnen betalen. Neem niet aan dat omdat je muizen nu gezond zijn, ze nooit dierenartsbehandeling nodig zullen hebben.',
+            p2: 'Zet geld opzij voordat je begint met fokken. Je vermogen om voor de dieren te zorgen mag niet afhangen van of een nest verkoopt of of een onverwachte rekening op een geschikt moment arriveert.'
+        }
     },
     scheduleValue: '{frequency} (laatst gedaan: {lastDone})',
     anonymousBreeder: 'Anonieme fokker',

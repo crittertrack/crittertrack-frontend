@@ -6810,7 +6810,20 @@ lineageAnimalsQueued_other: '{{count}} en attente',
         goBack: 'Retour',
         loginRegister: 'Connexion / Inscription',
         goHome: 'Aller à l’accueil',
-        home: 'Home'
+        home: 'Home',
+        experienceTitle: 'Expérience & Mentorat',
+        experienceSubtitle: 'Acquérir de l’expérience avant de commencer à reproduire',
+        experienceNotice: 'Je ne recommande pas de commencer un programme de reproduction alors que vous apprenez encore les bases de la garde de souris. La reproduction ajoute une couche de responsabilité supplémentaire, et il est beaucoup plus facile de la gérer lorsque les soins quotidiens et le comportement des souris vous sont déjà familiers.',
+        experienceGuidesNote: 'Ces guides reflètent ma propre approche et mon expérience. Lorsque je décris une recommandation personnelle, celle-ci ne doit pas être lue comme une norme universelle. Il s’agit d’un matériel éducatif qui ne remplace pas les conseils vétérinaires ni la vérification des exigences locales applicables.',
+        financesTitle: 'Finances & Budgetisation',
+        financesSubtitle: 'Veiller à pouvoir prendre soin de chaque souris, même quand les plans changent',
+        financesNotice: 'Je ne commencerais pas l’élevage à moins de pouvoir assumer le soin de chaque souris que je produis. C’est la façon la plus utile que je vois d’aborder les finances. Les ventes et les réservations ne sont jamais garanties, et les animaux ont toujours besoin de soins, qu’ils trouvent un foyer ou non.',
+        geneticsTitle: 'Génétique & Hérédité',
+        geneticsSubtitle: 'Les bases à comprendre avant de choisir un couple',
+        geneticsNotice: 'Vous n’avez pas besoin de tout connaître en génétique avant votre premier accouplement. Vous devez comprendre les bases, connaître les traits avec lesquels vous travaillez et être prêt à rechercher tout ce dont vous n’êtes pas sûr. Deviner en fonction de l’apparence n’est pas une bonne façon de planifier un accouplement.',
+        healthTitle: 'Santé, Soins Vétérinaires & Bien-être',
+        healthSubtitle: 'Être préparé aux maladies, aux urgences et aux décisions difficiles',
+        healthNotice: 'L’élevage signifie assumer la responsabilité de la santé de la mère et de chaque petit, y compris ceux qui ne se développent pas comme prévu. Tous les problèmes ne peuvent pas être prévenus, et on ne peut pas sauver chaque souris. Vous devez être préparé aux aspects pratiques comme aux aspects difficiles.'
     },
     appRoutes: {
         pageLoadFailed: 'Impossible de charger cette page.',
@@ -6839,7 +6852,99 @@ lineageAnimalsQueued_other: '{{count}} en attente',
             minAge: 'Âge minimum de l’adoptant : 16 ans (ou avec accord parental)',
             housing: 'Un logement adapté doit être prêt avant l’adoption',
             agreement: 'Signer le contrat d’adoption',
-            followUp: 'Suivi possible après l’adoption'
+            followUp: 'Suivi possible après l’adoption',
+            sections: {
+                '01': {
+                    title: 'Responsabilités de l’adoptant et exigences de soins',
+                    summary: 'Adopter des souris implique une responsabilité continue de fournir un logement approprié, des soins et un foyer sûr et adapté tout au long de leur vie. Veuillez vous familiariser avec les exigences de soins et d’introduction avant de réserver.',
+                    housingTitle: 'Logement, alimentation et soins quotidiens',
+                    housingBefore: 'En réservant ou en achetant des souris à Mousery Morningstar, vous vous engagez à fournir un logement, une nutrition, un enrichissement et des soins quotidiens adaptés conformément au ',
+                    housingLink: 'Guide de maintien et de soins',
+                    housingAfter: '. Ces directives font partie des exigences pour adopter mes souris.',
+                    socialTitle: 'Besoins sociaux et introductions',
+                    socialBefore: 'Vous vous engagez à garder les souris dans les arrangements sociaux appropriés pour leur sexe et à suivre les ',
+                    socialLink: 'Introduire des souris',
+                    socialAfter: ' directives chaque fois que vous introduisez des souris inconnues, le cas échéant.',
+                    healthTitle: 'Santé et responsabilité à vie',
+                    healthText: 'Vous êtes responsable de surveiller la santé et le bien-être des souris et de faire appel à des soins vétérinaires appropriés chaque fois que nécessaire. L’adoption est un engagement à vie ; si vous ne pouvez plus garder une souris, veuillez contacter l’élevage pour discuter des options disponibles.'
+                },
+                '02': {
+                    title: 'Garantie santé',
+                    summary: 'Chaque souris bénéficie d’une garantie santé individuelle de six mois. La garantie s’applique à un décès éligible causé par un défaut congénital et offre une souris de remplacement pour cette perte particulière.',
+                    guaranteeTitle: 'Garantie de six mois par souris',
+                    guaranteeText: 'Chaque souris adoptée auprès de Mousery Morningstar dispose de sa propre garantie santé de six mois, à compter de la date de collecte. Si une souris décède pendant cette période des suites d’un défaut congénital, l’adoptant a le droit de choisir une souris de remplacement gratuite pour cette souris particulière.',
+                    conditionsTitle: 'Conditions de la garantie',
+                    conditionsText: 'Après la remise des souris, une demande de garantie ne peut être examinée que s’il existe des preuves démontrables que la cause du décès était un défaut provenant de l’élevage ou une prédisposition génétique.',
+                    checkingTitle: 'Vérification de vos souris à la collecte',
+                    checkingText: 'À la collecte, il vous incombe de vérifier le sexe, la santé et l’état physique de chaque souris et de confirmer que vous êtes heureux de les accepter. Tout doute ou préoccupation doit être soulevé avant la remise. Si vous n’acceptez pas une souris, le contrat de vente pour cette souris est dissous.'
+                },
+                '03': {
+                    title: 'Réservations et acomptes',
+                    summary: 'Une réservation se fait d’un commun accord et est sécurisée une fois le paiement requis reçu. Les délais d’acompte et de planification de la collecte s’appliquent à chaque réservation.',
+                    securingTitle: 'Sécuriser votre réservation',
+                    securing1Before: 'Une fois la réservation convenue d’un commun accord, un acompte de 50 % du coût total d’adoption est requis dans un délai de ',
+                    securing1Strong: '48 heures',
+                    securing1After: '.',
+                    securing2: 'Votre réservation n’est sécurisée qu’une fois l’acompte reçu.',
+                    securing3: 'Si vous décidez de ne pas poursuivre l’adoption, l’acompte n’est pas remboursable.',
+                    securing4: 'Les réservations impliquant un transport par un tiers exigent le paiement intégral du coût total d’adoption à l’avance pour sécuriser la réservation.',
+                    arrangingTitle: 'Organiser la collecte',
+                    arranging1Before: 'Pour les souris déjà âgées de six semaines ou plus, une date de collecte doit être convenue dans un délai de ',
+                    arranging1Strong: '14 jours',
+                    arranging1After: ' suivant la confirmation de la réservation.',
+                    arranging2: 'Pour les souris de moins de six semaines, la période de 14 jours commence à la date à laquelle elles atteignent six semaines.',
+                    arranging3: 'La date de collecte convenue elle-même n’a pas à tomber dans ces 14 jours.',
+                    arranging4: 'Ce délai de planification de la collecte ne s’applique pas aux collectes organisées lors d’un salon.',
+                    expiry: 'Si l’acompte n’est pas reçu dans les 48 heures, ou si aucune date de collecte n’a été convenue dans la période applicable de 14 jours, la réservation expire automatiquement sans autre avis.'
+                },
+                '04': {
+                    title: 'Collecte et remise',
+                    summary: 'La collecte est le moment de vérifier que les souris sont telles qu’attendues et que vous êtes heureux de les accepter. Veuillez soulever toute préoccupation avant que la remise ne soit terminée.',
+                    checkingTitle: 'Vérifier et accepter les souris',
+                    checking1: 'À la collecte, il vous incombe d’évaluer chaque souris et de confirmer que vous êtes satisfait de leur sexe, de leur santé et de leur état physique. Veuillez les vérifier attentivement avant de les accepter.',
+                    checking2: 'Si vous avez des doutes ou n’êtes pas satisfait d’une souris, vous devez en discuter avec moi avant la remise. Si une souris n’est pas acceptée, le contrat de vente pour cette souris est dissous.',
+                    paymentTitle: 'Paiement et remise',
+                    paymentText: 'Sauf si le coût total d’adoption a déjà été payé à l’avance, tout montant restant est dû à la collecte. Une fois les souris remises, leurs soins et leur bien-être continus deviennent votre responsabilité, sous réserve de la garantie santé applicable.'
+                },
+                '05': {
+                    title: 'Reprogrammation et rendez-vous manqués',
+                    summary: 'Si vous ne pouvez pas assister à un rendez-vous de collecte convenu, veuillez me le faire savoir dès que possible. Un arrangement de reprogrammation unique est disponible lorsque vous prévenez pour un motif valable.',
+                    reschedulingTitle: 'Reprogrammer un rendez-vous',
+                    rescheduling1: 'Si vous ne pouvez pas assister au rendez-vous de collecte convenu pour un motif valable, tel qu’une maladie, vous devez en informer l’élevage dès que possible.',
+                    rescheduling2: 'Vous pouvez reprogrammer le rendez-vous une fois.',
+                    rescheduling3Before: 'Une nouvelle date de collecte doit être convenue dans un délai de ',
+                    rescheduling3Strong: 'sept jours',
+                    rescheduling3After: ' suivant la notification à l’élevage.',
+                    rescheduling4: 'La nouvelle date de collecte elle-même n’a pas à avoir lieu dans ces sept jours.',
+                    missedTitle: 'Rendez-vous manqués',
+                    missed1: 'Si vous ne vous présentez pas à un rendez-vous sans en informer l’élevage au préalable, la réservation et la garantie d’achat expirent. L’élevage se réserve également le droit de refuser toute future réservation ou vente.',
+                    missed2: 'Pour le transport par un tiers, le non-respect de l’arrangement de collecte convenu entraîne l’annulation immédiate de la réservation sans remboursement, sauf accord contraire.'
+                },
+                '06': {
+                    title: 'Pedigrees et lignée',
+                    summary: 'Les pedigrees sont disponibles sur demande. Tenir les registres de propriété à jour aide l’élevage à maintenir des informations précises sur ses lignées au fil des générations.',
+                    pedigreeTitle: 'Informations de pedigree',
+                    pedigreeText: 'Les pedigrees sont disponibles sur demande.',
+                    ownershipTitle: 'Transferts de propriété',
+                    ownership1: 'Si une souris adoptée change de propriétaire, vous devez en informer l’élevage et fournir les coordonnées du nouveau propriétaire afin que nous puissions suivre l’animal et maintenir des registres de lignée précis.',
+                    ownership2Before: 'Si vous utilisez ',
+                    ownershipLink: 'CritterTrack.net',
+                    ownership2After: ', je peux transférer l’animal sur le compte du nouveau propriétaire. Cela permet au nouveau propriétaire et à l’élevage de garder les dossiers administratifs de l’animal à jour. L’utilisation de CritterTrack est entièrement facultative.'
+                },
+                '07': {
+                    title: 'Replacer et retourner',
+                    summary: 'Si vous ne pouvez plus garder une souris adoptée chez Mousery Morningstar, veuillez contacter l’élevage. Les souris provenant de l’élevage peuvent toujours être retournées.',
+                    rehomeTitle: 'Si vous devez replacer une souris',
+                    rehomeText: 'Vous devez informer l’élevage si vous devez trouver un nouveau foyer pour une souris adoptée. Veuillez me contacter avant de prendre d’autres dispositions afin que nous puissions discuter de la situation et aider à garantir que le bien-être de la souris reste la priorité.',
+                    returnsTitle: 'Retourner des souris',
+                    returnsText: 'Les souris provenant de Mousery Morningstar peuvent toujours être retournées à l’élevage. Veuillez me contacter pour organiser leur retour.'
+                },
+                '08': {
+                    title: 'Non-conformité',
+                    summary: 'Les exigences d’adoption et les conditions convenues sont en place pour protéger le bien-être des souris et maintenir un placement responsable. Le non-respect peut affecter l’accès futur à l’élevage.',
+                    text: 'Si l’adoptant ne respecte pas les exigences ou les conditions convenues dans cette politique, l’élevage se réserve le droit de refuser toute future réservation ou vente. L’élevage se réserve également le droit de refuser tout conseil ou soutien supplémentaire en cas de non-conformité.'
+                }
+            }
         },
         careGuidelines: {
             title: 'Guide de maintien et de soins',
@@ -6866,6 +6971,28 @@ lineageAnimalsQueued_other: '{{count}} en attente',
             hidingSpots: 'Proposer plusieurs cachettes et ressources pour réduire la compétition',
             neutering: 'Options de stérilisation si vous gardez des groupes mixtes'
         },
+        aboutMe: {
+            title: 'À propos de moi',
+            intro: 'Je m\'appelle Dani, et je suis éleveuse amateur de souris de fantaisie depuis décembre 2018. Ce qui a commencé par un intérêt pour ces fascinants petits animaux s\'est transformé en une passion durable pour la génétique, les variétés de robes, la recherche scientifique et l\'élevage responsable.',
+            centralPrinciple: 'Mousery Morningstar est fondé sur un principe central :',
+            healthFirst: 'la santé et le tempérament passent toujours en premier.',
+            belief: 'Je crois que de belles couleurs et de jolis motifs doivent aller de pair avec des souris saines, bien dans leurs pattes et dotées de personnalités merveilleuses. Mon but est de contribuer au hobby des souris de fantaisie par des accouplements soigneusement réfléchis, des décisions d\'élevage réfléchies et un engagement à long terme envers la qualité et le bien-être de mes lignées.',
+            geneticsTitle: 'Génétique & Recherche',
+            geneticsParagraphIntro: 'L\'un des aspects que je trouve le plus fascinant est la science derrière la génétique des souris. Je consacre beaucoup de temps à étudier l\'hérédité, les couleurs de robe, les motifs et les variations génétiques, alliant recherche et expérience pratique d\'élevage pour approfondir ma compréhension. Cette passion m\'a également amenée à écrire',
+            geneticsBookLink: 'un livre sur la génétique des souris',
+            geneticsParagraphOutro: ', rassemblant connaissances et informations pour rendre ce sujet complexe plus accessible aux autres.',
+            sharingTitle: 'Partager le Savoir',
+            sharingParagraph1: 'Partager le savoir est tout aussi important dans ce que je fais. J\'aime encadrer les nouveaux et les expérimentés éleveurs, les aider à naviguer dans la génétique, les décisions d\'élevage et les nombreuses questions liées à la garde et à l\'élevage de souris de fantaisie. Je crois fermement que le savoir grandit quand on le partage, et que la collaboration et la communication ouverte sont essentielles au développement continu de notre hobby.',
+            sharingParagraph2: 'Au-delà de l\'élevage et de la recherche, j\'accorde une grande valeur à l\'honnêteté, l\'approchabilité et la bonne communication. Que j\'aide un nouveau propriétaire, échange des idées avec d\'autres éleveurs ou discute d\'un projet d\'élevage particulier, je veux offrir des conseils et du soutien réfléchis. Il y a toujours plus à apprendre, et je crois que même les éleveurs expérimentés devraient rester ouverts à de nouvelles idées et perspectives.',
+            mouseryTitle: 'À propos de Mousery Morningstar',
+            location: 'Mousery Morningstar est basée à Waddinxveen, aux Pays-Bas.',
+            qualification: 'Qualification',
+            mbo: 'Qualification MBO néerlandaise',
+            belsluithouders: 'Besluithouders Overige Zoogdieren',
+            breederRegistration: 'Enregistrement d\'éleveur',
+            ubn: 'UBN : 6976781',
+            closing: 'Merci de vous intéresser à moi et à Mousery Morningstar. J\'espère que vous apprécierez découvrir davantage mes souris, mes lignées d\'élevage et la recherche, le dévouement et la passion qui les animent.'
+        },
         availableForReservation: {
             title: 'Disponibles à la réservation',
             subtitle: 'Souris pouvant être réservées pour une adoption future.',
@@ -6885,6 +7012,97 @@ lineageAnimalsQueued_other: '{{count}} en attente',
             physicalCondition: 'Condition physique'
         },
         logoAlt: 'Logo de la Mousery Morningstar'
+    },
+    financesGuide: {
+        budgetForEveryMouse: {
+            title: 'Budget pour chaque souris',
+            p1: 'Pensez à chaque souris que vous produisez comme à un animal de compagnie que vous devrez peut-être garder toute sa vie. Cela comprend un logement adapté, de la nourriture, du lit, de l\'enrichissement, des soins vétérinaires routiniers et le fait qu\'un animal puisse avoir besoin de vivre seul ou de rester beaucoup plus longtemps que prévu.',
+            p2: 'Si votre budget ne fonctionne que si la plupart de la portée est placée rapidement, vous vous appuyez sur le scénario idéal. Assurez-vous de pouvoir couvrir les animaux qui vous restent.'
+        },
+        doNotRelyOnSales: {
+            title: 'Ne comptez pas sur les ventes pour payer les factures',
+            p1: 'Ne construisez pas votre budget d\'élevage autour des ventes, réservations ou frais d\'adoption attendus. Les demandes peuvent échouer, les personnes peuvent changer d\'avis et certains animaux peuvent ne pas être adaptés au placement.',
+            p2: 'Les revenus provenant des placements ne devraient pas être ce qui rend possible l\'alimentation ou le logement des animaux que vous avez déjà. Vous devez être en mesure de subvenir à leurs besoins, quelle que soit la situation.'
+        },
+        planForVeterinaryCosts: {
+            title: 'Prévoyez les coûts vétérinaires',
+            p1: 'Les soins routiniers sont prévisibles ; les coûts vétérinaires ne le sont pas. Une souris peut avoir besoin d\'un rendez-vous, de médicaments, de traitements ou de soins d\'urgence à un moment que vous n\'aviez pas prévu. Si plusieurs animaux ont besoin d\'attention, les coûts peuvent s\'accumuler rapidement.',
+            p2: 'Mettez de côté de l\'argent pour les soins vétérinaires avant de commencer l\'élevage. Il n\'existe pas une seule somme qui convienne à chaque éleveur, car cela dépend de votre nombre de souris, des coûts vétérinaires locaux et des ressources dont vous disposez. Ce qui compte, c\'est d\'avoir un plan réaliste et d\'être capable d\'agir lorsqu\'un animal a besoin d\'aide.'
+        },
+        includeEquipmentAndReplacementCosts: {
+            title: 'Inclure les coûts d\'équipement et de remplacement',
+            p1: 'Les enclos, les bouteilles, les plats à nourriture, le lit, le matériel de nidification et les fournitures de nettoyage doivent tous être remplacés un jour ou l\'autre. Vous devrez peut-être aussi des enclos supplémentaires lorsque les groupes doivent être séparés ou quand un placement tombe à l\'eau.',
+            p2: 'N\'oubliez pas le coût de garder une capacité de rechange. Avoir un endroit sûr pour mettre un animal fait partie du fait de pouvoir prendre soin de lui.'
+        },
+        beHonestAboutLimits: {
+            title: 'Soyez honnête sur vos limites',
+            p1: 'Avant de faire un couple, demandez-vous si vous pourriez assumer la portée si aucun des jeunes n\'était placé. Pourriez-vous garder les mâles séparément s\'ils deviennent incompatibles? Pourriez-vous payer les soins vétérinaires et fournir tout de même les fournitures quotidiennes dont tout le monde a besoin?',
+            p2: 'Si la réponse est non, réduisez le nombre de portées prévues ou attendez que vos finances soient dans une meilleure position. Il vaut mieux planifier dans vos moyens que de produire des animaux et d\'espérer que les coûts se règlent tout seuls.'
+        }
+    },
+    geneticsGuide: {
+        whatYouSeeIsNotEverything: {
+            title: 'Ce que l\'on voit n\'est pas tout',
+            p1: "La couleur visible d'une souris, son pelage ou sa marque est son phénotype. Son génotype est l'information génétique qu'il porte, incluant des gènes qui ne sont pas visibles. Deux souris peuvent se ressembler mais avoir des antécédents génétiques différents, et une souris peut porter un gène sans le montrer.",
+            p2: 'Cela concerne particulièrement les traits récessifs. Une souris portant une copie d\'un variant récessif peut sembler complètement indemne. Si les deux parents portent le même variant récessif, une partie de leurs petits peut hériter d\'une copie de chaque parent et montrer le trait, même si aucun des parents ne le montre.',
+            p3: 'Ne supposez pas qu\'une souris ne peut pas porter quelque chose juste parce que vous ne le voyez pas. Consignez ce que vous savez, ce que vous supposez et ce qui reste incertain.'
+        },
+        learnTraitsYouWorkWith: {
+            title: 'Apprenez les traits avec lesquels vous travaillez',
+            p1: 'Avant de travailler avec une couleur, une marque ou un type de pelage, renseignez‑vous sur la façon dont il est hérité et s\'il existe des préoccupations connues de santé ou de bien‑être. Certaines combinaisons peuvent causer des problèmes de développement, une viabilité réduite ou des petits non viables.',
+            p2: 'Ne supposez pas que chaque caractéristique inhabituelle fonctionne de la même façon. Les risques sont spécifiques aux gènes et aux combinaisons impliquées. Si vous ne trouvez pas d\'information fiable sur un trait ou que vous n\'êtes pas sûr d\'un couple, attendez et demandez à quelqu\'un avec de l\'expérience plutôt que de deviner.'
+        },
+        inbreedingLinebreedingOutcrossing: {
+            title: 'Consanguinité, élevage en ligne et outcrossing',
+            p1: 'La consanguinité consiste à accoupler des animaux étroitement apparentés. Cela augmente l\'homozygotie, ce qui rend plus probable que les descendants reçoivent deux copies du même variant génétique. Cela peut aider à révéler des traits récessifs ou des problèmes cachés de santé, de comportement et de structure déjà présents dans une lignée. La consanguinité ne crée pas de variants nocifs simplement parce que deux souris sont apparentées ; elle rend plus probable que les variants existants se rencontrent en deux copies.',
+            p2: 'Une portée sans problèmes évidents ne prouve pas qu\'une lignée est exempte de chaque problème caché. Vous devez regarder les résultats au fil du temps et tenir des registres de ce qui apparaît dans différentes générations.',
+            p3: 'L\'élevage en ligne utilise des relations plus éloignées pour maintenir ou consolider les traits au sein d\'une lignée familiale. Cela peut aider à rendre les caractéristiques plus constantes, mais cela nécessite toujours une sélection et un suivi attentifs.',
+            p4: 'L\'outcrossing introduit un animal moins apparenté pour ajouter de la diversité génétique ou introduire des traits utiles. Ce n\'est pas automatiquement une amélioration. La souris entrante doit être évaluée tout aussi attentivement pour la santé, le tempérament, la structure et l\'antécédent.'
+        },
+        keepRecords: {
+            title: 'Tenez des registres et regardez la lignée dans son ensemble',
+            p1: 'Enregistrez la parenté, l\'ascendance connue, les traits visibles, les porteurs suspects et les résultats de portée. Incluez les préoccupations de santé ou de développement, même quand elles ne sont pas ce que vous attendiez. De bons registres vous aident à prendre des décisions à travers les générations au lieu de vous fier à votre mémoire.',
+            p2: 'Regardez plus que l\'individu. Des informations sur les parents, les frères et sœurs et les portées précédentes peuvent vous aider à reconnaître des schémas qui ne sont pas évidents chez un seul animal.'
+        },
+        pedigrees: {
+            title: 'Les pedigrees sont utiles, mais ce n\'est pas une garantie',
+            p1: 'Un pedigree vous aide à comprendre l\'ascendance et les relations.',
+            p2: "Il ne peut pas vous dire tout sur la santé d'un animal ou chaque gène qu'il porte, et cela ne garantit pas que la souris soit adaptée à l'élevage.",
+            p3: 'Vous n\'avez pas besoin de comprendre chaque convention de pedigree avant de commencer à apprendre la génétique.',
+            p4: 'Développez vos connaissances au fur et à mesure, et demandez de l\'aide lorsque vous atteignez quelque chose que vous ne pouvez pas interpréter en toute confiance.'
+        },
+        useApproachesThoughtfully: {
+            title: 'Utilisez les différentes approches avec réflexion',
+            p1: 'À mon avis, la consanguinité, l\'élevage en ligne et l\'outcrossing sont tous des outils qu\'un éleveur devrait comprendre. Aucun n\'est automatiquement bon ou mauvais en soi. Ce qui compte, c\'est pourquoi vous l\'utilisez, ce que vous savez sur les animaux impliqués et si vous êtes préparé à changer de direction lorsque les résultats l\'exigent.',
+            p2: 'La génétique peut être très spécifique au trait. Consultez des références fiables et parlez à un éleveur expérimenté avant de faire des couples où les risques d\'héritage ou de bien‑être sont incertains.'
+        }
+    },
+    healthGuide: {
+        learnWhatIsNormal: {
+            title: 'Apprenez ce qui est normal pour vos souris',
+            p1: "Les souris sont très douées pour cacher la maladie. Au moment où vous remarquez des symptômes évidents, un problème peut déjà avoir progressé assez loin. C'est pourquoi l'observation quotidienne est importante. Familiarisez-vous avec l'activité normale, l'appétit, la respiration, la posture, l'état corporel et le comportement de chaque souris.",
+            p2: 'N\'attendez pas qu\'une souris semble gravement malade avant de prendre un changement au sérieux. Si quelque chose semble ne pas aller, demandez rapidement un avis vétérinaire. Un éleveur devrait savoir où demander de l\'aide avant qu\'une urgence ne survienne.'
+        },
+        haveVeterinarySupport: {
+            title: 'Ayez un soutien vétérinaire',
+            p1: 'Trouvez un vétérinaire disposé et capable de voir des souris, et sachez comment le contacter en dehors des heures d\'ouverture normales. Chaque cabinet vétérinaire n\'a pas la même expérience avec les petits rongeurs, il vaut donc la peine de se renseigner à l\'avance.',
+            p2: 'Les options de traitement vétérinaire pour les souris peuvent être limitées et leur état peut changer rapidement. Vous devrez parfois prendre des décisions sans avoir de solution parfaite disponible. Demandez à votre vétérinaire quelles sont les options pour l\'animal individuel plutôt que de vous fier aux conseils généraux d\'autres éleveurs.'
+        },
+        beReadyForDifficultWelfareDecisions: {
+            title: 'Soyez prêt à prendre des décisions difficiles de bien‑être',
+            p1: 'Malheureusement, il y a des situations où le traitement n\'est pas réaliste ou où un animal souffre et ne se rétablira probablement pas. L\'euthanasie humaine peut être l\'option la plus bienveillante. Vous devez savoir comment y accéder par un vétérinaire ou une autre voie légalement autorisée et compétente.',
+            p2: 'Ce n\'est pas quelque chose à laisser jusqu\'à ce que vous fassiez face à une urgence. Réfléchissez-y à l\'avance et assurez-vous d\'avoir un plan réaliste. Je ne vais pas fournir d\'instructions d\'euthanasie ici ; les décisions et méthodes doivent être traitées de manière sûre, humaine et dans les exigences applicables.'
+        },
+        watchMothersAndLitters: {
+            title: 'Surveillez les mères et les portées',
+            p1: "La gestation, la mise bas et l'allaitement présentent tous leurs propres risques. Surveillez l'état et le comportement de la mère, et vérifiez que les petits semblent se développer. Si la mère semble souffrante, a des difficultés ou si vous êtes inquiet pour la portée, contactez un vétérinaire.",
+            p2: "Tous les petits ne prospéreront pas. Si un jeune souffre clairement ou ne se développe pas, demandez un avis vétérinaire plutôt que de prolonger la souffrance parce que vous sentez que vous devez sauver chaque petit. Ce sont des décisions difficiles, mais le bien‑être de l'animal doit passer en premier."
+        },
+        budgetForTheUnexpected: {
+            title: 'Prévoyez l\'imprévu',
+            p1: 'Les coûts routiniers ne sont qu\'une partie de la garde de souris d\'élevage. Vous devez aussi pouvoir payer les consultations vétérinaires, les traitements et les urgences. Ne supposez pas que parce que vos souris sont en bonne santé maintenant, elles n\'auront jamais besoin de soins vétérinaires.',
+            p2: 'Mettez de l\'argent de côté avant de commencer l\'élevage. Votre capacité à prendre soin des animaux ne devrait pas dépendre de si une portée se vend ou si une facture inattendue arrive à un moment opportun.'
+        }
     },
     scheduleValue: '{frequency} (dernier effectué : {lastDone})',
     anonymousBreeder: 'Éleveur anonyme',

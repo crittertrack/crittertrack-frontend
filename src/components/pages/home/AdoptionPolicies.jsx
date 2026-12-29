@@ -16,292 +16,239 @@ export default function AdoptionPolicies() {
   const sections = [
     {
       number: '01',
-      title: 'Adopter Responsibilities & Care Requirements',
-      summary:
-        'Adopting mice comes with an ongoing responsibility to provide appropriate housing, care and a safe, suitable home throughout their lives. Please familiarise yourself with the care and introduction requirements before reserving.',
+      title: t('homePages.adoptionPolicies.sections.01.title'),
+      summary: t('homePages.adoptionPolicies.sections.01.summary'),
       content: (
         <>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Housing, feeding & daily care
+            {t('homePages.adoptionPolicies.sections.01.housingTitle')}
           </h3>
           <p className="mb-3">
-            By reserving or purchasing mice from Mousery Morningstar, you agree
-            to provide suitable housing, nutrition, enrichment and daily care
-            in accordance with the <NavLink to="/care-guidelines" className="text-primary underline hover:text-primary/90">Keeping & Care Guidelines</NavLink>.
-            These guidelines form part of the requirements for adopting my mice.
+            {t('homePages.adoptionPolicies.sections.01.housingBefore')}
+            <NavLink to="/care-guidelines" className="text-primary underline hover:text-primary/90">
+              {t('homePages.adoptionPolicies.sections.01.housingLink')}
+            </NavLink>
+            {t('homePages.adoptionPolicies.sections.01.housingAfter')}
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Social needs & introductions
+            {t('homePages.adoptionPolicies.sections.01.socialTitle')}
           </h3>
           <p className="mb-3">
-            You agree to keep the mice in the appropriate social arrangements
-            for their sex and to follow the <NavLink to="/introducing-mice" className="text-primary underline hover:text-primary/90">Introducing Mice</NavLink> guidelines
-            whenever introducing unfamiliar mice, where applicable.
+            {t('homePages.adoptionPolicies.sections.01.socialBefore')}
+            <NavLink to="/introducing-mice" className="text-primary underline hover:text-primary/90">
+              {t('homePages.adoptionPolicies.sections.01.socialLink')}
+            </NavLink>
+            {t('homePages.adoptionPolicies.sections.01.socialAfter')}
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Health & lifelong responsibility
+            {t('homePages.adoptionPolicies.sections.01.healthTitle')}
           </h3>
           <p>
-            You are responsible for monitoring the mice's health and wellbeing
-            and arranging appropriate veterinary care whenever necessary.
-            Adoption is a lifelong commitment; if you can no longer keep a
-            mouse, please contact the mousery to discuss the available options.
+            {t('homePages.adoptionPolicies.sections.01.healthText')}
           </p>
         </>
       ),
     },
     {
       number: '02',
-      title: 'Health Guarantee',
-      summary:
-        'Each mouse has an individual six-month health guarantee. The guarantee applies to a qualifying death caused by a congenital defect and provides a replacement mouse for that particular loss.',
+      title: t('homePages.adoptionPolicies.sections.02.title'),
+      summary: t('homePages.adoptionPolicies.sections.02.summary'),
       content: (
         <>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Six-month guarantee per mouse
+            {t('homePages.adoptionPolicies.sections.02.guaranteeTitle')}
           </h3>
           <p className="mb-3">
-            Each mouse adopted from Mousery Morningstar has its own six-month
-            health guarantee, starting on the date of collection. If a mouse
-            passes away within this period as a result of a congenital defect,
-            the adopter is entitled to choose one replacement mouse free of
-            charge for that particular mouse.
+            {t('homePages.adoptionPolicies.sections.02.guaranteeText')}
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Conditions of the guarantee
+            {t('homePages.adoptionPolicies.sections.02.conditionsTitle')}
           </h3>
           <p className="mb-3">
-            After the mice have been handed over, a guarantee claim can only be
-            considered where there is demonstrable evidence that the cause of
-            death was a defect originating from the mousery or a genetic
-            predisposition.
+            {t('homePages.adoptionPolicies.sections.02.conditionsText')}
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Checking your mice at collection
+            {t('homePages.adoptionPolicies.sections.02.checkingTitle')}
           </h3>
           <p>
-            At collection, you are responsible for checking each mouse's sex,
-            health and physical condition and confirming that you are happy to
-            accept them. Any doubts or concerns must be raised before handover.
-            If you do not accept a mouse, the sale agreement for that mouse is
-            dissolved.
+            {t('homePages.adoptionPolicies.sections.02.checkingText')}
           </p>
         </>
       ),
     },
     {
       number: '03',
-      title: 'Reservations & Deposits',
-      summary:
-        'A reservation is made by mutual agreement and is secured once the required payment has been received. Deposit and collection-scheduling deadlines apply to every reservation.',
+      title: t('homePages.adoptionPolicies.sections.03.title'),
+      summary: t('homePages.adoptionPolicies.sections.03.summary'),
       content: (
         <>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Securing your reservation
+            {t('homePages.adoptionPolicies.sections.03.securingTitle')}
           </h3>
           <ul className="list-disc pl-5 space-y-2 mb-5">
             <li>
-              Once the reservation has been mutually agreed, a deposit of 50%
-              of the total adoption cost is required within <strong>48 hours</strong>.
+              {t('homePages.adoptionPolicies.sections.03.securing1Before')}
+              <strong>{t('homePages.adoptionPolicies.sections.03.securing1Strong')}</strong>
+              {t('homePages.adoptionPolicies.sections.03.securing1After')}
             </li>
             <li>
-              Your reservation is only secured once the deposit has been received.
+              {t('homePages.adoptionPolicies.sections.03.securing2')}
             </li>
             <li>
-              If you decide not to proceed with the adoption, the deposit is
-              non-refundable.
+              {t('homePages.adoptionPolicies.sections.03.securing3')}
             </li>
             <li>
-              Reservations involving third-party transport require full
-              payment of the total adoption cost in advance to secure the
-              reservation.
+              {t('homePages.adoptionPolicies.sections.03.securing4')}
             </li>
           </ul>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Arranging collection
+            {t('homePages.adoptionPolicies.sections.03.arrangingTitle')}
           </h3>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              For mice that are already six weeks or older, a collection date
-              must be agreed upon within <strong>14 days</strong> of the
-              reservation being confirmed.
+              {t('homePages.adoptionPolicies.sections.03.arranging1Before')}
+              <strong>{t('homePages.adoptionPolicies.sections.03.arranging1Strong')}</strong>
+              {t('homePages.adoptionPolicies.sections.03.arranging1After')}
             </li>
             <li>
-              For mice younger than six weeks, the 14-day period starts on the
-              date they reach six weeks of age.
+              {t('homePages.adoptionPolicies.sections.03.arranging2')}
             </li>
             <li>
-              The agreed collection date itself does not have to fall within
-              those 14 days.
+              {t('homePages.adoptionPolicies.sections.03.arranging3')}
             </li>
             <li>
-              This collection-scheduling deadline does not apply to collections
-              arranged at a show.
+              {t('homePages.adoptionPolicies.sections.03.arranging4')}
             </li>
           </ul>
           <p className="mt-4">
-            If the deposit is not received within 48 hours, or no collection
-            date has been agreed upon within the applicable 14-day period, the
-            reservation automatically expires without further notice.
+            {t('homePages.adoptionPolicies.sections.03.expiry')}
           </p>
         </>
       ),
     },
     {
       number: '04',
-      title: 'Collection & Handover',
-      summary:
-        'Collection is the moment to check that the mice are as expected and that you are happy to accept them. Please raise any concerns before the handover is completed.',
+      title: t('homePages.adoptionPolicies.sections.04.title'),
+      summary: t('homePages.adoptionPolicies.sections.04.summary'),
       content: (
         <>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Checking and accepting the mice
+            {t('homePages.adoptionPolicies.sections.04.checkingTitle')}
           </h3>
           <p className="mb-3">
-            At collection, you are responsible for assessing each mouse and
-            confirming that you are satisfied with their sex, health and
-            physical condition. Please check them carefully before accepting
-            them.
+            {t('homePages.adoptionPolicies.sections.04.checking1')}
           </p>
           <p className="mb-3">
-            If you have doubts or are not satisfied with a mouse, you must
-            discuss this with me before the handover. If a mouse is not
-            accepted, the sale agreement for that mouse is dissolved.
+            {t('homePages.adoptionPolicies.sections.04.checking2')}
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Payment & handover
+            {t('homePages.adoptionPolicies.sections.04.paymentTitle')}
           </h3>
           <p>
-            Unless the total adoption cost has already been paid in advance,
-            any remaining amount is due at collection. Once the mice have been
-            handed over, their ongoing care and wellbeing become your
-            responsibility, subject to the applicable health guarantee.
+            {t('homePages.adoptionPolicies.sections.04.paymentText')}
           </p>
         </>
       ),
     },
     {
       number: '05',
-      title: 'Rescheduling & Missed Appointments',
-      summary:
-        'If you cannot attend an agreed collection appointment, please let me know as soon as possible. A one-time rescheduling arrangement is available when you provide notice for a valid reason.',
+      title: t('homePages.adoptionPolicies.sections.05.title'),
+      summary: t('homePages.adoptionPolicies.sections.05.summary'),
       content: (
         <>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Rescheduling an appointment
+            {t('homePages.adoptionPolicies.sections.05.reschedulingTitle')}
           </h3>
           <ul className="list-disc pl-5 space-y-2 mb-5">
             <li>
-              If you cannot attend the agreed collection appointment for a
-              valid reason, such as illness, you must notify the mousery as
-              soon as possible.
+              {t('homePages.adoptionPolicies.sections.05.rescheduling1')}
             </li>
             <li>
-              You may reschedule the appointment once.
+              {t('homePages.adoptionPolicies.sections.05.rescheduling2')}
             </li>
             <li>
-              A new collection date must be agreed upon within <strong>seven
-              days</strong> of notifying the mousery.
+              {t('homePages.adoptionPolicies.sections.05.rescheduling3Before')}
+              <strong>{t('homePages.adoptionPolicies.sections.05.rescheduling3Strong')}</strong>
+              {t('homePages.adoptionPolicies.sections.05.rescheduling3After')}
             </li>
             <li>
-              The new collection date itself does not have to take place
-              within those seven days.
+              {t('homePages.adoptionPolicies.sections.05.rescheduling4')}
             </li>
           </ul>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Missed appointments
+            {t('homePages.adoptionPolicies.sections.05.missedTitle')}
           </h3>
           <p className="mb-3">
-            If you fail to attend an appointment without notifying the mousery
-            beforehand, the reservation and the purchase guarantee expire.
-            The mousery also reserves the right to refuse future reservations
-            or sales.
+            {t('homePages.adoptionPolicies.sections.05.missed1')}
           </p>
           <p>
-            For third-party transport, failure to attend the agreed collection
-            arrangement results in immediate cancellation of the reservation
-            without a refund, unless otherwise agreed.
+            {t('homePages.adoptionPolicies.sections.05.missed2')}
           </p>
         </>
       ),
     },
     {
-number: '06',
-title: 'Pedigrees & Lineage',
-summary:
-  'Pedigrees are available on request. Keeping ownership records up to date helps the mousery maintain accurate information about its lines across generations.',
-content: (
-  <>
-    <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-      Pedigree information
-    </h3>
-    <p className="mb-3">
-      Pedigrees are available upon request.
-    </p>
-    <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-      Ownership transfers
-    </h3>
-    <p className="mb-3">
-      If an adopted mouse changes owner, you must inform the mousery and
-      provide the new owner's contact details so that we can keep track of
-      the animal and maintain accurate lineage records.
-    </p>
-    <p className="mb-3">
-      If you use{' '}
-      <a
-        href="https://crittertrack.net/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-primary underline hover:text-primary/90"
-      >
-        CritterTrack.net
-      </a>,
-      I can transfer the animal to the new owner's account. This allows
-      both the new owner and the mousery to keep the animal's
-      administrative records up to date. Using CritterTrack is entirely
-      optional.
-    </p>
-  </>
-)
-    },
-    {
-      number: '07',
-      title: 'Rehoming & Returns',
-      summary:
-        'If you can no longer keep a mouse adopted from Mousery Morningstar, please contact the mousery. Mice originating from the mousery may always be returned.',
+      number: '06',
+      title: t('homePages.adoptionPolicies.sections.06.title'),
+      summary: t('homePages.adoptionPolicies.sections.06.summary'),
       content: (
         <>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            If you need to rehome a mouse
+            {t('homePages.adoptionPolicies.sections.06.pedigreeTitle')}
           </h3>
           <p className="mb-3">
-            You must notify the mousery if you need to find a new home for an
-            adopted mouse. Please get in touch before making other
-            arrangements so we can discuss the situation and help ensure that
-            the mouse's welfare remains the priority.
+            {t('homePages.adoptionPolicies.sections.06.pedigreeText')}
           </p>
           <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
-            Returning mice
+            {t('homePages.adoptionPolicies.sections.06.ownershipTitle')}
+          </h3>
+          <p className="mb-3">
+            {t('homePages.adoptionPolicies.sections.06.ownership1')}
+          </p>
+          <p className="mb-3">
+            {t('homePages.adoptionPolicies.sections.06.ownership2Before')}{' '}
+            <a
+              href="https://crittertrack.net/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline hover:text-primary/90"
+            >
+              {t('homePages.adoptionPolicies.sections.06.ownershipLink')}
+            </a>
+            {t('homePages.adoptionPolicies.sections.06.ownership2After')}
+          </p>
+        </>
+      ),
+    },
+    {
+      number: '07',
+      title: t('homePages.adoptionPolicies.sections.07.title'),
+      summary: t('homePages.adoptionPolicies.sections.07.summary'),
+      content: (
+        <>
+          <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
+            {t('homePages.adoptionPolicies.sections.07.rehomeTitle')}
+          </h3>
+          <p className="mb-3">
+            {t('homePages.adoptionPolicies.sections.07.rehomeText')}
+          </p>
+          <h3 className="font-semibold text-gray-800 dark:text-dark-text mb-2">
+            {t('homePages.adoptionPolicies.sections.07.returnsTitle')}
           </h3>
           <p>
-            Mice originating from Mousery Morningstar may always be returned
-            to the mousery. Please contact me to arrange their return.
+            {t('homePages.adoptionPolicies.sections.07.returnsText')}
           </p>
         </>
       ),
     },
     {
       number: '08',
-      title: 'Non-compliance',
-      summary:
-        'The adoption requirements and agreed terms are in place to protect the welfare of the mice and maintain responsible placement. Failure to comply may affect future access to the mousery.',
+      title: t('homePages.adoptionPolicies.sections.08.title'),
+      summary: t('homePages.adoptionPolicies.sections.08.summary'),
       content: (
         <>
           <p>
-            If the adopter does not meet the requirements or terms agreed to
-            in this policy, the mousery reserves the right to refuse future
-            reservations or sales. The mousery also reserves the right to
-            decline further advice or support in cases of non-compliance.
+            {t('homePages.adoptionPolicies.sections.08.text')}
           </p>
         </>
       ),
