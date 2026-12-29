@@ -5735,7 +5735,7 @@ manualNoteWarning: 'This manual record does {{not}} replace {{litterManagement}}
             readMore: 'Read more',
             info_aboutProgram: 'About My Program / Breeding Goals',
             info_adoptionRules: 'Adoption / Rehoming Rules',
-            info_careRequirements: 'House / Care Requirements for Adopters',
+            info_careRequirements: 'House / Care Requirements for eigenaars',
             info_enclosureCare: 'Enclosure / Enclosure Care Requirements',
             info_healthGuarantee: 'Health Guarantee',
             info_waitlistInfo: 'Waitlist and Booking Info',
@@ -6893,13 +6893,13 @@ lineageAnimalsQueued_other: '{{count}} queued',
         adoptionPolicies: {
             title: 'Adoption policies',
             subtitle: 'Conditions for adopting a mouse from our mousery.',
-            minAge: 'Minimum adopter age: 16 years (or with parental consent)',
+            minAge: 'Minimum eigenaar age: 16 years (or with parental consent)',
             housing: 'Suitable housing must be in place for adoption',
             agreement: 'Sign the adoption agreement',
             followUp: 'Follow-up checks after adoption are possible',
             sections: {
                 '01': {
-                    title: 'Adopter Responsibilities & Care Requirements',
+                    title: 'eigenaar Responsibilities & Care Requirements',
                     summary: 'Adopting mice comes with an ongoing responsibility to provide appropriate housing, care and a safe, suitable home throughout their lives. Please familiarise yourself with the care and introduction requirements before reserving.',
                     housingTitle: 'Housing, feeding & daily care',
                     housingBefore: 'By reserving or purchasing mice from Mousery Morningstar, you agree to provide suitable housing, nutrition, enrichment and daily care in accordance with the ',
@@ -6916,7 +6916,7 @@ lineageAnimalsQueued_other: '{{count}} queued',
                     title: 'Health Guarantee',
                     summary: 'Each mouse has an individual six-month health guarantee. The guarantee applies to a qualifying death caused by a congenital defect and provides a replacement mouse for that particular loss.',
                     guaranteeTitle: 'Six-month guarantee per mouse',
-                    guaranteeText: 'Each mouse adopted from Mousery Morningstar has its own six-month health guarantee, starting on the date of collection. If a mouse passes away within this period as a result of a congenital defect, the adopter is entitled to choose one replacement mouse free of charge for that particular mouse.',
+                    guaranteeText: 'Each mouse adopted from Mousery Morningstar has its own six-month health guarantee, starting on the date of collection. If a mouse passes away within this period as a result of a congenital defect, the eigenaar is entitled to choose one replacement mouse free of charge for that particular mouse.',
                     conditionsTitle: 'Conditions of the guarantee',
                     conditionsText: 'After the mice have been handed over, a guarantee claim can only be considered where there is demonstrable evidence that the cause of death was a defect originating from the mousery or a genetic predisposition.',
                     checkingTitle: 'Checking your mice at collection',
@@ -6986,7 +6986,7 @@ lineageAnimalsQueued_other: '{{count}} queued',
                 '08': {
                     title: 'Non-compliance',
                     summary: 'The adoption requirements and agreed terms are in place to protect the welfare of the mice and maintain responsible placement. Failure to comply may affect future access to the mousery.',
-                    text: 'If the adopter does not meet the requirements or terms agreed to in this policy, the mousery reserves the right to refuse future reservations or sales. The mousery also reserves the right to decline further advice or support in cases of non-compliance.'
+                    text: 'If the eigenaar does not meet the requirements or terms agreed to in this policy, the mousery reserves the right to refuse future reservations or sales. The mousery also reserves the right to decline further advice or support in cases of non-compliance.'
                 }
             }
         },
@@ -7053,8 +7053,164 @@ lineageAnimalsQueued_other: '{{count}} queued',
         adoptionProcess: {
             sex: 'Sex',
             health: 'Health',
-            physicalCondition: 'Physical condition'
-        },
+            physicalCondition: 'Physical condition',
+            title: 'Adoption Process',
+            subtitle: 'Interested in adopting mice from Mousery Morningstar? Here is a step-by-step guide to what you can expect, from your first enquiry to welcoming your new companions home.',
+            showLess: 'Show less',
+            readMore: 'Read more',
+            '01': {
+                title: 'Getting Started',
+                summary:
+                  'Considering adopting mice from Mousery Morningstar? Before getting in touch, please take a moment to read our Adoption Policy and familiarise yourself with our housing, care and adoption requirements.',
+                beforeEnquiry: 'Before enquiring',
+                beforeEnquiryText:
+                  'Please read the Adoption Policy carefully before contacting me. It contains important information about my adoption requirements, housing standards and the responsibilities involved in keeping fancy mice.',
+                housingRequirements:
+                  'Make sure you understand the housing requirements, including appropriate enclosure sizes, social housing arrangements and the ongoing costs of keeping mice.',
+                longTermCommitment:
+                  'Adopting animals is a long-term commitment. Please take the time to consider whether you can provide them with a suitable and permanent home.',
+                readAdoptionPolicy: 'Read the Adoption Policy'
+            },
+            '02': {
+                title: 'Finding Your Mice',
+                summary:
+                  'Browse our available mice and find the little ones that capture your heart. Our standard adoption process is based on photographs, allowing you to choose your mice from the comfort of your home.',
+                choosingYourMice: 'Choosing your mice',
+                choosingMiceText:
+                  'Available mice are presented through photographs, and you can choose the individual mice you are interested in based on their pictures. This is the standard way I handle adoptions.',
+                moreAboutMouse:
+                  'If you would like to know more about a particular mouse, you are welcome to ask about their personality, temperament and individual characteristics. I am happy to share what I have observed about them.',
+                preferMeetInPerson: 'Would you prefer to meet the mice in person?',
+                inPersonNotStandard:
+                  'In-person selection is not part of my standard adoption process. Visits for this purpose are considered individually and depend on my availability, current bookings, schedule and personal circumstances. Please contact me beforehand to enquire about the possibility.',
+                getInTouch: 'Get in touch'
+            },
+            '03': {
+                title: 'Reservation',
+                summary:
+                  "Once you've chosen your mice, we'll discuss the details and confirm whether the reservation can go ahead. A reservation is only secured once the required deposit has been received.",
+                securingYourReservation: 'Securing your reservation',
+                depositRequired:
+                  "Once we've mutually agreed on the reservation, a deposit of 50% of the total adoption fee is required.",
+                depositMustPayBefore: 'The deposit must be paid within ',
+                depositMustPayStrong: '48 hours',
+                depositMustPayAfter: ' of reservation approval.',
+                depositReceived: 'Your reservation is only secured once the deposit has been received.',
+                depositNonRefundable:
+                  'The deposit is non-refundable if you decide not to proceed with the adoption.',
+                planningCollection: 'Planning collection',
+                offspringAge:
+                  'My offspring can normally move to their new homes from six weeks of age, with exceptions where needed.',
+                collectionDateOlderBefore:
+                  'For mice that are already six weeks or older, an agreed collection date must be arranged within ',
+                collectionDateOlderStrong: '14 days',
+                collectionDateOlderAfter: ' of securing the reservation.',
+                collectionDateYounger:
+                  'For younger mice, this 14-day period starts on the date they reach six weeks of age.',
+                actualCollectionDate:
+                  'The actual collection date may be later than this 14-day period.',
+                petFairException:
+                  'This appointment requirement does not apply to collections arranged at a pet fair.',
+                socialHousingArrangements: 'Social-housing arrangements',
+                femalesTogether:
+                  'Females are normally only placed together with other mice, or when there are already mice present in their new home. Mice are highly social animals and should not be kept alone.',
+                malesSolitary:
+                  'Males are placed exclusively for solitary housing. Keeping males together is not recommended and is not permitted under my Adoption Policy.',
+                depositExpiry:
+                  'If the deposit is not received within 48 hours, or no collection date has been arranged within the applicable 14-day period, the reservation automatically expires without further notice.',
+                readFullPolicy: 'Read the full Adoption Policy'
+            },
+            '04': {
+                title: 'Preparing for Arrival',
+                summary:
+                  'Before collection day, make sure your home and transportation arrangements are ready. A suitable environment, safe transport and proper preparation for introductions will help your new mice make a comfortable transition.',
+                preparingAtHome: 'Preparing at home',
+                preparedEnclosure:
+                  'Have a suitable, fully prepared enclosure ready before collection.',
+                supplies:
+                  'Make sure you have all the necessary supplies and equipment.',
+                introduceExisting:
+                  'If you already keep mice, consider how and when you intend to introduce your new mice to your existing group.',
+                introductionProcess:
+                  'Familiarise yourself with the proper introduction process beforehand. You can find more information on our dedicated Introducing Mice page.',
+                importantIntroducingMice: 'Important: introducing mice',
+                introductionText1:
+                  'New mice must never simply be placed directly into an existing group\'s enclosure. Introductions must always be carried out carefully and appropriately. Putting unfamiliar mice together without a proper introduction can result in serious injuries or even fatal fights.',
+                introduceSeparately:
+                  'You may choose to house your new mice separately at first and introduce them to your existing group later, on your own terms. Just make sure you understand the proper introduction process before attempting it.',
+                learnAboutIntroducingMice: 'Learn about introducing mice',
+                suitableCarrier: 'A suitable transportation carrier',
+                bringCarrier:
+                  'Bring a proper, secure transportation carrier suitable for mice.',
+                cardboardNotAccepted:
+                  'Cardboard boxes and makeshift containers are not accepted. Mice can chew through them and escape.',
+                carrierVentilation:
+                  'The carrier must provide adequate ventilation and prevent the mice from escaping during transport.',
+                protectionAgainstWeather: 'Protection against the weather',
+                colderWeather:
+                  'During colder weather, bring a blanket or similar covering to help protect the carrier against cold temperatures and wind.',
+                warmerWeather:
+                  'During warmer weather, bring suitable cooling supplies to help prevent overheating.',
+                considerTemperature:
+                  'Always consider the temperature throughout the journey, not just when leaving home.'
+            },
+            '05': {
+                title: 'Collection Day',
+                summary:
+                  'Collection day has arrived! We will complete the handover together, giving you the opportunity to check your new mice before they begin their journey to their new home.',
+                checkingYourMice: 'Checking your mice',
+                checkResponsibility:
+                  'At collection, it is your responsibility to assess each mouse yourself and confirm that you are happy with their:',
+                checkEverything:
+                  'Please check everything carefully before accepting the animals. If something is unclear or you are not satisfied with an animal, discuss this with me before the handover is completed. In case of doubt or non-acceptance, the adoption agreement is terminated.',
+                completingTheAdoption: 'Completing the adoption',
+                remainingFee:
+                  'Any remaining adoption fee must be settled at collection.',
+                paymentOptions:
+                  'Payment can be made in cash or through iDEAL.',
+                pedigreesAvailable:
+                  'Pedigrees can be provided upon request.',
+                takingYourMiceHome: 'Taking your mice home',
+                bringYourCarrier:
+                  'Please bring your own suitable, secure and well-ventilated transportation carrier.',
+                weatherProtection:
+                  'Make sure you have appropriate protection against the weather, whether that means insulation against cold or suitable cooling provisions during warmer weather. Your mice should be transported as safely and comfortably as possible.',
+                conditionsApply:
+                  'Once the animals have been handed over, the conditions of the Adoption Policy and applicable health guarantee apply.',
+                readAdoptionPolicy: 'Read the Adoption Policy'
+            },
+            '06': {
+                title: 'Settling In',
+                summary:
+                  'Your new companions are finally home! Give them time to adjust to their new surroundings, settle into their enclosure and become familiar with their new environment at their own pace.',
+                giveThemTimeToSettle: 'Give them time to settle',
+                settle1:
+                  'Allow your mice some peace and quiet after their journey.',
+                settle2:
+                  'Give them time to explore their new enclosure without too much disturbance.',
+                settle3:
+                  'Avoid overwhelming them with handling or too many new experiences straight away.',
+                keepAnEyeOnWellbeing: 'Keep an eye on their wellbeing',
+                observe1:
+                  'Observe their eating, drinking, activity and general behaviour.',
+                observe2:
+                  'Make sure they are adjusting comfortably to their new environment.',
+                observe3:
+                  'If you notice anything unusual or concerning, you are welcome to contact me with questions.',
+                noteAboutVeterinaryCare: 'A note about veterinary care',
+                notAVet:
+                  'Please remember that I am not a veterinarian. If you have any concerns about your mice\'s health, or are in any doubt, consult a qualified veterinarian. Do not delay veterinary care while waiting for a response from me.',
+                introductionsToExistingMice: 'Introductions to existing mice',
+                introductionReminder1:
+                  'If you have chosen to introduce your new mice to an existing group, make sure you follow a proper introduction process. Never place unfamiliar mice directly into an established group\'s enclosure.',
+                readAboutIntroducingMice: 'Read about introducing mice',
+                keepInTouch: 'Keep in touch!',
+                keepInTouch1:
+                  'Although your mice have found their new home, I would love to hear how they are doing! Updates, photos and little stories about their lives are always very welcome. Seeing them grow, develop and become part of your family is one of the most rewarding parts of breeding for me.',
+                keepInTouch2:
+                  'Your updates also help me follow the development of my lines, learn from my breeding decisions and continuously improve the health, temperament and quality of future generations. Sharing updates is entirely voluntary, of course, but please know that every little update is genuinely appreciated!',
+                readAdoptionPolicy2: 'Read the Adoption Policy'
+            },
         logoAlt: 'Mousery Morningstar Logo'
     },
     financesGuide: {
@@ -7275,5 +7431,6 @@ lineageAnimalsQueued_other: '{{count}} queued',
             "publicPages": {
                     "enlargedView": "Enlarged view"
             }
+    },
     },
 };

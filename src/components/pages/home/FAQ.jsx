@@ -253,7 +253,7 @@ export default function FAQ() {
             Each mouse adopted from Mousery Morningstar has its own six-month
             health guarantee, starting on the date of collection. If a mouse
             passes away within this period as a result of a congenital defect,
-            the adopter is entitled to choose one replacement mouse free of
+            the eigenaar is entitled to choose one replacement mouse free of
             charge for that particular mouse.
           </p>
           <p>
