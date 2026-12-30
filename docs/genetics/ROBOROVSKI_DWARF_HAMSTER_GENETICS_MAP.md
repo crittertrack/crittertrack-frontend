@@ -1,8 +1,10 @@
 # Roborovski Dwarf Hamster (Phodopus roborovskii) Genetics - Research Notes
 
-> Status: RESEARCH ONLY. Not yet wired into code. Roborovski genetics are young
-> and sources disagree (see "Conflicts"). Decisions needed before building
-> `src/data/roborovskiDwarfHamsterPhenotypeRules.js`.
+> Status: BUILT in `src/data/roborovskiDwarfHamsterPhenotypeRules.js`. Roborovski genetics are
+> young and sources disagree (see "Conflicts"), so results that depend on an unconfirmed gene
+> carry a note in the app.
+>
+> Choices made in the code: blue = `d/d`, cinnamon = `b/b`, Wf/Wf lethal, Ds/Ds treated as lethal.
 
 Locus key convention (same as the other hamster maps): locus key = lowercase
 mutant symbol; genotype notation = `Allele1/Allele2`.
@@ -32,7 +34,7 @@ white spot over each eye ("eyebrows") and around the whiskers, black eyes. No ee
 | Chocolate | a/a b/b | Kraeh 2020 |
 | Cinnamon + any spotting | keeps red eyes | Braak, de Vries |
 
-## Conflicts between sources (need a decision)
+## Conflicts between sources
 
 1. **What blue is.** Kraeh (DE): non-agouti `a/a`. Russian breeder table (SZS): dilution `d/d`.
    Braak (NL, dwerghamster.nl) and Doric (UK): probably an umbrous-type or modifier-like

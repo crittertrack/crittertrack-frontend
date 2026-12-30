@@ -483,7 +483,7 @@ const LittersOverviewPage = ({
                     const timeout = setTimeout(() => coiController.abort(), 15000);
                     try {
                         const coiResponse = await apiClient.get('/animals/inbreeding/pairing', {
-                            params: { sireId: litter.sireId_public, damId: litter.damId_public, generations: 20 },
+                            params: { sireId: litter.sireId_public, damId: litter.damId_public },
                             signal: coiController.signal,
                         });
                         const coi = coiResponse.data.inbreedingCoefficient ?? 0;

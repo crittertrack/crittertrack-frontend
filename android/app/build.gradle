@@ -49,15 +49,6 @@ android {
     }
 }
 
-tasks.register('excludeSideloadApkFromAndroidAssets') {
-    doLast {
-        delete file("$projectDir/src/main/assets/public/downloads/CritterTrack.apk")
-    }
-}
-tasks.named('preBuild').configure {
-    dependsOn tasks.named('excludeSideloadApkFromAndroidAssets')
-}
-
 repositories {
     google()
     mavenCentral()

@@ -1,8 +1,11 @@
 # Chinese Hamster (Cricetulus griseus) Genetics - Research Notes
 
-> Status: RESEARCH ONLY. Not yet wired into code. Chinese hamster genetics are
+> Status: BUILT in `src/data/chineseDwarfHamsterPhenotypeRules.js`. Chinese hamster genetics are
 > sparse and several genes are debated (see "Conflicts").
-> Would be built as `src/data/chineseHamsterPhenotypeRules.js`.
+>
+> Choices made in the code: only Sapphire (`d`) and Dominant Spot (`ds`) are modelled, with
+> Ds/Ds = Black Eyed White. Piebald and Striped are left out because sources disagree on
+> whether they are separate genes.
 
 Locus key convention (same as the other hamster maps): locus key = lowercase
 mutant symbol; genotype notation = `Allele1/Allele2`.
@@ -22,7 +25,7 @@ Wild type: agouti - brownish-grey back with a black dorsal stripe, white belly, 
 
 Only three colours are widely accepted: Agouti, Dominant Spot and BEW (plus Sapphire from 2019).
 
-## Conflicts between sources (need a decision)
+## Conflicts between sources
 
 1. **Ds/Ds**: shown as BEW by most sources, but described as lethal without a modifier by one breeder.
    Norwegian site notes the genotype is "disputed".

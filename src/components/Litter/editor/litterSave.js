@@ -135,7 +135,7 @@ export const createLitter = async (form, ctx) => {
     }
 
     // COI in the background; never blocks or fails the save.
-    apiClient.get('/animals/inbreeding/pairing', { params: { sireId: form.sireId_public, damId: form.damId_public, generations: 20 } })
+    apiClient.get('/animals/inbreeding/pairing', { params: { sireId: form.sireId_public, damId: form.damId_public } })
         .then(r => (r.data.inbreedingCoefficient != null
             ? apiClient.put(`/litters/${litterId}`, { inbreedingCoefficient: r.data.inbreedingCoefficient })
             : null))
@@ -151,7 +151,7 @@ export const createLitter = async (form, ctx) => {
         breederId: userProfile?.id_public,
     });
     const created = bodies.length ? await createOffspringAnimals(bodies) : { ids: [], failed: 0 };
-    created.ids.forEach(id => apiClient.get(`/animals/${id}/inbreeding`, { params: { generations: 20 } }).catch(() => {}));
+    created.ids.forEach(id => apiClient.get(`/animals/${id}/inbreeding`).catch(() => {}));
 
     const allIds = [...created.ids, ...(form.linkedOffspringIds || [])];
     if (allIds.length) {

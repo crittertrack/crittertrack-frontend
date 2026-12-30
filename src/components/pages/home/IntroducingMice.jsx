@@ -108,7 +108,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '06', title: t('homePages.introducingMice.stages.06.title'), image: '/images/introducing-mice-step-5.jpg', imageAlt: t('homePages.introducingMice.stages.06.imageAlt'),
+      number: '06', title: t('homePages.introducingMice.stages.06.title'),
       summary: t('homePages.introducingMice.stages.06.summary'),
       content: <>
         <p className="mb-4">{t('homePages.introducingMice.stages.06.move')}</p>
@@ -120,7 +120,7 @@ export default function IntroducingMice() {
       </>,
     },
     {
-      number: '07', title: t('homePages.introducingMice.stages.07.title'), image: '/images/introducing-mice-aftercare.jpg', imageAlt: t('homePages.introducingMice.stages.07.imageAlt'),
+      number: '07', title: t('homePages.introducingMice.stages.07.title'),
       summary: t('homePages.introducingMice.stages.07.summary'),
       content: <>
         <p className="mb-4">{t('homePages.introducingMice.stages.07.complete')}</p>
@@ -158,10 +158,10 @@ export default function IntroducingMice() {
               const imageFirst = index % 2 === 0;
               return (
                 <section key={stage.number} className="overflow-hidden rounded-2xl border border-pink-100 dark:border-gray-700 bg-white dark:bg-dark-card-bg shadow-sm">
-                  <div className={`grid grid-cols-1 md:grid-cols-2 ${imageFirst ? '' : 'md:[&>*:first-child]:order-2'}`}>
-                    <div className="relative min-h-[220px] sm:min-h-[260px]">
+                  <div className={`grid grid-cols-1 ${stage.image ? 'md:grid-cols-2' : ''} ${imageFirst || !stage.image ? '' : 'md:[&>*:first-child]:order-2'}`}>
+                    {stage.image && <div className="relative min-h-[220px] sm:min-h-[260px]">
                       <img src={stage.image} alt={stage.imageAlt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                    </div>
+                    </div>}
                     <div className="p-5 sm:p-6 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center gap-3 mb-2">

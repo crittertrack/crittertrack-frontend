@@ -1,4 +1,3 @@
-import ANDROID_APK_URL from '../../utils/appDownloads';
 
 export const MORE_PAGES_LESSONS = [
   {
@@ -36,32 +35,17 @@ export const MORE_PAGES_LESSONS = [
   {
     id: 'install-the-app',
     title: 'Installing the Android App',
-    description: 'Getting CritterTrack on your phone - from the Play Store, or from a direct APK file.',
+    description: 'Getting CritterTrack on your phone from the Play Store.',
     steps: [
       {
         stepNumber: 1,
-        title: 'From the Play Store (recommended)',
-        content: 'Sign in to crittertrack.net on your phone\'s browser and tap the "Get it on Google Play" button on the login screen. Play Store installs and updates the app for you automatically, so this is the easiest route and keeps you on the newest version.',
+        title: 'From the Play Store',
+        content: 'Sign in to crittertrack.net on your phone\'s browser and tap the "Get it on Google Play" button on the login screen. Play Store installs and updates the app for you automatically, so you always have the newest version.',
       },
       {
         stepNumber: 2,
-        title: 'From a direct APK file',
-        content: 'If you\'d rather not use the Play Store, download the signed APK directly from this guide\'s URL/file and install it on your device. Only the .apk linked directly here is safe • do not download APKs from third-party offers, mirror sites, or unofficial websites. It\'s the same app with the same features and the same account; it just skips the store. Choose this if the Play Store isn\'t available in your country, or if you prefer to sideload. Updates for a sideloaded app are manual, so return here to download and install a newer APK when one is published.',
-        link: {
-          label: 'Download the Android APK',
-          url: ANDROID_APK_URL,
-          download: true,
-        },
-      },
-      {
-        stepNumber: 3,
-        title: 'Allowing installs from your browser',
-        content: 'Android blocks app installs from outside the Play Store by default, so your browser will ask you to allow it. When the download starts, tap the notification or the prompt to open Settings, and turn on "Allow from this source" for the browser you\'re using (Chrome is usually the one that asks). Turn the permission back off afterwards if you prefer - it only affects future installs, not the app you already have.',
-      },
-      {
-        stepNumber: 4,
-        title: 'Before you install an update',
-        content: 'Android requires the new version to have a higher version number than what\'s already installed, so you can\'t install an older build over a newer one. You also can\'t install the regular app over an existing Play Store install of the same app unless it\'s signed with the same key - if you switch between Play Store and APK versions, uninstall the old one first. Your data lives in your account, not on the phone, so uninstalling never loses your animals; just sign back in afterwards.',
+        title: 'If you installed the app from a file',
+        content: 'CritterTrack used to offer the app as a separate download (an APK file). That version is no longer updated. Uninstall it and install the app from the Play Store. Your data is saved in your account, not on your phone, so you won\'t lose anything; just sign in again afterwards.',
       },
     ],
   },

@@ -207,6 +207,10 @@ export const SERVER_MESSAGES = {
         'Te veel mislukte pogingen. Vraag een nieuwe code aan.',
         'Trop de tentatives échouées. Demandez un nouveau code.',
     ],
+    'Too many attempts. Please wait a while and try again': [
+        'Te veel pogingen. Wacht even en probeer het later opnieuw.',
+        'Trop de tentatives. Patientez un peu puis réessayez.',
+    ],
     'Too many attempts. Code blocked': [
         'Te veel pogingen. De code is geblokkeerd.',
         'Trop de tentatives. Le code est bloqué.',
@@ -334,6 +338,18 @@ export const SERVER_MESSAGES = {
     'Name and category are required': [
         'Vul een naam en een categorie in.',
         'Saisissez un nom et une catégorie.',
+    ],
+    'One of these animals has a pending transfer request. Withdraw it before merging': [
+        'Voor een van deze dieren staat nog een overdrachtsverzoek open. Trek dat eerst in voordat je ze samenvoegt.',
+        'Une demande de transfert est en attente pour l’un de ces animaux. Retirez-la avant de les fusionner.',
+    ],
+    'This animal was transferred to you by someone else and cannot be removed by merging. Keep this one instead': [
+        'Dit dier is door iemand anders aan je overgedragen en kan niet door samenvoegen worden verwijderd. Houd juist dit dier.',
+        'Cet animal vous a été transféré par une autre personne et ne peut pas être supprimé par fusion. Conservez plutôt celui-ci.',
+    ],
+    'These animals are recorded as parent and offspring, so they cannot be merged': [
+        'Deze dieren staan geregistreerd als ouder en nakomeling en kunnen daarom niet worden samengevoegd.',
+        'Ces animaux sont enregistrés comme parent et petit ; ils ne peuvent donc pas être fusionnés.',
     ],
     'This animal has a pending transfer request. Withdraw it before deleting': [
         'Voor dit dier staat nog een overdrachtsverzoek open. Trek dat eerst in voordat je het dier verwijdert.',

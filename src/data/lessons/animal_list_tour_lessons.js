@@ -274,7 +274,7 @@ export const ANIMAL_LIST_TOUR_LESSONS = [
       {
         stepNumber: 4,
         title: 'Merge vs. Dismiss',
-        content: '"Merge" keeps one animal and permanently deletes the other, re-pointing all its litters, offspring links, logs, and transactions onto the one you kept - this can\'t be undone, so double-check which one you\'re keeping. "Dismiss" instead just marks the pair as "not a duplicate" so it stops showing up here, without changing either animal.',
+        content: '"Merge" keeps one animal and permanently deletes the other. Everything only the deleted record had (such as weights, photos and health records) is added to the one you keep, along with its litters, offspring, logs and transactions. Where the two differ, the kept value stays and the other is noted in the timeline. This can\'t be undone, so double-check which one you\'re keeping. "Dismiss" instead just marks the pair as "not a duplicate" so it stops showing up here, without changing either animal.',
       },
       {
         stepNumber: 5,

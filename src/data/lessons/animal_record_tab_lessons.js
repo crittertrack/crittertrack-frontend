@@ -422,7 +422,7 @@ export const ANIMAL_RECORD_TAB_LESSONS = [
       {
         stepNumber: 3,
         title: 'How the values are calculated',
-        content: 'COI is calculated from shared ancestors in the pedigree, plus how many common ancestors it was calculated from. AVK averages the kinship between this animal and every animal in its reference population - the owner\'s living, non-archived, same-species animals. Neither uses DNA test results; both are pedigree-based estimates.',
+        content: 'COI is calculated over the whole recorded pedigree, including the inbreeding of the ancestors themselves. Every relationship counts once, so grandparents of a full brother and sister only add to it when they are related through another route. You also see how many common ancestors contribute. AVK averages the kinship between this animal and every animal in its reference population - the owner\'s living, non-archived, same-species animals. Neither uses DNA test results; both are pedigree-based estimates.',
       },
     ],
     nextSteps: [

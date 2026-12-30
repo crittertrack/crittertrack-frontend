@@ -5,7 +5,7 @@
 > ToS note in the prior conversation). The 3 previously-flagged open
 > questions (Vanilla super name, Champagne lethality, Cinnamon/Black Pastel
 > naming) were confirmed by the user on 2026-08-27 — see resolved decisions
-> below. Now being wired into `src/data/ballPythonPhenotypeRules.js`.
+> below. BUILT in `src/data/ballPythonPhenotypeRules.js`.
 
 Locus key convention (matches Fancy Rat / Syrian Hamster / Campbells /
 Russian Dwarf in this repo): **locus key = the lowercase mutant symbol**,
@@ -1424,19 +1424,3 @@ the main locus table above and the `lmb` locus.)
 3. ✅ Cinnamon × Black Pastel = **true multi-allelic locus** — combined
    heterozygote is a distinct "Cinnamon Black Pastel" compound name, never
    collapsed into Super Cinnamon or Super Black Pastel.
-
-## Still open questions
-
-1. Is the v1 core gene list (20 genes) the right starting scope, or should
-   any of these be dropped/swapped/added before building the rule engine?
-5. Stacking order for the final concatenated phenotype name (step 6 above)
-   is arbitrary/my own choice — should it follow a different convention
-   (e.g. alphabetical, or "most visually dominant trait first")?
-6. Should recognized "designer" combo aliases (Bumblebee = Pastel + Spider,
-   Killer Bee = Super Pastel + Spider, Pastave = Pastel + Lesser/Mojave/etc.
-   BEL-complex member, etc.) be added as a later cosmetic alias layer, and if
-   so, which ones are worth prioritizing?
-7. Confirm species string to use in code: `'Ball Python'` (already exists in
-   `DEFAULT_SPECIES_OPTIONS`? — currently it does NOT; it only exists in
-   `speciesFieldTemplates.js`'s category map and `PublicProfileView.jsx`'s
-   display-name map, not in the genetics Tier-1 species list yet).

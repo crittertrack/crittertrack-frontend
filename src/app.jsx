@@ -1140,21 +1140,6 @@ const App = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authToken, API_BASE_URL]);
 
-    // Listen for urgent notifications via WebSocket or server-sent events
-    useEffect(() => {
-        if (!authToken) {
-            return;
-        }
-
-        // TODO: Implement urgent notifications when backend EventSource endpoint is available
-        // EventSource doesn't support custom headers, so auth needs to be handled via query params
-        // For now, urgent notifications are disabled to prevent 401 errors
-        
-        return () => {
-            // Cleanup if needed
-        };
-    }, [authToken, userProfile, maintenanceMode, API_BASE_URL, showModalMessage, handleLogout]);
-
     // Poll for user account status changes (suspension/ban)
     useEffect(() => {
         if (!authToken) {

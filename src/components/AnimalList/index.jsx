@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { serverMessage } from '../../utils/serverMessage';
+import { animalPatchFor, litterPatchFor } from '../../utils/reproStatusUpdate';
 import { getDateLocale } from '../../utils/dateLocale';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -2295,7 +2296,7 @@ useEffect(() => {
             reproStatus: litterInfo.status,
             matingDate: litterInfo.matingDate,
             dueDate: litterInfo.dueDate,
-            birthDate: litterInfo.birthDate,
+            litterBirthDate: litterInfo.birthDate, // separate, so the animal keeps its own birthDate
             weaningDate: litterInfo.weaningDate,
             _litterId: litterInfo._litterId,
         };
@@ -4112,7 +4113,7 @@ useEffect(() => {
     const ReproductiveAnimalBar = ({ animal, onViewAnimal, onTransfer, handleReproStatusUpdate }) => {
         const matingDate = animal.matingDate ? formatDateShort(animal.matingDate) : t('animalList.notAvailable');
         const dueDate = animal.dueDate ? formatDateShort(animal.dueDate) : t('animalList.notAvailable');
-        const birthDate = animal.birthDate ? formatDateShort(animal.birthDate) : t('animalList.notAvailable');
+        const birthDate = animal.litterBirthDate ? formatDateShort(animal.litterBirthDate) : t('animalList.notAvailable');
         const weaningDate = animal.weaningDate ? formatDateShort(animal.weaningDate) : t('animalList.notAvailable');
 
         let dueOrBornDate = t('animalList.notAvailable');
@@ -4262,18 +4263,8 @@ useEffect(() => {
   )}
 
   {/* Nursing / Weaning Actions */}
-  {animal.isNursing &&
-    animal.gender !== 'Male' &&
-    (() => {
-      const litterBirthDate = animal.litterBirthDate; // TODO: Get from actual litter data source
-const daysSinceBirth = litterBirthDate 
-    ? Math.floor((new Date() - new Date(litterBirthDate)) / (1000 * 60 * 60 * 24)) 
-    : 0;
-const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSinceBirth <= 90 && !animal.weaningDate;
-
-      return (
+  {animal.isNursing && animal.gender !== 'Male' && (
         <>
-          {showWeanedButton && (
             <button
               onClick={(e) =>
                 handleReproStatusUpdate(e, animal, {
@@ -4286,7 +4277,6 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             >
               <Check size={12} /> {t('reproduction.markWeaned')}
             </button>
-          )}
 
           <button
             onClick={(e) =>
@@ -4303,8 +4293,7 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             <X size={12} />
           </button>
         </>
-      );
-    })()}
+    )}
 
   {/* Weaned Status */}
   {!animal.isNursing &&
@@ -5031,22 +5020,11 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
 
         const handleReproStatusUpdate = (e, animal, patch) => {
             e.stopPropagation();
+            const animalPatch = animalPatchFor(patch);
+            const litterPatch = litterPatchFor(animal, patch);
             // Optimistic update
-            setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, ...patch } : a));
-            window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, ...patch } }));
-            let litterPatch = null;
-            const _skipLitterSync = animal.gender === 'Male';
-            if (!_skipLitterSync && animal.isPlannedMating && patch.isPlannedMating === false && !patch.isInMating) {
-                litterPatch = { isPlanned: false };
-            } else if (!_skipLitterSync && animal.isPlannedMating && patch.isInMating) {
-                litterPatch = { isPlanned: false, matingDate: patch.matingDate };
-            } else if (!_skipLitterSync && animal.isInMating && patch.isPregnant) {
-                litterPatch = { pregnancyDate: patch.pregnancyDate };
-            } else if (!_skipLitterSync && animal.isPregnant && patch.isNursing) {
-                litterPatch = { birthDate: patch.birthDate };
-            } else if (!_skipLitterSync && animal.isNursing && patch.isNursing === false) {
-                litterPatch = { weaningDate: patch.weaningDate };
-            }
+            setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, ...animalPatch } : a));
+            window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, ...animalPatch } }));
 
             if (litterPatch && animal._litterId) {
                 apiClient.put(`/litters/${animal._litterId}`, litterPatch)
@@ -5055,8 +5033,8 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
             }
 
             // The animal update is always performed
-            apiClient.put(`/animals/${animal.id_public}`, patch)
-                .catch(err => { console.error('Repro status update failed:', err); setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, ...Object.fromEntries(Object.keys(patch).map(k => [k, animal[k]])) } : a)); });
+            apiClient.put(`/animals/${animal.id_public}`, animalPatch)
+                .catch(err => { console.error('Repro status update failed:', err); setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, ...Object.fromEntries(Object.keys(animalPatch).map(k => [k, animal[k]])) } : a)); });
         };
 
         return (

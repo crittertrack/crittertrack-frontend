@@ -119,9 +119,8 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
     setCoiResult(null);
     try {
       const response = await apiClient.get(`/animals/inbreeding/pairing`, {
-        params: { sireId: sire.id_public, damId: dam.id_public, generations: 50, includeAncestors: true }
+        params: { sireId: sire.id_public, damId: dam.id_public }
       });
-      console.log('COI API Response:', JSON.stringify(response.data, null, 2)); // For debugging
       const rawResult = response.data;
       const normalizedResult = {
         ...rawResult,

@@ -467,8 +467,8 @@ export default {
     "COI zegt iets over de inteelt van het dier ZELF: de kans dat twee allelen op een locus identiek zijn door een gemeenschappelijke voorouder. AVK zegt hoe verwant het dier gemiddeld is aan de rest van de populatie, dus hoe vaak zijn afstamming bij andere dieren voorkomt. Een dier kan een lage COI maar een hoge AVK hebben als zijn voorouders veel zijn ingezet, of een hoge COI en een lage AVK als zijn naaste familie zeldzaam is. Zijn beide ouders gekoppeld, dan staan beide waarden naast elkaar op het Dashboard.",
   "How the values are calculated":
     "Hoe de waarden worden berekend",
-  "COI is calculated from shared ancestors in the pedigree, plus how many common ancestors it was calculated from. AVK averages the kinship between this animal and every animal in its reference population - the owner's living, non-archived, same-species animals. Neither uses DNA test results; both are pedigree-based estimates.":
-    "COI wordt berekend uit de gemeenschappelijke voorouders in de stamboom; je ziet ook uit hoeveel dat er zijn. AVK is het gemiddelde van de verwantschap tussen dit dier en elk dier in de vergelijkingspopulatie: de levende, niet-gearchiveerde dieren van dezelfde soort van de eigenaar. Geen van beide gebruikt DNA-uitslagen; het zijn schattingen op basis van de stamboom.",
+  "COI is calculated over the whole recorded pedigree, including the inbreeding of the ancestors themselves. Every relationship counts once, so grandparents of a full brother and sister only add to it when they are related through another route. You also see how many common ancestors contribute. AVK averages the kinship between this animal and every animal in its reference population - the owner's living, non-archived, same-species animals. Neither uses DNA test results; both are pedigree-based estimates.":
+    "COI wordt berekend over de hele bekende stamboom, inclusief de inteelt van de voorouders zelf. Elke verwantschap telt één keer mee: de grootouders van een volle broer en zus tellen alleen mee als ze via een andere route verwant zijn. Je ziet ook hoeveel gemeenschappelijke voorouders bijdragen. AVK is het gemiddelde van de verwantschap tussen dit dier en elk dier in de vergelijkingspopulatie: de levende, niet-gearchiveerde dieren van dezelfde soort van de eigenaar. Geen van beide gebruikt DNA-uitslagen; het zijn schattingen op basis van de stamboom.",
   "Test a pairing with the COI Calculator":
     "Een combinatie testen met de COI-calculator",
   "Animal Record: Customize Tab":
@@ -705,8 +705,8 @@ export default {
     "De knop \"Duplicaten zoeken\" (vergrootglas rechtsboven) zoekt dieren die waarschijnlijk per ongeluk dubbel staan: met dezelfde of een vergelijkbare naam, dezelfde geboortedatum en soort, of dezelfde ouders. Bij elke groep staat waarom die is gevonden.",
   "Merge vs. Dismiss":
     "Samenvoegen of negeren",
-  "\"Merge\" keeps one animal and permanently deletes the other, re-pointing all its litters, offspring links, logs, and transactions onto the one you kept - this can't be undone, so double-check which one you're keeping. \"Dismiss\" instead just marks the pair as \"not a duplicate\" so it stops showing up here, without changing either animal.":
-    "Met \"Samenvoegen\" houd je één dier over en wordt het andere definitief verwijderd. Alle nesten, nakomelingen, logboeken en transacties gaan naar het dier dat je houdt. Dit kan niet ongedaan worden gemaakt, dus controleer goed welk dier je bewaart. Met \"Negeren\" markeer je het paar als \"Geen duplicaat\"; het verschijnt hier dan niet meer en er verandert niets aan de dieren.",
+  "\"Merge\" keeps one animal and permanently deletes the other. Everything only the deleted record had (such as weights, photos and health records) is added to the one you keep, along with its litters, offspring, logs and transactions. Where the two differ, the kept value stays and the other is noted in the timeline. This can't be undone, so double-check which one you're keeping. \"Dismiss\" instead just marks the pair as \"not a duplicate\" so it stops showing up here, without changing either animal.":
+    "Met \"Samenvoegen\" houd je één dier over en wordt het andere definitief verwijderd. Alles wat alleen het verwijderde dier had, zoals gewichten, foto's en gezondheidsgegevens, komt bij het dier dat je houdt, net als de nesten, nakomelingen, logboeken en transacties. Verschillen de gegevens, dan blijft de waarde van het dier dat je houdt staan en komt de andere in de tijdlijn. Dit kan niet ongedaan worden gemaakt, dus controleer goed welk dier je bewaart. Met \"Negeren\" markeer je het paar als \"Geen duplicaat\"; het verschijnt hier dan niet meer en er verandert niets aan de dieren.",
   "The Alerts dropdown":
     "Het menu voor meldingen",
   "The \"Alerts On/Off\" button (bell icon) in the dashboard row opens a checklist of categories - Feeding, Grooming/Special Care, Training, Reproduction, Medical/Quarantine, Enclosure Maintenance, Supply Restocking, and Birthdays - controlling which of these show up in the notification ticker at the very top of every page, not just this one.":
@@ -1077,26 +1077,16 @@ export default {
     "Je houdt de aparte pagina's Collecties en Verblijven, een beperkte meldingenpagina en een beperkte instellingenpagina. Deze modus past goed bij je als je dieren houdt voor je eigen administratie en stambomen, maar functies voor fokkers zoals de Marktplaats en Contacten niet nodig hebt.",
   "Installing the Android App":
     "De Android-app installeren",
-  "Getting CritterTrack on your phone - from the Play Store, or from a direct APK file.":
-    "CritterTrack op je telefoon, via de Play Store of met een los APK-bestand.",
-  "From the Play Store (recommended)":
-    "Via de Play Store (aanbevolen)",
-  "Sign in to crittertrack.net on your phone's browser and tap the \"Get it on Google Play\" button on the login screen. Play Store installs and updates the app for you automatically, so this is the easiest route and keeps you on the newest version.":
-    "Ga op je telefoon in de browser naar crittertrack.net en tik op het inlogscherm op de knop van Google Play. De Play Store installeert de app en werkt hem automatisch bij. Dit is de makkelijkste manier en zo heb je altijd de nieuwste versie.",
-  "From a direct APK file":
-    "Met een los APK-bestand",
-  "If you'd rather not use the Play Store, download the signed APK directly from this guide's URL/file and install it on your device. Only the .apk linked directly here is safe • do not download APKs from third-party offers, mirror sites, or unofficial websites. It's the same app with the same features and the same account; it just skips the store. Choose this if the Play Store isn't available in your country, or if you prefer to sideload. Updates for a sideloaded app are manual, so return here to download and install a newer APK when one is published.":
-    "Gebruik je liever geen Play Store, download dan het ondertekende APK-bestand via de link hier en installeer het op je apparaat. Alleen het .apk-bestand achter deze link is veilig; download geen APK's via andere aanbieders, mirrorsites of onofficiële websites. Het is dezelfde app met dezelfde functies en hetzelfde account. Kies hiervoor als de Play Store in jouw land niet beschikbaar is of als je zelf wilt installeren. Je moet deze versie zelf bijwerken: kom hier terug om een nieuwe APK te downloaden als die er is.",
-  "Download the Android APK":
-    "Android-APK downloaden",
-  "Allowing installs from your browser":
-    "Installeren vanuit je browser toestaan",
-  "Android blocks app installs from outside the Play Store by default, so your browser will ask you to allow it. When the download starts, tap the notification or the prompt to open Settings, and turn on \"Allow from this source\" for the browser you're using (Chrome is usually the one that asks). Turn the permission back off afterwards if you prefer - it only affects future installs, not the app you already have.":
-    "Android blokkeert standaard apps van buiten de Play Store, dus je browser vraagt om toestemming. Tik na het downloaden op de melding om de instellingen te openen en sta installaties uit deze bron toe voor de browser die je gebruikt (meestal Chrome). Daarna kun je de toestemming weer uitzetten; dat geldt alleen voor nieuwe installaties, niet voor de app die je al hebt.",
-  "Before you install an update":
-    "Voordat je een update installeert",
-  "Android requires the new version to have a higher version number than what's already installed, so you can't install an older build over a newer one. You also can't install the regular app over an existing Play Store install of the same app unless it's signed with the same key - if you switch between Play Store and APK versions, uninstall the old one first. Your data lives in your account, not on the phone, so uninstalling never loses your animals; just sign back in afterwards.":
-    "Android vraagt om een hoger versienummer dan wat al is geïnstalleerd; een oudere versie over een nieuwere installeren kan dus niet. Je kunt de APK ook niet over een Play Store-versie installeren, tenzij die met dezelfde sleutel is ondertekend. Wissel je tussen beide, verwijder dan eerst de oude app. Je gegevens staan in je account en niet op je telefoon, dus je verliest geen dieren; log daarna gewoon weer in.",
+  "Getting CritterTrack on your phone from the Play Store.":
+    "CritterTrack op je telefoon via de Play Store.",
+  "From the Play Store":
+    "Via de Play Store",
+  "Sign in to crittertrack.net on your phone's browser and tap the \"Get it on Google Play\" button on the login screen. Play Store installs and updates the app for you automatically, so you always have the newest version.":
+    "Ga op je telefoon in de browser naar crittertrack.net en tik op het inlogscherm op de knop van Google Play. De Play Store installeert de app en werkt hem automatisch bij, dus je hebt altijd de nieuwste versie.",
+  "If you installed the app from a file":
+    "Als je de app via een bestand hebt geïnstalleerd",
+  "CritterTrack used to offer the app as a separate download (an APK file). That version is no longer updated. Uninstall it and install the app from the Play Store. Your data is saved in your account, not on your phone, so you won't lose anything; just sign in again afterwards.":
+    "CritterTrack was eerder ook als los bestand (APK) te downloaden. Die versie wordt niet meer bijgewerkt. Verwijder hem en installeer de app via de Play Store. Je gegevens staan in je account en niet op je telefoon, dus je raakt niets kwijt; log daarna gewoon weer in.",
   "Contacts":
     "Contacten",
   "Keeping track of the keepers and breeders you deal with, separate from your own animal records.":

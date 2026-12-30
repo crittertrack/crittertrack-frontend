@@ -467,8 +467,8 @@ export default {
     "Le COI mesure la consanguinité PROPRE à l’animal : la probabilité que deux allèles d’un locus soient identiques parce qu’ils viennent d’un ancêtre commun. L’AVK mesure le degré moyen de parenté de l’animal avec le reste de la population, donc la fréquence de son ascendance chez les autres. Un animal peut avoir un COI bas et une AVK élevée si ses ancêtres sont très utilisés, ou un COI élevé et une AVK basse si ses proches sont rares. Les deux valeurs s’affichent côte à côte sur le Tableau de bord lorsque les deux parents sont liés.",
   "How the values are calculated":
     "Comment les valeurs sont calculées",
-  "COI is calculated from shared ancestors in the pedigree, plus how many common ancestors it was calculated from. AVK averages the kinship between this animal and every animal in its reference population - the owner's living, non-archived, same-species animals. Neither uses DNA test results; both are pedigree-based estimates.":
-    "Le COI est calculé à partir des ancêtres communs du pedigree, dont le nombre est indiqué. L’AVK est la moyenne de la parenté entre cet animal et chaque animal de sa population de référence : les animaux vivants, non archivés et de même espèce du propriétaire. Aucun des deux n’utilise de résultats ADN ; ce sont des estimations fondées sur le pedigree.",
+  "COI is calculated over the whole recorded pedigree, including the inbreeding of the ancestors themselves. Every relationship counts once, so grandparents of a full brother and sister only add to it when they are related through another route. You also see how many common ancestors contribute. AVK averages the kinship between this animal and every animal in its reference population - the owner's living, non-archived, same-species animals. Neither uses DNA test results; both are pedigree-based estimates.":
+    "Le COI est calculé sur tout le pedigree enregistré, y compris la consanguinité des ancêtres eux-mêmes. Chaque parenté compte une seule fois : les grands-parents d’un frère et d’une sœur n’y ajoutent que s’ils sont apparentés par un autre chemin. Le nombre d’ancêtres communs qui y contribuent est aussi indiqué. L’AVK est la moyenne de la parenté entre cet animal et chaque animal de sa population de référence : les animaux vivants, non archivés et de même espèce du propriétaire. Aucun des deux n’utilise de résultats ADN ; ce sont des estimations fondées sur le pedigree.",
   "Test a pairing with the COI Calculator":
     "Tester un couple avec le calculateur de COI",
   "Animal Record: Customize Tab":
@@ -705,8 +705,8 @@ export default {
     "Le bouton « Trouver les doublons » (loupe en haut à droite) cherche les doublons probables : nom identique ou proche, même date de naissance et espèce, ou mêmes parents. Chaque groupe indique la ou les raisons du signalement.",
   "Merge vs. Dismiss":
     "Fusionner ou ignorer",
-  "\"Merge\" keeps one animal and permanently deletes the other, re-pointing all its litters, offspring links, logs, and transactions onto the one you kept - this can't be undone, so double-check which one you're keeping. \"Dismiss\" instead just marks the pair as \"not a duplicate\" so it stops showing up here, without changing either animal.":
-    "« Fusionner » garde un animal et supprime définitivement l’autre ; portées, liens de descendance, journaux et transactions sont rattachés à celui que vous gardez. C’est irréversible : vérifiez bien lequel vous conservez. « Ignorer » marque simplement la paire comme « Pas un doublon » pour qu’elle n’apparaisse plus, sans modifier les animaux.",
+  "\"Merge\" keeps one animal and permanently deletes the other. Everything only the deleted record had (such as weights, photos and health records) is added to the one you keep, along with its litters, offspring, logs and transactions. Where the two differ, the kept value stays and the other is noted in the timeline. This can't be undone, so double-check which one you're keeping. \"Dismiss\" instead just marks the pair as \"not a duplicate\" so it stops showing up here, without changing either animal.":
+    "« Fusionner » garde un animal et supprime définitivement l’autre. Tout ce que seule la fiche supprimée contenait (poids, photos, données de santé…) est ajouté à celui que vous gardez, ainsi que les portées, petits, journaux et transactions. En cas de différence, la valeur conservée reste et l’autre est notée dans la chronologie. C’est irréversible : vérifiez bien lequel vous conservez. « Ignorer » marque simplement la paire comme « Pas un doublon » pour qu’elle n’apparaisse plus, sans modifier les animaux.",
   "The Alerts dropdown":
     "Le menu des alertes",
   "The \"Alerts On/Off\" button (bell icon) in the dashboard row opens a checklist of categories - Feeding, Grooming/Special Care, Training, Reproduction, Medical/Quarantine, Enclosure Maintenance, Supply Restocking, and Birthdays - controlling which of these show up in the notification ticker at the very top of every page, not just this one.":
@@ -1077,26 +1077,16 @@ export default {
     "Lite garde les pages Collections et Enclos, une page de notifications réduite et des paramètres réduits. Il convient bien si vous tenez vos propres fiches et pedigrees sans avoir besoin des outils pour éleveurs comme la Place de marché et les Contacts.",
   "Installing the Android App":
     "Installer l’application Android",
-  "Getting CritterTrack on your phone - from the Play Store, or from a direct APK file.":
-    "CritterTrack sur votre téléphone, depuis le Play Store ou un fichier APK.",
-  "From the Play Store (recommended)":
-    "Depuis le Play Store (recommandé)",
-  "Sign in to crittertrack.net on your phone's browser and tap the \"Get it on Google Play\" button on the login screen. Play Store installs and updates the app for you automatically, so this is the easiest route and keeps you on the newest version.":
-    "Ouvrez crittertrack.net dans le navigateur de votre téléphone et touchez le bouton Google Play sur l’écran de connexion. Le Play Store installe l’application et la met à jour automatiquement : c’est le plus simple pour garder la dernière version.",
-  "From a direct APK file":
-    "Depuis un fichier APK",
-  "If you'd rather not use the Play Store, download the signed APK directly from this guide's URL/file and install it on your device. Only the .apk linked directly here is safe • do not download APKs from third-party offers, mirror sites, or unofficial websites. It's the same app with the same features and the same account; it just skips the store. Choose this if the Play Store isn't available in your country, or if you prefer to sideload. Updates for a sideloaded app are manual, so return here to download and install a newer APK when one is published.":
-    "Si vous préférez ne pas utiliser le Play Store, téléchargez l’APK signé avec le lien de ce guide et installez-le. Seul le fichier .apk lié ici est sûr ; ne téléchargez pas d’APK proposés par des tiers, des sites miroirs ou des sites non officiels. C’est la même application, avec les mêmes fonctions et le même compte. Choisissez cette option si le Play Store n’est pas disponible dans votre pays ou si vous préférez installer vous-même. Les mises à jour sont alors manuelles : revenez ici pour télécharger une nouvelle version.",
-  "Download the Android APK":
-    "Télécharger l’APK Android",
-  "Allowing installs from your browser":
-    "Autoriser l’installation depuis le navigateur",
-  "Android blocks app installs from outside the Play Store by default, so your browser will ask you to allow it. When the download starts, tap the notification or the prompt to open Settings, and turn on \"Allow from this source\" for the browser you're using (Chrome is usually the one that asks). Turn the permission back off afterwards if you prefer - it only affects future installs, not the app you already have.":
-    "Android bloque par défaut les applications hors du Play Store ; votre navigateur demandera donc une autorisation. Après le téléchargement, touchez la notification pour ouvrir les paramètres et autorisez cette source pour le navigateur utilisé (généralement Chrome). Vous pouvez ensuite retirer l’autorisation : cela ne concerne que les futures installations.",
-  "Before you install an update":
-    "Avant d’installer une mise à jour",
-  "Android requires the new version to have a higher version number than what's already installed, so you can't install an older build over a newer one. You also can't install the regular app over an existing Play Store install of the same app unless it's signed with the same key - if you switch between Play Store and APK versions, uninstall the old one first. Your data lives in your account, not on the phone, so uninstalling never loses your animals; just sign back in afterwards.":
-    "Android exige un numéro de version supérieur à celui déjà installé ; une ancienne version ne peut donc pas remplacer une plus récente. L’APK ne peut pas non plus s’installer par-dessus la version du Play Store, sauf si elle est signée avec la même clé. Pour passer de l’une à l’autre, désinstallez d’abord l’ancienne. Vos données sont dans votre compte et non sur le téléphone : aucun animal n’est perdu, il suffit de vous reconnecter.",
+  "Getting CritterTrack on your phone from the Play Store.":
+    "CritterTrack sur votre téléphone depuis le Play Store.",
+  "From the Play Store":
+    "Depuis le Play Store",
+  "Sign in to crittertrack.net on your phone's browser and tap the \"Get it on Google Play\" button on the login screen. Play Store installs and updates the app for you automatically, so you always have the newest version.":
+    "Ouvrez crittertrack.net dans le navigateur de votre téléphone et touchez le bouton Google Play sur l’écran de connexion. Le Play Store installe l’application et la met à jour automatiquement : vous avez toujours la dernière version.",
+  "If you installed the app from a file":
+    "Si vous avez installé l’application à partir d’un fichier",
+  "CritterTrack used to offer the app as a separate download (an APK file). That version is no longer updated. Uninstall it and install the app from the Play Store. Your data is saved in your account, not on your phone, so you won't lose anything; just sign in again afterwards.":
+    "CritterTrack proposait auparavant l’application en téléchargement séparé (fichier APK). Cette version n’est plus mise à jour. Désinstallez-la, puis installez l’application depuis le Play Store. Vos données sont enregistrées dans votre compte et non sur votre téléphone : vous ne perdrez rien. Il suffit de vous reconnecter.",
   "Contacts":
     "Contacts",
   "Keeping track of the keepers and breeders you deal with, separate from your own animal records.":
