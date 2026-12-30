@@ -19,6 +19,9 @@ Bijgewerkt: 30 december 2026. Dit is de enige lijst met open punten: fouten, oud
 | B6 | Grote updates app: `jspdf`, `i18next`, `react-scripts` | Er zijn veiligheidsmeldingen. Die van `react-scripts` gaan vooral over het bouwen, niet over de website zelf. | Later | |
 | B8 | Capacitor-bouwtool van versie 7 naar 8 | Werkt nu wel. Vraagt mogelijk een nieuwere Node-versie. | Later | |
 | B9 | Drie onzekere kleurnamen | Gerbil `a/a chm/chh e/e g/g`: Black Eyed White (NGS) of Light Colorpoint Silver Nutmeg (AGS). Gerbil `d/d`: "Dilute" plus de kleur, behalve Blue. Mastomys `b/b r/r`: Cinnamon Ruby Eye Dilution. | Later. Jij zoekt dit uit. | |
+| B10 | Foto's echt wissen bij het verwijderen van een account | Openbare foto's blijven nu in de opslag staan. Wie de directe link heeft, kan ze nog openen. Dat geldt ook voor de foto's van een los verwijderd dier. | Ja | |
+| B11 | Verwijderde accounts in oude back-ups | Het privacybeleid belooft wissen binnen 30 dagen, maar de maandelijkse back-ups blijven bewaard. | Back-ups na een vaste tijd wissen en die tijd in het privacybeleid zetten | |
+| B12 | De backend op de eigen computer gebruikt de echte database | Wie de backend lokaal start, start ook de automatische taken op de echte gegevens. Een aparte testdatabase voorkomt dat. | Ja | |
 
 ## D. De beta afsluiten (als A klaar is, en alles in B met "ja")
 
@@ -39,8 +42,6 @@ Klein, middel en groot geven aan hoeveel werk het is.
 | E4 | Middel | Foto's in berichten en per bericht zien of het gelezen is | |
 | E5 | Middel | E-mailoverzichten instellen en ook gewone verzorgingstaken uitstellen (kan nu alleen bij medicijnen) | ja |
 | E6 | Middel | Kanbanbord voor geplande koppelingen. De gewone kalender toont geplande en verwachte worpen al. | twijfel |
-| E7 | Klein tot middel | In Target Outcome de COI bij elk voorgesteld koppel tonen, met een maximum en sorteren. | ja |
-| E9 | Middel | Proefworpen: koppels bewaren en vergelijken zonder echte registratie. | bespreken |
 | E10 | Groot | Gedeeld eigendom van fokdieren, verdeling van kosten en beschikbaarheid. Nu is er alleen een tekstveld. | ja |
 | E12 | Middel | Import verbeteren: kolommen zelf koppelen en andere CSV-bestanden inlezen. Voorbeeld en dubbelcontrole bestaan al voor ZooEasy, Kintraks en SimpleBreed. | ja |
 | E13 | Middel | Dubbele dieren: ook op mobiel, per gegeven kiezen wat je houdt, nestgenoten niet meer als dubbel tonen. | ja |

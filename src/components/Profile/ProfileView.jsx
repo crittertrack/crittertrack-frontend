@@ -16,7 +16,7 @@ const LoadingSpinner = () => {
   );
 };
 
-const ProfileView = ({ userProfile, showModalMessage, fetchUserProfile, authToken, onProfileUpdated, onProfileEditButtonClicked, breedingLineDefs, animalBreedingLines, setAnimalBreedingLines, saveBreedingLineDefs, toggleAnimalBreedingLine, BL_PRESETS_APP }) => {
+const ProfileView = ({ userProfile, showModalMessage, fetchUserProfile, authToken, onProfileUpdated, onProfileEditButtonClicked, onLogout, breedingLineDefs, animalBreedingLines, setAnimalBreedingLines, saveBreedingLineDefs, toggleAnimalBreedingLine, BL_PRESETS_APP }) => {
     const navigate = useNavigate();
 
     if (!userProfile) return <LoadingSpinner />;
@@ -33,6 +33,7 @@ const ProfileView = ({ userProfile, showModalMessage, fetchUserProfile, authToke
                 }
             }}
             onCancel={() => navigate(`/user/${userProfile.id_public}`)}
+            onLogout={onLogout}
             authToken={authToken}
             breedingLineDefs={breedingLineDefs}
             animalBreedingLines={animalBreedingLines}

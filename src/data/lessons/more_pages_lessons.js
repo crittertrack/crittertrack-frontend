@@ -338,6 +338,28 @@ export const MORE_PAGES_LESSONS = [
     ],
   },
   {
+    id: 'trial-pairs',
+    title: "Trial Pairs",
+    description: "Saving and comparing possible pairs before you plan a mating.",
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Saving a trial pair",
+        content: "Open Litters and click \"Trial pairs\" at the top. Choose a sire and a dam, add a note if you like, and save. You can also save a pair from the COI Calculator and from the Target Outcome Calculator. Trial pairs are not litters: they are not in your calendar, reminders or counts, and only you can see them.",
+      },
+      {
+        stepNumber: 2,
+        title: "Comparing pairs",
+        content: "Tick up to four pairs to see them side by side: the expected COI, the expected colours, the breeding lines and your note. Colours are only shown when both animals have a genetic code. The COI is calculated from the recorded pedigrees, so missing ancestors make it seem lower than it is.",
+      },
+      {
+        stepNumber: 3,
+        title: "Making it a planned mating",
+        content: "Made your choice? Click \"Make planned mating\". A new litter opens with both parents and your note already filled in; you only have to check it and save. The trial pair is then deleted. CritterTrack warns you when one of the animals has since died, left or been neutered.",
+      },
+    ],
+  },
+  {
     id: 'target-outcome-calculator',
     title: 'Target Outcome Calculator',
     description: 'Finding a pairing from your own animals likely to produce a specific trait.',
@@ -366,6 +388,11 @@ export const MORE_PAGES_LESSONS = [
         stepNumber: 5,
         title: 'Reading an expanded outcome card',
         content: 'Expanding a card reveals the Sire Genotype and Dam Genotype in full - every locus each parent carries, in bold wherever that locus is one of the ones responsible for the target outcome, so you can see exactly which genes make that pairing likely to work.',
+      },
+      {
+        stepNumber: 6,
+        title: "COI of each pairing",
+        content: "Every suggested pairing also shows the expected COI of the litter. Enter a maximum COI to hide closely related pairs, or sort each group from low to high. Expand a card and click \"Save as trial pair\" to keep a pairing and compare it later. Animals that have died, are archived, neutered or infertile are not suggested.",
       },
     ],
   },

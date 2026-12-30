@@ -48,6 +48,27 @@ describe('Litter editor shell translations', () => {
     });
 });
 
+describe('New litter from a trial pair', () => {
+    it('starts with both parents and saves them, without asking to discard anything on cancel', async () => {
+        const onCancel = jest.fn();
+        const onDone = jest.fn();
+        const showModalMessage = jest.fn();
+        apiClient.get.mockImplementation((url) => Promise.resolve({ data: url === '/animals' ? [
+            { id_public: 'CTC1', name: 'Bram', gender: 'Male', species: 'Fancy Mouse' }, { id_public: 'CTC2', name: 'Mia', gender: 'Female', species: 'Fancy Mouse' },
+        ] : [] }));
+        apiClient.post.mockResolvedValue({ data: { _id: 'l1' } });
+        render(<EditorShell onDone={onDone} onCancel={onCancel} showModalMessage={showModalMessage} userProfile={{}} initialForm={{ sireId_public: 'CTC1', damId_public: 'CTC2', species: 'Fancy Mouse' }} />);
+        expect((await screen.findAllByText(/Bram/)).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/Mia/).length).toBeGreaterThan(0);
+        window.confirm = jest.fn(() => true);
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(window.confirm).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Create litter' }));
+        await waitFor(() => expect(onDone).toHaveBeenCalled());
+        expect(apiClient.post).toHaveBeenCalledWith('/litters', expect.objectContaining({ sireId_public: 'CTC1', damId_public: 'CTC2', isPlanned: true }));
+    });
+});
+
 describe('Dates section translations', () => {
     const baseForm = { matingDate: '', expectedDueDate: '', birthDate: '', weaningDate: '', birthDateUnknown: false, weaningConfirmed: false };
     const renderDates = (species, speciesOptions = []) => render(

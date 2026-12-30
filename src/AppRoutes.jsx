@@ -35,6 +35,7 @@ const SuppliesPage = lazy(() => import('./components/SuppliesPage'));
 const ReservationsPage = lazy(() => import('./components/ReservationsPage'));
 
 const LiteNotificationsPage = lazy(() => import('./components/Notifications/LiteNotificationsPage'));
+const PairingIdeasPage = lazy(() => import('./components/Litter/PairingIdeasPage'));
 const COICalculatorPage = lazy(() => import('./components/tools/COICalculatorPage'));
 const TargetOutcomePage = lazy(() => import('./components/tools/TargetOutcomePage'));
 const FamilyTreePage = lazy(() => import('./components/tools/FamilyTreePage'));
@@ -433,6 +434,7 @@ export function AppRoutes({
           showModalMessage={showModalMessage} 
           fetchUserProfile={fetchUserProfile} 
           authToken={authToken} 
+          onLogout={() => handleLogout()}
           onProfileUpdated={(updatedUser) => {
             if (updatedUser && setUserProfile) {
               setUserProfile(updatedUser);
@@ -539,6 +541,7 @@ export function AppRoutes({
       {/* Litters — canonical routes. Static segments (new) outrank :ctlId in React Router, and the
           legacy /litter/* paths below stay registered as aliases so old links/bookmarks keep working. */}
       <Route path="/litters/new" element={<LitterEditorPage {...litterPageProps} />} />
+      <Route path="/litters/ideas" element={<PairingIdeasPage {...litterPageProps} />} />
       <Route path="/litters/:ctlId/edit" element={<LitterEditorPage {...litterPageProps} />} />
       <Route path="/litters/:ctlId" element={<LitterDetailsPage {...litterPageProps} />} />
 

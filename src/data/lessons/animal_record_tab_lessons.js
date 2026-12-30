@@ -394,7 +394,7 @@ export const ANIMAL_RECORD_TAB_LESSONS = [
       {
         stepNumber: 4,
         title: 'Coefficient of Inbreeding (COI)',
-        content: 'When both parents are linked, the Dashboard calculates the animal\'s Coefficient of Inbreeding (COI) and shows the percentage and number of common ancestors used. To check a possible pairing before breeding, use the separate COI Calculator under Tools, currently available for Fancy Mouse and Fancy Rat.',
+        content: 'When both parents are linked, the Dashboard calculates the animal\'s Coefficient of Inbreeding (COI) and shows the percentage and number of common ancestors used. To check a possible pairing before breeding, use the separate COI Calculator under Tools.',
       },
       {
         stepNumber: 5,

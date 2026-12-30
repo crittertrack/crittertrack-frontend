@@ -101,6 +101,7 @@ const BREEDING_LESSON_IDS = new Set([
   'reproduction-tracking',
   'litter-management',
   'litter-planned-mating',
+  'trial-pairs',
   'litter-status-transitions',
   'litter-birth-details',
   'litter-offspring-management',

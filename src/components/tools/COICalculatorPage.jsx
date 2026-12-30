@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Scale, Dna, Loader2, Search, Info, Network, ScrollText, X } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
+import SavePairButton from '../shared/SavePairButton';
+import { resolveLiteMode } from '../../utils/liteMode';
 import { compareBreedingLines } from '../../utils/breedingLineColor';
 import FamilyTreeView from '../FamilyTree/FamilyTreeView';
 import { PedigreeChart } from '../AnimalForm';
@@ -55,7 +57,7 @@ const AnimalSelector = ({ animals, selectedAnimal, onSelect, title, disabled }) 
 /**
  * A dedicated page for calculating the Coefficient of Inbreeding (COI).
  */
-const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDefs = [], animalBreedingLines = {}, onViewAnimal }) => {
+const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDefs = [], animalBreedingLines = {}, onViewAnimal, userProfile }) => {
     const { t } = useTranslation();
   const [sire, setSire] = useState(null);
   const [dam, setDam] = useState(null);
@@ -65,10 +67,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
   const [selectedSpecies, setSelectedSpecies] = useState('All');
   const [showFamilyTree, setShowFamilyTree] = useState(false);
   const [showPedigreeChart, setShowPedigreeChart] = useState(false);
-  const isSpeciesSupported = useMemo(() => {
-    // Currently, COI calculations are supported for Fancy Mouse and Fancy Rat.
-    return ['Fancy Mouse', 'Fancy Rat'].includes(selectedSpecies);
-  }, [selectedSpecies]);
+  const isSpeciesChosen = selectedSpecies !== 'All'; // a pair is always two animals of one species
 
   const speciesOptions = useMemo(() => {
     if (!myAnimals) return [];
@@ -186,11 +185,6 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
             <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">
               {t('tools.selectASpeciesToNarrow')}
             </p>
-            {!isSpeciesSupported && selectedSpecies !== 'All' && (
-              <div className="mt-4 p-3 bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text rounded-lg text-sm">
-                <p>{t('tools.coiCalculationIsCurrentlyAvailable')}</p>
-              </div>
-            )}
             {selectedSpecies === 'All' && (
               <div className="mt-4 p-3 bg-blue-50 dark:bg-dark-info-blue/20 border border-blue-200 dark:border-dark-info-blue text-blue-800 dark:text-dark-text rounded-lg text-sm">
                 <p>{t('tools.selectASpecificSpeciesAbove')}</p>
@@ -205,14 +199,14 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
               selectedAnimal={sire}
               onSelect={setSire}
               title={t('tools.selectSire')}
-              disabled={isLoading || !isSpeciesSupported}
+              disabled={isLoading || !isSpeciesChosen}
             />
             <AnimalSelector
               animals={filteredAnimals.filter(a => a.gender === 'Female')}
               selectedAnimal={dam}
               onSelect={setDam}
               title={t('tools.selectDam')}
-              disabled={isLoading || !isSpeciesSupported}
+              disabled={isLoading || !isSpeciesChosen}
             />
           </div>
 
@@ -244,7 +238,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
           <div className="text-center mb-6">
             <button
               onClick={handleCalculate}
-              disabled={!sire || !dam || isLoading || !isSpeciesSupported}
+              disabled={!sire || !dam || isLoading || !isSpeciesChosen}
               className="px-8 py-3 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg shadow-md hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mx-auto"
             >
               {isLoading ? (
@@ -277,6 +271,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
                 <ScrollText size={16} />
                 {t('tools.seeCombined4Generations')}
               </button>
+              {!resolveLiteMode(userProfile) && <SavePairButton key={`${sire.id_public} ${dam.id_public}`} sireId={sire.id_public} damId={dam.id_public} />}
             </div>
           )}
 

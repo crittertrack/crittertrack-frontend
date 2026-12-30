@@ -447,8 +447,8 @@ export default {
     "Dit onderdeel toont nesten uit Nestbeheer én nakomelingen die via stambomen zijn gekoppeld zonder dat er een nest is vastgelegd. Bij beheerde nesten zie je de koppelstatus, de partner, de COI en het aantal jongen per geslacht. Klap een regel uit voor datums, notities en foto's, of klik op de foto van een jong om die registratie te openen.",
   "Coefficient of Inbreeding (COI)":
     "Inteeltcoëfficiënt (COI)",
-  "When both parents are linked, the Dashboard calculates the animal's Coefficient of Inbreeding (COI) and shows the percentage and number of common ancestors used. To check a possible pairing before breeding, use the separate COI Calculator under Tools, currently available for Fancy Mouse and Fancy Rat.":
-    "Zijn beide ouders gekoppeld, dan berekent het Dashboard de inteeltcoëfficiënt (COI) van het dier en toont het percentage en het aantal gebruikte gemeenschappelijke voorouders. Wil je een mogelijke combinatie vooraf controleren, gebruik dan de aparte COI-calculator onder Hulpmiddelen; die is er nu voor kleurmuizen en tamme ratten.",
+  "When both parents are linked, the Dashboard calculates the animal's Coefficient of Inbreeding (COI) and shows the percentage and number of common ancestors used. To check a possible pairing before breeding, use the separate COI Calculator under Tools.":
+    "Zijn beide ouders gekoppeld, dan berekent het Dashboard de inteeltcoëfficiënt (COI) van het dier en toont het percentage en het aantal gebruikte gemeenschappelijke voorouders. Wil je een mogelijke combinatie vooraf controleren, gebruik dan de aparte COI-calculator onder Hulpmiddelen.",
   "Pedigree Certificates":
     "Stamboomcertificaten",
   "On the read-only Pedigree tab, choose Open Horizontal Certificate or Open Vertical Certificate to create a printable pedigree. Use the generation slider to show 1–4 generations. Click Customise to edit the top-right title, bottom-left text, font colour, border colour, background colour, and background image. You can choose colours with the picker or enter hex codes. Background images are downscaled before being saved, and Remove clears the selected image. Certificate preferences are stored in your browser and reused next time. The Breeder name comes from the linked breeder account, or Manual Breeder Name if no account is linked. Current Owner appears only when different from the breeder. Once the images have loaded, click Download PDF to save the certificate.":
@@ -877,8 +877,8 @@ export default {
     "Hiervoor heb je je huidige wachtwoord nodig. Het nieuwe wachtwoord vul je twee keer in ter bevestiging.",
   "The Danger Zone":
     "De gevarenzone",
-  "A collapsed \"Danger Zone\" section holds the \"Delete Account\" button - deleting is permanent, wipes all your animals/litters/profile data, and asks for a final confirmation before it's carried out.":
-    "In het ingeklapte onderdeel \"Gevarenzone\" staat de knop \"Account verwijderen\". Verwijderen is definitief en wist al je dieren, nesten en profielgegevens. Er wordt eerst nog om bevestiging gevraagd.",
+  "A collapsed \"Danger Zone\" section holds the \"Delete Account\" button. After you confirm, you are signed out everywhere, your profile and animals are hidden from others and you get an email with the date. After 48 hours everything is erased for good. Sign in before then and your account is kept.":
+    "In het ingeklapte onderdeel \"Gevarenzone\" staat de knop \"Account verwijderen\". Na je bevestiging word je overal uitgelogd, zijn je profiel en dieren niet meer zichtbaar voor anderen en krijg je een e-mail met de datum. Na 48 uur wordt alles definitief gewist. Log je vóór die tijd in, dan blijft je account bestaan.",
   "Litter Management: Overview":
     "Nestbeheer: overzicht",
   "What the Litter Management page tracks, and how to find your way around the list.":
@@ -1607,4 +1607,24 @@ export default {
     "Minst verwante dieren",
   "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
     "Deze dieren zijn het minst verwant aan de rest van de lijn en helpen dus het meest om variatie te houden. Een dier met onbekende ouders lijkt altijd niet verwant, ook als het dat wel is. Controleer een koppel met de COI-calculator voordat je fokt.",
+  "Trial Pairs":
+    "Proefkoppels",
+  "Saving and comparing possible pairs before you plan a mating.":
+    "Mogelijke koppels bewaren en vergelijken voordat je een paring plant.",
+  "Saving a trial pair":
+    "Een proefkoppel bewaren",
+  "Open Litters and click \"Trial pairs\" at the top. Choose a sire and a dam, add a note if you like, and save. You can also save a pair from the COI Calculator and from the Target Outcome Calculator. Trial pairs are not litters: they are not in your calendar, reminders or counts, and only you can see them.":
+    "Open Nesten en klik bovenaan op \"Proefkoppels\". Kies een vader en een moeder, voeg eventueel een notitie toe en bewaar het koppel. Je kunt een koppel ook bewaren vanuit de COI-calculator en vanuit Gewenst resultaat. Proefkoppels zijn geen nesten: ze staan niet in je kalender, herinneringen of aantallen, en alleen jij ziet ze.",
+  "Comparing pairs":
+    "Koppels vergelijken",
+  "Tick up to four pairs to see them side by side: the expected COI, the expected colours, the breeding lines and your note. Colours are only shown when both animals have a genetic code. The COI is calculated from the recorded pedigrees, so missing ancestors make it seem lower than it is.":
+    "Vink maximaal vier koppels aan om ze naast elkaar te zien: de verwachte COI, de verwachte kleuren, de foklijnen en je notitie. Kleuren zie je alleen als beide dieren een genetische code hebben. De COI wordt berekend uit de vastgelegde stambomen; door ontbrekende voorouders lijkt hij dus lager dan hij is.",
+  "Making it a planned mating":
+    "Er een geplande paring van maken",
+  "Made your choice? Click \"Make planned mating\". A new litter opens with both parents and your note already filled in; you only have to check it and save. The trial pair is then deleted. CritterTrack warns you when one of the animals has since died, left or been neutered.":
+    "Heb je gekozen? Klik op \"Maak er een geplande paring van\". Er opent een nieuw nest waarin beide ouders en je notitie al zijn ingevuld; je hoeft het alleen te controleren en op te slaan. Het proefkoppel wordt daarna verwijderd. CritterTrack waarschuwt je als een van de dieren intussen is overleden, vertrokken of gecastreerd.",
+  "COI of each pairing":
+    "COI van elk koppel",
+  "Every suggested pairing also shows the expected COI of the litter. Enter a maximum COI to hide closely related pairs, or sort each group from low to high. Expand a card and click \"Save as trial pair\" to keep a pairing and compare it later. Animals that have died, are archived, neutered or infertile are not suggested.":
+    "Bij elk voorgesteld koppel zie je ook de verwachte COI van het nest. Vul een maximale COI in om nauw verwante koppels te verbergen, of sorteer elke groep van laag naar hoog. Klap een kaart open en klik op \"Bewaar als proefkoppel\" om een koppel te bewaren en later te vergelijken. Dieren die zijn overleden, gearchiveerd, gecastreerd of onvruchtbaar zijn, worden niet voorgesteld.",
 };

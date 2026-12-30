@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -18,6 +18,8 @@ const LittersEditorPage = ({ userProfile, authToken, API_BASE_URL, showModalMess
     const { ctlId, litterId } = useParams();
     const id = ctlId || litterId;
     const isEdit = !!id;
+    // Set when the user turns a trial pair into a litter: { id, sireId, damId, species, notes }.
+    const trialPair = useLocation().state?.trialPair;
 
     const [litter, setLitter] = useState(null);
     const [loading, setLoading] = useState(isEdit);
@@ -61,12 +63,17 @@ const LittersEditorPage = ({ userProfile, authToken, API_BASE_URL, showModalMess
             // Remount if the route switches between litters (or create <-> edit).
             key={litter?._id || 'new'}
             litter={litter}
+            initialForm={trialPair && { sireId_public: trialPair.sireId, damId_public: trialPair.damId, species: trialPair.species, pairingNotes: trialPair.notes || '' }}
             userProfile={userProfile}
             authToken={authToken}
             API_BASE_URL={API_BASE_URL}
             showModalMessage={showModalMessage}
             speciesOptions={speciesOptions}
-            onDone={(saved) => navigate(isEdit ? detailsPath(saved || litter) : '/litters')}
+            onDone={(saved) => {
+                // The trial pair has become a real litter. If deleting it fails, the user can still do that by hand.
+                if (!isEdit && trialPair) apiClient.delete(`/pairing-ideas/${trialPair.id}`).catch(() => {});
+                navigate(isEdit ? detailsPath(saved || litter) : '/litters');
+            }}
             onCancel={() => navigate(isEdit ? detailsPath(litter) : '/litters')}
         />
     );

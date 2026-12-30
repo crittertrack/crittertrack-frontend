@@ -843,6 +843,50 @@ export const SERVER_MESSAGES = {
         "Het foklijnrapport kon niet worden gemaakt.",
         "Le bilan de lignée n’a pas pu être établi.",
     ],
+    "Choose a male and a female": [
+        "Kies een mannetje en een vrouwtje.",
+        "Choisissez un mâle et une femelle.",
+    ],
+    "You can only use animals from your own records": [
+        "Je kunt alleen dieren uit je eigen administratie gebruiken.",
+        "Vous ne pouvez utiliser que les animaux de vos propres fiches.",
+    ],
+    "Both animals must be the same species": [
+        "Beide dieren moeten van dezelfde diersoort zijn.",
+        "Les deux animaux doivent être de la même espèce.",
+    ],
+    "You already saved this pair": [
+        "Je hebt dit koppel al bewaard.",
+        "Vous avez déjà enregistré ce couple.",
+    ],
+    "You can save up to 200 trial pairs. Delete some first": [
+        "Je kunt maximaal 200 proefkoppels bewaren. Verwijder er eerst een paar.",
+        "Vous pouvez enregistrer jusqu’à 200 couples à l’essai. Supprimez-en d’abord quelques-uns.",
+    ],
+    "Something went wrong with the trial pairs": [
+        "Er ging iets mis met de proefkoppels.",
+        "Un problème est survenu avec les couples à l’essai.",
+    ],
+    "Trial pair not found": [
+        "Dit proefkoppel bestaat niet (meer).",
+        "Ce couple à l’essai n’existe pas ou plus.",
+    ],
+    "Trial pair deleted": [
+        "Proefkoppel verwijderd.",
+        "Couple à l’essai supprimé.",
+    ],
+    "Too many or invalid pairs": [
+        "Te veel of ongeldige koppels.",
+        "Trop de couples ou couples non valides.",
+    ],
+    "This account is going to be deleted. Sign in again if you want to keep it": [
+        "Dit account wordt verwijderd. Log opnieuw in als je het wilt houden.",
+        "Ce compte va être supprimé. Reconnectez-vous si vous souhaitez le conserver.",
+    ],
+    "Failed to delete account": [
+        "Het account kon niet worden verwijderd.",
+        "Le compte n’a pas pu être supprimé.",
+    ],
     'Network Error': [
         'Geen verbinding met de server. Controleer je internetverbinding.',
         'Impossible de joindre le serveur. Vérifiez votre connexion Internet.',

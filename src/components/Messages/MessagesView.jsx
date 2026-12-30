@@ -87,7 +87,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
     };
 
     const getDisplayName = (user) => {
-        if (!user) return t('notifications.bar.unknownUser');
+        if (!user) return t('messaging.deletedUser');
         return (user.showBreederName && user.breederName) 
             ? user.breederName 
             : (user.showPersonalName ? user.personalName : t('audit.messages.userId', { id: user.id_public }));
@@ -387,13 +387,13 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                             </div>
                                         </div>
                                         <div className="flex gap-2">
-                                            <button
+                                            {selectedConversation.otherUser && <button
                                                 onClick={handleBlockUser}
                                                 className="p-2 text-gray-600 dark:text-dark-text-secondary hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition"
                                                 title={t('messaging.blockUser')}
                                             >
                                                 <Ban size={18} />
-                                            </button>
+                                            </button>}
                                             <button
                                                 onClick={handleReportConversation}
                                                 className="p-2 text-gray-600 dark:text-dark-text-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:text-orange-600 dark:hover:text-orange-400 rounded-lg transition"
@@ -494,7 +494,11 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                         <div className="text-center py-2 text-sm text-gray-500 dark:text-dark-text-muted">
                                             {t('messaging.youHaveDisabledMessagesEnable')}
                                         </div>
-                                    ) : selectedConversation.otherUser?.allowMessages === false ? (
+                                    ) : !selectedConversation.otherUser ? (
+                                        <div className="text-center py-2 text-sm text-gray-500 dark:text-dark-text-muted">
+                                            {t('messaging.accountNoLongerExists')}
+                                        </div>
+                                    ) : selectedConversation.otherUser.allowMessages === false ? (
                                         <div className="text-center py-2 text-sm text-gray-500 dark:text-dark-text-muted">
                                             {t('messaging.thisUserHasDisabledMessages')}
                                         </div>

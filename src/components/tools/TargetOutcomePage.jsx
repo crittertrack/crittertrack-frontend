@@ -1,9 +1,13 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Target, Dna, Loader2, Search, Settings, Palette, PlusCircle, X, ChevronUp, ChevronDown } from 'lucide-react';
 import { GENE_LOCI as MOUSE_GENE_LOCI } from '../GeneticsCalculator';
 import { matchFancyRatPhenotype, RAT_GENE_LOCI as SHARED_RAT_GENE_LOCI } from '../../data/fancyRatPhenotypeRules';
 import InfoButton from '../shared/InfoButton';
+import SavePairButton from '../shared/SavePairButton';
+import { isDeadStatus } from '../../utils/constants';
+import { resolveLiteMode } from '../../utils/liteMode';
+import { formatCoi, withPairingCoi } from '../../utils/pairingCoi';
 
 // ---------------------------------------------------------------------------
 // Fancy Rat trait chips generated directly from fancyRatPhenotypeRules.js so
@@ -631,8 +635,6 @@ const findRatTraitPairings = (allAnimals, selectedAlternatives) => {
 };
 
 const findPotentialPairings = (allAnimals, target, mode, species) => {
-  console.log(`Finding pairings for ${mode}:`, target);
-
   if (mode === 'traits' && species === 'Fancy Rat') {
     const { selectedAlternatives } = buildPrototypeGenotypeFromTraits(target, species);
     return findRatTraitPairings(allAnimals, selectedAlternatives);
@@ -726,10 +728,126 @@ const findPotentialPairings = (allAnimals, target, mode, species) => {
 
 const getFullName = (animal) => [animal?.prefix, animal?.name, animal?.suffix].filter(Boolean).join(' ');
 
+// `coi` is undefined while it is being calculated and null when that failed.
+const CoiValue = ({ coi }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="text-center ml-4 flex-shrink-0">
+      <p className="text-2xl font-bold text-gray-800 dark:text-dark-text">{coi === undefined ? '…' : formatCoi(coi)}</p>
+      <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('tools.coi')}</p>
+    </div>
+  );
+};
+
+const ResultCard = ({ sire, dam, probability, coi, targetLoci, species, canSave }) => {
+  const { t } = useTranslation();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const sireLoci = useMemo(() => parseGeneticCode(sire.geneticCode, species), [sire.geneticCode, species]);
+  const damLoci = useMemo(() => parseGeneticCode(dam.geneticCode, species), [dam.geneticCode, species]);
+
+  const renderGenotype = (animalLoci) => {
+      const allLoci = getLociForSpecies(species);
+      const geneOrder = Object.keys(allLoci);
+
+      const relevantLoci = geneOrder.filter(locus => animalLoci[locus]);
+
+      if (relevantLoci.length === 0) {
+          return <span className="text-gray-400 dark:text-dark-text-muted italic">{t('genetics.noGeneticCodeRecorded')}</span>;
+      }
+
+      return (
+          <div className="font-mono text-xs flex flex-wrap gap-x-2 gap-y-1">
+              {relevantLoci.map(locus => {
+                  const isResponsible = targetLoci.hasOwnProperty(locus);
+                  const combo = animalLoci[locus].join('/');
+                  return (
+                      <span key={locus} className={isResponsible ? 'font-bold text-black dark:text-dark-text' : 'text-gray-500 dark:text-dark-text-muted'}>
+                          {combo}
+                      </span>
+                  );
+              })}
+          </div>
+      );
+  };
+
+  return (
+      <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg">
+          <div className="p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-surface-hover" onClick={() => setIsExpanded(!isExpanded)}>
+              <div className="flex flex-wrap items-center justify-end gap-y-2">
+                  <div className="text-sm flex-1 min-w-[11rem] break-words">
+                      <p><span className="font-semibold text-blue-700 dark:text-blue-400">{t('genetics.sire')}</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
+                      <p><span className="font-semibold text-pink-700 dark:text-pink-400">{t('genetics.dam')}</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
+                  </div>
+                  <CoiValue coi={coi} />
+                  <div className="text-center ml-4 flex-shrink-0">
+                      <p className="text-2xl font-bold text-primary">{(probability * 100).toFixed(1)}%</p>
+                      <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('genetics.chance')}</p>
+                  </div>
+              </div>
+          </div>
+          {isExpanded && (
+              <div className="border-t dark:border-dark-text bg-gray-50 dark:bg-dark-card-bg p-4 space-y-2">
+                  <div>
+                      <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">{t('genetics.sireGenotype')}</p>
+                      {renderGenotype(sireLoci)}
+                  </div>
+                  <div>
+                      <p className="text-xs font-semibold text-pink-700 dark:text-pink-400 mb-1">{t('genetics.damGenotype')}</p>
+                      {renderGenotype(damLoci)}
+                  </div>
+                  {canSave && <SavePairButton sireId={sire.id_public} damId={dam.id_public} />}
+              </div>
+          )}
+      </div>
+  );
+};
+
+const UnconfirmedPairingCard = ({ sire, dam, coi, canSave }) => {
+  const { t } = useTranslation();
+  return (
+  <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-4 flex flex-wrap items-center gap-3">
+    <div className="text-sm flex-1 min-w-[12rem]">
+      <p><span className="font-semibold text-blue-700 dark:text-blue-400">{t('genetics.sire')}</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
+      <p><span className="font-semibold text-pink-700 dark:text-pink-400">{t('genetics.dam')}</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
+    </div>
+    <CoiValue coi={coi} />
+    {canSave && <SavePairButton sireId={sire.id_public} damId={dam.id_public} />}
+  </div>
+  );
+};
+
+const PAGE_SIZE = 50;
+
+const CollapsibleGroup = ({ title, items, renderItem, isOpen, onToggle }) => {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState(PAGE_SIZE);
+  if (items.length === 0) return null;
+  return (
+    <div className="border border-gray-200 dark:border-dark-text rounded-lg">
+      <button onClick={onToggle} aria-expanded={isOpen} className="w-full flex items-center justify-between p-3 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition">
+        <div className="flex items-center gap-2"><h4 className="font-bold text-gray-700 dark:text-dark-text">{title}</h4><span className="text-xs bg-gray-300 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary font-semibold px-2 py-0.5 rounded-full">{items.length}</span></div>
+        {isOpen ? <ChevronUp size={20} className="dark:text-dark-text" /> : <ChevronDown size={20} className="dark:text-dark-text" />}
+      </button>
+      {isOpen && (
+        <div className="p-3 space-y-3">
+          {items.slice(0, shown).map(renderItem)}
+          {items.length > shown && (
+            <button type="button" onClick={() => setShown(shown + PAGE_SIZE)} className="w-full py-2 text-sm font-medium border border-gray-300 dark:border-dark-text-muted rounded-lg dark:text-dark-text">{t('audit.targetOutcome.showMore')}</button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Animals that can still be bred. The list the page gets already contains only the user's own animals.
+const canBreed = (animal) => !isDeadStatus(animal.status) && !animal.archived && !animal.isViewOnly && !animal.isNeutered && !animal.isInfertile;
+
 /**
  * A dedicated page for the Target Outcome Calculator.
  */
-const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions }) => {
+const TargetOutcomePage = ({ myAnimals, speciesOptions, userProfile }) => {
     const { t } = useTranslation();
   const [mode, setMode] = useState('traits'); // 'traits' or 'genetics'
   const [selectedSpecies, setSelectedSpecies] = useState('');
@@ -738,6 +856,11 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
   const [results, setResults] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [coiFailed, setCoiFailed] = useState(false);
+  const [maxCoi, setMaxCoi] = useState('');
+  const [sortBy, setSortBy] = useState('chance'); // 'chance' or 'coi'
+  const canSave = !resolveLiteMode(userProfile); // trial pairs are not part of Lite mode
+  const resultsRef = useRef(null); // the search whose COI is still awaited
   const isSpeciesSupported = useMemo(() => {
     // Currently, detailed trait and genetic code calculations are supported for Fancy Mouse and Fancy Rat.
     return ['Fancy Mouse', 'Fancy Rat'].includes(selectedSpecies);
@@ -850,6 +973,25 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
     setSelectedTraits(nextTraits);
   };
 
+  // The pairs are shown right away; their COI follows as soon as the server has calculated it.
+  const loadCoi = async (found) => {
+    resultsRef.current = found;
+    setCoiFailed(false);
+    const { pairings, unconfirmedPairings } = found;
+    let withCoi;
+    try {
+      withCoi = await withPairingCoi([...pairings, ...unconfirmedPairings]);
+    } catch (err) {
+      console.error('Failed to calculate the COI of the pairings:', err);
+      withCoi = [...pairings, ...unconfirmedPairings].map(pair => ({ ...pair, coi: null }));
+      if (resultsRef.current === found) setCoiFailed(true);
+    }
+    // Leave it when the user has started another search or changed the target in the meantime.
+    setResults(current => (current === found
+      ? { ...found, pairings: withCoi.slice(0, pairings.length), unconfirmedPairings: withCoi.slice(pairings.length) }
+      : current));
+  };
+
   const handleFindPairings = async () => {
     const isTraitsMode = mode === 'traits';
     const hasTarget = isTraitsMode ? Object.keys(selectedTraits).length > 0 : targetGenetics.trim();
@@ -863,10 +1005,10 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
     setResults(null);
     try {
       const target = isTraitsMode ? Object.values(selectedTraits).filter(Boolean) : targetGenetics;
-      const animalsOfSpecies = myAnimals.filter(a => a.species === selectedSpecies);
+      const animalsOfSpecies = myAnimals.filter(a => a.species === selectedSpecies && canBreed(a));
       const potentialPairings = await findPotentialPairings(animalsOfSpecies, target, mode, selectedSpecies);
       setResults(potentialPairings);
-
+      loadCoi(potentialPairings);
     } catch (err) {
       console.error("Target Outcome Calculation Error:", err);
       setError(err.response?.data?.message || t('genetics.failedToFindPairings'));
@@ -879,12 +1021,22 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
 
   const groupedResults = useMemo(() => {
     if (!results?.pairings) return null;
+    const limit = maxCoi === '' ? Infinity : Number(maxCoi);
+    // A pair without a (known) COI stays visible, otherwise it would disappear without a reason.
+    const visible = (list) => {
+      const kept = list.filter(({ coi }) => typeof coi !== 'number' || coi <= limit);
+      return sortBy === 'coi' ? [...kept].sort((a, b) => (a.coi ?? Infinity) - (b.coi ?? Infinity)) : kept;
+    };
+    const pairings = visible(results.pairings);
+    const unconfirmed = visible(results.unconfirmedPairings);
     const groups = {
+        unconfirmed,
+        hidden: results.pairings.length + results.unconfirmedPairings.length - pairings.length - unconfirmed.length,
         high: [], // > 50%
         medium: [], // 10-50%
         low: [], // < 10%
     };
-    results.pairings.forEach(result => {
+    pairings.forEach(result => {
         if (result.probability >= 0.5) {
             groups.high.push(result);
         } else if (result.probability >= 0.1) {
@@ -894,91 +1046,14 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
         }
     });
     return groups;
-  }, [results]);
+  }, [results, maxCoi, sortBy]);
+
+  const pairKey = ({ sire, dam }) => `${sire.id_public} ${dam.id_public}`;
+  const renderResult = (r) => <ResultCard key={pairKey(r)} {...r} targetLoci={results.targetLoci} species={selectedSpecies} canSave={canSave} />;
 
   const toggleGroup = (groupName) => {
     setExpandedGroups(prev => ({ ...prev, [groupName]: !prev[groupName] }));
   };
-
-  const ResultCard = ({ sire, dam, probability, targetLoci, species }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    const sireLoci = useMemo(() => parseGeneticCode(sire.geneticCode, species), [sire.geneticCode, species]);
-    const damLoci = useMemo(() => parseGeneticCode(dam.geneticCode, species), [dam.geneticCode, species]);
-
-    const renderGenotype = (animalLoci) => {
-        const allLoci = getLociForSpecies(species);
-        const geneOrder = Object.keys(allLoci);
-
-        const relevantLoci = geneOrder.filter(locus => animalLoci[locus]);
-
-        if (relevantLoci.length === 0) {
-            return <span className="text-gray-400 dark:text-dark-text-muted italic">{t('genetics.noGeneticCodeRecorded')}</span>;
-        }
-
-        return (
-            <div className="font-mono text-xs flex flex-wrap gap-x-2 gap-y-1">
-                {relevantLoci.map(locus => {
-                    const isResponsible = targetLoci.hasOwnProperty(locus);
-                    const combo = animalLoci[locus].join('/');
-                    return (
-                        <span key={locus} className={isResponsible ? 'font-bold text-black dark:text-dark-text' : 'text-gray-500 dark:text-dark-text-muted'}>
-                            {combo}
-                        </span>
-                    );
-                })}
-            </div>
-        );
-    };
-
-    return (
-        <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg">
-            <div className="p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-surface-hover" onClick={() => setIsExpanded(!isExpanded)}>
-                <div className="flex items-center justify-between">
-                    <div className="text-sm">
-                        <p><span className="font-semibold text-blue-700 dark:text-blue-400">{t('genetics.sire')}</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
-                        <p><span className="font-semibold text-pink-700 dark:text-pink-400">{t('genetics.dam')}</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
-                    </div>
-                    <div className="text-center ml-4 flex-shrink-0">
-                        <p className="text-2xl font-bold text-primary">{(probability * 100).toFixed(1)}%</p>
-                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{t('genetics.chance')}</p>
-                    </div>
-                </div>
-            </div>
-            {isExpanded && (
-                <div className="border-t dark:border-dark-text bg-gray-50 dark:bg-dark-card-bg p-4 space-y-2">
-                    <div>
-                        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">{t('genetics.sireGenotype')}</p>
-                        {renderGenotype(sireLoci)}
-                    </div>
-                    <div>
-                        <p className="text-xs font-semibold text-pink-700 dark:text-pink-400 mb-1">{t('genetics.damGenotype')}</p>
-                        {renderGenotype(damLoci)}
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-  };
-
-  const UnconfirmedPairingCard = ({ sire, dam }) => (
-    <div className="bg-white dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-4">
-      <div className="text-sm">
-        <p><span className="font-semibold text-blue-700 dark:text-blue-400">{t('genetics.sire')}</span> <span className="dark:text-dark-text">{getFullName(sire)} ({sire.id_public})</span></p>
-        <p><span className="font-semibold text-pink-700 dark:text-pink-400">{t('genetics.dam')}</span> <span className="dark:text-dark-text">{getFullName(dam)} ({dam.id_public})</span></p>
-      </div>
-    </div>
-  );
-
-  const CollapsibleGroup = ({ title, count, children, isOpen, onToggle }) => (
-    <div className="border border-gray-200 dark:border-dark-text rounded-lg">
-        <button onClick={onToggle} className="w-full flex items-center justify-between p-3 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition">
-            <div className="flex items-center gap-2"><h4 className="font-bold text-gray-700 dark:text-dark-text">{title}</h4><span className="text-xs bg-gray-300 dark:bg-dark-card-bg text-gray-700 dark:text-dark-text-secondary font-semibold px-2 py-0.5 rounded-full">{count}</span></div>
-            {isOpen ? <ChevronUp size={20} className="dark:text-dark-text" /> : <ChevronDown size={20} className="dark:text-dark-text" />}
-        </button>
-        {isOpen && <div className="p-3 space-y-3">{children}</div>}
-    </div>
-  );
 
   return (
     <div className="w-full h-full bg-white dark:bg-dark-card-bg rounded-xl shadow-lg flex flex-col overflow-hidden">
@@ -1095,23 +1170,30 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
           {results && (
             <div className="bg-gray-50 dark:bg-dark-card-bg border border-gray-200 dark:border-dark-text rounded-lg p-6">
               <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-4 text-center">{t('audit.targetOutcome.potentialPairingsFound', { count: results.pairings.length })}</h3>
+              {(results.pairings.length > 0 || results.unconfirmedPairings.length > 0) && (
+                <div className="mb-4">
+                  <div className="flex flex-wrap items-end gap-4">
+                    <label className="text-sm text-gray-700 dark:text-dark-text-secondary">
+                      <span className="block mb-1">{t('audit.targetOutcome.maxCoi')}</span>
+                      <input type="number" min="0" max="100" step="any" value={maxCoi} onChange={(e) => setMaxCoi(e.target.value)} placeholder={t('audit.targetOutcome.noMaximum')} className="w-40 p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text" />
+                    </label>
+                    <label className="text-sm text-gray-700 dark:text-dark-text-secondary">
+                      <span className="block mb-1">{t('audit.targetOutcome.sortBy')}</span>
+                      <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text">
+                        <option value="chance">{t('audit.targetOutcome.sortChance')}</option>
+                        <option value="coi">{t('audit.targetOutcome.sortCoi')}</option>
+                      </select>
+                    </label>
+                  </div>
+                  {coiFailed && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{t('audit.targetOutcome.coiFailed')}</p>}
+                  {groupedResults.hidden > 0 && <p className="mt-2 text-sm text-gray-600 dark:text-dark-text-secondary">{t('audit.targetOutcome.hiddenByCoi', { count: groupedResults.hidden })}</p>}
+                </div>
+              )}
               {results.pairings.length > 0 ? (
                 <div className="space-y-4">
-                  {groupedResults.high.length > 0 && (
-                    <CollapsibleGroup title={t('genetics.highProbability')} count={groupedResults.high.length} isOpen={expandedGroups.high} onToggle={() => toggleGroup('high')}>
-                      {groupedResults.high.map(r => <ResultCard key={r.sire.id_public + r.dam.id_public} {...r} targetLoci={results.targetLoci} species={selectedSpecies} />)}
-                    </CollapsibleGroup>
-                  )}
-                  {groupedResults.medium.length > 0 && (
-                    <CollapsibleGroup title={t('genetics.mediumProbability1050')} count={groupedResults.medium.length} isOpen={expandedGroups.medium} onToggle={() => toggleGroup('medium')}>
-                      {groupedResults.medium.map(r => <ResultCard key={r.sire.id_public + r.dam.id_public} {...r} targetLoci={results.targetLoci} species={selectedSpecies} />)}
-                    </CollapsibleGroup>
-                  )}
-                  {groupedResults.low.length > 0 && (
-                    <CollapsibleGroup title={t('genetics.lowProbability')} count={groupedResults.low.length} isOpen={expandedGroups.low} onToggle={() => toggleGroup('low')}>
-                      {groupedResults.low.map(r => <ResultCard key={r.sire.id_public + r.dam.id_public} {...r} targetLoci={results.targetLoci} species={selectedSpecies} />)}
-                    </CollapsibleGroup>
-                  )}
+                  <CollapsibleGroup title={t('genetics.highProbability')} items={groupedResults.high} renderItem={renderResult} isOpen={expandedGroups.high} onToggle={() => toggleGroup('high')} />
+                  <CollapsibleGroup title={t('genetics.mediumProbability1050')} items={groupedResults.medium} renderItem={renderResult} isOpen={expandedGroups.medium} onToggle={() => toggleGroup('medium')} />
+                  <CollapsibleGroup title={t('genetics.lowProbability')} items={groupedResults.low} renderItem={renderResult} isOpen={expandedGroups.low} onToggle={() => toggleGroup('low')} />
                 </div>
               ) : (<p className="text-center text-gray-600 dark:text-dark-text-secondary">{t('genetics.noPotentialPairingsFoundIn')}</p>)}
 
@@ -1120,9 +1202,7 @@ const TargetOutcomePage = ({ myAnimals, authToken, API_BASE_URL, speciesOptions 
                   <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 text-center">
                     {t('audit.targetOutcome.unconfirmedPairingsExplanation')}
                   </p>
-                  <CollapsibleGroup title={t('genetics.needsGenotypeConfirmation')} count={results.unconfirmedPairings.length} isOpen={expandedGroups.unconfirmed} onToggle={() => toggleGroup('unconfirmed')}>
-                    {results.unconfirmedPairings.map(r => <UnconfirmedPairingCard key={r.sire.id_public + r.dam.id_public} {...r} />)}
-                  </CollapsibleGroup>
+                  <CollapsibleGroup title={t('genetics.needsGenotypeConfirmation')} items={groupedResults.unconfirmed} renderItem={r => <UnconfirmedPairingCard key={pairKey(r)} {...r} canSave={canSave} />} isOpen={expandedGroups.unconfirmed} onToggle={() => toggleGroup('unconfirmed')} />
                 </div>
               )}
             </div>

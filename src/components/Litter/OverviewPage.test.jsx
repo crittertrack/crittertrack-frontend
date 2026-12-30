@@ -34,6 +34,18 @@ const renderPage = () => render(<LittersOverviewPage showModalMessage={jest.fn()
 const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
 
 describe('Litters overview layout', () => {
+    it('has a button to the trial pairs with their number, except in Lite mode', async () => {
+        const get = apiClient.get.getMockImplementation();
+        apiClient.get.mockImplementation((url) => (url === '/pairing-ideas/count' ? Promise.resolve({ data: { count: 3 } }) : get(url)));
+        const { unmount } = renderPage();
+        fireEvent.click(await screen.findByRole('button', { name: 'Trial pairs (3)' }));
+        expect(mockNavigate).toHaveBeenCalledWith('/litters/ideas');
+        unmount();
+        render(<LittersOverviewPage showModalMessage={jest.fn()} userProfile={{ uiMode: 'lite' }} />);
+        await screen.findAllByTestId('litter-card');
+        expect(screen.queryByRole('button', { name: /Trial pairs/ })).toBeNull();
+    });
+
     it('shows and saves the independent auto-calculation switches for eligible accounts', async () => {
         const setUserProfile = jest.fn();
         render(<LittersOverviewPage

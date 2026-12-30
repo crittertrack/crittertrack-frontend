@@ -6569,7 +6569,7 @@ addEvent(
       onChange={(e) => setFormData(p => ({ ...p, isPregnant: e.target.checked }))}
     />
     <label className="text-xs font-medium">
-      {t('litters.details.overview.markAs')}: {fieldLabel('isPregnant', t('animalList.pregnant'))}
+      {t('litters.details.overview.markAs', { action: String(fieldLabel('isPregnant', t('animalList.pregnant'))).toLowerCase() })}
     </label>
   </div>
 )}                                            {formData.gender !== 'Male' && formData.pregnancyHistory && formData.pregnancyHistory.length > 0 && (

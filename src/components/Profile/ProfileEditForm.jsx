@@ -183,7 +183,7 @@ const FormattedTextarea = ({ value, onChange, rows, maxLength, placeholder, disa
     );
 };
 
-const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCancel, authToken, breedingLineDefs = [], animalBreedingLines = {}, setAnimalBreedingLines, saveBreedingLineDefs, toggleAnimalBreedingLine, BL_PRESETS_APP = [] }) => {
+const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCancel, onLogout, authToken, breedingLineDefs = [], animalBreedingLines = {}, setAnimalBreedingLines, saveBreedingLineDefs, toggleAnimalBreedingLine, BL_PRESETS_APP = [] }) => {
     const { t } = useTranslation();
     
     const [personalName, setPersonalName] = useState(userProfile.personalName);
@@ -723,11 +723,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
         
         setDeleteLoading(true);
         try {
-            await apiClient.delete('/users/account');
-            showModalMessage(t('profile.edit.accountDeleted'), t('profile.edit.yourAccountAndAllData'));
-            // Clear token and redirect to home
-            localStorage.removeItem('authToken');
-            window.location.href = '/';
+            // A POST, because a DELETE made without a connection is kept and sent later on.
+            const { data } = await apiClient.post('/users/account/deletion');
+            onLogout();
+            showModalMessage(t('profile.edit.deletionScheduled'), t('profile.edit.deletionScheduledBody', {
+                date: new Date(data.deletionScheduledFor).toLocaleString(getDateLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }),
+            }));
         } catch (error) {
             console.error('Account Deletion Error:', error.response?.data || error.message);
             showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToDeleteAccount'));

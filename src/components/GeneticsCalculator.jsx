@@ -1904,6 +1904,397 @@ const calculatePhenotype = (genotype, originalGenotype = null) => {
   return result;
 };
 
+// Parse genetic code string to genotype object
+const readGeneticCode = (codeString, geneLoci) => {
+  if (!codeString) return {};
+  
+  const genotype = {};
+  // Remove commas and split by whitespace
+  const parts = codeString.replace(/,/g, ' ').trim().split(/\s+/);
+  
+  parts.forEach(part => {
+    // Try to match format with slash: A/A, a/a, Go/go, etc. An allele may end in "+"
+    // (polygenic modifiers, e.g. s/s+ for Hereford/Dutch).
+    let match = part.match(/^([A-Za-z]+\+?)\/([A-Za-z]+\+?)$/);
+    let allele1, allele2;
+    
+    if (match) {
+      allele1 = match[1];
+      allele2 = match[2];
+    } else {
+      // Try to match format without slash but only for single-character alleles: AA, Aa, aa
+      // Don't try to parse multi-character alleles without slash (Go, Re, etc. should have /)
+      match = part.match(/^([A-Za-z])([A-Za-z])$/);
+      if (match) {
+        allele1 = match[1];
+        allele2 = match[2];
+      }
+    }
+    
+    if (allele1 && allele2) {
+      let found = false;
+      
+      // First, try to find an exact match (preserving case)
+      const exactMatch = `${allele1}/${allele2}`;
+      
+      for (const [locus, data] of Object.entries(geneLoci)) {
+        if (data.combinations.includes(exactMatch)) {
+          genotype[locus] = exactMatch;
+          found = true;
+          break;
+        }
+      }
+      
+      // If no exact match, try the reverse order
+      if (!found) {
+        const reverseMatch = `${allele2}/${allele1}`;
+        for (const [locus, data] of Object.entries(geneLoci)) {
+          if (data.combinations.includes(reverseMatch)) {
+            genotype[locus] = reverseMatch;
+            found = true;
+            break;
+          }
+        }
+      }
+    }
+  });
+  
+  return genotype;
+};
+
+// Function to get possible alleles from a genotype combination
+const getAlleles = (combination) => {
+  if (!combination) return ['-', '-'];
+  const cleaned = combination.replace(' (lethal)', '');
+  return cleaned.split('/');
+};
+
+// A parent left this locus blank while the other parent selected it  fall back to the locus's
+// wildtype combo rather than an empty string, e.g. treating an unselected 'B' as 'B/B' (or a
+// dominant mutation's 'W' as 'w/w') so the cross math has real alleles to work with.
+const resolveLocusValue = (value, locus, geneLoci) => value || getWildtypeCombination(geneLoci, locus);
+
+// Function to apply defaults to genotype
+const applyDefaults = (genotype) => {
+  // Base color genes - only apply defaults if NONE are selected
+  const baseGenes = ['A', 'B', 'C', 'D', 'E', 'P', 'Ln'];
+  const hasAnyBaseGene = baseGenes.some(gene => genotype[gene] && genotype[gene] !== '');
+  
+  // Marking add-on genes - always apply individually, never as a group
+  const markingGenes = ['S', 'Bt', 'W', 'Spl', 'Rn', 'Si', 'Mobr', 'U'];
+  
+  // Coat/texture genes - only apply defaults if NONE are selected
+  const coatGenes = ['Go', 'Re', 'Sa', 'Rst', 'Fz', 'Nu'];
+  const hasAnyCoatGene = coatGenes.some(gene => genotype[gene] && genotype[gene] !== '');
+  
+  const defaults = {
+    A: 'A/A',      // Agouti (wild type)
+    B: 'B/B',      // Black (wild type)
+    C: 'C/C',      // Full color (wild type)
+    D: 'D/D',      // Non-dilute (wild type)
+    E: 'E/E',      // Extension (wild type)
+    P: 'P/P',      // Black eye (wild type)
+    S: 'S/S',      // Non-pied (wild type)
+    Bt: 'Bt/Bt',   // No belt (wild type)
+    W: 'w/w',      // No white spotting
+    Spl: 'spl/spl', // No splashed
+    Rn: 'Rn/Rn',   // No merle
+    Si: 'Si/Si',   // No silver
+    Mobr: 'mobr/mobr', // No xbrindle
+    U: 'u/u',      // No umbrous
+    Ln: 'Ln/Ln',   // No leaden (wild type)
+    Go: 'Go/Go',   // Shorthair (default)
+    Re: 're/re',   // No astrex
+    Sa: 'Sa/Sa',   // Non-satin
+    Rst: 'Rst/Rst', // No rosette
+    Fz: 'Fz/Fz',   // No fuzz
+    Nu: 'nu/nu'    // No nude
+  };
+  
+  const filled = {};
+  for (const locus in defaults) {
+    // Get the value from user's selection
+    const userSelection = genotype[locus];
+    // User has made a selection if value exists and is not empty string
+    const userMadeSelection = userSelection !== undefined && userSelection !== '';
+    
+    // If this is a base gene and any base gene is selected, only use non-empty values
+    if (baseGenes.includes(locus) && hasAnyBaseGene) {
+      filled[locus] = userMadeSelection ? userSelection : defaults[locus];
+    }
+    // Marking genes - ALWAYS use the actual value if present, otherwise default
+    else if (markingGenes.includes(locus)) {
+      filled[locus] = userMadeSelection ? userSelection : defaults[locus];
+    }
+    // If this is a coat gene and any coat gene is selected, use non-empty values
+    else if (coatGenes.includes(locus) && hasAnyCoatGene) {
+      filled[locus] = userMadeSelection ? userSelection : defaults[locus];
+    }
+    // Otherwise use normal defaulting
+    else {
+      filled[locus] = userMadeSelection ? userSelection : defaults[locus];
+    }
+  }
+  return filled;
+};
+
+// Compute a probability-weighted map of offspring genotype combinations for one locus set.
+// Deduplicates genotype combinations per locus to avoid exponential blowup (e.g. Aa×Aa →
+// {AA:1, Aa:2, aa:1} instead of 4 branches). weightedMap: { genotypeKey -> { genotype, weight } }
+const computeWeightedMap = (p1Concrete, p2Concrete, loci, geneLoci) => {
+  let map = { '': { genotype: {}, weight: 1 } };
+
+  for (const locus of loci) {
+    const parent1Alleles = getAlleles(resolveLocusValue(p1Concrete[locus], locus, geneLoci));
+    const parent2Alleles = getAlleles(resolveLocusValue(p2Concrete[locus], locus, geneLoci));
+
+    const locusWeights = {};
+    for (const a1 of parent1Alleles) {
+      for (const a2 of parent2Alleles) {
+        const combo = combineAlleles(a1, a2, locus);
+        locusWeights[combo] = (locusWeights[combo] || 0) + 1;
+      }
+    }
+
+    const newMap = {};
+    for (const [key, { genotype, weight }] of Object.entries(map)) {
+      for (const [combo, comboWeight] of Object.entries(locusWeights)) {
+        const newKey = key ? `${key}|${combo}` : combo;
+        newMap[newKey] = {
+          genotype: { ...genotype, [locus]: combo },
+          weight: weight * comboWeight
+        };
+      }
+    }
+    map = newMap;
+  }
+
+  return map;
+};
+
+/**
+ * Expected offspring of two parents. parent1/parent2 are { locus: combination }, an empty value means not filled in.
+ * Returns { outcomes, selectedLoci, p1, p2, usesPossibleHets }, or { reason: 'empty' | 'needsMoreLoci' | 'tooMany' }.
+ * maxCombinations stops before a cross that would take too long.
+ */
+const crossOffspring = ({ species: selectedSpecies, geneLoci, parent1, parent2, parent1PossibleHets = [], parent2PossibleHets = [], maxCombinations = Infinity }) => {
+  // Apply defaults to both parents before calculating (mouse only  other species use genotype as-is)
+  const p1 = selectedSpecies === 'Fancy Mouse' ? applyDefaults(parent1) : parent1;
+  const p2 = selectedSpecies === 'Fancy Mouse' ? applyDefaults(parent2) : parent2;
+
+  // Unconfirmed "possible het" % notes get blended into the cross as weighted branches (parent
+  // assumed carrier vs. non-carrier) rather than a fixed genotype, for any species with recessive
+  // loci eligible for it (see POSSIBLE_HET_LOCI_BY_SPECIES). Only applies to loci the parent left
+  // unselected in the dropdown (a real selection wins).
+  const possibleHetLoci = POSSIBLE_HET_LOCI_BY_SPECIES[selectedSpecies] || [];
+  const activeHetEntries = possibleHetLoci.length
+    ? [
+        ...(parent1PossibleHets || [])
+          .filter(h => h && h.locus && !parent1[getPossibleHetRealLocus(h.locus)] && h.percent > 0 && h.percent <= 100)
+          .map(h => ({ ...h, parentKey: 'p1' })),
+        ...(parent2PossibleHets || [])
+          .filter(h => h && h.locus && !parent2[getPossibleHetRealLocus(h.locus)] && h.percent > 0 && h.percent <= 100)
+          .map(h => ({ ...h, parentKey: 'p2' })),
+      ]
+    : [];
+
+  // Only calculate for loci where at least one parent has a selection (or a possible het targets it)
+  const selectedLoci = Object.keys(geneLoci).filter(locus => 
+    (parent1[locus] && parent1[locus] !== '') || (parent2[locus] && parent2[locus] !== '') ||
+    activeHetEntries.some(h => getPossibleHetRealLocus(h.locus) === locus)
+  );
+  
+  // If no loci selected, don't calculate
+  if (selectedLoci.length === 0) {
+    return { reason: 'empty' };
+  }
+
+  // Mouse-only guard: incomplete color gene selection check
+  if (selectedSpecies === 'Fancy Mouse') {
+    const colorGenes = ['A', 'B', 'C', 'D', 'E', 'P', 'Ln'];
+    const markingGenes = ['W', 'Wsh', 'Rw', 'S', 'Bt', 'Mi', 'Rb'];
+    const selectedColorGenes = selectedLoci.filter(locus => colorGenes.includes(locus));
+    const selectedMarkingGenes = selectedLoci.filter(locus => markingGenes.includes(locus));
+    if (selectedColorGenes.length === 1 && !selectedColorGenes.includes('A') && selectedMarkingGenes.length === 0) {
+      return { reason: 'needsMoreLoci' };
+    }
+  }
+  
+  const combinations = selectedLoci.reduce((total, locus) => {
+    const a = getAlleles(resolveLocusValue(p1[locus], locus, geneLoci));
+    const b = getAlleles(resolveLocusValue(p2[locus], locus, geneLoci));
+    return total * new Set(a.flatMap(x => b.map(y => combineAlleles(x, y, locus)))).size;
+  }, 2 ** activeHetEntries.length);
+  if (combinations > maxCombinations) return { reason: 'tooMany' };
+
+  // Create selectedGenotype that includes ALL genes selected by either parent
+  const selectedGenotype = {};
+  Object.keys(geneLoci).forEach(locus => {
+    if ((parent1[locus] && parent1[locus] !== '') || (parent2[locus] && parent2[locus] !== '')) {
+      selectedGenotype[locus] = 'selected';
+    }
+  });
+
+  // Probability-weighted map approach  see computeWeightedMap. When there are no active
+  // possible-het entries this is a single pass; otherwise we run one pass per het
+  // carrier/non-carrier branch combination and blend the results by branch probability.
+  let weightedMap;
+  if (activeHetEntries.length === 0) {
+    weightedMap = computeWeightedMap(p1, p2, selectedLoci, geneLoci);
+  } else {
+    const n = activeHetEntries.length;
+    const combined = {};
+    for (let mask = 0; mask < (1 << n); mask++) {
+      const p1b = { ...p1 };
+      const p2b = { ...p2 };
+      let branchProbability = 1;
+
+      activeHetEntries.forEach((entry, i) => {
+        const realLocus = getPossibleHetRealLocus(entry.locus);
+        const combos = geneLoci[realLocus]?.combinations || [];
+        const override = MOUSE_POSSIBLE_HET_OVERRIDES[entry.locus];
+        // Find wildtype (homozygous dominant) combo by allele case  different species order
+        // their combinations arrays differently (e.g. Ball Python lists wildtype first, Fancy
+        // Mouse lists the recessive mutant first). Explicit overrides (C-locus pseudo-entries,
+        // Spl) skip this since their wildtype can't be reliably found by case alone.
+        const wildtype = override?.wildtype || combos.find(c => {
+          const [a, b] = c.split('/');
+          return a === b && a[0] === a[0].toUpperCase();
+        });
+        // Het combo: for entries with an explicit override (C-locus pseudo-entries, which have 4
+        // distinct recessive alleles with no single "the" het combo to find by case alone; Spl,
+        // whose wildtype is lowercase, backwards from every other locus) the exact combo is used
+        // directly; simple biallelic loci fall back to finding the one het combo by allele case.
+        const het = override?.het || combos.find(c => {
+          const [a, b] = c.split('/');
+          if (a === b) return false;
+          return (a[0] === a[0].toUpperCase()) !== (b[0] === b[0].toUpperCase());
+        });
+        const isCarrierBranch = (mask >> i) & 1;
+        const p = Math.min(Math.max(entry.percent, 0), 100) / 100;
+        branchProbability *= isCarrierBranch ? p : (1 - p);
+
+        const target = entry.parentKey === 'p1' ? p1b : p2b;
+        target[realLocus] = isCarrierBranch ? het : wildtype;
+
+        // Assume the other parent is non-carrier at this locus unless it has a real selection.
+        const other = entry.parentKey === 'p1' ? p2b : p1b;
+        if (!other[realLocus]) other[realLocus] = wildtype;
+      });
+
+      if (branchProbability <= 0) continue;
+
+      const branchMap = computeWeightedMap(p1b, p2b, selectedLoci, geneLoci);
+      for (const [key, { genotype, weight }] of Object.entries(branchMap)) {
+        if (!combined[key]) combined[key] = { genotype, weight: 0 };
+        combined[key].weight += weight * branchProbability;
+      }
+    }
+    weightedMap = combined;
+  }
+
+
+  // Group by phenotype using weighted counts (single calculatePhenotype pass)
+  const phenotypeMap = {};
+  let totalWeight = 0;
+
+  for (const { genotype: partialGenotype, weight } of Object.values(weightedMap)) {
+    const completeGenotype = selectedSpecies === 'Fancy Mouse' ? applyDefaults(partialGenotype) : partialGenotype;
+    const result = selectedSpecies === 'Fancy Mouse'
+      ? calculatePhenotype(completeGenotype, selectedGenotype)
+      : selectedSpecies === 'Fancy Rat'
+        ? (matchFancyRatPhenotype(partialGenotype) || { phenotype: 'Standard', carriers: getFancyRatCarriers(partialGenotype), hidden: [], notes: [] })
+        : selectedSpecies === 'Syrian Hamster'
+          ? matchSyrianHamsterPhenotype(partialGenotype)
+          : selectedSpecies === 'Campbells Dwarf Hamster'
+            ? matchCampbellsDwarfHamsterPhenotype(partialGenotype)
+            : selectedSpecies === 'Russian Dwarf Hamster'
+              ? matchRussianDwarfHamsterPhenotype(partialGenotype)
+              : selectedSpecies === 'Roborovski Dwarf Hamster'
+              ? matchRoborovskiDwarfHamsterPhenotype(partialGenotype)
+              : selectedSpecies === 'Chinese Dwarf Hamster'
+              ? matchChineseDwarfHamsterPhenotype(partialGenotype)
+              : selectedSpecies === 'Gerbil'
+                ? matchGerbilPhenotype(partialGenotype)
+                : selectedSpecies === 'Mastomys'
+                  ? matchMastomysPhenotype(partialGenotype)
+                  : selectedSpecies === 'Ball Python'
+                ? matchBallPythonPhenotype(partialGenotype)
+                : calculatePhenotypeDynamic(partialGenotype, geneLoci);
+    const phenotype = result.phenotype;
+    totalWeight += weight;
+
+    // Ball Python: two genotypes can share a visible phenotype name (e.g. "Bumblebee") while
+    // carrying different invisible recessive hets  group those separately so each carrier
+    // combination gets its own outcome entry instead of being silently merged into one.
+    const carriersKey = selectedSpecies === 'Ball Python' ? [...(result.carriers || [])].sort().join(',') : '';
+    const groupKey = selectedSpecies === 'Ball Python' ? `${phenotype}::${carriersKey}` : phenotype;
+
+    if (!phenotypeMap[groupKey]) {
+      phenotypeMap[groupKey] = {
+        phenotype: phenotype,
+        carriers: result.carriers || [],
+        notes: result.notes || [],
+        alternates: result.alternates || [],
+        genotypes: [],
+        genotypeKeys: new Set(),
+        count: 0
+      };
+    }
+
+    // Only show selected loci in the genotype display
+    const displayGenotype = {};
+    selectedLoci.forEach(locus => {
+      displayGenotype[locus] = completeGenotype[locus];
+    });
+
+    // Create a unique key for this genotype to avoid duplicates
+    const genotypeKey = selectedLoci.map(locus => completeGenotype[locus]).join('|');
+
+    if (!phenotypeMap[groupKey].genotypeKeys.has(genotypeKey)) {
+      phenotypeMap[groupKey].genotypes.push(displayGenotype);
+      phenotypeMap[groupKey].genotypeKeys.add(genotypeKey);
+    }
+
+    phenotypeMap[groupKey].count += weight;
+  }
+
+  const totalCount = totalWeight;
+  
+  const resultsArray = Object.values(phenotypeMap).map(data => ({
+    phenotype: data.phenotype,
+    carriers: data.carriers,
+    notes: data.notes,
+    alternates: data.alternates,
+    genotypes: data.genotypes,
+    percentage: ((data.count / totalCount) * 100).toFixed(2)
+  })).sort((a, b) => b.percentage - a.percentage);
+  
+  return { outcomes: resultsArray, selectedLoci, p1, p2, usesPossibleHets: activeHetEntries.length > 0 };
+};
+
+/**
+ * Text for one outcome. Ball Python always folds confirmed carriers into the phenotype (e.g. "Bumblebee Het. Piebald
+ * Het. Clown"), matching the builder's convention. Elsewhere carriers are only shown when there is no phenotype.
+ */
+const offspringLabel = ({ phenotype, carriers = [] }, species, t) => (species === 'Ball Python'
+  ? [phenotype, ...carriers.map(c => `Het. ${c}`)].filter(Boolean).join(' ')
+  : phenotype || carriers.map(c => t('audit.genetics.carrierOf', { name: translateGeneText(c) })).join(', '));
+
+// Loci of the species with their own rules; other species are loaded from the server.
+const BUILT_IN_GENE_LOCI = {
+  'Fancy Mouse': GENE_LOCI,
+  'Fancy Rat': RAT_GENE_LOCI,
+  'Syrian Hamster': SYRIAN_HAMSTER_GENE_LOCI,
+  'Campbells Dwarf Hamster': CAMPBELLS_DWARF_HAMSTER_GENE_LOCI,
+  'Russian Dwarf Hamster': RUSSIAN_DWARF_HAMSTER_GENE_LOCI,
+  'Roborovski Dwarf Hamster': ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI,
+  'Chinese Dwarf Hamster': CHINESE_DWARF_HAMSTER_GENE_LOCI,
+  'Gerbil': GERBIL_GENE_LOCI,
+  'Mastomys': MASTOMYS_GENE_LOCI,
+  'Ball Python': BALL_PYTHON_GENE_LOCI,
+};
+
 const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole = null }) => {
     const { t } = useTranslation();
   // Species and genetics data states
@@ -1915,63 +2306,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
   // Check if user is admin or moderator
   const isAdminOrMod = userRole === 'admin' || userRole === 'moderator';
 
-  // Parse genetic code string to genotype object
-  const parseGeneticCode = (codeString) => {
-    if (!codeString) return {};
-    
-    const genotype = {};
-    // Remove commas and split by whitespace
-    const parts = codeString.replace(/,/g, ' ').trim().split(/\s+/);
-    
-    parts.forEach(part => {
-      // Try to match format with slash: A/A, a/a, Go/go, etc. An allele may end in "+"
-      // (polygenic modifiers, e.g. s/s+ for Hereford/Dutch).
-      let match = part.match(/^([A-Za-z]+\+?)\/([A-Za-z]+\+?)$/);
-      let allele1, allele2;
-      
-      if (match) {
-        allele1 = match[1];
-        allele2 = match[2];
-      } else {
-        // Try to match format without slash but only for single-character alleles: AA, Aa, aa
-        // Don't try to parse multi-character alleles without slash (Go, Re, etc. should have /)
-        match = part.match(/^([A-Za-z])([A-Za-z])$/);
-        if (match) {
-          allele1 = match[1];
-          allele2 = match[2];
-        }
-      }
-      
-      if (allele1 && allele2) {
-        let found = false;
-        
-        // First, try to find an exact match (preserving case)
-        const exactMatch = `${allele1}/${allele2}`;
-        
-        for (const [locus, data] of Object.entries(geneLoci)) {
-          if (data.combinations.includes(exactMatch)) {
-            genotype[locus] = exactMatch;
-            found = true;
-            break;
-          }
-        }
-        
-        // If no exact match, try the reverse order
-        if (!found) {
-          const reverseMatch = `${allele2}/${allele1}`;
-          for (const [locus, data] of Object.entries(geneLoci)) {
-            if (data.combinations.includes(reverseMatch)) {
-              genotype[locus] = reverseMatch;
-              found = true;
-              break;
-            }
-          }
-        }
-      }
-    });
-    
-    return genotype;
-  };
+  const parseGeneticCode = (codeString) => readGeneticCode(codeString, geneLoci);
 
   // Create default genotype based on current geneLoci
   const createDefaultGenotype = () => {
@@ -2026,8 +2361,8 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
   React.useEffect(() => {
     const fetchGeneticsData = async () => {
       // For Fancy Mouse, Fancy Rat, Syrian Hamster, Campbell's Dwarf Hamster, Russian Dwarf Hamster, and Ball Python, use hardcoded data (fast, reliable, reviewed rule engines)
-      if (selectedSpecies === 'Fancy Mouse' || selectedSpecies === 'Fancy Rat' || selectedSpecies === 'Syrian Hamster' || selectedSpecies === 'Campbells Dwarf Hamster' || selectedSpecies === 'Russian Dwarf Hamster' || selectedSpecies === 'Roborovski Dwarf Hamster' || selectedSpecies === 'Chinese Dwarf Hamster' || selectedSpecies === 'Gerbil' || selectedSpecies === 'Mastomys' || selectedSpecies === 'Ball Python') {
-        const loci = selectedSpecies === 'Fancy Mouse' ? GENE_LOCI : selectedSpecies === 'Fancy Rat' ? RAT_GENE_LOCI : selectedSpecies === 'Syrian Hamster' ? SYRIAN_HAMSTER_GENE_LOCI : selectedSpecies === 'Campbells Dwarf Hamster' ? CAMPBELLS_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Russian Dwarf Hamster' ? RUSSIAN_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Roborovski Dwarf Hamster' ? ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Chinese Dwarf Hamster' ? CHINESE_DWARF_HAMSTER_GENE_LOCI : selectedSpecies === 'Gerbil' ? GERBIL_GENE_LOCI : selectedSpecies === 'Mastomys' ? MASTOMYS_GENE_LOCI : BALL_PYTHON_GENE_LOCI;
+      if (BUILT_IN_GENE_LOCI[selectedSpecies]) {
+        const loci = BUILT_IN_GENE_LOCI[selectedSpecies];
         setGeneLoci(loci);
         const newDefaults = {};
         Object.keys(loci).forEach(locus => {
@@ -2313,316 +2648,23 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
     closeAnimalSelector();
   };
 
-  // Function to get possible alleles from a genotype combination
-  const getAlleles = (combination) => {
-    if (!combination) return ['-', '-'];
-    const cleaned = combination.replace(' (lethal)', '');
-    return cleaned.split('/');
-  };
-
-  // A parent left this locus blank while the other parent selected it  fall back to the locus's
-  // wildtype combo rather than an empty string, e.g. treating an unselected 'B' as 'B/B' (or a
-  // dominant mutation's 'W' as 'w/w') so the cross math has real alleles to work with.
-  const resolveLocusValue = (value, locus) => value || getWildtypeCombination(geneLoci, locus);
-
-  // Function to apply defaults to genotype
-  const applyDefaults = (genotype) => {
-    // Base color genes - only apply defaults if NONE are selected
-    const baseGenes = ['A', 'B', 'C', 'D', 'E', 'P', 'Ln'];
-    const hasAnyBaseGene = baseGenes.some(gene => genotype[gene] && genotype[gene] !== '');
-    
-    // Marking add-on genes - always apply individually, never as a group
-    const markingGenes = ['S', 'Bt', 'W', 'Spl', 'Rn', 'Si', 'Mobr', 'U'];
-    
-    // Coat/texture genes - only apply defaults if NONE are selected
-    const coatGenes = ['Go', 'Re', 'Sa', 'Rst', 'Fz', 'Nu'];
-    const hasAnyCoatGene = coatGenes.some(gene => genotype[gene] && genotype[gene] !== '');
-    
-    const defaults = {
-      A: 'A/A',      // Agouti (wild type)
-      B: 'B/B',      // Black (wild type)
-      C: 'C/C',      // Full color (wild type)
-      D: 'D/D',      // Non-dilute (wild type)
-      E: 'E/E',      // Extension (wild type)
-      P: 'P/P',      // Black eye (wild type)
-      S: 'S/S',      // Non-pied (wild type)
-      Bt: 'Bt/Bt',   // No belt (wild type)
-      W: 'w/w',      // No white spotting
-      Spl: 'spl/spl', // No splashed
-      Rn: 'Rn/Rn',   // No merle
-      Si: 'Si/Si',   // No silver
-      Mobr: 'mobr/mobr', // No xbrindle
-      U: 'u/u',      // No umbrous
-      Ln: 'Ln/Ln',   // No leaden (wild type)
-      Go: 'Go/Go',   // Shorthair (default)
-      Re: 're/re',   // No astrex
-      Sa: 'Sa/Sa',   // Non-satin
-      Rst: 'Rst/Rst', // No rosette
-      Fz: 'Fz/Fz',   // No fuzz
-      Nu: 'nu/nu'    // No nude
-    };
-    
-    const filled = {};
-    for (const locus in defaults) {
-      // Get the value from user's selection
-      const userSelection = genotype[locus];
-      // User has made a selection if value exists and is not empty string
-      const userMadeSelection = userSelection !== undefined && userSelection !== '';
-      
-      // If this is a base gene and any base gene is selected, only use non-empty values
-      if (baseGenes.includes(locus) && hasAnyBaseGene) {
-        filled[locus] = userMadeSelection ? userSelection : defaults[locus];
-      }
-      // Marking genes - ALWAYS use the actual value if present, otherwise default
-      else if (markingGenes.includes(locus)) {
-        filled[locus] = userMadeSelection ? userSelection : defaults[locus];
-      }
-      // If this is a coat gene and any coat gene is selected, use non-empty values
-      else if (coatGenes.includes(locus) && hasAnyCoatGene) {
-        filled[locus] = userMadeSelection ? userSelection : defaults[locus];
-      }
-      // Otherwise use normal defaulting
-      else {
-        filled[locus] = userMadeSelection ? userSelection : defaults[locus];
-      }
-    }
-    return filled;
-  };
-
-  // Compute a probability-weighted map of offspring genotype combinations for one locus set.
-  // Deduplicates genotype combinations per locus to avoid exponential blowup (e.g. Aa×Aa →
-  // {AA:1, Aa:2, aa:1} instead of 4 branches). weightedMap: { genotypeKey -> { genotype, weight } }
-  const computeWeightedMap = (p1Concrete, p2Concrete, loci) => {
-    let map = { '': { genotype: {}, weight: 1 } };
-
-    for (const locus of loci) {
-      const parent1Alleles = getAlleles(resolveLocusValue(p1Concrete[locus], locus));
-      const parent2Alleles = getAlleles(resolveLocusValue(p2Concrete[locus], locus));
-
-      const locusWeights = {};
-      for (const a1 of parent1Alleles) {
-        for (const a2 of parent2Alleles) {
-          const combo = combineAlleles(a1, a2, locus);
-          locusWeights[combo] = (locusWeights[combo] || 0) + 1;
-        }
-      }
-
-      const newMap = {};
-      for (const [key, { genotype, weight }] of Object.entries(map)) {
-        for (const [combo, comboWeight] of Object.entries(locusWeights)) {
-          const newKey = key ? `${key}|${combo}` : combo;
-          newMap[newKey] = {
-            genotype: { ...genotype, [locus]: combo },
-            weight: weight * comboWeight
-          };
-        }
-      }
-      map = newMap;
-    }
-
-    return map;
-  };
-
-  // Function to calculate offspring outcomes
   const calculateOffspring = () => {
-    // Apply defaults to both parents before calculating (mouse only  other species use genotype as-is)
-    const p1 = selectedSpecies === 'Fancy Mouse' ? applyDefaults(parent1) : parent1;
-    const p2 = selectedSpecies === 'Fancy Mouse' ? applyDefaults(parent2) : parent2;
-
-    // Unconfirmed "possible het" % notes get blended into the cross as weighted branches (parent
-    // assumed carrier vs. non-carrier) rather than a fixed genotype, for any species with recessive
-    // loci eligible for it (see POSSIBLE_HET_LOCI_BY_SPECIES). Only applies to loci the parent left
-    // unselected in the dropdown (a real selection wins).
-    const possibleHetLoci = POSSIBLE_HET_LOCI_BY_SPECIES[selectedSpecies] || [];
-    const activeHetEntries = possibleHetLoci.length
-      ? [
-          ...(parent1PossibleHets || [])
-            .filter(h => h && h.locus && !parent1[getPossibleHetRealLocus(h.locus)] && h.percent > 0 && h.percent <= 100)
-            .map(h => ({ ...h, parentKey: 'p1' })),
-          ...(parent2PossibleHets || [])
-            .filter(h => h && h.locus && !parent2[getPossibleHetRealLocus(h.locus)] && h.percent > 0 && h.percent <= 100)
-            .map(h => ({ ...h, parentKey: 'p2' })),
-        ]
-      : [];
-
-    // Only calculate for loci where at least one parent has a selection (or a possible het targets it)
-    const selectedLoci = Object.keys(geneLoci).filter(locus => 
-      (parent1[locus] && parent1[locus] !== '') || (parent2[locus] && parent2[locus] !== '') ||
-      activeHetEntries.some(h => getPossibleHetRealLocus(h.locus) === locus)
-    );
-    
-    // If no loci selected, don't calculate
-    if (selectedLoci.length === 0) {
+    const result = crossOffspring({ species: selectedSpecies, geneLoci, parent1, parent2, parent1PossibleHets, parent2PossibleHets });
+    if (result.reason) {
+      if (result.reason === 'needsMoreLoci') alert(t('uiLeftovers.needMoreColorLoci'));
       return;
     }
-
-    // Mouse-only guard: incomplete color gene selection check
-    if (selectedSpecies === 'Fancy Mouse') {
-      const colorGenes = ['A', 'B', 'C', 'D', 'E', 'P', 'Ln'];
-      const markingGenes = ['W', 'Wsh', 'Rw', 'S', 'Bt', 'Mi', 'Rb'];
-      const selectedColorGenes = selectedLoci.filter(locus => colorGenes.includes(locus));
-      const selectedMarkingGenes = selectedLoci.filter(locus => markingGenes.includes(locus));
-      if (selectedColorGenes.length === 1 && !selectedColorGenes.includes('A') && selectedMarkingGenes.length === 0) {
-        alert(t('uiLeftovers.needMoreColorLoci'));
-        return;
-      }
-    }
-    
-    // Create selectedGenotype that includes ALL genes selected by either parent
-    const selectedGenotype = {};
-    Object.keys(geneLoci).forEach(locus => {
-      if ((parent1[locus] && parent1[locus] !== '') || (parent2[locus] && parent2[locus] !== '')) {
-        selectedGenotype[locus] = 'selected';
-      }
-    });
-
-    // Probability-weighted map approach  see computeWeightedMap. When there are no active
-    // possible-het entries this is a single pass; otherwise we run one pass per het
-    // carrier/non-carrier branch combination and blend the results by branch probability.
-    let weightedMap;
-    if (activeHetEntries.length === 0) {
-      weightedMap = computeWeightedMap(p1, p2, selectedLoci);
-    } else {
-      const n = activeHetEntries.length;
-      const combined = {};
-      for (let mask = 0; mask < (1 << n); mask++) {
-        const p1b = { ...p1 };
-        const p2b = { ...p2 };
-        let branchProbability = 1;
-
-        activeHetEntries.forEach((entry, i) => {
-          const realLocus = getPossibleHetRealLocus(entry.locus);
-          const combos = geneLoci[realLocus]?.combinations || [];
-          const override = MOUSE_POSSIBLE_HET_OVERRIDES[entry.locus];
-          // Find wildtype (homozygous dominant) combo by allele case  different species order
-          // their combinations arrays differently (e.g. Ball Python lists wildtype first, Fancy
-          // Mouse lists the recessive mutant first). Explicit overrides (C-locus pseudo-entries,
-          // Spl) skip this since their wildtype can't be reliably found by case alone.
-          const wildtype = override?.wildtype || combos.find(c => {
-            const [a, b] = c.split('/');
-            return a === b && a[0] === a[0].toUpperCase();
-          });
-          // Het combo: for entries with an explicit override (C-locus pseudo-entries, which have 4
-          // distinct recessive alleles with no single "the" het combo to find by case alone; Spl,
-          // whose wildtype is lowercase, backwards from every other locus) the exact combo is used
-          // directly; simple biallelic loci fall back to finding the one het combo by allele case.
-          const het = override?.het || combos.find(c => {
-            const [a, b] = c.split('/');
-            if (a === b) return false;
-            return (a[0] === a[0].toUpperCase()) !== (b[0] === b[0].toUpperCase());
-          });
-          const isCarrierBranch = (mask >> i) & 1;
-          const p = Math.min(Math.max(entry.percent, 0), 100) / 100;
-          branchProbability *= isCarrierBranch ? p : (1 - p);
-
-          const target = entry.parentKey === 'p1' ? p1b : p2b;
-          target[realLocus] = isCarrierBranch ? het : wildtype;
-
-          // Assume the other parent is non-carrier at this locus unless it has a real selection.
-          const other = entry.parentKey === 'p1' ? p2b : p1b;
-          if (!other[realLocus]) other[realLocus] = wildtype;
-        });
-
-        if (branchProbability <= 0) continue;
-
-        const branchMap = computeWeightedMap(p1b, p2b, selectedLoci);
-        for (const [key, { genotype, weight }] of Object.entries(branchMap)) {
-          if (!combined[key]) combined[key] = { genotype, weight: 0 };
-          combined[key].weight += weight * branchProbability;
-        }
-      }
-      weightedMap = combined;
-    }
-
-
-    // Group by phenotype using weighted counts (single calculatePhenotype pass)
-    const phenotypeMap = {};
-    let totalWeight = 0;
-
-    for (const { genotype: partialGenotype, weight } of Object.values(weightedMap)) {
-      const completeGenotype = selectedSpecies === 'Fancy Mouse' ? applyDefaults(partialGenotype) : partialGenotype;
-      const result = selectedSpecies === 'Fancy Mouse'
-        ? calculatePhenotype(completeGenotype, selectedGenotype)
-        : selectedSpecies === 'Fancy Rat'
-          ? (matchFancyRatPhenotype(partialGenotype) || { phenotype: 'Standard', carriers: getFancyRatCarriers(partialGenotype), hidden: [], notes: [] })
-          : selectedSpecies === 'Syrian Hamster'
-            ? matchSyrianHamsterPhenotype(partialGenotype)
-            : selectedSpecies === 'Campbells Dwarf Hamster'
-              ? matchCampbellsDwarfHamsterPhenotype(partialGenotype)
-              : selectedSpecies === 'Russian Dwarf Hamster'
-                ? matchRussianDwarfHamsterPhenotype(partialGenotype)
-                : selectedSpecies === 'Roborovski Dwarf Hamster'
-                ? matchRoborovskiDwarfHamsterPhenotype(partialGenotype)
-                : selectedSpecies === 'Chinese Dwarf Hamster'
-                ? matchChineseDwarfHamsterPhenotype(partialGenotype)
-                : selectedSpecies === 'Gerbil'
-                  ? matchGerbilPhenotype(partialGenotype)
-                  : selectedSpecies === 'Mastomys'
-                    ? matchMastomysPhenotype(partialGenotype)
-                    : selectedSpecies === 'Ball Python'
-                  ? matchBallPythonPhenotype(partialGenotype)
-                  : calculatePhenotypeDynamic(partialGenotype, geneLoci);
-      const phenotype = result.phenotype;
-      totalWeight += weight;
-
-      // Ball Python: two genotypes can share a visible phenotype name (e.g. "Bumblebee") while
-      // carrying different invisible recessive hets  group those separately so each carrier
-      // combination gets its own outcome entry instead of being silently merged into one.
-      const carriersKey = selectedSpecies === 'Ball Python' ? [...(result.carriers || [])].sort().join(',') : '';
-      const groupKey = selectedSpecies === 'Ball Python' ? `${phenotype}::${carriersKey}` : phenotype;
-
-      if (!phenotypeMap[groupKey]) {
-        phenotypeMap[groupKey] = {
-          phenotype: phenotype,
-          carriers: result.carriers || [],
-          notes: result.notes || [],
-          alternates: result.alternates || [],
-          genotypes: [],
-          genotypeKeys: new Set(),
-          count: 0
-        };
-      }
-
-      // Only show selected loci in the genotype display
-      const displayGenotype = {};
-      selectedLoci.forEach(locus => {
-        displayGenotype[locus] = completeGenotype[locus];
-      });
-
-      // Create a unique key for this genotype to avoid duplicates
-      const genotypeKey = selectedLoci.map(locus => completeGenotype[locus]).join('|');
-
-      if (!phenotypeMap[groupKey].genotypeKeys.has(genotypeKey)) {
-        phenotypeMap[groupKey].genotypes.push(displayGenotype);
-        phenotypeMap[groupKey].genotypeKeys.add(genotypeKey);
-      }
-
-      phenotypeMap[groupKey].count += weight;
-    }
-
-    const totalCount = totalWeight;
-    
-    const resultsArray = Object.values(phenotypeMap).map(data => ({
-      phenotype: data.phenotype,
-      carriers: data.carriers,
-      notes: data.notes,
-      alternates: data.alternates,
-      genotypes: data.genotypes,
-      percentage: ((data.count / totalCount) * 100).toFixed(2)
-    })).sort((a, b) => b.percentage - a.percentage);
-    
-    const hasWildcard = resultsArray.some(result =>
-      result.genotypes.some(geno =>
+    const { outcomes, selectedLoci, p1, p2, usesPossibleHets } = result;
+    setShowWildcardNote(outcomes.some(outcome =>
+      outcome.genotypes.some(geno =>
         Object.values(geno).some(alleles => alleles && alleles.includes('/-'))
       )
-    );
-    setShowWildcardNote(hasWildcard);
-
-    setPunnettSquareData(activeHetEntries.length
+    ));
+    setPunnettSquareData(usesPossibleHets
       ? { reason: 'possible_hets' }
       : createCombinedPunnettSquare(p1, p2, selectedLoci, geneLoci));
     setOffspringDisplayMode('summary');
-    setOffspringResults(resultsArray);
+    setOffspringResults(outcomes);
   };
 
   // Check if parent has any selections
@@ -3340,15 +3382,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
               ) : (
               <div className="space-y-3">
                 {offspringResults.map((result, idx) => {
-                  // For offspring display: if phenotype is empty but has carriers, show carrier status.
-                  // Ball Python always folds confirmed carriers into the phenotype line (e.g. "Bumblebee
-                  // Het. Piebald Het. Clown") instead of a separate line, matching the builder's convention.
-                  const displayPhenotype = selectedSpecies === 'Ball Python'
-                    ? [result.phenotype, ...((result.carriers || []).map(c => `Het. ${c}`))].filter(Boolean).join(' ')
-                    : result.phenotype ||
-                      (result.carriers && result.carriers.length > 0
-                        ? result.carriers.map(c => t('audit.genetics.carrierOf', { name: translateGeneText(c) })).join(', ')
-                        : '');
+                  const displayPhenotype = offspringLabel(result, selectedSpecies, t);
                   
                   return (
                   <div key={idx} className="bg-white dark:bg-dark-card-bg p-4 rounded-lg border border-purple-200 dark:border-dark-accent-purple/40">
@@ -3644,4 +3678,4 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
 };
 
 export default GeneticsCalculator;
-export { calculatePhenotype, GENE_LOCI, MOUSE_POSSIBLE_HET_LOCI };
+export { calculatePhenotype, GENE_LOCI, MOUSE_POSSIBLE_HET_LOCI, BUILT_IN_GENE_LOCI, readGeneticCode, crossOffspring, offspringLabel };

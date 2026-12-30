@@ -41,10 +41,12 @@ const ERROR_KEYS = {
 
 /**
  * Full-page create/edit form. `litter` is the stored litter when editing, or null when creating.
+ * `initialForm` holds values that are already filled in for a new litter (parents, species and note of a trial pair).
  * `onDone(litter)` is called after a successful save; `onCancel()` when the user backs out.
  */
 export default function EditorShell({
     litter,
+    initialForm,
     onDone,
     onCancel,
     userProfile,
@@ -57,7 +59,7 @@ export default function EditorShell({
     const isEdit = !!litter;
     const translateError = (msg) => (ERROR_KEYS[msg] ? t(`litters.editor.err.${ERROR_KEYS[msg]}`) : msg);
 
-    const baseline = useMemo(() => (litter ? formFromLitter(litter) : { ...EMPTY_LITTER_FORM }), [litter]);
+    const baseline = useMemo(() => (litter ? formFromLitter(litter) : { ...EMPTY_LITTER_FORM, ...initialForm }), [litter]); // eslint-disable-line react-hooks/exhaustive-deps
     const [form, setForm] = useState(baseline);
     const [extras, setExtras] = useState(litter ? initialExtras(litter) : { matingExtra: false, birthExtra: false, weaningExtra: false });
     const [section, setSection] = useState('identity');
@@ -117,11 +119,11 @@ export default function EditorShell({
     const sire = useMemo(() => {
       if (!form) return sireAnimal || null;
       return sireAnimal || (form.sireId_public ? myAnimals.find(a => a.id_public === form.sireId_public) : null);
-    }, [myAnimals, sireAnimal]);
+    }, [myAnimals, sireAnimal, form?.sireId_public]); // eslint-disable-line react-hooks/exhaustive-deps
     const dam = useMemo(() => {
       if (!form) return damAnimal || null;
       return damAnimal || (form.damId_public ? myAnimals.find(a => a.id_public === form.damId_public) : null);
-    }, [myAnimals, damAnimal]);
+    }, [myAnimals, damAnimal, form?.damId_public]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const errors = useMemo(() => validateLitterForm(form, { sire, dam }), [form, sire, dam]);
     const hasErrors = Object.keys(errors).length > 0;

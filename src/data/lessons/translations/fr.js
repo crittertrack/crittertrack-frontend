@@ -447,8 +447,8 @@ export default {
     "Cette section montre les portées de la Gestion des portées et les descendants liés par pedigree sans portée enregistrée. Les portées gérées peuvent afficher le statut du couple, le partenaire, le COI et le nombre de petits par sexe. Développez une entrée pour voir dates, notes et photos, ou cliquez sur la photo d’un petit pour ouvrir sa fiche.",
   "Coefficient of Inbreeding (COI)":
     "Coefficient de consanguinité (COI)",
-  "When both parents are linked, the Dashboard calculates the animal's Coefficient of Inbreeding (COI) and shows the percentage and number of common ancestors used. To check a possible pairing before breeding, use the separate COI Calculator under Tools, currently available for Fancy Mouse and Fancy Rat.":
-    "Lorsque les deux parents sont liés, le Tableau de bord calcule le coefficient de consanguinité (COI) et affiche le pourcentage ainsi que le nombre d’ancêtres communs utilisés. Pour vérifier un couple avant l’accouplement, utilisez le calculateur de COI sous Outils, disponible actuellement pour les souris et les rats.",
+  "When both parents are linked, the Dashboard calculates the animal's Coefficient of Inbreeding (COI) and shows the percentage and number of common ancestors used. To check a possible pairing before breeding, use the separate COI Calculator under Tools.":
+    "Lorsque les deux parents sont liés, le Tableau de bord calcule le coefficient de consanguinité (COI) et affiche le pourcentage ainsi que le nombre d’ancêtres communs utilisés. Pour vérifier un couple avant l’accouplement, utilisez le calculateur de COI sous Outils.",
   "Pedigree Certificates":
     "Certificats de pedigree",
   "On the read-only Pedigree tab, choose Open Horizontal Certificate or Open Vertical Certificate to create a printable pedigree. Use the generation slider to show 1–4 generations. Click Customise to edit the top-right title, bottom-left text, font colour, border colour, background colour, and background image. You can choose colours with the picker or enter hex codes. Background images are downscaled before being saved, and Remove clears the selected image. Certificate preferences are stored in your browser and reused next time. The Breeder name comes from the linked breeder account, or Manual Breeder Name if no account is linked. Current Owner appears only when different from the breeder. Once the images have loaded, click Download PDF to save the certificate.":
@@ -877,8 +877,8 @@ export default {
     "Il faut votre mot de passe actuel et saisir deux fois le nouveau pour le confirmer.",
   "The Danger Zone":
     "La zone dangereuse",
-  "A collapsed \"Danger Zone\" section holds the \"Delete Account\" button - deleting is permanent, wipes all your animals/litters/profile data, and asks for a final confirmation before it's carried out.":
-    "La section repliée « Zone dangereuse » contient le bouton « Supprimer le compte ». La suppression est définitive et efface tous vos animaux, portées et données de profil, après une dernière confirmation.",
+  "A collapsed \"Danger Zone\" section holds the \"Delete Account\" button. After you confirm, you are signed out everywhere, your profile and animals are hidden from others and you get an email with the date. After 48 hours everything is erased for good. Sign in before then and your account is kept.":
+    "La section repliée « Zone de danger » contient le bouton « Supprimer le compte ». Après confirmation, vous êtes déconnecté partout, votre profil et vos animaux ne sont plus visibles par les autres et vous recevez un e-mail indiquant la date. Au bout de 48 heures, tout est définitivement effacé. Si vous vous connectez avant, votre compte est conservé.",
   "Litter Management: Overview":
     "Gestion des portées : aperçu",
   "What the Litter Management page tracks, and how to find your way around the list.":
@@ -1607,4 +1607,24 @@ export default {
     "Animaux les moins apparentés",
   "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
     "Ces animaux sont les moins apparentés au reste de la lignée : ce sont eux qui aident le plus à préserver la diversité. Un animal aux parents inconnus semble toujours non apparenté, même si ce n’est pas le cas. Vérifiez un couple avec le calculateur de COI avant de faire reproduire.",
+  "Trial Pairs":
+    "Couples à l’essai",
+  "Saving and comparing possible pairs before you plan a mating.":
+    "Enregistrer et comparer des couples possibles avant de planifier un accouplement.",
+  "Saving a trial pair":
+    "Enregistrer un couple à l’essai",
+  "Open Litters and click \"Trial pairs\" at the top. Choose a sire and a dam, add a note if you like, and save. You can also save a pair from the COI Calculator and from the Target Outcome Calculator. Trial pairs are not litters: they are not in your calendar, reminders or counts, and only you can see them.":
+    "Ouvrez Portées et cliquez sur « Couples à l’essai » en haut. Choisissez un père et une mère, ajoutez une note si vous le souhaitez, puis enregistrez. Vous pouvez aussi enregistrer un couple depuis le calculateur de COI et depuis le calculateur de résultat souhaité. Ce ne sont pas des portées : ils n’apparaissent ni dans votre calendrier, ni dans vos rappels, ni dans vos totaux, et vous êtes la seule personne à les voir.",
+  "Comparing pairs":
+    "Comparer des couples",
+  "Tick up to four pairs to see them side by side: the expected COI, the expected colours, the breeding lines and your note. Colours are only shown when both animals have a genetic code. The COI is calculated from the recorded pedigrees, so missing ancestors make it seem lower than it is.":
+    "Cochez jusqu’à quatre couples pour les voir côte à côte : le COI prévu, les couleurs attendues, les lignées et votre note. Les couleurs ne s’affichent que si les deux animaux ont un code génétique. Le COI est calculé à partir des pedigrees enregistrés : des ancêtres manquants le font donc paraître plus bas qu’il ne l’est.",
+  "Making it a planned mating":
+    "En faire un accouplement planifié",
+  "Made your choice? Click \"Make planned mating\". A new litter opens with both parents and your note already filled in; you only have to check it and save. The trial pair is then deleted. CritterTrack warns you when one of the animals has since died, left or been neutered.":
+    "Votre choix est fait ? Cliquez sur « Planifier l’accouplement ». Une nouvelle portée s’ouvre avec les deux parents et votre note déjà renseignés ; il ne vous reste qu’à vérifier et enregistrer. Le couple à l’essai est ensuite supprimé. CritterTrack vous avertit si l’un des animaux est entre-temps décédé, parti ou castré.",
+  "COI of each pairing":
+    "COI de chaque couple",
+  "Every suggested pairing also shows the expected COI of the litter. Enter a maximum COI to hide closely related pairs, or sort each group from low to high. Expand a card and click \"Save as trial pair\" to keep a pairing and compare it later. Animals that have died, are archived, neutered or infertile are not suggested.":
+    "Chaque couple proposé affiche aussi le COI prévu de la portée. Indiquez un COI maximal pour masquer les couples trop apparentés, ou triez chaque groupe par ordre croissant. Ouvrez une carte et cliquez sur « Enregistrer comme couple à l’essai » pour garder un couple et le comparer plus tard. Les animaux décédés, archivés, castrés ou stériles ne sont pas proposés.",
 };

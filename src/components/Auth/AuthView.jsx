@@ -242,6 +242,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 setBanInfo(null);
                 
                 onLoginSuccess(response.data.token, keepSignedIn);
+                if (response.data.deletionCancelled) showModalMessage(t('auth.deletionCancelledTitle'), t('auth.deletionCancelledBody'));
             } catch (error) {
                 console.error('Login error:', error.response?.data || error.message);
                 

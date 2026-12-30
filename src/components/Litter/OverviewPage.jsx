@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
-import { Circle, Eye, EyeOff, Edit, Loader2, Mars, Venus, Plus, Search, BookOpen, Trash2 } from 'lucide-react';
+import { Circle, Eye, EyeOff, Edit, Lightbulb, Loader2, Mars, Venus, Plus, Search, BookOpen, Trash2 } from 'lucide-react';
 import { formatDateShort } from '../../utils/dateFormatter';
 import { deriveStoredStatus, LITTER_STATUS_LABELS } from '../../utils/litterStatus';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
@@ -10,6 +10,7 @@ import AnimalImage from '../shared/AnimalImage';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { getSpeciesDisplayName } from '../../utils/speciesUtils';
+import { resolveLiteMode } from '../../utils/liteMode';
 
 const DEFAULT_SPECIES_OPTIONS = ['Fancy Mouse', 'Fancy Rat', 'Russian Dwarf Hamster', 'Campbells Dwarf Hamster', 'Chinese Dwarf Hamster', 'Syrian Hamster', 'Guinea Pig'];
 
@@ -392,6 +393,15 @@ const LittersOverviewPage = ({
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [litters, setLitters] = useState([]);
+    const showTrialPairs = !resolveLiteMode(userProfile);
+    const [trialPairCount, setTrialPairCount] = useState(0);
+    useEffect(() => {
+        if (!showTrialPairs) return undefined;
+        let current = true;
+        // Only the number on the button; the litters themselves do not depend on it.
+        apiClient.get('/pairing-ideas/count').then(({ data }) => { if (current) setTrialPairCount(data?.count || 0); }).catch(() => {});
+        return () => { current = false; };
+    }, [showTrialPairs]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [litterStatusFilter, setLitterStatusFilter] = useState('all');
@@ -699,6 +709,15 @@ const LittersOverviewPage = ({
                                 <p>{t('litters.overview.autoInfoFooter')}</p>
                             </InfoButton>
                         </div>
+                    )}
+                    {showTrialPairs && (
+                        <button
+                            type="button"
+                            onClick={() => navigate('/litters/ideas')}
+                            className="px-4 py-2 rounded-lg border border-gray-300 dark:border-dark-text-muted text-gray-800 dark:text-dark-text hover:bg-gray-50 dark:hover:bg-dark-surface-hover text-sm font-medium flex items-center gap-1"
+                        >
+                            <Lightbulb size={16} /> {t('pairingIdeas.title')}{trialPairCount > 0 && ` (${trialPairCount})`}
+                        </button>
                     )}
                     <button
                         type="button"

@@ -757,7 +757,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                             <span className="text-gray-400 dark:text-dark-text-muted font-normal">({ratingData.count})</span>
                         </NavLink>
                     )}
-                    <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.memberSince')}</span>
+                    <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.memberSince', { date: memberSince })}</span>
                     {(freshProfile?.country || profile.country) && (
                         <span className="flex items-center justify-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted">
                             <span className={`${getCountryFlag(freshProfile?.country || profile.country)} inline-block h-3.5 w-5 flex-shrink-0`}></span>

@@ -223,7 +223,7 @@ export const SETTINGS_TAB_LESSONS = [
       {
         stepNumber: 3,
         title: 'The Danger Zone',
-        content: 'A collapsed "Danger Zone" section holds the "Delete Account" button - deleting is permanent, wipes all your animals/litters/profile data, and asks for a final confirmation before it\'s carried out.',
+        content: "A collapsed \"Danger Zone\" section holds the \"Delete Account\" button. After you confirm, you are signed out everywhere, your profile and animals are hidden from others and you get an email with the date. After 48 hours everything is erased for good. Sign in before then and your account is kept.",
       },
     ],
   },
