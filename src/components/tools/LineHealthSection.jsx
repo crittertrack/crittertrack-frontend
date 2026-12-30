@@ -26,7 +26,7 @@ const LineHealthSection = ({ health, line, species, allAnimals, animal, onSaved 
     const missing = ['noNews', 'deathUnknown', 'reasonMissing'].filter((key) => silent[key] > 0);
 
     return (
-        <Section title={t('lineReport.health.title')} hint={t('lineReport.health.hint')}>
+        <Section id="health" title={t('lineReport.health.title')} hint={t('lineReport.health.hint')}>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Tile label={t('lineReport.health.age')} value={health.averageAgeDays === null ? '–' : ageLabel(health.averageAgeDays)} note={health.averageAgeDays === null ? t('lineReport.health.ageFew') : t('lineReport.health.ageOver', { count: health.ageAnimals })} />
                 <Tile label={t('lineReport.health.lostEarly')} value={beforeWeaning.deceased} />

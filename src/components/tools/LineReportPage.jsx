@@ -94,7 +94,7 @@ const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
                     <Tile label={tl('tiles.kinship')} value={percent(report.averageKinship)} />
                 </div>
 
-                <Section title={t('lineReport.generations.title')} hint={tl('generations.hint')}>
+                <Section id="generations" title={t('lineReport.generations.title')} hint={tl('generations.hint')}>
                     <Table head={[t('lineReport.generations.generation'), t('lineReport.generations.animals'), t('lineReport.generations.average'), '', t('lineReport.generations.highest')]}>
                         {report.generations.map((g) => (
                             <tr key={g.generation}>
@@ -108,7 +108,7 @@ const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
                     </Table>
                 </Section>
 
-                <Section title={t('lineReport.founders.title')} hint={t('lineReport.founders.hint')}>
+                <Section id="founders" title={t('lineReport.founders.title')} hint={t('lineReport.founders.hint')}>
                     <Table head={[t('lineReport.animal'), t('lineReport.founders.share'), '', t('lineReport.founders.in')]}>
                         {report.founders.map((f) => (
                             <tr key={f.id_public}>
@@ -124,7 +124,7 @@ const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
                 </Section>
 
                 {(report.rareFounders.length > 0 || report.lostFounders.length > 0) && (
-                    <Section title={t('lineReport.rare.title')} hint={tl('rare.hint')}>
+                    <Section id="rare" title={t('lineReport.rare.title')} hint={tl('rare.hint')}>
                         <ul className="space-y-2 text-sm text-gray-800 dark:text-dark-text">
                             {report.rareFounders.map((f) => (
                                 <li key={f.id_public}>{animal(f.id_public)} <span className="text-gray-600 dark:text-dark-text-secondary">{t('lineReport.rare.onlyIn')}</span> {f.carrierIds.map((id, i) => <React.Fragment key={id}>{i > 0 && ', '}{animal(id)}</React.Fragment>)}</li>
@@ -134,7 +134,7 @@ const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
                     </Section>
                 )}
 
-                <Section title={t('lineReport.candidates.title')} hint={tl('candidates.hint')}>
+                <Section id="candidates" title={t('lineReport.candidates.title')} hint={tl('candidates.hint')}>
                     {report.candidates.length === 0 ? <p className="text-sm">{tl('candidates.none')}</p> : (
                         <Table head={[t('lineReport.animal'), tl('candidates.kinship'), t('lineReport.candidates.coi')]}>
                             {report.candidates.map((c) => (

@@ -1,6 +1,6 @@
 import React from 'react';
 import '../../i18n';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
 import LineReportPage from './LineReportPage';
 import apiClient from '../../utils/apiClient';
 import i18n from '../../i18n';
@@ -75,4 +75,22 @@ test('labels, choices and shares', () => {
     expect(categoriesFor('condition')).not.toContain('oldAge');
     expect(categoriesFor('death', 'Deceased')).not.toContain('surplus');
     expect([shareOf(3, 9), shareOf(3, 10)]).toEqual([null, 30]);
+});
+
+test('a folded section stays folded, and keeps what was ticked', async () => {
+    localStorage.clear();
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in' }));
+    fireEvent.click(await screen.findByLabelText('Cleo'));
+    const header = () => screen.getByRole('button', { name: 'Health' });
+    fireEvent.click(header());
+    expect(header().getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    fireEvent.click(header());
+    expect(screen.getByLabelText('Cleo').checked).toBe(true);
+    fireEvent.click(header());
+    cleanup();
+    await open();
+    expect(header().getAttribute('aria-expanded')).toBe('false');
+    localStorage.clear();
 });
