@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -434,7 +435,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                                         >
                                             <button onClick={(e) => { e.stopPropagation(); dismissBroadcast(broadcast._id); }} className={`absolute top-1 right-1 ${styles.dismiss}`}><X size={11} /></button>
                                             <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full self-start ${styles.pill} mb-1`}>{styles.label}</span>
-                                            <p className={`text-xs font-bold ${styles.title} line-clamp-2 pr-3 leading-tight mb-1`}>{broadcast.broadcastType === 'poll' ? (broadcast.pollQuestion || broadcast.title) : (broadcast.title || `System ${styles.label}`)}</p>
+                                            <p className={`text-xs font-bold ${styles.title} line-clamp-2 pr-3 leading-tight mb-1`}>{broadcast.broadcastType === 'poll' ? (broadcast.pollQuestion || broadcast.title) : (broadcast.title || t('audit.notifications.system', { type: styles.label }))}</p>
                                             {broadcast.broadcastType === 'poll' && broadcast.pollOptions ? (
                                                 <>
                                                     {broadcast.pollOptions?.[0] && (
@@ -453,7 +454,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                                             ) : broadcast.message && (
                                                 <p className={`text-xs ${styles.text} line-clamp-4 leading-snug mb-1`}>{renderRichText(broadcast.message)}</p>
                                             )}
-                                            <p className={`text-xs ${styles.sub} mt-auto`}>{new Date(broadcast.createdAt).toLocaleDateString()}</p>
+                                            <p className={`text-xs ${styles.sub} mt-auto`}>{new Date(broadcast.createdAt).toLocaleDateString(getDateLocale())}</p>
                                         </div>
                                     );
                                 })}
@@ -478,7 +479,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                         <div className={`flex items-start justify-between px-5 py-4 border-b border-gray-100`}>
                             <div className="flex items-center gap-2 min-w-0">
                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${styles.pill}`}>{styles.label}</span>
-                                <h3 className={`text-base font-bold ${styles.title} leading-snug`}>{selectedBroadcast.broadcastType === 'poll' ? (selectedBroadcast.pollQuestion || selectedBroadcast.title) : (selectedBroadcast.title || `System ${styles.label}`)}</h3>
+                                <h3 className={`text-base font-bold ${styles.title} leading-snug`}>{selectedBroadcast.broadcastType === 'poll' ? (selectedBroadcast.pollQuestion || selectedBroadcast.title) : (selectedBroadcast.title || t('audit.notifications.system', { type: styles.label }))}</h3>
                             </div>
                             <button onClick={() => setSelectedBroadcast(null)} className="text-gray-400 hover:text-gray-600 flex-shrink-0 ml-2"><X size={18} /></button>
                         </div>
@@ -499,7 +500,7 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
                                     onOptionsUpdated={(opts) => setSelectedBroadcast(prev => prev ? { ...prev, pollOptions: opts } : null)}
                                 />
                             )}
-                            <p className={`text-xs ${styles.sub}`}>{new Date(selectedBroadcast.createdAt).toLocaleString()}</p>
+                            <p className={`text-xs ${styles.sub}`}>{new Date(selectedBroadcast.createdAt).toLocaleString(getDateLocale())}</p>
                         </div>
                         <div className="px-5 py-3 border-t border-gray-100 flex justify-end">
                             <button

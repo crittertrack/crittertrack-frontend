@@ -52,11 +52,11 @@ describe('formFromLitter', () => {
         expect(fd.cullsCount).toBe(1);
         expect(fd.species).toBe('Fancy Rat');
     });
-    it('blanks the birth date when it is marked unknown and drops culls when not flagged', () => {
+    it('blanks the birth date when it is marked unknown and keeps the culls', () => {
         const fd = formFromLitter({ birthDate: '2026-02-02', birthDateUnknown: true, cullsCount: 3 });
         expect(fd.birthDate).toBe('');
         expect(fd.birthDateUnknown).toBe(true);
-        expect(fd.cullsCount).toBeNull();
+        expect(fd.cullsCount).toBe(3);
     });
     it('loads expected outcomes, genetic notes, and placement plans', () => {
         expect(formFromLitter({
@@ -84,16 +84,16 @@ describe('initialExtras', () => {
 });
 
 describe('reconcileLitterFormCounts', () => {
-    it('silently raises the total to the gender sum', () => {
+    it('keeps the total as entered, even when it differs from the gender sum', () => {
         const { correctedCounts, warnings } = reconcileLitterFormCounts(form({ maleCount: 3, femaleCount: 4, litterSizeBorn: 5 }));
-        expect(correctedCounts.litterSizeBorn).toBe(7);
-        expect(correctedCounts.numberBorn).toBe(7);
+        expect(correctedCounts.litterSizeBorn).toBe(5);
+        expect(correctedCounts.numberBorn).toBe(5);
         expect(warnings).toEqual([]);
     });
     it('never lets gender counts drop below the linked animals', () => {
-        const linked = [{ gender: 'Male' }, { gender: 'Male' }, { gender: 'Female' }, { gender: 'Unknown' }];
-        const { correctedCounts } = reconcileLitterFormCounts(form({ maleCount: 1 }), linked);
-        expect(correctedCounts).toMatchObject({ maleCount: 2, femaleCount: 1, unknownCount: 1, litterSizeBorn: 4 });
+        const linked = [['A1', 'Male'], ['A2', 'Male'], ['A3', 'Female'], ['A4', 'Unknown']].map(([id_public, gender]) => ({ id_public, gender }));
+        const { correctedCounts } = reconcileLitterFormCounts(form({ maleCount: 1, linkedOffspringIds: ['A1', 'A2', 'A3', 'A4'] }), linked);
+        expect(correctedCounts).toMatchObject({ maleCount: 2, femaleCount: 1, unknownCount: 1 });
     });
     it('warns, without correcting, when stillborn/losses/weaned exceed the total', () => {
         const { correctedCounts, warnings } = reconcileLitterFormCounts(form({ litterSizeBorn: 4, stillbornCount: 5, lossesCount: 1, litterSizeWeaned: 3 }));
@@ -101,8 +101,7 @@ describe('reconcileLitterFormCounts', () => {
         expect(warnings.join(' ')).toMatch(/Stillborn \(5\) exceeds Total Born \(4\)/);
         expect(warnings.join(' ')).toMatch(/Stillborn \+ Losses \+ Weaned \(9\)/);
     });
-    it('warns when culls exceed losses', () => {
-        expect(reconcileLitterFormCounts(form({ litterSizeBorn: 6, cullsCount: 2, lossesCount: 1 })).warnings.join(' ')).toMatch(/Culls \(2\)/);
+    it('counts culls separately from losses, so more culls than losses is fine', () => {
         expect(reconcileLitterFormCounts(form({ litterSizeBorn: 6, cullsCount: 2, lossesCount: 1 })).warnings).toEqual([]);
     });
     it('returns null counts for an empty litter', () => {
@@ -220,16 +219,9 @@ describe('sex breakdown arithmetic', () => {
         expect(fd.lossesCount).toBe(2);
         expect(fd).toMatchObject({ maleCount: 3, femaleCount: 3, litterSizeBorn: 6 });
     });
-    it('setLossSex moves the matching count by the change in losses when extracting', () => {
-        let fd = form({ maleCount: 3, femaleCount: 3, litterSizeBorn: 6, extractLossesFromTotal: true });
-        fd = setLossSex(fd, 'maleLosses', 2);
-        expect(fd).toMatchObject({ maleCount: 1, femaleCount: 3, litterSizeBorn: 4, lossesCount: 2 });
-        fd = setLossSex(fd, 'maleLosses', 1);
-        expect(fd).toMatchObject({ maleCount: 2, litterSizeBorn: 5, lossesCount: 1 });
-    });
-    it('setLossSex never drives a count below zero when extracting', () => {
-        const fd = setLossSex(form({ maleCount: 1, litterSizeBorn: 1, extractLossesFromTotal: true }), 'maleLosses', 5);
-        expect(fd.maleCount).toBeNull();
+    it('setLossSex also leaves M/F/U alone when extracting', () => {
+        const fd = setLossSex(form({ maleCount: 3, femaleCount: 3, litterSizeBorn: 6, extractLossesFromTotal: true }), 'maleLosses', 2);
+        expect(fd).toMatchObject({ maleCount: 3, femaleCount: 3, litterSizeBorn: 6, lossesCount: 2 });
     });
     it('toggleExtractStillborn only sets the flag, preserving original counts', () => {
         const base = form({ maleCount: 3, femaleCount: 2, unknownCount: 1, litterSizeBorn: 6, maleStillborn: 1, femaleStillborn: 1 });

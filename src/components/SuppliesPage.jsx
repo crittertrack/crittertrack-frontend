@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Package, Plus, Edit, Trash2, Search, X, Calendar, Filter, Download, TrendingUp, TrendingDown, Info, Loader2, Save, ShoppingBag, RefreshCw, AlertTriangle, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import apiClient from '../utils/apiClient';
@@ -7,8 +8,7 @@ import InfoButton from './shared/InfoButton';
 import { useTranslation } from 'react-i18next';
 
 const SuppliesPage = ({ authToken, API_BASE_URL, showModalMessage }) => {
-    const { t, i18n } = useTranslation();
-    const lang = i18n.resolvedLanguage || i18n.language || 'en';
+    const { t } = useTranslation();
     const [supplies, setSupplies] = useState([]);
     const [suppliesLoading, setSuppliesLoading] = useState(true);
     const [supplyForm, setSupplyForm] = useState({ name: '', category: 'Other', currentStock: '', unit: '', reorderThreshold: '', notes: '', isFeederAnimal: false, feederType: '', feederSize: '', costPerUnit: '', nextOrderDate: '', orderFrequency: '', orderFrequencyUnit: 'months', kcalPer100g: '', kcalPerItem: '', proteinPct: '', fatPct: '', fiberPct: '', moisturePct: '', itemWeightG: '' });
@@ -408,7 +408,7 @@ const SuppliesPage = ({ authToken, API_BASE_URL, showModalMessage }) => {
                                 {item.nextOrderDate && (
                                     <div className={`flex items-center gap-1.5 text-xs rounded-lg px-2 py-1.5 mt-0.5 ${isOverdue(item) ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300' : isDueSoon(item) ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300' : 'bg-gray-50 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted'}`}>
                                         <Calendar size={11} className="shrink-0" />
-                                        <span>{t('supplies.nextOrder', { date: new Date(item.nextOrderDate).toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric' }) })}</span>
+                                        <span>{t('supplies.nextOrder', { date: new Date(item.nextOrderDate).toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric', year: 'numeric' }) })}</span>
                                         {item.orderFrequency && <span className="opacity-60"> <RefreshCw size={12} className="inline-block align-middle mr-0.5" /> {t('supplies.repeatsEvery', { count: Number(item.orderFrequency), unit: t(`supplies.${item.orderFrequencyUnit}`, { defaultValue: item.orderFrequencyUnit }).toLowerCase() })}</span>}
                                     </div>
                                 )}

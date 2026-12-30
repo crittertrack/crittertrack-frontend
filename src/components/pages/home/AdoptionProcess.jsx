@@ -17,8 +17,8 @@ export default function AdoptionProcess() {
     {
       number: '01',
       title: t('homePages.adoptionProcess.01.title'),
-      image: '/getting-started.jpg',
-      imageAlt: 'Getting started with adopting fancy mice',
+      image: '/images/getting-started.jpg',
+      imageAlt: t('homePages.adoptionProcess.imageAlts.01'),
       summary: t('homePages.adoptionProcess.01.summary'),
       content: (
         <>
@@ -47,8 +47,8 @@ export default function AdoptionProcess() {
     {
       number: '02',
       title: t('homePages.adoptionProcess.02.title'),
-      image: '/finding-your-mice.jpg',
-      imageAlt: 'Fancy mice available for adoption',
+      image: '/images/finding-your-mice.jpg',
+      imageAlt: t('homePages.adoptionProcess.imageAlts.02'),
       summary: t('homePages.adoptionProcess.02.summary'),
       content: (
         <>
@@ -82,8 +82,8 @@ export default function AdoptionProcess() {
     {
       number: '03',
       title: t('homePages.adoptionProcess.03.title'),
-      image: '/reservation.jpg',
-      imageAlt: 'Fancy mice together',
+      image: '/images/reservation.jpg',
+      imageAlt: t('homePages.adoptionProcess.imageAlts.03'),
       summary: t('homePages.adoptionProcess.03.summary'),
       content: (
         <>
@@ -154,8 +154,8 @@ export default function AdoptionProcess() {
     {
       number: '04',
       title: t('homePages.adoptionProcess.04.title'),
-      image: '/preparing-for-arrival.jpg',
-      imageAlt: 'A prepared enclosure for fancy mice',
+      image: '/images/preparing-for-arrival.jpg',
+      imageAlt: t('homePages.adoptionProcess.imageAlts.04'),
       summary: t('homePages.adoptionProcess.04.summary'),
       content: (
         <>
@@ -202,8 +202,8 @@ export default function AdoptionProcess() {
     {
       number: '05',
       title: t('homePages.adoptionProcess.05.title'),
-      image: '/collection-day.jpg',
-      imageAlt: 'A fancy mouse ready for its new home',
+      image: '/images/collection-day.jpg',
+      imageAlt: t('homePages.adoptionProcess.imageAlts.05'),
       summary: t('homePages.adoptionProcess.05.summary'),
       content: (
         <>
@@ -256,8 +256,8 @@ export default function AdoptionProcess() {
     {
       number: '06',
       title: t('homePages.adoptionProcess.06.title'),
-      image: '/settling-in.jpg',
-      imageAlt: 'A fancy mouse settling into its new home',
+      image: '/images/settling-in.jpg',
+      imageAlt: t('homePages.adoptionProcess.imageAlts.06'),
       summary: t('homePages.adoptionProcess.06.summary'),
       content: (
         <>

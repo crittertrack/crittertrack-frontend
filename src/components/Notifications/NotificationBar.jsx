@@ -1,8 +1,10 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
 import apiClient from '../../utils/apiClient';
+import { notificationText } from '../../utils/notificationText';
 import { useNavigate } from 'react-router-dom';
 import {
   Shield, Info, AlertTriangle, CheckCircle, X,
@@ -278,7 +280,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
         const animal = animals.find(a => a.id_public === id);
         return animal ? animalDisplayName(animal) : id;
       };
-      const litterName = litter => litter.litter_id_public || litter.breedingPairCodeName || 'Litter';
+      const litterName = litter => litter.litter_id_public || litter.breedingPairCodeName || i18n.t('receipts.litter');
       // Latest born litter per dam the weaning reminder only belongs to the dam's most
       // recent litter (mirrors AnimalList's reproNeedsAttentionList).
       const latestBirthByDam = new Map();
@@ -388,7 +390,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
   modMessages.forEach(msg => {
     items.push({
       id: `mod-${msg._id}`, icon: Info, iconColor: 'text-blue-300',
-      text: t('notifications.bar.modNotice', { message: msg.message }),
+      text: t('notifications.bar.modNotice', { message: notificationText(msg) }),
       onClick: () => setExpandedId(prev => prev === `mod-${msg._id}` ? null : `mod-${msg._id}`),
     });
   });
@@ -475,7 +477,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
                     <p className="font-semibold">{t('notifications.bar.warningItem', { index: index + 1 })}</p>
                     {warning.subject && <p className="mt-1"><strong>{t('notifications.bar.regarding')}</strong> {warning.subject}</p>}
                     <p className="mt-1"><strong>{t('notifications.bar.reason')}</strong> {warning.reason}</p>
-                    <p className="mt-1"><strong>{t('notifications.bar.date')}</strong> {new Date(warning.date).toLocaleString()}</p>
+                    <p className="mt-1"><strong>{t('notifications.bar.date')}</strong> {new Date(warning.date).toLocaleString(getDateLocale())}</p>
                     {warning.category && <p className="mt-1"><strong>{t('notifications.bar.category')}</strong> {warning.category}</p>}
                   </div>
                 ))}
@@ -492,11 +494,11 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
               <h3 className="font-bold text-blue-800 dark:text-blue-400 mb-2 flex items-center gap-1">
                 <Info size={16} /> {t('notifications.bar.noticeFromModerationTeam')}
               </h3>
-              <p className="text-blue-700 dark:text-blue-300">{expandedModMessage.message}</p>
+              <p className="text-blue-700 dark:text-blue-300">{notificationText(expandedModMessage)}</p>
               {expandedModMessage.metadata?.subject && (
                 <p className="text-xs font-semibold mt-1 text-blue-600 dark:text-blue-300"><strong>{t('notifications.bar.regarding')}</strong> {expandedModMessage.metadata.subject}</p>
               )}
-              <p className="text-xs text-blue-500 mt-1">{new Date(expandedModMessage.createdAt).toLocaleString()}</p>
+              <p className="text-xs text-blue-500 mt-1">{new Date(expandedModMessage.createdAt).toLocaleString(getDateLocale())}</p>
               <button
                 onClick={() => handleAcknowledgeModMessage(expandedModMessage._id)}
                 disabled={processingModMessage === expandedModMessage._id}

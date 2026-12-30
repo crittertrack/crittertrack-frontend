@@ -183,7 +183,7 @@ const ResourcesPage = ({ API_BASE_URL, authToken }) => {
                             disabled={!suggestText.trim() || suggestStatus === 'sending'}
                             className="px-4 py-2 bg-primary hover:bg-primary-dark dark:bg-dark-primary dark:hover:bg-dark-primary-hover text-white rounded-lg text-sm font-medium transition disabled:opacity-50 whitespace-nowrap"
                         >
-                            {suggestStatus === 'sending' ? <Loader2 size={16} className="animate-spin" /> : 'Send'}
+                            {suggestStatus === 'sending' ? <Loader2 size={16} className="animate-spin" /> : t('audit.messages.send')}
                         </button>
                     </div>
                     {suggestStatus === 'sent' && <p className="text-xs text-green-600 mt-1.5">{t('tools.thanksYourSuggestionWasSubmitted')}</p>}

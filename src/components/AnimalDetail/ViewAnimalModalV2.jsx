@@ -40,6 +40,7 @@ import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalD
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import QRCodeLabelModal from '../shared/QRCodeLabelModal';
 import CareSheetButton from '../shared/CareSheetButton';
+import { valueLabel } from '../../utils/valueLabel';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -193,7 +194,7 @@ const ViewAnimalModalV2 = ({
             }
         } catch (error) {
             console.error('Failed to update animal favorite:', error);
-            setFavoriteError(error.response?.data?.message || 'Could not update this favorite. Please try again.');
+            setFavoriteError(error.response?.data?.message || t('audit.animalDetail.favoriteFailed'));
         } finally {
             setFavoritePending(false);
         }
@@ -498,7 +499,7 @@ useEffect(() => {
                             <div className="flex-shrink-0 flex gap-2">
                                 {allImages.slice(0, 3).map((img, idx) => (
                                     <button key={idx} onClick={() => setMainImage(img)} className={`w-12 h-12 sm:w-16 sm:h-16 shrink-0 rounded-md overflow-hidden border-2 ${mainImage === img ? 'border-primary' : 'border-gray-300 dark:border-dark-border'}`}>
-                                        <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                                        <img src={img} alt={t('audit.animalDetail.thumbnail', { n: idx + 1 })} className="w-full h-full object-cover" />
                                     </button>
                                 ))}
                             </div>
@@ -1648,7 +1649,7 @@ useEffect(() => {
                                                                 {t('animalDetail.breedingMethod')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
-                                                                {litter.breedingMethod}
+                                                                {valueLabel(litter.breedingMethod)}
                                                             </div>
                                                         </div>
                                                     )}
@@ -1659,7 +1660,7 @@ useEffect(() => {
                                                                 {t('animalDetail.breedingCondition')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
-                                                                {litter.breedingConditionAtTime}
+                                                                {valueLabel(litter.breedingConditionAtTime)}
                                                             </div>
                                                         </div>
                                                     )}
@@ -1685,7 +1686,7 @@ useEffect(() => {
                                                                             : 'text-gray-800 dark:text-dark-text'
                                                                     }`}
                                                                 >
-                                                                    {litter.outcome}
+                                                                    {valueLabel(litter.outcome)}
                                                                 </div>
                                                             </div>
                                                         )}
@@ -1850,12 +1851,12 @@ useEffect(() => {
                                                                 >
                                                                     <img
                                                                         src={img.url}
-                                                                        alt={img.caption || `Gallery ${idx + 1}`}
+                                                                        alt={img.caption || t('audit.animalDetail.galleryImage', { n: idx + 1 })}
                                                                         title={[
                                                                             isCover ? t('animalDetail.breeding.coverImage') : '',
                                                                             img.caption,
-                                                                            img.captureDate ? `Captured ${img.captureDate}` : '',
-                                                                            img.offspringId_public ? `Offspring ${img.offspringId_public}` : '',
+                                                                            img.captureDate ? t('audit.animalDetail.captured', { date: img.captureDate }) : '',
+                                                                            img.offspringId_public ? t('audit.animalDetail.offspringId', { id: img.offspringId_public }) : '',
                                                                         ].filter(Boolean).join(' · ')}
                                                                         className="w-full h-full object-cover cursor-pointer"
                                                                         onClick={() => openExternalLink(img.url)}
@@ -1943,8 +1944,7 @@ useEffect(() => {
 
                                                                     <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
                                                                         <div className="text-xs font-medium text-gray-500 dark:text-dark-text-muted">
-                                                                            {offspring.gender ||
-                                                                                '•'}
+                                                                            {valueLabel(offspring.gender) || '•'}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -2030,9 +2030,7 @@ useEffect(() => {
 
                                                                     <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
                                                                         <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
-                                                                            {offspring.status ||
-                                                                                offspring.gender ||
-                                                                                'Unknown'}
+                                                                            {valueLabel(offspring.status || offspring.gender || 'Unknown')}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -2114,7 +2112,7 @@ useEffect(() => {
                                             )}
 
                                             <span>
-                                                {offspringList.length} born
+                                                {offspringList.length} {t('audit.animalDetail.born')}
                                             </span>
 
                                             {coi != null && (
@@ -2449,9 +2447,7 @@ useEffect(() => {
 
                                                                 <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
                                                                     <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
-                                                                        {offspring.status ||
-                                                                            offspring.gender ||
-                                                                            'Unknown'}
+                                                                        {valueLabel(offspring.status || offspring.gender || 'Unknown')}
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -2642,7 +2638,7 @@ useEffect(() => {
             {showQR && (
                 <QRCodeLabelModal
                     value={shareUrl}
-                    title={[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ') || 'Animal'}
+                    title={[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ') || t('audit.animalDetail.animal')}
                     subtitle={animal.id_public}
                     details={[
                         [
@@ -2652,10 +2648,10 @@ useEffect(() => {
                         ].filter(Boolean).join(' - '),
                         (() => {
                             const variety = [animal.color, animal.markings, animal.earset, animal.coat, animal.eyeColor, animal.body].filter(Boolean).join(' ');
-                            return variety ? `Variety: ${variety}` : null;
+                            return variety ? t('audit.animalDetail.variety', { value: variety }) : null;
                         })(),
-                        enclosureInfo?.name ? `Enclosure: ${enclosureInfo.name}` : null,
-                        [animal.gender, animal.status].filter(Boolean).join(' · ')
+                        enclosureInfo?.name ? t('audit.animalDetail.enclosure', { value: enclosureInfo.name }) : null,
+                        [valueLabel(animal.gender), valueLabel(animal.status)].filter(Boolean).join(' · ')
                     ]}
                     onClose={() => setShowQR(false)}
                 />

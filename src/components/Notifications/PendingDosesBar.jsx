@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -12,7 +13,7 @@ const POLL_MS = 60000;
 
 const formatTime = (value) => {
     const d = new Date(value);
-    return isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return isNaN(d.getTime()) ? '' : d.toLocaleTimeString(getDateLocale(), { hour: 'numeric', minute: '2-digit' });
 };
 
 const PendingDosesBar = ({ authToken }) => {

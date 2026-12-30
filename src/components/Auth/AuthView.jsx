@@ -1,3 +1,4 @@
+import { serverMessage } from '../../utils/serverMessage';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -39,7 +40,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
             try {
                 const response = await apiClient.get(`/auth/maintenance-status`);
                 if (response.data?.active) {
-                    setMaintenanceInfo({ message: response.data.message });
+                    setMaintenanceInfo({ message: serverMessage(response.data.message) });
                 } else {
                     setMaintenanceInfo(null);
                 }
@@ -96,7 +97,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
         if (suspensionEndTime) {
             setSuspensionInfo({
                 endTime: parseInt(suspensionEndTime),
-                reason: suspensionReason || 'Your account has been suspended.'
+                reason: suspensionReason || t('audit.auth.suspended')
             });
         }
         
@@ -140,11 +141,11 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                 
                 // Build time string - show days/hours/minutes plus expiry date
                 const timeParts = [];
-                if (days > 0) timeParts.push(`${days}d`);
-                if (hours > 0 || days > 0) timeParts.push(`${hours}h`);
-                timeParts.push(`${minutes}m`);
+                if (days > 0) timeParts.push(t('audit.auth.d', { n: days }));
+                if (hours > 0 || days > 0) timeParts.push(t('audit.auth.h', { n: hours }));
+                timeParts.push(t('audit.auth.m', { n: minutes }));
                 
-                setSuspensionTimeRemaining(`${timeParts.join(' ')} | Expires: ${endDateStr}`);
+                setSuspensionTimeRemaining(`${timeParts.join(' ')} | ${t('audit.auth.expires', { date: endDateStr })}`);
             }
         };
         
@@ -297,7 +298,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                         }
                         
                         // Extract reason - try multiple patterns to be robust
-                        let suspensionReason = 'Your account has been suspended.';
+                        let suspensionReason = t('audit.auth.suspended');
                         
                         // Try pattern 1: Extract everything between "Account suspended:" and "Expires in"
                         const reasonMatch1 = message.match(/Account suspended:\s*(.+?)\s+Expires in/i);
@@ -340,7 +341,7 @@ const AuthView = ({ onLoginSuccess, showModalMessage, isRegister, setIsRegister,
                     } else if (message.includes('Account banned')) {
                         // Extract ban reason and type
                         const banReasonMatch = message.match(/^Account banned:\s*(.+?)(?:\s+\(IP Ban\))?$/);
-                        const banReason = banReasonMatch ? banReasonMatch[1] : 'Your account has been permanently banned.';
+                        const banReason = banReasonMatch ? banReasonMatch[1] : t('audit.auth.banned');
                         const isIPBan = message.includes('IP Ban');
                         
                         // Store ban info for display on login screen

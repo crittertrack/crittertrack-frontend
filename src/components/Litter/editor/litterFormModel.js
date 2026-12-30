@@ -1,4 +1,3 @@
-import React from 'react';
 import { litterStatusPatch } from '../../../utils/litterStatus';
 
 /** Parse a stored date to a YYYY-MM-DD input value, or '' when blank/invalid. */
@@ -14,7 +13,8 @@ const orNull = (v) => (v === 0 && !Number.isFinite(v) ? null : v);
 
 /** Default empty litter form state. */
 export const EMPTY_LITTER_FORM = {
-    sireId_public: '', damId_public: '', species: '', notes: '',
+    breedingPairCodeName: '', sireId_public: '', damId_public: '', species: '',
+    notes: '', pairingNotes: '', tags: [],
     matingDate: '', pregnancyDate: '', expectedDueDate: '', birthDate: '',
     birthDateUnknown: false, isPlanned: false, breedingConditionAtTime: null,
     breedingMethod: 'Unknown', birthMethod: null, outcome: 'Unknown',
@@ -29,16 +29,25 @@ export const EMPTY_LITTER_FORM = {
     pregnancyLost: false, pregnancyLostReason: null, pregnancyLostNotes: null,
     expectedOutcomes: null, geneticNotes: null,
     keepersGrowouts: 'Undecided', placementPlans: 'Undecided',
-    objectivesNotes: null, objectivesEvaluation: null,
+    breedingObjectives: [], objectivesNotes: null, objectivesEvaluation: null,
+    birthComplications: '', birthOutcome: '', birthNotes: '',
+    assistanceRequired: '', // '' = not recorded, 'yes' | 'no'
+    weaningOutcome: '', weaningNotes: '',
 };
 
+/**
+ * Stored litter -> editable form. Every field that sharedPayload sends must be read here:
+ * a missing one is saved back empty and wipes what was stored.
+ */
 export const formFromLitter = (litter) => ({
+    breedingPairCodeName: litter.breedingPairCodeName || '',
     sireId_public: litter.sireId_public || '', damId_public: litter.damId_public || '',
-    species: litter.species || '', notes: litter.notes || '', pairingNotes: litter.pairingNotes || '',
+    species: litter.species || litter.sire?.species || litter.dam?.species || '', notes: litter.notes || '', pairingNotes: litter.pairingNotes || '',
+    tags: Array.isArray(litter.tags) ? litter.tags : [],
     matingDate: toDateInput(litter.matingDate || litter.pairingDate || ''),
     pregnancyDate: toDateInput(litter.pregnancyDate),
     expectedDueDate: toDateInput(litter.expectedDueDate),
-    birthDate: toDateInput(litter.birthDate), birthDateUnknown: !!litter.birthDateUnknown,
+    birthDate: litter.birthDateUnknown ? '' : toDateInput(litter.birthDate), birthDateUnknown: !!litter.birthDateUnknown,
     isPlanned: !!litter.isPlanned, breedingConditionAtTime: litter.breedingConditionAtTime || null,
     breedingMethod: litter.breedingMethod || 'Unknown', birthMethod: litter.birthMethod || null,
     outcome: litter.outcome || 'Unknown',
@@ -65,7 +74,7 @@ unknownCulls: litter.cullUnknownCount ?? null,
     extractStillbornFromTotal: !!litter.extractStillbornFromTotal,
     extractLossesFromTotal: !!litter.extractLossesFromTotal,
     offspringIds_public: litter.offspringIds_public || [],
-    linkedOffspringIds: litter.linkedOffspringIds || [],
+    linkedOffspringIds: litter.offspringIds_public || [],
     pregnancyLost: !!litter.pregnancyLost,
     pregnancyLostReason: litter.pregnancyLostReason || null,
     pregnancyLostNotes: litter.pregnancyLostNotes || null,
@@ -73,25 +82,32 @@ unknownCulls: litter.cullUnknownCount ?? null,
     geneticNotes: litter.geneticNotes ?? null,
     keepersGrowouts: litter.keepersGrowouts ?? 'Undecided',
     placementPlans: litter.placementPlans ?? 'Undecided',
+    breedingObjectives: Array.isArray(litter.breedingObjectives) ? litter.breedingObjectives : [],
     objectivesNotes: litter.objectivesNotes ?? null,
     objectivesEvaluation: litter.objectivesEvaluation ?? null,
+    birthComplications: litter.birthComplications || '', birthOutcome: litter.birthOutcome || '',
+    assistanceRequired: litter.assistanceRequired === true ? 'yes' : litter.assistanceRequired === false ? 'no' : '',
+    birthNotes: litter.birthNotes || '',
+    weaningOutcome: litter.weaningOutcome || '', weaningNotes: litter.weaningNotes || '',
 });
 
 export const initialExtras = (litter) => ({
     matingExtra: !!(litter.breedingMethod && litter.breedingMethod !== 'Unknown'),
-    birthExtra: !!(litter.birthMethod || litter.assistanceRequired),
+    birthExtra: !!(litter.birthMethod || typeof litter.assistanceRequired === 'boolean'),
     weaningExtra: !!(litter.weaningOutcome || litter.weaningConfirmed),
 });
 
-/** Save-time reconciliation: correct totals, enforce minimums from linked animals, collect warnings. */
+/**
+ * Save-time reconciliation: enforce minimums from linked animals and collect warnings.
+ * `linkedAnimals` are the linked animals plus placeholders that are about to be created.
+ * `correctedCounts` holds only the count fields, because it is spread over the save payload.
+ */
 export const reconcileLitterFormCounts = (form, linkedAnimals = []) => {
     const fd = { ...form }; const warnings = []; const warningItems = [];
     const warn = (key, params, text) => { warnings.push(text); warningItems.push({ key, params }); };
     const male = n(fd.maleCount), female = n(fd.femaleCount), unknown = n(fd.unknownCount);
-    const genderSum = male + female + unknown;
     const manualTotal = n(fd.litterSizeBorn);
-    const linkedBySex = countLinkedBySex(linkedAnimals, fd.linkedOffspringIds);
-    const linkedTotal = linkedBySex.Male + linkedBySex.Female + linkedBySex.Unknown;
+    const linkedBySex = countLinkedBySex(linkedAnimals, linkedAnimals.map((a) => a.id_public));
     // litterSizeBorn preserved as entered by user; linked animal validation
     // handled through per-sex minimums below, not by modifying the total.
     fd.litterSizeBorn = manualTotal || null;
@@ -129,7 +145,8 @@ export const reconcileLitterFormCounts = (form, linkedAnimals = []) => {
     if (fd.litterSizeBorn && (stillborn + losses + weaned) > fd.litterSizeBorn) {
         warn('sumExceeds', { sum: stillborn + losses + weaned, total: fd.litterSizeBorn }, `Stillborn + Losses + Weaned (${stillborn + losses + weaned}) exceeds Total Born (${fd.litterSizeBorn}).`);
     }
-    return { correctedCounts: fd, warnings, warningItems };
+    const { maleCount, femaleCount, unknownCount, litterSizeBorn, numberBorn } = fd;
+    return { correctedCounts: { maleCount, femaleCount, unknownCount, litterSizeBorn, numberBorn }, warnings, warningItems };
 };
 /** Field-level validation. */
 export const validateLitterForm = (form, { sire, dam } = {}) => {
@@ -143,7 +160,7 @@ export const validateLitterForm = (form, { sire, dam } = {}) => {
     if (sire && dam && sire.species !== dam.species) {
         errors.damId_public = 'Sire and dam must be the same species.';
     }
-    if (dam && dam.deceasedDate && form.birthDate && form.birthDate > dam.deceasedDate.slice(0, 10)) {
+    if (dam && dam.deceasedDate && form.birthDate && !form.birthDateUnknown && form.birthDate > dam.deceasedDate.slice(0, 10)) {
         errors.birthDate = 'Birth date is after the dam\u2019s deceased date.';
     }
     if (form.matingDate && form.birthDate && form.birthDate < form.matingDate.slice(0, 10)) {
@@ -222,12 +239,6 @@ export const unlinkOffspring = (fd, id_public) => ({
     ...fd,
     linkedOffspringIds: (fd.linkedOffspringIds || []).filter((id) => id !== id_public),
 });
-
-const LOSS_TO_COUNT = {
-    maleLosses: 'maleCount',
-    femaleLosses: 'femaleCount',
-    unknownLosses: 'unknownCount',
-};
 
 /** Edit one of maleCount / femaleCount / unknownCount; Total Born is always their sum. */
 export const setSexCount = (fd, key, value) => {
@@ -319,7 +330,8 @@ cullUnknownCount: fd.unknownCulls ?? null,
     tags: Array.isArray(fd.tags) ? fd.tags : [],
     birthComplications: fd.birthComplications || '',
     birthOutcome: fd.birthOutcome || '',
-    assistanceRequired: fd.assistanceRequired === true ? 'yes' : fd.assistanceRequired === false ? 'no' : '',
+    // Boolean in the database; the server stores '' as "not recorded".
+    assistanceRequired: { yes: true, no: false }[fd.assistanceRequired] ?? '',
     birthNotes: fd.birthNotes || '',
     weaningOutcome: fd.weaningOutcome || '',
     weaningNotes: fd.weaningNotes || '',
@@ -373,19 +385,12 @@ export const buildNewOffspringBodies = ({ counts, species, birthDate, sireId, da
 };
 
 /**
- * Edit one of maleLosses / femaleLosses / unknownLosses; Total Losses is their sum. When
- * extracting losses from the total, the matching M/F/U count moves by the change in losses
- * (never below zero).
+ * Edit one of maleLosses / femaleLosses / unknownLosses; Total Losses is their sum. The entered
+ * M/F/U counts stay as they are: the extract setting only changes the totals that are shown.
  */
 export const setLossSex = (fd, key, value) => {
     const next = { ...fd, [key]: value };
     next.lossesCount = orNull(n(next.maleLosses) + n(next.femaleLosses) + n(next.unknownLosses)) || null;
-    if (fd.extractLossesFromTotal) {
-        const countKey = LOSS_TO_COUNT[key];
-        const current = n(fd[countKey]);
-        const delta = n(value) - n(fd[key]);
-        next[countKey] = orNull(Math.max(0, current - delta)) || null;
-    }
     return next;
 };
 

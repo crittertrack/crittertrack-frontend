@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isLethalLabel, translateGeneText } from '../i18n/geneText';
 import { ChevronDown, ChevronUp, Info, HelpCircle } from 'lucide-react';
 import { calculatePhenotype, GENE_LOCI, MOUSE_POSSIBLE_HET_LOCI, getLastMousePhenotypeBreakdown } from './GeneticsCalculator';
 import { matchFancyRatPhenotype, RAT_GENE_LOCI, RAT_POSSIBLE_HET_LOCI } from '../data/fancyRatPhenotypeRules';
@@ -228,8 +229,8 @@ function buildChineseDwarfGeneticCode(genotype) {
 export function parseGerbilGeneticCode(codeString) {
   if (!codeString) return {};
   const genotype = {};
-codeString.trim().split(/[\s,]+/).forEach(part => {
-    if (!part.match(/^[A-Za-z]+\\\\\\\\\\\\\/[A-Za-z]+$/)) return;
+  codeString.trim().split(/[\s,]+/).forEach(part => {
+    if (!part.match(/^[A-Za-z]+\/[A-Za-z]+$/)) return;
     const [a, b] = part.split('/');
     const reversed = `${b}/${a}`;
     for (const [locus, data] of Object.entries(GERBIL_GENE_LOCI)) {
@@ -241,7 +242,7 @@ codeString.trim().split(/[\s,]+/).forEach(part => {
 }
 
 function buildGerbilGeneticCode(genotype) {
-  return GERBIL_GENE_ORDER
+  return Object.keys(GERBIL_GENE_LOCI)
     .filter(locus => genotype[locus] && genotype[locus] !== '')
     .map(locus => genotype[locus])
     .join(' ');
@@ -250,8 +251,8 @@ function buildGerbilGeneticCode(genotype) {
 export function parseMastomysGeneticCode(codeString) {
   if (!codeString) return {};
   const genotype = {};
-  codeString.trim().split(/[\\s,]+/).forEach(part => {
-    if (!part.match(/^[A-Za-z]+\\\\\\\\\\\\\/[A-Za-z]+$/)) return;
+  codeString.trim().split(/[\s,]+/).forEach(part => {
+    if (!part.match(/^[A-Za-z]+\/[A-Za-z]+$/)) return;
     const [a, b] = part.split('/');
     const reversed = `${b}/${a}`;
     for (const [locus, data] of Object.entries(MASTOMYS_GENE_LOCI)) {
@@ -263,7 +264,7 @@ export function parseMastomysGeneticCode(codeString) {
 }
 
 function buildMastomysGeneticCode(genotype) {
-  return MASTOMYS_GENE_ORDER
+  return Object.keys(MASTOMYS_GENE_LOCI)
     .filter(locus => genotype[locus] && genotype[locus] !== '')
     .map(locus => genotype[locus])
     .join(' ');
@@ -510,7 +511,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -589,7 +590,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             <div>
                               <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
                               <div className="text-sm text-blue-700 dark:text-blue-300">
-                                {result.carriers.join(', ')}
+                                {result.carriers.map(translateGeneText).join(', ')}
                               </div>
                             </div>
                           )}
@@ -601,7 +602,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                           </div>
                           {result.notes && result.notes.length > 0 && (
                             <div className="text-xs text-orange-600 dark:text-orange-400 italic">
-                              {t('animalForm.appearance.genetics.note')} {result.notes.join('; ')}
+                              {t('animalForm.appearance.genetics.note')} {result.notes.map(translateGeneText).join('; ')}
                             </div>
                           )}
                         </>
@@ -628,7 +629,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {GENE_LOCI[locus].name} ({locus})
                           </label>
                           {GENE_LOCI[locus].description && (
-                            <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">{GENE_LOCI[locus].description}</p>
+                            <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">{translateGeneText(GENE_LOCI[locus].description)}</p>
                           )}
                           <select
                             value={genotype[locus] || ''}
@@ -745,7 +746,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -823,11 +824,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
-                            {result?.notes && (
-                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">{t('animalForm.appearance.genetics.note')} {result.notes}</div>
+                            {result?.notes?.length > 0 && (
+                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">{t('animalForm.appearance.genetics.note')} {[].concat(result.notes).map(translateGeneText).join('; ')}</div>
                             )}
                           </>
                         );
@@ -855,7 +856,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {RAT_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {RAT_GENE_LOCI[locus].description}
+                                  {translateGeneText(RAT_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select
@@ -981,7 +982,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -1054,11 +1055,11 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
                             {result?.notes && result.notes.length > 0 && (
-                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">{t('animalForm.appearance.genetics.note')} {result.notes.join('; ')}</div>
+                              <div className="text-xs text-orange-600 dark:text-orange-400 italic">{t('animalForm.appearance.genetics.note')} {result.notes.map(translateGeneText).join('; ')}</div>
                             )}
                           </>
                         );
@@ -1086,7 +1087,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {SYRIAN_HAMSTER_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {SYRIAN_HAMSTER_GENE_LOCI[locus].description}
+                                  {translateGeneText(SYRIAN_HAMSTER_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select
@@ -1201,7 +1202,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -1274,7 +1275,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
                           </>
@@ -1303,7 +1304,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {CAMPBELLS_DWARF_HAMSTER_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {CAMPBELLS_DWARF_HAMSTER_GENE_LOCI[locus].description}
+                                  {translateGeneText(CAMPBELLS_DWARF_HAMSTER_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select
@@ -1418,7 +1419,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -1491,7 +1492,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
                           </>
@@ -1520,7 +1521,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {RUSSIAN_DWARF_HAMSTER_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {RUSSIAN_DWARF_HAMSTER_GENE_LOCI[locus].description}
+                                  {translateGeneText(RUSSIAN_DWARF_HAMSTER_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select
@@ -1634,7 +1635,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -1707,7 +1708,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
                           </>
@@ -1736,7 +1737,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].description}
+                                  {translateGeneText(ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select
@@ -1850,7 +1851,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                 {result.carriers && result.carriers.length > 0 && (
                   <div>
                     <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                   </div>
                 )}
                 {hetNotes.length > 0 && (
@@ -1923,7 +1924,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
                           </>
@@ -1952,7 +1953,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].description}
+                                  {translateGeneText(CHINESE_DWARF_HAMSTER_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select
@@ -2148,7 +2149,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {displayName && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.phenotype')}:</div>
-                                <div className={`text-base font-semibold ${displayName.includes('LETHAL') ? 'text-red-600' : 'text-blue-800 dark:text-blue-200'}`}>{displayName}</div>
+                                <div className={`text-base font-semibold ${isLethalLabel(displayName) ? 'text-red-600' : 'text-blue-800 dark:text-blue-200'}`}>{displayName}</div>
                               </div>
                             )}
                             <div>
@@ -2158,7 +2159,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                             {result?.carriers && result.carriers.length > 0 && (
                               <div>
                                 <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{t('animalForm.appearance.genetics.carriedGenes')}:</div>
-                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.join(', ')}</div>
+                                <div className="text-sm text-blue-700 dark:text-blue-300">{result.carriers.map(translateGeneText).join(', ')}</div>
                               </div>
                             )}
                           </>
@@ -2230,7 +2231,7 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
                               </label>
                               {BALL_PYTHON_GENE_LOCI[locus].description && (
                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug flex-1 overflow-hidden">
-                                  {BALL_PYTHON_GENE_LOCI[locus].description}
+                                  {translateGeneText(BALL_PYTHON_GENE_LOCI[locus].description)}
                                 </p>
                               )}
                               <select

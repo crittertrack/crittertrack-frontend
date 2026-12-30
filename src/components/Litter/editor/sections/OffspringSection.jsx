@@ -1,13 +1,15 @@
 ﻿import React from 'react';
+import { getDateLocale } from '../../../../utils/dateLocale';
 import { PawPrint, List } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { linkableOffspring, linkOffspring, unlinkOffspring } from '../litterFormModel';
 import { SectionTitle, cardClass, secondaryBtn } from '../fields';
 import CreatePlaceholdersCard from './CreatePlaceholdersCard';
 import { getLitterFieldLabel, isEggLayingSpecies } from '../../../../utils/litterSpeciesPresentation';
+import { valueLabel } from '../../../../utils/valueLabel';
 
 const animalLabel = (a) =>
-    `${a.prefix ? `${a.prefix} ` : ''}${a.name}${a.suffix ? ` ${a.suffix}` : ''} - ${a.id_public} (${a.gender}${a.birthDate ? `, ${new Date(a.birthDate).toLocaleDateString()}` : ''})`;
+    `${a.prefix ? `${a.prefix} ` : ''}${a.name}${a.suffix ? ` ${a.suffix}` : ''} - ${a.id_public} (${valueLabel(a.gender)}${a.birthDate ? `, ${new Date(a.birthDate).toLocaleDateString(getDateLocale())}` : ''})`;
 
 export default function OffspringSection({
     form, setForm, myAnimals, animalsLoaded, linkedCounts, createCounts, setCreateCounts, takenIds,

@@ -4,7 +4,7 @@
 > but breeder-consistent gene symbols exist. Captive animals are likely M. natalensis,
 > M. coucha, or hybrids - sources disagree on exact species.
 >
-> Ready to build `src/data/mastomysPhenotypeRules.js`.
+> Implemented in `src/data/mastomysPhenotypeRules.js`.
 >
 > Sources: Kleinsäuger sui generis (ratfrett.jimdofree.com), NAC Magazine,
 > Eccentricevolution soft-furred rats.

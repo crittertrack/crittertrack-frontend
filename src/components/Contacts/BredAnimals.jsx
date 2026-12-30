@@ -3,6 +3,8 @@ import { useOutletContext, Link } from 'react-router-dom';
 import { Cat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
+import { valueLabel } from '../../utils/valueLabel';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const AnimalCard = ({ animal }) => (
     <Link
@@ -28,11 +30,11 @@ const AnimalCard = ({ animal }) => (
         </p>
         <div className="flex items-center gap-2 mt-2 text-xs text-gray-600">
             <span className="px-2 py-1 bg-gray-100 rounded">
-                {animal.species}
+                {getLocalizedSpeciesName(animal.species)}
             </span>
             {animal.gender && (
                 <span className="px-2 py-1 bg-gray-100 rounded">
-                    {animal.gender}
+                    {valueLabel(animal.gender)}
                 </span>
             )}
         </div>

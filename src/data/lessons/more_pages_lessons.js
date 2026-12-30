@@ -263,7 +263,7 @@ export const MORE_PAGES_LESSONS = [
       {
         stepNumber: 1,
         title: 'Picking a species and setting traits',
-        content: 'Choose a species (Fancy Mouse is fully supported today; others are listed but not yet calculable). For each locus dropdown under Sire/Father and Dam/Mother, pick a genotype combination - the box below each parent updates live with their calculated Phenotype, Genotype, and any Carried/Hidden traits.',
+        content: 'Choose a species: Fancy Mouse, Fancy Rat, Syrian Hamster, Campbells, Russian, Roborovski or Chinese Dwarf Hamster, Gerbil, Mastomys or Ball Python. For each locus dropdown under Sire/Father and Dam/Mother, pick a genotype combination - the box below each parent updates live with their calculated Phenotype, Genotype, and any Carried/Hidden traits.',
       },
       {
         stepNumber: 2,

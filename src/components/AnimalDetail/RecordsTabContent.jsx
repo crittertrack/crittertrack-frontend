@@ -4,6 +4,7 @@ import { FileCheck, Key, Ban, Tag, Home, Users, Trophy, Medal, Target, FileText,
 import { formatDate } from '../../utils/dateFormatter';
 import { Link as RouterLink } from 'react-router-dom';
 import { InfoCard, InfoItem } from './DashboardComponents';
+import { valueLabel } from '../../utils/valueLabel';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -172,18 +173,18 @@ export const RecordsTabContent = ({ animal }) => {
                                         <div className="flex items-center gap-2 flex-wrap">
                                             {entry.userId_public ? (
                                                 <RouterLink to={`/user/${entry.userId_public}`} className="font-semibold text-purple-600 dark:text-purple-400 hover:underline text-sm">
-                                                    {entry.ownerName || 'Unknown'}
+                                                    {entry.ownerName || t('animalList.unknown')}
                                                 </RouterLink>
                                             ) : (
-                                                <p className="font-semibold text-gray-800 dark:text-dark-text text-sm">{entry.ownerName || 'Unknown'}</p>
+                                                <p className="font-semibold text-gray-800 dark:text-dark-text text-sm">{entry.ownerName || t('animalList.unknown')}</p>
                                             )}
-                                            {entry.ownershipType && <span className="text-xs bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary px-2 py-0.5 rounded-full">{entry.ownershipType}</span>}
+                                            {entry.ownershipType && <span className="text-xs bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary px-2 py-0.5 rounded-full">{valueLabel(entry.ownershipType)}</span>}
                                             {entry.country && <span className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{entry.country}</span>}
                                         </div>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">
                                             {entry.startDate || t('animalDetail.records.unknownStartDate')}
                                             {entry.endDate && ` → ${entry.endDate}`}
-                                            {!entry.endDate && ' (current)'}
+                                            {!entry.endDate && ` ${t('audit.animalDetail.current')}`}
                                         </p>
                                         {entry.userId_public && <p className="text-xs text-gray-400 dark:text-dark-text-muted font-mono mt-0.5">{entry.userId_public}</p>}
                                     </div>
@@ -195,9 +196,9 @@ export const RecordsTabContent = ({ animal }) => {
                                 <div key={idx} className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-surface rounded-lg border border-gray-200 dark:border-dark-border">
                                     <div className="flex-1 min-w-0">
                                         {entry.userId_public ? (
-                                            <RouterLink to={`/user/${entry.userId_public}`} className="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline">{entry.name || 'Unknown'}</RouterLink>
+                                            <RouterLink to={`/user/${entry.userId_public}`} className="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline">{entry.name || t('animalList.unknown')}</RouterLink>
                                         ) : (
-                                            <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">{entry.name || 'Unknown'}</p>
+                                            <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">{entry.name || t('animalList.unknown')}</p>
                                         )}
                                     </div>
                                 </div>

@@ -13,7 +13,7 @@ const GooglePlayButton = ({ className = '' }) => {
             className={`mx-auto block aspect-[239/71] w-full max-w-[320px] overflow-hidden rounded-xl transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${className}`}
         >
             <img
-                src="/GetItOnGooglePlay_Badge_Web_color_English.png"
+                src="/images/GetItOnGooglePlay_Badge_Web_color_English.png"
                 alt={t('common.getItOnGooglePlay')}
                 className="block h-full w-full"
             />

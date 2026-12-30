@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import i18n from '../i18n';
 import apiClient from '../utils/apiClient';
 
 /**
@@ -68,7 +69,7 @@ export function useModerationMode(
      */
     const handleToggleModerationMode = useCallback(() => {
         if (userProfile?.role !== 'admin' && userProfile?.role !== 'moderator') {
-            showModalMessage('Access Denied', 'Only admins and moderators can access moderation mode.');
+            showModalMessage(i18n.t('workflow.session.accessDeniedTitle'), i18n.t('workflow.session.modOnly'));
             return;
         }
 
@@ -100,11 +101,11 @@ export function useModerationMode(
                     setModAuthError('');
                     console.log('[MOD AUTH] Authentication successful');
                 } else {
-                    setModAuthError('Invalid authentication code');
+                    setModAuthError(i18n.t('workflow.session.invalidAuthCode'));
                 }
             } catch (error) {
                 console.error('[MOD AUTH] Authentication failed:', error);
-                setModAuthError(error.response?.data?.message || 'Authentication failed');
+                setModAuthError(error.response?.data?.message || i18n.t('workflow.session.authFailed'));
             }
         },
         [authToken, API_BASE_URL]

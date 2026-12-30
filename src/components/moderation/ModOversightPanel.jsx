@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useState } from 'react';
+import { getDateLocale } from '../../utils/dateLocale';
 import { 
     AlertCircle, RefreshCw, Search, Filter, Clock, CheckCircle, 
     Loader2, Flag, Calendar, Tag, Eye, ChevronUp, ChevronDown,
@@ -7,30 +8,32 @@ import {
 import './ModOversightPanel.css';
 import themeColors from '../../utils/themeColors';
 import { getBallPythonDisplayPhenotype } from '../../data/ballPythonPhenotypeRules';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const REPORT_TYPES = [
-    { value: 'all', label: 'All Types' },
-    { value: 'profile', label: 'Profiles' },
-    { value: 'animal', label: 'Animals' },
-    { value: 'message', label: 'Messages' },
-    { value: 'rating', label: 'Ratings' },
-    { value: 'bug', label: 'Bug Reports' }
+    { value: 'all', get label() { return i18n.t('adminUi.allTypes'); } },
+    { value: 'profile', get label() { return i18n.t('adminUi.profiles'); } },
+    { value: 'animal', get label() { return i18n.t('adminUi.animals3'); } },
+    { value: 'message', get label() { return i18n.t('adminUi.messages2'); } },
+    { value: 'rating', get label() { return i18n.t('adminUi.ratings'); } },
+    { value: 'bug', get label() { return i18n.t('adminUi.bugReports'); } }
 ];
 
 const STATUS_FILTERS = [
-    { value: 'all', label: 'All Statuses' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'reviewed', label: 'Reviewed' },
-    { value: 'in_progress', label: 'In Progress' },
-    { value: 'resolved', label: 'Resolved' },
-    { value: 'dismissed', label: 'Dismissed' }
+    { value: 'all', get label() { return i18n.t('adminUi.allStatuses'); } },
+    { value: 'pending', get label() { return i18n.t('adminUi.pending'); } },
+    { value: 'reviewed', get label() { return i18n.t('adminUi.reviewed'); } },
+    { value: 'in_progress', get label() { return i18n.t('adminUi.inProgress'); } },
+    { value: 'resolved', get label() { return i18n.t('adminUi.resolved'); } },
+    { value: 'dismissed', get label() { return i18n.t('adminUi.dismissed'); } }
 ];
 
 const DATE_PRESETS = [
-    { value: 'all', label: 'All Time' },
-    { value: 'today', label: 'Today' },
-    { value: '7days', label: 'Last 7 Days' },
-    { value: '30days', label: 'Last 30 Days' }
+    { value: 'all', get label() { return i18n.t('adminUi.allTime'); } },
+    { value: 'today', get label() { return i18n.t('adminUi.today'); } },
+    { value: '7days', get label() { return i18n.t('adminUi.last7Days'); } },
+    { value: '30days', get label() { return i18n.t('adminUi.last30Days'); } }
 ];
 
 const STATUS_BADGE_COLORS = {
@@ -56,17 +59,17 @@ const CATEGORY_BADGE_COLORS = {
 const parseReason = (reason = '') => {
     if (!reason) {
         return {
-            categoryLabel: 'Report',
+            categoryLabel: i18n.t('adminUi.report'),
             fieldLabel: '',
             description: ''
         };
     }
 
     const [headerPart, detailPart] = reason.split('::').map((part) => part?.trim() || '');
-    const [categoryLabel = 'Report', fieldLabel = ''] = (headerPart || '').split('·').map((part) => part?.trim() || '');
+    const [categoryLabel = i18n.t('adminUi.report'), fieldLabel = ''] = (headerPart || '').split('·').map((part) => part?.trim() || '');
 
     return {
-        categoryLabel: categoryLabel || 'Report',
+        categoryLabel: categoryLabel || i18n.t('adminUi.report'),
         fieldLabel,
         description: detailPart || reason
     };
@@ -85,57 +88,57 @@ const formatReporter = (report = {}) => {
     } else if (name && email) {
         return `${name} · ${email}`;
     } else {
-        return ctu || email || 'Unknown';
+        return ctu || email || i18n.t('adminUi.unknown');
     }
 };
 
 const getSubjectTitle = (report = {}) => {
     if (report._reportType === 'bug') {
-        return `${report.category || 'Bug'} Report`;
+        return i18n.t('adminUi.report2', { p1: report.category || i18n.t('adminUi.bug') });
     }
 
     if (report.ratingId) {
         const r = report.ratingId;
-        const rater = r.raterName || r.raterId_public || 'Unknown';
-        return `Rating · ★${r.score ?? '?'} by ${rater}`;
+        const rater = r.raterName || r.raterId_public || i18n.t('adminUi.unknown');
+        return i18n.t('adminUi.ratingBy', { p1: r.score ?? '?', p2: rater });
     }
 
     if (report.reportedAnimalId) {
         const animal = report.reportedAnimalId;
-        return `Animal · ${animal.name || animal.id_public || 'Unknown'}`;
+        return i18n.t('adminUi.animal', { p1: animal.name || animal.id_public || i18n.t('adminUi.unknown') });
     }
 
     if (report.reportedUserId && !report.messageId && !report.conversationMessages?.length) {
         const user = report.reportedUserId;
         const name = user.personalName || user.breederName || user.email;
-        return `Profile · ${name || user.id_public || 'Unknown'}`;
+        return i18n.t('adminUi.profile', { p1: name || user.id_public || i18n.t('adminUi.unknown') });
     }
 
     if (report.conversationMessages?.length > 0) {
-        return `Conversation · ${report.conversationMessages.length} messages`;
+        return i18n.t('adminUi.conversationMessages', { count: report.conversationMessages.length });
     }
 
     if (report.messageId) {
-        return 'Direct Message';
+        return i18n.t('adminUi.directMessage2');
     }
 
     if (report.reportedUserId) {
         const user = report.reportedUserId;
         const name = user.personalName || user.breederName || user.email;
-        return `Profile · ${name || user.id_public || 'Unknown'}`;
+        return i18n.t('adminUi.profile', { p1: name || user.id_public || i18n.t('adminUi.unknown') });
     }
 
-    return 'Report';
+    return i18n.t('adminUi.report');
 };
 
 const getSubjectOwner = (report = {}) => {
     if (report._reportType === 'bug') {
-        return report.page ? `Page: ${report.page}` : 'App Feedback';
+        return report.page ? i18n.t('adminUi.page', { p1: report.page }) : i18n.t('adminUi.appFeedback');
     }
 
     if (report.ratingId) {
         const targetId = report.targetId_public || report.ratingId?.targetId_public;
-        return targetId ? `Breeder: ${targetId}` : 'Unknown breeder';
+        return targetId ? i18n.t('adminUi.breeder', { p1: targetId }) : i18n.t('adminUi.unknownBreeder');
     }
 
     if (report.reportedAnimalId) {
@@ -146,9 +149,9 @@ const getSubjectOwner = (report = {}) => {
             if (name && ctu) return `${name} (${ctu})`;
             if (ctu) return ctu;
             if (name) return name;
-            return owner.email || 'Unknown owner';
+            return owner.email || i18n.t('adminUi.unknownOwner');
         }
-        return 'Unknown owner';
+        return i18n.t('adminUi.unknownOwner');
     }
 
     if (report.reportedUserId) {
@@ -163,13 +166,13 @@ const getSubjectOwner = (report = {}) => {
         } else if (ctu) {
             return ctu;
         } else if (name) {
-            return `${name} · ${email || 'No ID'}`;
+            return `${name} · ${email || i18n.t('adminUi.noId')}`;
         } else {
-            return email || 'Unknown owner';
+            return email || i18n.t('adminUi.unknownOwner');
         }
     }
 
-    return 'Unknown owner';
+    return i18n.t('adminUi.unknownOwner');
 };
 
 const getContentOwnerDetails = (report = {}) => {
@@ -258,6 +261,7 @@ export default function ModOversightPanel({
     embedded = false,  // New prop to indicate if this is embedded in AdminPanel
     currentUserId = null  // Current user's ID for "assigned to me" filter
 }) {
+    const { t } = useTranslation();
     const [reports, setReports] = useState([]);
     const [selectedReport, setSelectedReport] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -342,7 +346,7 @@ export default function ModOversightPanel({
 
     const fetchReports = async () => {
         if (!authToken) {
-            setError('Moderator authentication required');
+            setError(t('adminUi.moderatorAuthenticationRequired'));
             return;
         }
 
@@ -375,7 +379,7 @@ export default function ModOversightPanel({
 
 
             if (!response.ok) {
-                throw new Error(data.message || data.error || 'Failed to fetch reports');
+                throw new Error(data.message || data.error || t('adminUi.failedToFetchReports'));
             }
 
             setReports(data.reports || []);
@@ -407,11 +411,11 @@ export default function ModOversightPanel({
     const getContentOwnerUserInfo = (report) => {
         if (report.reportedAnimalId?.creatorId && typeof report.reportedAnimalId.creatorId === 'object') {
             const o = report.reportedAnimalId.creatorId;
-            return { userId: o._id, userName: o.breederName || o.personalName || o.id_public || 'Unknown' };
+            return { userId: o._id, userName: o.breederName || o.personalName || o.id_public || t('adminUi.unknown') };
         }
         if (report.reportedUserId && typeof report.reportedUserId === 'object') {
             const u = report.reportedUserId;
-            return { userId: u._id, userName: u.breederName || u.personalName || u.id_public || 'Unknown' };
+            return { userId: u._id, userName: u.breederName || u.personalName || u.id_public || t('adminUi.unknown') };
         }
         return null;
     };
@@ -455,8 +459,8 @@ export default function ModOversightPanel({
                     body: JSON.stringify({ reason: userActionText, category: 'report_action', subject: userActionModal.subject || null })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.message || 'Failed to warn user');
-                setUserActionSuccess(`Warning issued. Total active warnings: ${data.warningCount}`);
+                if (!res.ok) throw new Error(data.message || t('adminUi.failedToWarnUser'));
+                setUserActionSuccess(t('adminUi.warningIssuedTotalActiveWarnings', { p1: data.warningCount }));
             } else {
                 const res = await fetch(`${baseUrl}/moderation/users/${userActionModal.userId}/inform`, {
                     method: 'POST',
@@ -464,8 +468,8 @@ export default function ModOversightPanel({
                     body: JSON.stringify({ message: userActionText, subject: userActionModal.subject || null })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.message || data.error || 'Failed to send notice');
-                setUserActionSuccess('Notice sent successfully.');
+                if (!res.ok) throw new Error(data.message || data.error || t('adminUi.failedToSendNotice'));
+                setUserActionSuccess(t('adminUi.noticeSentSuccessfully'));
             }
             setUserActionText('');
         } catch (err) {
@@ -583,7 +587,7 @@ export default function ModOversightPanel({
 
             if (!response.ok) {
                 console.error('[ModOversightPanel] Update failed:', data);
-                throw new Error(data.message || data.error || 'Failed to update report');
+                throw new Error(data.message || data.error || t('adminUi.failedToUpdateReport'));
             }
 
             // Refresh the list and close the report detail view
@@ -610,7 +614,7 @@ export default function ModOversightPanel({
     // Permanently delete an entire report
     const handleDeleteReport = async (report) => {
         if (!report) return;
-        if (!window.confirm('Permanently delete this report? This cannot be undone.')) return;
+        if (!window.confirm(t('adminUi.permanentlyDeleteThisReportThisCannotBe'))) return;
 
         setDeleteReportLoading(true);
         setError('');
@@ -627,7 +631,7 @@ export default function ModOversightPanel({
             );
 
             const data = await response.json();
-            if (!response.ok) throw new Error(data.message || 'Failed to delete report');
+            if (!response.ok) throw new Error(data.message || t('adminUi.failedToDeleteReport'));
 
             if (selectedReport?._id === report._id) {
                 setSelectedReport(null);
@@ -654,11 +658,11 @@ export default function ModOversightPanel({
     // Status badge component
     const StatusBadge = ({ status }) => {
         const statusConfig = {
-            pending: { icon: Clock, color: 'yellow', label: 'Pending' },
-            in_progress: { icon: Briefcase, color: 'purple', label: 'In Progress' },
-            reviewed: { icon: Eye, color: 'blue', label: 'Reviewed' },
-            resolved: { icon: CheckCircle, color: 'green', label: 'Resolved' },
-            dismissed: { icon: CheckCircle, color: 'gray', label: 'Dismissed' }
+            pending: { icon: Clock, color: 'yellow', label: t('adminUi.pending') },
+            in_progress: { icon: Briefcase, color: 'purple', label: t('adminUi.inProgress') },
+            reviewed: { icon: Eye, color: 'blue', label: t('adminUi.reviewed') },
+            resolved: { icon: CheckCircle, color: 'green', label: t('adminUi.resolved') },
+            dismissed: { icon: CheckCircle, color: 'gray', label: t('adminUi.dismissed') }
         };
         
         const config = statusConfig[status] || statusConfig.pending;
@@ -676,11 +680,11 @@ export default function ModOversightPanel({
         <div className={containerClass}>
             {!embedded && (
                 <div className="mod-panel-header">
-                    <h3>Moderation Oversight</h3>
+                    <h3>{t('adminUi.moderationOversight')}</h3>
                     <button 
                         className="mod-close-button"
                         onClick={onClose}
-                        title="Exit Moderation Mode"
+                        title={t('adminUi.exitModerationMode')}
                     >
                         ✕
                     </button>
@@ -693,8 +697,8 @@ export default function ModOversightPanel({
                     <div className="reports-title">
                         <Flag size={28} />
                         <div>
-                            <h2>Reports & Bug Reports</h2>
-                            <p>Review and manage user-submitted reports and bug reports</p>
+                            <h2>{t('adminUi.reportsBugReports')}</h2>
+                            <p>{t('adminUi.reviewAndManageUserSubmittedReportsAnd')}</p>
                         </div>
                     </div>
                     <button 
@@ -703,7 +707,7 @@ export default function ModOversightPanel({
                         disabled={loading}
                     >
                         <RefreshCw size={18} className={loading ? 'spin' : ''} />
-                        Refresh
+                        {t('adminUi.refresh')}
                     </button>
                 </div>
 
@@ -711,27 +715,27 @@ export default function ModOversightPanel({
                 <div className="reports-stats-grid">
                     <div className="reports-stat-card">
                         <div className="reports-stat-value">{stats.total}</div>
-                        <div className="reports-stat-label">Total</div>
+                        <div className="reports-stat-label">{t('adminUi.total')}</div>
                     </div>
                     <div className="reports-stat-card reports-stat-yellow">
                         <div className="reports-stat-value">{stats.pending}</div>
-                        <div className="reports-stat-label">Pending</div>
+                        <div className="reports-stat-label">{t('adminUi.pending')}</div>
                     </div>
                     <div className="reports-stat-card reports-stat-blue">
                         <div className="reports-stat-value">{stats.reviewed}</div>
-                        <div className="reports-stat-label">Reviewed</div>
+                        <div className="reports-stat-label">{t('adminUi.reviewed')}</div>
                     </div>
                     <div className="reports-stat-card reports-stat-purple">
                         <div className="reports-stat-value">{stats.inProgress}</div>
-                        <div className="reports-stat-label">In Progress</div>
+                        <div className="reports-stat-label">{t('adminUi.inProgress')}</div>
                     </div>
                     <div className="reports-stat-card reports-stat-green">
                         <div className="reports-stat-value">{stats.resolved}</div>
-                        <div className="reports-stat-label">Resolved</div>
+                        <div className="reports-stat-label">{t('adminUi.resolved')}</div>
                     </div>
                     <div className="reports-stat-card reports-stat-gray">
                         <div className="reports-stat-value">{stats.dismissed}</div>
-                        <div className="reports-stat-label">Dismissed</div>
+                        <div className="reports-stat-label">{t('adminUi.dismissed')}</div>
                     </div>
                 </div>
 
@@ -741,7 +745,7 @@ export default function ModOversightPanel({
                         <Search size={18} />
                         <input
                             type="text"
-                            placeholder="Search reports..."
+                            placeholder={t('adminUi.searchReports')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -783,7 +787,7 @@ export default function ModOversightPanel({
                         </select>
                     </div>
                     <div className="reports-count">
-                        {filteredReports.length} report{filteredReports.length !== 1 ? 's' : ''}
+                        {t('adminUi.report3', { count: filteredReports.length })}
                     </div>
                 </div>
 
@@ -805,16 +809,16 @@ export default function ModOversightPanel({
                                     setAdminNotes('');
                                 }}
                             >
-                                ← Back to Reports
+                                {t('adminUi.backToReports')}
                             </button>
                             <button
                                 className="mod-delete-report-btn"
                                 onClick={() => handleDeleteReport(selectedReport)}
                                 disabled={deleteReportLoading}
-                                title="Permanently delete this report"
+                                title={t('adminUi.permanentlyDeleteThisReport')}
                             >
                                 {deleteReportLoading ? <Loader2 size={14} className="spin" /> : <Trash2 size={14} />}
-                                Delete Report
+                                {t('adminUi.deleteReport')}
                             </button>
                         </div>
 
@@ -822,7 +826,7 @@ export default function ModOversightPanel({
                             <h4>{getSubjectTitle(selectedReport)}</h4>
 
                             <div className="mod-detail-section">
-                                <strong>Status:</strong>
+                                <strong>{t('adminUi.status2')}</strong>
                                 <span 
                                     className="mod-badge"
                                         style={{ backgroundColor: getStatusBadgeColor(selectedReport.status) }}
@@ -832,43 +836,43 @@ export default function ModOversightPanel({
                                 </div>
 
                                 <div className="mod-detail-section">
-                                    <strong>Category:</strong>
+                                    <strong>{t('adminUi.category3')}</strong>
                                     <span 
                                         className="mod-badge"
                                         style={{ backgroundColor: getCategoryBadgeColor(parsedSelectedReason?.categoryLabel) }}
                                     >
-                                        {parsedSelectedReason?.categoryLabel || 'Report'}
+                                        {parsedSelectedReason?.categoryLabel || t('adminUi.report')}
                                     </span>
                                 </div>
 
                                 <div className="mod-detail-section">
-                                    <strong>Field:</strong>
-                                    <p>{parsedSelectedReason?.fieldLabel || 'General'}</p>
+                                    <strong>{t('adminUi.field')}</strong>
+                                    <p>{parsedSelectedReason?.fieldLabel || t('adminUi.general')}</p>
                                 </div>
 
                                 <div className="mod-detail-section">
-                                    <strong>Reporter:</strong>
+                                    <strong>{t('adminUi.reporter')}</strong>
                                     <p>{formatReporter(selectedReport)}</p>
                                 </div>
 
                                 <div className="mod-detail-section">
-                                    <strong>Reason:</strong>
-                                    <p>{parsedSelectedReason?.description || 'No additional context provided.'}</p>
+                                    <strong>{t('adminUi.reason2')}</strong>
+                                    <p>{parsedSelectedReason?.description || t('adminUi.noAdditionalContextProvided')}</p>
                                 </div>
 
                                 <div className="mod-detail-section">
-                                    <strong>Content Owner:</strong>
+                                    <strong>{t('adminUi.contentOwner')}</strong>
                                     <p>{getSubjectOwner(selectedReport)}</p>
                                 </div>
 
                                 {getContentOwnerDetails(selectedReport) && (
                                     <div className="mod-detail-section">
-                                        <strong>Content Owner Details:</strong>
+                                        <strong>{t('adminUi.contentOwnerDetails')}</strong>
                                         <div className="mod-content-details" style={{ display: 'flex', gap: '16px', marginTop: '8px' }}>
                                             {getContentOwnerDetails(selectedReport).profileImage && (
                                                 <img 
                                                     src={getContentOwnerDetails(selectedReport).profileImage} 
-                                                    alt="Profile" 
+                                                    alt={t('adminUi.profile2')} 
                                                     style={{ 
                                                         width: '80px', 
                                                         height: '80px', 
@@ -882,31 +886,31 @@ export default function ModOversightPanel({
                                             <div style={{ flex: 1 }}>
                                                 {getContentOwnerDetails(selectedReport).personalName && (
                                                     <div className="mod-detail-item">
-                                                        <span className="mod-detail-label">Personal Name:</span>
+                                                        <span className="mod-detail-label">{t('adminUi.personalName')}</span>
                                                         <span>{getContentOwnerDetails(selectedReport).personalName}</span>
                                                     </div>
                                                 )}
                                                 {getContentOwnerDetails(selectedReport).breederName && (
                                                     <div className="mod-detail-item">
-                                                        <span className="mod-detail-label">Breeder Name:</span>
+                                                        <span className="mod-detail-label">{t('adminUi.breederName')}</span>
                                                         <span>{getContentOwnerDetails(selectedReport).breederName}</span>
                                                     </div>
                                                 )}
                                                 {getContentOwnerDetails(selectedReport).ctu && (
                                                     <div className="mod-detail-item">
-                                                        <span className="mod-detail-label">CTU:</span>
+                                                        <span className="mod-detail-label">{t('adminUi.ctu')}</span>
                                                         <span>{getContentOwnerDetails(selectedReport).ctu}</span>
                                                     </div>
                                                 )}
                                                 {getContentOwnerDetails(selectedReport).email && (
                                                     <div className="mod-detail-item">
-                                                        <span className="mod-detail-label">Email:</span>
+                                                        <span className="mod-detail-label">{t('adminUi.email2')}</span>
                                                         <span>{getContentOwnerDetails(selectedReport).email}</span>
                                                     </div>
                                                 )}
                                                 {getContentOwnerDetails(selectedReport).websiteUrl && (
                                                     <div className="mod-detail-item">
-                                                        <span className="mod-detail-label">Website:</span>
+                                                        <span className="mod-detail-label">{t('adminUi.website')}</span>
                                                         <a href={getContentOwnerDetails(selectedReport).websiteUrl} target="_blank" rel="noopener noreferrer" style={{ color: themeColors['info-blue-dark'] }}>
                                                             {getContentOwnerDetails(selectedReport).websiteUrl}
                                                         </a>
@@ -914,7 +918,7 @@ export default function ModOversightPanel({
                                                 )}
                                                 {getContentOwnerDetails(selectedReport).bio && (
                                                     <div className="mod-detail-item" style={{ marginTop: '8px' }}>
-                                                        <span className="mod-detail-label">Bio:</span>
+                                                        <span className="mod-detail-label">{t('adminUi.bio')}</span>
                                                         <p style={{ margin: '4px 0 0', padding: '8px', backgroundColor: '#f3f4f6', borderRadius: '4px', whiteSpace: 'pre-wrap', fontSize: '13px' }}>
                                                             {getContentOwnerDetails(selectedReport).bio}
                                                         </p>
@@ -930,7 +934,7 @@ export default function ModOversightPanel({
                                     const animal = getAnimalDetails(selectedReport);
                                     return (
                                     <div className="mod-detail-section">
-                                        <strong>Reported Animal:</strong>
+                                        <strong>{t('adminUi.reportedAnimal')}</strong>
                                         <div style={{ 
                                             backgroundColor: '#f3f4f6', 
                                             padding: '12px', 
@@ -943,7 +947,7 @@ export default function ModOversightPanel({
                                                 {animal.imageUrl && (
                                                     <img 
                                                         src={animal.imageUrl} 
-                                                        alt={animal.name || 'Animal'} 
+                                                        alt={animal.name || t('adminUi.animal2')} 
                                                         style={{ 
                                                             width: '80px', 
                                                             height: '80px', 
@@ -956,12 +960,12 @@ export default function ModOversightPanel({
                                                 <div style={{ flex: 1 }}>
                                                     <p style={{ margin: 0, fontWeight: 'bold', fontSize: '16px' }}>
                                                         {animal.prefix && <span style={{ color: '#6b7280' }}>{animal.prefix} </span>}
-                                                        {animal.name || 'Unnamed'}
+                                                        {animal.name || t('adminUi.unnamed')}
                                                         {animal.suffix && <span style={{ color: '#6b7280' }}> {animal.suffix}</span>}
                                                     </p>
                                                     <p style={{ margin: '4px 0', fontSize: '13px', color: '#6b7280' }}>
-                                                        ID: <span style={{ fontFamily: 'monospace' }}>{animal.id_public || 'N/A'}</span>
-                                                        {animal.breederAssignedId && <span> · Breedery: {animal.breederAssignedId}</span>}
+                                                        {t('adminUi.id2')} <span style={{ fontFamily: 'monospace' }}>{animal.id_public || 'N/A'}</span>
+                                                        {animal.breederAssignedId && <span> {t('adminUi.breedery')} {animal.breederAssignedId}</span>}
                                                     </p>
                                                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
                                                         {animal.species && (
@@ -986,41 +990,41 @@ export default function ModOversightPanel({
                                             {/* Detailed fields in a grid */}
                                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', fontSize: '13px' }}>
                                                 {animal.birthDate && (
-                                                    <div><strong>Birth Date:</strong> {new Date(animal.birthDate).toLocaleDateString()}</div>
+                                                    <div><strong>{t('adminUi.birthDate')}</strong> {new Date(animal.birthDate).toLocaleDateString(getDateLocale())}</div>
                                                 )}
                                                 {animal.breed && (
-                                                    <div><strong>Breed:</strong> {animal.breed}</div>
+                                                    <div><strong>{t('adminUi.breed')}</strong> {animal.breed}</div>
                                                 )}
                                                 {animal.strain && (
-                                                    <div><strong>Strain:</strong> {animal.strain}</div>
+                                                    <div><strong>{t('adminUi.strain')}</strong> {animal.strain}</div>
                                                 )}
                                                 {animal.color && (
-                                                    <div><strong>Color:</strong> {animal.color}</div>
+                                                    <div><strong>{t('adminUi.color')}</strong> {animal.color}</div>
                                                 )}
                                                 {animal.coat && (
-                                                    <div><strong>Coat:</strong> {animal.coat}</div>
+                                                    <div><strong>{t('adminUi.coat')}</strong> {animal.coat}</div>
                                                 )}
                                                 {animal.markings && (
-                                                    <div><strong>Markings:</strong> {animal.markings}</div>
+                                                    <div><strong>{t('adminUi.markings')}</strong> {animal.markings}</div>
                                                 )}
                                                 {animal.earset && (
-                                                    <div><strong>Earset:</strong> {animal.earset}</div>
+                                                    <div><strong>{t('adminUi.earset')}</strong> {animal.earset}</div>
                                                 )}
                                                 {animal.microchipNumber && (
-                                                    <div><strong>Microchip:</strong> {animal.microchipNumber}</div>
+                                                    <div><strong>{t('adminUi.microchip')}</strong> {animal.microchipNumber}</div>
                                                 )}
                                                 {animal.pedigreeRegistrationId && (
-                                                    <div><strong>Pedigree ID:</strong> {animal.pedigreeRegistrationId}</div>
+                                                    <div><strong>{t('adminUi.pedigreeId')}</strong> {animal.pedigreeRegistrationId}</div>
                                                 )}
                                                 {animal.temperament && (
-                                                    <div><strong>Temperament:</strong> {animal.temperament}</div>
+                                                    <div><strong>{t('adminUi.temperament')}</strong> {animal.temperament}</div>
                                                 )}
                                             </div>
 
                                             {/* Long text fields */}
                                             {animal.geneticCode && (
                                                 <div style={{ marginTop: '8px', fontSize: '13px' }}>
-                                                    <strong>Genetic Code:</strong>
+                                                    <strong>{t('adminUi.geneticCode')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px', fontFamily: animal.species === 'Ball Python' ? 'inherit' : 'monospace', fontSize: '12px' }}>
                                                         {animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}
                                                     </div>
@@ -1028,7 +1032,7 @@ export default function ModOversightPanel({
                                             )}
                                             {animal.remarks && (
                                                 <div style={{ marginTop: '8px', fontSize: '13px' }}>
-                                                    <strong>Remarks:</strong>
+                                                    <strong>{t('adminUi.remarks')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
                                                         {animal.remarks}
                                                     </div>
@@ -1036,7 +1040,7 @@ export default function ModOversightPanel({
                                             )}
                                             {animal.fertilityNotes && (
                                                 <div style={{ marginTop: '8px', fontSize: '13px' }}>
-                                                    <strong>Fertility Notes:</strong>
+                                                    <strong>{t('adminUi.fertilityNotes')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px' }}>
                                                         {animal.fertilityNotes}
                                                     </div>
@@ -1044,7 +1048,7 @@ export default function ModOversightPanel({
                                             )}
                                             {animal.damFertilityNotes && (
                                                 <div style={{ marginTop: '8px', fontSize: '13px' }}>
-                                                    <strong>Dam Fertility Notes:</strong>
+                                                    <strong>{t('adminUi.damFertilityNotes')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px' }}>
                                                         {animal.damFertilityNotes}
                                                     </div>
@@ -1052,7 +1056,7 @@ export default function ModOversightPanel({
                                             )}
                                             {animal.causeOfDeath && (
                                                 <div style={{ marginTop: '8px', fontSize: '13px' }}>
-                                                    <strong>Cause of Death:</strong>
+                                                    <strong>{t('adminUi.causeOfDeath')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px' }}>
                                                         {animal.causeOfDeath}
                                                     </div>
@@ -1060,7 +1064,7 @@ export default function ModOversightPanel({
                                             )}
                                             {animal.necropsyResults && (
                                                 <div style={{ marginTop: '8px', fontSize: '13px' }}>
-                                                    <strong>Necropsy Results:</strong>
+                                                    <strong>{t('adminUi.necropsyResults')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px' }}>
                                                         {animal.necropsyResults}
                                                     </div>
@@ -1074,7 +1078,7 @@ export default function ModOversightPanel({
                                 {/* Bug Report Details Section - for bug/feedback reports */}
                                 {getReportType(selectedReport) === 'bug' && (
                                     <div className="mod-detail-section">
-                                        <strong>Feedback Details:</strong>
+                                        <strong>{t('adminUi.feedbackDetails')}</strong>
                                         <div style={{
                                             backgroundColor: '#f3f4f6',
                                             padding: '12px',
@@ -1083,14 +1087,14 @@ export default function ModOversightPanel({
                                             border: '1px solid #e5e7eb'
                                         }}>
                                             {selectedReport.page && (
-                                                <p style={{ margin: '0 0 8px', fontSize: '13px' }}><strong>Page:</strong> {selectedReport.page}</p>
+                                                <p style={{ margin: '0 0 8px', fontSize: '13px' }}><strong>{t('adminUi.page2')}</strong> {selectedReport.page}</p>
                                             )}
                                             {selectedReport.referenceId && (
-                                                <p style={{ margin: '0 0 8px', fontSize: '13px' }}><strong>Reference ID:</strong> {selectedReport.referenceId} <span style={{ color: '#9ca3af' }}>(user marked this as a follow-up)</span></p>
+                                                <p style={{ margin: '0 0 8px', fontSize: '13px' }}><strong>{t('adminUi.referenceId')}</strong> {selectedReport.referenceId} <span style={{ color: '#9ca3af' }}>{t('adminUi.userMarkedThisAsAFollowUp')}</span></p>
                                             )}
                                             {selectedReport.stepsToReproduce && (
                                                 <div style={{ marginBottom: '8px', fontSize: '13px' }}>
-                                                    <strong>Steps to Reproduce:</strong>
+                                                    <strong>{t('adminUi.stepsToReproduce')}</strong>
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
                                                         {selectedReport.stepsToReproduce}
                                                     </div>
@@ -1098,13 +1102,13 @@ export default function ModOversightPanel({
                                             )}
                                             {Array.isArray(selectedReport.images) && selectedReport.images.length > 0 && (
                                                 <div style={{ marginBottom: '8px' }}>
-                                                    <strong style={{ fontSize: '13px' }}>Images:</strong>
+                                                    <strong style={{ fontSize: '13px' }}>{t('adminUi.images')}</strong>
                                                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
                                                         {selectedReport.images.map((url, idx) => (
                                                             <a key={idx} href={url} target="_blank" rel="noopener noreferrer">
                                                                 <img
                                                                     src={url}
-                                                                    alt={`Attachment ${idx + 1}`}
+                                                                    alt={t('adminUi.attachment', { p1: idx + 1 })}
                                                                     style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #e5e7eb' }}
                                                                 />
                                                             </a>
@@ -1124,7 +1128,7 @@ export default function ModOversightPanel({
                                 {/* Message Content Section - for message reports */}
                                 {getReportType(selectedReport) === 'message' && selectedReport.messageId && (
                                     <div className="mod-detail-section">
-                                        <strong>Reported Message:</strong>
+                                        <strong>{t('adminUi.reportedMessage')}</strong>
                                         <div className="mod-message-content" style={{ 
                                             backgroundColor: '#f3f4f6', 
                                             padding: '12px', 
@@ -1133,10 +1137,10 @@ export default function ModOversightPanel({
                                             border: '1px solid #e5e7eb'
                                         }}>
                                             <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>
-                                                {selectedReport.messageId?.message || 'Message content unavailable'}
+                                                {selectedReport.messageId?.message || t('adminUi.messageContentUnavailable')}
                                             </p>
                                             <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#6b7280' }}>
-                                                Sent: {selectedReport.messageId?.createdAt ? new Date(selectedReport.messageId.createdAt).toLocaleString() : 'Unknown'}
+                                                {t('adminUi.sent')} {selectedReport.messageId?.createdAt ? new Date(selectedReport.messageId.createdAt).toLocaleString(getDateLocale()) : t('adminUi.unknown')}
                                             </p>
                                         </div>
                                     </div>
@@ -1145,7 +1149,7 @@ export default function ModOversightPanel({
                                 {/* Conversation Messages Section - for conversation reports */}
                                 {getReportType(selectedReport) === 'message' && selectedReport.conversationMessages?.length > 0 && (
                                     <div className="mod-detail-section">
-                                        <strong>Conversation Messages (Last 24 Hours):</strong>
+                                        <strong>{t('adminUi.conversationMessagesLast24Hours')}</strong>
                                         <div style={{ marginTop: '8px', maxHeight: '300px', overflowY: 'auto' }}>
                                             {selectedReport.conversationMessages.map((msg, index) => (
                                                 <div key={index} className="mod-message-content" style={{ 
@@ -1156,13 +1160,13 @@ export default function ModOversightPanel({
                                                     border: '1px solid #e5e7eb'
                                                 }}>
                                                     <p style={{ margin: 0, fontSize: '11px', color: '#6b7280', fontWeight: 'bold' }}>
-                                                        {msg.senderId?.toString() === selectedReport.reportedUserId?._id?.toString() ? '⚠️ Reported User' : 'Reporter'}
+                                                        {msg.senderId?.toString() === selectedReport.reportedUserId?._id?.toString() ? t('adminUi.reportedUser') : t('adminUi.reporter2')}
                                                     </p>
                                                     <p style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>
                                                         {msg.message}
                                                     </p>
                                                     <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#9ca3af' }}>
-                                                        {msg.createdAt ? new Date(msg.createdAt).toLocaleString() : 'Unknown time'}
+                                                        {msg.createdAt ? new Date(msg.createdAt).toLocaleString(getDateLocale()) : t('adminUi.unknownTime')}
                                                     </p>
                                                 </div>
                                             ))}
@@ -1175,7 +1179,7 @@ export default function ModOversightPanel({
                                     const r = selectedReport.ratingId;
                                     return (
                                         <div className="mod-detail-section">
-                                            <strong>Reported Rating:</strong>
+                                            <strong>{t('adminUi.reportedRating')}</strong>
                                             <div style={{
                                                 backgroundColor: '#f3f4f6',
                                                 padding: '12px',
@@ -1192,10 +1196,10 @@ export default function ModOversightPanel({
                                                     <span style={{ fontWeight: 'bold', fontSize: '14px' }}>{r.score}/5</span>
                                                 </div>
                                                 <div style={{ fontSize: '13px', color: '#4b5563', marginBottom: '4px' }}>
-                                                    <strong>Rated by:</strong> {r.raterName || r.raterId_public || 'Unknown'}
+                                                    <strong>{t('adminUi.ratedBy')}</strong> {r.raterName || r.raterId_public || t('adminUi.unknown')}
                                                 </div>
                                                 <div style={{ fontSize: '13px', color: '#4b5563', marginBottom: '8px' }}>
-                                                    <strong>Target breeder:</strong> {selectedReport.targetId_public || r.targetId_public || 'Unknown'}
+                                                    <strong>{t('adminUi.targetBreeder')}</strong> {selectedReport.targetId_public || r.targetId_public || t('adminUi.unknown')}
                                                 </div>
                                                 {r.comment?.trim() && (
                                                     <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '4px', fontSize: '13px', whiteSpace: 'pre-wrap', border: '1px solid #e5e7eb' }}>
@@ -1216,13 +1220,13 @@ export default function ModOversightPanel({
                                                         fontWeight: '600'
                                                     }}
                                                     onClick={async () => {
-                                                        if (!window.confirm('Remove this rating from the platform? This cannot be undone.')) return;
+                                                        if (!window.confirm(t('adminUi.removeThisRatingFromThePlatformThis'))) return;
                                                         try {
                                                             const resp = await fetch(`${baseUrl}/moderation/ratings/${r._id}`, {
                                                                 method: 'DELETE',
                                                                 headers: { Authorization: `Bearer ${authToken}` }
                                                             });
-                                                            if (!resp.ok) throw new Error('Failed to remove rating');
+                                                            if (!resp.ok) throw new Error(t('adminUi.failedToRemoveRating'));
                                                             await fetchReports();
                                                             setSelectedReport(null);
                                                             if (onActionTaken) onActionTaken();
@@ -1231,7 +1235,7 @@ export default function ModOversightPanel({
                                                         }
                                                     }}
                                                 >
-                                                    Remove Rating
+                                                    {t('adminUi.removeRating')}
                                                 </button>
                                             </div>
                                         </div>
@@ -1241,7 +1245,7 @@ export default function ModOversightPanel({
                                 {/* Warn / Inform Actions */}
                                 {getContentOwnerUserInfo(selectedReport) && (
                                     <div className="mod-actions">
-                                        <h5>User Actions</h5>
+                                        <h5>{t('adminUi.userActions')}</h5>
                                         <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
                                             <button
                                                 className="mod-action-btn"
@@ -1249,7 +1253,7 @@ export default function ModOversightPanel({
                                                 onClick={() => openUserActionModal('inform')}
                                                 disabled={actionLoading}
                                             >
-                                                💬 Inform User
+                                                {t('adminUi.informUser')}
                                             </button>
                                             <button
                                                 className="mod-action-btn"
@@ -1257,11 +1261,11 @@ export default function ModOversightPanel({
                                                 onClick={() => openUserActionModal('warn')}
                                                 disabled={actionLoading}
                                             >
-                                                ⚠️ Warn User
+                                                {t('adminUi.warnUser')}
                                             </button>
                                         </div>
                                         <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
-                                            Targeting: <strong>{getContentOwnerUserInfo(selectedReport)?.userName}</strong>
+                                            {t('adminUi.targeting')} <strong>{getContentOwnerUserInfo(selectedReport)?.userName}</strong>
                                         </p>
                                     </div>
                                 )}
@@ -1271,14 +1275,14 @@ export default function ModOversightPanel({
                                     <div style={{ margin: '12px 0', padding: '14px', backgroundColor: userActionModal.mode === 'warn' ? '#fffbeb' : '#e3f2fd', border: `1px solid ${userActionModal.mode === 'warn' ? '#f97316' : themeColors['info-blue-dark']}`, borderRadius: '8px' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                             <strong style={{ fontSize: '14px' }}>
-                                                {userActionModal.mode === 'warn' ? '⚠️ Issue Warning' : '💬 Inform User'} — {userActionModal.userName}
+                                                {userActionModal.mode === 'warn' ? t('adminUi.issueWarning3') : t('adminUi.informUser')} — {userActionModal.userName}
                                             </strong>
                                             <button onClick={() => setUserActionModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#6b7280' }}>✕</button>
                                         </div>
                                         <textarea
                                             value={userActionText}
                                             onChange={(e) => setUserActionText(e.target.value)}
-                                            placeholder={userActionModal.mode === 'warn' ? 'Reason for warning...' : 'Message to send to the user...'}
+                                            placeholder={userActionModal.mode === 'warn' ? t('adminUi.reasonForWarning') : t('adminUi.messageToSendToTheUser')}
                                             rows={4}
                                             maxLength={1000}
                                             style={{ width: '100%', boxSizing: 'border-box', padding: '8px', borderRadius: '4px', border: '1px solid #d1d5db', fontSize: '13px', resize: 'vertical' }}
@@ -1290,23 +1294,23 @@ export default function ModOversightPanel({
                                                 disabled={userActionLoading || !userActionText.trim()}
                                                 style={{ padding: '6px 16px', backgroundColor: userActionModal.mode === 'warn' ? '#f97316' : themeColors['info-blue-dark'], color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', opacity: (!userActionText.trim() || userActionLoading) ? 0.6 : 1 }}
                                             >
-                                                {userActionLoading ? 'Sending...' : (userActionModal.mode === 'warn' ? 'Issue Warning' : 'Send Message')}
+                                                {userActionLoading ? t('adminUi.sending') : (userActionModal.mode === 'warn' ? t('adminUi.issueWarning2') : t('adminUi.sendMessage2'))}
                                             </button>
-                                            <button onClick={() => setUserActionModal(null)} style={{ padding: '6px 14px', background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>Cancel</button>
+                                            <button onClick={() => setUserActionModal(null)} style={{ padding: '6px 14px', background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>{t('adminUi.cancel')}</button>
                                         </div>
                                     </div>
                                 )}
 
                                 <div className="mod-actions">
-                                    <h5>Feedback to User</h5>
+                                    <h5>{t('adminUi.feedbackToUser')}</h5>
                                     <p className="feedback-notes-hint">
-                                        Shown to the reporting user on their "My Reports" page.
+                                        {t('adminUi.shownToTheReportingUserOnTheir')}
                                     </p>
                                     <textarea
                                         className="feedback-notes-textarea"
                                         value={adminNotes}
                                         onChange={(e) => setAdminNotes(e.target.value)}
-                                        placeholder="Let the user know what happened with their report..."
+                                        placeholder={t('adminUi.letTheUserKnowWhatHappenedWith')}
                                         rows={3}
                                         maxLength={2000}
                                     />
@@ -1317,12 +1321,12 @@ export default function ModOversightPanel({
                                         disabled={actionLoading || !adminNotes.trim()}
                                         style={{ marginTop: '8px' }}
                                     >
-                                        {actionLoading ? 'Sending...' : 'Send Feedback'}
+                                        {actionLoading ? t('adminUi.sending') : t('adminUi.sendFeedback')}
                                     </button>
                                 </div>
 
                                 <div className="mod-actions">
-                                    <h5>Update Status</h5>
+                                    <h5>{t('adminUi.updateStatus')}</h5>
                                     <div className="mod-action-grid">
                                         {STATUS_FILTERS.filter((status) => status.value !== 'all').map((status) => {
                                             const isActive = selectedReport.status === status.value;
@@ -1355,7 +1359,7 @@ export default function ModOversightPanel({
                                             );
                                         })}
                                     </div>
-                                    {actionLoading && <div className="mod-loading">Applying update...</div>}
+                                    {actionLoading && <div className="mod-loading">{t('adminUi.applyingUpdate')}</div>}
                                 </div>
                             </div>
                         </div>
@@ -1364,16 +1368,16 @@ export default function ModOversightPanel({
                             {loading ? (
                                 <div className="reports-loading">
                                     <Loader2 className="spin" size={32} />
-                                    <p>Loading reports...</p>
+                                    <p>{t('adminUi.loadingReports')}</p>
                                 </div>
                             ) : filteredReports.length === 0 ? (
                                 <div className="reports-empty-state">
                                     <Flag size={48} />
-                                    <h3>No reports found</h3>
+                                    <h3>{t('adminUi.noReportsFound')}</h3>
                                     <p>
                                         {searchTerm || statusFilter !== 'all' || reportType !== 'all'
-                                            ? 'Try adjusting your filters'
-                                            : 'No reports or bug reports have been submitted yet'}
+                                            ? t('adminUi.tryAdjustingYourFilters')
+                                            : t('adminUi.noReportsOrBugReportsHaveBeen')}
                                     </p>
                                 </div>
                             ) : (
@@ -1396,24 +1400,24 @@ export default function ModOversightPanel({
                                                 </div>
                                                 <span className="report-card-date">
                                                     <Calendar size={14} />
-                                                    {new Date(report.createdAt).toLocaleDateString()}
+                                                    {new Date(report.createdAt).toLocaleDateString(getDateLocale())}
                                                 </span>
                                             </div>
                                             <div className="report-card-body">
                                                 <h4 className="report-card-title">{getSubjectTitle(report)}</h4>
                                                 <p className="report-card-description">
-                                                    {reasonMeta.description || 'No additional context provided.'}
+                                                    {reasonMeta.description || t('adminUi.noAdditionalContextProvided')}
                                                 </p>
                                             </div>
                                             <div className="report-card-footer">
                                                 <div className="report-card-info">
                                                     <span className="report-owner">
-                                                        <strong>Reported:</strong> {getSubjectOwner(report)}
+                                                        <strong>{t('adminUi.reported')}</strong> {getSubjectOwner(report)}
                                                     </span>
                                                 </div>
                                                 <div className="report-card-info">
                                                     <span className="report-reporter">
-                                                        <strong>By:</strong> {formatReporter(report)}
+                                                        <strong>{t('adminUi.by')}</strong> {formatReporter(report)}
                                                     </span>
                                                 </div>
                                             </div>

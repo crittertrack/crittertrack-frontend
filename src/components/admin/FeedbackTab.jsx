@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { 
     MessageCircle, RefreshCw, Search, Filter, AlertCircle, CheckCircle, 
@@ -5,8 +6,10 @@ import {
     ChevronDown, Tag, FileText
 } from 'lucide-react';
 import './FeedbackTab.css';
+import { useTranslation } from 'react-i18next';
 
 const FeedbackTab = ({ API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const [feedback, setFeedback] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -35,11 +38,11 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                 const errorData = await response.json().catch(() => ({}));
                 console.error('Feedback fetch failed:', errorData);
                 
-                let errorMessage = errorData.error || errorData.message || `Failed to fetch feedback (${response.status})`;
+                let errorMessage = errorData.error || errorData.message || t('adminUi.failedToFetchFeedback', { p1: response.status });
                 if (response.status === 403) {
-                    errorMessage = 'Access denied. Admin or moderator privileges required.';
+                    errorMessage = t('adminUi.accessDeniedAdminOrModeratorPrivilegesRequired');
                 } else if (response.status === 401) {
-                    errorMessage = 'Authentication failed. Please log in again.';
+                    errorMessage = t('adminUi.authenticationFailedPleaseLogInAgain');
                 }
                 
                 throw new Error(errorMessage);
@@ -50,7 +53,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
             setFeedback(data);
         } catch (err) {
             console.error('Error fetching feedback:', err);
-            setError(err.message || 'Failed to fetch feedback');
+            setError(err.message || t('adminUi.failedToFetchFeedback2'));
         } finally {
             setLoading(false);
         }
@@ -79,7 +82,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
             });
             
             if (!response.ok) {
-                throw new Error('Failed to update status');
+                throw new Error(t('adminUi.failedToUpdateStatus'));
             }
             
             // Refresh feedback
@@ -88,7 +91,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
             setAdminNotes('');
         } catch (err) {
             console.error('Error updating status:', err);
-            alert('Failed to update status: ' + err.message);
+            alert(`${t('adminUi.failedToUpdateStatus2')} ` + err.message);
         } finally {
             setUpdating(false);
         }
@@ -112,10 +115,10 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
     // Status badge component
     const StatusBadge = ({ status }) => {
         const statusConfig = {
-            pending: { icon: Clock, color: 'yellow', label: 'Pending' },
-            reviewed: { icon: Eye, color: 'blue', label: 'Reviewed' },
-            resolved: { icon: CheckCircle, color: 'green', label: 'Resolved' },
-            dismissed: { icon: XCircle, color: 'gray', label: 'Dismissed' }
+            pending: { icon: Clock, color: 'yellow', label: t('adminUi.pending') },
+            reviewed: { icon: Eye, color: 'blue', label: t('adminUi.reviewed') },
+            resolved: { icon: CheckCircle, color: 'green', label: t('adminUi.resolved') },
+            dismissed: { icon: XCircle, color: 'gray', label: t('adminUi.dismissed') }
         };
         
         const config = statusConfig[status] || statusConfig.pending;
@@ -141,7 +144,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
         return (
             <div className="feedback-loading">
                 <Loader2 className="spin" size={32} />
-                <p>Loading feedback...</p>
+                <p>{t('adminUi.loadingFeedback')}</p>
             </div>
         );
     }
@@ -152,8 +155,8 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                 <div className="feedback-title">
                     <Dna size={28} />
                     <div>
-                        <h2>Calculator Feedback</h2>
-                        <p>Review user feedback on genetics calculator & species data</p>
+                        <h2>{t('adminUi.calculatorFeedback')}</h2>
+                        <p>{t('adminUi.reviewUserFeedbackOnGeneticsCalculatorSpecies')}</p>
                     </div>
                 </div>
                 <button 
@@ -162,7 +165,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                     disabled={loading}
                 >
                     <RefreshCw size={18} className={loading ? 'spin' : ''} />
-                    Refresh
+                    {t('adminUi.refresh')}
                 </button>
             </div>
 
@@ -170,19 +173,19 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
             <div className="feedback-stats-grid">
                 <div className="feedback-stat-card">
                     <div className="feedback-stat-value">{stats.total}</div>
-                    <div className="feedback-stat-label">Total Feedback</div>
+                    <div className="feedback-stat-label">{t('adminUi.totalFeedback')}</div>
                 </div>
                 <div className="feedback-stat-card feedback-stat-yellow">
                     <div className="feedback-stat-value">{stats.pending}</div>
-                    <div className="feedback-stat-label">Pending</div>
+                    <div className="feedback-stat-label">{t('adminUi.pending')}</div>
                 </div>
                 <div className="feedback-stat-card feedback-stat-blue">
                     <div className="feedback-stat-value">{stats.reviewed}</div>
-                    <div className="feedback-stat-label">Reviewed</div>
+                    <div className="feedback-stat-label">{t('adminUi.reviewed')}</div>
                 </div>
                 <div className="feedback-stat-card feedback-stat-green">
                     <div className="feedback-stat-value">{stats.resolved}</div>
-                    <div className="feedback-stat-label">Resolved</div>
+                    <div className="feedback-stat-label">{t('adminUi.resolved')}</div>
                 </div>
             </div>
 
@@ -192,7 +195,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                     <Search size={18} />
                     <input
                         type="text"
-                        placeholder="Search phenotype, genotype, feedback..."
+                        placeholder={t('adminUi.searchPhenotypeGenotypeFeedback')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -203,11 +206,11 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                     >
-                        <option value="all">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="reviewed">Reviewed</option>
-                        <option value="resolved">Resolved</option>
-                        <option value="dismissed">Dismissed</option>
+                        <option value="all">{t('adminUi.allStatuses')}</option>
+                        <option value="pending">{t('adminUi.pending')}</option>
+                        <option value="reviewed">{t('adminUi.reviewed')}</option>
+                        <option value="resolved">{t('adminUi.resolved')}</option>
+                        <option value="dismissed">{t('adminUi.dismissed')}</option>
                     </select>
                 </div>
             </div>
@@ -224,11 +227,11 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                 {filteredFeedback.length === 0 ? (
                     <div className="feedback-empty-state">
                         <Dna size={48} />
-                        <h3>No feedback found</h3>
+                        <h3>{t('adminUi.noFeedbackFound')}</h3>
                         <p>
                             {searchTerm || statusFilter !== 'all'
-                                ? 'Try adjusting your filters'
-                                : 'No calculator feedback has been submitted yet'}
+                                ? t('adminUi.tryAdjustingYourFilters')
+                                : t('adminUi.noCalculatorFeedbackHasBeenSubmittedYet')}
                         </p>
                     </div>
                 ) : (
@@ -244,7 +247,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                 </div>
                                 <span className="feedback-date">
                                     <Calendar size={14} />
-                                    {new Date(item.createdAt).toLocaleDateString()}
+                                    {new Date(item.createdAt).toLocaleDateString(getDateLocale())}
                                 </span>
                             </div>
                             
@@ -253,14 +256,14 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                 <div className="genetics-field">
                                     <FlaskConical size={16} />
                                     <div>
-                                        <span className="genetics-label">Phenotype</span>
+                                        <span className="genetics-label">{t('adminUi.phenotype')}</span>
                                         <span className="genetics-value">{item.phenotype}</span>
                                     </div>
                                 </div>
                                 <div className="genetics-field">
                                     <Dna size={16} />
                                     <div>
-                                        <span className="genetics-label">Genotype</span>
+                                        <span className="genetics-label">{t('adminUi.genotype')}</span>
                                         <span className="genetics-value">{item.genotype}</span>
                                     </div>
                                 </div>
@@ -276,7 +279,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                             <div className="feedback-footer">
                                 <div className="feedback-user-info">
                                     <User size={14} />
-                                    <span>{item.userId?.personalName || item.userId?.breederName || 'Anonymous'}</span>
+                                    <span>{item.userId?.personalName || item.userId?.breederName || t('adminUi.anonymous')}</span>
                                     {item.userId?.email && (
                                         <span className="feedback-user-email">{item.userId.email}</span>
                                     )}
@@ -290,7 +293,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                     
                                     {item.adminNotes && (
                                         <div className="feedback-admin-notes-display">
-                                            <strong>Admin Notes:</strong>
+                                            <strong>{t('adminUi.adminNotes')}</strong>
                                             <p>{item.adminNotes}</p>
                                         </div>
                                     )}
@@ -298,16 +301,16 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                     {item.reviewedAt && (
                                         <div className="feedback-reviewed-info">
                                             <Clock size={14} />
-                                            <span>Last reviewed: {new Date(item.reviewedAt).toLocaleString()}</span>
+                                            <span>{t('adminUi.lastReviewed')} {new Date(item.reviewedAt).toLocaleString(getDateLocale())}</span>
                                         </div>
                                     )}
                                     
                                     <div className="feedback-action-section">
-                                        <label>Add/Update Admin Notes:</label>
+                                        <label>{t('adminUi.addUpdateAdminNotes')}</label>
                                         <textarea
                                             value={adminNotes}
                                             onChange={(e) => setAdminNotes(e.target.value)}
-                                            placeholder="Add notes about this feedback (e.g., action taken, data updated)..."
+                                            placeholder={t('adminUi.addNotesAboutThisFeedbackEG')}
                                             rows={3}
                                             onClick={(e) => e.stopPropagation()}
                                         />
@@ -323,7 +326,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                             disabled={updating || item.status === 'reviewed'}
                                         >
                                             <Eye size={16} />
-                                            Mark Reviewed
+                                            {t('adminUi.markReviewed')}
                                         </button>
                                         <button
                                             className="feedback-action-btn feedback-btn-resolve"
@@ -334,7 +337,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                             disabled={updating || item.status === 'resolved'}
                                         >
                                             <CheckCircle size={16} />
-                                            Mark Resolved
+                                            {t('adminUi.markResolved')}
                                         </button>
                                         <button
                                             className="feedback-action-btn feedback-btn-dismiss"
@@ -345,7 +348,7 @@ const FeedbackTab = ({ API_BASE_URL, authToken }) => {
                                             disabled={updating || item.status === 'dismissed'}
                                         >
                                             <XCircle size={16} />
-                                            Dismiss
+                                            {t('adminUi.dismiss')}
                                         </button>
                                     </div>
                                 </div>

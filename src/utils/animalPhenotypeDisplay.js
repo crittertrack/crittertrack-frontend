@@ -108,7 +108,8 @@ export function getAnimalPhenotypeDisplay(animal) {
           possibleCarriers: possibleHetLabels(animal.possibleHets, GERBIL_POSSIBLE_HET_LOCI)
         };
       }
-      case 'Mastomys': {
+      case 'Mastomys':
+      case 'Natal Rats': {
         const g = parseMastomysGeneticCode(animal.geneticCode);
         if (Object.keys(g).length === 0) return EMPTY;
         const result = matchMastomysPhenotype(g);

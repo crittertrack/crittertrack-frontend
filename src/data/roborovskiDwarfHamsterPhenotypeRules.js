@@ -15,6 +15,7 @@
  *       s      (Pied / Mottled, recessive spotting)
  *       ds     (Dominant Spot, Ds/Ds treated as lethal)
  */
+import { withListedWildtypes } from '../utils/geneLoci';
 
 const BASE_RULES = [
   { match: { d: ['d/d'], b: ['b/b'] }, phenotype: 'Lilac' },
@@ -169,7 +170,7 @@ export function matchRoborovskiDwarfHamsterPhenotype(genotype) {
 // Ds/Ds which the calculator reports as LETHAL.
 // ---------------------------------------------------------------------------
 
-export const ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI = {
+export const ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI = withListedWildtypes({
   // --- Color genes ---
   d:  { name: 'Blue (Dilution)', description: 'Recessive. d/d = Blue (Lilac with Cinnamon). Gene identity is unconfirmed between sources.', combinations: ['D/D', 'D/d', 'd/d'] },
   b:  { name: 'Cinnamon', description: 'Recessive. b/b = Cinnamon, a lighter creamy agouti. Pups have ruby eyes that darken with age.', combinations: ['B/B', 'B/b', 'b/b'] },
@@ -178,4 +179,4 @@ export const ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI = {
   wf: { name: 'Whiteface (Dominant)', description: 'Dominant, homozygous lethal. Wf/wf = pale face with barely lightened back. Combines with Husky or Pied into whites.', combinations: ['wf/wf', 'Wf/wf'] },
   s:  { name: 'Pied (Mottled)', description: 'Recessive. s/s = irregular colour patches with sharp edges.', combinations: ['S/S', 'S/s', 's/s'] },
   ds: { name: 'Dominant Spot', description: 'Dominant, patches with blurry edges. Ds/Ds is treated as lethal (sources disagree). Ds/ds with s/s = Snowbear.', combinations: ['ds/ds', 'Ds/ds'] },
-};
+});

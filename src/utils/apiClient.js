@@ -9,6 +9,7 @@
 // used to), since that would prevent axios from ever seeing a true network error here.
 import axios from 'axios';
 import { API_BASE_URL } from './apiConfig';
+import { translateApiError } from './serverMessage';
 import { cacheGet, cacheSet } from './offlineCache';
 import { enqueueWrite, getQueuedWrites, removeQueuedWrite } from './offlineQueue';
 
@@ -92,7 +93,7 @@ apiClient.interceptors.response.use(
                 };
             }
         }
-        return Promise.reject(error);
+        return Promise.reject(translateApiError(error));
     }
 );
 

@@ -201,7 +201,7 @@ function HomeContent() {
 
         <div className="flex justify-center mb-6">
           <img
-            src="/showcase-image.png"
+            src="/images/showcase-image.png"
             alt={t('homePages.showcaseAlt')}
             className="w-full max-w-2xl h-auto object-contain rounded-lg"
           />
@@ -331,7 +331,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
           <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 flex flex-col items-center">
 
             <img
-              src="/mouserymorningstar-logo.jpg"
+              src="/images/mouserymorningstar-logo.jpg"
               alt={t('homePages.logoAlt')}
               className="w-24 h-24 object-contain"
             />
@@ -464,7 +464,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
 
                 <img
-                  src="/mouserymorningstar-logo.jpg"
+                  src="/images/mouserymorningstar-logo.jpg"
                   alt={t('homePages.logoAlt')}
                   className="w-40 h-40 sm:w-48 sm:h-48 object-contain shrink-0"
                 />

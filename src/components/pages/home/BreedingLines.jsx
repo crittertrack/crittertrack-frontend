@@ -28,7 +28,7 @@ function MouseHistory({ sections }) {
               <div key={mouse.name} className="min-w-0">
                 {mouse.image ? (
                   <img
-                    src={`/${mouse.image}`}
+                    src={`/images/${mouse.image}`}
                     alt={mouse.name}
                     className="w-full aspect-square object-cover rounded-lg"
                     loading="lazy"
@@ -92,7 +92,7 @@ function ProjectSection({
             {subtitle}
           </p>
           <img
-            src={`/${image}`}
+            src={`/images/${image}`}
             alt={imageAlt}
             className="w-full aspect-[4/3] object-cover rounded-xl shadow-sm"
             loading="lazy"

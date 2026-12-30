@@ -1,13 +1,16 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { 
     PawPrint, RefreshCw, Search, Plus, Trash2, X, 
     AlertCircle, Loader2, Tag, Edit2, Save, Database, User
 } from 'lucide-react';
 import './SpeciesManagementTab.css';
+import { useTranslation } from 'react-i18next';
 
 const CATEGORIES = ['Mammal', 'Reptile', 'Bird', 'Fish', 'Amphibian', 'Invertebrate', 'Other'];
 
 const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const [species, setSpecies] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -36,7 +39,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                 headers: { 'Authorization': `Bearer ${authToken}` }
             });
             
-            if (!response.ok) throw new Error('Failed to fetch species');
+            if (!response.ok) throw new Error(t('adminUi.failedToFetchSpecies'));
             
             const data = await response.json();
             setSpecies(data);
@@ -55,7 +58,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
     // Add new species
     const handleAddSpecies = async () => {
         if (!newSpecies.name.trim()) {
-            alert('Species name is required');
+            alert(t('adminUi.speciesNameIsRequired'));
             return;
         }
         
@@ -72,7 +75,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
             
             if (!response.ok) {
                 const err = await response.json();
-                throw new Error(err.error || 'Failed to add species');
+                throw new Error(err.error || t('adminUi.failedToAddSpecies'));
             }
             
             await fetchSpecies();
@@ -98,7 +101,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
         
         // If species has animals and no replacement selected, show error
         if (selectedSpecies.animalCount > 0 && !replacementSpecies) {
-            alert('Please select a replacement species for the animals');
+            alert(t('adminUi.pleaseSelectAReplacementSpeciesForThe'));
             return;
         }
         
@@ -115,12 +118,12 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
             
             if (!response.ok) {
                 const err = await response.json();
-                throw new Error(err.error || 'Failed to delete');
+                throw new Error(err.error || t('adminUi.failedToDelete'));
             }
             
             const result = await response.json();
             if (result.animalsMigrated > 0) {
-                alert(`Successfully deleted "${selectedSpecies.name}" and migrated ${result.animalsMigrated} animals to "${result.migratedTo}"`);
+                alert(t('adminUi.successfullyDeletedAndMigratedAnimalsTo', { p1: selectedSpecies.name, p2: result.animalsMigrated, p3: result.migratedTo }));
             }
             
             await fetchSpecies();
@@ -148,7 +151,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
     // Save species edits
     const handleSaveSpecies = async () => {
         if (!selectedSpecies || !editForm.name.trim()) {
-            alert('Species name is required');
+            alert(t('adminUi.speciesNameIsRequired'));
             return;
         }
         
@@ -170,7 +173,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
             
             if (!response.ok) {
                 const err = await response.json();
-                throw new Error(err.error || 'Failed to update species');
+                throw new Error(err.error || t('adminUi.failedToUpdateSpecies'));
             }
             
             await fetchSpecies();
@@ -203,7 +206,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
         return (
             <div className="species-loading">
                 <Loader2 className="spin" size={32} />
-                <p>Loading species...</p>
+                <p>{t('adminUi.loadingSpecies')}</p>
             </div>
         );
     }
@@ -214,18 +217,18 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <div className="species-title">
                     <PawPrint size={28} />
                     <div>
-                        <h2>Species Management</h2>
-                        <p>View and manage species available in the system</p>
+                        <h2>{t('adminUi.speciesManagement')}</h2>
+                        <p>{t('adminUi.viewAndManageSpeciesAvailableInThe')}</p>
                     </div>
                 </div>
                 <div className="species-header-actions">
                     <button className="species-btn species-btn-primary" onClick={() => setShowAddModal(true)}>
                         <Plus size={18} />
-                        Add Species
+                        {t('adminUi.addSpecies')}
                     </button>
                     <button className="species-btn species-btn-secondary" onClick={fetchSpecies} disabled={loading}>
                         <RefreshCw size={18} className={loading ? 'spin' : ''} />
-                        Refresh
+                        {t('adminUi.refresh')}
                     </button>
                 </div>
             </div>
@@ -236,21 +239,21 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                     <Database size={24} />
                     <div>
                         <div className="species-stat-value">{stats.total}</div>
-                        <div className="species-stat-label">Total Species</div>
+                        <div className="species-stat-label">{t('adminUi.totalSpecies')}</div>
                     </div>
                 </div>
                 <div className="species-stat-card species-stat-blue">
                     <Tag size={24} />
                     <div>
                         <div className="species-stat-value">{stats.defaults}</div>
-                        <div className="species-stat-label">Default Species</div>
+                        <div className="species-stat-label">{t('adminUi.defaultSpecies')}</div>
                     </div>
                 </div>
                 <div className="species-stat-card species-stat-green">
                     <Plus size={24} />
                     <div>
                         <div className="species-stat-value">{stats.userCreated}</div>
-                        <div className="species-stat-label">User Created</div>
+                        <div className="species-stat-label">{t('adminUi.userCreated')}</div>
                     </div>
                 </div>
             </div>
@@ -261,7 +264,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                     <Search size={18} />
                     <input
                         type="text"
-                        placeholder="Search species..."
+                        placeholder={t('adminUi.searchSpecies')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -271,9 +274,9 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                     onChange={(e) => setCategoryFilter(e.target.value)}
                     className="species-select"
                 >
-                    <option value="all">All Categories</option>
+                    <option value="all">{t('adminUi.allCategories')}</option>
                     {CATEGORIES.map(cat => (
-                        <option key={cat} value={cat}>{cat}</option>
+                        <option key={cat} value={cat}>{t(`adminUi.categories.${cat}`)}</option>
                     ))}
                 </select>
                 <label className="species-checkbox-label">
@@ -282,7 +285,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                         checked={showDefaultOnly}
                         onChange={(e) => setShowDefaultOnly(e.target.checked)}
                     />
-                    Default only
+                    {t('adminUi.defaultOnly')}
                 </label>
             </div>
 
@@ -298,8 +301,8 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                 {filteredSpecies.length === 0 ? (
                     <div className="species-empty-state">
                         <PawPrint size={48} />
-                        <h3>No species found</h3>
-                        <p>{searchTerm ? 'Try adjusting your search' : 'Add your first species'}</p>
+                        <h3>{t('adminUi.noSpeciesFound')}</h3>
+                        <p>{searchTerm ? t('adminUi.tryAdjustingYourSearch') : t('adminUi.addYourFirstSpecies')}</p>
                     </div>
                 ) : (
                     filteredSpecies.map(s => (
@@ -308,15 +311,15 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                                 <div className="species-card-info">
                                     <div className="species-name-row">
                                         <h3>{s.name}</h3>
-                                        {s.isDefault && <span className="species-badge species-badge-default">Default</span>}
-                                        {!s.isDefault && <span className="species-badge species-badge-user">User Added</span>}
+                                        {s.isDefault && <span className="species-badge species-badge-default">{t('adminUi.default')}</span>}
+                                        {!s.isDefault && <span className="species-badge species-badge-user">{t('adminUi.userAdded')}</span>}
                                     </div>
                                     {s.latinName && <p className="species-latin">{s.latinName}</p>}
                                     <div className="species-meta">
-                                        <span className="species-category">{s.category}</span>
-                                        <span className="species-count">{s.animalCount} animals</span>
+                                        <span className="species-category">{t(`adminUi.categories.${s.category}`, { defaultValue: s.category || '' })}</span>
+                                        <span className="species-count">{t('adminUi.animals2', { count: s.animalCount })}</span>
                                         {s.createdBy && (
-                                            <span className="species-creator" title={`Created by ${s.createdBy.showBreederName && s.createdBy.breederName ? s.createdBy.breederName : s.createdBy.personalName}`}>
+                                            <span className="species-creator" title={t('adminUi.createdBy2', { p1: s.createdBy.showBreederName && s.createdBy.breederName ? s.createdBy.breederName : s.createdBy.personalName })}>
                                                 <User size={14} />
                                                 {s.createdBy.showBreederName && s.createdBy.breederName 
                                                     ? s.createdBy.breederName 
@@ -329,14 +332,14 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                                     <button 
                                         className="species-action-btn"
                                         onClick={() => openEditModal(s)}
-                                        title="Edit species"
+                                        title={t('adminUi.editSpecies')}
                                     >
                                         <Edit2 size={18} />
                                     </button>
                                     <button 
                                         className="species-action-btn species-action-delete"
                                         onClick={() => openDeleteModal(s)}
-                                        title="Delete species"
+                                        title={t('adminUi.deleteSpecies')}
                                     >
                                         <Trash2 size={18} />
                                     </button>
@@ -352,36 +355,36 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <div className="species-modal-overlay" onClick={() => setShowAddModal(false)}>
                     <div className="species-modal" onClick={e => e.stopPropagation()}>
                         <div className="species-modal-header">
-                            <h3>Add New Species</h3>
+                            <h3>{t('adminUi.addNewSpecies')}</h3>
                             <button onClick={() => setShowAddModal(false)}><X size={20} /></button>
                         </div>
                         <div className="species-modal-body">
                             <div className="species-form-group">
-                                <label>Species Name *</label>
+                                <label>{t('adminUi.speciesName')}</label>
                                 <input
                                     type="text"
                                     value={newSpecies.name}
                                     onChange={(e) => setNewSpecies(prev => ({ ...prev, name: e.target.value }))}
-                                    placeholder="e.g., Guinea Pig"
+                                    placeholder={t('adminUi.eGGuineaPig')}
                                 />
                             </div>
                             <div className="species-form-group">
-                                <label>Latin Name</label>
+                                <label>{t('adminUi.latinName')}</label>
                                 <input
                                     type="text"
                                     value={newSpecies.latinName}
                                     onChange={(e) => setNewSpecies(prev => ({ ...prev, latinName: e.target.value }))}
-                                    placeholder="e.g., Cavia porcellus"
+                                    placeholder={t('adminUi.eGCaviaPorcellus')}
                                 />
                             </div>
                             <div className="species-form-group">
-                                <label>Category *</label>
+                                <label>{t('adminUi.category')}</label>
                                 <select
                                     value={newSpecies.category}
                                     onChange={(e) => setNewSpecies(prev => ({ ...prev, category: e.target.value }))}
                                 >
                                     {CATEGORIES.map(cat => (
-                                        <option key={cat} value={cat}>{cat}</option>
+                                        <option key={cat} value={cat}>{t(`adminUi.categories.${cat}`)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -391,16 +394,16 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                                     checked={newSpecies.isDefault}
                                     onChange={(e) => setNewSpecies(prev => ({ ...prev, isDefault: e.target.checked }))}
                                 />
-                                Mark as default species
+                                {t('adminUi.markAsDefaultSpecies')}
                             </label>
                         </div>
                         <div className="species-modal-footer">
                             <button className="species-btn species-btn-secondary" onClick={() => setShowAddModal(false)}>
-                                Cancel
+                                {t('adminUi.cancel')}
                             </button>
                             <button className="species-btn species-btn-primary" onClick={handleAddSpecies} disabled={saving}>
                                 {saving ? <Loader2 size={16} className="spin" /> : <Plus size={16} />}
-                                Add Species
+                                {t('adminUi.addSpecies')}
                             </button>
                         </div>
                     </div>
@@ -412,36 +415,36 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <div className="species-modal-overlay" onClick={() => setShowEditModal(false)}>
                     <div className="species-modal" onClick={e => e.stopPropagation()}>
                         <div className="species-modal-header">
-                            <h3>Edit Species</h3>
+                            <h3>{t('adminUi.editSpecies2')}</h3>
                             <button onClick={() => setShowEditModal(false)}><X size={20} /></button>
                         </div>
                         <div className="species-modal-body">
                             <div className="species-form-group">
-                                <label>Species Name *</label>
+                                <label>{t('adminUi.speciesName')}</label>
                                 <input
                                     type="text"
                                     value={editForm.name}
                                     onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
-                                    placeholder="e.g., Guinea Pig"
+                                    placeholder={t('adminUi.eGGuineaPig')}
                                 />
                             </div>
                             <div className="species-form-group">
-                                <label>Latin Name</label>
+                                <label>{t('adminUi.latinName')}</label>
                                 <input
                                     type="text"
                                     value={editForm.latinName}
                                     onChange={(e) => setEditForm(prev => ({ ...prev, latinName: e.target.value }))}
-                                    placeholder="e.g., Cavia porcellus"
+                                    placeholder={t('adminUi.eGCaviaPorcellus')}
                                 />
                             </div>
                             <div className="species-form-group">
-                                <label>Category *</label>
+                                <label>{t('adminUi.category')}</label>
                                 <select
                                     value={editForm.category}
                                     onChange={(e) => setEditForm(prev => ({ ...prev, category: e.target.value }))}
                                 >
                                     {CATEGORIES.map(cat => (
-                                        <option key={cat} value={cat}>{cat}</option>
+                                        <option key={cat} value={cat}>{t(`adminUi.categories.${cat}`)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -451,24 +454,24 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                                     checked={editForm.isDefault}
                                     onChange={(e) => setEditForm(prev => ({ ...prev, isDefault: e.target.checked }))}
                                 />
-                                Mark as default species
+                                {t('adminUi.markAsDefaultSpecies')}
                             </label>
                             <div className="species-info-row">
-                                <span className="species-info-label">Animals using this species:</span>
+                                <span className="species-info-label">{t('adminUi.animalsUsingThisSpecies')}</span>
                                 <span className="species-info-value">{selectedSpecies.animalCount || 0}</span>
                             </div>
                             <div className="species-info-row">
-                                <span className="species-info-label">Created:</span>
-                                <span className="species-info-value">{selectedSpecies.createdAt ? new Date(selectedSpecies.createdAt).toLocaleDateString() : 'Unknown'}</span>
+                                <span className="species-info-label">{t('adminUi.created2')}</span>
+                                <span className="species-info-value">{selectedSpecies.createdAt ? new Date(selectedSpecies.createdAt).toLocaleDateString(getDateLocale()) : t('adminUi.unknown')}</span>
                             </div>
                         </div>
                         <div className="species-modal-footer">
                             <button className="species-btn species-btn-secondary" onClick={() => setShowEditModal(false)}>
-                                Cancel
+                                {t('adminUi.cancel')}
                             </button>
                             <button className="species-btn species-btn-primary" onClick={handleSaveSpecies} disabled={saving}>
                                 {saving ? <Loader2 size={16} className="spin" /> : <Save size={16} />}
-                                Save Changes
+                                {t('adminUi.saveChanges')}
                             </button>
                         </div>
                     </div>
@@ -480,37 +483,37 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <div className="species-modal-overlay" onClick={() => setShowDeleteModal(false)}>
                     <div className="species-modal" onClick={e => e.stopPropagation()}>
                         <div className="species-modal-header">
-                            <h3>Delete Species</h3>
+                            <h3>{t('adminUi.deleteSpecies2')}</h3>
                             <button onClick={() => setShowDeleteModal(false)}><X size={20} /></button>
                         </div>
                         <div className="species-modal-body">
                             <div className="species-delete-warning">
                                 <AlertCircle size={24} />
                                 <div>
-                                    <p><strong>Are you sure you want to delete "{selectedSpecies.name}"?</strong></p>
+                                    <p><strong>{t('adminUi.areYouSureYouWantToDelete2')}{selectedSpecies.name}"?</strong></p>
                                     {selectedSpecies.animalCount > 0 && (
-                                        <p>This species is currently used by <strong>{selectedSpecies.animalCount} animal(s)</strong>. You must select a replacement species to migrate them to.</p>
+                                        <p>{t('adminUi.thisSpeciesIsCurrentlyUsedBy')} <strong>{t('adminUi.animalS', { count: selectedSpecies.animalCount })}</strong>{t('adminUi.youMustSelectAReplacementSpeciesTo')}</p>
                                     )}
                                     {selectedSpecies.animalCount === 0 && (
-                                        <p>This action cannot be undone.</p>
+                                        <p>{t('adminUi.thisActionCannotBeUndone')}</p>
                                     )}
                                 </div>
                             </div>
                             
                             {selectedSpecies.animalCount > 0 && (
                                 <div className="species-form-group">
-                                    <label>Replacement Species *</label>
+                                    <label>{t('adminUi.replacementSpecies')}</label>
                                     <select
                                         value={replacementSpecies}
                                         onChange={(e) => setReplacementSpecies(e.target.value)}
                                         required
                                     >
-                                        <option value="">-- Select a replacement species --</option>
+                                        <option value="">{t('adminUi.selectAReplacementSpecies')}</option>
                                         {species
                                             .filter(s => s._id !== selectedSpecies._id)
                                             .map(s => (
                                                 <option key={s._id} value={s.name}>
-                                                    {s.name} {s.latinName ? `(${s.latinName})` : ''} - {s.category}
+                                                    {s.name} {s.latinName ? `(${s.latinName})` : ''} - {t(`adminUi.categories.${s.category}`, { defaultValue: s.category || '' })}
                                                 </option>
                                             ))
                                         }
@@ -520,7 +523,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                         </div>
                         <div className="species-modal-footer">
                             <button className="species-btn species-btn-secondary" onClick={() => setShowDeleteModal(false)}>
-                                Cancel
+                                {t('adminUi.cancel')}
                             </button>
                             <button 
                                 className="species-btn species-btn-danger" 
@@ -528,7 +531,7 @@ const SpeciesManagementTab = ({ API_BASE_URL, authToken }) => {
                                 disabled={saving || (selectedSpecies.animalCount > 0 && !replacementSpecies)}
                             >
                                 {saving ? <Loader2 size={16} className="spin" /> : <Trash2 size={16} />}
-                                Delete Species
+                                {t('adminUi.deleteSpecies2')}
                             </button>
                         </div>
                     </div>

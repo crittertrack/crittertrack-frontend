@@ -713,7 +713,7 @@ export function AppRoutes({
           />
         ) : (
           <AnimalForm
-            formTitle={`Add New ${speciesToAdd}`}
+            formTitle={i18n.t('audit.animalForm.addNew', { species: speciesToAdd })}
             animalToEdit={null}
             species={speciesToAdd}
             onSave={handleSaveAnimal}

@@ -4,6 +4,7 @@ import { Search, X, Loader2, User, PawPrint, Network, ChevronRight, ChevronDown 
 import apiClient from '../../utils/apiClient';
 import InfoButton from '../shared/InfoButton';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
+import { valueLabel } from '../../utils/valueLabel';
 
 const GENERATION_OPTIONS = [4, 6, 8, 12, 20, 30];
 const ALL_KNOWN_GENERATIONS = 30; // matches MAX_GENERATIONS on the backend
@@ -329,7 +330,7 @@ const LineageFinderPage = ({ onViewAnimal, speciesOptions = [] }) => {
                                             {getFullName(r)}
                                         </button>
                                         <span className="ml-2 text-xs text-gray-500 dark:text-dark-text-muted">
-                                            {r.id_public} · {getLocalizedSpeciesName(r.species)}{r.gender ? ` · ${r.gender}` : ''}{r.breederName ? ` · ${r.breederName}` : ''}
+                                            {r.id_public} · {getLocalizedSpeciesName(r.species)}{r.gender ? ` · ${valueLabel(r.gender)}` : ''}{r.breederName ? ` · ${r.breederName}` : ''}
                                         </span>
                                     </div>
                                     <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary">

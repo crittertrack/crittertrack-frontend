@@ -1,3 +1,4 @@
+import './index.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, HashRouter } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import './i18n';
 import AppRouter from './app';
-import './index.css';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 // Native Android/iOS: Capacitor's local WebView server has no server-side SPA fallback,
 // so reloading a deep path (e.g. after a chunk-load-error auto-reload) would 404 with
@@ -17,9 +18,11 @@ const Router = Capacitor.isNativePlatform() ? HashRouter : BrowserRouter;
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <Router>
-      <AppRouter />
-    </Router>
+    <ThemeProvider>
+      <Router>
+        <AppRouter />
+      </Router>
+    </ThemeProvider>
   </React.StrictMode>
 );
 

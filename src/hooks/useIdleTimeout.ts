@@ -1,5 +1,6 @@
 import { useRef, useCallback, useEffect } from 'react';
 import axios from 'axios';
+import i18n from '../i18n';
 import apiClient from '../utils/apiClient';
 
 // 30 minutes in milliseconds
@@ -63,14 +64,16 @@ export function useIdleTimeout(
             const onError = (error: any) => {
                 if (error.response?.status === 403 && error.response?.data?.forceLogout) {
                     const accountStatus = error.response?.data?.accountStatus;
-                    const message = error.response?.data?.message || 'Your account status has changed.';
+                    const message = accountStatus === 'suspended'
+                        ? i18n.t('workflow.session.suspended')
+                        : i18n.t(accountStatus === 'banned' ? 'workflow.session.banned' : 'workflow.session.statusChanged');
 
                     console.log('[AUTH] Force logout triggered:', { accountStatus, message });
 
                     // Clear auth and show message
                     handleLogout(false); // false = not expired, but forced
                     showModalMessage(
-                        accountStatus === 'suspended' ? 'Account Suspended' : 'Account Status Changed',
+                        accountStatus === 'suspended' ? i18n.t('workflow.session.suspendedTitle') : i18n.t('workflow.session.statusChangedTitle'),
                         message
                     );
                 }

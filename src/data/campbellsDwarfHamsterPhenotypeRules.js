@@ -19,6 +19,7 @@
  *   BLACK  = a/a   (Black base)
  *   AGOUTI = A/A or A/a   (Agouti base)
  */
+import { withListedWildtypes } from '../utils/geneLoci';
 
 const BLACK  = ['a/a'];
 const AGOUTI = ['A/A', 'A/a'];
@@ -207,7 +208,7 @@ export function matchCampbellsDwarfHamsterPhenotype(genotype) {
 // selector and GeneticsCalculator dropdowns.
 // ---------------------------------------------------------------------------
 
-export const CAMPBELLS_DWARF_HAMSTER_GENE_LOCI = {
+export const CAMPBELLS_DWARF_HAMSTER_GENE_LOCI = withListedWildtypes({
   // --- Color genes ---
   a:  { name: 'Black/Agouti', description: 'A/- = Agouti, a/a = Black.', combinations: ['A/A', 'A/a', 'a/a'] },
   b:  { name: 'Chocolate',    description: 'Recessive. b/b = Chocolate (Black base) or Black Eyed Argente (Agouti base).', combinations: ['B/B', 'B/b', 'b/b'] },
@@ -225,4 +226,4 @@ export const CAMPBELLS_DWARF_HAMSTER_GENE_LOCI = {
   rx: { name: 'Rex',   description: 'Recessive coat texture. rx/rx = Rex.', combinations: ['Rx/Rx', 'Rx/rx', 'rx/rx'] },
   sa: { name: 'Satin', description: 'Recessive coat texture. sa/sa = Satin.', combinations: ['Sa/Sa', 'Sa/sa', 'sa/sa'] },
   wa: { name: 'Wavy',  description: 'Recessive coat texture. wa/wa = Wavy.', combinations: ['Wa/Wa', 'Wa/wa', 'wa/wa'] },
-};
+});

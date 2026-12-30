@@ -5,6 +5,7 @@ import { Check, Download, Link, Printer, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useTranslation } from 'react-i18next';
 import { downloadBlob } from '../../utils/nativeDownload';
+import i18n from '../../i18n';
 
 const escapeHtml = (value) => String(value || '').replace(/[&<>"']/g, character => ({
     '&': '&amp;',
@@ -24,7 +25,7 @@ const loadSvgImage = (svg) => new Promise((resolve, reject) => {
 });
 
 const canvasToBlob = (canvas) => new Promise((resolve, reject) => {
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Could not create image.'))), 'image/png');
+    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error(i18n.t('audit.shared.qrImageFailed')))), 'image/png');
 });
 
 // Renders a PNG: just the QR, or a full label (QR + text) when withLabel is true.
@@ -71,7 +72,7 @@ const QRCodeLabelModal = ({ value, title, subtitle, details = [], onClose }) => 
     const handleDownload = async () => {
         try {
             const svg = qrContainerRef.current?.querySelector('svg');
-            if (!svg) throw new Error('QR code is not ready to download.');
+            if (!svg) throw new Error(t('audit.shared.qrNotReady'));
             const safeName = (title || 'label').replace(/[^a-z0-9-_]+/gi, '-').replace(/^-|-$/g, '') || 'label';
             let blob;
             let extension = 'png';

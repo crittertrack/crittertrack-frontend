@@ -62,7 +62,7 @@ describe('Dates section translations', () => {
     it('uses translated egg-laying wording for a reptile', async () => {
         await i18n.changeLanguage('nl');
         renderDates('Custom Gecko', [{ name: 'Custom Gecko', category: 'Reptile' }]);
-        expect(screen.getByText('Paringsgegevens')).toBeTruthy();
+        expect(screen.getByText('Koppelingsgegevens')).toBeTruthy();
         expect(screen.getAllByText(/Eieren gelegd/).length).toBeGreaterThan(0);
     });
 });

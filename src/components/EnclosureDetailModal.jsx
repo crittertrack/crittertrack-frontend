@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
@@ -10,7 +11,8 @@ import {
 import AnimalImage from './shared/AnimalImage';
 import { formatDate, parseLocalDate } from '../utils/dateFormatter';
 import { formatAnimalDisplayName } from '../utils/animalDisplayName';
-import { normalizeEnclosurePurpose } from '../utils/enclosurePurpose';
+import { getEnclosurePurposeLabel, normalizeEnclosurePurpose } from '../utils/enclosurePurpose';
+import { enclosureChangeLabel } from '../utils/changeLogLabel';
 import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 import { enclosureShareUrl } from '../utils/publicUrl';
 import QRCodeLabelModal from './shared/QRCodeLabelModal';
@@ -169,7 +171,7 @@ const EnclosureDetailModal = ({
         if (val === null || val === undefined || val === '') return t('enclosures.detail.empty');
         if (Array.isArray(val)) {
             if (val.length === 0) return t('enclosures.detail.empty');
-            return val.join(', ');
+            return val.map(v => (v && typeof v === 'object' ? v.taskName || JSON.stringify(v) : v)).join(', ');
         }
         if (typeof val === 'object') {
             try { return JSON.stringify(val); } catch { return t('enclosures.detail.empty'); }
@@ -221,7 +223,8 @@ const EnclosureDetailModal = ({
                 case 'update':
                     if (item._singleChange) {
                         const change = item._singleChange;
-                        actionText = <>{t('enclosures.detail.history.updatedField', { field: change.label || change.field, oldValue: formatValue(change.oldValue), newValue: formatValue(change.newValue) })}</>;
+                        const formatChange = (val) => (change.field === 'purpose' && val ? getEnclosurePurposeLabel(val) : formatValue(val));
+                        actionText = <>{t('enclosures.detail.history.updatedField', { field: enclosureChangeLabel(change), oldValue: formatChange(change.oldValue), newValue: formatChange(change.newValue) })}</>;
                     } else {
                         actionText = <>{t('enclosures.detail.history.updatedEnclosure')}</>;
                     }
@@ -614,7 +617,7 @@ const EnclosureDetailModal = ({
                                                <span className="text-gray-800 dark:text-dark-text">
                                                 {enclosure.lightsOnTime && enclosure.lightsOffTime ? (
                                                     enclosure.lightTimeFormat === '12h'
-                                                        ? `${new Date('1970-01-01T' + enclosure.lightsOnTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} - ${new Date('1970-01-01T' + enclosure.lightsOffTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+                                                        ? `${new Date('1970-01-01T' + enclosure.lightsOnTime).toLocaleTimeString(getDateLocale(), { hour: 'numeric', minute: '2-digit' })} - ${new Date('1970-01-01T' + enclosure.lightsOffTime).toLocaleTimeString(getDateLocale(), { hour: 'numeric', minute: '2-digit' })}`
                                                         : `${enclosure.lightsOnTime} - ${enclosure.lightsOffTime}`
                                                 ) : (enclosure.lightingSchedule || enclosure.lighting || '•')}
                                                 </span>

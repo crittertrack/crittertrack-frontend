@@ -5,7 +5,7 @@ const CustomAppLogo = ({ size = "w-10 h-10", lite = false }) => (
   <div className="inline-flex items-center gap-2">
     <div className="relative inline-flex">
       <img
-        src={lite ? "/lite-logo.png" : "/logo.png"}
+        src={lite ? "/images/lite-logo.png" : "/images/logo.png"}
         alt={lite ? "CritterTrack Lite Logo" : "Crittertrack Logo"}
         className={`${size} ${lite ? 'rounded-md object-contain' : ''} shadow-md`}
       />

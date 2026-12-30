@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { formatAgeParts } from '../../utils/ageLabel';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import {
@@ -41,6 +42,7 @@ import { LiteRecordsTabContent } from './LiteRecordsTabContent';
 import { getCachedInbreeding, setCachedInbreeding } from '../../utils/animalDataCache';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
+import { valueLabel } from '../../utils/valueLabel';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -392,27 +394,27 @@ useEffect(() => {
 
     const relationships = useMemo(() => computeRelationships(animal, ownedAnimals), [animal, ownedAnimals]);
 
-    const getRelLabel = (groupLabel, rel) => {
+    const getRelLabel = (groupKey, rel) => {
         const isMale = rel.gender === 'Male';
         const isFemale = rel.gender === 'Female';
         const side = rel._side === 'paternal' ? 'paternal' : rel._side === 'maternal' ? 'maternal' : '';
-        switch (groupLabel) {
-            case 'Parents':
+        switch (groupKey) {
+            case 'parents':
                 if (rel.id_public === animal?.sireId_public) return t('animalDetail.relationships.sireFather');
                 if (rel.id_public === animal?.damId_public) return t('animalDetail.relationships.damMother');
                 return t('animalDetail.relationships.parent');
-            case 'Siblings':
+            case 'siblings':
                 return t(`animalDetail.relationships.${isMale ? 'brother' : isFemale ? 'sister' : 'sibling'}`);
-            case 'Nieces & Nephews':
+            case 'nephewsNieces':
                 return t(`animalDetail.relationships.${isMale ? 'nephew' : isFemale ? 'niece' : 'nieceNephew'}`);
-            case 'Aunts & Uncles':
+            case 'auntsUncles':
                 return t(`animalDetail.relationships.${side ? (isMale ? `${side}Uncle` : isFemale ? `${side}Aunt` : `${side}AuntUncle`) : (isMale ? 'uncle' : isFemale ? 'aunt' : 'auntUncle')}`);
-            case 'Grandparents':
+            case 'grandparents':
                 return t(`animalDetail.relationships.${side ? (isMale ? `${side}Grandfather` : isFemale ? `${side}Grandmother` : `${side}Grandparent`) : (isMale ? 'grandfather' : isFemale ? 'grandmother' : 'grandparent')}`);
-            case 'Great-Grandparents':
+            case 'greatGrandparents':
                 return t(`animalDetail.relationships.${side ? (isMale ? `${side}GreatGrandfather` : isFemale ? `${side}GreatGrandmother` : `${side}GreatGrandparent`) : (isMale ? 'greatGrandfather' : isFemale ? 'greatGrandmother' : 'greatGrandparent')}`);
-            case 'Cousins': return t('animalDetail.relationships.cousin');
-            default: return groupLabel;
+            case 'cousins': return t('animalDetail.relationships.cousin');
+            default: return groupKey;
         }
     };
 
@@ -434,7 +436,7 @@ useEffect(() => {
             });
             if (globalRels) {
                 (globalRels[key] || []).filter(a => a.id_public !== animal?.id_public).forEach(rel => {
-                    if (!seenAcrossGroups.has(rel.id_public)) { seenAcrossGroups.add(rel.id_public); items.push({ rel, relLabel: getRelLabel(label, rel) }); }
+                    if (!seenAcrossGroups.has(rel.id_public)) { seenAcrossGroups.add(rel.id_public); items.push({ rel, relLabel: getRelLabel(key, rel) }); }
                 });
             }
             return { key, label, items };
@@ -479,7 +481,7 @@ useEffect(() => {
                             <div className="flex-shrink-0 flex gap-2">
                                 {allImages.slice(0, 3).map((img, idx) => (
                                     <button key={idx} onClick={() => setMainImage(img)} className={`w-12 h-12 sm:w-16 sm:h-16 shrink-0 rounded-md overflow-hidden border-2 ${mainImage === img ? 'border-primary' : 'border-gray-300 dark:border-dark-border'}`}>
-                                        <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                                        <img src={img} alt={t('audit.animalDetail.thumbnail', { n: idx + 1 })} className="w-full h-full object-cover" />
                                     </button>
                                 ))}
                             </div>
@@ -683,8 +685,8 @@ useEffect(() => {
                                                                         let days = endDate.getDate() - birth.getDate();
                                                                         if (days < 0) { months--; days += new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate(); }
                                                                         if (months < 0) { years--; months += 12; }
-                                                                        const age = years > 0 ? `${years}y ${months}m ${days}d` : (months > 0 ? `${months}m ${days}d` : `${days}d`);
-                                                                        return `(${animal.deceasedDate ? `Lived ${age} † ${formatDate(animal.deceasedDate)}` : `~${age}`})`;
+                                                                        const age = formatAgeParts({ years, months, days });
+                                                                        return `(${animal.deceasedDate ? `${t('common.livedAge', { age })} † ${formatDate(animal.deceasedDate)}` : `~${age}`})`;
                                                                     })()}
                                                                 </span>
                                                             </>
@@ -710,7 +712,7 @@ useEffect(() => {
                                                             <RouterLink
                                                                 to={`/user/${animal.ownerId_public}`}
                                                                 className="text-accent hover:underline break-words"
-                                                                title={`View ${ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || t('animalDetail.owner')}'s public profile`}
+                                                                title={t('audit.animalDetail.viewProfile', { name: ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || t('animalDetail.owner') })}
                                                             >
                                                                 {ownerInfo ? ownerInfo.breederName || ownerInfo.personalName : animal.manualownerName || animal.ownerId_public}
                                                             </RouterLink>
@@ -724,7 +726,7 @@ useEffect(() => {
                                                             <RouterLink
                                                                 to={`/user/${animal.breederId_public}`}
                                                                 className="text-accent hover:underline break-words"
-                                                                title={`View ${breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || t('animalDetail.breeder')}'s public profile`}
+                                                                title={t('audit.animalDetail.viewProfile', { name: breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || t('animalDetail.breeder') })}
                                                             >
                                                                 {breederInfo ? breederInfo.breederName || breederInfo.personalName : animal.manualBreederName || animal.breederId_public}
                                                             </RouterLink>
@@ -1683,7 +1685,7 @@ useEffect(() => {
                                                                 {t('animalDetail.breedingMethod')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
-                                                                {litter.breedingMethod}
+                                                                {valueLabel(litter.breedingMethod)}
                                                             </div>
                                                         </div>
                                                     )}
@@ -1694,7 +1696,7 @@ useEffect(() => {
                                                                 {t('animalDetail.breedingCondition')}
                                                             </div>
                                                             <div className="font-semibold text-gray-800 dark:text-dark-text">
-                                                                {litter.breedingConditionAtTime}
+                                                                {valueLabel(litter.breedingConditionAtTime)}
                                                             </div>
                                                         </div>
                                                     )}
@@ -1720,7 +1722,7 @@ useEffect(() => {
                                                                             : 'text-gray-800 dark:text-dark-text'
                                                                     }`}
                                                                 >
-                                                                    {litter.outcome}
+                                                                    {valueLabel(litter.outcome)}
                                                                 </div>
                                                             </div>
                                                         )}
@@ -1885,12 +1887,12 @@ useEffect(() => {
                                                                 >
                                                                     <img
                                                                         src={img.url}
-                                                                        alt={img.caption || `Gallery ${idx + 1}`}
+                                                                        alt={img.caption || t('audit.animalDetail.galleryImage', { n: idx + 1 })}
                                                                         title={[
-                                                                            isCover ? 'Cover image' : '',
+                                                                            isCover ? t('animalDetail.breeding.coverImage') : '',
                                                                             img.caption,
-                                                                            img.captureDate ? `Captured ${img.captureDate}` : '',
-                                                                            img.offspringId_public ? `Offspring ${img.offspringId_public}` : '',
+                                                                            img.captureDate ? t('audit.animalDetail.captured', { date: img.captureDate }) : '',
+                                                                            img.offspringId_public ? t('audit.animalDetail.offspringId', { id: img.offspringId_public }) : '',
                                                                         ].filter(Boolean).join(' · ')}
                                                                         className="w-full h-full object-cover cursor-pointer"
                                                                         onClick={() => openExternalLink(img.url)}
@@ -1978,8 +1980,7 @@ useEffect(() => {
 
                                                                     <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
                                                                         <div className="text-xs font-medium text-gray-500 dark:text-dark-text-muted">
-                                                                            {offspring.gender ||
-                                                                                '•'}
+                                                                            {valueLabel(offspring.gender) || '•'}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -2065,9 +2066,7 @@ useEffect(() => {
 
                                                                     <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
                                                                         <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
-                                                                            {offspring.status ||
-                                                                                offspring.gender ||
-                                                                                'Unknown'}
+                                                                            {valueLabel(offspring.status || offspring.gender || 'Unknown')}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -2484,9 +2483,7 @@ useEffect(() => {
 
                                                                 <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto">
                                                                     <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
-                                                                        {offspring.status ||
-                                                                            offspring.gender ||
-                                                                            'Unknown'}
+                                                                        {valueLabel(offspring.status || offspring.gender || 'Unknown')}
                                                                     </div>
                                                                 </div>
                                                             </div>

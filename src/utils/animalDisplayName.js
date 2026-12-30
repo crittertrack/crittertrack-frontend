@@ -1,4 +1,5 @@
 import React from 'react';
+import i18n from '../i18n';
 
 const FLAG_EMOJI_TO_CODE = {
     '🇩🇪': 'de',
@@ -66,15 +67,15 @@ export const getAnimalDisplayParts = (animal = {}) => {
 
     return {
         flagCode,
-        displayText: displayText || rawSegments.join(' ') || 'Unnamed',
+        displayText: displayText || rawSegments.join(' ') || i18n.t('common.unnamedAnimal'),
         segments,
     };
 };
 
 export const formatAnimalDisplayName = (animal = {}) => {
-    if (!animal || typeof animal !== 'object') return 'Unnamed';
+    if (!animal || typeof animal !== 'object') return i18n.t('common.unnamedAnimal');
     const { displayText } = getAnimalDisplayParts(animal);
-    return displayText || 'Unnamed';
+    return displayText || i18n.t('common.unnamedAnimal');
 };
 
 export const AnimalNameWithFlag = ({
@@ -92,7 +93,7 @@ export const AnimalNameWithFlag = ({
         [animal?.prefix, animal?.name, animal?.suffix]
             .filter(Boolean)
             .join(' ') ||
-        'Unnamed';
+        i18n.t('common.unnamedAnimal');
 
     const defaultStyle = {
     direction: 'ltr',
@@ -114,7 +115,7 @@ export const AnimalNameWithFlag = ({
             {flagCode && (
                 <span
                     className={`fi fi-${flagCode} ${flagClassName}`.trim()}
-                    aria-label={`${flagCode.toUpperCase()} flag`}
+                    aria-label={i18n.t('audit.countryFlag', { code: flagCode.toUpperCase() })}
                     style={{
                         display: 'inline-block',
                         flex: '0 0 auto',

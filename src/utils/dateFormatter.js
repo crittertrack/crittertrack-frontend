@@ -1,7 +1,10 @@
+import { getDateLocale } from './dateLocale';
 import { differenceInDays } from 'date-fns';
+import { formatAgeParts, formatWeeksAndDays } from './ageLabel';
+import i18n from '../i18n';
 /**
  * Date formatting utility for consistent date display across the application
- * Uses browser's locale for formatting
+ * Dates follow the language of the app (see dateLocale.js)
  */
 
 /**
@@ -50,7 +53,7 @@ export const formatDate = (date) => {
     const d = parseLocalDate(date);
     if (isNaN(d.getTime())) return '';
     
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(getDateLocale(), {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
@@ -63,7 +66,7 @@ export const formatDateShort = (date) => {
     const d = parseLocalDate(date);
     if (isNaN(d.getTime())) return '';
     
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(getDateLocale(), {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
@@ -78,7 +81,7 @@ export const formatDateShort = (date) => {
 export const formatLocalDate = (date) => {
     if (!date) return '•';
     const dateObj = parseLocalDate(date);
-    return !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString() : '•';
+    return !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString(getDateLocale()) : '•';
 };
 
 // Formats a date/ISO string as a relative time phrase (e.g. "2 hours ago")
@@ -89,16 +92,16 @@ export const formatTimeAgo = (dateStr) => {
     if (isNaN(then.getTime())) return '';
     const diffMs = now - then;
     const diffSec = Math.floor(diffMs / 1000);
-    if (diffSec < 60) return 'just now';
+    if (diffSec < 60) return i18n.t('audit.time.justNow');
     const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return `${diffMin}m ago`;
+    if (diffMin < 60) return i18n.t('audit.time.minutes', { n: diffMin });
     const diffHr = Math.floor(diffMin / 60);
-    if (diffHr < 24) return `${diffHr}h ago`;
+    if (diffHr < 24) return i18n.t('audit.time.hours', { n: diffHr });
     const diffDays = Math.floor(diffHr / 24);
-    if (diffDays < 30) return `${diffDays}d ago`;
+    if (diffDays < 30) return i18n.t('audit.time.days', { n: diffDays });
     const diffMo = Math.floor(diffDays / 30);
-    if (diffMo < 12) return `${diffMo}mo ago`;
-    return `${Math.floor(diffMo / 12)}y ago`;
+    if (diffMo < 12) return i18n.t('audit.time.months', { n: diffMo });
+    return i18n.t('audit.time.years', { n: Math.floor(diffMo / 12) });
 };
 
 /** Check if date2 is at least `months` calendar months after date1.
@@ -152,10 +155,7 @@ export const calculateBreedingAge = (birthDate, endDate) => {
         const weeks = Math.floor(totalDays / 7);
         const remainingDays = totalDays % 7;
 
-        if (weeks > 0) {
-            return `${weeks}w ${remainingDays}d`;
-        }
-        return `${remainingDays}d`;
+        return formatWeeksAndDays(weeks, remainingDays);
     }
 
     // Animal is 2+ calendar months old, display in calendar months and remaining days
@@ -174,9 +174,7 @@ export const calculateBreedingAge = (birthDate, endDate) => {
         months += 12;
     }
 
-    if (years > 0) return `${years}y ${months}m ${days}d`;
-    if (months > 0) return `${months}m ${days}d`;
-    return `${days}d`;
+    return formatAgeParts({ years, months, days });
 };
 
 export const litterAge = calculateBreedingAge;
@@ -210,9 +208,7 @@ export const formatAnimalAge = (birthDate) => {
 
     if (years < 0) return null;
 
-    const ageLabel = years > 0
-        ? `${years}y ${months}m ${days}d`
-        : (months > 0 ? `${months}m ${days}d` : `${days}d`);
+    const ageLabel = formatAgeParts({ years, months, days });
 
     return { years, months, days, label: ageLabel };
 };
@@ -239,7 +235,5 @@ export const calculateAgeDetailed = (birthDate) => {
         years--;
         months += 12;
     }
-    if (years > 0) return `${years}y ${months}m ${days}d`;
-    if (months > 0) return `${months}m ${days}d`;
-    return `${days}d`;
+    return formatAgeParts({ years, months, days });
 };

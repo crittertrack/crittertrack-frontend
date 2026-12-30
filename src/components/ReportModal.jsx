@@ -1,3 +1,4 @@
+import { serverMessage } from '../utils/serverMessage';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import './ReportModal.css';
@@ -126,15 +127,15 @@ export default function ReportModal({
             }
 
             if (!payload.reportedUserId && !payload.reportedUserPublicId && contentType === 'profile') {
-                throw new Error('Unable to determine which profile you are reporting.');
+                throw new Error(t('audit.reports.noProfile'));
             }
 
             if (!payload.reportedAnimalId && !payload.reportedAnimalPublicId && contentType === 'animal') {
-                throw new Error('Unable to identify the animal you are reporting.');
+                throw new Error(t('audit.reports.noAnimal'));
             }
 
             if (contentType === 'message' && !payload.messageId) {
-                throw new Error('Unable to identify the message you are reporting.');
+                throw new Error(t('audit.reports.noMessage'));
             }
 
 
@@ -151,7 +152,7 @@ export default function ReportModal({
 
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to submit report');
+                throw new Error(serverMessage(data.error) || t('messaging.failedToSubmitReport'));
             }
 
             setSuccess(true);

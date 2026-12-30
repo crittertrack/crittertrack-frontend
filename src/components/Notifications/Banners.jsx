@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -169,7 +170,7 @@ const BroadcastPoll = ({ poll, onVote, isVoting, styles, authToken, API_BASE_URL
                 <span>{t('messaging.totalVotes', { count: getTotalVotes() })}</span>
                 {poll.pollEndsAt && (
                     <span>
-                        {hasEnded ? t('messaging.pollEndsAt') : t('messaging.pollEnd', { date: new Date(poll.pollEndsAt).toLocaleDateString() })}
+                        {hasEnded ? t('messaging.pollEndsAt') : t('messaging.pollEnd', { date: new Date(poll.pollEndsAt).toLocaleDateString(getDateLocale()) })}
                     </span>
                 )}
             </div>
@@ -377,7 +378,7 @@ const BroadcastBanner = ({ authToken, API_BASE_URL }) => {
                                     )}
                                     
                                     <p className={`mt-1.5 ${styles.subtitle} text-xs`}>
-                                        {new Date(broadcast.createdAt).toLocaleString()}
+                                        {new Date(broadcast.createdAt).toLocaleString(getDateLocale())}
                                     </p>
                                 </div>
                             </div>
@@ -468,7 +469,7 @@ const UrgentBroadcastPopup = ({ authToken, API_BASE_URL }) => {
                             {renderRichText(urgentBroadcast.message)}
                         </p>
                         <p className={`mt-3 text-xs ${iconColor}`}>
-                            {new Date(urgentBroadcast.createdAt).toLocaleString()}
+                            {new Date(urgentBroadcast.createdAt).toLocaleString(getDateLocale())}
                         </p>
                         <button
                             onClick={handleAcknowledge}

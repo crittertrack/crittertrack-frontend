@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // Robust image decoding for in-browser compression.
 //
 // Why this exists: every upload path used to decode with the same
@@ -88,8 +89,8 @@ export function releaseDecodedImage(img) {
 // since the raw codec error means nothing to them.
 export function decodeErrorMessage(err) {
     const isDecode = err && (err.message === 'DECODE_FAILED' || /Failed to load image for compression/i.test(err.message || ''));
-    if (!isDecode) return (err && err.message) || 'Failed to read image';
-    return "Your phone couldn't read that image. This usually means the photo is extremely high resolution or saved in HEIF/HEIC format. Try turning off your camera's \"High efficiency pictures\" setting (Samsung: Camera > Settings > High efficiency pictures = Off) and take the photo again, or pick a different image.";
+    if (!isDecode) return (err && err.message) || i18n.t('audit.image.readFailed');
+    return i18n.t('audit.image.decodeFailed');
 }
 
 export default decodeImageFile;

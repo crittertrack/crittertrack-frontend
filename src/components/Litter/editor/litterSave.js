@@ -155,7 +155,7 @@ export const createLitter = async (form, ctx) => {
 
     const allIds = [...created.ids, ...(form.linkedOffspringIds || [])];
     if (allIds.length) {
-        await apiClient.put(`/litters/${litterId}`, { offspringIds_public: allIds, numberBorn: allIds.length });
+        await apiClient.put(`/litters/${litterId}`, { offspringIds_public: allIds, numberBorn: correctedCounts.numberBorn ?? allIds.length });
     }
 
     const parts = [];

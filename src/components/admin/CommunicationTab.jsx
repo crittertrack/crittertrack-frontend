@@ -1,8 +1,11 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useRef } from 'react';
 import './CommunicationTab.css';
 import DatePicker from '../DatePicker';
+import { useTranslation } from 'react-i18next';
 
 export default function CommunicationTab({ API_BASE_URL, authToken }) {
+    const { t } = useTranslation();
     const [activeView, setActiveView] = useState('broadcast'); // broadcast, history, direct, poll-results, mod-conversations
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -122,13 +125,13 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Broadcast history endpoint not available');
+                throw new Error(t('adminUi.broadcastHistoryEndpointNotAvailable'));
             }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to fetch broadcasts');
+                throw new Error(data.error || t('adminUi.failedToFetchBroadcasts'));
             }
 
             setBroadcasts(data.broadcasts || []);
@@ -141,7 +144,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
     };
 
     const handleDeleteBroadcast = async (broadcastId) => {
-        if (!window.confirm('Are you sure you want to delete this broadcast from history? This will also remove it from all users\' notifications. This action cannot be undone.')) {
+        if (!window.confirm(t('adminUi.areYouSureYouWantToDelete'))) {
             return;
         }
 
@@ -159,17 +162,17 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             if (!contentType || !contentType.includes('application/json')) {
                 const text = await response.text();
                 console.error('Non-JSON response:', text);
-                throw new Error('Server returned invalid response. The endpoint may not be deployed.');
+                throw new Error(t('adminUi.serverReturnedInvalidResponseTheEndpointMay'));
             }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to delete broadcast');
+                throw new Error(data.error || t('adminUi.failedToDeleteBroadcast'));
             }
 
             const notificationCount = data.deletedNotificationsCount || 0;
-            setSuccess(`Broadcast deleted successfully. Removed from ${notificationCount} user notification(s).`);
+            setSuccess(t('adminUi.broadcastDeletedSuccessfullyRemovedFromUserNotification', { p1: notificationCount }));
             // Refresh the list
             fetchBroadcastHistory();
         } catch (err) {
@@ -191,19 +194,19 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
                 console.error('Non-JSON response received:', await response.text());
-                throw new Error('Server returned invalid response. Please ensure backend is running.');
+                throw new Error(t('adminUi.serverReturnedInvalidResponsePleaseEnsureBackend'));
             }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to fetch poll results');
+                throw new Error(data.error || t('adminUi.failedToFetchPollResults'));
             }
 
             setPollResults(data.polls || []);
         } catch (err) {
             console.error('Poll results fetch error:', err);
-            setError(err.message || 'Failed to load poll results');
+            setError(err.message || t('adminUi.failedToLoadPollResults'));
             setPollResults([]);
         } finally {
             setLoading(false);
@@ -233,19 +236,19 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
         // Validation based on broadcast type
         if (broadcastType === 'poll') {
             if (!subject || !pollQuestion) {
-                setError('Subject and poll question are required for polls');
+                setError(t('adminUi.subjectAndPollQuestionAreRequiredFor'));
                 setLoading(false);
                 return;
             }
             const validOptions = pollOptions.filter(opt => opt.trim() !== '');
             if (validOptions.length < 2) {
-                setError('Poll must have at least 2 non-empty options');
+                setError(t('adminUi.pollMustHaveAtLeast2Non'));
                 setLoading(false);
                 return;
             }
         } else {
             if (!subject || !message) {
-                setError('Subject and message are required');
+                setError(t('adminUi.subjectAndMessageAreRequired'));
                 setLoading(false);
                 return;
             }
@@ -253,7 +256,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
         // Validate test mode
         if (testMode && !testUserIds.trim()) {
-            setError('Enter at least one CTU ID for test mode');
+            setError(t('adminUi.enterAtLeastOneCtuIdFor'));
             setLoading(false);
             return;
         }
@@ -262,13 +265,13 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
         let scheduledFor = null;
         if (scheduleEnabled) {
             if (!scheduledDate || !scheduledTime) {
-                setError('Please select both date and time for scheduling');
+                setError(t('adminUi.pleaseSelectBothDateAndTimeFor'));
                 setLoading(false);
                 return;
             }
             scheduledFor = new Date(`${scheduledDate}T${scheduledTime}`);
             if (scheduledFor <= new Date()) {
-                setError('Scheduled time must be in the future');
+                setError(t('adminUi.scheduledTimeMustBeInTheFuture'));
                 setLoading(false);
                 return;
             }
@@ -279,7 +282,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
         if (broadcastType === 'poll' && pollEndsAt) {
             pollEndTime = new Date(pollEndsAt);
             if (pollEndTime <= new Date()) {
-                setError('Poll end time must be in the future');
+                setError(t('adminUi.pollEndTimeMustBeInThe'));
                 setLoading(false);
                 return;
             }
@@ -324,20 +327,20 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Broadcast endpoint not available');
+                throw new Error(t('adminUi.broadcastEndpointNotAvailable'));
             }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to send broadcast');
+                throw new Error(data.error || t('adminUi.failedToSendBroadcast'));
             }
 
-            const testSuffix = testMode ? ` (test — ${data.recipientCount} user${data.recipientCount !== 1 ? 's' : ''})` : ` to ${data.recipientCount} users`;
+            const testSuffix = testMode ? ` ${t('adminUi.testUser', { count: data.recipientCount })}` : ` ${t('adminUi.toUsers', { count: data.recipientCount })}`;
             if (scheduledFor) {
-                setSuccess(`${broadcastType === 'poll' ? 'Poll' : 'Broadcast'} scheduled for ${scheduledFor.toLocaleString()}${testSuffix}`);
+                setSuccess(t('adminUi.scheduledFor', { p1: broadcastType === 'poll' ? t('adminUi.poll') : t('adminUi.broadcast'), p2: scheduledFor.toLocaleString(getDateLocale()), p3: testSuffix }));
             } else {
-                setSuccess(`${broadcastType === 'poll' ? 'Poll' : 'Broadcast'} sent successfully${testSuffix}!`);
+                setSuccess(t('adminUi.sentSuccessfully', { p1: broadcastType === 'poll' ? t('adminUi.poll') : t('adminUi.broadcast'), p2: testSuffix }));
             }
             
             // Reset form
@@ -369,7 +372,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
         setSuccess('');
 
         if (!targetUserId || !directMessage) {
-            setError('User ID and message are required');
+            setError(t('adminUi.userIdAndMessageAreRequired'));
             setLoading(false);
             return;
         }
@@ -384,7 +387,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
             if (!resolveResponse.ok) {
                 const resolveData = await resolveResponse.json();
-                throw new Error(resolveData.error || 'User not found');
+                throw new Error(resolveData.error || t('adminUi.userNotFound'));
             }
 
             const { userId: backendUserId } = await resolveResponse.json();
@@ -406,16 +409,16 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Direct message endpoint not available');
+                throw new Error(t('adminUi.directMessageEndpointNotAvailable'));
             }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to send message');
+                throw new Error(data.error || t('adminUi.failedToSendMessage'));
             }
 
-            setSuccess('Direct message sent successfully! User can reply to continue the conversation.');
+            setSuccess(t('adminUi.directMessageSentSuccessfullyUserCanReply'));
             setTargetUserId('');
             setTargetUserEmail('');
             setDirectMessage('');
@@ -440,7 +443,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to fetch moderator conversations');
+                throw new Error(data.error || t('adminUi.failedToFetchModeratorConversations'));
             }
 
             setModConversations(data.conversations || []);
@@ -504,7 +507,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to fetch conversation');
+                throw new Error(data.error || t('adminUi.failedToFetchConversation'));
             }
 
             setConversationMessages(data.messages || []);
@@ -541,7 +544,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to send message');
+                throw new Error(data.error || t('adminUi.failedToSendMessage'));
             }
 
             setNewModMessage('');
@@ -554,7 +557,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
     };
 
     const handleCloseModConversation = async (conversationId, otherUserId) => {
-        if (!window.confirm('Are you sure you want to close this conversation? This will delete all messages.')) {
+        if (!window.confirm(t('adminUi.areYouSureYouWantToClose'))) {
             return;
         }
 
@@ -572,10 +575,10 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to close conversation');
+                throw new Error(data.error || t('adminUi.failedToCloseConversation'));
             }
 
-            setSuccess('Conversation closed successfully');
+            setSuccess(t('adminUi.conversationClosedSuccessfully'));
             setSelectedModConversation(null);
             setConversationMessages([]);
             await fetchModConversations();
@@ -589,37 +592,37 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
     return (
         <div className="communication-tab">
             <div className="tab-header">
-                <h3>Communication</h3>
+                <h3>{t('adminUi.communication')}</h3>
                 <div className="view-switcher">
                     <button
                         className={activeView === 'broadcast' ? 'active' : ''}
                         onClick={() => setActiveView('broadcast')}
                     >
-                        📢 Broadcast
+                        {t('adminUi.broadcast2')}
                     </button>
                     <button
                         className={activeView === 'history' ? 'active' : ''}
                         onClick={() => setActiveView('history')}
                     >
-                        📋 History
+                        {t('adminUi.history')}
                     </button>
                     <button
                         className={activeView === 'poll-results' ? 'active' : ''}
                         onClick={() => setActiveView('poll-results')}
                     >
-                        📊 Poll Results
+                        {t('adminUi.pollResults')}
                     </button>
                     <button
                         className={activeView === 'direct' ? 'active' : ''}
                         onClick={() => setActiveView('direct')}
                     >
-                        ✉️ Direct Message
+                        {t('adminUi.directMessage')}
                     </button>
                     <button
                         className={activeView === 'mod-conversations' ? 'active' : ''}
                         onClick={() => setActiveView('mod-conversations')}
                     >
-                        💬 Mod Conversations
+                        {t('adminUi.modConversations')}
                     </button>
                 </div>
             </div>
@@ -640,34 +643,34 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             {activeView === 'broadcast' && (
                 <div className="broadcast-view">
                     <div className="info-card">
-                        <h4>Send Announcement</h4>
-                        <p>Broadcast messages are sent as in-app notifications and emails to all active users.</p>
+                        <h4>{t('adminUi.sendAnnouncement')}</h4>
+                        <p>{t('adminUi.broadcastMessagesAreSentAsInApp')}</p>
                     </div>
 
                     <form onSubmit={handleSendBroadcast} className="broadcast-form">
                         <div className="form-group">
-                            <label>Broadcast Type *</label>
+                            <label>{t('adminUi.broadcastType')}</label>
                             <select
                                 value={broadcastType}
                                 onChange={(e) => setBroadcastType(e.target.value)}
                                 disabled={loading}
                             >
-                                <option value="info">ℹ️ Info - General information</option>
-                                <option value="announcement">📢 Announcement - Important news</option>
-                                <option value="poll">📊 Poll - Interactive survey</option>
-                                <option value="warning">⚠️ Warning - Action may be required</option>
-                                <option value="alert">🚨 Alert - Urgent message</option>
+                                <option value="info">{t('adminUi.infoGeneralInformation')}</option>
+                                <option value="announcement">{t('adminUi.announcementImportantNews')}</option>
+                                <option value="poll">{t('adminUi.pollInteractiveSurvey')}</option>
+                                <option value="warning">{t('adminUi.warningActionMayBeRequired')}</option>
+                                <option value="alert">{t('adminUi.alertUrgentMessage')}</option>
                             </select>
                         </div>
 
                         {broadcastType !== 'poll' && (
                             <div className="form-group">
-                                <label>Subject / Title *</label>
+                                <label>{t('adminUi.subjectTitle')}</label>
                                 <input
                                     type="text"
                                     value={subject}
                                     onChange={(e) => setSubject(e.target.value)}
-                                    placeholder="Brief subject line..."
+                                    placeholder={t('adminUi.briefSubjectLine')}
                                     disabled={loading}
                                     maxLength="100"
                                 />
@@ -679,7 +682,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                         {broadcastType === 'poll' ? (
                             <div className="poll-fields">
                                 <div className="form-group">
-                                    <label>Poll Question (will be used as title) *</label>
+                                    <label>{t('adminUi.pollQuestionWillBeUsedAsTitle')}</label>
                                     <input
                                         type="text"
                                         value={pollQuestion}
@@ -687,7 +690,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                             setPollQuestion(e.target.value);
                                             setSubject(e.target.value);
                                         }}
-                                        placeholder="What question do you want to ask?"
+                                        placeholder={t('adminUi.whatQuestionDoYouWantToAsk')}
                                         disabled={loading}
                                         maxLength="200"
                                     />
@@ -695,7 +698,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                 </div>
 
                                 <div className="form-group">
-                                    <label>Poll Options *</label>
+                                    <label>{t('adminUi.pollOptions')}</label>
                                     <div className="poll-options">
                                         {pollOptions.map((option, index) => (
                                             <div key={index} className="poll-option-row">
@@ -703,7 +706,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                     type="text"
                                                     value={option}
                                                     onChange={(e) => updatePollOption(index, e.target.value)}
-                                                    placeholder={`Option ${index + 1}`}
+                                                    placeholder={t('adminUi.option', { p1: index + 1 })}
                                                     disabled={loading}
                                                     maxLength="100"
                                                 />
@@ -726,14 +729,14 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                 className="add-option-btn"
                                                 disabled={loading}
                                             >
-                                                ➕ Add Option
+                                                {t('adminUi.addOption')}
                                             </button>
                                         )}
                                     </div>
                                 </div>
 
                                 <div className="form-group">
-                                    <label>Poll Settings</label>
+                                    <label>{t('adminUi.pollSettings')}</label>
                                     <div className="poll-settings">
                                         <label className="checkbox-label">
                                             <input
@@ -742,7 +745,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                 onChange={(e) => setAllowMultipleChoices(e.target.checked)}
                                                 disabled={loading}
                                             />
-                                            <span>☑️ Allow multiple choices</span>
+                                            <span>{t('adminUi.allowMultipleChoices')}</span>
                                         </label>
                                         <label className="checkbox-label">
                                             <input
@@ -751,7 +754,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                 onChange={(e) => setAllowUserSuggestions(e.target.checked)}
                                                 disabled={loading}
                                             />
-                                            <span>➕ Allow users to add options</span>
+                                            <span>{t('adminUi.allowUsersToAddOptions')}</span>
                                         </label>
                                         <label className="checkbox-label">
                                             <input
@@ -760,13 +763,13 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                 onChange={(e) => setIsAnonymous(e.target.checked)}
                                                 disabled={loading}
                                             />
-                                            <span>🔒 Anonymous voting</span>
+                                            <span>{t('adminUi.anonymousVoting')}</span>
                                         </label>
                                     </div>
                                 </div>
 
                                 <div className="form-group">
-                                    <label>Poll End Date/Time (optional)</label>
+                                    <label>{t('adminUi.pollEndDateTimeOptional')}</label>
                                     <input
                                         type="datetime-local"
                                         value={pollEndsAt}
@@ -774,21 +777,21 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                         min={new Date().toISOString().slice(0, 16)}
                                         disabled={loading}
                                     />
-                                    <small>Leave empty for polls that don't expire</small>
+                                    <small>{t('adminUi.leaveEmptyForPollsThatDonT')}</small>
                                 </div>
                             </div>
                         ) : (
                             <>
                                 {/* Regular Message Field */}
                                 <div className="form-group">
-                                    <label>Message *</label>
+                                    <label>{t('adminUi.message')}</label>
                                     <div className="format-toolbar">
                                         <button
                                             type="button"
                                             className="format-btn"
                                             onClick={() => applyMessageFormat('**')}
                                             disabled={loading}
-                                            title="Bold"
+                                            title={t('adminUi.bold')}
                                         >
                                             <strong>B</strong>
                                         </button>
@@ -797,7 +800,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                             className="format-btn"
                                             onClick={() => applyMessageFormat('*')}
                                             disabled={loading}
-                                            title="Italic"
+                                            title={t('adminUi.italic')}
                                         >
                                             <em>I</em>
                                         </button>
@@ -806,13 +809,13 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                         ref={messageTextareaRef}
                                         value={message}
                                         onChange={(e) => setMessage(e.target.value)}
-                                        placeholder="Your announcement message..."
+                                        placeholder={t('adminUi.yourAnnouncementMessage')}
                                         disabled={loading}
                                         rows="6"
                                         maxLength="20000"
                                     />
                                     <span className="char-count">{message.length}/20000</span>
-                                    <small>Select text and click B/I, or type **bold** and *italic* directly. Also supported: # Heading, ## Subheading, "- " bullets, and [link text](https://example.com) or [link text](/community/news) links.</small>
+                                    <small>{t('adminUi.selectTextAndClickBIOr')}</small>
                                 </div>
                             </>
                         )}
@@ -825,14 +828,14 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                     onChange={(e) => setScheduleEnabled(e.target.checked)}
                                     disabled={loading}
                                 />
-                                <span>📅 Schedule for later</span>
+                                <span>{t('adminUi.scheduleForLater')}</span>
                             </label>
                         </div>
 
                         {scheduleEnabled && (
                             <div className="schedule-fields">
                                 <div className="form-group">
-                                    <label>Date *</label>
+                                    <label>{t('adminUi.date')}</label>
                                     <DatePicker
                                         value={scheduledDate}
                                         onChange={(e) => setScheduledDate(e.target.value)}
@@ -841,7 +844,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label>Time *</label>
+                                    <label>{t('adminUi.time')}</label>
                                     <input
                                         type="time"
                                         value={scheduledTime}
@@ -850,8 +853,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                     />
                                 </div>
                                 <p className="schedule-note">
-                                    ⏰ Broadcast will be sent automatically at the scheduled time.
-                                    The cron job checks every minute.
+                                    {t('adminUi.broadcastWillBeSentAutomaticallyAtThe')}
                                 </p>
                             </div>
                         )}
@@ -864,26 +866,26 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                     onChange={(e) => setTestMode(e.target.checked)}
                                     disabled={loading}
                                 />
-                                <span>🧪 Test mode — send to specific users only</span>
+                                <span>{t('adminUi.testModeSendToSpecificUsersOnly')}</span>
                             </label>
                         </div>
 
                         {testMode && (
                             <div className="form-group">
-                                <label>Target CTU IDs (comma-separated) *</label>
+                                <label>{t('adminUi.targetCtuIdsCommaSeparated')}</label>
                                 <input
                                     type="text"
                                     value={testUserIds}
                                     onChange={(e) => setTestUserIds(e.target.value)}
-                                    placeholder="e.g. CTU1, CTU2, CTU3"
+                                    placeholder={t('adminUi.eGCtu1Ctu2Ctu3')}
                                     disabled={loading}
                                 />
-                                <small>Only these users will receive the broadcast. Great for testing before sending to all.</small>
+                                <small>{t('adminUi.onlyTheseUsersWillReceiveTheBroadcast')}</small>
                             </div>
                         )}
 
                         <button type="submit" className="btn-send" disabled={loading}>
-                            {loading ? 'Sending...' : testMode ? '🧪 Send Test Broadcast' : scheduleEnabled ? '📅 Schedule Broadcast' : '📢 Send Now'}
+                            {loading ? t('adminUi.sending') : testMode ? t('adminUi.sendTestBroadcast') : scheduleEnabled ? t('adminUi.scheduleBroadcast') : t('adminUi.sendNow')}
                         </button>
                     </form>
                 </div>
@@ -893,30 +895,30 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             {activeView === 'history' && (
                 <div className="history-view">
                     <div className="history-header">
-                        <h4>Broadcast History</h4>
+                        <h4>{t('adminUi.broadcastHistory')}</h4>
                         <button onClick={fetchBroadcastHistory} disabled={loading}>
-                            🔄 Refresh
+                            {t('adminUi.refresh2')}
                         </button>
                     </div>
 
                     {loading ? (
-                        <div className="loading">Loading history...</div>
+                        <div className="loading">{t('adminUi.loadingHistory')}</div>
                     ) : broadcasts.length === 0 ? (
-                        <div className="no-results">No broadcasts sent yet</div>
+                        <div className="no-results">{t('adminUi.noBroadcastsSentYet')}</div>
                     ) : (
                         <div className="broadcasts-list">
                             {broadcasts.map((broadcast, idx) => (
                                 <div key={idx} className="broadcast-card">
                                     <div className="broadcast-header">
-                                        <strong>{broadcast.details?.title || 'Broadcast'}</strong>
+                                        <strong>{broadcast.details?.title || t('adminUi.broadcast')}</strong>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <span className="broadcast-date">
-                                                {new Date(broadcast.createdAt).toLocaleString()}
+                                                {new Date(broadcast.createdAt).toLocaleString(getDateLocale())}
                                             </span>
                                             <button 
                                                 onClick={() => handleDeleteBroadcast(broadcast._id)}
                                                 className="delete-broadcast-btn"
-                                                title="Delete broadcast"
+                                                title={t('adminUi.deleteBroadcast')}
                                                 style={{
                                                     background: '#ef4444',
                                                     color: 'white',
@@ -930,16 +932,16 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                 onMouseOver={(e) => e.target.style.background = '#dc2626'}
                                                 onMouseOut={(e) => e.target.style.background = '#ef4444'}
                                             >
-                                                🗑️ Delete
+                                                {t('adminUi.delete2')}
                                             </button>
                                         </div>
                                     </div>
                                     <div className="broadcast-meta">
-                                        <span>By: {broadcast.moderatorEmail}</span>
-                                        <span>Recipients: {broadcast.details?.recipientCount || 0}</span>
-                                        <span>Type: {broadcast.details?.type || 'info'}</span>
+                                        <span>{t('adminUi.by')} {broadcast.moderatorEmail}</span>
+                                        <span>{t('adminUi.recipients')} {broadcast.details?.recipientCount || 0}</span>
+                                        <span>{t('adminUi.type')} {broadcast.details?.type || 'info'}</span>
                                         {broadcast.details?.scheduled && (
-                                            <span>Scheduled: {new Date(broadcast.details.scheduledFor).toLocaleString()}</span>
+                                            <span>{t('adminUi.scheduled')} {new Date(broadcast.details.scheduledFor).toLocaleString(getDateLocale())}</span>
                                         )}
                                     </div>
                                 </div>
@@ -949,7 +951,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
                     {total > 20 && (
                         <div className="pagination-info">
-                            Showing 20 of {total} broadcasts
+                            {t('adminUi.showing20OfBroadcasts', { p1: total })}
                         </div>
                     )}
                 </div>
@@ -959,14 +961,14 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             {activeView === 'poll-results' && (
                 <div className="poll-results-view">
                     <div className="info-card">
-                        <h4>Poll Results</h4>
-                        <p>View all poll broadcasts and their voting results.</p>
+                        <h4>{t('adminUi.pollResults2')}</h4>
+                        <p>{t('adminUi.viewAllPollBroadcastsAndTheirVoting')}</p>
                     </div>
 
                     {loading ? (
-                        <div className="loading">Loading poll results...</div>
+                        <div className="loading">{t('adminUi.loadingPollResults')}</div>
                     ) : pollResults.length === 0 ? (
-                        <div className="no-data">No polls found</div>
+                        <div className="no-data">{t('adminUi.noPollsFound')}</div>
                     ) : (
                         <div className="polls-list">
                             {pollResults.map((poll, idx) => {
@@ -978,16 +980,16 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                         <div className="poll-header">
                                             <strong>{poll.pollQuestion || poll.title}</strong>
                                             <span className="poll-date">
-                                                {new Date(poll.createdAt).toLocaleString()}
+                                                {new Date(poll.createdAt).toLocaleString(getDateLocale())}
                                             </span>
                                         </div>
                                         
                                         <div className="poll-options-results">
-                                            <span>Total Votes: {totalVotes}</span>
-                                            <span>Type: {poll.allowMultipleChoices ? 'Multiple Choice' : 'Single Choice'}</span>
+                                            <span>{t('adminUi.totalVotes')} {totalVotes}</span>
+                                            <span>{t('adminUi.type')} {poll.allowMultipleChoices ? t('adminUi.multipleChoice') : t('adminUi.singleChoice')}</span>
                                             {poll.pollEndsAt && (
                                                 <span className={hasEnded ? 'ended' : 'active'}>
-                                                    {hasEnded ? '🔴 Ended' : '🟢 Active'} - {new Date(poll.pollEndsAt).toLocaleString()}
+                                                    {hasEnded ? t('adminUi.ended') : t('adminUi.active')} - {new Date(poll.pollEndsAt).toLocaleString(getDateLocale())}
                                                 </span>
                                             )}
                                         </div>
@@ -1001,7 +1003,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                         <div className="option-header">
                                                             <span className="option-text">{option.text}</span>
                                                             <span className="option-stats">
-                                                                {option.votes || 0} votes ({percentage}%)
+                                                                {t('adminUi.votes', { count: option.votes || 0, p2: percentage })}
                                                             </span>
                                                         </div>
                                                         <div className="option-bar-container">
@@ -1012,7 +1014,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                         </div>
                                                         {!poll.isAnonymous && option.voterDetails && option.voterDetails.length > 0 && (
                                                             <div className="voters-list">
-                                                                <small>Voted by: {option.voterDetails.map((v, i) => (
+                                                                <small>{t('adminUi.votedBy')} {option.voterDetails.map((v, i) => (
                                                                     <span key={i}>{v.id_public ? `${v.displayName} (${v.id_public})` : v.displayName}{i < option.voterDetails.length - 1 ? ', ' : ''}</span>
                                                                 ))}</small>
                                                             </div>
@@ -1033,29 +1035,29 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             {activeView === 'direct' && (
                 <div className="direct-message-view">
                     <div className="info-card">
-                        <h4>Send Direct Message</h4>
-                        <p>Send a direct message to a specific user. This creates a real conversation that allows the user to reply. Messages sent here bypass privacy settings.</p>
+                        <h4>{t('adminUi.sendDirectMessage')}</h4>
+                        <p>{t('adminUi.sendADirectMessageToASpecific')}</p>
                     </div>
 
                     <form onSubmit={handleSendDirectMessage} className="direct-message-form">
                         <div className="form-group">
-                            <label>User CTUID *</label>
+                            <label>{t('adminUi.userCtuid')}</label>
                             <input
                                 type="text"
                                 value={targetUserId}
                                 onChange={(e) => setTargetUserId(e.target.value.toUpperCase())}
-                                placeholder="e.g., CT-A1B2C3"
+                                placeholder={t('adminUi.eGCtA1b2c3')}
                                 disabled={loading}
                             />
-                            <small>The user's public CTUID (found in User Management tab)</small>
+                            <small>{t('adminUi.theUserSPublicCtuidFoundIn')}</small>
                         </div>
 
                         <div className="form-group">
-                            <label>Message *</label>
+                            <label>{t('adminUi.message')}</label>
                             <textarea
                                 value={directMessage}
                                 onChange={(e) => setDirectMessage(e.target.value)}
-                                placeholder="Your message to the user..."
+                                placeholder={t('adminUi.yourMessageToTheUser')}
                                 disabled={loading}
                                 rows="6"
                                 maxLength="1000"
@@ -1064,7 +1066,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                         </div>
 
                         <button type="submit" className="btn-send" disabled={loading}>
-                            {loading ? 'Sending...' : '✉️ Send Message'}
+                            {loading ? t('adminUi.sending') : t('adminUi.sendMessage')}
                         </button>
                     </form>
                 </div>
@@ -1076,35 +1078,35 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                     {!selectedModConversation ? (
                         <>
                             <div className="info-card">
-                                <h4>Moderator Message Conversations</h4>
-                                <p>View and manage all conversations initiated by moderators. Messages appear to users as from "Moderator" but logs show which admin/mod sent them.</p>
+                                <h4>{t('adminUi.moderatorMessageConversations')}</h4>
+                                <p>{t('adminUi.viewAndManageAllConversationsInitiatedBy')}</p>
                                 <div className="conversation-controls">
                                     <button 
                                         className="btn-refresh"
                                         onClick={() => fetchModConversations()}
                                         disabled={loading}
-                                        title="Refresh conversations (auto-refreshes every 5 seconds)"
+                                        title={t('adminUi.refreshConversationsAutoRefreshesEvery5Seconds')}
                                     >
-                                        🔄 Refresh
+                                        {t('adminUi.refresh2')}
                                     </button>
                                 </div>
                             </div>
 
                             {loading ? (
-                                <div className="loading">Loading conversations...</div>
+                                <div className="loading">{t('adminUi.loadingConversations')}</div>
                             ) : modConversations.length === 0 ? (
-                                <div className="no-results">No moderator conversations yet</div>
+                                <div className="no-results">{t('adminUi.noModeratorConversationsYet')}</div>
                             ) : (
                                 <div className="conversations-list">
                                     {modConversations.map((conv) => (
                                         <div key={conv._id} className="conversation-card">
                                             <div className="conversation-header">
                                                 <div className="conversation-user">
-                                                    <strong>{conv.otherUser?.breederName || conv.otherUser?.personalName || `User ${conv.otherUserId}`}</strong>
+                                                    <strong>{conv.otherUser?.breederName || conv.otherUser?.personalName || t('adminUi.user', { p1: conv.otherUserId })}</strong>
                                                     <span className="user-id">{conv.otherUserId}</span>
                                                 </div>
                                                 <span className="last-message-date">
-                                                    {new Date(conv.lastMessageAt).toLocaleString()}
+                                                    {new Date(conv.lastMessageAt).toLocaleString(getDateLocale())}
                                                 </span>
                                             </div>
                                             <div className="conversation-details">
@@ -1113,21 +1115,21 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                     {conv.lastMessage?.length > 100 ? '...' : ''}
                                                 </div>
                                                 <div className="conversation-meta">
-                                                    <span>Messages: {conv.messageCount || 0}</span>
+                                                    <span>{t('adminUi.messages')} {conv.messageCount || 0}</span>
                                                     {conv.initiatedBy && (
-                                                        <span className="initiated-by">Started by: {conv.initiatedBy}</span>
+                                                        <span className="initiated-by">{t('adminUi.startedBy')} {conv.initiatedBy}</span>
                                                     )}
                                                     {conv.unreadByUser > 0 ? (
                                                         <span style={{ background: '#dc2626', color: '#fff', borderRadius: '9999px', padding: '1px 8px', fontSize: '11px', fontWeight: 700 }}>
-                                                            📨 {conv.unreadByUser} unread by user
+                                                            {t('adminUi.unreadByUser', { p1: conv.unreadByUser })}
                                                         </span>
                                                     ) : conv.lastSenderIsUser ? (
                                                         <span style={{ background: '#16a34a', color: '#fff', borderRadius: '9999px', padding: '1px 8px', fontSize: '11px', fontWeight: 600 }}>
-                                                            ✅ User replied
+                                                            {t('adminUi.userReplied')}
                                                         </span>
                                                     ) : (
                                                         <span style={{ background: '#6b7280', color: '#fff', borderRadius: '9999px', padding: '1px 8px', fontSize: '11px', fontWeight: 600 }}>
-                                                            ✔ Read — awaiting reply
+                                                            {t('adminUi.readAwaitingReply')}
                                                         </span>
                                                     )}
                                                 </div>
@@ -1137,13 +1139,13 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                                     className="btn-view"
                                                     onClick={() => handleViewModConversation(conv._id, conv.otherUserId)}
                                                 >
-                                                    📖 View
+                                                    {t('adminUi.view')}
                                                 </button>
                                                 <button 
                                                     className="btn-close"
                                                     onClick={() => handleCloseModConversation(conv._id, conv.otherUserId)}
                                                 >
-                                                    🗑️ Close
+                                                    {t('adminUi.close2')}
                                                 </button>
                                             </div>
                                         </div>
@@ -1162,10 +1164,10 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                         fetchModConversations();
                                     }}
                                 >
-                                    ← Back to Conversations
+                                    {t('adminUi.backToConversations')}
                                 </button>
                                 <div className="thread-info">
-                                    <strong>{selectedModConversation.otherUser?.displayName || selectedModConversation.otherUser?.breederName || selectedModConversation.otherUser?.personalName || `User ${selectedModConversation.otherUserId}`}</strong>
+                                    <strong>{selectedModConversation.otherUser?.displayName || selectedModConversation.otherUser?.breederName || selectedModConversation.otherUser?.personalName || t('adminUi.user', { p1: selectedModConversation.otherUserId })}</strong>
                                     <span className="user-id">{selectedModConversation.otherUserId}</span>
                                 </div>
                                 <div className="thread-actions">
@@ -1173,7 +1175,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                         className="btn-refresh"
                                         onClick={() => fetchConversationMessagesQuiet(selectedModConversation.otherUserId)}
                                         disabled={loading}
-                                        title="Refresh messages (auto-refreshes every 3 seconds)"
+                                        title={t('adminUi.refreshMessagesAutoRefreshesEvery3Seconds')}
                                     >
                                         🔄
                                     </button>
@@ -1181,7 +1183,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                         className="btn-close-thread"
                                         onClick={() => handleCloseModConversation(selectedModConversation._id, selectedModConversation.otherUserId)}
                                     >
-                                        🗑️ Close Conversation
+                                        {t('adminUi.closeConversation')}
                                     </button>
                                 </div>
                             </div>
@@ -1196,11 +1198,11 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                             <div className="message-text">{msg.message}</div>
                                             <div className="message-meta">
                                                 <span className="message-time">
-                                                    {new Date(msg.createdAt).toLocaleString()}
+                                                    {new Date(msg.createdAt).toLocaleString(getDateLocale())}
                                                 </span>
                                                 {msg.sentBy && (
                                                     <span className="sent-by-mod">
-                                                        (Internal: Sent by {msg.sentBy})
+                                                        {t('adminUi.internalSentBy', { p1: msg.sentBy })}
                                                     </span>
                                                 )}
                                             </div>
@@ -1213,7 +1215,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                 <textarea
                                     value={newModMessage}
                                     onChange={(e) => setNewModMessage(e.target.value)}
-                                    placeholder="Reply as Moderator..."
+                                    placeholder={t('adminUi.replyAsModerator')}
                                     disabled={loading}
                                     rows="3"
                                     maxLength="1000"
@@ -1221,7 +1223,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                 <div className="reply-actions">
                                     <span className="char-count">{newModMessage.length}/1000</span>
                                     <button type="submit" className="btn-send" disabled={loading || !newModMessage.trim()}>
-                                        {loading ? 'Sending...' : '📤 Send Reply'}
+                                        {loading ? t('adminUi.sending') : t('adminUi.sendReply')}
                                     </button>
                                 </div>
                             </form>

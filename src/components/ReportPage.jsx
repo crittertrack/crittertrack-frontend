@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -207,7 +208,8 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                 stepsToReproduce: stepsToReproduce.trim() || null,
                 referenceId: referenceId.trim() || null,
                 images: uploadedUrls,
-                page: window.location.pathname,
+                // The Android app keeps the current page in the URL hash (HashRouter, see index.jsx).
+                page: window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : window.location.pathname,
                 browserInfo: getBrowserInfo(),
             };
 
@@ -223,7 +225,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
             }
         } catch (err) {
             console.error('[ReportPage] Submit failed:', err);
-            const message = err.response?.data?.message || err.response?.data?.error || 'Failed to submit report. Please try again.';
+            const message = err.response?.data?.message || err.response?.data?.error || t('audit.reports.failed');
             setError(message);
         } finally {
             setSubmitting(false);
@@ -312,7 +314,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                         <div className="mt-2 pt-2 border-t border-gray-100 dark:border-dark-text-muted grid grid-cols-3 sm:grid-cols-4 gap-2">
                                             {r.images.map((url, i) => (
                                                 <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="block rounded-lg overflow-hidden border border-gray-200 dark:border-dark-text-muted">
-                                                    <img src={url} alt={`Attachment ${i + 1}`} className="w-full h-20 object-cover" />
+                                                    <img src={url} alt={t('audit.reports.attachment', { n: i + 1 })} className="w-full h-20 object-cover" />
                                                 </a>
                                             ))}
                                         </div>
@@ -320,7 +322,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                     {r.adminNotes && (
                                         <p className="text-xs text-purple-600 dark:text-purple-400 mt-2 pt-2 border-t border-gray-100 dark:border-dark-text-muted"><strong>{t('reports.ui.responseFromModerator')}</strong> {r.adminNotes}</p>
                                     )}
-                                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">{new Date(r.createdAt).toLocaleDateString()}</p>
+                                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">{new Date(r.createdAt).toLocaleDateString(getDateLocale())}</p>
                                 </div>
                             );
                         })
@@ -505,7 +507,7 @@ export default function ReportPage({ authToken, userProfile, showModalMessage })
                                     <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200 dark:border-dark-text-muted bg-gray-100 dark:bg-dark-card-bg">
                                         <img
                                             src={img.preview}
-                                            alt={`Screenshot ${index + 1}`}
+                                            alt={t('audit.reports.screenshot', { n: index + 1 })}
                                             className="w-full h-24 object-cover"
                                         />
                                         {/* Uploading overlay */}

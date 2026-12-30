@@ -24,6 +24,7 @@
  *   BLACK  = a/a   (self/black phenotype)
  *   AGOUTI = A/A or A/a  (agouti phenotype)
  */
+import { withListedWildtypes } from '../utils/geneLoci';
 
 const BLACK  = ['a/a'];
 const AGOUTI = ['A/A', 'A/a'];
@@ -901,13 +902,14 @@ export function getFancyRatCarriers(genotype) {
  * Modifiers — Pearl / Merle append to any phenotype when m/m is present.
  *
  * @param {Object} genotype  - e.g. { A: 'a/a', C: 'ch/ch', M: 'm/m', D: 'd/d', ... }
- * @returns {{ phenotype: string, notes?: string, carriers: string[], alternates?: string[] } | null}
+ * @returns {{ phenotype: string, notes: string[], carriers: string[], alternates?: string[] } | null}
  */
 export function matchFancyRatPhenotype(genotype) {
   genotype = normalizeRatGenotype(genotype);
   const result = matchFancyRatPhenotypeCore(genotype);
   if (!result) return null;
-  return { ...result, carriers: getFancyRatCarriers(genotype) };
+  // Rules hold a single note as text; callers expect a list, as for the other species.
+  return { ...result, notes: result.notes ? [].concat(result.notes) : [], carriers: getFancyRatCarriers(genotype) };
 }
 
 // Mo (Mock Mink) is a separate, non-complementary locus that phenocopies Mink/Cinnamon —
@@ -978,38 +980,38 @@ function matchFancyRatPhenotypeCore(genotype) {
 // RAT GENE LOCI — metadata for GeneticCodeBuilder visual selector
 // ---------------------------------------------------------------------------
 
-export const RAT_GENE_LOCI = {
+export const RAT_GENE_LOCI = withListedWildtypes({
   // --- Color genes ---
   A:   { name: 'Agouti',              description: 'A/- = Agouti, a/a = Black', combinations: ['A/A', 'A/a', 'a/a'] },
   B:   { name: 'Brown',               description: 'b/b = Chocolate (Black) or Chocolate Agouti', combinations: ['B/B', 'B/b', 'b/b'] },
-  Be:  { name: 'Black-Eyed',          description: 'Dominant, hypostatic to C-locus. Be/be or Be/Be = "Black Eyed" prefix on the base phenotype (Be + c/c = Ivory instead).', combinations: ['Be/Be', 'Be/be', 'be/be'] },
-  Bu:  { name: 'Burmese',             description: 'Requires restrictive C to express. Bu/bu = Burmese, Bu/Bu = Sable', combinations: ['Bu/Bu', 'Bu/bu', 'bu/bu'] },
+  Be:  { name: 'Black-Eyed',          description: 'Dominant, hypostatic to C-locus. Be/be or Be/Be = "Black Eyed" prefix on the base phenotype (Be + c/c = Ivory instead).', wildtype: 'be/be', combinations: ['Be/Be', 'Be/be', 'be/be'] },
+  Bu:  { name: 'Burmese',             description: 'Requires restrictive C to express. Bu/bu = Burmese, Bu/Bu = Sable', wildtype: 'bu/bu', combinations: ['Bu/Bu', 'Bu/bu', 'bu/bu'] },
   C:   { name: 'C-locus',             description: 'c/c = Albino, ch/ch = Siamese, ch/c = Himalayan, cm/* = Marten, ct/* = Tonkinese', combinations: ['C/C', 'C/ct', 'C/cm', 'C/ch', 'C/c', 'ct/ct', 'ct/cm', 'ct/ch', 'ct/c', 'cm/cm', 'cm/ch', 'cm/c', 'ch/ch', 'ch/c', 'c/c'] },
   D:   { name: 'Dilute (Russian Blue)', description: 'd/d = Russian Blue (Black) or Russian Blue Agouti', combinations: ['D/D', 'D/d', 'd/d'] },
   G:   { name: 'Gray (American Blue)', description: 'g/g = American Blue (Black) or Opal (Agouti)', combinations: ['G/G', 'G/g', 'g/g'] },
   M:   { name: 'Mink',                description: 'm/m = Mink (Black) or Cinnamon (Agouti). Required for Pearl/Merle to express.', combinations: ['M/M', 'M/m', 'm/m'] },
   Mo:  { name: 'Mock Mink',           description: 'Recessive, separate locus from Mink (M). mo/mo is visually identical to Mink/Cinnamon but does not complement with M — a non-carrier at M paired with mo/mo still shows Mink/Cinnamon.', combinations: ['Mo/Mo', 'Mo/mo', 'mo/mo'] },
   P:   { name: 'Pink-eyed Dilution',  description: 'p/p = Champagne (Black) or Amber (Agouti)', combinations: ['P/P', 'P/p', 'p/p'] },
-  Pe:  { name: 'Pearl',               description: 'Pe/pe appends Pearl when m/m present. Pe/Pe is lethal.', combinations: ['Pe/Pe', 'Pe/pe', 'pe/pe'] },
+  Pe:  { name: 'Pearl',               description: 'Pe/pe appends Pearl when m/m present. Pe/Pe is lethal.', wildtype: 'pe/pe', combinations: ['Pe/Pe', 'Pe/pe', 'pe/pe'] },
   R:   { name: 'Red-eye Dilution',    description: 'r/r = Beige (Black) or Topaz (Agouti)', combinations: ['R/R', 'R/r', 'r/r'] },
-  Me:  { name: 'Merle',               description: 'Me/me appends Merle when m/m present. Me/Me appends Extreme Merle (not lethal, per AFRMA).', combinations: ['Me/Me', 'Me/me', 'me/me'] },
+  Me:  { name: 'Merle',               description: 'Me/me appends Merle when m/m present. Me/Me appends Extreme Merle (not lethal, per AFRMA).', wildtype: 'me/me', combinations: ['Me/Me', 'Me/me', 'me/me'] },
   // --- Marking genes ---
-  Dal: { name: 'Dalmatian',           description: 'Dominant. Dal/dal = Dalmatian. Dal/Dal is lethal.', combinations: ['Dal/Dal', 'Dal/dal', 'dal/dal'] },
-  Dw:  { name: 'Downunder',           description: 'Dominant. Dw/dw or Dw/Dw = Downunder; combines with certain H-locus genotypes for a specific compound name.', combinations: ['Dw/Dw', 'Dw/dw', 'dw/dw'] },
+  Dal: { name: 'Dalmatian',           description: 'Dominant. Dal/dal = Dalmatian. Dal/Dal is lethal.', wildtype: 'dal/dal', combinations: ['Dal/Dal', 'Dal/dal', 'dal/dal'] },
+  Dw:  { name: 'Downunder',           description: 'Dominant. Dw/dw or Dw/Dw = Downunder; combines with certain H-locus genotypes for a specific compound name.', wildtype: 'dw/dw', combinations: ['Dw/Dw', 'Dw/dw', 'dw/dw'] },
   H:   { name: 'Hooded',              description: 'Multi-allele. H/H = Self (no marking), h/h = Hooded. Hre/Hre (Double Essex) is assumed homozygous lethal.', combinations: ['H/H', 'H/Hre', 'H/hi', 'H/he', 'H/hn', 'H/h', 'Hre/Hre', 'Hre/hi', 'Hre/he', 'Hre/hn', 'Hre/h', 'hi/hi', 'hi/he', 'hi/hn', 'hi/h', 'he/he', 'he/hn', 'he/h', 'hn/hn', 'hn/h', 'h/h'] },
   Hs:  { name: 'Headspot',            description: 'Recessive, separate from H-locus. hs/hs combines with the H-locus genotype to produce a specific pattern name.', combinations: ['Hs/Hs', 'Hs/hs', 'hs/hs'] },
-  Ma:  { name: 'Marble',              description: 'Dominant. Ma/ma = Marble. Ma/Ma is possibly lethal/problematic.', combinations: ['Ma/Ma', 'Ma/ma', 'ma/ma'] },
+  Ma:  { name: 'Marble',              description: 'Dominant. Ma/ma = Marble. Ma/Ma is possibly lethal/problematic.', wildtype: 'ma/ma', combinations: ['Ma/Ma', 'Ma/ma', 'ma/ma'] },
   Ro:  { name: 'Roan',                description: 'Recessive. ro/ro = Roan (progressive white hairs).', combinations: ['Ro/Ro', 'Ro/ro', 'ro/ro'] },
   Sf:  { name: 'Snowflake',           description: 'Recessive. sf/sf = Snowflake, simply appended to whatever marking phenotype already exists.', combinations: ['Sf/Sf', 'Sf/sf', 'sf/sf'] },
   Wh:  { name: 'Whiteside',           description: 'Recessive. wh/wh = Whiteside (both white flanks).', combinations: ['Wh/Wh', 'Wh/wh', 'wh/wh'] },
-  Ws:  { name: 'Dominant White Spotting', description: 'Dominant. Ws/w = White Spot. Ws/Ws is lethal.', combinations: ['Ws/Ws', 'Ws/w', 'w/w'] },
+  Ws:  { name: 'Dominant White Spotting', description: 'Dominant. Ws/w = White Spot. Ws/Ws is lethal.', wildtype: 'w/w', combinations: ['Ws/Ws', 'Ws/w', 'w/w'] },
   // --- Coat genes ---
-  Re:  { name: 'Rex',                 description: 'Dominant. Re/re = Rex, Re/Re = Double Rex.', combinations: ['Re/Re', 'Re/re', 're/re'] },
-  Ve:  { name: 'Velveteen',           description: 'Dominant. Ve/ve = Velveteen, Ve/Ve = Double Velveteen. Official genetic code unknown.', combinations: ['Ve/Ve', 'Ve/ve', 've/ve'] },
-  Sm:  { name: 'Silvermane',          description: 'Dominant. Sm/sm = Silvermane, Sm/Sm = Extreme Silvermane. Sm/Sm is suspected lethal in utero.', combinations: ['Sm/Sm', 'Sm/sm', 'sm/sm'] },
-  Lu:  { name: 'Lux',                 description: 'Dominant. Lu/lu = Lux, Lu/Lu = Extreme Lux. Lu/Lu carries a very high risk of deformities.', combinations: ['Lu/Lu', 'Lu/lu', 'lu/lu'] },
-  Sy:  { name: 'Silky',               description: 'Dominant. Sy/sy = Silky, Sy/Sy = Double Silky (stronger expression). Longer, softer/silkier coat.', combinations: ['Sy/Sy', 'Sy/sy', 'sy/sy'] },
-  Sk:  { name: 'Silk',                description: 'Dominant. Sk/sk = Silk, Sk/Sk = Double Silk (distinct stronger expression). Fine, lustrous/satin-like coat.', combinations: ['Sk/Sk', 'Sk/sk', 'sk/sk'] },
+  Re:  { name: 'Rex',                 description: 'Dominant. Re/re = Rex, Re/Re = Double Rex.', wildtype: 're/re', combinations: ['Re/Re', 'Re/re', 're/re'] },
+  Ve:  { name: 'Velveteen',           description: 'Dominant. Ve/ve = Velveteen, Ve/Ve = Double Velveteen. Official genetic code unknown.', wildtype: 've/ve', combinations: ['Ve/Ve', 'Ve/ve', 've/ve'] },
+  Sm:  { name: 'Silvermane',          description: 'Dominant. Sm/sm = Silvermane, Sm/Sm = Extreme Silvermane. Sm/Sm is suspected lethal in utero.', wildtype: 'sm/sm', combinations: ['Sm/Sm', 'Sm/sm', 'sm/sm'] },
+  Lu:  { name: 'Lux',                 description: 'Dominant. Lu/lu = Lux, Lu/Lu = Extreme Lux. Lu/Lu carries a very high risk of deformities.', wildtype: 'lu/lu', combinations: ['Lu/Lu', 'Lu/lu', 'lu/lu'] },
+  Sy:  { name: 'Silky',               description: 'Dominant. Sy/sy = Silky, Sy/Sy = Double Silky (stronger expression). Longer, softer/silkier coat.', wildtype: 'sy/sy', combinations: ['Sy/Sy', 'Sy/sy', 'sy/sy'] },
+  Sk:  { name: 'Silk',                description: 'Dominant. Sk/sk = Silk, Sk/Sk = Double Silk (distinct stronger expression). Fine, lustrous/satin-like coat.', wildtype: 'sk/sk', combinations: ['Sk/Sk', 'Sk/sk', 'sk/sk'] },
   hr:  { name: 'Hairless',            description: 'Recessive. hr/hr = Hairless (Rhino, no coat).', combinations: ['Hr/Hr', 'Hr/hr', 'hr/hr'] },
   hrl: { name: 'Harley',              description: 'Recessive. hrl/hrl = Harley (patchy coat). Official genetic code unknown.', combinations: ['Hrl/Hrl', 'Hrl/hrl', 'hrl/hrl'] },
   sa:  { name: 'Satin',               description: 'Recessive. sa/sa = Satin (shiny coat).', combinations: ['Sa/Sa', 'Sa/sa', 'sa/sa'] },
@@ -1021,5 +1023,5 @@ export const RAT_GENE_LOCI = {
 
   // --- Body type ---
   dr:  { name: 'Dwarf',               description: 'Recessive. dr/dr = Dwarf (small body size).', combinations: ['Dr/Dr', 'Dr/dr', 'dr/dr'] },
-  Mx:  { name: 'Manx',                description: 'Dominant, tailless. Mx/mx = Manx. Mx/Mx is homozygous lethal.', combinations: ['Mx/Mx', 'Mx/mx', 'mx/mx'] },
-};
+  Mx:  { name: 'Manx',                description: 'Dominant, tailless. Mx/mx = Manx. Mx/Mx is homozygous lethal.', wildtype: 'mx/mx', combinations: ['Mx/Mx', 'Mx/mx', 'mx/mx'] },
+});

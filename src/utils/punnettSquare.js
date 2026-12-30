@@ -1,9 +1,15 @@
-const A_LOCUS_DOMINANCE_ORDER = ['Ay', 'Avy', 'Aw', 'A', 'at', 'a', 'ae'];
+import { getWildtypeCombination } from './geneLoci';
+
+// Loci whose alleles cannot be ordered by capital letter and alphabet alone.
+const DOMINANCE_ORDER = {
+    A: ['Ay', 'Avy', 'Aw', 'A', 'at', 'a', 'ae'],
+    c: ['C', 'chm', 'chh'],
+};
 
 const sortAlleles = (first, second, locus) => {
-    if (locus === 'A') {
-        const firstRank = A_LOCUS_DOMINANCE_ORDER.indexOf(first);
-        const secondRank = A_LOCUS_DOMINANCE_ORDER.indexOf(second);
+    if (DOMINANCE_ORDER[locus]) {
+        const firstRank = DOMINANCE_ORDER[locus].indexOf(first);
+        const secondRank = DOMINANCE_ORDER[locus].indexOf(second);
         if (firstRank !== -1 && secondRank !== -1) return firstRank - secondRank;
     }
     if (first[0] === first[0].toUpperCase() && second[0] === second[0].toLowerCase()) return -1;
@@ -38,11 +44,7 @@ export const createCombinedPunnettSquare = (sire, dam, loci, geneLoci, maxLoci =
             resolved[locus] = parent[locus];
             return resolved;
         }
-        const wildtype = (geneLoci[locus]?.combinations || []).find(combo => {
-            const alleles = getAlleles(combo);
-            return alleles.length === 2 && alleles[0] === alleles[1] && alleles[0][0] === alleles[0][0].toUpperCase();
-        });
-        resolved[locus] = wildtype || geneLoci[locus]?.combinations?.[0] || '';
+        resolved[locus] = getWildtypeCombination(geneLoci, locus);
         return resolved;
     }, {});
 

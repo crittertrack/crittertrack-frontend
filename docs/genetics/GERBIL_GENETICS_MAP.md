@@ -1,7 +1,7 @@
 # Gerbil (Meriones unguiculatus) Genetics - Research Notes
 
 > Status: RESEARCH COMPLETE. Gerbil coat color is controlled by ~7-10 well-documented
-> genes. Ready to build `src/data/gerbilPhenotypeRules.js`.
+> genes. Implemented in `src/data/gerbilPhenotypeRules.js` (without `uw` and `re`).
 >
 > Sources: American Gerbil Society (agsgerbils.org/gerbilpedia/items/genetics),
 > National Gerbil Society (gerbils.co.uk gerbil genetics), Shooting Star Gerbils.
@@ -54,6 +54,30 @@ All dominant: `A- C- D- E- G- P-`.
 
 `--` = any gene symbol at that location.
 
+## Additional combinations (AGS color table)
+
+Not in the NGS table. The AGS writes `uw[d]` where this map uses `g`.
+
+| Phenotype | Genotype |
+|-----------|----------|
+| Schimmel | -- C- D- e[f]e[f] G- P- |
+| Red Eyed Schimmel | -- C- D- e[f]e[f] G- pp |
+| Black Eyed White (Silver Schimmel) | -- C- D- e[f]e[f] gg P- |
+| Ruby Eyed White (Red-Eyed Silver Schimmel) | -- C- D- e[f]e[f] gg pp |
+| Polar Fox | A- C- D- ee gg P- |
+| Red Eyed Polar Fox | A- C- D- ee gg pp |
+| Red Eyed Silver Nutmeg | aa C- D- ee gg pp |
+| Topaz (Argente Fawn) | A- Cc[chm] D- E- G- pp |
+| Sapphire | aa Cc[chm] D- E- G- pp |
+| Colorpoint Agouti | A- c[chm]c[chm] D- E- G- P- |
+| (Light) Colorpoint Grey Agouti | A- c[chm]c[chm] (c[chm]c[h] = Light) D- E- gg P- |
+| (Light) Colorpoint Slate | aa c[chm]c[chm] (c[chm]c[h] = Light) D- E- gg P- |
+| (Light) Colorpoint Nutmeg | aa c[chm]c[chm] (c[chm]c[h] = Light) D- ee G- P- |
+| Colorpoint Silver Nutmeg | aa c[chm]c[chm] D- ee gg P- |
+| Black Eyed White | A- c[chm]- D- ee -- P-, or -- c[chm]- D- e[f]e[f] -- P- |
+| Pink Eyed White | -- c[chm]- -- -- -- pp |
+| Blue | aa C- dd E- G- P- |
+
 ## Carrier (recessive het) candidates
 
 | Locus | Het notation | Trait carried |
@@ -75,4 +99,5 @@ All dominant: `A- C- D- E- G- P-`.
 
 - https://www.agsgerbils.org/gerbilpedia/items/genetics
 - http://gerbils.co.uk/gerbil-show-standards/gerbil-genetics/
+- https://www.agsgerbils.org/gerbilpedia/items/colors
 - http://shootingstargerbils.com/genetics-A.html

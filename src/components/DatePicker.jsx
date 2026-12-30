@@ -1,10 +1,17 @@
 import React, { useMemo } from 'react';
-import ReactDatePicker from 'react-datepicker';
+import ReactDatePicker, { registerLocale } from 'react-datepicker';
+import { useTranslation } from 'react-i18next';
+import { nl, fr } from 'date-fns/locale';
+import { getDateLocale } from '../utils/dateLocale';
 import 'react-datepicker/dist/react-datepicker.css';
 import './DatePicker.css';
 
+// English is built in.
+registerLocale('nl', nl);
+registerLocale('fr', fr);
+
 /**
- * Custom DatePicker component that respects browser locale
+ * Custom DatePicker component that follows the app language
  * Wraps react-datepicker with consistent styling and locale-aware formatting
  */
 const DatePicker = ({ 
@@ -19,9 +26,12 @@ const DatePicker = ({
     required = false,
     ...props 
 }) => {
-    // Detect user's locale and appropriate date format
+    const { i18n } = useTranslation();
+    const language = (i18n?.language || 'en').slice(0, 2);
+
+    // Same day/month order as the dates shown elsewhere
     const { dateFormat, placeholderText } = useMemo(() => {
-        const locale = navigator.language || 'en-US';
+        const locale = getDateLocale();
         const testDate = new Date(2024, 0, 31); // Jan 31, 2024
         const formatted = new Intl.DateTimeFormat(locale, {
             year: 'numeric',
@@ -44,7 +54,8 @@ const DatePicker = ({
         }
         
         return { dateFormat: format, placeholderText: placeholder };
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [language]);
 
     // Parse date string safely without timezone issues
     // If value is YYYY-MM-DD, parse it as local date
@@ -93,6 +104,7 @@ const DatePicker = ({
             selected={dateValue}
             onChange={handleChange}
             dateFormat={dateFormat}
+            locale={language === 'en' ? undefined : language}
             placeholderText={placeholder || placeholderText}
             className={`date-picker-input ${className}`}
             disabled={disabled}

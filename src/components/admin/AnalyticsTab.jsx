@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
     BarChart3, TrendingUp, Users, AlertTriangle, Clock,
@@ -10,10 +11,12 @@ import {
     AreaChart, Area
 } from 'recharts';
 import themeColors from '../../utils/themeColors';
+import { useTranslation } from 'react-i18next';
 
 const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#f97316', '#00C49F', '#fbbf24', '#FF8042'];
 
 const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [dateRange, setDateRange] = useState('30d');
@@ -60,7 +63,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                 if (!res.ok) {
                     const errorData = await res.json().catch(() => ({}));
                     console.error(`Analytics ${name} endpoint failed:`, res.status, errorData);
-                    throw new Error(errorData.error || errorData.message || `${name} endpoint failed: HTTP ${res.status}`);
+                    throw new Error(errorData.error || errorData.message || t('adminUi.endpointFailedHttp', { p1: name, p2: res.status }));
                 }
             }
 
@@ -82,7 +85,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
             setResolutionTime(resolutionData);
         } catch (err) {
             console.error('Failed to fetch analytics:', err);
-            setError(err.message || 'Failed to load analytics data');
+            setError(err.message || t('adminUi.failedToLoadAnalyticsData'));
         } finally {
             setLoading(false);
         }
@@ -98,17 +101,17 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
         if (dateStr.includes('-') && dateStr.length === 7) {
             // Month format: 2024-01
             const [year, month] = dateStr.split('-');
-            return new Date(year, month - 1).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+            return new Date(year, month - 1).toLocaleDateString(getDateLocale(), { month: 'short', year: '2-digit' });
         }
         const date = new Date(dateStr);
-        return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
+        return date.toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric' });
     };
 
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
                 <Loader className="animate-spin mr-2" size={24} />
-                <span className="text-gray-600">Loading analytics...</span>
+                <span className="text-gray-600">{t('adminUi.loadingAnalytics')}</span>
             </div>
         );
     }
@@ -122,7 +125,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                     onClick={fetchAnalytics}
                     className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
                 >
-                    Retry
+                    {t('adminUi.retry')}
                 </button>
             </div>
         );
@@ -133,9 +136,9 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
             {/* Header with Date Range Selector */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h3 className="text-2xl font-bold text-gray-800">Analytics Dashboard</h3>
+                    <h3 className="text-2xl font-bold text-gray-800">{t('adminUi.analyticsDashboard')}</h3>
                     <p className="text-gray-500 text-sm mt-1">
-                        Moderation activity and platform insights
+                        {t('adminUi.moderationActivityAndPlatformInsights')}
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -150,14 +153,14 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                                         : 'text-gray-600 hover:text-gray-900'
                                 }`}
                             >
-                                {range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : range === '90d' ? '90 Days' : '1 Year'}
+                                {range === '7d' ? t('adminUi.7Days') : range === '30d' ? t('adminUi.30Days') : range === '90d' ? t('adminUi.90Days') : t('adminUi.1Year')}
                             </button>
                         ))}
                     </div>
                     <button
                         onClick={fetchAnalytics}
                         className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition"
-                        title="Refresh data"
+                        title={t('adminUi.refreshData')}
                     >
                         <RefreshCw size={20} />
                     </button>
@@ -168,43 +171,43 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
             {overview && (
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
                     <StatCard 
-                        label="Total Users" 
+                        label={t('adminUi.totalUsers')} 
                         value={overview.overview.totalUsers} 
                         icon={Users} 
                         color="blue" 
                     />
                     <StatCard 
-                        label="Total Animals" 
+                        label={t('adminUi.totalAnimals')} 
                         value={overview.overview.totalAnimals} 
                         icon={Shield} 
                         color="green" 
                     />
                     <StatCard 
-                        label="Total Reports" 
+                        label={t('adminUi.totalReports')} 
                         value={overview.overview.totalReports} 
                         icon={AlertTriangle} 
                         color="yellow" 
                     />
                     <StatCard 
-                        label="Pending" 
+                        label={t('adminUi.pending')} 
                         value={overview.overview.pendingReports} 
                         icon={Clock} 
                         color="orange" 
                     />
                     <StatCard 
-                        label="Active Warnings" 
+                        label={t('adminUi.activeWarnings')} 
                         value={overview.overview.activeWarnings} 
                         icon={AlertTriangle} 
                         color="amber" 
                     />
                     <StatCard 
-                        label="Suspended" 
+                        label={t('adminUi.suspended')} 
                         value={overview.overview.suspendedUsers} 
                         icon={UserMinus} 
                         color="red" 
                     />
                     <StatCard 
-                        label="Banned" 
+                        label={t('adminUi.banned')} 
                         value={overview.overview.bannedUsers} 
                         icon={UserX} 
                         color="darkred" 
@@ -217,24 +220,24 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                 <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-100">
                     <h4 className="text-sm font-medium text-gray-600 mb-3 flex items-center gap-2">
                         <Calendar size={16} />
-                        In the last {dateRange === '7d' ? '7 days' : dateRange === '30d' ? '30 days' : dateRange === '90d' ? '90 days' : 'year'}
+                        {t('adminUi.inTheLast', { p1: dateRange === '7d' ? t('adminUi.7Days2') : dateRange === '30d' ? t('adminUi.30Days2') : dateRange === '90d' ? t('adminUi.90Days2') : 'year' })}
                     </h4>
                     <div className="grid grid-cols-4 gap-4">
                         <div className="text-center">
                             <p className="text-2xl font-bold text-blue-600">{overview.rangeStats.newUsers}</p>
-                            <p className="text-xs text-gray-500">New Users</p>
+                            <p className="text-xs text-gray-500">{t('adminUi.newUsers')}</p>
                         </div>
                         <div className="text-center">
                             <p className="text-2xl font-bold text-green-600">{overview.rangeStats.newAnimals}</p>
-                            <p className="text-xs text-gray-500">New Animals</p>
+                            <p className="text-xs text-gray-500">{t('adminUi.newAnimals')}</p>
                         </div>
                         <div className="text-center">
                             <p className="text-2xl font-bold text-yellow-600">{overview.rangeStats.newReports}</p>
-                            <p className="text-xs text-gray-500">New Reports</p>
+                            <p className="text-xs text-gray-500">{t('adminUi.newReports')}</p>
                         </div>
                         <div className="text-center">
                             <p className="text-2xl font-bold text-green-600">{overview.rangeStats.resolvedReports}</p>
-                            <p className="text-xs text-gray-500">Resolved Reports</p>
+                            <p className="text-xs text-gray-500">{t('adminUi.resolvedReports')}</p>
                         </div>
                     </div>
                 </div>
@@ -247,7 +250,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                     <div className="bg-white rounded-xl border border-gray-200 p-6">
                         <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                             <TrendingUp size={20} className="text-blue-500" />
-                            Moderation Actions Over Time
+                            {t('adminUi.moderationActionsOverTime')}
                         </h4>
                         <ResponsiveContainer width="100%" height={300}>
                             <AreaChart data={moderationActions.chartData}>
@@ -296,19 +299,19 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                             <div className="mt-4 grid grid-cols-4 gap-2 text-center text-sm">
                                 <div className="bg-yellow-50 rounded-lg p-2">
                                     <p className="font-bold text-yellow-700">{moderationActions.totals.warnings}</p>
-                                    <p className="text-xs text-yellow-600">Warnings</p>
+                                    <p className="text-xs text-yellow-600">{t('adminUi.warnings')}</p>
                                 </div>
                                 <div className="bg-orange-50 rounded-lg p-2">
                                     <p className="font-bold text-orange-700">{moderationActions.totals.suspensions}</p>
-                                    <p className="text-xs text-orange-600">Suspensions</p>
+                                    <p className="text-xs text-orange-600">{t('adminUi.suspensions')}</p>
                                 </div>
                                 <div className="bg-red-50 rounded-lg p-2">
                                     <p className="font-bold text-red-700">{moderationActions.totals.bans}</p>
-                                    <p className="text-xs text-red-600">Bans</p>
+                                    <p className="text-xs text-red-600">{t('adminUi.bans')}</p>
                                 </div>
                                 <div className="bg-green-50 rounded-lg p-2">
                                     <p className="font-bold text-green-700">{moderationActions.totals.lifts}</p>
-                                    <p className="text-xs text-green-600">Lifted</p>
+                                    <p className="text-xs text-green-600">{t('adminUi.lifted')}</p>
                                 </div>
                             </div>
                         )}
@@ -320,7 +323,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                     <div className="bg-white rounded-xl border border-gray-200 p-6">
                         <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                             <PieChartIcon size={20} className="text-purple-500" />
-                            Reports by Type
+                            {t('adminUi.reportsByType')}
                         </h4>
                         <ResponsiveContainer width="100%" height={300}>
                             <PieChart>
@@ -342,7 +345,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                             </PieChart>
                         </ResponsiveContainer>
                         <p className="text-center text-sm text-gray-500 mt-2">
-                            Total: {reportsBreakdown.total} reports
+                            {t('adminUi.totalReports2', { count: reportsBreakdown.total })}
                         </p>
                     </div>
                 )}
@@ -352,7 +355,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                     <div className="bg-white rounded-xl border border-gray-200 p-6">
                         <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                             <BarChart3 size={20} className="text-green-500" />
-                            Reports by Status
+                            {t('adminUi.reportsByStatus')}
                         </h4>
                         <ResponsiveContainer width="100%" height={300}>
                             <BarChart data={reportsBreakdown.byStatus} layout="vertical">
@@ -382,7 +385,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                     <div className="bg-white rounded-xl border border-gray-200 p-6">
                         <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                             <Clock size={20} className="text-orange-500" />
-                            Report Activity by Hour (UTC)
+                            {t('adminUi.reportActivityByHourUtc')}
                         </h4>
                         <ResponsiveContainer width="100%" height={300}>
                             <BarChart data={activityHeatmap.byHour}>
@@ -399,11 +402,11 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                         </ResponsiveContainer>
                         {activityHeatmap.peakTimes && activityHeatmap.peakTimes.length > 0 && (
                             <div className="mt-4 bg-orange-50 rounded-lg p-3">
-                                <p className="text-sm font-medium text-orange-800">Peak Times:</p>
+                                <p className="text-sm font-medium text-orange-800">{t('adminUi.peakTimes')}</p>
                                 <div className="flex flex-wrap gap-2 mt-2">
                                     {activityHeatmap.peakTimes.slice(0, 3).map((peak, i) => (
                                         <span key={i} className="bg-orange-100 text-orange-700 px-2 py-1 rounded text-xs">
-                                            {peak.day} {peak.hour} ({peak.count} reports)
+                                            {t('adminUi.reports2', { count: peak.count, p1: peak.day, p2: peak.hour })}
                                         </span>
                                     ))}
                                 </div>
@@ -418,7 +421,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                 <div className="bg-white rounded-xl border border-gray-200 p-6">
                     <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <Calendar size={20} className="text-indigo-500" />
-                        Report Activity by Day of Week
+                        {t('adminUi.reportActivityByDayOfWeek')}
                     </h4>
                     <ResponsiveContainer width="100%" height={200}>
                         <BarChart data={activityHeatmap.byDayOfWeek}>
@@ -437,26 +440,26 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                 <div className="bg-white rounded-xl border border-gray-200 p-6">
                     <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <Activity size={20} className="text-teal-500" />
-                        Average Resolution Time (hours)
+                        {t('adminUi.averageResolutionTimeHours')}
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <ResolutionCard 
-                            title="Profile Reports" 
+                            title={t('adminUi.profileReports')} 
                             data={resolutionTime.resolutionTimes.profile}
                             color="purple"
                         />
                         <ResolutionCard 
-                            title="Animal Reports" 
+                            title={t('adminUi.animalReports')} 
                             data={resolutionTime.resolutionTimes.animal}
                             color="green"
                         />
                         <ResolutionCard 
-                            title="Message Reports" 
+                            title={t('adminUi.messageReports')} 
                             data={resolutionTime.resolutionTimes.message}
                             color="yellow"
                         />
                         <ResolutionCard 
-                            title="Overall" 
+                            title={t('adminUi.overall')} 
                             data={resolutionTime.resolutionTimes.overall}
                             color="blue"
                             highlighted
@@ -470,20 +473,20 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                 <div className="bg-white rounded-xl border border-gray-200 p-6">
                     <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <Users size={20} className="text-blue-500" />
-                        Moderator Activity
+                        {t('adminUi.moderatorActivity')}
                     </h4>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-gray-200">
-                                    <th className="text-left py-3 px-4 font-medium text-gray-600">Moderator</th>
-                                    <th className="text-center py-3 px-2 font-medium text-gray-600">Role</th>
-                                    <th className="text-center py-3 px-2 font-medium text-gray-600">Total</th>
-                                    <th className="text-center py-3 px-2 font-medium text-gray-600">Warnings</th>
-                                    <th className="text-center py-3 px-2 font-medium text-gray-600">Suspensions</th>
-                                    <th className="text-center py-3 px-2 font-medium text-gray-600">Bans</th>
-                                    <th className="text-center py-3 px-2 font-medium text-gray-600">Resolved</th>
-                                    <th className="text-right py-3 px-4 font-medium text-gray-600">Last Active</th>
+                                    <th className="text-left py-3 px-4 font-medium text-gray-600">{t('adminUi.moderator')}</th>
+                                    <th className="text-center py-3 px-2 font-medium text-gray-600">{t('adminUi.role2')}</th>
+                                    <th className="text-center py-3 px-2 font-medium text-gray-600">{t('adminUi.total')}</th>
+                                    <th className="text-center py-3 px-2 font-medium text-gray-600">{t('adminUi.warnings')}</th>
+                                    <th className="text-center py-3 px-2 font-medium text-gray-600">{t('adminUi.suspensions')}</th>
+                                    <th className="text-center py-3 px-2 font-medium text-gray-600">{t('adminUi.bans')}</th>
+                                    <th className="text-center py-3 px-2 font-medium text-gray-600">{t('adminUi.resolved')}</th>
+                                    <th className="text-right py-3 px-4 font-medium text-gray-600">{t('adminUi.lastActive')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -518,13 +521,13 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                                         </td>
                                         <td className="py-3 px-4 text-right text-gray-500 text-xs">
                                             {mod.lastActive 
-                                                ? new Date(mod.lastActive).toLocaleDateString('en-GB', {
+                                                ? new Date(mod.lastActive).toLocaleDateString(getDateLocale(), {
                                                     month: 'short',
                                                     day: 'numeric',
                                                     hour: '2-digit',
                                                     minute: '2-digit'
                                                 })
-                                                : 'Never'
+                                                : t('adminUi.never')
                                             }
                                         </td>
                                     </tr>
@@ -540,7 +543,7 @@ const AnalyticsTab = ({ API_BASE_URL, authToken }) => {
                 <div className="bg-white rounded-xl border border-gray-200 p-6">
                     <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <AlertTriangle size={20} className="text-red-500" />
-                        Common Report Reasons
+                        {t('adminUi.commonReportReasons')}
                     </h4>
                     <div className="flex flex-wrap gap-3">
                         {reportsBreakdown.byReason.map((reason, index) => (
@@ -592,6 +595,7 @@ const StatCard = ({ label, value, icon: Icon, color = 'blue' }) => {
 
 // Resolution Time Card Component
 const ResolutionCard = ({ title, data, color = 'blue', highlighted = false }) => {
+    const { t } = useTranslation();
     const colorClasses = {
         purple: 'border-purple-200 bg-purple-50',
         green: 'border-green-200 bg-green-50',
@@ -604,19 +608,19 @@ const ResolutionCard = ({ title, data, color = 'blue', highlighted = false }) =>
             <p className="text-sm font-medium text-gray-700 mb-2">{title}</p>
             <div className="space-y-1">
                 <div className="flex justify-between">
-                    <span className="text-xs text-gray-500">Average:</span>
+                    <span className="text-xs text-gray-500">{t('adminUi.average')}</span>
                     <span className="text-sm font-bold">{data?.avg || 0}h</span>
                 </div>
                 <div className="flex justify-between">
-                    <span className="text-xs text-gray-500">Min:</span>
+                    <span className="text-xs text-gray-500">{t('adminUi.min')}</span>
                     <span className="text-xs text-green-600">{data?.min || 0}h</span>
                 </div>
                 <div className="flex justify-between">
-                    <span className="text-xs text-gray-500">Max:</span>
+                    <span className="text-xs text-gray-500">{t('adminUi.max')}</span>
                     <span className="text-xs text-red-600">{data?.max || 0}h</span>
                 </div>
                 <div className="flex justify-between border-t pt-1 mt-1">
-                    <span className="text-xs text-gray-500">Resolved:</span>
+                    <span className="text-xs text-gray-500">{t('adminUi.resolved2')}</span>
                     <span className="text-xs font-medium">{data?.count || 0}</span>
                 </div>
             </div>

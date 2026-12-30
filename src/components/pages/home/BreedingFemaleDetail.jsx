@@ -426,14 +426,14 @@ export default function BreedingFemaleDetail({
     try {
       if (!token) {
         showModalMessage(
-          'Login failed. No authentication token was received.'
+          t('homePages.animalDetail.loginNoToken')
         );
         return;
       }
 
       if (typeof setAuthToken !== 'function') {
         showModalMessage(
-          'Authentication could not be updated. Please try again.'
+          t('homePages.animalDetail.loginNotUpdated')
         );
         return;
       }
@@ -451,7 +451,7 @@ export default function BreedingFemaleDetail({
       console.error('[BreedingMaleDetail] Login error:', error);
 
       showModalMessage(
-        'Something went wrong while opening the breeding form.'
+        t('homePages.animalDetail.openFormError')
       );
     }
   };

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
+import { isLethalLabel, translateGeneText } from '../i18n/geneText';
 import { MOUSE_PHENOTYPE_EXAMPLES } from '../data/mousePhenotypeExamples';
 import { X, Book, User, Search } from 'lucide-react';
 import InfoButton from './shared/InfoButton';
@@ -15,6 +16,7 @@ import { matchMastomysPhenotype, getMastomysCarriers, MASTOMYS_GENE_LOCI, MASTOM
 import { matchBallPythonPhenotype, getBallPythonCarriers, BALL_PYTHON_GENE_LOCI, getBallPythonComboLabel, getBallPythonDisplayPhenotype, BALL_PYTHON_POSSIBLE_HET_LOCI } from '../data/ballPythonPhenotypeRules';
 import PunnettSquare from './PunnettSquare';
 import { combineAlleles, createCombinedPunnettSquare } from '../utils/punnettSquare';
+import { getWildtypeCombination } from '../utils/geneLoci';
 
 // Define all gene loci with their possible allele combinations
 const GENE_LOCI = {
@@ -297,9 +299,9 @@ const calculatePhenotypeDynamic = (genotype, geneLociData) => {
     if (info.carrier) carriers.push(info.carrier);
   }
 
-  const displayPhenotype = phenotypeParts.length > 0 ? phenotypeParts.join(' ') : t('genetics.standard');
+  const displayPhenotype = phenotypeParts.length > 0 ? phenotypeParts.join(' ') : i18n.t('genetics.standard');
   return {
-    phenotype: isLethal ? t('genetics.lethalDoubleDominant', { phenotype: displayPhenotype }) : displayPhenotype,
+    phenotype: isLethal ? i18n.t('genetics.lethalDoubleDominant', { phenotype: displayPhenotype }) : displayPhenotype,
     carriers,
     hidden: [],
     notes: []
@@ -2268,6 +2270,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
   };
 
   // Animal selection functions
+  // Mastomys are saved under the species name 'Natal Rats'.
+  const isSelectedSpecies = (animal) => animal.species === selectedSpecies ||
+    (selectedSpecies === 'Mastomys' && animal.species === 'Natal Rats');
+
   const openAnimalSelector = (parentNumber) => {
     setSelectingForParent(parentNumber);
     setAnimalSearch('');
@@ -2315,17 +2321,9 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
   };
 
   // A parent left this locus blank while the other parent selected it  fall back to the locus's
-  // wildtype (homozygous dominant) combo rather than an empty string, e.g. treating an unselected
-  // 'B' as 'B/B' so the cross math has real alleles to work with.
-  const resolveLocusValue = (value, locus) => {
-    if (value) return value;
-    const combos = geneLoci[locus]?.combinations || [];
-    const wildtype = combos.find(c => {
-      const [a, b] = c.split('/');
-      return a === b && a[0] === a[0].toUpperCase();
-    });
-    return wildtype || combos[0] || '';
-  };
+  // wildtype combo rather than an empty string, e.g. treating an unselected 'B' as 'B/B' (or a
+  // dominant mutation's 'W' as 'w/w') so the cross math has real alleles to work with.
+  const resolveLocusValue = (value, locus) => value || getWildtypeCombination(geneLoci, locus);
 
   // Function to apply defaults to genotype
   const applyDefaults = (genotype) => {
@@ -2608,6 +2606,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
       phenotype: data.phenotype,
       carriers: data.carriers,
       notes: data.notes,
+      alternates: data.alternates,
       genotypes: data.genotypes,
       percentage: ((data.count / totalCount) * 100).toFixed(2)
     })).sort((a, b) => b.percentage - a.percentage);
@@ -2898,10 +2897,10 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                   <div className="flex-1">
                     <h3 className="font-semibold text-gray-800 mb-2">{example.name}</h3>
                     {example.note && (
-                      <p className="text-xs text-gray-500 italic mb-2">{example.note}</p>
+                      <p className="text-xs text-gray-500 italic mb-2">{translateGeneText(example.note)}</p>
                     )}
                     {example.description ? (
-                      <p className="text-xs text-gray-600">{example.description}</p>
+                      <p className="text-xs text-gray-600">{translateGeneText(example.description)}</p>
                     ) : example.genotypes ? (
                     <div className="space-y-2">
                       {example.genotypes.map((genotype, gIdx) => (
@@ -3070,7 +3069,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
           {possibleHetLoci.length > 0 && (
             <div className="mt-2 p-2 bg-white dark:bg-dark-card-bg rounded-lg border border-blue-300 dark:border-blue-700/60">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster', 'Roborovski Dwarf Hamster', 'Chinese Dwarf Hamster', 'Gerbil', 'Mastomys'].includes(selectedSpecies) ? 'Possible Carried Genes' : 'Possible Hets'}</span>
+                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster', 'Roborovski Dwarf Hamster', 'Chinese Dwarf Hamster', 'Gerbil', 'Mastomys'].includes(selectedSpecies) ? t('audit.genetics.possibleCarried') : t('audit.genetics.possibleHets')}</span>
                 <button
                   type="button"
                   onClick={() => addPossibleHet(setParent1PossibleHets, possibleHetLoci)}
@@ -3118,7 +3117,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             </div>
           )}
           <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-white dark:bg-dark-card-bg rounded-lg border-2 border-blue-500 dark:border-blue-700/60">
-            <p className={`text-base sm:text-lg font-semibold ${parent1Result.phenotype.includes('LETHAL') ? 'text-red-600' : 'text-blue-800 dark:text-blue-300'} mb-1 sm:mb-2`}>
+            <p className={`text-base sm:text-lg font-semibold ${isLethalLabel(parent1Result.phenotype) ? 'text-red-600' : 'text-blue-800 dark:text-blue-300'} mb-1 sm:mb-2`}>
               <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('genetics.phenotype')} </span>
               {parent1Result.phenotype}
             </p>
@@ -3129,7 +3128,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             )}
             {parent1Result.notes && parent1Result.notes.length > 0 && (
               <p className="text-xs sm:text-sm text-blue-700 dark:text-blue-400 italic mb-1 sm:mb-2">
-                Note: {parent1Result.notes.join('; ')}
+                {t('audit.genetics.note')} {parent1Result.notes.map(translateGeneText).join('; ')}
               </p>
             )}
             <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary">
@@ -3142,7 +3141,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             {parent1Result.carriers && parent1Result.carriers.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary mt-1">
                 <span className="font-medium">{t('genetics.carried')} </span>
-                {parent1Result.carriers.join(', ')}
+                {parent1Result.carriers.map(translateGeneText).join(', ')}
               </p>
             )}
             {parent1Result.hidden && parent1Result.hidden.length > 0 && (
@@ -3196,7 +3195,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
           {possibleHetLoci.length > 0 && (
             <div className="mt-2 p-2 bg-white dark:bg-dark-card-bg rounded-lg border border-pink-300 dark:border-pink-700/60">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster', 'Roborovski Dwarf Hamster', 'Chinese Dwarf Hamster', 'Gerbil', 'Mastomys'].includes(selectedSpecies) ? 'Possible Carried Genes' : 'Possible Hets'}</span>
+                <span className="text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{['Fancy Mouse', 'Fancy Rat', 'Syrian Hamster', 'Campbells Dwarf Hamster', 'Russian Dwarf Hamster', 'Roborovski Dwarf Hamster', 'Chinese Dwarf Hamster', 'Gerbil', 'Mastomys'].includes(selectedSpecies) ? t('audit.genetics.possibleCarried') : t('audit.genetics.possibleHets')}</span>
                 <button
                   type="button"
                   onClick={() => addPossibleHet(setParent2PossibleHets, possibleHetLoci)}
@@ -3244,7 +3243,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             </div>
           )}
           <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-white dark:bg-dark-card-bg rounded-lg border-2 border-pink-500 dark:border-pink-700/60">
-            <p className={`text-base sm:text-lg font-semibold ${parent2Result.phenotype.includes('LETHAL') ? 'text-red-600' : 'text-pink-800 dark:text-pink-300'} mb-1 sm:mb-2`}>
+            <p className={`text-base sm:text-lg font-semibold ${isLethalLabel(parent2Result.phenotype) ? 'text-red-600' : 'text-pink-800 dark:text-pink-300'} mb-1 sm:mb-2`}>
               <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{t('genetics.phenotype')} </span>
               {parent2Result.phenotype}
             </p>
@@ -3255,7 +3254,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             )}
             {parent2Result.notes && parent2Result.notes.length > 0 && (
               <p className="text-xs sm:text-sm text-blue-700 dark:text-blue-400 italic mb-1 sm:mb-2">
-                Note: {parent2Result.notes.join('; ')}
+                {t('audit.genetics.note')} {parent2Result.notes.map(translateGeneText).join('; ')}
               </p>
             )}
             <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary">
@@ -3268,7 +3267,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
             {parent2Result.carriers && parent2Result.carriers.length > 0 && (
               <p className="text-xs sm:text-sm text-gray-700 dark:text-dark-text-secondary mt-1">
                 <span className="font-medium">{t('genetics.carried')} </span>
-                {parent2Result.carriers.join(', ')}
+                {parent2Result.carriers.map(translateGeneText).join(', ')}
               </p>
             )}
             {parent2Result.hidden && parent2Result.hidden.length > 0 && (
@@ -3348,7 +3347,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     ? [result.phenotype, ...((result.carriers || []).map(c => `Het. ${c}`))].filter(Boolean).join(' ')
                     : result.phenotype ||
                       (result.carriers && result.carriers.length > 0
-                        ? result.carriers.map(c => `${c} Carrier`).join(', ')
+                        ? result.carriers.map(c => t('audit.genetics.carrierOf', { name: translateGeneText(c) })).join(', ')
                         : '');
                   
                   return (
@@ -3356,7 +3355,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className={`text-lg font-semibold ${displayPhenotype.includes('LETHAL') ? 'text-red-600' : 'text-gray-800 dark:text-dark-text'}`}>
+                          <p className={`text-lg font-semibold ${isLethalLabel(displayPhenotype) ? 'text-red-600' : 'text-gray-800 dark:text-dark-text'}`}>
                             <span className="text-sm font-medium text-gray-600 dark:text-dark-text-secondary">{t('genetics.phenotype')} </span>
                             {displayPhenotype}
                           </p>
@@ -3371,7 +3370,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                         )}
                         {result.notes && result.notes.length > 0 && (
                           <p className="text-sm text-blue-700 dark:text-blue-400 italic mt-1">
-                            Note: {result.notes.join('; ')}
+                            {t('audit.genetics.note')} {result.notes.map(translateGeneText).join('; ')}
                           </p>
                         )}
                       </div>
@@ -3452,8 +3451,8 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="text-xl font-semibold text-gray-800">
                     {feedbackGenotype?.phenotype.includes('Unknown') 
-                      ? '⚠ Report Unknown Phenotype' 
-                      : '📝 Report Phenotype Feedback'}
+                      ? t('audit.genetics.reportUnknown') 
+                      : t('audit.genetics.reportFeedback')}
                   </h3>
                   <button
                     onClick={closeFeedbackModal}
@@ -3483,13 +3482,13 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     {feedbackGenotype?.phenotype.includes('Unknown')
-                      ? 'What should this phenotype be called?'
-                      : 'What is incorrect about this phenotype?'}
+                      ? t('audit.genetics.whatName')
+                      : t('audit.genetics.whatWrong')}
                   </label>
                   <p className="text-xs text-gray-500 mb-2 italic">
                     {feedbackGenotype?.phenotype.includes('Unknown')
-                      ? 'Example: "This should be Black Self" or "This genotype produces Agouti"'
-                      : 'Example: "Should be Champagne not Beige" or "Missing carrier notation"'}
+                      ? t('audit.genetics.exampleName')
+                      : t('audit.genetics.exampleWrong')}
                   </p>
                   <textarea
                     value={feedbackMessage}
@@ -3559,7 +3558,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                       if (selectingForParent === 'parent2' && !damGenders.includes(animal.gender)) return false;
                       
                       // Filter by selected species
-                      if (animal.species !== selectedSpecies) return false;
+                      if (!isSelectedSpecies(animal)) return false;
                       
                       // Filter by search
                       if (animalSearch) {
@@ -3628,7 +3627,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                   
                   {myAnimals.filter(a => 
                     (selectingForParent === 'parent1' ? a.gender === 'Male' : a.gender === 'Female') &&
-                    a.species === selectedSpecies
+                    isSelectedSpecies(a)
                   ).length === 0 && (
                     <div className="text-center py-8 text-gray-500 dark:text-dark-text-muted">
                       <p>{t('genetics.noSpeciesFoundInCollection', { gender: selectingForParent === 'parent1' ? 'male' : 'female', species: selectedSpecies })}</p>

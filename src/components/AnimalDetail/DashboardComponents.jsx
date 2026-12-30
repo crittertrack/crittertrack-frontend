@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../utils/dateFormatter';
+import { valueLabel } from '../../utils/valueLabel';
 
 export const InfoCard = ({ title, icon, children, className = '', contentClassName = '' }) => (
     <div className={`bg-white dark:bg-dark-card-bg rounded-lg border border-gray-200 dark:border-dark-border shadow-sm flex flex-col h-full ${className}`}>
@@ -21,7 +22,7 @@ export const InfoItem = ({ label, value, children, compact = false }) => {
     return (
         <div>
             <dt className={`${compact ? 'text-[9px] sm:text-xs' : 'text-xs'} font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary`}>{label}</dt>
-            <dd className={`${compact ? 'text-[11px] sm:text-xs' : 'text-xs'} font-medium text-gray-900 dark:text-dark-text`}>{children || value || <span className="text-gray-500 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}</dd>
+            <dd className={`${compact ? 'text-[11px] sm:text-xs' : 'text-xs'} font-medium text-gray-900 dark:text-dark-text`}>{children || valueLabel(value) || <span className="text-gray-500 dark:text-dark-text-muted">{t('animalDetail.notAvailable')}</span>}</dd>
         </div>
     );
 };

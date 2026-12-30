@@ -524,7 +524,7 @@ export const OffspringSection = ({ animalId, API_BASE_URL, authToken = null, onV
                                     {litter.numberBorn && (
                                         <>
                                             <span></span>
-                                            <span>{litter.numberBorn} born</span>
+                                            <span>{litter.numberBorn} {t('audit.animalDetail.born')}</span>
                                         </>
                                     )}
                                 </div>

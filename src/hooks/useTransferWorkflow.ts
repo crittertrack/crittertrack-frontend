@@ -1,5 +1,6 @@
 ﻿import { useState, useCallback, useEffect, useRef } from 'react';
 import axios from 'axios';
+import i18n from '../i18n';
 import apiClient from '../utils/apiClient';
 import { withRetry } from '../utils/errorHandler';
 
@@ -123,9 +124,9 @@ export function useTransferWorkflow(
                 ? error.response?.data?.message || error.message
                 : error instanceof Error
                     ? error.message
-                    : 'Could not search for users. Please try again.';
+                    : i18n.t('workflow.transfer.searchFailed');
 
-            showModalMessage('Search Failed', message);
+            showModalMessage(i18n.t('workflow.transfer.searchFailedTitle'), message);
             setTransferUserResults([]);
         } finally {
             if (abortControllerRef.current === controller) {
@@ -165,7 +166,7 @@ export function useTransferWorkflow(
 
     const handleSubmitTransfer = useCallback(async (transferData: TransferData) => {
         if (!transferData.animal || !transferData.recipient) {
-            showModalMessage('Missing Information', 'Please select an animal and recipient.');
+            showModalMessage(i18n.t('workflow.transfer.missingTitle'), i18n.t('workflow.transfer.selectAnimalAndRecipient'));
             return;
         }
 
@@ -173,7 +174,7 @@ export function useTransferWorkflow(
             transferData.recipient.userId_backend || transferData.recipient.id_public;
 
         if (!recipientId) {
-            showModalMessage('Missing Information', 'The selected recipient has no valid user ID.');
+            showModalMessage(i18n.t('workflow.transfer.missingTitle'), i18n.t('workflow.transfer.recipientNoId'));
             return;
         }
 
@@ -182,7 +183,7 @@ export function useTransferWorkflow(
             : 0;
 
         if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
-            showModalMessage('Invalid Price', 'Please enter a valid, non-negative price.');
+            showModalMessage(i18n.t('workflow.transfer.invalidPriceTitle'), i18n.t('workflow.transfer.invalidPrice'));
             return;
         }
 
@@ -203,10 +204,10 @@ export function useTransferWorkflow(
             console.log('[TRANSFER] Transfer successful:', response.data);
 
             const messageText = parsedPrice > 0
-                ? 'Sale request sent. The recipient must accept before ownership changes.'
-                : 'Transfer request sent. The recipient has been notified and must accept before ownership changes.';
+                ? i18n.t('workflow.transfer.saleSent')
+                : i18n.t('workflow.transfer.transferSent');
 
-            showModalMessage('Request Sent', messageText);
+            showModalMessage(i18n.t('workflow.transfer.sentTitle'), messageText);
             handleCloseTransferWorkflow();
 
             window.dispatchEvent(new CustomEvent('animal-transferred', {
@@ -221,16 +222,16 @@ export function useTransferWorkflow(
         } catch (error: unknown) {
             console.error('[TRANSFER] Transfer failed:', error);
 
-            let errorMessage = 'Transfer failed. Please try again.';
+            let errorMessage = i18n.t('workflow.transfer.failed');
             if (axios.isAxiosError(error) && error.response) {
                 errorMessage = error.response.status === 409
-                    ? 'This animal already has a pending transfer request.'
+                    ? i18n.t('workflow.transfer.alreadyPending')
                     : error.response.data?.message || errorMessage;
             } else if (error instanceof Error) {
                 errorMessage = error.message;
             }
 
-            showModalMessage('Transfer Failed', errorMessage);
+            showModalMessage(i18n.t('workflow.transfer.failedTitle'), errorMessage);
             throw error;
         }
     }, [showModalMessage, handleCloseTransferWorkflow]);
@@ -239,107 +240,107 @@ export function useTransferWorkflow(
     const handleWithdrawTransfer = useCallback(async (transferId: string) => {
         if (!transferId) return;
 
-        if (!window.confirm('Are you sure you want to withdraw this transfer request?')) {
+        if (!window.confirm(i18n.t('workflow.transfer.confirmWithdraw'))) {
             return;
         }
 
         try {
             await apiClient.post(`/transfers/${transferId}/withdraw`, {});
-            showModalMessage('Success', 'Transfer request has been withdrawn.');
+            showModalMessage(i18n.t('workflow.transfer.success'), i18n.t('workflow.transfer.withdrawn'));
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error: unknown) {
             console.error('Failed to withdraw transfer:', error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : error instanceof Error ? error.message : 'An unexpected error occurred.';
-            showModalMessage('Error', `Failed to withdraw transfer: ${message}`);
+                : error instanceof Error ? error.message : i18n.t('workflow.transfer.unexpected');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.withdrawFailed', { message }));
         }
     }, [showModalMessage]);
 
     const handleAcceptTransfer = useCallback(async (transferId: string) => {
         if (!transferId) return;
 
-        if (!window.confirm('Accept this transfer and take ownership of this animal?')) {
+        if (!window.confirm(i18n.t('workflow.transfer.confirmAccept'))) {
             return;
         }
 
         try {
             await apiClient.post(`/transfers/${transferId}/accept`, {});
-            showModalMessage('Success', 'Transfer accepted. You are now the owner of this animal.');
+            showModalMessage(i18n.t('workflow.transfer.success'), i18n.t('workflow.transfer.accepted'));
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error: unknown) {
             console.error('Failed to accept transfer:', error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : error instanceof Error ? error.message : 'An unexpected error occurred.';
-            showModalMessage('Error', `Failed to accept transfer: ${message}`);
+                : error instanceof Error ? error.message : i18n.t('workflow.transfer.unexpected');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.acceptFailed', { message }));
         }
     }, [showModalMessage]);
 
     const handleRejectTransfer = useCallback(async (transferId: string) => {
         if (!transferId) return;
 
-        if (!window.confirm('Decline this transfer request?')) {
+        if (!window.confirm(i18n.t('workflow.transfer.confirmDecline'))) {
             return;
         }
 
         try {
             await apiClient.post(`/transfers/${transferId}/decline`, {});
-            showModalMessage('Success', 'Transfer request declined.');
+            showModalMessage(i18n.t('workflow.transfer.success'), i18n.t('workflow.transfer.declined'));
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error: unknown) {
             console.error('Failed to decline transfer:', error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : error instanceof Error ? error.message : 'An unexpected error occurred.';
-            showModalMessage('Error', `Failed to decline transfer: ${message}`);
+                : error instanceof Error ? error.message : i18n.t('workflow.transfer.unexpected');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.declineFailed', { message }));
         }
     }, [showModalMessage]);
 
     const handleBulkTransferWithdraw = useCallback(async (batchId: string) => {
         if (!batchId) {
-            showModalMessage('Error', 'Batch ID is required.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.batchRequired'));
             return;
         }
 
         try {
             await apiClient.post('/transfers/bulk/withdraw', { batchId });
-            showModalMessage('Success', 'Bulk transfer withdrawn successfully.');
+            showModalMessage(i18n.t('workflow.transfer.success'), i18n.t('workflow.transfer.bulkWithdrawn'));
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error: unknown) {
             console.error('Failed to withdraw bulk transfer:', error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : error instanceof Error ? error.message : 'An unexpected error occurred.';
-            showModalMessage('Error', `Failed to withdraw bulk transfer: ${message}`);
+                : error instanceof Error ? error.message : i18n.t('workflow.transfer.unexpected');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.bulkWithdrawFailed', { message }));
         }
     }, [showModalMessage]);
 
     // Handle bulk transfer submission
     const handleSubmitBulkTransfer = useCallback(async () => {
         if (!Array.isArray(transferAnimals) || transferAnimals.length === 0) {
-            showModalMessage('Error', 'Please select at least one animal to transfer.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.selectAnimals'));
             return;
         }
         if (!transferSelectedUser) {
-            showModalMessage('Error', 'Please select a recipient.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.selectRecipient'));
             return;
         }
         const recipientId = transferSelectedUser.userId_backend || transferSelectedUser.id_public;
         if (!recipientId) {
-            showModalMessage('Error', 'The selected recipient has no valid user ID.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.recipientNoId'));
             return;
         }
 
         const animalIds = transferAnimals.map((animal) => animal.id_public);
         if (animalIds.some((id) => !id) || new Set(animalIds).size !== animalIds.length) {
-            showModalMessage('Error', 'The selected animals contain invalid or duplicate IDs.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.invalidIds'));
             return;
         }
 
         const parsedPrice = transferPrice.trim() === '' ? 0 : Number(transferPrice);
         if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
-            showModalMessage('Invalid Price', 'Please enter a valid, non-negative price.');
+            showModalMessage(i18n.t('workflow.transfer.invalidPriceTitle'), i18n.t('workflow.transfer.invalidPrice'));
             return;
         }
 
@@ -353,18 +354,18 @@ export function useTransferWorkflow(
             });
 
             if (!Array.isArray(data?.transfers) || data.transfers.length !== animalIds.length) {
-                throw new Error('The server did not confirm every transfer in the batch.');
+                throw new Error(i18n.t('workflow.transfer.notAllConfirmed'));
             }
 
-            showModalMessage('Success', `Bulk transfer requested for ${data.transfers.length} animal(s).`);
+            showModalMessage(i18n.t('workflow.transfer.success'), i18n.t('workflow.transfer.bulkRequested', { count: data.transfers.length }));
             handleCloseTransferWorkflow();
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error: unknown) {
             console.error('Failed to create bulk transfer:', error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : error instanceof Error ? error.message : 'An unexpected error occurred.';
-            showModalMessage('Error', `Failed to create bulk transfer: ${message}`);
+                : error instanceof Error ? error.message : i18n.t('workflow.transfer.unexpected');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.bulkFailed', { message }));
         }
     }, [transferAnimals, transferSelectedUser, transferPrice, transferNotes, showModalMessage, handleCloseTransferWorkflow]);
 
@@ -372,13 +373,13 @@ export function useTransferWorkflow(
 
     const handleOpenBulkTransferWithAnimals = useCallback((animals: Animal[]) => {
         if (!Array.isArray(animals) || animals.length === 0) {
-            showModalMessage('Error', 'Select at least one animal to transfer.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.selectAnimals'));
             return;
         }
 
         const validAnimals = animals.filter((animal) => animal?.id_public);
         if (!validAnimals.length) {
-            showModalMessage('Error', 'The selected animals do not have valid IDs.');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.noValidIds'));
             return;
         }
 
@@ -403,7 +404,7 @@ export function useTransferWorkflow(
         if (!id || returningAnimal) return;
 
         if (!window.confirm(
-            'Return this animal to the original breeder? This will transfer ownership back.',
+            i18n.t('workflow.transfer.confirmReturn'),
         )) {
             return;
         }
@@ -411,14 +412,14 @@ export function useTransferWorkflow(
         setReturningAnimal(true);
         try {
             await apiClient.post('/transfers/return', { animalId_public: id });
-            showModalMessage('Success', 'Return request sent to the original breeder.');
+            showModalMessage(i18n.t('workflow.transfer.success'), i18n.t('workflow.transfer.returnSent'));
             window.dispatchEvent(new Event('animals-changed'));
         } catch (error: unknown) {
             console.error('Failed to return animal:', error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : error instanceof Error ? error.message : 'An unexpected error occurred.';
-            showModalMessage('Error', `Failed to return animal: ${message}`);
+                : error instanceof Error ? error.message : i18n.t('workflow.transfer.unexpected');
+            showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.returnFailed', { message }));
         } finally {
             setReturningAnimal(false);
         }

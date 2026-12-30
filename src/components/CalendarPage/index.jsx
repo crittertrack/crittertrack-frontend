@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import apiClient from '../../utils/apiClient';
 import {
@@ -14,8 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const CalendarPage = ({ authToken, API_BASE_URL }) => {
-    const { t, i18n } = useTranslation();
-    const lang = i18n.resolvedLanguage || i18n.language || 'en';
+    const { t } = useTranslation();
     const [calendarMonth, setCalendarMonth] = useState(() => { const d = new Date(); d.setDate(1); return d; });
     const [calendarTooltip, setCalendarTooltip] = useState(null);
     const [calendarQuery, setCalendarQuery] = useState('');
@@ -90,7 +90,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
 
     const localeFirstDay = (() => {
         try {
-            const loc = new Intl.Locale(navigator.language || 'en-US');
+            const loc = new Intl.Locale(getDateLocale());
             const fw = loc.weekInfo?.firstDay ?? (loc.getWeekInfo?.()?.firstDay ?? 7);
             return fw % 7;
         } catch(e) { return 0; }
@@ -115,7 +115,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
 
     const fmtD = (v) => {
         if (!v) return null;
-        try { const d = new Date(v); if (isNaN(d)) return null; return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); } catch(e) { return null; }
+        try { const d = new Date(v); if (isNaN(d)) return null; return d.toLocaleDateString(getDateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch(e) { return null; }
     };
     const getAnimalDisplayName = (a) => [a.prefix, a.name, a.suffix].filter(Boolean).join(' ') || a.id_public || t('calendar.unknown');
     const getParentDisplayName = (parentObj, parentIdPublic) => {
@@ -468,11 +468,11 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             return (order[a.type] ?? 99) - (order[b.type] ?? 99);
         });
 
-    const monthNames = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(lang, { month: 'long' }));
+    const monthNames = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(getDateLocale(), { month: 'long' }));
     // 2000-01-02 was a Sunday, so index 0 = Sunday. Weekend columns are tracked by weekday number, not by name.
     const allDayIdx = [0, 1, 2, 3, 4, 5, 6];
     const dayOrder = [...allDayIdx.slice(localeFirstDay), ...allDayIdx.slice(0, localeFirstDay)];
-    const dayNames = dayOrder.map(i => new Date(2000, 0, 2 + i).toLocaleString(lang, { weekday: 'short' }));
+    const dayNames = dayOrder.map(i => new Date(2000, 0, 2 + i).toLocaleString(getDateLocale(), { weekday: 'short' }));
     const isWeekendCol = dayOrder.map(i => i === 0 || i === 6);
     const rawFirstDay = new Date(year, month, 1).getDay();
     const firstDayOffset = (rawFirstDay - localeFirstDay + 7) % 7;

@@ -306,7 +306,7 @@ export default function AdoptionPolicies() {
                         aria-expanded={isOpen}
                         className="mt-4 inline-flex items-center justify-between text-sm font-semibold text-primary hover:underline"
                       >
-                        <span>{isOpen ? 'Show less' : 'Read more'}</span>
+                        <span>{isOpen ? t('homePages.adoptionProcess.showLess') : t('homePages.adoptionProcess.readMore')}</span>
                         <span aria-hidden="true">{isOpen ? '↑' : '↓'}</span>
                       </button>
                   </div>

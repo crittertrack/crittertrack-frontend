@@ -1,4 +1,6 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { formatAgeParts } from '../../utils/ageLabel';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
@@ -21,6 +23,7 @@ import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalD
 import { getSalePlacementTypeLabel } from '../../utils/placementUtils';
 import ReportButton from '../ReportButton';
 import InfoButton from '../shared/InfoButton';
+import { valueLabel } from '../../utils/valueLabel';
 
 const STATUS_OPTIONS = ['Pet', 'Growout', 'Breeder', 'Available', 'Booked', 'Retired', 'Deceased', 'Culled', 'Rehomed', 'Unknown'];
 const GENDER_OPTIONS = ['Male', 'Female', 'Intersex', 'Mixed', 'Unknown'];
@@ -103,9 +106,7 @@ const litterAge = (birthDate) => {
         years--;
         months += 12;
     }
-    if (years > 0) return `${years}y ${months}m ${days}d`;
-    if (months > 0) return `${months}m ${days}d`;
-    return `${days}d`;
+    return formatAgeParts({ years, months, days });
 };
 
 // Formats a date/ISO string as a relative time phrase (e.g. "2 hours ago")
@@ -161,7 +162,7 @@ const QRModal = ({ url, title, onClose }) => {
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60" onClick={onClose}>
             <div className="bg-white dark:bg-dark-card-bg rounded-2xl shadow-2xl p-6 flex flex-col items-center gap-4 w-72" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center justify-between w-full">
-                    <h3 className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate pr-2">{title || 'Share'}</h3>
+                    <h3 className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate pr-2">{title || t('animalDetail.share')}</h3>
                     <button onClick={onClose} className="text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text"><X size={18} /></button>
                 </div>
                 <div className="p-3 bg-white border border-gray-200 rounded-xl">
@@ -204,7 +205,7 @@ const RatingStarRow = ({ score, interactive, onSelect }) => (
                 type="button"
                 onClick={() => interactive && onSelect && onSelect(n)}
                 className={`text-2xl leading-none transition ${interactive ? 'hover:scale-110 cursor-pointer' : 'cursor-default'} ${n <= score ? 'text-amber-400' : 'text-gray-200 dark:text-dark-border'}`}
-                aria-label={`${n} star`}
+                aria-label={i18n.t('audit.publicProfile.star', { count: n })}
                 disabled={!interactive}
             ><Star size={20} className="inline-block align-middle fill-current" /></button>
         ))}
@@ -335,7 +336,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
             });
         } catch (err) {
             console.error('Failed to submit rating', err);
-            setRatingError(err.response?.data?.message || 'Failed to submit rating. Please try again.');
+            setRatingError(err.response?.data?.message || t('audit.publicProfile.ratingFailed'));
         } finally {
             setSubmittingRating(false);
         }
@@ -359,7 +360,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
             });
         } catch (err) {
             console.error('Failed to delete rating', err);
-            setRatingError(err.response?.data?.message || 'Failed to remove rating. Please try again.');
+            setRatingError(err.response?.data?.message || t('audit.publicProfile.ratingRemoveFailed'));
         } finally {
             setSubmittingRating(false);
         }
@@ -517,8 +518,8 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
     }, [profile?.id_public, API_BASE_URL, authToken, currentUserIdPublic]);
 
     const memberSince = (freshProfile?.createdAt || profile.createdAt)
-        ? new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(freshProfile?.createdAt || profile.createdAt))
-        : ((freshProfile?.updatedAt || profile.updatedAt) ? new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(freshProfile?.updatedAt || profile.updatedAt)) : 'Unknown');
+        ? new Intl.DateTimeFormat(getDateLocale(), { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(freshProfile?.createdAt || profile.createdAt))
+        : ((freshProfile?.updatedAt || profile.updatedAt) ? new Intl.DateTimeFormat(getDateLocale(), { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(freshProfile?.updatedAt || profile.updatedAt)) : t('animalList.unknown'));
 
     // Determine display name(s) - respect privacy settings
     const showPersonalName = (freshProfile?.showPersonalName ?? profile.showPersonalName ?? false);
@@ -711,7 +712,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                 <QrCode size={16} />
                                 {t('profile.public.shareProfile')}
                             </button>
-                            {showQR && <QRModal url={userShareUrl(freshProfile?.id_public || profile.id_public)} title={freshProfile?.breederName || freshProfile?.personalName || 'Share Profile'} onClose={() => setShowQR(false)} />}
+                            {showQR && <QRModal url={userShareUrl(freshProfile?.id_public || profile.id_public)} title={freshProfile?.breederName || freshProfile?.personalName || t('profile.public.shareProfile')} onClose={() => setShowQR(false)} />}
                             <ReportButton
                                 contentType="profile"
                                 contentId={profile.id_public}
@@ -835,7 +836,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                     end
                     className={({ isActive }) => `flex-shrink-0 whitespace-nowrap text-center px-3 py-2.5 text-sm font-semibold border-b-2 transition -mb-px ${isActive ? 'border-primary text-primary dark:text-dark-primary' : 'border-transparent text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text hover:border-gray-300 dark:hover:border-dark-border'}`}
                 >
-                    Animals ({animals.filter(a => a.isOwned !== false).length})
+                    {t('audit.publicProfile.animalsTab', { count: animals.filter(a => a.isOwned !== false).length })}
                 </NavLink>
                 {hasBreederInfo && (
                     <NavLink
@@ -942,7 +943,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                 onClick={() => requestSort('birthdate')}
                                 className={`flex items-center gap-1 text-sm px-2 py-1.5 rounded-lg shadow-sm transition ${sortConfig.key === 'birthdate' ? 'bg-primary dark:bg-dark-primary text-black' : 'bg-gray-200 dark:bg-dark-card-bg dark:text-dark-text-secondary hover:bg-gray-300 dark:hover:bg-dark-surface-hover'}`}
                             >
-                                Age {sortConfig.key === 'birthdate' && (sortConfig.direction === 'ascending' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                                {t('audit.publicProfile.age')} {sortConfig.key === 'birthdate' && (sortConfig.direction === 'ascending' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
                             </button>
                         </div>
                     </div>
@@ -973,7 +974,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                             disabled={sortedSpecies.indexOf(species) === 0}
                                             className="p-1 hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition disabled:opacity-30 disabled:cursor-not-allowed border-r border-gray-300 dark:border-dark-text-muted"
                                             title={t('profile.public.moveUp')}
-                                            aria-label={`Move ${getSpeciesDisplayName(species)} up`}
+                                            aria-label={t('audit.publicProfile.moveUp', { name: getSpeciesDisplayName(species) })}
                                         >
                                             <ChevronUp className="w-4 h-4 text-gray-600 dark:text-dark-text-secondary" />
                                         </button>
@@ -983,7 +984,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                             disabled={sortedSpecies.indexOf(species) === sortedSpecies.length - 1}
                                             className="p-1 hover:bg-gray-200 dark:hover:bg-dark-surface-hover transition disabled:opacity-30 disabled:cursor-not-allowed"
                                             title={t('profile.public.moveDown')}
-                                            aria-label={`Move ${getSpeciesDisplayName(species)} down`}
+                                            aria-label={t('audit.publicProfile.moveDown', { name: getSpeciesDisplayName(species) })}
                                         >
                                             <ChevronDown className="w-4 h-4 text-gray-600 dark:text-dark-text-secondary" />
                                         </button>
@@ -1082,7 +1083,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                                 {/* Status bar at bottom, identical to the private card
                                                     including the transfer icon on the left. */}
                                                 {isDeadStatus(animal.status) ? (
-                                                    <DeceasedBanner status={animal.status} />
+                                                    <DeceasedBanner status={valueLabel(animal.status)} />
                                                 ) : (
                                                     <div className="w-full bg-gray-100 dark:bg-dark-surface py-1 text-center border-t border-gray-300 dark:border-dark-border mt-auto relative">
                                                         {/* The public animal payload exposes
@@ -1096,7 +1097,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                                             </span>
                                                         )}
                                                         <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
-                                                            {animal.status || 'Unknown'}
+                                                            {valueLabel(animal.status || 'Unknown')}
                                                         </div>
                                                     </div>
                                                 )}
@@ -1137,12 +1138,12 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         : null;
                     const priceLabel = isSale
                         ? `${placementTypeLabel ? `${placementTypeLabel} – ` : ''}${animal.salePriceCurrency === 'Negotiable' || !animal.salePriceAmount
-                            ? 'Negotiable'
+                            ? t('animalForm.negotiable')
                             : `${getCurrencySymbol(animal.salePriceCurrency)}${animal.salePriceAmount}`}`
                         : null;
                     const studLabel = isStud
                         ? (animal.studFeeCurrency === 'Negotiable' || !animal.studFeeAmount
-                            ? 'Negotiable'
+                            ? t('animalForm.negotiable')
                             : `${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}`)
                         : null;
                     const age = animal.birthDate ? formatAnimalAge(animal.birthDate) : null;
@@ -1266,7 +1267,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         { key: 'adoptionRules',      label: t('profile.public.info_adoptionRules') },
                         { key: 'careRequirements',   label: t('profile.public.info_careRequirements') }, // legacy field
                         { key: 'enclosureCare',      label: t('profile.public.info_enclosureCare') },
-                        { key: 'routineCare',        label: 'Routine Care (Food, Medical, etc.)' },
+                        { key: 'routineCare',        label: t('audit.publicProfile.routineCare') },
                         { key: 'healthGuarantee',    label: t('profile.public.info_healthGuarantee') },
                         { key: 'waitlistInfo',       label: t('profile.public.info_waitlistInfo') },
                         { key: 'pricingNotes',       label: t('profile.public.info_pricingNotes') },
@@ -1318,7 +1319,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
 
             {/* Litters Tab */}
             {activeTab === 'litters' && publicLitters.length > 0 && (() => {
-                const formatLitterDate = (d) => d ? new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(d)) : null;
+                const formatLitterDate = (d) => d ? new Intl.DateTimeFormat(getDateLocale(), { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(d)) : null;
                 // isPlanned flips to false as soon as a litter is marked mated (not only once born),
                 // so state must be derived from birthDate/pregnancyDate/matingDate, not isPlanned alone.
                 // A pairing's year = the year of its most relevant date (born, else pregnant, else
@@ -1398,7 +1399,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         {/* Born stats - full width */}
                         {isBornLitter(l) && l.litterSizeBorn != null && (
                             <div className="flex items-center justify-center text-xs">
-                                <span className="font-semibold text-gray-700 dark:text-dark-text-secondary">{l.litterSizeBorn} born</span>
+                                <span className="font-semibold text-gray-700 dark:text-dark-text-secondary">{t('audit.publicProfile.bornCount', { count: l.litterSizeBorn })}</span>
                                 {(l.maleCount != null || l.femaleCount != null || l.unknownCount != null) && (
                                     <>
                                         <span className="text-gray-400 dark:text-dark-text-muted mx-2">·</span>
@@ -1416,7 +1417,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         
                         {/* Dates - full width centered */}
                         <div className="flex flex-wrap justify-center gap-3 text-xs text-gray-500 dark:text-dark-text-muted">
-                            {l.matingDate && <span><span className="font-medium">{l.isPlanned ? 'Planned Mating:' : 'Mated:'}</span> {formatLitterDate(l.matingDate)}</span>}
+                            {l.matingDate && <span><span className="font-medium">{l.isPlanned ? t('audit.publicProfile.plannedMating') : t('audit.publicProfile.mated')}</span> {formatLitterDate(l.matingDate)}</span>}
                             {l.expectedDueDate && !isBornLitter(l) && <span><span className="font-medium">{t('profile.public.due')}</span> {formatLitterDate(l.expectedDueDate)}</span>}
                             {l.birthDateUnknown && !l.birthDate && <span><span className="font-medium">{t('profile.public.born')}</span> {t('profile.public.dateUnknown')}</span>}
                             {l.birthDate && <span><span className="font-medium">{t('profile.public.born')}</span> {formatLitterDate(l.birthDate)}{litterAge(l.birthDate) && <span className="ml-1 font-semibold text-blue-600 dark:text-blue-400">~ {litterAge(l.birthDate)}</span>}</span>}
@@ -1658,7 +1659,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                             <Star key={n} size={20} className={`inline-block align-middle ${n <= Math.round(ratingData.average) ? 'fill-current text-amber-400' : 'text-gray-200 dark:text-dark-border'}`} />
                                         ))}
                                     </div>
-                                    <span className="text-xs text-gray-400 dark:text-dark-text-muted">{ratingData.count} {ratingData.count === 1 ? 'rating' : 'ratings'}</span>
+                                    <span className="text-xs text-gray-400 dark:text-dark-text-muted">{t('audit.publicProfile.ratingCount', { count: ratingData.count })}</span>
                                 </div>
                                 {/* Distribution bars */}
                                 <div className="flex-1 space-y-1.5 w-full">
@@ -1748,7 +1749,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 <span className="text-xs text-gray-400 dark:text-dark-text-muted shrink-0">
-                                                    {new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(r.createdAt))}
+                                                    {new Intl.DateTimeFormat(getDateLocale(), { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(r.createdAt))}
                                                 </span>
                                                 {isModOrAdmin && (
                                                     <button
@@ -1757,7 +1758,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                                         className="text-xs px-2 py-0.5 rounded bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 border border-red-200 dark:border-red-700/60 hover:bg-red-100 dark:hover:bg-red-900/40 transition disabled:opacity-40"
                                                         title={t('profile.public.removeThisRatingModerator')}
                                                     >
-                                                        {removingRatingId === r._id ? 'X' : 'Remove'}
+                                                        {removingRatingId === r._id ? 'X' : t('animals.ui.remove')}
                                                     </button>
                                                 )}
                                                 {authToken && r.raterId_public !== currentUserIdPublic && !isModOrAdmin && (
@@ -1793,7 +1794,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                                         disabled={!reportRatingReason.trim() || reportRatingLoading}
                                                         className="px-3 py-1 bg-primary dark:bg-dark-primary hover:bg-primary/90 text-black text-xs font-semibold rounded-lg transition disabled:opacity-40"
                                                     >
-                                                        {reportRatingLoading ? 'Submitting?' : 'Submit Report'}
+                                                        {reportRatingLoading ? t('audit.publicProfile.submitting') : t('reports.ui.submitReport')}
                                                     </button>
                                                     <button
                                                         onClick={() => { setReportingRating(null); setReportRatingReason(''); }}

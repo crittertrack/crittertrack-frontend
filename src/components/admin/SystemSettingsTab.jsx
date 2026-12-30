@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import './SystemSettingsTab.css';
+import { useTranslation } from 'react-i18next';
 
 export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
@@ -30,9 +32,9 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
                 let errorMessage;
                 try {
                     const data = JSON.parse(text);
-                    errorMessage = data.error || `Server error: ${response.status}`;
+                    errorMessage = data.error || t('adminUi.serverError', { p1: response.status });
                 } catch {
-                    errorMessage = `Server returned HTML instead of JSON. Status: ${response.status}`;
+                    errorMessage = t('adminUi.serverReturnedHtmlInsteadOfJsonStatus', { p1: response.status });
                 }
                 throw new Error(errorMessage);
             }
@@ -66,10 +68,10 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to update setting');
+                throw new Error(data.error || t('adminUi.failedToUpdateSetting'));
             }
 
-            setSuccess(`Setting "${key}" updated successfully!`);
+            setSuccess(t('adminUi.settingUpdatedSuccessfully', { p1: key }));
             
             // Update local state
             setSettings(prev => ({
@@ -108,10 +110,10 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to toggle maintenance mode');
+                throw new Error(data.error || t('adminUi.failedToToggleMaintenanceMode'));
             }
 
-            setSuccess(currentlyEnabled ? 'Maintenance mode disabled!' : 'Maintenance mode enabled!');
+            setSuccess(currentlyEnabled ? t('adminUi.maintenanceModeDisabled') : t('adminUi.maintenanceModeEnabled'));
             
             // Update local state
             setSettings(prev => ({
@@ -134,15 +136,15 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
     };
 
     if (loading) {
-        return <div className="loading-state">Loading settings...</div>;
+        return <div className="loading-state">{t('adminUi.loadingSettings')}</div>;
     }
 
     return (
         <div className="system-settings-tab">
             <div className="tab-header">
-                <h3>System Settings</h3>
+                <h3>{t('adminUi.systemSettings')}</h3>
                 <button onClick={fetchSettings} className="btn-refresh" disabled={saving}>
-                    🔄 Refresh
+                    {t('adminUi.refresh2')}
                 </button>
             </div>
 
@@ -160,12 +162,12 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
 
             {/* Maintenance Mode */}
             <section className="settings-section maintenance-section">
-                <h4>🔧 Maintenance Mode</h4>
+                <h4>{t('adminUi.maintenanceMode')}</h4>
                 <div className="maintenance-controls">
                     <div className="setting-item">
                         <div className="setting-info">
-                            <strong>Enable Maintenance Mode</strong>
-                            <p>When enabled, only administrators can access the site. All other users will see the maintenance message.</p>
+                            <strong>{t('adminUi.enableMaintenanceMode')}</strong>
+                            <p>{t('adminUi.whenEnabledOnlyAdministratorsCanAccessThe')}</p>
                         </div>
                         <div className="setting-control">
                             <label className="toggle-switch">
@@ -178,13 +180,13 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
                                 <span className="toggle-slider"></span>
                             </label>
                             <span className={`status-badge ${settings?.maintenance_mode?.value ? 'active' : 'inactive'}`}>
-                                {settings?.maintenance_mode?.value ? 'Enabled' : 'Disabled'}
+                                {settings?.maintenance_mode?.value ? t('adminUi.enabled') : t('adminUi.disabled')}
                             </span>
                         </div>
                     </div>
 
                     <div className="maintenance-message-input">
-                        <label>Maintenance Message (shown to users):</label>
+                        <label>{t('adminUi.maintenanceMessageShownToUsers')}</label>
                         <textarea
                             value={maintenanceMessage}
                             onChange={(e) => setMaintenanceMessage(e.target.value)}
@@ -192,26 +194,26 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
                             rows="3"
                             disabled={saving}
                         />
-                        <small>This message will be displayed to users when maintenance mode is enabled.</small>
+                        <small>{t('adminUi.thisMessageWillBeDisplayedToUsers')}</small>
                     </div>
                 </div>
             </section>
 
             {/* Feature Toggles */}
             <section className="settings-section">
-                <h4>🛡️ Content Moderation</h4>
+                <h4>{t('adminUi.contentModeration')}</h4>
                 <div className="settings-grid">
                     <ToggleSetting
-                        label="Auto-Moderate New Accounts"
-                        description="Require manual approval for content from accounts less than 7 days old"
+                        label={t('adminUi.autoModerateNewAccounts')}
+                        description={t('adminUi.autoModerateNewDescription')}
                         settingKey="moderation_auto_moderate_new"
                         value={settings?.moderation_auto_moderate_new?.value}
                         onToggle={handleToggle}
                         disabled={saving}
                     />
                     <ToggleSetting
-                        label="Auto-Hide Reported Content"
-                        description="Automatically hide content after a certain number of reports"
+                        label={t('adminUi.autoHideReportedContent')}
+                        description={t('adminUi.autoHideReportedDescription')}
                         settingKey="moderation_auto_hide_reported"
                         value={settings?.moderation_auto_hide_reported?.value}
                         onToggle={handleToggle}
@@ -221,8 +223,8 @@ export default function SystemSettingsTab({ API_BASE_URL, authToken }) {
             </section>
 
             <div className="info-footer">
-                <p>⚠️ Changes to these settings take effect immediately. Use caution when modifying security and feature settings.</p>
-                <p>All changes are logged in the Audit Log for accountability.</p>
+                <p>{t('adminUi.changesToTheseSettingsTakeEffectImmediately')}</p>
+                <p>{t('adminUi.allChangesAreLoggedInTheAudit')}</p>
             </div>
         </div>
     );

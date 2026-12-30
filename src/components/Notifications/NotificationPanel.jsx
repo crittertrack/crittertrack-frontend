@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -6,6 +7,7 @@ import {
     Loader2, PawPrint, Shield, Sparkles, Trash2, X, XCircle
 } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
+import { notificationText, notificationStatusLabel } from '../../utils/notificationText';
 import InfoButton from '../shared/InfoButton';
 
 const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage, onNotificationChange, onViewAnimal }) => {
@@ -269,9 +271,9 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                 )}
                                                 {/* Notification Message */}
                                                 <div className="flex-1">
-                                                    <p className="text-sm text-gray-700">{notification.message}</p>
+                                                    <p className="text-sm text-gray-700">{notificationText(notification)}</p>
                                                     <p className="text-xs text-gray-500 mt-1">
-                                                        {new Date(notification.createdAt).toLocaleString()}
+                                                        {new Date(notification.createdAt).toLocaleString(getDateLocale())}
                                                     </p>
                                                 </div>
                                             </div>
@@ -391,11 +393,11 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                         <div key={notification._id} className="border rounded-lg p-4 mb-2 bg-gray-50">
                                             <div className="flex justify-between items-start">
                                                 <div className="flex-grow">
-                                                    <p className="text-sm text-gray-700 mb-1">{notification.message}</p>
+                                                    <p className="text-sm text-gray-700 mb-1">{notificationText(notification)}</p>
                                                     <p className="text-xs text-gray-500">
-                                                        {new Date(notification.createdAt).toLocaleString()} ·{' '}
+                                                        {new Date(notification.createdAt).toLocaleString(getDateLocale())} ·{' '}
                                                         <span className={`ml-1 ${notification.status === 'approved' ? 'text-green-600' : 'text-red-600'}`}>
-                                                            {notification.status}
+                                                            {notificationStatusLabel(notification.status)}
                                                         </span>
                                                     </p>
                                                 </div>

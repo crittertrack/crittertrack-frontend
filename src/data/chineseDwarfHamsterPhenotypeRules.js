@@ -13,6 +13,7 @@
  * Loci: d   (Sapphire dilution, recessive)
  *       ds  (Dominant Spot; Ds/Ds = Black Eyed White)
  */
+import { withListedWildtypes } from '../utils/geneLoci';
 
 // Genotype notations are matched as exact strings, so alleles in reverse order (e.g. 'd/D')
 // are canonicalized first: dominant/uppercase allele first, then alphabetical.
@@ -97,7 +98,7 @@ export function matchChineseDwarfHamsterPhenotype(genotype) {
 // selector and GeneticsCalculator dropdowns.
 // ---------------------------------------------------------------------------
 
-export const CHINESE_DWARF_HAMSTER_GENE_LOCI = {
+export const CHINESE_DWARF_HAMSTER_GENE_LOCI = withListedWildtypes({
   d:  { name: 'Sapphire (Dilution)', description: 'Recessive. d/d = Sapphire, a blue-grey agouti. First seen 2019.', combinations: ['D/D', 'D/d', 'd/d'] },
   ds: { name: 'Dominant Spot', description: 'Dominant. Ds/ds = Dominant Spot (white patches, colour mainly along the dorsal stripe). Ds/Ds = Black Eyed White (disputed).', combinations: ['ds/ds', 'Ds/ds', 'Ds/Ds'] },
-};
+});

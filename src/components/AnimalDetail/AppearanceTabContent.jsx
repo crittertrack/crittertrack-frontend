@@ -7,6 +7,7 @@ import { isFieldHiddenForSpecies, getFieldLabel } from '../../utils/speciesField
 import themeColors from '../../utils/themeColors';
 import { getAnimalPhenotypeDisplay } from '../../utils/animalPhenotypeDisplay';
 import { getLocalizedLifeStage } from './utils';
+import { isLethalLabel } from '../../i18n/geneText';
 
 const FIELD_LABEL_KEYS = {
     Color: 'color',
@@ -71,7 +72,7 @@ export const AppearanceTabContent = ({ animal }) => {
                             <div className="space-y-3">
                                 {phenotype && (
                                     <InfoItem label={appearanceText('phenotype')}>
-                                        <span className={phenotype.includes('LETHAL') ? 'text-red-600 dark:text-red-400 font-semibold' : ''}>{phenotype}</span>
+                                        <span className={isLethalLabel(phenotype) ? 'text-red-600 dark:text-red-400 font-semibold' : ''}>{phenotype}</span>
                                     </InfoItem>
                                 )}
                                 {carriers.length > 0 && (

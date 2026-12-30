@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
@@ -10,10 +11,10 @@ import { formatMoney } from './shared/FinanceOverviewBody';
 // buying them is already counted as spending.
 
 // Short month names in the current language (en: Jan, nl: jan, fr: janv.)
-const monthNames = (lang) => Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(lang || 'en', { month: 'short' }));
+const monthNames = () => Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(getDateLocale(), { month: 'short' }));
 
 export default function BudgetYearEndView() {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const categoryLabel = (cat) => t(`budget.yearEnd.category.${cat}`, { defaultValue: cat });
     const [years, setYears] = useState(null); // null while loading
     const [year, setYear] = useState('');
@@ -42,7 +43,7 @@ export default function BudgetYearEndView() {
     }, [year]);
 
     const d = state.data;
-    const months = d ? monthNames(i18n.language).map((label, i) => ({ label, ...(d.byMonth?.[i + 1] || { cost: 0, revenue: 0, net: 0 }) })) : [];
+    const months = d ? monthNames().map((label, i) => ({ label, ...(d.byMonth?.[i + 1] || { cost: 0, revenue: 0, net: 0 }) })) : [];
     const categories = d ? Object.entries(d.costByCategory || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]) : [];
 
     const downloadReport = () => {

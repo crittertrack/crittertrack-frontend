@@ -25,6 +25,6 @@ it('updates health-assignment labels when the selected language changes', async 
         await i18n.changeLanguage('nl');
     });
 
-    expect(screen.getByText('Aanvullende notities')).not.toBeNull();
+    expect(screen.getByText('Aanvullende opmerkingen')).not.toBeNull();
     expect(screen.getByRole('option', { name: 'Preventief - Nieuwe aankomst' })).not.toBeNull();
 });

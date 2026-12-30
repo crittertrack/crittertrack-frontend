@@ -1,3 +1,4 @@
+import { getDateLocale } from './dateLocale';
 import i18n from '../i18n';
 // Pure builder for the content of a Budget receipt (no PDF or network code, so it can be
 // unit-tested). receiptPdf.js draws the result.
@@ -17,7 +18,7 @@ const formatReceiptDate = (value) => {
     if (!value) return '';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return d.toLocaleDateString(getDateLocale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 };
 
 // Who the money went from and to, from the point of view of the user issuing the receipt.

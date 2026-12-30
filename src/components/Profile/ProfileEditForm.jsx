@@ -1,3 +1,5 @@
+import { serverMessage } from '../../utils/serverMessage';
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import i18n from '../../i18n';
@@ -683,7 +685,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setRecoveryEmailPending(true);
             setRecoveryEmailCode('');
             setRecoveryEmailPassword('');
-            showModalMessage(t('profile.edit.verificationSent'), response.data?.message || t('profile.edit.checkTheRecoveryEmailAddress'));
+            showModalMessage(t('profile.edit.verificationSent'), serverMessage(response.data?.message) || t('profile.edit.checkTheRecoveryEmailAddress'));
         } catch (error) {
             console.error('Recovery email request error:', error.response?.data || error.message);
             showModalMessage(t('profile.edit.error'), error.response?.data?.message || t('profile.edit.failedToSendARecovery'));
@@ -757,7 +759,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             });
             if (!response.ok) {
                 const err = await response.json().catch(() => ({}));
-                throw new Error(err.message || `Export failed (${response.status})`);
+                throw new Error(serverMessage(err.message) || t('audit.profile.exportFailed', { status: response.status }));
             }
             const blob = await response.blob();
             const ts = new Date().toISOString().slice(0, 10);
@@ -776,7 +778,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             const response = await fetch(`${API_BASE_URL}/export/template`, {
                 headers: { Authorization: `Bearer ${authToken}` },
             });
-            if (!response.ok) throw new Error(`Template download failed (${response.status})`);
+            if (!response.ok) throw new Error(t('audit.profile.templateFailed', { status: response.status }));
             const blob = await response.blob();
             await downloadBlob(blob, 'crittertrack_template.xlsx');
         } catch (err) {
@@ -836,6 +838,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             setImportResult(resp.data);
             setImportPreview(null);
             setImportFile(null);
+            window.dispatchEvent(new Event('animals-changed'));
         } catch (err) {
             showModalMessage(t('profile.edit.importFailed'), err.response?.data?.message || err.message);
         } finally {
@@ -1180,7 +1183,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             onChange={(e) => setBreederInfo(v => ({ ...v, [key]: e.target.value }))}
                             rows={3}
                             maxLength={2000}
-                            placeholder={`Enter ${label.toLowerCase()}\u2026`}
+                            placeholder={t('audit.profile.enterField', { field: label })}
                             className="w-full p-3 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg focus:ring-primary focus:border-primary transition box-border resize-none"
                             disabled={breederInfoLoading}
                         />
@@ -1316,7 +1319,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         </span>
                                     </div>
                                     {r.comment && <p className="text-gray-600 dark:text-dark-text-secondary text-sm mt-1">{r.comment}</p>}
-                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-2">{new Date(r.createdAt).toLocaleDateString()}</p>
+                                    <p className="text-xs text-gray-400 dark:text-dark-text-muted mt-2">{new Date(r.createdAt).toLocaleDateString(getDateLocale())}</p>
                                 </div>
                             ))}
                         </div>
@@ -1356,7 +1359,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     onChange={(e) => setLocalBLDefs(localBLDefs.map((l, i) => i === idx ? { ...l, name: e.target.value } : l))}
                                     className="flex-1 min-w-[120px] p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg text-sm focus:ring-primary focus:border-primary"
                                 />
-                                <span style={breedingLineTextStyle(line.color)} className="text-xl leading-none" title={line.name || `Line ${idx + 1}`}>{breedingLineGlyph(line.color)}</span>
+                                <span style={breedingLineTextStyle(line.color)} className="text-xl leading-none" title={line.name || t('profile.edit.lineName', { n: idx + 1 })}>{breedingLineGlyph(line.color)}</span>
                                 {line.name && (
                                     <>
                                         <button
@@ -1555,7 +1558,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         />
                         <button type="submit" disabled={recoveryEmailLoading || recoveryEmailCode.length !== 6}
                             className="bg-primary dark:bg-dark-primary hover:bg-primary-dark text-black font-bold py-2 px-4 rounded-lg disabled:opacity-50">
-                            {recoveryEmailLoading ? 'Verifying...' : 'Verify Recovery Email'}
+                            {recoveryEmailLoading ? t('audit.profile.verifying') : t('profile.edit.verifyRecoveryEmail')}
                         </button>
                         <button type="button" disabled={recoveryEmailLoading}
                             onClick={() => { setRecoveryEmailPending(false); setRecoveryEmailCode(''); }}
@@ -1934,8 +1937,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                     {/* File pickers */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                        {[['animals', zeAnimalsFile, setZeAnimalsFile, 'Animals CSV (animals.csv)'],
-                          ['breedingpairs', zePairsFile, setZePairsFile, 'Breeding Pairs CSV (breedingpairs.csv)']].map(
+                        {[['animals', zeAnimalsFile, setZeAnimalsFile, t('audit.profile.animalsCsv', { file: 'animals.csv' })],
+                          ['breedingpairs', zePairsFile, setZePairsFile, t('audit.profile.pairsCsv')]].map(
                             ([key, file, setter, label]) => (
                                 <label key={key} className="flex flex-col items-center justify-center h-20 border-2 border-dashed border-gray-300 dark:border-dark-border rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover transition relative">
                                     <input type="file" accept=".csv" className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -2170,12 +2173,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-amber-800 dark:text-amber-300 pt-1">
                                                                                 <AlertTriangle size={11} className="shrink-0 text-amber-500" />
                                                                                 <span>
-                                                                                    {conflict.confidence === 'possible' ? 'Possible match: ' : 'Matches '}
+                                                                                    {conflict.confidence === 'possible' ? t('audit.profile.possibleMatch') : t('audit.profile.matches')}{' '}
                                                                                     <span className="font-mono">{conflict.existingId}</span>
                                                                                     {conflict.existingName && conflict.existingName !== conflict.name && <span> &ldquo;{conflict.existingName}&rdquo;</span>}
                                                                                     {conflict.existingBirthDate && <span> &middot; {conflict.existingBirthDate}</span>}
-                                                                                    {' '}({conflict.isOwnedByImporter ? 'your animal' : `owned by ${conflict.existingOwner}`})
-                                                                                    {' • matched by '}{conflict.matchType === 'id' ? 'registration number' : conflict.matchType === 'name+birthDate' ? 'name + birth date' : 'name only'}
+                                                                                    {' '}({conflict.isOwnedByImporter ? t('audit.profile.yourAnimal') : t('audit.profile.ownedBy', { owner: conflict.existingOwner })})
+                                                                                    {` • ${t('audit.profile.matchedBy')} `}{conflict.matchType === 'id' ? t('audit.profile.byRegistration') : conflict.matchType === 'name+birthDate' ? t('audit.profile.byNameBirth') : t('audit.profile.byName')}
                                                                                 </span>
                                                                                 <select
                                                                                     value={resolution}
@@ -2300,6 +2303,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             setZePreview(null);
                                             setZeAnimalsFile(null);
                                             setZePairsFile(null);
+                                            window.dispatchEvent(new Event('animals-changed'));
                                         } catch (err) {
                                             showModalMessage(t('profile.edit.zooeasyImportFailed'), err.response?.data?.message || err.message);
                                         } finally {
@@ -2422,8 +2426,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                     {/* File pickers */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                        {[['animals', ktkAnimalsFile, setKtkAnimalsFile, 'Animals CSV (Export_*.csv)'],
-                          ['breedingrecords', ktkBreedingFile, setKtkBreedingFile, 'Breeding Records CSV']].map(
+                        {[['animals', ktkAnimalsFile, setKtkAnimalsFile, t('audit.profile.animalsCsv', { file: 'Export_*.csv' })],
+                          ['breedingrecords', ktkBreedingFile, setKtkBreedingFile, t('audit.profile.recordsCsv')]].map(
                             ([key, file, setter, label]) => (
                                 <label key={key} className="flex flex-col items-center justify-center h-20 border-2 border-dashed border-gray-300 dark:border-dark-border rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-dark-surface-hover transition relative">
                                     <input type="file" accept=".csv" className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -2649,12 +2653,12 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-amber-800 dark:text-amber-300 pt-1">
                                                                                 <AlertTriangle size={11} className="shrink-0 text-amber-500" />
                                                                                 <span>
-                                                                                    {conflict.confidence === 'possible' ? 'Possible match: ' : 'Matches '}
+                                                                                    {conflict.confidence === 'possible' ? t('audit.profile.possibleMatch') : t('audit.profile.matches')}{' '}
                                                                                     <span className="font-mono">{conflict.existingId}</span>
                                                                                     {conflict.existingName && conflict.existingName !== conflict.name && <span> &ldquo;{conflict.existingName}&rdquo;</span>}
                                                                                     {conflict.existingBirthDate && <span> &middot; {conflict.existingBirthDate}</span>}
-                                                                                    {' '}({conflict.isOwnedByImporter ? 'your animal' : `owned by ${conflict.existingOwner}`})
-                                                                                    {' • matched by '}{conflict.matchType === 'id' ? 'registration number' : conflict.matchType === 'name+birthDate' ? 'name + birth date' : 'name only'}
+                                                                                    {' '}({conflict.isOwnedByImporter ? t('audit.profile.yourAnimal') : t('audit.profile.ownedBy', { owner: conflict.existingOwner })})
+                                                                                    {` • ${t('audit.profile.matchedBy')} `}{conflict.matchType === 'id' ? t('audit.profile.byRegistration') : conflict.matchType === 'name+birthDate' ? t('audit.profile.byNameBirth') : t('audit.profile.byName')}
                                                                                 </span>
                                                                                 <select
                                                                                     value={resolution}
@@ -2913,6 +2917,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             setKtkPreview(null);
                                             setKtkAnimalsFile(null);
                                             setKtkBreedingFile(null);
+                                            window.dispatchEvent(new Event('animals-changed'));
                                         } catch (err) {
                                             showModalMessage(t('profile.edit.kintraksImportFailed'), err.response?.data?.message || err.message);
                                         } finally {
@@ -3013,7 +3018,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     className="px-4 py-2 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 text-white text-sm font-medium rounded-lg flex items-center gap-1.5"
                                 >
                                     {sbPreviewLoading ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
-                                    {sbPreviewLoading ? 'Fetching...' : 'Fetch Animals'}
+                                    {sbPreviewLoading ? t('audit.profile.fetching') : t('audit.profile.fetchAnimals')}
                                 </button>
                             </div>
                         </div>
@@ -3151,13 +3156,13 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-amber-800 dark:text-amber-300 pt-1">
                                                                             <AlertTriangle size={11} className="shrink-0 text-amber-500" />
                                                                             <span>
-                                                                                {conflict.confidence === 'possible' ? 'Possible match: ' : 'Matches '}
+                                                                                {conflict.confidence === 'possible' ? t('audit.profile.possibleMatch') : t('audit.profile.matches')}{' '}
                                                                                 <span className="font-mono">{conflict.existingId}</span>
                                                                                 {conflict.existingName && conflict.existingName !== a.name && <span> &ldquo;{conflict.existingName}&rdquo;</span>}
                                                                                 {conflict.existingBirthDate && <span> &middot; {conflict.existingBirthDate}</span>}
-                                                                                {' '}({conflict.isOwnedByImporter ? 'your animal' : `owned by ${conflict.existingOwner}`})
-                                                                                {' • matched by '}
-                                                                                <span className="font-semibold">{conflict.matchType === 'id' ? 'SB ID' : conflict.matchType === 'name+birthDate' ? 'name + birth date' : 'name only'}</span>
+                                                                                {' '}({conflict.isOwnedByImporter ? t('audit.profile.yourAnimal') : t('audit.profile.ownedBy', { owner: conflict.existingOwner })})
+                                                                                {` • ${t('audit.profile.matchedBy')} `}
+                                                                                <span className="font-semibold">{conflict.matchType === 'id' ? 'SB ID' : conflict.matchType === 'name+birthDate' ? t('audit.profile.byNameBirth') : t('audit.profile.byName')}</span>
                                                                             </span>
                                                                             <select
                                                                                 value={resolution}
@@ -3311,7 +3316,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 });
                                                 setSbResult(r.data);
                                                 setSbPreview(null);
-                                                if (typeof fetchAnimals === 'function') fetchAnimals(); // eslint-disable-line no-undef
+                                                window.dispatchEvent(new Event('animals-changed'));
                                             } catch (err) {
                                                 showModalMessage(t('profile.edit.importFailed'), err.response?.data?.message || err.message);
                                             } finally {
@@ -3328,7 +3333,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                         className="px-4 py-2 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 text-white text-sm font-medium rounded-lg flex items-center gap-1.5"
                                     >
                                         {sbImportLoading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-                                        {sbImportLoading ? 'Importing?' : selectedNewCount > 0 ? `Import ${selectedNewCount} Animal${selectedNewCount !== 1 ? 's' : ''}` : 'Confirm Stubs'}
+                                        {sbImportLoading ? t('audit.profile.importing') : selectedNewCount > 0 ? t('audit.profile.importAnimals', { count: selectedNewCount }) : t('audit.profile.confirmStubs')}
                                     </button>
                                     <button onClick={() => { setSbPreview(null); setSbSelectedIds(new Set()); setSbConflictResolutions({}); setSbManualMappings({}); setSbMappingSearch({ sbId: null, query: '', results: [], loading: false }); setSbSpeciesOverrides({}); }} className="text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text underline">{t('profile.edit.cancel')}</button>
                                 </div>
@@ -3340,7 +3345,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                     {sbResult && (
                         <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700/60 rounded-lg text-sm space-y-1">
                             <p className="font-semibold text-green-800 dark:text-green-300 flex items-center gap-1"><CheckCircle size={14} /> {t('profile.edit.importComplete2')}</p>
-                            <p className="text-green-700 dark:text-green-400">{t('audit.profile.importSummary', { imported: sbResult.written?.animals ?? 0, skipped: sbResult.skipped?.animals ?? 0, parentLinks: sbResult.parentLinked ?? 0 })}{sbResult.stubsLinked > 0 ? ` · ${sbResult.stubsLinked} stub${sbResult.stubsLinked !== 1 ? 's' : ''} linked` : ''}{sbResult.imagesUploaded > 0 ? ` · ${sbResult.imagesUploaded} image${sbResult.imagesUploaded !== 1 ? 's' : ''} uploaded` : ''}</p>
+                            <p className="text-green-700 dark:text-green-400">{t('audit.profile.importSummary', { imported: sbResult.written?.animals ?? 0, skipped: sbResult.skipped?.animals ?? 0, parentLinks: sbResult.parentLinked ?? 0 })}{sbResult.stubsLinked > 0 ? ` · ${t('audit.profile.stubsLinked', { count: sbResult.stubsLinked })}` : ''}{sbResult.imagesUploaded > 0 ? ` · ${t('audit.profile.imagesUploaded', { count: sbResult.imagesUploaded })}` : ''}</p>
                             {sbResult.errors?.length > 0 && (
                                 <div>
                                     <p className="text-xs font-semibold text-red-600 dark:text-red-400">{t('audit.profile.errorCount', { count: sbResult.errors.length })}:</p>

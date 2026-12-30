@@ -341,4 +341,27 @@ describe('Litter details page', () => {
             mockLocationState = null;
         }
     });
+
+    describe('auto-weaning after the 90-day cutoff', () => {
+        const daysFromNow = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+
+        it('confirms the litter but keeps its stored weaning date', async () => {
+            mockLitter({ ...litter, birthDate: daysFromNow(-120), weaningDate: daysFromNow(-88) });
+            apiClient.put.mockImplementation(() => {
+                mockLitter({ ...litter, birthDate: daysFromNow(-120), weaningDate: daysFromNow(-88), weaningConfirmed: true });
+                return Promise.resolve({ data: {} });
+            });
+            renderPage();
+            await waitFor(() => expect(apiClient.put).toHaveBeenCalledWith('/litters/x', { weaningConfirmed: true }));
+            await screen.findByTestId('litter-details');
+            expect(apiClient.put).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([['is missing', null], ['is still in the future', 10]])('saves nothing when the weaning date %s', async (_, offset) => {
+            mockLitter({ ...litter, birthDate: daysFromNow(-120), weaningDate: offset === null ? null : daysFromNow(offset) });
+            renderPage();
+            await screen.findByTestId('litter-details');
+            expect(apiClient.put).not.toHaveBeenCalled();
+        });
+    });
 });

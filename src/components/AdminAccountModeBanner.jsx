@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, LogOut } from 'lucide-react';
@@ -13,7 +14,7 @@ const AdminAccountModeBanner = ({ session, onExit, exiting }) => {
             {t('adminBanner.title', { name: session.targetName, id: session.targetId })}
           </p>
           <p className="text-xs">
-            {t('adminBanner.detail', { admin: session.adminName, reason: session.reason, time: new Date(session.expiresAt).toLocaleTimeString() })}
+            {t('adminBanner.detail', { admin: session.adminName, reason: session.reason, time: new Date(session.expiresAt).toLocaleTimeString(getDateLocale()) })}
           </p>
         </div>
       </div>

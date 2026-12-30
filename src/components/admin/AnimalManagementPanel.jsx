@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -90,11 +91,11 @@ const { t } = useTranslation();
 
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Animal management endpoint not available');
+                throw new Error(t('adminUi.animalManagementEndpointNotAvailable'));
             }
 
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Failed to fetch animals');
+            if (!response.ok) throw new Error(data.error || t('adminUi.failedToFetchAnimals'));
 
             setAnimals(data.animals || []);
             setTotal(data.total || 0);
@@ -181,7 +182,7 @@ const { t } = useTranslation();
             // Check content type before parsing
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Invalid response from server');
+                throw new Error(t('adminUi.invalidResponseFromServer'));
             }
             
             const data = await response.json();
@@ -190,7 +191,7 @@ const { t } = useTranslation();
             setSelectedAnimal({ ...data.animal, reports: data.reports });
             setShowDetailModal(true);
         } catch (err) {
-            setError(err.message || 'Failed to load animal details');
+            setError(err.message || t('adminUi.failedToLoadAnimalDetails'));
         }
     };
 
@@ -292,7 +293,7 @@ const { t } = useTranslation();
     // owner, in one PATCH with one required reason.
     const handleFinalAdminSave = async () => {
         if (!ownerChangeReason.trim()) {
-            setError('Please provide a reason for this change.');
+            setError(t('adminUi.pleaseProvideAReasonForThisChange'));
             return;
         }
 
@@ -305,7 +306,7 @@ const { t } = useTranslation();
         }
 
         if (Object.keys(fieldEdits).length === 0) {
-            setError('No changes were made.');
+            setError(t('adminUi.noChangesWereMade'));
             return;
         }
 
@@ -327,13 +328,13 @@ const { t } = useTranslation();
 
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Invalid response from server');
+                throw new Error(t('adminUi.invalidResponseFromServer'));
             }
 
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || data.message || 'Failed to update animal');
+            if (!response.ok) throw new Error(data.error || data.message || t('adminUi.failedToUpdateAnimal'));
 
-            setSuccess('Animal updated successfully');
+            setSuccess(t('adminUi.animalUpdatedSuccessfully'));
             setShowEditModal(false);
             setShowOwnerChangeScreen(false);
             setSelectedAnimal(null);
@@ -344,7 +345,7 @@ const { t } = useTranslation();
             fetchAnimals();
             setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
-            setError(err.message || 'Failed to update animal');
+            setError(err.message || t('adminUi.failedToUpdateAnimal'));
         } finally {
             setSavingOwnerChange(false);
         }
@@ -358,17 +359,17 @@ const { t } = useTranslation();
             const response = await fetch(`${API_BASE_URL}/animals/any/${animal.id_public}`, {
                 headers: { 'Authorization': `Bearer ${authToken}` }
             });
-            if (!response.ok) throw new Error('Failed to load animal');
+            if (!response.ok) throw new Error(t('adminUi.failedToLoadAnimal'));
             const data = await response.json();
             setSelectedAnimal(data.animal || data);
         } catch (err) {
             console.error('Failed to load linked animal:', err);
-            setError('Failed to load linked animal');
+            setError(t('adminUi.failedToLoadLinkedAnimal'));
         }
     };
     
     const getOwnerFilterDisplay = () => {
-        if (!ownerFilter) return 'All Owners';
+        if (!ownerFilter) return t('adminUi.allOwners');
         const owner = users.find(u => u.id_public === ownerFilter);
         if (!owner) return ownerFilter;
         return owner.personalName || owner.username || owner.email;
@@ -408,7 +409,7 @@ const { t } = useTranslation();
 
     const handleHideAnimal = async (animal) => {
         if (!actionReason.trim()) {
-            setError('Please provide a reason');
+            setError(t('adminUi.pleaseProvideAReason'));
             return;
         }
 
@@ -425,26 +426,26 @@ const { t } = useTranslation();
             // Check content type before parsing
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Invalid response from server');
+                throw new Error(t('adminUi.invalidResponseFromServer'));
             }
 
             const data = await response.json();
             if (!response.ok) throw new Error(data.error);
 
-            setSuccess('Animal hidden from public view');
+            setSuccess(t('adminUi.animalHiddenFromPublicView'));
             setShowDetailModal(false);
             setShowHideConfirm(false);
             setActionReason('');
             fetchAnimals();
             setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
-            setError(err.message || 'Failed to hide animal');
+            setError(err.message || t('adminUi.failedToHideAnimal'));
         }
     };
 
     const handleDeleteAnimal = async () => {
         if (!actionReason.trim()) {
-            setError('Please provide a reason for deletion');
+            setError(t('adminUi.pleaseProvideAReasonForDeletion'));
             return;
         }
 
@@ -461,20 +462,20 @@ const { t } = useTranslation();
             // Check content type before parsing
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('Invalid response from server');
+                throw new Error(t('adminUi.invalidResponseFromServer'));
             }
 
             const data = await response.json();
             if (!response.ok) throw new Error(data.error);
 
-            setSuccess('Animal permanently deleted');
+            setSuccess(t('adminUi.animalPermanentlyDeleted'));
             setShowDeleteConfirm(false);
             setShowDetailModal(false);
             setActionReason('');
             fetchAnimals();
             setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
-            setError(err.message || 'Failed to delete animal');
+            setError(err.message || t('adminUi.failedToDeleteAnimal'));
         }
     };
 
@@ -482,19 +483,19 @@ const { t } = useTranslation();
         if (animal.creatorId?.personalName) {
             return `${animal.creatorId.personalName} (${animal.creatorId.id_public || animal.creatorId.email})`;
         }
-        return animal.creatorId?.email || animal.creatorId_public || 'Unknown';
+        return animal.creatorId?.email || animal.creatorId_public || t('adminUi.unknown');
     };
 
     const formatDate = (date) => {
         if (!date) return '-';
-        return new Date(date).toLocaleDateString();
+        return new Date(date).toLocaleDateString(getDateLocale());
     };
 
     return (
         <div className="animal-mgmt-container">
             <div className="animal-mgmt-header">
-                <h2>Animal Management</h2>
-                <p className="animal-mgmt-subtitle">Search and manage animal records</p>
+                <h2>{t('adminUi.animalManagement')}</h2>
+                <p className="animal-mgmt-subtitle">{t('adminUi.searchAndManageAnimalRecords')}</p>
             </div>
 
             {error && <div className="animal-mgmt-error">{error}</div>}
@@ -506,11 +507,11 @@ const { t } = useTranslation();
                     <Search size={18} />
                     <input
                         type="text"
-                        placeholder="Search by ID, name..."
+                        placeholder={t('adminUi.searchByIdName')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
-                    <button type="submit">Search</button>
+                    <button type="submit">{t('adminUi.search')}</button>
                 </form>
 
                 <div className="animal-mgmt-filter-row">
@@ -518,7 +519,7 @@ const { t } = useTranslation();
                         value={speciesFilter} 
                         onChange={(e) => { setSpeciesFilter(e.target.value); setPage(1); }}
                     >
-                        <option value="">All Species</option>
+                        <option value="">{t('adminUi.allSpecies')}</option>
                         {speciesList.map(s => (
                             <option key={s} value={s}>{s}</option>
                         ))}
@@ -528,18 +529,18 @@ const { t } = useTranslation();
                         value={publicFilter} 
                         onChange={(e) => { setPublicFilter(e.target.value); setPage(1); }}
                     >
-                        <option value="">All Visibility</option>
-                        <option value="true">Public Only</option>
-                        <option value="false">Private Only</option>
+                        <option value="">{t('adminUi.allVisibility')}</option>
+                        <option value="true">{t('adminUi.publicOnly')}</option>
+                        <option value="false">{t('adminUi.privateOnly')}</option>
                     </select>
 
                     <select 
                         value={reportsFilter} 
                         onChange={(e) => { setReportsFilter(e.target.value); setPage(1); }}
                     >
-                        <option value="">All Reports Status</option>
-                        <option value="true">Has Pending Reports</option>
-                        <option value="false">No Reports</option>
+                        <option value="">{t('adminUi.allReportsStatus')}</option>
+                        <option value="true">{t('adminUi.hasPendingReports')}</option>
+                        <option value="false">{t('adminUi.noReports')}</option>
                     </select>
 
                     <div style={{ position: 'relative', minWidth: '180px' }}>
@@ -590,7 +591,7 @@ const { t } = useTranslation();
                                         setOwnerFilterSearchQuery(e.target.value);
                                         searchOwnerFilter(e.target.value);
                                     }}
-                                    placeholder="Search owners..."
+                                    placeholder={t('adminUi.searchOwners')}
                                     style={{
                                         width: '100%',
                                         padding: '8px',
@@ -642,7 +643,7 @@ const { t } = useTranslation();
 
             {/* Results Count */}
             <div className="animal-mgmt-results-info">
-                Showing {animals.length} of {total} animals
+                {t('adminUi.showingOfAnimals', { p1: animals.length, p2: total })}
             </div>
 
             {/* Animals Table */}
@@ -650,25 +651,25 @@ const { t } = useTranslation();
                 <table className="animal-mgmt-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Species</th>
-                            <th>Owner</th>
-                            <th>Status</th>
-                            <th>Public</th>
-                            <th>Reports</th>
-                            <th>Created</th>
-                            <th>Actions</th>
+                            <th>{t('adminUi.id')}</th>
+                            <th>{t('adminUi.name')}</th>
+                            <th>{t('adminUi.species')}</th>
+                            <th>{t('adminUi.owner')}</th>
+                            <th>{t('adminUi.status')}</th>
+                            <th>{t('adminUi.public')}</th>
+                            <th>{t('adminUi.reports')}</th>
+                            <th>{t('adminUi.created')}</th>
+                            <th>{t('adminUi.actions')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="9" className="animal-mgmt-loading">Loading...</td>
+                                <td colSpan="9" className="animal-mgmt-loading">{t('adminUi.loading')}</td>
                             </tr>
                         ) : animals.length === 0 ? (
                             <tr>
-                                <td colSpan="9" className="animal-mgmt-empty">No animals found</td>
+                                <td colSpan="9" className="animal-mgmt-empty">{t('adminUi.noAnimalsFound')}</td>
                             </tr>
                         ) : (
                             animals.map(animal => (
@@ -682,15 +683,15 @@ const { t } = useTranslation();
                                     <td>{animal.species}</td>
                                     <td className="animal-owner">
                                         <span title={getAnimalOwnerDisplay(animal)}>
-                                            {animal.creatorId?.personalName || animal.creatorId?.email?.split('@')[0] || 'Unknown'}
+                                            {animal.creatorId?.personalName || animal.creatorId?.email?.split('@')[0] || t('adminUi.unknown')}
                                         </span>
                                     </td>
                                     <td>{animal.status || '-'}</td>
                                     <td>
                                         {animal.isDisplay ? (
-                                            <span className="badge public">Public</span>
+                                            <span className="badge public">{t('adminUi.public')}</span>
                                         ) : (
-                                            <span className="badge private">Private</span>
+                                            <span className="badge private">{t('adminUi.private')}</span>
                                         )}
                                     </td>
                                     <td>
@@ -702,14 +703,14 @@ const { t } = useTranslation();
                                     <td className="animal-actions">
                                         <button 
                                             onClick={() => openDetailModal(animal)} 
-                                            title="View Details"
+                                            title={t('adminUi.viewDetails')}
                                             className="action-btn view"
                                         >
                                             <Eye size={16} />
                                         </button>
                                         <button 
                                             onClick={() => openEditModal(animal)} 
-                                            title="Edit"
+                                            title={t('adminUi.edit')}
                                             className="action-btn edit"
                                         >
                                             <Edit size={16} />
@@ -717,7 +718,7 @@ const { t } = useTranslation();
                                         {animal.isDisplay && (
                                             <button
                                                 onClick={() => { setSelectedAnimal(animal); setActionReason(''); setShowHideConfirm(true); }}
-                                                title="Hide from Public"
+                                                title={t('adminUi.hideFromPublic')}
                                                 className="action-btn"
                                             >
                                                 <EyeOff size={16} />
@@ -726,7 +727,7 @@ const { t } = useTranslation();
                                         {['admin', 'moderator'].includes(userRole) && (
                                             <button
                                                 onClick={() => { setSelectedAnimal(animal); setActionReason(''); setShowDeleteConfirm(true); }}
-                                                title="Delete Animal"
+                                                title={t('adminUi.deleteAnimal')}
                                                 className="action-btn"
                                             >
                                                 <Trash2 size={16} />
@@ -747,14 +748,14 @@ const { t } = useTranslation();
                         onClick={() => setPage(p => Math.max(1, p - 1))}
                         disabled={page === 1}
                     >
-                        <ChevronLeft size={16} /> Prev
+                        <ChevronLeft size={16} /> {t('adminUi.prev')}
                     </button>
-                    <span>Page {page} of {totalPages}</span>
+                    <span>{t('adminUi.pageOf', { p1: page, p2: totalPages })}</span>
                     <button 
                         onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                         disabled={page === totalPages}
                     >
-                        Next <ChevronRight size={16} />
+                        {t('adminUi.next')} <ChevronRight size={16} />
                     </button>
                 </div>
             )}
@@ -807,27 +808,27 @@ const { t } = useTranslation();
                 <div className="animal-modal-overlay" onClick={() => setShowHideConfirm(false)}>
                     <div className="animal-modal confirm-modal" onClick={e => e.stopPropagation()}>
                         <div className="animal-modal-header">
-                            <h3><EyeOff size={20} /> Hide from Public</h3>
+                            <h3><EyeOff size={20} /> {t('adminUi.hideFromPublic')}</h3>
                         </div>
                         <div className="animal-modal-body">
                             <p className="confirm-animal">
                                 <strong>{selectedAnimal.name}</strong> ({selectedAnimal.id_public})
                             </p>
                             <div className="form-row full-width">
-                                <label>Reason for Hiding *</label>
+                                <label>{t('adminUi.reasonForHiding')}</label>
                                 <input
                                     type="text"
                                     value={actionReason}
                                     onChange={(e) => setActionReason(e.target.value)}
-                                    placeholder="Why is this animal being hidden from public view?"
+                                    placeholder={t('adminUi.whyIsThisAnimalBeingHiddenFrom')}
                                 />
                             </div>
                             <div className="modal-actions">
                                 <button className="btn-secondary" onClick={() => setShowHideConfirm(false)}>
-                                    Cancel
+                                    {t('adminUi.cancel')}
                                 </button>
                                 <button className="btn-primary" onClick={() => handleHideAnimal(selectedAnimal)}>
-                                    Hide Animal
+                                    {t('adminUi.hideAnimal')}
                                 </button>
                             </div>
                         </div>
@@ -841,7 +842,7 @@ const { t } = useTranslation();
                 payload and hands off to the owner-change + reason screen below. */}
             {showEditModal && selectedAnimal && !showOwnerChangeScreen && (
                 <AnimalFormModalV2
-                    formTitle={`Edit ${selectedAnimal.name} (Admin)`}
+                    formTitle={t('adminUi.editAdmin', { p1: selectedAnimal.name })}
                     animalToEdit={selectedAnimal}
                     species={selectedAnimal.species}
                     onSave={handleAdminContinueEdit}
@@ -850,7 +851,7 @@ const { t } = useTranslation();
                     API_BASE_URL={API_BASE_URL}
                     showModalMessage={(title, message) => setError(`${title}: ${message}`)}
                     userProfile={null}
-                    submitLabel="Continue"
+                    submitLabel={t('adminUi.continue')}
                     submitIcon={<ArrowRight size={18} />}
                 />
             )}
@@ -862,30 +863,30 @@ const { t } = useTranslation();
                 <div className="animal-modal-overlay" onClick={() => { if (!savingOwnerChange) { setShowEditModal(false); setShowOwnerChangeScreen(false); setSelectedAnimal(null); } }}>
                     <div className="animal-modal confirm-modal" onClick={e => e.stopPropagation()}>
                         <div className="animal-modal-header">
-                            <h3><Edit size={20} /> Confirm Changes: {selectedAnimal.name}</h3>
+                            <h3><Edit size={20} /> {t('adminUi.confirmChanges')} {selectedAnimal.name}</h3>
                         </div>
                         <div className="animal-modal-body">
                             {pendingFieldEdits && Object.keys(pendingFieldEdits).length > 0 ? (
                                 <p className="confirm-note">
-                                    {Object.keys(pendingFieldEdits).length} field{Object.keys(pendingFieldEdits).length === 1 ? '' : 's'} will be updated.
+                                    {t('adminUi.fieldWillBeUpdated', { count: Object.keys(pendingFieldEdits).length })}
                                 </p>
                             ) : (
-                                <p className="confirm-note">No field changes were made — you can still change the owner below.</p>
+                                <p className="confirm-note">{t('adminUi.noFieldChangesWereMadeYouCan')}</p>
                             )}
 
                             <div className="form-section">
-                                <h4 className="section-title">Owner</h4>
+                                <h4 className="section-title">{t('adminUi.owner')}</h4>
                                 <div className="form-row full-width">
-                                    <label>Current Owner</label>
+                                    <label>{t('adminUi.currentOwner')}</label>
                                     <div className="owner-selector">
                                         <span className="selected-owner">
                                             {selectedNewOwner
-                                                ? `${selectedNewOwner.personalName || selectedNewOwner.username || selectedNewOwner.email} (${selectedNewOwner.id_public}) — new`
+                                                ? t('adminUi.new', { p1: selectedNewOwner.personalName || selectedNewOwner.username || selectedNewOwner.email, p2: selectedNewOwner.id_public })
                                                 : getAnimalOwnerDisplay(selectedAnimal)}
                                         </span>
                                         {selectedNewOwner && (
                                             <div className="owner-actions">
-                                                <button type="button" className="btn-small" onClick={() => setSelectedNewOwner(null)}>Undo</button>
+                                                <button type="button" className="btn-small" onClick={() => setSelectedNewOwner(null)}>{t('adminUi.undo')}</button>
                                             </div>
                                         )}
                                     </div>
@@ -893,7 +894,7 @@ const { t } = useTranslation();
                                         <div className="user-search">
                                             <input
                                                 type="text"
-                                                placeholder="Search users to reassign owner (leave blank to keep current owner)..."
+                                                placeholder={t('adminUi.searchUsersToReassignOwnerLeaveBlank')}
                                                 value={newOwnerQuery}
                                                 onChange={(e) => searchNewOwner(e.target.value)}
                                             />
@@ -918,21 +919,19 @@ const { t } = useTranslation();
                                                 checked={treatAsTransfer}
                                                 onChange={(e) => setTreatAsTransfer(e.target.checked)}
                                             />
-                                            Treat as a full transfer (previous owner keeps view-only access via
-                                            their Sold Animals archive, and becomes the animal's permanent
-                                            Original Creator if not already set)
+                                            {t('adminUi.treatAsAFullTransferPreviousOwner')}
                                         </label>
                                     </div>
                                 )}
                             </div>
 
                             <div className="form-row full-width">
-                                <label>Reason for Change *</label>
+                                <label>{t('adminUi.reasonForChange')}</label>
                                 <input
                                     type="text"
                                     value={ownerChangeReason}
                                     onChange={(e) => setOwnerChangeReason(e.target.value)}
-                                    placeholder="Why are these changes being made?"
+                                    placeholder={t('adminUi.whyAreTheseChangesBeingMade')}
                                 />
                             </div>
 
@@ -942,10 +941,10 @@ const { t } = useTranslation();
                                     disabled={savingOwnerChange}
                                     onClick={() => { setShowEditModal(false); setShowOwnerChangeScreen(false); setSelectedAnimal(null); }}
                                 >
-                                    <ArrowLeft size={14} /> Cancel
+                                    <ArrowLeft size={14} /> {t('adminUi.cancel')}
                                 </button>
                                 <button className="btn-primary" disabled={savingOwnerChange} onClick={handleFinalAdminSave}>
-                                    <Save size={14} /> {savingOwnerChange ? 'Saving...' : 'Save'}
+                                    <Save size={14} /> {savingOwnerChange ? t('adminUi.saving') : t('adminUi.save')}
                                 </button>
                             </div>
                         </div>
@@ -958,33 +957,33 @@ const { t } = useTranslation();
                 <div className="animal-modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
                     <div className="animal-modal confirm-modal" onClick={e => e.stopPropagation()}>
                         <div className="animal-modal-header danger">
-                            <h3><Trash2 size={20} /> Confirm Deletion</h3>
+                            <h3><Trash2 size={20} /> {t('adminUi.confirmDeletion')}</h3>
                         </div>
                         <div className="animal-modal-body">
                             <p className="confirm-warning">
-                                Are you sure you want to <strong>permanently delete</strong> this animal?
+                                {t('adminUi.areYouSureYouWantTo')} <strong>{t('adminUi.permanentlyDelete')}</strong> {t('adminUi.thisAnimal')}
                             </p>
                             <p className="confirm-animal">
                                 <strong>{selectedAnimal?.name}</strong> ({selectedAnimal?.id_public})
                             </p>
                             <p className="confirm-note">
-                                This action cannot be undone. The animal will be removed from all records.
+                                {t('adminUi.thisActionCannotBeUndoneTheAnimal')}
                             </p>
                             <div className="form-row full-width">
-                                <label>Reason for Deletion *</label>
+                                <label>{t('adminUi.reasonForDeletion')}</label>
                                 <input
                                     type="text"
                                     value={actionReason}
                                     onChange={(e) => setActionReason(e.target.value)}
-                                    placeholder="Why is this animal being deleted?"
+                                    placeholder={t('adminUi.whyIsThisAnimalBeingDeleted')}
                                 />
                             </div>
                             <div className="modal-actions">
                                 <button className="btn-secondary" onClick={() => setShowDeleteConfirm(false)}>
-                                    Cancel
+                                    {t('adminUi.cancel')}
                                 </button>
                                 <button className="btn-danger" onClick={handleDeleteAnimal}>
-                                    Delete Permanently
+                                    {t('adminUi.deletePermanently')}
                                 </button>
                             </div>
                         </div>

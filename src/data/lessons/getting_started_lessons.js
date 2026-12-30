@@ -64,7 +64,7 @@ id: 'getting-started-animals',
       {
         stepNumber: 3,
         title: 'Fill out the new animal form',
-        content: 'Picking a species opens the "Add New [Species]" form. Name is the only field you truly have to fill in • everything else can be filled in now or left for later.',
+        content: 'Picking a species opens the "Add New [Species]" form. Name is the only field you have to fill in yourself. Gender and Status are required too, but already start as "Unknown" and "Pet", so change them if needed. Everything else can be filled in now or left for later.',
       },
 
     {

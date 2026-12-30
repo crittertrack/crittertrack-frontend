@@ -1,11 +1,11 @@
 // Service Worker for CritterTrack PWA
 const CACHE_PREFIX = 'crittertrack-';
-const CACHE_NAME = 'crittertrack-v38';
+const CACHE_NAME = 'crittertrack-v39';
 const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/logo.png'
+  '/images/logo.png'
 ];
 
 // Install event - cache app shell resources
@@ -168,8 +168,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/logo192.png',
-      badge: '/logo192.png',
+      icon: '/images/logo192.png',
+      badge: '/images/logo192.png',
       tag: payload.tag || undefined,
       data: { url: payload.url || '/' }
     })

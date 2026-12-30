@@ -74,7 +74,7 @@ export default function AboutMe() {
 
             <div className="flex justify-center md:pt-12">
               <img
-                src="/aboutme-image.png"
+                src="/images/aboutme-image.png"
                 alt={t('homePages.aboutMeAlt')}
                 className="w-full max-w-xs h-auto object-contain rounded-xl"
               />

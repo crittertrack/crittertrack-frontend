@@ -13,14 +13,11 @@
     "@capacitor/push-notifications": "^8.1.2",
     "@capacitor/share": "^8.0.1",
     "@capacitor/splash-screen": "^8.0.2",
-    "@reactflow/core": "^11.11.4",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "@xyflow/react": "^12.12.0",
     "axios": "^1.13.2",
-    "csv-parse": "^6.2.1",
-    "csv-stringify": "^6.7.0",
     "dagre": "^0.8.5",
     "flag-icons": "^7.5.0",
     "html2canvas": "^1.4.1",
@@ -35,11 +32,8 @@
     "react-i18next": "^15.1.4",
     "react-router-dom": "^7.11.0",
     "react-scripts": "5.0.1",
-    "reactflow": "^11.11.4",
     "recharts": "^3.6.0",
-    "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4",
-    "xlsx": "^0.18.5"
+    "typescript": "^4.9.5"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.9",
@@ -75,5 +69,10 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^date-fns/locale$": "<rootDir>/node_modules/date-fns/locale.cjs"
+    }
   }
 }

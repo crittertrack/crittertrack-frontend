@@ -1,5 +1,6 @@
 // Web Push subscribe/unsubscribe helpers (browser-side).
 import apiClient from './apiClient';
+import i18n from '../i18n';
 
 const urlBase64ToUint8Array = (base64String) => {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -27,10 +28,10 @@ export const isSubscribedOnThisDevice = async () => {
 };
 
 export const subscribeToPush = async (authToken, API_BASE_URL) => {
-    if (!isPushSupported()) throw new Error('Push notifications are not supported in this browser.');
+    if (!isPushSupported()) throw new Error(i18n.t('audit.push.unsupported'));
 
     const permission = await window.Notification.requestPermission();
-    if (permission !== 'granted') throw new Error('Notification permission was not granted.');
+    if (permission !== 'granted') throw new Error(i18n.t('audit.push.denied'));
 
     const { data } = await apiClient.get(`/push/vapid-public-key`);
     const registration = await navigator.serviceWorker.ready;

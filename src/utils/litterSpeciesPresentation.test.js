@@ -44,10 +44,10 @@ describe('litter species presentation', () => {
         it('translates egg-laying and species-specific labels, falling back to English when untranslated', async () => {
             await i18n.changeLanguage('nl');
             const options = [{ name: 'Custom Gecko', category: 'Reptile' }];
-            expect(getLitterFieldLabel('birthDate', 'Custom Gecko', 'Birth date', options)).toBe('Datum eileg / uitkomst');
+            expect(getLitterFieldLabel('birthDate', 'Custom Gecko', 'Birth date', options)).toBe('Leg- / uitkomstdatum');
             expect(getLitterFieldLabel('expectedDueDate', 'Custom Gecko', 'Expected due date', options)).toBe('Verwachte uitkomstdatum');
             const fields = getLitterAppearanceFields('Leopard Gecko');
-            expect(fields.find(({ key }) => key === 'coat').label).toBe('Schubbenpatroon');
+            expect(fields.find(({ key }) => key === 'coat').label).toBe('Schubbenstructuur');
             // keys stay English and unchanged
             expect(fields.map(({ key }) => key)).toContain('markings');
 

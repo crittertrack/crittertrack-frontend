@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -86,10 +87,10 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
     };
 
     const getDisplayName = (user) => {
-        if (!user) return 'Unknown User';
+        if (!user) return t('notifications.bar.unknownUser');
         return (user.showBreederName && user.breederName) 
             ? user.breederName 
-            : (user.showPersonalName ? user.personalName : `User ${user.id_public}`);
+            : (user.showPersonalName ? user.personalName : t('audit.messages.userId', { id: user.id_public }));
     };
 
     const handleDeleteMessage = async (messageId) => {
@@ -127,7 +128,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
     };
 
     const handleReportConversation = async () => {
-        const reason = window.prompt('Why are you reporting this conversation? (max 1000 characters)');
+        const reason = window.prompt(t('audit.messages.whyConversation'));
         if (!reason) return;
         if (reason.length > 1000) {
             showModalMessage && showModalMessage(t('messaging.error'), t('messaging.reportReasonTooLong'));
@@ -158,7 +159,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
     };
 
     const handleReportMessage = async (messageId, messageContent) => {
-        const reason = window.prompt(`Why are you reporting this message?\n\n"${messageContent.substring(0, 100)}${messageContent.length > 100 ? '...' : ''}"\n\n(max 1000 characters)`);
+        const reason = window.prompt(t('audit.messages.whyMessage', { message: `${messageContent.substring(0, 100)}${messageContent.length > 100 ? '...' : ''}` }));
         if (!reason) return;
         if (reason.length > 1000) {
             showModalMessage && showModalMessage(t('messaging.error'), t('messaging.reportReasonTooLong'));
@@ -183,7 +184,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
 
         const remaining = MAX_IMAGES_PER_MESSAGE - selectedImages.length;
         if (rawFiles.length > remaining) {
-            showModalMessage && showModalMessage(t('messaging.info'), `Maximum ${MAX_IMAGES_PER_MESSAGE} images per message`);
+            showModalMessage && showModalMessage(t('messaging.info'), t('audit.messages.maxImages', { count: MAX_IMAGES_PER_MESSAGE }));
         }
 
         const newFiles = await readFilesIntoMemory(rawFiles.slice(0, remaining));
@@ -270,11 +271,11 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
         const diffInHours = (now - date) / (1000 * 60 * 60);
         
         if (diffInHours < 24) {
-            return date.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
+            return date.toLocaleTimeString(getDateLocale(), { hour: 'numeric', minute: '2-digit' });
         } else if (diffInHours < 168) { // Less than a week
-            return date.toLocaleDateString('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+            return date.toLocaleDateString(getDateLocale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' });
         } else {
-            return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
+            return date.toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric' });
         }
     };
 
@@ -471,7 +472,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                                 </button>
                                                             ) : (
                                                                 <button
-                                                                    onClick={() => handleReportMessage(msg._id, msg.message || '[Image]')}
+                                                                    onClick={() => handleReportMessage(msg._id, msg.message || t('audit.messages.image'))}
                                                                     className="opacity-0 group-hover:opacity-100 transition p-1 hover:bg-gray-300 dark:hover:bg-dark-surface-hover rounded"
                                                                     title={t('messaging.reportMessage')}
                                                                 >
@@ -506,7 +507,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                         <div key={idx} className="relative group/preview">
                                                             <img
                                                                 src={preview}
-                                                                alt={`Preview ${idx + 1}`}
+                                                                alt={t('audit.messages.preview', { n: idx + 1 })}
                                                                 className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg border border-gray-300 dark:border-dark-text"
                                                             />
                                                             <button
@@ -556,10 +557,10 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                     {sending ? (
                                                         <>
                                                             <Loader2 className="animate-spin" size={16} />
-                                                            {uploadingImages ? 'Uploading...' : 'Sending...'}
+                                                            {uploadingImages ? t('audit.messages.uploading') : t('audit.messages.sending')}
                                                         </>
                                                     ) : (
-                                                        'Send'
+                                                        t('audit.messages.send')
                                                     )}
                                                 </button>
                                             </div>

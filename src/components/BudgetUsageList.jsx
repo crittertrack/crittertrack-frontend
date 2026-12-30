@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React from 'react';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,7 @@ import { formatMoney } from './shared/FinanceOverviewBody';
 
 const formatDate = (value) => {
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(getDateLocale());
 };
 
 export default function BudgetUsageList({ entries, onDelete }) {

@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
@@ -74,7 +75,7 @@ const UserProfileCard = ({ userProfile, API_BASE_URL }) => {
     if (!userProfile) return null;
 
     const formattedCreationDate = userProfile.creationDate
-        ? new Intl.DateTimeFormat(i18n.language || 'en', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(userProfile.creationDate))
+        ? new Intl.DateTimeFormat(getDateLocale(), { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(userProfile.creationDate))
         : i18n.t('common.notAvailable');
 
     const isPersonalNameVisible = userProfile.showPersonalName ?? true;

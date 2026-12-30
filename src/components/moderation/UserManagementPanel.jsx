@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { 
     Shield, AlertTriangle, Eye, Search, Filter, X, Ban, Clock, CheckCircle, UserCog, RefreshCw,
@@ -7,8 +8,10 @@ import apiClient from '../../utils/apiClient';
 import { parseApiError, withRetry } from '../../utils/errorHandler';
 import './UserManagementPanel.css';
 import themeColors from '../../utils/themeColors';
+import { useTranslation } from 'react-i18next';
 
 const UserManagementPanel = ({ onStartAccountMode }) => {
+    const { t } = useTranslation();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -50,7 +53,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
             setUsers(Array.isArray(usersData) ? usersData : []);
             setError('');
         } catch (err) {
-            setError(err.response?.data?.error || 'Failed to load users');
+            setError(err.response?.data?.error || t('adminUi.failedToLoadUsers'));
             console.error('Error fetching users:', err);
         } finally {
             setLoading(false);
@@ -129,22 +132,22 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
     };
 
     const handleLiftSuspension = async (userId) => {
-        if (!window.confirm('Are you sure you want to lift this suspension?')) return;
+        if (!window.confirm(t('adminUi.areYouSureYouWantToLift'))) return;
         try {
             await apiClient.post(`/moderation/users/${userId}/status`, { status: 'normal', reason: 'Suspension lifted by moderator' });
             await fetchUsers();
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to lift suspension');
+            alert(err.response?.data?.message || t('adminUi.failedToLiftSuspension'));
         }
     };
 
     const handleLiftBan = async (userId) => {
-        if (!window.confirm('Are you sure you want to lift this ban?')) return;
+        if (!window.confirm(t('adminUi.areYouSureYouWantToLift2'))) return;
         try {
             await apiClient.post(`/moderation/users/${userId}/status`, { status: 'normal', reason: 'Ban lifted by moderator' });
             await fetchUsers();
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to lift ban');
+            alert(err.response?.data?.message || t('adminUi.failedToLiftBan'));
         }
     };
 
@@ -154,7 +157,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
             await fetchUsers();
             return { success: true };
         } catch (err) {
-            return { success: false, error: err.response?.data?.message || 'Failed to lift warning' };
+            return { success: false, error: err.response?.data?.message || t('adminUi.failedToLiftWarning') };
         }
     };
 
@@ -164,13 +167,13 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
             await fetchUsers();
             return { success: true };
         } catch (err) {
-            return { success: false, error: err.response?.data?.error || 'Failed to change role' };
+            return { success: false, error: err.response?.data?.error || t('adminUi.failedToChangeRole') };
         }
     };
 
     const formatDate = (date) => {
         if (!date) return 'N/A';
-        return new Date(date).toLocaleString('en-GB', {
+        return new Date(date).toLocaleString(getDateLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -180,7 +183,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
     };
 
     const formatRelativeTime = (date) => {
-        if (!date) return 'Never';
+        if (!date) return t('adminUi.never');
         const now = new Date();
         const then = new Date(date);
         const diffMs = now - then;
@@ -188,11 +191,11 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
         const diffHours = Math.floor(diffMs / 3600000);
         const diffDays = Math.floor(diffMs / 86400000);
         
-        if (diffMins < 1) return 'Just now';
-        if (diffMins < 60) return `${diffMins}m ago`;
-        if (diffHours < 24) return `${diffHours}h ago`;
-        if (diffDays < 7) return `${diffDays}d ago`;
-        if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+        if (diffMins < 1) return t('adminUi.justNow');
+        if (diffMins < 60) return t('adminUi.mAgo', { p1: diffMins });
+        if (diffHours < 24) return t('adminUi.hAgo', { p1: diffHours });
+        if (diffDays < 7) return t('adminUi.dAgo', { p1: diffDays });
+        if (diffDays < 30) return t('adminUi.wAgo', { p1: Math.floor(diffDays / 7) });
         return formatDate(date).split(',')[0]; // Just date
     };
 
@@ -262,11 +265,11 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
     const handleStartAccountMode = async () => {
         const reason = accountSessionReason.trim();
         if (reason.length < 1 || reason.length > 1000) {
-            setAccountSessionError('Provide a reason between 1 and 1000 characters.');
+            setAccountSessionError(t('adminUi.provideAReasonBetween1And1000'));
             return;
         }
         if (!onStartAccountMode) {
-            setAccountSessionError('Account viewing is unavailable. Please refresh and try again.');
+            setAccountSessionError(t('adminUi.accountViewingIsUnavailablePleaseRefreshAnd'));
             return;
         }
         setStartingAccountSession(true);
@@ -276,7 +279,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
             setAccountSessionUser(null);
             setAccountSessionReason('');
         } catch (error) {
-            setAccountSessionError(error.response?.data?.message || error.message || 'Could not start the account session.');
+            setAccountSessionError(error.response?.data?.message || error.message || t('adminUi.couldNotStartTheAccountSession'));
         } finally {
             setStartingAccountSession(false);
         }
@@ -285,7 +288,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
     if (loading) {
         return (
             <div className="user-management-panel">
-                <div className="loading-message">Loading users...</div>
+                <div className="loading-message">{t('adminUi.loadingUsers')}</div>
             </div>
         );
     }
@@ -295,10 +298,10 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
             <div className="panel-header">
                 <h2>
                     <Shield size={24} />
-                    User Management
+                    {t('adminUi.userManagement')}
                 </h2>
                 <p className="panel-subtitle">
-                    Monitor and manage user accounts, warnings, suspensions, and bans
+                    {t('adminUi.monitorAndManageUserAccountsWarningsSuspensions')}
                 </p>
             </div>
 
@@ -314,7 +317,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                     <Search size={18} />
                     <input
                         type="text"
-                        placeholder="Search by name, email, or CTU..."
+                        placeholder={t('adminUi.searchByNameEmailOrCtu')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -326,11 +329,11 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                         value={statusFilter} 
                         onChange={(e) => setStatusFilter(e.target.value)}
                     >
-                        <option value="all">All Status</option>
-                        <option value="normal">Normal</option>
-                        <option value="warned">Warned</option>
-                        <option value="suspended">Suspended</option>
-                        <option value="banned">Banned</option>
+                        <option value="all">{t('adminUi.allStatus')}</option>
+                        <option value="normal">{t('adminUi.normal')}</option>
+                        <option value="warned">{t('adminUi.warned')}</option>
+                        <option value="suspended">{t('adminUi.suspended')}</option>
+                        <option value="banned">{t('adminUi.banned')}</option>
                     </select>
                 </div>
 
@@ -340,16 +343,16 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                         value={roleFilter} 
                         onChange={(e) => setRoleFilter(e.target.value)}
                     >
-                        <option value="all">All Roles</option>
-                        <option value="user">Users</option>
-                        <option value="moderator">Moderators</option>
-                        <option value="admin">Admins</option>
+                        <option value="all">{t('adminUi.allRoles')}</option>
+                        <option value="user">{t('adminUi.users2')}</option>
+                        <option value="moderator">{t('adminUi.moderators')}</option>
+                        <option value="admin">{t('adminUi.admins')}</option>
                     </select>
                 </div>
 
                 <div className="user-count">
                     <Users size={16} />
-                    {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''}
+                    {t('adminUi.user2', { count: filteredUsers.length })}
                 </div>
             </div>
 
@@ -358,24 +361,24 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                     <thead>
                         <tr>
                             <th className="sortable" onClick={() => handleSort('id_public')}>
-                                ID {getSortIcon('id_public')}
+                                {t('adminUi.id')} {getSortIcon('id_public')}
                             </th>
                             <th className="sortable" onClick={() => handleSort('personalName')}>
-                                Name {getSortIcon('personalName')}
+                                {t('adminUi.name2')} {getSortIcon('personalName')}
                             </th>
                             <th className="sortable" onClick={() => handleSort('email')}>
-                                Email {getSortIcon('email')}
+                                {t('adminUi.email')} {getSortIcon('email')}
                             </th>
                             <th className="sortable" onClick={() => handleSort('accountStatus')}>
-                                Status {getSortIcon('accountStatus')}
+                                {t('adminUi.status3')} {getSortIcon('accountStatus')}
                             </th>
                             <th className="sortable" onClick={() => handleSort('warningCount')}>
-                                Warnings {getSortIcon('warningCount')}
+                                {t('adminUi.warnings2')} {getSortIcon('warningCount')}
                             </th>
                             <th className="sortable" onClick={() => handleSort('last_login')}>
-                                Last Login {getSortIcon('last_login')}
+                                {t('adminUi.lastLogin')} {getSortIcon('last_login')}
                             </th>
-                            <th>Actions</th>
+                            <th>{t('adminUi.actions')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -383,7 +386,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                             <tr key={user._id}>
                                 <td className="user-id">{user.id_public}</td>
                                 <td className="user-name">
-                                    {user.personalName || user.breederName || 'No Name'}
+                                    {user.personalName || user.breederName || t('adminUi.noName')}
                                     {user.role !== 'user' && (
                                         <Shield size={14} className={`role-icon ${user.role}`} />
                                     )}
@@ -392,17 +395,17 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
 
                                 <td className="status-cell">
                                     <span className={`status-text status-${user.accountStatus || 'normal'}`}>
-                                        {(user.accountStatus || 'normal') === 'normal' ? 'NORMAL' : (user.accountStatus || 'normal').toUpperCase()}
+                                        {t(`audit.accountStatus.${user.accountStatus || 'normal'}`, { defaultValue: user.accountStatus }).toUpperCase()}
                                     </span>
                                     {user.suspensionExpiry && new Date(user.suspensionExpiry) > new Date() && (
                                         <div className="status-detail">
-                                            Until {formatDate(user.suspensionExpiry)}
+                                            {t('adminUi.until', { p1: formatDate(user.suspensionExpiry) })}
                                         </div>
                                     )}
                                 </td>
 
                                 <td className="data-cell">
-                                    {user.warningCount > 0 ? user.warningCount : 'None'}
+                                    {user.warningCount > 0 ? user.warningCount : t('adminUi.none')}
                                 </td>
 
                                 <td className="data-cell last-login-cell">
@@ -411,7 +414,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                             {formatRelativeTime(user.last_login)}
                                         </span>
                                     ) : (
-                                        <span className="never-logged">Never</span>
+                                        <span className="never-logged">{t('adminUi.never')}</span>
                                     )}
                                 </td>
 
@@ -422,7 +425,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                             setSelectedUser(user);
                                             setShowHistoryModal(true);
                                         }}
-                                        title="View history"
+                                        title={t('adminUi.viewHistory')}
                                     >
                                         <Eye size={14} />
                                     </button>
@@ -432,21 +435,21 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                             <button
                                                 className="action-btn warn-btn"
                                                 onClick={() => openActionModal(user, 'warn')}
-                                                title="Issue warning"
+                                                title={t('adminUi.issueWarning')}
                                             >
                                                 <AlertTriangle size={14} />
                                             </button>
                                             <button
                                                 className="action-btn suspend-btn"
                                                 onClick={() => openActionModal(user, 'suspend')}
-                                                title="Suspend user"
+                                                title={t('adminUi.suspendUser')}
                                             >
                                                 <Clock size={14} />
                                             </button>
                                             <button
                                                 className="action-btn ban-btn"
                                                 onClick={() => openActionModal(user, 'ban')}
-                                                title="Ban user"
+                                                title={t('adminUi.banUser')}
                                             >
                                                 <Ban size={14} />
                                             </button>
@@ -457,7 +460,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                         <button
                                             className="action-btn lift-btn"
                                             onClick={() => handleLiftSuspension(user._id)}
-                                            title="Lift suspension"
+                                            title={t('adminUi.liftSuspension')}
                                         >
                                             <CheckCircle size={14} />
                                         </button>
@@ -466,7 +469,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                         <button
                                             className="action-btn lift-btn"
                                             onClick={() => handleLiftBan(user._id)}
-                                            title="Lift ban"
+                                            title={t('adminUi.liftBan')}
                                         >
                                             <CheckCircle size={14} />
                                         </button>
@@ -476,7 +479,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                         <button
                                             className="action-btn role-btn"
                                             onClick={() => openActionModal(user, 'role')}
-                                            title="Change role"
+                                            title={t('adminUi.changeRole')}
                                         >
                                             <UserCog size={14} />
                                         </button>
@@ -486,7 +489,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                             className="action-btn"
                                             style={{ background: user.monthlyDonationActive ? themeColors['accent-purple'] : user.lastDonationDate ? '#16a34a' : '#e5e7eb', color: (user.monthlyDonationActive || user.lastDonationDate) ? '#fff' : '#374151' }}
                                             onClick={() => { setBadgeUser(user); setShowBadgeModal(true); }}
-                                            title="Manage donation badge"
+                                            title={t('adminUi.manageDonationBadge')}
                                         >
                                             {user.monthlyDonationActive ? '💎' : user.lastDonationDate ? '🔥' : '🏅'}
                                         </button>
@@ -499,8 +502,8 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                                                 setAccountSessionReason('');
                                                 setAccountSessionError('');
                                             }}
-                                            title="View account as this user"
-                                            aria-label={`View ${user.personalName || user.breederName || user.email}'s account as this user`}
+                                            title={t('adminUi.viewAccountAsThisUser')}
+                                            aria-label={t('adminUi.viewSAccountAsThisUser', { p1: user.personalName || user.breederName || user.email })}
                                         >
                                             <LogIn size={14} />
                                         </button>
@@ -513,7 +516,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
 
                 {filteredUsers.length === 0 && (
                     <div className="no-results">
-                        No users found matching your filters.
+                        {t('adminUi.noUsersFoundMatchingYourFilters')}
                     </div>
                 )}
             </div>
@@ -535,27 +538,27 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                     <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 400, boxShadow: '0 20px 60px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
                         {/* Header */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #e5e7eb', background: '#f9fafb' }}>
-                            <span style={{ fontWeight: 700, fontSize: 16, color: '#1f2937' }}>Donation Badge</span>
+                            <span style={{ fontWeight: 700, fontSize: 16, color: '#1f2937' }}>{t('adminUi.donationBadge')}</span>
                             <button className="close-btn" onClick={() => { setShowBadgeModal(false); setBadgeUser(null); }}>×</button>
                         </div>
                         {/* Body */}
                         <div style={{ padding: '20px' }}>
                             <div style={{ background: '#f3f4f6', borderRadius: 8, padding: '10px 14px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <strong style={{ color: '#1f2937' }}>{badgeUser.personalName || badgeUser.breederName || 'Unknown'}</strong>
+                                <strong style={{ color: '#1f2937' }}>{badgeUser.personalName || badgeUser.breederName || t('adminUi.unknown')}</strong>
                                 <span style={{ color: '#6b7280', fontFamily: 'monospace', fontSize: 12 }}>{badgeUser.id_public}</span>
                             </div>
                             <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 16 }}>
-                                Current: {badgeUser.monthlyDonationActive ? '💎 Monthly Supporter' : (badgeUser.lastDonationDate && (Math.floor((new Date() - new Date(badgeUser.lastDonationDate)) / (1000 * 60 * 60 * 24)) <= 31)) ? '🔥 Recent Donor' : 'No badge'}
+                                {t('adminUi.current')} {badgeUser.monthlyDonationActive ? t('adminUi.monthlySupporter') : (badgeUser.lastDonationDate && (Math.floor((new Date() - new Date(badgeUser.lastDonationDate)) / (1000 * 60 * 60 * 24)) <= 31)) ? t('adminUi.recentDonor') : t('adminUi.noBadge')}
                             </p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                 <button style={{ background: themeColors['accent-purple'], color: '#fff', padding: '10px 14px', borderRadius: 8, fontWeight: 600, cursor: 'pointer', border: 'none', fontSize: 14, textAlign: 'left' }} onClick={() => handleDonationBadge(badgeUser._id, 'monthly')}>
-                                    💎 Grant / Toggle Monthly Supporter
+                                    {t('adminUi.grantToggleMonthlySupporter')}
                                 </button>
                                 <button style={{ background: '#16a34a', color: '#fff', padding: '10px 14px', borderRadius: 8, fontWeight: 600, cursor: 'pointer', border: 'none', fontSize: 14, textAlign: 'left' }} onClick={() => handleDonationBadge(badgeUser._id, 'gift')}>
-                                    🔥 Grant One-Time Badge (31 days)
+                                    {t('adminUi.grantOneTimeBadge31Days')}
                                 </button>
                                 <button style={{ background: '#dc2626', color: '#fff', padding: '10px 14px', borderRadius: 8, fontWeight: 600, cursor: 'pointer', border: 'none', fontSize: 14, textAlign: 'left' }} onClick={() => handleDonationBadge(badgeUser._id, 'clear')}>
-                                    🗑 Clear All Badges
+                                    {t('adminUi.clearAllBadges')}
                                 </button>
                             </div>
                         </div>
@@ -582,15 +585,15 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
             {accountSessionUser && (
                 <div className="modal-overlay" onClick={() => !startingAccountSession && setAccountSessionUser(null)}>
                     <div className="modal-content gap-3 overflow-y-auto p-6" onClick={event => event.stopPropagation()}>
-                        <h3 className="text-lg font-bold text-gray-900">View account as user</h3>
+                        <h3 className="text-lg font-bold text-gray-900">{t('adminUi.viewAccountAsUser')}</h3>
                         <p className="text-sm text-gray-700">
-                            You will have full access to this account for up to 30 minutes. Actions will be performed as the user and audited under your administrator account.
+                            {t('adminUi.youWillHaveFullAccessToThis')}
                         </p>
                         <p className="font-semibold text-gray-900">
                             {accountSessionUser.personalName || accountSessionUser.breederName || accountSessionUser.email}
                             {' '}({accountSessionUser.id_public})
                         </p>
-                        <label className="font-medium text-gray-800" htmlFor="account-session-reason">Reason for access (required)</label>
+                        <label className="font-medium text-gray-800" htmlFor="account-session-reason">{t('adminUi.reasonForAccessRequired')}</label>
                         <textarea
                             id="account-session-reason"
                             className="w-full rounded-md border border-gray-300 p-3 text-sm"
@@ -599,14 +602,14 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
                             maxLength={1000}
                             rows={4}
                             disabled={startingAccountSession}
-                            placeholder="Describe the support issue or account check."
+                            placeholder={t('adminUi.describeTheSupportIssueOrAccountCheck')}
                         />
-                        <p className="text-xs text-gray-600">{accountSessionReason.trim().length}/1000 characters (minimum 1)</p>
+                        <p className="text-xs text-gray-600">{t('adminUi.1000CharactersMinimum1', { p1: accountSessionReason.trim().length })}</p>
                         {accountSessionError && <p className="error-message">{accountSessionError}</p>}
                         <div className="flex justify-end gap-2">
-                            <button className="rounded-md border px-4 py-2 text-sm" type="button" onClick={() => setAccountSessionUser(null)} disabled={startingAccountSession}>Cancel</button>
+                            <button className="rounded-md border px-4 py-2 text-sm" type="button" onClick={() => setAccountSessionUser(null)} disabled={startingAccountSession}>{t('adminUi.cancel')}</button>
                             <button className="rounded-md bg-amber-500 px-4 py-2 text-sm font-semibold text-black disabled:opacity-60" type="button" onClick={handleStartAccountMode} disabled={startingAccountSession}>
-                                {startingAccountSession ? 'Starting…' : 'Continue as user'}
+                                {startingAccountSession ? t('adminUi.starting') : t('adminUi.continueAsUser')}
                             </button>
                         </div>
                     </div>
@@ -618,6 +621,7 @@ const UserManagementPanel = ({ onStartAccountMode }) => {
 
 // Modal for performing moderation actions (warn, suspend, ban, role change)
 const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, onBan, onChangeRole }) => {
+    const { t } = useTranslation();
     const [reason, setReason] = useState('');
     const [category, setCategory] = useState('general');
     const [duration, setDuration] = useState('7');
@@ -630,7 +634,7 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
 
     const handleSubmit = async () => {
         if (actionType !== 'role' && !reason.trim()) {
-            setError('Please provide a reason');
+            setError(t('adminUi.pleaseProvideAReason'));
             setIsRetryable(false);
             return;
         }
@@ -651,7 +655,7 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
             result = await onBan(user._id, reason, ipBan);
         } else if (actionType === 'role') {
             if (newRole === user.role) {
-                setError('Please select a different role');
+                setError(t('adminUi.pleaseSelectADifferentRole'));
                 setSubmitting(false);
                 return;
             }
@@ -675,20 +679,20 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
     };
 
     const titles = {
-        warn: 'Issue Warning',
-        suspend: 'Suspend User',
-        ban: 'Ban User',
-        role: 'Change User Role'
+        warn: t('adminUi.issueWarning2'),
+        suspend: t('adminUi.suspendUser2'),
+        ban: t('adminUi.banUser2'),
+        role: t('adminUi.changeUserRole')
     };
 
     const categories = [
-        { value: 'harassment', label: 'Harassment' },
-        { value: 'inappropriate_content', label: 'Inappropriate Content' },
-        { value: 'spam', label: 'Spam' },
-        { value: 'scam', label: 'Scam/Fraud' },
-        { value: 'animal_welfare', label: 'Animal Welfare Concern' },
-        { value: 'misinformation', label: 'Misinformation' },
-        { value: 'general', label: 'General Violation' }
+        { value: 'harassment', label: t('adminUi.harassment') },
+        { value: 'inappropriate_content', label: t('adminUi.inappropriateContent') },
+        { value: 'spam', label: t('adminUi.spam') },
+        { value: 'scam', label: t('adminUi.scamFraud') },
+        { value: 'animal_welfare', label: t('adminUi.animalWelfareConcern') },
+        { value: 'misinformation', label: t('adminUi.misinformation') },
+        { value: 'general', label: t('adminUi.generalViolation') }
     ];
 
     return (
@@ -701,11 +705,11 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
 
                 <div className="modal-body">
                     <div className="target-user">
-                        <strong>{user.personalName || user.breederName || 'Unknown'}</strong>
+                        <strong>{user.personalName || user.breederName || t('adminUi.unknown')}</strong>
                         <span className="user-id">{user.id_public}</span>
                         {actionType === 'role' && (
                             <span className={`current-role role-badge ${user.role}`}>
-                                Current: {user.role}
+                                {t('adminUi.current')} {user.role}
                             </span>
                         )}
                     </div>
@@ -718,9 +722,9 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
                                     className="retry-btn" 
                                     onClick={handleRetry}
                                     disabled={submitting}
-                                    title="Try again"
+                                    title={t('adminUi.tryAgain')}
                                 >
-                                    <RefreshCw size={14} /> Retry
+                                    <RefreshCw size={14} /> {t('adminUi.retry')}
                                 </button>
                             )}
                         </div>
@@ -728,23 +732,23 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
 
                     {actionType === 'role' && (
                         <div className="form-group">
-                            <label>New Role</label>
+                            <label>{t('adminUi.newRole')}</label>
                             <select value={newRole} onChange={(e) => setNewRole(e.target.value)}>
-                                <option value="user">User</option>
-                                <option value="moderator">Moderator</option>
-                                <option value="admin">Admin</option>
+                                <option value="user">{t('adminUi.user3')}</option>
+                                <option value="moderator">{t('adminUi.moderator')}</option>
+                                <option value="admin">{t('adminUi.admin')}</option>
                             </select>
                             <p className="form-hint">
-                                {newRole === 'moderator' && 'Moderators can review reports, warn users, and manage content.'}
-                                {newRole === 'admin' && 'Admins have full access including role management and system settings.'}
-                                {newRole === 'user' && 'Regular user with no moderation privileges.'}
+                                {newRole === 'moderator' && t('adminUi.moderatorsCanReviewReportsWarnUsersAnd')}
+                                {newRole === 'admin' && t('adminUi.adminsHaveFullAccessIncludingRoleManagement')}
+                                {newRole === 'user' && t('adminUi.regularUserWithNoModerationPrivileges')}
                             </p>
                         </div>
                     )}
 
                     {actionType === 'warn' && (
                         <div className="form-group">
-                            <label>Category</label>
+                            <label>{t('adminUi.category2')}</label>
                             <select value={category} onChange={(e) => setCategory(e.target.value)}>
                                 {categories.map(cat => (
                                     <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -755,14 +759,14 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
 
                     {actionType === 'suspend' && (
                         <div className="form-group">
-                            <label>Duration</label>
+                            <label>{t('adminUi.duration')}</label>
                             <select value={duration} onChange={(e) => setDuration(e.target.value)}>
-                                <option value="1">1 day</option>
-                                <option value="3">3 days</option>
-                                <option value="7">7 days</option>
-                                <option value="14">14 days</option>
-                                <option value="30">30 days</option>
-                                <option value="90">90 days</option>
+                                <option value="1">{t('adminUi.1Day')}</option>
+                                <option value="3">{t('adminUi.3Days')}</option>
+                                <option value="7">{t('adminUi.7Days2')}</option>
+                                <option value="14">{t('adminUi.14Days')}</option>
+                                <option value="30">{t('adminUi.30Days2')}</option>
+                                <option value="90">{t('adminUi.90Days2')}</option>
                             </select>
                         </div>
                     )}
@@ -775,18 +779,18 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
                                     checked={ipBan} 
                                     onChange={(e) => setIpBan(e.target.checked)} 
                                 />
-                                Also ban IP address
+                                {t('adminUi.alsoBanIpAddress')}
                             </label>
                         </div>
                     )}
 
                     {actionType !== 'role' && (
                         <div className="form-group">
-                            <label>Reason *</label>
+                            <label>{t('adminUi.reason')}</label>
                             <textarea
                                 value={reason}
                                 onChange={(e) => setReason(e.target.value)}
-                                placeholder="Explain the reason for this action..."
+                                placeholder={t('adminUi.explainTheReasonForThisAction')}
                                 rows={4}
                             />
                         </div>
@@ -795,14 +799,14 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
 
                 <div className="modal-footer">
                     <button className="btn-secondary" onClick={onClose} disabled={submitting}>
-                        Cancel
+                        {t('adminUi.cancel')}
                     </button>
                     <button 
                         className={`btn-primary btn-${actionType}`} 
                         onClick={handleSubmit}
                         disabled={submitting}
                     >
-                        {submitting ? 'Processing...' : titles[actionType]}
+                        {submitting ? t('adminUi.processing') : titles[actionType]}
                     </button>
                 </div>
             </div>
@@ -812,12 +816,13 @@ const ModerationActionModal = ({ user, actionType, onClose, onWarn, onSuspend, o
 
 // Modal for viewing user history with ability to lift warnings
 const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
+    const { t } = useTranslation();
     const [localUser, setLocalUser] = useState(user);
     const [activeTab, setActiveTab] = useState('timeline');
     
     const formatDate = (date) => {
         if (!date) return 'N/A';
-        return new Date(date).toLocaleString('en-GB', {
+        return new Date(date).toLocaleString(getDateLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -827,7 +832,7 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
     };
 
     const formatRelativeTime = (date) => {
-        if (!date) return 'Never';
+        if (!date) return t('adminUi.never');
         const now = new Date();
         const then = new Date(date);
         const diffMs = now - then;
@@ -835,16 +840,16 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
         const diffHours = Math.floor(diffMs / 3600000);
         const diffDays = Math.floor(diffMs / 86400000);
         
-        if (diffMins < 1) return 'Just now';
-        if (diffMins < 60) return `${diffMins}m ago`;
-        if (diffHours < 24) return `${diffHours}h ago`;
-        if (diffDays < 7) return `${diffDays}d ago`;
-        if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+        if (diffMins < 1) return t('adminUi.justNow');
+        if (diffMins < 60) return t('adminUi.mAgo', { p1: diffMins });
+        if (diffHours < 24) return t('adminUi.hAgo', { p1: diffHours });
+        if (diffDays < 7) return t('adminUi.dAgo', { p1: diffDays });
+        if (diffDays < 30) return t('adminUi.wAgo', { p1: Math.floor(diffDays / 7) });
         return formatDate(date).split(',')[0];
     };
 
     const handleLiftWarning = async (index) => {
-        if (!window.confirm('Are you sure you want to lift this warning?')) return;
+        if (!window.confirm(t('adminUi.areYouSureYouWantToLift3'))) return;
         
         const result = await onLiftWarning(user._id, index);
         if (result.success) {
@@ -867,7 +872,7 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                 type: 'account_created',
                 date: new Date(localUser.creationDate),
                 icon: 'user',
-                title: 'Account Created',
+                title: t('adminUi.accountCreated'),
                 color: 'blue'
             });
         }
@@ -878,8 +883,8 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                 type: 'warning',
                 date: new Date(warning.date),
                 icon: 'warning',
-                title: warning.isLifted ? 'Warning (Lifted)' : 'Warning Issued',
-                subtitle: warning.category || 'General',
+                title: warning.isLifted ? t('adminUi.warningLifted') : t('adminUi.warningIssued'),
+                subtitle: warning.category || t('adminUi.general'),
                 description: warning.reason,
                 color: warning.isLifted ? 'gray' : 'yellow',
                 warningIndex: idx,
@@ -890,20 +895,20 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
         // Add moderation actions
         (localUser.moderationHistory || []).forEach(action => {
             const actionLabels = {
-                user_warned: 'Warning Issued',
-                user_suspended: 'Account Suspended',
-                user_banned: 'Account Banned',
-                user_activated: 'Account Activated',
-                warning_lifted: 'Warning Lifted',
-                suspension_lifted: 'Suspension Lifted',
-                ban_lifted: 'Ban Lifted'
+                user_warned: t('adminUi.warningIssued'),
+                user_suspended: t('adminUi.accountSuspended'),
+                user_banned: t('adminUi.accountBanned'),
+                user_activated: t('adminUi.accountActivated'),
+                warning_lifted: t('adminUi.warningLifted2'),
+                suspension_lifted: t('adminUi.suspensionLifted'),
+                ban_lifted: t('adminUi.banLifted')
             };
             events.push({
                 type: 'moderation',
                 date: new Date(action.timestamp),
                 icon: 'shield',
                 title: actionLabels[action.action] || action.action.replace(/_/g, ' '),
-                subtitle: `By ${action.moderatorEmail || 'Unknown'}`,
+                subtitle: t('adminUi.by2', { p1: action.moderatorEmail || t('adminUi.unknown') }),
                 description: action.reason || action.details?.reason,
                 color: action.action.includes('banned') ? 'red' : 
                        action.action.includes('suspended') ? 'orange' : 
@@ -917,8 +922,8 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                 type: 'report',
                 date: new Date(report.createdAt),
                 icon: 'flag',
-                title: 'Report Filed',
-                subtitle: report.category || 'Unknown',
+                title: t('adminUi.reportFiled'),
+                subtitle: report.category || t('adminUi.unknown'),
                 description: report.reason,
                 status: report.status,
                 color: report.status === 'resolved' ? 'green' : 
@@ -946,7 +951,7 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content history-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-header">
-                    <h3>User History & Timeline</h3>
+                    <h3>{t('adminUi.userHistoryTimeline')}</h3>
                     <button className="close-btn" onClick={onClose}>×</button>
                 </div>
 
@@ -954,10 +959,10 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                 <div className="user-info-section">
                     <div className="user-info-header">
                         <div>
-                            <h4>{localUser.personalName || localUser.breederName || 'Unknown User'}</h4>
+                            <h4>{localUser.personalName || localUser.breederName || t('adminUi.unknownUser')}</h4>
                             <p>{localUser.email} · {localUser.id_public}</p>
                             <span className={`status-badge status-${localUser.accountStatus || 'normal'}`}>
-                                {(localUser.accountStatus || 'normal').toUpperCase()}
+                                {t(`audit.accountStatus.${localUser.accountStatus || 'normal'}`, { defaultValue: localUser.accountStatus }).toUpperCase()}
                             </span>
                         </div>
                     </div>
@@ -967,28 +972,28 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                         <div className="metric-card">
                             <PawPrint size={18} />
                             <div className="metric-value">{localUser.metrics?.animalCount || 0}</div>
-                            <div className="metric-label">Animals</div>
+                            <div className="metric-label">{t('adminUi.animals3')}</div>
                         </div>
                         <div className="metric-card">
                             <MessageSquare size={18} />
                             <div className="metric-value">{localUser.metrics?.messageCount || 0}</div>
-                            <div className="metric-label">Messages</div>
+                            <div className="metric-label">{t('adminUi.messages2')}</div>
                         </div>
                         <div className="metric-card">
                             <AlertTriangle size={18} />
                             <div className="metric-value">{localUser.warnings?.filter(w => !w.isLifted).length || 0}</div>
-                            <div className="metric-label">Warnings</div>
+                            <div className="metric-label">{t('adminUi.warnings')}</div>
                         </div>
                         <div className="metric-card">
                             <LogIn size={18} />
                             <div className="metric-value">{formatRelativeTime(localUser.last_login)}</div>
-                            <div className="metric-label">Last Login</div>
+                            <div className="metric-label">{t('adminUi.lastLogin2')}</div>
                         </div>
                     </div>
                     
                     {localUser.last_login_ip && (
                         <div className="last-login-ip">
-                            Last IP: <code>{localUser.last_login_ip}</code>
+                            {t('adminUi.lastIp')} <code>{localUser.last_login_ip}</code>
                         </div>
                     )}
                 </div>
@@ -999,19 +1004,19 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                         className={`tab-btn ${activeTab === 'timeline' ? 'active' : ''}`}
                         onClick={() => setActiveTab('timeline')}
                     >
-                        <Activity size={16} /> Timeline
+                        <Activity size={16} /> {t('adminUi.timeline')}
                     </button>
                     <button 
                         className={`tab-btn ${activeTab === 'warnings' ? 'active' : ''}`}
                         onClick={() => setActiveTab('warnings')}
                     >
-                        <AlertTriangle size={16} /> Warnings ({localUser.warnings?.length || 0})
+                        <AlertTriangle size={16} /> {t('adminUi.warnings3')}{localUser.warnings?.length || 0})
                     </button>
                     <button 
                         className={`tab-btn ${activeTab === 'reports' ? 'active' : ''}`}
                         onClick={() => setActiveTab('reports')}
                     >
-                        <Shield size={16} /> Reports ({localUser.recentReports?.length || 0})
+                        <Shield size={16} /> {t('adminUi.reports3')}{localUser.recentReports?.length || 0})
                     </button>
                 </div>
 
@@ -1046,7 +1051,7 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="no-items">No activity recorded</div>
+                            <div className="no-items">{t('adminUi.noActivityRecorded')}</div>
                         )}
                     </div>
                 )}
@@ -1058,17 +1063,17 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                             localUser.warnings.map((warning, idx) => (
                                 <div key={idx} className={`history-item warning-item ${warning.isLifted ? 'lifted' : ''}`}>
                                     <div className="item-header">
-                                        <span className="warning-category">{warning.category || 'General'}</span>
+                                        <span className="warning-category">{warning.category || t('adminUi.general')}</span>
                                         {warning.isLifted ? (
-                                            <span className="lifted-badge">LIFTED</span>
+                                            <span className="lifted-badge">{t('adminUi.lifted2')}</span>
                                         ) : (
                                             <button 
                                                 className="lift-warning-btn"
                                                 onClick={() => handleLiftWarning(idx)}
-                                                title="Lift this warning"
+                                                title={t('adminUi.liftThisWarning')}
                                             >
                                                 <X size={14} />
-                                                Lift
+                                                {t('adminUi.lift')}
                                             </button>
                                         )}
                                     </div>
@@ -1077,7 +1082,7 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                                 </div>
                             ))
                         ) : (
-                            <div className="no-items">No warnings on record</div>
+                            <div className="no-items">{t('adminUi.noWarningsOnRecord')}</div>
                         )}
                     </div>
                 )}
@@ -1099,13 +1104,13 @@ const UserHistoryModal = ({ user, onClose, onLiftWarning, onRefresh }) => {
                                 </div>
                             ))
                         ) : (
-                            <div className="no-items">No reports on record</div>
+                            <div className="no-items">{t('adminUi.noReportsOnRecord')}</div>
                         )}
                     </div>
                 )}
 
                 <div className="modal-footer">
-                    <button className="btn-secondary" onClick={onClose}>Close</button>
+                    <button className="btn-secondary" onClick={onClose}>{t('adminUi.close')}</button>
                 </div>
             </div>
         </div>

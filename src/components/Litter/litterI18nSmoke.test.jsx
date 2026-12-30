@@ -32,9 +32,9 @@ describe('litter screens follow the language', () => {
         await i18n.changeLanguage('nl');
         render(<ObjectivesPanel litter={{ breedingObjectives: ['Pet Quality', 'My own goal'], keepersGrowouts: 'No grow-outs planned' }} onEdit={() => {}} />);
         expect(screen.getByText('Fokdoelen')).toBeTruthy();
-        expect(screen.getByText('Gezelschapsdierkwaliteit')).toBeTruthy();
+        expect(screen.getByText('Huisdierkwaliteit')).toBeTruthy();
         expect(screen.getByText('My own goal')).toBeTruthy();
-        expect(screen.getByText('Geen jongen aanhouden gepland')).toBeTruthy();
+        expect(screen.getByText('Nee, geen plannen om jongen aan te houden')).toBeTruthy();
         expect(screen.getByText('Nog niet geëvalueerd')).toBeTruthy();
     });
 
@@ -48,7 +48,7 @@ describe('litter screens follow the language', () => {
     it('translates mating & birth section headings for an egg-laying species', async () => {
         await i18n.changeLanguage('nl');
         render(<MatingBirthSection form={{}} setField={() => {}} species="Ball Python" speciesOptions={[{ name: 'Ball Python', category: 'Reptile' }]} isEdit={false} />);
-        expect(screen.getByText('Paring, legsel en uitkomst')).toBeTruthy();
+        expect(screen.getByText('Koppeling, legsel en uitkomst')).toBeTruthy();
     });
 
     it('translates stored event values on the details page and keeps egg wording', async () => {
@@ -66,7 +66,7 @@ describe('litter screens follow the language', () => {
             { myAnimals: [], pendingImages: [], createCounts: {}, sire: null, dam: null, userProfile: {}, authToken: 't', API_BASE_URL: '' },
         );
         expect(result).toEqual({ status: 'cancelled' });
-        expect(confirmSpy.mock.calls[0][0]).toContain('Doodgeboren (5) is meer dan het totaal geboren (4).');
+        expect(confirmSpy.mock.calls[0][0]).toContain('Het aantal doodgeboren jongen (5) is hoger dan het totaal aantal geboren jongen (4).');
         expect(apiClient.post).not.toHaveBeenCalled();
         confirmSpy.mockRestore();
     });
@@ -76,6 +76,6 @@ describe('litter screens follow the language', () => {
         expect(warnings[0]).toMatch(/Stillborn \(5\) exceeds Total Born \(4\)/);
         expect(warningItems[0]).toEqual({ key: 'stillbornExceedsTotal', params: { stillborn: 5, total: 4 } });
         await i18n.changeLanguage('nl');
-        expect(i18n.t(`litters.warn.${warningItems[0].key}`, warningItems[0].params)).toBe('Doodgeboren (5) is meer dan het totaal geboren (4).');
+        expect(i18n.t(`litters.warn.${warningItems[0].key}`, warningItems[0].params)).toBe('Het aantal doodgeboren jongen (5) is hoger dan het totaal aantal geboren jongen (4).');
     });
 });

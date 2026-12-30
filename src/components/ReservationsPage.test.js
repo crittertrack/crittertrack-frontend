@@ -315,7 +315,7 @@ test('clearing a reservation removes the animal from the waitlist fulfillment co
     // The waitlist entry counts the reserved animal: 1 of 2 filled.
     fireEvent.click(screen.getByText('Waitlist'));
     await screen.findByText('Kenysha (Bush Garden Animals)');
-    expect(screen.getByText(/1\/2/)).toBeTruthy();
+    expect(screen.getByText(/\b1\/2\b/)).toBeTruthy();
     expect(screen.queryByText(/Fulfilled/)).toBeNull();
 
     // Unassign the buyer from the animal.
@@ -329,7 +329,7 @@ test('clearing a reservation removes the animal from the waitlist fulfillment co
 
     // The fulfillment count must drop back to 0 of 2.
     fireEvent.click(screen.getByText('Waitlist'));
-    expect(await screen.findByText(/0\/2/)).toBeTruthy();
+    expect(await screen.findByText(/\b0\/2\b/)).toBeTruthy();
     expect(screen.queryByText(/Fulfilled/)).toBeNull();
 });
 
@@ -539,7 +539,7 @@ test('active waitlist entry counts live animals reserved to it via reservedWaitl
     fireEvent.click(screen.getByText('Waitlist'));
     await screen.findByText('Lee');
     // The live reservation counts toward the fulfillment, so the entry reads 1/1 and is fulfilled.
-    expect(screen.getByText(/1\/1/)).toBeTruthy();
+    expect(screen.getByText(/\b1\/1\b/)).toBeTruthy();
     expect(screen.getByText(/Fulfilled/)).toBeTruthy();
 });
 

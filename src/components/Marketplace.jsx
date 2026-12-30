@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { formatAgeParts } from '../utils/ageLabel';
 import i18n from '../i18n';
 import { useTranslation } from 'react-i18next';
 import { Search, X, Filter, ChevronLeft, ChevronRight, DollarSign, Heart, Mail, MapPin, Loader2, ShoppingBag, Tag, MessageSquare, Send } from 'lucide-react';
@@ -47,11 +48,7 @@ const calculateAge = (birthDate) => {
         months += 12;
     }
 
-    let ageStr = '';
-    if (years > 0) ageStr += `${years}y `;
-    if (months > 0 || years > 0) ageStr += `${months}m `;
-    if (days > 0 || ageStr === '') ageStr += `${days}d`;
-    return ageStr.trim();
+    return formatAgeParts({ years, months, days });
 };
 
 const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onStartConversation, showModalMessage }) => {
@@ -256,9 +253,9 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         }
         
         // Pre-fill message with animal info
-        const listingType = animal.isForSale ? 'for sale' : 'for stud';
+        const listingType = animal.isForSale ? t('audit.marketplace.typeSale') : t('audit.marketplace.typeStud');
         const animalDisplayName = formatAnimalDisplayName(animal);
-        const defaultMessage = `Hi! I'm interested in your ${animal.species || 'animal'} "${animalDisplayName}" (${animal.id_public}) that you have listed ${listingType}. Could you please provide more information?`;
+        const defaultMessage = t('audit.marketplace.inquiry', { species: animal.species || t('audit.marketplace.animal'), name: animalDisplayName, id: animal.id_public, type: listingType });
         
         setInquiryAnimal(animal);
         setInquiryMessage(defaultMessage);
@@ -652,17 +649,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                         {/* Animal Info */}
                         <div className="p-4 bg-gray-50 border-b">
                             <div className="flex gap-3">
-                                {(inquiryAnimal.imageUrl || inquiryAnimal.photoUrl) ? (
-                                    <img 
-                                        src={inquiryAnimal.imageUrl || inquiryAnimal.photoUrl} 
-                                        alt={inquiryAnimal.name}
-                                        className="w-16 h-16 rounded-lg object-cover"
-                                    />
-                                ) : (
-                                    <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">
-                                        <ShoppingBag className="text-gray-400" size={24} />
-                                    </div>
-                                )}
+                                <AnimalPhoto animal={inquiryAnimal} className="w-16 h-16 rounded-lg bg-gray-200" iconSize={24} />
                                 <div className="flex-1">
                                     <h4 className="font-semibold text-gray-800">{inquiryAnimal.prefix && `${inquiryAnimal.prefix} `}{inquiryAnimal.name}{inquiryAnimal.suffix && ` ${inquiryAnimal.suffix}`}</h4>
                                     <p className="text-sm text-gray-600">{getLocalizedSpeciesName(inquiryAnimal.species)} • {inquiryAnimal.id_public}</p>
@@ -762,6 +749,21 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
     );
 };
 
+// Shows the animal's photo, or an icon when there is no photo or it cannot be loaded.
+export const AnimalPhoto = ({ animal, className, iconSize }) => {
+    const [failedUrl, setFailedUrl] = useState(null);
+    const url = animal.imageUrl || animal.photoUrl;
+
+    if (url && url !== failedUrl) {
+        return <img src={url} alt={animal.name} className={`${className} object-cover`} onError={() => setFailedUrl(url)} />;
+    }
+    return (
+        <div className={`${className} flex items-center justify-center text-gray-400`}>
+            <ShoppingBag size={iconSize} />
+        </div>
+    );
+};
+
 // Animal Card Component
 const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwnListing, isLoggedIn }) => {
     const { t } = useTranslation();
@@ -774,21 +776,7 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
         <div className="bg-white dark:bg-dark-surface rounded-xl shadow-md overflow-hidden hover:shadow-lg transition border border-gray-100 dark:border-dark-text">
             {/* Image */}
             <div className="relative h-48 bg-gray-100">
-                {animal.imageUrl || animal.photoUrl ? (
-                    <img
-                        src={animal.imageUrl || animal.photoUrl}
-                        alt={animal.name}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = '/placeholder-animal.png';
-                        }}
-                    />
-                ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <ShoppingBag size={48} />
-                    </div>
-                )}
+                <AnimalPhoto animal={animal} className="w-full h-full" iconSize={48} />
                 
                 {/* Listing Type Badges */}
                 <div className="absolute top-2 left-2 flex gap-1">

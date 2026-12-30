@@ -227,7 +227,7 @@ export const LITTER_MANAGEMENT_LESSONS = [
       {
         stepNumber: 8,
         title: 'How long a weaning reminder lasts',
-        content: 'The weaning reminder keeps showing from the weaning date until a cut-off counted from the birth date. After that, a litter nobody confirmed is closed automatically and the dam\'s Nursing status clears. The cut-off is the weaning age plus 14 days for rodents and plus 31 days for other mammals - for example a Fancy Mouse litter closes 45 days after birth (31 + 14), and a Rabbit litter 59 days after birth (28 + 31). Tap \"Wean Today\" to close a litter sooner.',
+        content: 'The weaning reminder shows from the weaning date until the end of the species\' nursing period, counted from the birth date. After that the dam\'s Nursing status clears. A litter nobody confirmed is closed automatically once half the weaning age has passed since its weaning date - for example a Fancy Mouse litter 48 days after birth (32 + 16), and a Rabbit litter 42 days after birth (28 + 14). The weaning date itself stays the same. Tap \"Wean Today\" to close a litter sooner.',
       },
     ],
   },

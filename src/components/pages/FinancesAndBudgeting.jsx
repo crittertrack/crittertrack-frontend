@@ -89,10 +89,7 @@ export default function FinancesAndBudgeting() {
           </div>
 
           <p className="border-t border-gray-200 dark:border-gray-700 mt-8 pt-5 text-sm italic text-gray-500 dark:text-dark-text-secondary leading-relaxed">
-            These guides reflect my own approach and experience. Where I
-            describe a personal recommendation, it should not be read as a
-            universal standard. This is educational material and does not
-            replace veterinary advice or checking applicable local requirements.
+            {t('publicPages.experienceGuidesNote')}
           </p>
         </main>
       </div>

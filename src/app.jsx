@@ -14,11 +14,9 @@ import { getSpeciesDisplayName, getSpeciesLatinName } from './utils/speciesUtils
 import { getCountryFlag, getCountryName, US_STATES, getStateName, getCurrencySymbol } from './utils/locationUtils';
 import { AnimalNameWithFlag } from './utils/animalDisplayName';
 import { getDonationBadge, DonationBadge } from './utils/donationUtils';
-import { getActionLabel, getActionColor } from './utils/activityUtils';
 import { isMorningstar, isCrittertrack } from './utils/website-detection';
 import TermsOfService from './components/TermsOfService';
 import PrivacyPolicy from './components/PrivacyPolicy';
-import MaintenanceMode from './MaintenanceMode';
 import WelcomeGuideModal from './components/WelcomeGuideModal';
 import ModerationAuthModal from './components/moderation/ModerationAuthModal';
 import AuthView from './components/Auth/AuthView';
@@ -60,6 +58,7 @@ import { MessagesView } from './components/Messages/MessagesView';
 
 // Phase 10: Custom Hooks for App state decomposition
 import { useAppAuth } from './hooks/useAppAuth.ts';
+import { useLanguageSync } from './hooks/useLanguageSync';
 import { useIdleTimeout } from './hooks/useIdleTimeout.ts';
 import { useAppModals } from './hooks/useAppModals.ts';
 import { usePublicAnimalNavigation } from './hooks/usePublicAnimalNavigation.ts';
@@ -83,6 +82,7 @@ import { downloadBlob } from './utils/nativeDownload';
 import { openExternalLink } from './utils/externalLink';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
+import { valueLabel } from './utils/valueLabel';
 
 // Lazy-loaded  these are only reachable from rarely-hit branches (logged-out
 // marketing views, non-owner edit fallback), so keep them out of the main bundle.
@@ -158,7 +158,7 @@ const ParentCard = ({ parentId, parentType, authToken, API_BASE_URL, onViewAnima
     if (!parentId || notFound) {
         return (
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                <p className="text-gray-500 text-sm">No {parentType} recorded</p>
+                <p className="text-gray-500 text-sm">{t(`audit.parentCard.none_${parentType}`, { defaultValue: `No ${parentType} recorded` })}</p>
             </div>
         );
     }
@@ -174,7 +174,7 @@ const ParentCard = ({ parentId, parentType, authToken, API_BASE_URL, onViewAnima
     if (!parentData) {
         return (
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                <p className="text-gray-500 text-sm">Loading {parentType} data...</p>
+                <p className="text-gray-500 text-sm">{t('audit.parentCard.loading')}</p>
             </div>
         );
     }
@@ -223,7 +223,7 @@ const ParentCard = ({ parentId, parentType, authToken, API_BASE_URL, onViewAnima
             </div>
             {/* Status bar */}
             <div className="w-full bg-gray-100 py-1 text-center border-t border-gray-300">
-                <p className="text-xs font-medium text-gray-700">{parentData.status || 'Unknown'}</p>
+                <p className="text-xs font-medium text-gray-700">{valueLabel(parentData.status || 'Unknown')}</p>
             </div>
         </div>
     );
@@ -308,6 +308,7 @@ const App = () => {
         setUserProfile: setUserProfileAuth,
         fetchUserProfile: fetchUserProfileAuth
     } = useAppAuth(API_BASE_URL, showModalMessage);
+    useLanguageSync(userProfileAuth?.id_public);
     
     // Sync auth from useAppAuth hook into temp storage
     useEffect(() => {
@@ -325,9 +326,9 @@ const App = () => {
     const handleStartAdminAccountMode = useCallback(async (targetUser, reason) => {
         const moderationProofToken = sessionStorage.getItem('moderationProofToken');
         if (!moderationProofToken) {
-            throw new Error('Verify your moderation password again before opening an account.');
+            throw new Error(t('audit.session.verifyAgain'));
         }
-        if (!authToken) throw new Error('Your administrator session has expired. Please sign in again.');
+        if (!authToken) throw new Error(t('audit.session.adminExpired'));
 
         const response = await apiClient.post('/admin-account/start', {
             targetUserId: targetUser._id,
@@ -352,7 +353,7 @@ const App = () => {
             } catch (endError) {
                 console.error('Failed to close account session after browser storage failed:', endError);
             }
-            throw new Error(`Could not safely store the account session in this tab: ${error.message}`);
+            throw new Error(t('audit.session.storeFailed', { error: error.message }));
         }
 
         try {
@@ -364,7 +365,7 @@ const App = () => {
             await apiClient.post('/admin-account/end', {}, {
                 headers: { Authorization: `Bearer ${response.data.token}` },
             });
-            throw new Error(`Could not switch accounts because browser storage is unavailable: ${error.message}`);
+            throw new Error(t('audit.session.switchFailed', { error: error.message }));
         }
         setAdminAccountMode(session);
         setAccountViewAdminPanel(false);
@@ -2617,7 +2618,7 @@ if (!isPublicRoute) {
                         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 flex items-start justify-center p-4">
                             {iCurrentlyOwn ? (
                                 <AnimalFormComponent
-                                    formTitle={`Edit ${animalToEdit.name}`}
+                                    formTitle={t('audit.animalForm.edit', { name: animalToEdit.name })}
                                     animalToEdit={animalToEdit}
                                     species={animalToEdit.species}
                                     onSave={handleSaveAnimalWithRefresh}
@@ -2636,7 +2637,7 @@ if (!isPublicRoute) {
                             ) : (
                                 <Suspense fallback={<LoadingSpinner />}>
                                     <AnimalForm
-                                        formTitle={`Edit ${animalToEdit.name}`}
+                                        formTitle={t('audit.animalForm.edit', { name: animalToEdit.name })}
                                         animalToEdit={animalToEdit}
                                         species={animalToEdit.species}
                                         onSave={handleSaveAnimalWithRefresh}
@@ -2666,7 +2667,7 @@ if (!isPublicRoute) {
                     <Suspense fallback={<LoadingSpinner />}>
                     <AnimalForm
                         key={`sibling-${siblingFormKey}`}
-                        formTitle={`Add Sibling (${siblingTemplate.species})${siblingsAddedCount > 0 ? ` \u2014 ${siblingsAddedCount} added` : ''}`}
+                        formTitle={`${t('audit.animalForm.addSibling', { species: siblingTemplate.species })}${siblingsAddedCount > 0 ? ` — ${t('audit.animalForm.siblingsAdded', { count: siblingsAddedCount })}` : ''}`}
                         animalToEdit={null}
                         species={siblingTemplate.species}
                         initialValues={siblingTemplate}
@@ -2676,7 +2677,7 @@ if (!isPublicRoute) {
                             setSiblingsAddedCount(c => c + 1);
                             setSiblingFormKey(k => k + 1);
                         }}
-                        addAnotherLabel="Save & Add Another Sibling"
+                        addAnotherLabel={t('animalForm.saveAndAddAnotherSibling')}
                         onDelete={null}
                         authToken={authToken}
                         showModalMessage={showModalMessage}
@@ -2819,7 +2820,6 @@ if (!isPublicRoute) {
 // Router Wrapper Component
 const AppRouter = () => {
     const { t } = useTranslation();
-    const [clientIp, setClientIp] = useState(null);
     // The /user/:userId route renders outside of <App>, so it needs its own
     // Messages modal state/overlay rather than reaching into App's (out of scope there).
     const authToken = localStorage.getItem('authToken');
@@ -2869,33 +2869,6 @@ const AppRouter = () => {
         });
         return () => { listenerPromise.then(l => l.remove()); };
     }, [showModalMessage]);
-
-    useEffect(() => {
-        const getClientIp = async () => {
-            try {
-                const response = await apiClient.get(`/client-ip`);
-                const detectedIp = response.data.ip || response.data.clientIp;
-                setClientIp(detectedIp);
-            } catch (error) {
-                console.warn('Could not determine IP');
-                setClientIp('unknown');
-            }
-        };
-        getClientIp();
-    }, []);
-
-    const ADMIN_IP = '86.80.92.156';
-    const ADMIN_TOKEN = localStorage.getItem('crittertrack_admin_token');
-    const isAdminIP = clientIp === ADMIN_IP;
-    const hasAdminToken = ADMIN_TOKEN === 'emergency_access_jan5_2025_secure';
-
-    if (false && clientIp && !isAdminIP && !hasAdminToken) {
-        return <MaintenanceMode />;
-    }
-
-    if (false && !clientIp) {
-        return <MaintenanceMode />;
-    }
 
     return (
         <>

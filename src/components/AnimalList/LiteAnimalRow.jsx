@@ -1,10 +1,12 @@
 ﻿import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatAgeParts } from '../../utils/ageLabel';
 import { Mars, Venus, CircleDot } from 'lucide-react';
 import AnimalImage from '../shared/AnimalImage';
 import apiClient from '../../utils/apiClient';
 import { formatLocalDate } from '../../utils/dateFormatter';
 import { AnimalNameWithFlag } from '../../utils/animalDisplayName';
+import { valueLabel } from '../../utils/valueLabel';
 
 // Lite's "My Animals" list is a flat set of horizontal rows rather than the Full frontend's
 // species-grouped card grid see the isLite branch in AnimalList/index.jsx.
@@ -44,9 +46,7 @@ const ageDetailed = (birthDate, endDate) => {
         days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
     }
     if (months < 0) { years--; months += 12; }
-    if (years > 0) return `${years}y ${months}m ${days}d`;
-    if (months > 0) return `${months}m ${days}d`;
-    return `${days}d`;
+    return formatAgeParts({ years, months, days });
 };
 
 const varietyOf = (a) =>
@@ -98,7 +98,7 @@ const LiteAnimalRow = ({
                         onChange={onToggleSelect}
                         onClick={(event) => event.stopPropagation()}
                         className="w-4 h-4 shrink-0 rounded cursor-pointer"
-                        aria-label={`Select ${animal.name || animal.id_public} for transfer`}
+                        aria-label={t('audit.animalList.selectForTransfer', { name: animal.name || animal.id_public })}
                     />
                 )}
                 <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 dark:bg-dark-surface flex-shrink-0">
@@ -135,7 +135,7 @@ const LiteAnimalRow = ({
                     </span>
                 )}
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary">
-                    {animal.status || '•'}
+                    {valueLabel(animal.status) || '•'}
                 </span>
                 <span className="text-[10px] font-mono text-gray-400 dark:text-dark-text-muted">{animal.id_public}</span>
             </div>
@@ -152,7 +152,7 @@ const LiteAnimalRow = ({
                     </span>
                 )}
                 <span className="text-[10px] font-semibold px-2 py-1 rounded-full whitespace-nowrap bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary">
-                    {animal.status || '•'}
+                    {valueLabel(animal.status) || '•'}
                 </span>
                 <span className="text-[10px] font-mono text-gray-400 dark:text-dark-text-muted">{animal.id_public}</span>
             </div>

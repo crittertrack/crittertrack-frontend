@@ -1,3 +1,4 @@
+import { getDateLocale } from './dateLocale';
 import i18n from '../i18n';
 import { getLocalizedSpeciesName } from './speciesUtils';
 
@@ -27,7 +28,7 @@ const parseRecords = (value) => {
 const formatDate = (value) => {
     if (!value) return '';
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString();
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(getDateLocale());
 };
 
 const makeSection = (title, items) => ({
@@ -283,7 +284,7 @@ export const buildCareSheetHtml = ({ title, subtitle, sections, occupants = '' }
     <header>
         <h1>${escapeHtml(title)}</h1>
         ${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}
-        <p class="generated">${escapeHtml(tt('prepared', { date: new Date().toLocaleString() }))}</p>
+        <p class="generated">${escapeHtml(tt('prepared', { date: new Date().toLocaleString(getDateLocale()) }))}</p>
     </header>
     ${renderSections(sections)}
     ${occupants ? `<section><h2>${escapeHtml(tt('s.occupants'))}</h2>${occupants}</section>` : ''}

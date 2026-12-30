@@ -1,3 +1,4 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pill } from 'lucide-react';
@@ -17,7 +18,7 @@ const STATUS_LABELS = { given: 'Given', skipped: 'Skipped', missed: 'Missed', pe
 
 const formatWhen = (value) => {
     const d = new Date(value);
-    return isNaN(d.getTime()) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return isNaN(d.getTime()) ? '' : d.toLocaleString(getDateLocale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 };
 
 const MedicationDoseHistory = ({ animalId }) => {

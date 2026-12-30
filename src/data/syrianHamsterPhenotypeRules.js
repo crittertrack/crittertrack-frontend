@@ -19,6 +19,7 @@
  *   BLACK  = a/a   (Black base)
  *   AGOUTI = A/A or A/a  ((Golden) Agouti base)
  */
+import { withListedWildtypes } from '../utils/geneLoci';
 
 const BLACK  = ['a/a'];
 const AGOUTI = ['A/A', 'A/a'];
@@ -313,7 +314,7 @@ export function matchSyrianHamsterPhenotype(genotype) {
 // and GeneticsCalculator dropdowns.
 // ---------------------------------------------------------------------------
 
-export const SYRIAN_HAMSTER_GENE_LOCI = {
+export const SYRIAN_HAMSTER_GENE_LOCI = withListedWildtypes({
   // --- Color genes ---
   a:  { name: 'Agouti',            description: 'A/- = (Golden) Agouti, a/a = Black', combinations: ['A/A', 'A/a', 'a/a'] },
   b:  { name: 'Rust',              description: 'Recessive. b/b = Rust (Agouti) or Chocolate (Black).', combinations: ['B/B', 'B/b', 'b/b'] },
@@ -344,4 +345,4 @@ export const SYRIAN_HAMSTER_GENE_LOCI = {
     combinations: ['to/to', 'To/to', 'To/To'],
     maleCombinations: ['to/Y', 'To/Y'],
   },
-};
+});

@@ -31,6 +31,7 @@ import {
     Circle, Hourglass, Network, Bean, Milk, VenusAndMars, BookOpen,
     Calculator, Calendar, CheckCircle, Dumbbell, Wrench, Utensils
 } from 'lucide-react';
+import { valueLabel } from '../../utils/valueLabel';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -1035,9 +1036,9 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 <>
                                     <div style={{ fontSize: nameSize, fontWeight: 700, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>
                                         <AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-start justify-start gap-1 text-left" wrapperStyle={{ display: 'inline-flex', alignItems: 'flex-start', justifyContent: 'flex-start', gap: '0.25rem', textAlign: 'left', maxWidth: '100%' }} textClassName="leading-[1.4]" flagClassName="inline-block h-4 w-5 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden mt-[1px]" />
-                                        {variety ? <span style={{ fontWeight: 400, marginLeft: 4 }}>� {variety}</span> : null}
+                                        {variety ? <span style={{ fontWeight: 400, marginLeft: 4 }}>• {variety}</span> : null}
                                     </div>
-                                    <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>{[animal.birthDate ? formatDate(animal.birthDate) : null, animal.breederName !== t('anonymousBreeder') ? animal.breederName : null].filter(Boolean).join(' � ')}</div>
+                                    <div style={{ fontSize: metaSize, color: certFontColor, lineHeight: 1.4, whiteSpace: 'nowrap', padding: '0 20px 0 4px' }}>{[animal.birthDate ? formatDate(animal.birthDate) : null, animal.breederName !== t('anonymousBreeder') ? animal.breederName : null].filter(Boolean).join(' • ')}</div>
                                 </>
                             )
                         ) : (
@@ -1213,7 +1214,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         if (animal.isLitterRoot) {
             const litter = animal.litterInfo || {};
             const imgSrc = getOrderedLitterImages(litter.images)[0]?.image.url || null;
-            const idLabel = [litter.litter_id_public, litter.breedingPairCodeName].filter(Boolean).join(' � ');
+            const idLabel = [litter.litter_id_public, litter.breedingPairCodeName].filter(Boolean).join(' • ');
             const totalBorn = litter.litterSizeBorn ?? litter.numberBorn ?? null;
             const litterCardBg = themeColors['accent-purple-bg'];
             const litterCardBorder = themeColors['accent-purple'];
@@ -1230,7 +1231,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                     {/* Details */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ marginBottom: 4 }}>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: certFontColor }}>{idLabel || 'Litter'}</span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: certFontColor }}>{idLabel || t('receipts.litter')}</span>
                         </div>
                         <table style={{ borderCollapse: 'collapse', fontSize: '0.7rem' }}>
                             <tbody>
@@ -1275,10 +1276,10 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                         <td style={{ color: certFontColor }}>
                                             {litter.litterSizeWeaned ?? '?'}
                                             {litter.stillbornCount != null && (
-                                                <span style={{ marginLeft: 6, color: '#6b7280' }}>{litter.stillbornCount} stillborn</span>
+                                                <span style={{ marginLeft: 6, color: '#6b7280' }}>{t('audit.animalForm.stillborn', { count: litter.stillbornCount })}</span>
                                             )}
                                             {litter.lossesCount != null && (
-                                                <span style={{ marginLeft: 6, color: '#dc2626' }}>{litter.lossesCount} lost</span>
+                                                <span style={{ marginLeft: 6, color: '#dc2626' }}>{t('audit.animalForm.lost', { count: litter.lossesCount })}</span>
                                             )}
                                         </td>
                                     </tr>
@@ -1286,7 +1287,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
                                 {litter.breedingMethod && litter.breedingMethod !== 'Unknown' && (
                                     <tr>
                                         <td style={{ color: '#111827', paddingRight: 6, whiteSpace: 'nowrap', fontWeight: 600, paddingBottom: 2 }}>{t('animals.ui.method')}</td>
-                                        <td style={{ color: certFontColor }}>{litter.breedingMethod}</td>
+                                        <td style={{ color: certFontColor }}>{valueLabel(litter.breedingMethod)}</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -1545,7 +1546,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
         const parts = [];
         if (showPersonalName && personalName) parts.push(personalName);
         if (showBreederName && breederName) parts.push(breederName);
-        return parts.join(' � ') || id_public || i18n.t('anonymousBreeder');
+        return parts.join(' • ') || id_public || i18n.t('anonymousBreeder');
     };
     const getProfileImage = (profile) => profile && (profile.profileImage || profile.profileImageUrl || profile.imageUrl || profile.avatarUrl || profile.avatar || profile.profile_image);
 

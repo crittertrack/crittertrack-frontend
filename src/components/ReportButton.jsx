@@ -9,7 +9,7 @@ export default function ReportButton({
     contentcreatorId,
     authToken,
     API_BASE_URL,
-    tooltipText = 'Report this content'
+    tooltipText
 }) {
     const { t } = useTranslation();
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -55,7 +55,7 @@ export default function ReportButton({
             <button
                 className="report-button"
                 onClick={handleOpenReport}
-                title={tooltipText}
+                title={tooltipText || t('audit.reports.tooltip')}
                 aria-label={t('reports.ui.reportThisContent')}
             >
                 <span className="report-button-icon">⚠</span>

@@ -33,7 +33,7 @@ const CommunityGeneticsModal = ({ species, onClose, authToken, API_BASE_URL, sho
             onClose();
         } catch (error) {
             console.error('Failed to submit genetics feedback:', error);
-            showModalMessage(t('modals.failedToSubmitPleaseTry'), 'error');
+            showModalMessage(t('modals.failedToSubmitPleaseTry'));
         } finally {
             setSubmitting(false);
         }

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 // when a route does not match any Morningstar page.
 // Never falls through to CritterTrack login or shell.
 export default function MorningstarNotFound() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -16,17 +17,17 @@ export default function MorningstarNotFound() {
           ↩️
         </div>
         <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-2">
-          Page not found
+          {t('homePages.notFound.title')}
         </h1>
         <p className="text-gray-600 dark:text-dark-text-secondary mb-6">
-          The page you are looking for does not exist on Mousery Morningstar.
+          {t('homePages.notFound.text')}
         </p>
         <button
           type="button"
           onClick={() => navigate('/')}
           className="w-full px-4 py-2 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition"
         >
-          Go to homepage
+          {t('homePages.notFound.goHome')}
         </button>
       </div>
     </div>

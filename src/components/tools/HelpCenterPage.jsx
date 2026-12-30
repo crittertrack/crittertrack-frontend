@@ -341,7 +341,7 @@ const RESERVATIONS_ARTICLE = {
     },
     {
       title: 'Keep a buyer waitlist',
-      content: 'Switch to the Waitlist tab to record interested buyers before animals are ready. Add entries with a name, contact details, an optional linked contact, and one or more species requests with counts per gender. Each entry shows how many matching animals have been assigned and a Fulfilled badge when the request is met. Assign a waitlist entry as a buyer from an animal\u2019s card with the dropdown; when the deal is done, choose Finalize to move the entry to History together with its assigned animals. Finalize also auto-rehomes any assigned animal that has a buyer name and price recorded (the sale is logged to Budget Tracker automatically \\u2014 don\\u2019t record that income again manually). Reactivate brings a finalized entry back.',
+      content: 'Switch to the Waitlist tab to record interested buyers before animals are ready. Add entries with a name, contact details, an optional linked contact, and one or more species requests with counts per gender. Each entry shows how many matching animals have been assigned and a Fulfilled badge when the request is met. Assign a waitlist entry as a buyer from an animal\u2019s card with the dropdown; when the deal is done, choose Finalize to move the entry to History together with its assigned animals. Finalize also auto-rehomes any assigned animal that has a buyer name and price recorded (the sale is logged to Budget Tracker automatically \u2014 don\u2019t record that income again manually). Reactivate brings a finalized entry back.',
     },
   ],
   tips: [
@@ -393,8 +393,56 @@ const POPULAR_ARTICLE_IDS = [
   'support-crittertrack',
 ];
 
+const TRANSLATION_LOADERS = {
+  nl: () => import('../../data/lessons/translations/nl'),
+  fr: () => import('../../data/lessons/translations/fr'),
+};
+
+// Article texts are written in English; other languages are looked up by the exact English text.
+// Untranslated texts simply stay English.
+const localizeArticle = (article, map) => {
+  const tr = text => map[text] || text;
+  return {
+    ...article,
+    title: tr(article.title),
+    description: tr(article.description),
+    prerequisites: article.prerequisites?.map(tr),
+    tips: article.tips?.map(tr),
+    nextSteps: article.nextSteps?.map(item => ({ ...item, label: tr(item.label) })),
+    steps: article.steps.map(step => ({
+      ...step,
+      title: tr(step.title),
+      content: tr(step.content),
+      ...(step.link ? { link: { ...step.link, label: tr(step.link.label) } } : {}),
+    })),
+    // Keeps English search words working in every language
+    originalText: [article.title, article.description, ...article.steps.flatMap(step => [step.title, step.content])].join(' '),
+  };
+};
+
+const useLocalizedArticles = () => {
+  const { i18n } = useTranslation();
+  const language = (i18n.resolvedLanguage || i18n.language || 'en').slice(0, 2);
+  const [loaded, setLoaded] = useState({ language: 'en', map: null });
+  useEffect(() => {
+    let active = true;
+    const load = TRANSLATION_LOADERS[language];
+    if (load) {
+      load()
+        .then(module => { if (active) setLoaded({ language, map: module.default }); })
+        .catch(error => console.error('Failed to load help translations:', error));
+    }
+    return () => { active = false; };
+  }, [language]);
+  return useMemo(
+    () => (loaded.map && loaded.language === language ? ARTICLES.map(article => localizeArticle(article, loaded.map)) : ARTICLES),
+    [language, loaded]
+  );
+};
+
 const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
     const { t } = useTranslation();
+  const localizedArticles = useLocalizedArticles();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [activeTopicId, setActiveTopicId] = useState(null);
@@ -412,20 +460,21 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
     setHelpfulVote(null);
   }, [selectedArticleId]);
 
-  const selectedArticle = ARTICLES.find(article => article.id === selectedArticleId);
+  const selectedArticle = localizedArticles.find(article => article.id === selectedArticleId);
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const visibleArticles = useMemo(() => ARTICLES.filter(article => {
+  const visibleArticles = useMemo(() => localizedArticles.filter(article => {
     if (activeTopicId && activeTopicId !== 'all' && article.topicId !== activeTopicId) return false;
     if (!normalizedQuery) return true;
     const searchableText = [
       article.title,
       article.description,
-      article.topicTitle,
+      topicName(t, article.topicId, article.topicTitle),
+      article.originalText || '',
       ...(article.searchTerms || []),
       ...article.steps.flatMap(step => [step.title, step.content]),
     ].join(' ').toLocaleLowerCase();
     return searchableText.includes(normalizedQuery);
-  }), [activeTopicId, normalizedQuery]);
+  }), [activeTopicId, localizedArticles, normalizedQuery, t]);
 
   const openArticle = (article) => {
     if (!article) return;
@@ -496,16 +545,16 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
       {selectedArticle ? (
         <ArticleDetail
           article={selectedArticle}
-          articles={ARTICLES}
+          articles={localizedArticles}
           topics={TOPICS}
           backLabel={
             normalizedQuery
-              ? 'Back to search results'
+              ? t('adminUi.help.backToSearchResults')
               : activeTopicId === 'all'
-                ? 'Back to all articles'
+                ? t('adminUi.help.backToAllArticles')
                 : activeTopicId
-                  ? `Back to ${TOPICS.find(topic => topic.id === activeTopicId)?.title || 'topic'}`
-                  : 'Back to Help Center'
+                  ? t('adminUi.help.backTo', { p1: topicName(t, activeTopicId, activeTopicId) })
+                  : t('adminUi.help.backToHelpCenter')
           }
           helpfulVote={helpfulVote}
           onVote={setHelpfulVote}
@@ -524,10 +573,10 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
               </p>
               <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-dark-text">
                 {normalizedQuery
-                  ? `Results for “${query.trim()}”`
+                  ? t('adminUi.help.resultsFor', { p1: query.trim() })
                   : activeTopicId === 'all'
-                    ? 'All help articles'
-                    : TOPICS.find(topic => topic.id === activeTopicId)?.title}
+                    ? t('adminUi.help.allHelpArticles')
+                    : topicName(t, activeTopicId, activeTopicId)}
               </h2>
             </div>
             <button
@@ -536,7 +585,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
               className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-primary/50 hover:bg-primary/5 hover:text-primary-dark dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-secondary dark:hover:text-dark-primary"
             >
               <ArrowLeft size={15} />
-              {normalizedQuery ? 'Clear search & browse topics' : 'Back to all topics'}
+              {normalizedQuery ? t('adminUi.help.clearSearchBrowseTopics') : t('adminUi.help.backToAllTopics')}
             </button>
           </div>
           {visibleArticles.length ? (
@@ -583,7 +632,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
                   <span className="block font-bold">{topicName(t, id, title)}</span>
                   <span className="mt-1.5 block text-xs leading-relaxed opacity-80">{topicDesc(t, id, description)}</span>
                   <span className="mt-2 block text-[11px] font-semibold opacity-70">
-                    {t('help.guidesCount', { count: ARTICLES.filter(article => article.topicId === id).length })}
+                    {t('help.guidesCount', { count: localizedArticles.filter(article => article.topicId === id).length })}
                   </span>
                   <ArrowRight size={16} className="mt-3 transition-transform group-hover:translate-x-1" />
                 </button>
@@ -606,7 +655,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
               </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {POPULAR_ARTICLE_IDS.map(id => ARTICLES.find(article => article.id === id)).filter(Boolean).map(article => (
+              {POPULAR_ARTICLE_IDS.map(id => localizedArticles.find(article => article.id === id)).filter(Boolean).map(article => (
                 <ArticleCard key={article.id} article={article} onClick={() => openArticle(article)} compact />
               ))}
             </div>
@@ -695,7 +744,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
               className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-gray-600 transition hover:bg-white hover:text-primary-dark dark:text-dark-text-secondary dark:hover:bg-dark-card-bg dark:hover:text-dark-primary"
             >
               <item.Icon size={15} />
-              {item.title}
+              {topicName(t, item.id, item.title)}
             </button>
           ))}
         </nav>
@@ -847,10 +896,10 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           )}
           <div className="mt-2 flex gap-2">
             <button type="button" aria-pressed={helpfulVote === 'yes'} onClick={() => onVote('yes')} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${helpfulVote === 'yes' ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' : 'border-gray-200 text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-dark-border dark:text-dark-text-secondary dark:hover:bg-emerald-950/20'}`}>
-              <ThumbsUp size={14} /> Yes
+              <ThumbsUp size={14} /> {t('adminUi.help.yes')}
             </button>
             <button type="button" aria-pressed={helpfulVote === 'no'} onClick={() => onVote('no')} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${helpfulVote === 'no' ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' : 'border-gray-200 text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-dark-border dark:text-dark-text-secondary dark:hover:bg-emerald-950/20'}`}>
-              <ThumbsDown size={14} /> No
+              <ThumbsDown size={14} /> {t('adminUi.help.no')}
             </button>
           </div>
         </section>

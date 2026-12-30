@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { DollarSign, Plus, Edit, Trash2, Search, X, Calendar, Filter, Download, TrendingUp, TrendingDown, Info, Paperclip } from 'lucide-react';
 import TransactionAttachments from './TransactionAttachments';
@@ -11,8 +12,7 @@ import BudgetYearEndView from './BudgetYearEndView';
 import { downloadBlob } from '../utils/nativeDownload';
 
 const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAnimal = null, preSelectedType = null, onAddModalOpen = null }) => {
-    const { t, i18n } = useTranslation();
-    const lang = i18n.resolvedLanguage || i18n.language || 'en';
+    const { t } = useTranslation();
     const [transactions, setTransactions] = useState([]);
     const [animals, setAnimals] = useState([]);
     const [litters, setLitters] = useState([]);
@@ -356,7 +356,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
     const exportToCSV = () => {
         const headers = [t('budgetPage.csvDate'), t('budgetPage.csvType'), t('budgetPage.csvAnimalId'), t('budgetPage.csvAnimalName'), t('budgetPage.csvPrice'), t('budgetPage.csvBuyer'), t('budgetPage.csvSeller'), t('budgetPage.csvNotes')];
         const rows = filteredTransactions.map(tx => [
-            new Date(tx.date).toLocaleDateString(lang),
+            new Date(tx.date).toLocaleDateString(getDateLocale()),
             tx.type === 'sale' ? t('budgetPage.csvSale') : t('budgetPage.csvPurchase'),
             tx.animalId || '',
             tx.animalName || '',
@@ -593,7 +593,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                 {filteredTransactions.map((transaction) => (
                                     <tr key={transaction._id} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover">
                                         <td className="px-2 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-sm text-gray-700 dark:text-dark-text-secondary">
-                                            {new Date(transaction.date).toLocaleDateString(lang)}
+                                            {new Date(transaction.date).toLocaleDateString(getDateLocale())}
                                         </td>
                                         <td className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-sm">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${

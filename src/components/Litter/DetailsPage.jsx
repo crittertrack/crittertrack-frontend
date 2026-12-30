@@ -84,8 +84,8 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
     // - Button must NOT show for litters past the auto-weaning cut-off.
     //   The isNursing flag may not be auto-updated for very old litters,
     //   so we also explicitly check that the litter is within the nursing window.
-    // - AUTO-WEANING: If litter is past the 90-day cutoff AND not yet weaned,
-    //   automatically mark it as weaned and remove the button.
+    // - AUTO-WEANING: If litter is past the 90-day cutoff AND not yet weaned, the button is
+    //   hidden and the litter is confirmed on its stored weaning date (see the effect below).
     const isPastWeaningCutoff = daysSinceLitterBirth > 90 && !!litter.birthDate && !litter.weaningConfirmed;
     
     const showWeanedButton = !!litter && 
@@ -192,15 +192,16 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
     useEffect(() => { load(); }, [load]);
 
     // AUTO-WEANING: If litter is past the 90-day nursing cutoff and not yet weaned,
-    // automatically mark it as weaned when the page loads.
+    // mark it as weaned when the page loads. The stored (expected) weaning date is kept as is;
+    // without one, or while it is still in the future, nothing is saved.
     useEffect(() => {
         if (!litter) return;
         const isPastWeaningCutoff = daysSinceLitterBirth > 90 && !!litter.birthDate && !litter.weaningConfirmed;
-        if (isPastWeaningCutoff) {
-            const today = new Date().toISOString().split('T')[0];
-            apiClient.put(`/litters/${litter._id}`, { weaningDate: today, weaningConfirmed: true })
+        const weaningDatePassed = !!litter.weaningDate && new Date(litter.weaningDate) <= new Date();
+        if (isPastWeaningCutoff && weaningDatePassed) {
+            apiClient.put(`/litters/${litter._id}`, { weaningConfirmed: true })
                 .then(() => load())
-                .catch(() => {}); // Silently fail - the button will re-render with updated status
+                .catch(() => {}); // Silently fail - it is tried again the next time the page opens
         }
     }, [litter, daysSinceLitterBirth, load]);
 

@@ -1,8 +1,11 @@
+import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import apiClient from '../../utils/apiClient';
 import { BookOpen, Plus, Trash2, Edit2, X, Loader2, Search, RefreshCw, Inbox, ExternalLink } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState('resources'); // 'resources' | 'suggestions'
     const [resources, setResources] = useState([]);
     const [speciesOptions, setSpeciesOptions] = useState([]);
@@ -30,7 +33,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
             setResources(res.data);
         } catch (err) {
             console.error('Error fetching resources:', err);
-            setError(err.response?.data?.error || 'Failed to fetch resources');
+            setError(err.response?.data?.error || t('adminUi.failedToFetchResources'));
         } finally {
             setLoading(false);
         }
@@ -52,7 +55,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
             setSuggestions(res.data);
         } catch (err) {
             console.error('Error fetching resource suggestions:', err);
-            setErrorSuggestions(err.response?.data?.error || 'Failed to fetch suggestions');
+            setErrorSuggestions(err.response?.data?.error || t('adminUi.failedToFetchSuggestions'));
         } finally {
             setLoadingSuggestions(false);
         }
@@ -64,12 +67,12 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
     }, [authToken, API_BASE_URL]);
 
     const handleDeleteSuggestion = async (suggestion) => {
-        if (!window.confirm('Remove this suggestion from the list?')) return;
+        if (!window.confirm(t('adminUi.removeThisSuggestionFromTheList'))) return;
         try {
             await apiClient.delete(`/admin/resource-suggestions/${suggestion._id}`);
             setSuggestions(prev => prev.filter(s => s._id !== suggestion._id));
         } catch (err) {
-            alert(err.response?.data?.error || 'Failed to delete suggestion');
+            alert(err.response?.data?.error || t('adminUi.failedToDeleteSuggestion'));
         }
     };
 
@@ -117,7 +120,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
 
     const handleAdd = async () => {
         if (!form.title.trim() || !form.url.trim()) {
-            alert('Title and URL are required');
+            alert(t('adminUi.titleAndUrlAreRequired'));
             return;
         }
         setSaving(true);
@@ -126,7 +129,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
             await fetchResources();
             setShowAddModal(false);
         } catch (err) {
-            alert(err.response?.data?.error || 'Failed to add resource');
+            alert(err.response?.data?.error || t('adminUi.failedToAddResource'));
         } finally {
             setSaving(false);
         }
@@ -134,7 +137,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
 
     const handleSave = async () => {
         if (!selectedResource || !form.title.trim() || !form.url.trim()) {
-            alert('Title and URL are required');
+            alert(t('adminUi.titleAndUrlAreRequired'));
             return;
         }
         setSaving(true);
@@ -144,19 +147,19 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
             setShowEditModal(false);
             setSelectedResource(null);
         } catch (err) {
-            alert(err.response?.data?.error || 'Failed to update resource');
+            alert(err.response?.data?.error || t('adminUi.failedToUpdateResource'));
         } finally {
             setSaving(false);
         }
     };
 
     const handleDelete = async (resource) => {
-        if (!window.confirm(`Delete "${resource.title}"? This cannot be undone.`)) return;
+        if (!window.confirm(t('adminUi.deleteThisCannotBeUndone', { p1: resource.title }))) return;
         try {
             await apiClient.delete(`/admin/resources/${resource._id}`);
             await fetchResources();
         } catch (err) {
-            alert(err.response?.data?.error || 'Failed to delete resource');
+            alert(err.response?.data?.error || t('adminUi.failedToDeleteResource'));
         }
     };
 
@@ -170,7 +173,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
 
     const renderSpeciesPicker = () => (
         <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Species (leave empty for "applies to all")</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.speciesLeaveEmptyForAppliesToAll')}</label>
             <div className="flex flex-wrap gap-1.5 mb-1.5">
                 {form.species.map(s => (
                     <span key={s} className="inline-flex items-center gap-1 px-2 py-0.5 text-xs bg-primary/20 rounded-full">
@@ -184,7 +187,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                     type="text"
                     value={speciesQuery}
                     onChange={e => setSpeciesQuery(e.target.value)}
-                    placeholder="Type to search species..."
+                    placeholder={t('adminUi.typeToSearchSpecies')}
                     className="w-full p-2 border border-gray-300 rounded-lg text-sm"
                 />
                 {speciesSuggestions.length > 0 && (
@@ -204,7 +207,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
         return (
             <div className="flex flex-col items-center justify-center py-16 text-gray-400">
                 <Loader2 className="animate-spin mb-2" size={32} />
-                <p>Loading resources...</p>
+                <p>{t('adminUi.loadingResources')}</p>
             </div>
         );
     }
@@ -215,14 +218,14 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <div className="flex items-center gap-3">
                     <BookOpen size={28} className="text-gray-700" />
                     <div>
-                        <h2 className="text-xl font-bold text-gray-800">Resources Management</h2>
-                        <p className="text-sm text-gray-500">Manage the external links shown on the public Resources page</p>
+                        <h2 className="text-xl font-bold text-gray-800">{t('adminUi.resourcesManagement')}</h2>
+                        <p className="text-sm text-gray-500">{t('adminUi.manageTheExternalLinksShownOnThe')}</p>
                     </div>
                 </div>
                 {activeTab === 'resources' && (
                     <div className="flex gap-2">
                         <button onClick={openAddModal} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition">
-                            <Plus size={16} /> Add Resource
+                            <Plus size={16} /> {t('adminUi.addResource')}
                         </button>
                         <button onClick={fetchResources} disabled={loading} className="flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg transition">
                             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
@@ -241,13 +244,13 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                     onClick={() => setActiveTab('resources')}
                     className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition ${activeTab === 'resources' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
                 >
-                    Resources
+                    {t('adminUi.resources')}
                 </button>
                 <button
                     onClick={() => setActiveTab('suggestions')}
                     className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition flex items-center gap-1.5 ${activeTab === 'suggestions' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
                 >
-                    Suggestions
+                    {t('adminUi.suggestions')}
                     {suggestions.length > 0 && (
                         <span className="px-1.5 py-0.5 text-xs bg-red-100 text-red-700 rounded-full">{suggestions.length}</span>
                     )}
@@ -260,12 +263,12 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                     {loadingSuggestions ? (
                         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
                             <Loader2 className="animate-spin mb-2" size={32} />
-                            <p>Loading suggestions...</p>
+                            <p>{t('adminUi.loadingSuggestions')}</p>
                         </div>
                     ) : suggestions.length === 0 ? (
                         <div className="text-center py-16 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
                             <Inbox size={40} className="mx-auto mb-2" />
-                            <p>No suggestions submitted yet.</p>
+                            <p>{t('adminUi.noSuggestionsSubmittedYet')}</p>
                         </div>
                     ) : (
                         <div className="space-y-2">
@@ -279,9 +282,9 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                                         ) : (
                                             <p className="text-sm text-gray-800 break-all">{s.text}</p>
                                         )}
-                                        <p className="text-xs text-gray-400 mt-0.5">{new Date(s.createdAt).toLocaleString()}</p>
+                                        <p className="text-xs text-gray-400 mt-0.5">{new Date(s.createdAt).toLocaleString(getDateLocale())}</p>
                                     </div>
-                                    <button onClick={() => handleDeleteSuggestion(s)} className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg flex-shrink-0 ml-3" title="Dismiss">
+                                    <button onClick={() => handleDeleteSuggestion(s)} className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg flex-shrink-0 ml-3" title={t('adminUi.dismiss')}>
                                         <Trash2 size={16} />
                                     </button>
                                 </div>
@@ -295,7 +298,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                     type="text"
-                    placeholder="Search resources..."
+                    placeholder={t('adminUi.searchResources')}
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
@@ -307,7 +310,7 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
             {filteredResources.length === 0 ? (
                 <div className="text-center py-16 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
                     <BookOpen size={40} className="mx-auto mb-2" />
-                    <p>{resources.length === 0 ? 'No resources yet. Add your first one.' : 'No resources match your search.'}</p>
+                    <p>{resources.length === 0 ? t('adminUi.noResourcesYetAddYourFirstOne') : t('adminUi.noResourcesMatchYourSearch')}</p>
                 </div>
             ) : (
                 <div className="space-y-2">
@@ -328,10 +331,10 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                                 )}
                             </div>
                             <div className="flex gap-1 flex-shrink-0 ml-3">
-                                <button onClick={() => openEditModal(r)} className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit">
+                                <button onClick={() => openEditModal(r)} className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg" title={t('adminUi.edit')}>
                                     <Edit2 size={16} />
                                 </button>
-                                <button onClick={() => handleDelete(r)} className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg" title="Delete">
+                                <button onClick={() => handleDelete(r)} className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg" title={t('adminUi.delete')}>
                                     <Trash2 size={16} />
                                 </button>
                             </div>
@@ -344,29 +347,29 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                 <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50" onClick={() => { setShowAddModal(false); setShowEditModal(false); }}>
                     <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-between items-center border-b p-4">
-                            <h3 className="text-lg font-bold text-gray-800">{showAddModal ? 'Add Resource' : 'Edit Resource'}</h3>
+                            <h3 className="text-lg font-bold text-gray-800">{showAddModal ? t('adminUi.addResource') : t('adminUi.editResource')}</h3>
                             <button onClick={() => { setShowAddModal(false); setShowEditModal(false); }}><X size={20} /></button>
                         </div>
                         <div className="p-4 space-y-3">
                             <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">Title *</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.title')}</label>
                                 <input type="text" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">URL *</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.url')}</label>
                                 <input type="text" value={form.url} onChange={e => setForm(p => ({ ...p, url: e.target.value }))} placeholder="https://..." className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">Description</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.description')}</label>
                                 <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} rows={2} className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-600 mb-1">Subject (optional, e.g. "Genetics")</label>
+                                    <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.subjectOptionalEGGenetics')}</label>
                                     <input type="text" value={form.subject} onChange={e => setForm(p => ({ ...p, subject: e.target.value }))} className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-600 mb-1">Language (optional)</label>
+                                    <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.languageOptional')}</label>
                                     <input
                                         type="text"
                                         list="resource-language-suggestions"
@@ -383,15 +386,15 @@ const ResourcesManagementTab = ({ API_BASE_URL, authToken }) => {
                             </div>
                             {renderSpeciesPicker()}
                             <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">Tags (comma-separated, e.g. health, genetics, vendor)</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">{t('adminUi.tagsCommaSeparatedEGHealthGenetics')}</label>
                                 <input type="text" value={form.tags} onChange={e => setForm(p => ({ ...p, tags: e.target.value }))} className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                             </div>
                         </div>
                         <div className="border-t p-4 flex justify-end gap-2">
-                            <button onClick={() => { setShowAddModal(false); setShowEditModal(false); }} className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-semibold">Cancel</button>
+                            <button onClick={() => { setShowAddModal(false); setShowEditModal(false); }} className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-semibold">{t('adminUi.cancel')}</button>
                             <button onClick={showAddModal ? handleAdd : handleSave} disabled={saving} className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold flex items-center gap-1.5 disabled:opacity-50">
                                 {saving ? <Loader2 size={16} className="animate-spin" /> : null}
-                                {showAddModal ? 'Add Resource' : 'Save Changes'}
+                                {showAddModal ? t('adminUi.addResource') : t('adminUi.saveChanges')}
                             </button>
                         </div>
                     </div>

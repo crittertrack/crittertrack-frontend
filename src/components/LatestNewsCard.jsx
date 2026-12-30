@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Rss, X, ChevronRight } from 'lucide-react';
@@ -6,7 +7,7 @@ import { renderRichText } from '../utils/richText';
 
 const formatDate = (value) => {
     const d = new Date(value);
-    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
 // Logged-out landing page: shows the single most recent news article's title.

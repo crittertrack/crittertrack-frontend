@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 /**
  * Error handling utilities for moderation actions
  * Provides user-friendly error messages and retry capabilities
@@ -14,7 +15,7 @@ export function parseApiError(err) {
     // If the backend returned structured error info, use it
     if (response?.errorCode) {
         return {
-            message: response.message || 'An error occurred',
+            message: response.message || i18n.t('adminUi.anErrorOccurred2'),
             errorCode: response.errorCode,
             isRetryable: response.isRetryable ?? false,
             details: response.details
@@ -24,7 +25,7 @@ export function parseApiError(err) {
     // Fallback for older error format or network errors
     if (err.code === 'ERR_NETWORK' || err.code === 'ECONNABORTED') {
         return {
-            message: 'Network error. Please check your connection.',
+            message: i18n.t('adminUi.networkErrorPleaseCheckYourConnection'),
             errorCode: 'NETWORK_ERROR',
             isRetryable: true,
             details: null
@@ -33,7 +34,7 @@ export function parseApiError(err) {
     
     if (err.response?.status === 401) {
         return {
-            message: 'Your session has expired. Please log in again.',
+            message: i18n.t('adminUi.yourSessionHasExpiredPleaseLogIn'),
             errorCode: 'SESSION_EXPIRED',
             isRetryable: false,
             details: null
@@ -42,7 +43,7 @@ export function parseApiError(err) {
     
     if (err.response?.status === 403) {
         return {
-            message: 'You do not have permission to perform this action.',
+            message: i18n.t('adminUi.youDoNotHavePermissionToPerform'),
             errorCode: 'PERMISSION_DENIED',
             isRetryable: false,
             details: null
@@ -51,7 +52,7 @@ export function parseApiError(err) {
     
     if (err.response?.status === 404) {
         return {
-            message: response?.message || 'The requested item was not found.',
+            message: response?.message || i18n.t('adminUi.theRequestedItemWasNotFound'),
             errorCode: 'NOT_FOUND',
             isRetryable: false,
             details: null
@@ -60,7 +61,7 @@ export function parseApiError(err) {
     
     // Default error
     return {
-        message: response?.message || response?.error || err.message || 'An unexpected error occurred',
+        message: response?.message || response?.error || err.message || i18n.t('adminUi.anUnexpectedErrorOccurred'),
         errorCode: 'UNKNOWN_ERROR',
         isRetryable: true,
         details: null

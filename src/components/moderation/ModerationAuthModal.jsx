@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Lock, AlertCircle, X } from 'lucide-react';
 import './ModerationAuthModal.css';
+import { useTranslation } from 'react-i18next';
 
 export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BASE_URL, authToken }) {
+    const { t } = useTranslation();
     const [password, setPassword] = useState('');
     const [twoFactorCode, setTwoFactorCode] = useState('');
     const [loading, setLoading] = useState(false);
@@ -16,7 +18,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
         setLoading(true);
 
         if (!password) {
-            setError('Please enter your password');
+            setError(t('adminUi.pleaseEnterYourPassword'));
             setLoading(false);
             return;
         }
@@ -34,7 +36,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Invalid password');
+                throw new Error(data.error || t('adminUi.invalidPassword'));
             }
 
             if (data.requiresTwoFactor) {
@@ -66,7 +68,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to send code');
+                throw new Error(data.error || t('adminUi.failedToSendCode'));
             }
 
             setStep('twofa');
@@ -100,7 +102,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
         setLoading(true);
 
         if (!twoFactorCode) {
-            setError('Please enter your 2FA code');
+            setError(t('adminUi.pleaseEnterYour2faCode'));
             setLoading(false);
             return;
         }
@@ -118,7 +120,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Invalid 2FA code');
+                throw new Error(data.error || t('adminUi.invalid2faCode'));
             }
 
             onSuccess(data.moderationProofToken);
@@ -141,8 +143,8 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                     <div className="mod-auth-icon">
                         <Lock size={24} />
                     </div>
-                    <h2>Enter Moderation Mode</h2>
-                    <p className="mod-auth-subtitle">Verify your identity to access moderation tools</p>
+                    <h2>{t('adminUi.enterModerationMode')}</h2>
+                    <p className="mod-auth-subtitle">{t('adminUi.verifyYourIdentityToAccessModerationTools')}</p>
                 </div>
 
                 <div className="mod-auth-content">
@@ -156,13 +158,13 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                     {step === 'password' ? (
                         <form onSubmit={handlePasswordSubmit}>
                             <div className="form-group">
-                                <label htmlFor="password">Password *</label>
+                                <label htmlFor="password">{t('adminUi.password')}</label>
                                 <input
                                     id="password"
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="Enter your password"
+                                    placeholder={t('adminUi.enterYourPassword')}
                                     disabled={loading}
                                     autoFocus
                                 />
@@ -173,13 +175,13 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                                 disabled={loading}
                                 className="mod-auth-submit"
                             >
-                                {loading ? 'Verifying...' : 'Next'}
+                                {loading ? t('adminUi.verifying') : t('adminUi.next')}
                             </button>
                         </form>
                     ) : step === 'request-code' ? (
                         <div className="mod-auth-request-code">
                             <p className="mod-auth-message">
-                                A 6-digit verification code will be sent to your email.
+                                {t('adminUi.a6DigitVerificationCodeWillBe')}
                             </p>
                             
                             <button
@@ -188,7 +190,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                                 disabled={loading}
                                 className="mod-auth-submit"
                             >
-                                {loading ? 'Sending...' : 'Send Code to Email'}
+                                {loading ? t('adminUi.sending') : t('adminUi.sendCodeToEmail')}
                             </button>
 
                             <button
@@ -201,16 +203,16 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                                 disabled={loading}
                                 className="mod-auth-back"
                             >
-                                Back
+                                {t('adminUi.back')}
                             </button>
                         </div>
                     ) : (
                         <form onSubmit={handleTwoFactorSubmit}>
                             <p className="mod-auth-2fa-info">
-                                Enter the 6-digit code we just sent to your email
+                                {t('adminUi.enterThe6DigitCodeWeJust')}
                             </p>
                             <div className="form-group">
-                                <label htmlFor="code">2FA Code *</label>
+                                <label htmlFor="code">{t('adminUi.2faCode')}</label>
                                 <input
                                     id="code"
                                     type="text"
@@ -229,7 +231,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                                 disabled={loading || twoFactorCode.length !== 6}
                                 className="mod-auth-submit"
                             >
-                                {loading ? 'Verifying...' : 'Enter Moderation Mode'}
+                                {loading ? t('adminUi.verifying') : t('adminUi.enterModerationMode')}
                             </button>
 
                             <button
@@ -239,8 +241,8 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                                 className="mod-auth-resend"
                             >
                                 {resendCooldown > 0 
-                                    ? `Resend in ${resendCooldown}s`
-                                    : 'Resend Code'}
+                                    ? t('adminUi.resendInS', { p1: resendCooldown })
+                                    : t('adminUi.resendCode')}
                             </button>
 
                             <button
@@ -254,7 +256,7 @@ export default function ModerationAuthModal({ isOpen, onClose, onSuccess, API_BA
                                 disabled={loading}
                                 className="mod-auth-back"
                             >
-                                Back
+                                {t('adminUi.back')}
                             </button>
                         </form>
                     )}

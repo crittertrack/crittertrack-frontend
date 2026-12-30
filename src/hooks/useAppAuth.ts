@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import axios from 'axios';
+import i18n from '../i18n';
 import apiClient from '../utils/apiClient';
 import { setCachedUiMode } from '../utils/uiModeCache';
 
@@ -89,7 +90,7 @@ export function useAppAuth(
 
         if (showExpiredMessage && !sessionExpiredHandledRef.current) {
             sessionExpiredHandledRef.current = true;
-            showModalMessageRef.current('Session Expired', 'Your session has expired. Please log in again.');
+            showModalMessageRef.current(i18n.t('workflow.session.expiredTitle'), i18n.t('workflow.session.expired'));
         }
     }, []);
 

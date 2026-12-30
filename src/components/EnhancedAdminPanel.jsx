@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import {
     X, Users, Settings, BarChart3, Mail, Shield, AlertTriangle, Lock,
@@ -17,6 +18,8 @@ import CareTemplatesTab from './admin/CareTemplatesTab';
 import BackupManagementTab from './admin/BackupManagementTab';
 import AnalyticsTab from './admin/AnalyticsTab';
 import FeedbackTab from './admin/FeedbackTab';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 // Error Boundary Component
 class ErrorBoundary extends React.Component {
@@ -40,10 +43,10 @@ class ErrorBoundary extends React.Component {
                 <div className="fixed inset-0 bg-red-50 z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-lg shadow-lg max-w-md w-full border border-red-200">
                         <div className="bg-red-600 text-white p-4 rounded-t-lg">
-                            <h2 className="text-lg font-bold">Admin Panel Error</h2>
+                            <h2 className="text-lg font-bold">{i18n.t('adminUi.adminPanelError')}</h2>
                         </div>
                         <div className="p-6">
-                            <p className="text-red-700 font-semibold mb-2">An error occurred:</p>
+                            <p className="text-red-700 font-semibold mb-2">{i18n.t('adminUi.anErrorOccurred')}</p>
                             <pre className="bg-gray-100 p-3 rounded text-xs overflow-auto max-h-40 text-red-900">
                                 {this.state.error?.toString()}
                             </pre>
@@ -54,7 +57,7 @@ class ErrorBoundary extends React.Component {
                                 }}
                                 className="mt-4 w-full px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition"
                             >
-                                Close Admin Panel
+                                {i18n.t('adminUi.closeAdminPanel')}
                             </button>
                         </div>
                     </div>
@@ -171,6 +174,7 @@ const CollapsibleSection = ({
 };
 
 const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole, userEmail, userId, username, skipAuthentication = false, onStartAccountMode }) => {
+    const { t } = useTranslation();
     const [activeSection, setActiveSection] = useState('dashboard');
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [expandedSections, setExpandedSections] = useState({
@@ -225,7 +229,7 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
         setIsLoadingLogin(true);
 
         if (passwordAttempts >= 3) {
-            setPasswordError('Too many failed attempts. Please close and reopen the admin panel.');
+            setPasswordError(t('adminUi.tooManyFailedAttemptsPleaseCloseAnd'));
             setIsLoadingLogin(false);
             return;
         }
@@ -249,13 +253,13 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                 await trackLoginAttempt(false, 'password_verified_awaiting_code_request');
             } else {
                 setPasswordAttempts(prev => prev + 1);
-                setPasswordError(`Incorrect admin password (${3 - passwordAttempts - 1} attempts remaining)`);
+                setPasswordError(t('adminUi.incorrectAdminPasswordAttemptsRemaining', { p1: 3 - passwordAttempts - 1 }));
                 // Track failed login attempt
                 await trackLoginAttempt(false, 'password_incorrect');
             }
         } catch (error) {
             console.error('Error verifying password:', error);
-            setPasswordError('Error verifying password');
+            setPasswordError(t('adminUi.errorVerifyingPassword'));
             // Track error
             await trackLoginAttempt(false, 'password_verification_error');
         } finally {
@@ -317,12 +321,12 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                 await trackLoginAttempt(false, 'password_verified_2fa_code_sent');
             } else {
                 const errorData = await sendCodeResponse.json();
-                setCodeRequestError(`Failed to send verification code: ${errorData.error}`);
+                setCodeRequestError(t('adminUi.failedToSendVerificationCode', { p1: errorData.error }));
                 await trackLoginAttempt(false, '2fa_code_send_failed');
             }
         } catch (codeError) {
             console.error('Error sending 2FA code:', codeError);
-            setCodeRequestError('Failed to send verification code. Please try again.');
+            setCodeRequestError(t('adminUi.failedToSendVerificationCodePleaseTry'));
             await trackLoginAttempt(false, '2fa_code_send_error');
         } finally {
             setRequestingCode(false);
@@ -398,14 +402,14 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                         <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center justify-between rounded-t-xl">
                             <div className="flex items-center gap-3">
                                 <CheckCircle size={24} />
-                                <h2 className="text-xl font-bold">Password Verified</h2>
+                                <h2 className="text-xl font-bold">{t('adminUi.passwordVerified')}</h2>
                             </div>
                         </div>
 
                         <div className="p-6 space-y-6">
                             <div>
-                                <p className="text-gray-700 font-medium mb-2">✓ Password verified successfully</p>
-                                <p className="text-sm text-gray-600">Request your verification code to continue accessing the moderation panel.</p>
+                                <p className="text-gray-700 font-medium mb-2">{t('adminUi.passwordVerifiedSuccessfully')}</p>
+                                <p className="text-sm text-gray-600">{t('adminUi.requestYourVerificationCodeToContinueAccessing')}</p>
                             </div>
 
                             {codeRequestError && (
@@ -425,7 +429,7 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     disabled={requestingCode}
                                     className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition disabled:bg-gray-100 disabled:cursor-not-allowed"
                                 >
-                                    Back
+                                    {t('adminUi.back')}
                                 </button>
                                 <button
                                     type="button"
@@ -436,12 +440,12 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     {requestingCode ? (
                                         <>
                                             <Loader2 size={16} className="animate-spin" />
-                                            Sending...
+                                            {t('adminUi.sending')}
                                         </>
                                     ) : (
                                         <>
                                             <Mail size={16} />
-                                            Request Code
+                                            {t('adminUi.requestCode')}
                                         </>
                                     )}
                                 </button>
@@ -460,12 +464,12 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                         <div className="bg-gradient-to-r from-red-600 to-red-700 text-white p-6 flex items-center justify-between rounded-t-xl">
                             <div className="flex items-center gap-3">
                                 <Lock size={24} />
-                                <h2 className="text-xl font-bold">Admin Authentication</h2>
+                                <h2 className="text-xl font-bold">{t('adminUi.adminAuthentication')}</h2>
                             </div>
                         </div>
 
                         <form onSubmit={handlePasswordSubmit} className="p-6 space-y-4">
-                            <p className="text-sm text-gray-600 mb-4">Enter admin password to access admin panel:</p>
+                            <p className="text-sm text-gray-600 mb-4">{t('adminUi.enterAdminPasswordToAccessAdminPanel')}</p>
 
                             <input
                                 type="password"
@@ -474,7 +478,7 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     setAdminPassword(e.target.value);
                                     setPasswordError('');
                                 }}
-                                placeholder="Admin password"
+                                placeholder={t('adminUi.adminPassword')}
                                 disabled={isLoadingLogin}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-600 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                                 autoFocus
@@ -491,7 +495,7 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     disabled={isLoadingLogin}
                                     className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition disabled:bg-gray-100 disabled:cursor-not-allowed"
                                 >
-                                    Cancel
+                                    {t('adminUi.cancel')}
                                 </button>
                                 <button
                                     type="submit"
@@ -501,10 +505,10 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     {isLoadingLogin ? (
                                         <>
                                             <Loader2 size={16} className="animate-spin" />
-                                            Verifying...
+                                            {t('adminUi.verifying')}
                                         </>
                                     ) : (
-                                        'Unlock'
+                                        t('adminUi.unlock')
                                     )}
                                 </button>
                             </div>
@@ -523,8 +527,8 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                 <div className="flex items-center gap-3">
                     <Shield size={28} />
                     <div>
-                        <h2 className="text-3xl font-bold">CritterTrack Moderation Panel</h2>
-                        <p className="text-sm text-red-100 mt-1 capitalize">Role: {userRole}</p>
+                        <h2 className="text-3xl font-bold">{t('adminUi.crittertrackModerationPanel')}</h2>
+                        <p className="text-sm text-red-100 mt-1 capitalize">{t('adminUi.role')} {userRole}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -536,12 +540,12 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                         className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition"
                     >
                         <LogOut size={20} />
-                        <span className="font-medium">Sign Out</span>
+                        <span className="font-medium">{t('adminUi.signOut')}</span>
                     </button>
                     <button
                         onClick={onClose}
                         className="p-2 hover:bg-white/20 rounded-lg transition text-lg"
-                        title="Close"
+                        title={t('adminUi.close')}
                     >
                         <X size={28} />
                     </button>
@@ -560,7 +564,7 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                             <button
                                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
                                 className="p-2 hover:bg-gray-200 rounded-lg transition text-gray-500 hover:text-gray-700"
-                                title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                title={sidebarCollapsed ? t('adminUi.expandSidebar') : t('adminUi.collapseSidebar')}
                             >
                                 {sidebarCollapsed ? <PanelLeft size={20} /> : <PanelLeftClose size={20} />}
                             </button>
@@ -569,7 +573,7 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                             {/* Dashboard - standalone */}
                             <button
                                 onClick={() => setActiveSection('dashboard')}
-                                title={sidebarCollapsed ? 'Dashboard' : undefined}
+                                title={sidebarCollapsed ? t('adminUi.dashboard') : undefined}
                                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition whitespace-nowrap ${
                                     activeSection === 'dashboard'
                                         ? 'bg-red-600 text-white'
@@ -577,21 +581,21 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                 } ${sidebarCollapsed ? 'justify-center' : ''}`}
                             >
                                 <BarChart3 size={20} className="flex-shrink-0" />
-                                {!sidebarCollapsed && <span className="font-medium text-left text-sm">Dashboard</span>}
+                                {!sidebarCollapsed && <span className="font-medium text-left text-sm">{t('adminUi.dashboard')}</span>}
                             </button>
 
                             {/* Moderation Section */}
                             <CollapsibleSection
-                                title="Moderation"
+                                title={t('adminUi.moderation')}
                                 icon={Shield}
                                 isExpanded={expandedSections.moderation}
                                 onToggle={() => setExpandedSections(prev => ({ ...prev, moderation: !prev.moderation }))}
                                 sidebarCollapsed={sidebarCollapsed}
                                 items={[
-                                    { id: 'moderation', label: 'Reports', icon: AlertTriangle },
-                                    { id: 'user-management', label: 'User Management', icon: Users },
-                                    { id: 'animals', label: 'Animal Management', icon: Shield },
-                                    { id: 'communication', label: 'Communication', icon: Mail }
+                                    { id: 'moderation', label: t('adminUi.reports'), icon: AlertTriangle },
+                                    { id: 'user-management', label: t('adminUi.userManagement'), icon: Users },
+                                    { id: 'animals', label: t('adminUi.animalManagement'), icon: Shield },
+                                    { id: 'communication', label: t('adminUi.communication'), icon: Mail }
                                 ]}
                                 activeSection={activeSection}
                                 setActiveSection={setActiveSection}
@@ -600,14 +604,14 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
 
                             {/* Admin Section */}
                             <CollapsibleSection
-                                title="Admin"
+                                title={t('adminUi.admin')}
                                 icon={Lock}
                                 isExpanded={expandedSections.admin}
                                 onToggle={() => setExpandedSections(prev => ({ ...prev, admin: !prev.admin }))}
                                 sidebarCollapsed={sidebarCollapsed}
                                 items={[
-                                    { id: 'backup-management', label: 'Backup Management', icon: Database, requiredRole: 'admin' },
-                                    { id: 'reports', label: 'Analytics', icon: BarChart3 }
+                                    { id: 'backup-management', label: t('adminUi.backupManagement'), icon: Database, requiredRole: 'admin' },
+                                    { id: 'reports', label: t('adminUi.analytics'), icon: BarChart3 }
                                 ]}
                                 activeSection={activeSection}
                                 setActiveSection={setActiveSection}
@@ -616,19 +620,19 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
 
                             {/* Configuration Section */}
                             <CollapsibleSection
-                                title="Configuration"
+                                title={t('adminUi.configuration')}
                                 icon={Settings}
                                 isExpanded={expandedSections.configuration}
                                 onToggle={() => setExpandedSections(prev => ({ ...prev, configuration: !prev.configuration }))}
                                 sidebarCollapsed={sidebarCollapsed}
                                 items={[
-                                    { id: 'species-management', label: 'Species Management', icon: PawPrint, requiredRole: 'admin' },
-                                    { id: 'resources-management', label: 'Resources Management', icon: BookOpen, requiredRole: 'admin' },
-                                    { id: 'care-templates', label: 'Care Checklist Templates', icon: ClipboardList, requiredRole: 'admin' },
-                                    { id: 'feedback', label: 'Calculator Feedback', icon: Dna },
-                                { id: 'species-suggestions', label: 'Species Value Suggestions', icon: PawPrint },
-                                    { id: 'beta-survey', label: 'Beta Survey', icon: ClipboardList },
-                                    { id: 'system-settings', label: 'System Settings', icon: Settings, requiredRole: 'admin' }
+                                    { id: 'species-management', label: t('adminUi.speciesManagement'), icon: PawPrint, requiredRole: 'admin' },
+                                    { id: 'resources-management', label: t('adminUi.resourcesManagement'), icon: BookOpen, requiredRole: 'admin' },
+                                    { id: 'care-templates', label: t('adminUi.careChecklistTemplates'), icon: ClipboardList, requiredRole: 'admin' },
+                                    { id: 'feedback', label: t('adminUi.calculatorFeedback'), icon: Dna },
+                                { id: 'species-suggestions', label: t('adminUi.speciesValueSuggestions'), icon: PawPrint },
+                                    { id: 'beta-survey', label: t('adminUi.betaSurvey'), icon: ClipboardList },
+                                    { id: 'system-settings', label: t('adminUi.systemSettings'), icon: Settings, requiredRole: 'admin' }
                                 ]}
                                 activeSection={activeSection}
                                 setActiveSection={setActiveSection}
@@ -642,18 +646,18 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                         {/* Dashboard */}
                         {activeSection === 'dashboard' && (
                             <div className="p-8">
-                                <h3 className="text-2xl font-bold text-gray-800 mb-6">Dashboard Overview</h3>
+                                <h3 className="text-2xl font-bold text-gray-800 mb-6">{t('adminUi.dashboardOverview')}</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
-                                    <StatCard label="Total Users" value={dashboardStats.totalUsers} icon={Users} />
-                                    <StatCard label="Currently Active" value={dashboardStats.activeUsers} icon={Users} />
-                                    <StatCard label="Total Animals" value={dashboardStats.totalAnimals} icon={Shield} />
-                                    <StatCard label="Pending Reports" value={dashboardStats.pendingReports} icon={AlertTriangle} color="red" />
-                                    <StatCard label="New Mod Replies" value={dashboardStats.newModReplies} icon={MessageSquare} color="blue" />
+                                    <StatCard label={t('adminUi.totalUsers')} value={dashboardStats.totalUsers} icon={Users} />
+                                    <StatCard label={t('adminUi.currentlyActive')} value={dashboardStats.activeUsers} icon={Users} />
+                                    <StatCard label={t('adminUi.totalAnimals')} value={dashboardStats.totalAnimals} icon={Shield} />
+                                    <StatCard label={t('adminUi.pendingReports')} value={dashboardStats.pendingReports} icon={AlertTriangle} color="red" />
+                                    <StatCard label={t('adminUi.newModReplies')} value={dashboardStats.newModReplies} icon={MessageSquare} color="blue" />
                                 </div>
 
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     <div className="bg-white rounded-lg border border-gray-200 p-6">
-                                        <h4 className="font-bold text-gray-800 mb-4">System Health</h4>
+                                        <h4 className="font-bold text-gray-800 mb-4">{t('adminUi.systemHealth')}</h4>
                                         <div className="flex items-center gap-3">
                                             <div className={`w-4 h-4 rounded-full ${
                                                 dashboardStats.systemHealth === 'good' ? 'bg-green-600' :
@@ -667,11 +671,11 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     </div>
 
                                     <div className="bg-white rounded-lg border border-gray-200 p-6">
-                                        <h4 className="font-bold text-gray-800 mb-4">Last Backup</h4>
+                                        <h4 className="font-bold text-gray-800 mb-4">{t('adminUi.lastBackup')}</h4>
                                         <p className="text-gray-600">
                                             {dashboardStats.lastBackup
-                                                ? new Date(dashboardStats.lastBackup).toLocaleString()
-                                                : 'No backups yet'}
+                                                ? new Date(dashboardStats.lastBackup).toLocaleString(getDateLocale())
+                                                : t('adminUi.noBackupsYet')}
                                         </p>
                                     </div>
                                 </div>

@@ -187,6 +187,7 @@
  * Description. "Russo Daddy" remains unmodeled: its dependency, "Daddy",
  * 404s even as a standalone gene page with no usable title, so it could
  * not be confirmed as a real gene name at all. */
+import { withListedWildtypes } from '../utils/geneLoci';
 
 /* BATCH 13 (2026-08-29, "truly scope all genes" pass): a full-scope audit
  * (cross-referencing worldofballpythons.com's own search against a
@@ -1216,7 +1217,7 @@ export function getBallPythonDisplayPhenotype(geneticCode, possibleHets = []) {
 // GeneticsCalculator dropdowns.
 // ---------------------------------------------------------------------------
 
-export const BALL_PYTHON_GENE_LOCI = {
+export const BALL_PYTHON_GENE_LOCI = withListedWildtypes({
   // --- Recessive genes ---
   pi: { name: 'Piebald', description: 'Recessive. pi/pi = Piebald.', combinations: ['Pi/Pi', 'Pi/pi', 'pi/pi'] },
   cl: { name: 'Clown', description: 'Recessive. cl/cl = Clown. Cl + Cry combo = "Crypton"; Cl + Mig combo = "Mixer".', combinations: ['Cl/Cl', 'Cl/cl', 'cl/cl'] },
@@ -1342,4 +1343,4 @@ export const BALL_PYTHON_GENE_LOCI = {
   lacGhi: { name: 'Lace / GHI', description: 'True multi-allelic locus — Lace and GHI are different alleles of the same gene, both visible with a single copy. Lac/n = Lace, Ghi/n = GHI, Lac/Lac = Super Lace, Ghi/Ghi = Super Ghi, Ghi/Lac = Lace Ghi compound.', combinations: ['n/n', 'Lac/n', 'Ghi/n', 'Lac/Lac', 'Ghi/Ghi', 'Ghi/Lac'] },
   ban: { name: 'Banana', description: 'Incomplete Dominant. Ban/ban = Banana, Ban/Ban = Super Banana.', combinations: ['ban/ban', 'Ban/ban', 'Ban/Ban'] },
   cg: { name: 'Coral Glow', description: 'Incomplete Dominant. Cg/cg = Coral Glow, Cg/Cg = Super Coral Glow.', combinations: ['cg/cg', 'Cg/cg', 'Cg/Cg'] },
-};
+});

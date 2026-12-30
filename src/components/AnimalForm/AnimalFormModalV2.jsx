@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { getDateLocale } from '../../utils/dateLocale';
 import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -34,6 +35,9 @@ import { ANIMAL_FORM_TAB_INFO } from '../../data/animalTabInfo';
 import { decodeImageFile, releaseDecodedImage, decodeErrorMessage } from '../../utils/imageDecode';
 import ContactAssignModal, { getContactDisplayName, getContactInfoString } from '../Contacts/ContactAssignModal';
 import { readFilesIntoMemory } from '../../utils/pickedFiles';
+import { valueLabel } from '../../utils/valueLabel';
+import { changeLogLabel } from '../../utils/changeLogLabel';
+import { getCountryName } from '../../utils/locationUtils';
 
 // Appearance fields that use the per-user/per-species dropdown-with-custom-entry pattern
 // (see appearanceOptionsMap / ComboBoxField below).
@@ -195,19 +199,6 @@ const getCountryFlag = (countryCode) => {
     return 'fi fi-' + countryCode.toLowerCase();
 };
 
-const getCountryName = (countryCode) => {
-    const countryNames = {
-        'US': 'United States', 'CA': 'Canada', 'GB': 'United Kingdom', 'AU': 'Australia',
-        'NZ': 'New Zealand', 'DE': 'Germany', 'FR': 'France', 'IT': 'Italy',
-        'ES': 'Spain', 'NL': 'Netherlands', 'SE': 'Sweden', 'NO': 'Norway',
-        'DK': 'Denmark', 'CH': 'Switzerland', 'BE': 'Belgium', 'AT': 'Austria',
-        'PL': 'Poland', 'CZ': 'Czech Republic', 'IE': 'Ireland', 'PT': 'Portugal',
-        'GR': 'Greece', 'RU': 'Russia', 'JP': 'Japan', 'KR': 'South Korea',
-        'CN': 'China', 'IN': 'India', 'BR': 'Brazil', 'MX': 'Mexico',
-        'ZA': 'South Africa', 'SG': 'Singapore', 'HK': 'Hong Kong', 'MY': 'Malaysia', 'TH': 'Thailand'
-    };
-    return countryNames[countryCode] || countryCode;
-};
 
 const AnimalImage = ({ src, alt = "Animal", className = "w-full h-full object-cover", iconSize = 24 }) => {
     const [imageError, setImageError] = useState(false);
@@ -304,28 +295,6 @@ const ParentSearchModal = ({
 
 const [scope, setScope] = useState('both');
 
-const [selectedProjects, setSelectedProjects] = useState([]);
-
-// Toggle a project selection and persist to formData.projects
-const toggleProject = (project) => {
-    setSelectedProjects(prev => {
-        if (prev.includes(project)) {
-            return prev.filter(p => p !== project);
-        }
-        return [...prev, project];
-    });
-    setFormData((previous) => {
-      const projects = previous.projects.includes(project)
-        ? previous.projects.filter((item) => item !== project)
-        : [...previous.projects, project];
-
-      return {
-        ...previous,
-        projects,
-      };
-    });
-};
-
 // ============================================================
     const SearchResultItem = ({ animal, isGlobal }) => {
         const imgSrc = animal.imageUrl || animal.photoUrl || null;
@@ -344,7 +313,7 @@ const toggleProject = (project) => {
                     </p>
                     <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.id_public}</p>
                     <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                        {animal.species} &bull; {animal.gender} &bull; {animal.status || 'Unknown'}
+                        {animal.species} &bull; {valueLabel(animal.gender)} &bull; {valueLabel(animal.status || 'Unknown')}
                     </p>
                 </div>
                 {isGlobal && <span className="text-xs text-black bg-primary px-2 py-1 rounded-full flex-shrink-0">{t('animals.form.global')}</span>}
@@ -700,7 +669,7 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
             // Step 4: Validate
             let warning = '';
             if (finalSize > MAX_FILE_SIZE) {
-                warning = `⚠️ Image is ${(finalSize / 1024).toFixed(1)}KB - recommended max is 200KB`;
+                warning = t('audit.animalForm.imageTooBig', { size: (finalSize / 1024).toFixed(1) });
             }
 
             setProcessedImages((prev) => [
@@ -726,7 +695,7 @@ const ImageEditorModal = ({ files, onComplete, onCancel }) => {
             }
         } catch (error) {
             console.error('Image processing error:', error);
-            setFileSizeWarning("Couldn't process this photo (unsupported or corrupted file) • try Skip or pick a different photo.");
+            setFileSizeWarning(t('audit.animalForm.photoFailed'));
         } finally {
             setProcessing(false);
         }
@@ -1489,7 +1458,7 @@ const FormSection = ({ title, icon, children, initiallyOpen = false }) => {
 // Suggestions only (datalist) task name stays free-text since this app supports any species.
 // Note: Nail/Hoof/Beak/Claw Trim, Bathing, Coat Brushing, Shedding/Molt Check, Shell Care/Scrubbing,
 // and Dental/Incisor Check are now covered by dedicated Grooming/Bathing/Brushing/Specialized Care schedules above.
-const CARE_TASK_SUGGESTIONS = ['Feather Care', 'Ear Cleaning', 'Weigh-In / Body Condition Check', 'Litter Box / Bedding Spot-Change', 'Handling / Socialization Session'];
+const getCareTaskSuggestions = () => ['feather', 'ear', 'weigh', 'litter', 'handling'].map(key => i18n.t(`audit.animalForm.task_${key}`));
 
 // Optional recurring schedule control for a single, dedicated (individually-tracked) care/training item.
 // value shape: { lastDoneDate, frequencyDays }. Only frequencyDays is editable here lastDoneDate is
@@ -1515,7 +1484,7 @@ const ScheduleFieldControl = ({ label, value, onChange }) => {
 };
 
 const AnimalFormModalV2 = ({
-    formTitle = "Create New Animal",
+    formTitle = i18n.t('audit.animalForm.createNew'),
     animalToEdit,
     species,
     initialValues,
@@ -3314,7 +3283,7 @@ const AnimalFormModalV2 = ({
                 ]
             }));
         } catch (err) {
-            showModalMessage('Error', err.response?.data?.message || t('common.failedToUploadDocument'));
+            showModalMessage(t('common.error'), err.response?.data?.message || t('common.failedToUploadDocument'));
         } finally {
             setUploadingDocument(false);
             e.target.value = '';
@@ -3366,95 +3335,95 @@ const AnimalFormModalV2 = ({
         // Health events
         if (eventVisibility.health) {
             if (formData.quarantineDetails?.startDate) {
-                addEvent('health', formData.quarantineDetails.startDate, 'Quarantine Started', formData.quarantineDetails.reason || 'Quarantine', `quarantine-start-${formData.quarantineDetails.startDate}`);
+                addEvent('health', formData.quarantineDetails.startDate, t('animalDetail.tabs.quarantineStarted'), formData.quarantineDetails.reason || t('health.quarantine'), `quarantine-start-${formData.quarantineDetails.startDate}`);
             }
             if (formData.quarantineDetails?.endDate && formData.quarantineDetails.status === 'None') {
-                addEvent('health', formData.quarantineDetails.endDate, 'Quarantine Ended', formData.quarantineDetails.reason || 'Quarantine', `quarantine-end-${formData.quarantineDetails.endDate}`);
+                addEvent('health', formData.quarantineDetails.endDate, t('animalDetail.tabs.quarantineEnded'), formData.quarantineDetails.reason || t('health.quarantine'), `quarantine-end-${formData.quarantineDetails.endDate}`);
             }
             (formData.quarantineHistory || []).forEach((period, idx) => {
-                if (period?.startDate) addEvent('health', period.startDate, 'Quarantine Started', period.reason || 'Quarantine', `quarantine-hist-start-${period.startDate}-${idx}`);
-                if (period?.endDate) addEvent('health', period.endDate, 'Quarantine Ended', period.reason || 'Quarantine', `quarantine-hist-end-${period.endDate}-${idx}`);
+                if (period?.startDate) addEvent('health', period.startDate, t('animalDetail.tabs.quarantineStarted'), period.reason || t('health.quarantine'), `quarantine-hist-start-${period.startDate}-${idx}`);
+                if (period?.endDate) addEvent('health', period.endDate, t('animalDetail.tabs.quarantineEnded'), period.reason || t('health.quarantine'), `quarantine-hist-end-${period.endDate}-${idx}`);
             });
             // Treatment periods are defined entirely by medications below, not a separate
             // treatmentDetails period.
             (parseJsonArrayField(formData.medications) || []).forEach((med, idx) => {
                 if (!med) return;
-                if (med.startDate) addEvent('health', med.startDate, `Medication Started: ${med.name || 'Medication'}`, [med.reason, med.dose ? `Dose: ${med.dose}` : null].filter(Boolean).join(' ✗ ') || 'Medication started', `med-start-${med.id || idx}-${med.startDate}`);
+                if (med.startDate) addEvent('health', med.startDate, t('audit.timeline.medicationStarted', { name: med.name || t('animalDetail.health.medication') }), [med.reason, med.dose ? t('audit.timeline.dose', { dose: med.dose }) : null].filter(Boolean).join(' ✗ ') || t('audit.timeline.medicationStartedShort'), `med-start-${med.id || idx}-${med.startDate}`);
                 (med.administrations || []).forEach((admin, aIdx) => {
-                    if (admin?.date) addEvent('health', admin.date, `Treatment Performed: ${med.name || 'Medication'}`, med.dose ? `Dose administered: ${med.dose}` : 'Scheduled dose administered', `med-admin-${med.id || idx}-${aIdx}-${admin.date}`);
+                    if (admin?.date) addEvent('health', admin.date, t('audit.timeline.treatmentPerformed', { name: med.name || t('animalDetail.health.medication') }), med.dose ? t('audit.timeline.doseAdministered', { dose: med.dose }) : t('audit.timeline.scheduledDose'), `med-admin-${med.id || idx}-${aIdx}-${admin.date}`);
                 });
-                if (med.stopDate) addEvent('health', med.stopDate, `Medication Finished: ${med.name || 'Medication'}`, med.reason || 'Medication course ended', `med-stop-${med.id || idx}-${med.stopDate}`);
+                if (med.stopDate) addEvent('health', med.stopDate, t('audit.timeline.medicationFinished', { name: med.name || t('animalDetail.health.medication') }), med.reason || t('audit.timeline.courseEnded'), `med-stop-${med.id || idx}-${med.stopDate}`);
             });
             if (formData.spayNeuterDate) {
-                addEvent('health', formData.spayNeuterDate, 'Spay/Neuter Surgery', 'Surgical sterilization');
+                addEvent('health', formData.spayNeuterDate, t('animalDetail.tabs.spayNeuterSurgery'), t('animalDetail.tabs.surgicalSterilization'));
             }
             (parseJsonArrayField(formData.vetVisits) || []).forEach((visit, idx) => {
-                if (visit?.date) addEvent('health', visit.date, 'Vet Visit', visit.reason || 'Veterinary visit', `vet-${visit.date}-${idx}`);
+                if (visit?.date) addEvent('health', visit.date, t('animalDetail.tabs.vetVisit'), visit.reason || t('audit.timeline.vetVisit'), `vet-${visit.date}-${idx}`);
             });
             (parseJsonArrayField(formData.vaccinations) || []).forEach((vacc, idx) => {
-                if (vacc?.date) addEvent('health', vacc.date, 'Vaccination', vacc.name || 'Vaccination', `vacc-${vacc.date}-${idx}`);
+                if (vacc?.date) addEvent('health', vacc.date, t('animalDetail.tabs.vaccination'), vacc.name || t('animalDetail.tabs.vaccination'), `vacc-${vacc.date}-${idx}`);
             });
             (parseJsonArrayField(formData.medicalProcedures) || []).forEach((proc, idx) => {
-                if (proc?.date) addEvent('health', proc.date, 'Medical Procedure', proc.name || proc.procedure || 'Procedure', `proc-${proc.date}-${idx}`);
+                if (proc?.date) addEvent('health', proc.date, t('animalDetail.tabs.medicalProcedure'), proc.name || proc.procedure || t('audit.timeline.procedure'), `proc-${proc.date}-${idx}`);
             });
             (parseJsonArrayField(formData.labResults) || []).forEach((lab, idx) => {
-                if (lab?.date) addEvent('health', lab.date, 'Lab Results', lab.testName || lab.name || 'Lab test', `lab-${lab.date}-${idx}`);
+                if (lab?.date) addEvent('health', lab.date, t('animalDetail.tabs.labResults'), lab.testName || lab.name || t('audit.timeline.labTest'), `lab-${lab.date}-${idx}`);
             });
             (parseJsonArrayField(formData.dewormingRecords) || []).forEach((deworming, idx) => {
-                if (deworming?.date) addEvent('health', deworming.date, 'Deworming Treatment', deworming.type || 'Deworming', `deworming-${deworming.date}-${idx}`);
+                if (deworming?.date) addEvent('health', deworming.date, t('animalDetail.tabs.dewormingTreatment'), deworming.type || t('animalDetail.records.deworming'), `deworming-${deworming.date}-${idx}`);
             });
             (parseJsonArrayField(formData.parasiteControl) || []).forEach((parasite, idx) => {
-                if (parasite?.date) addEvent('health', parasite.date, 'Parasite Prevention', parasite.type || 'Parasite control', `parasite-${parasite.date}-${idx}`);
+                if (parasite?.date) addEvent('health', parasite.date, t('animalDetail.tabs.parasitePrevention'), parasite.type || t('animalDetail.health.parasiteControl'), `parasite-${parasite.date}-${idx}`);
             });
         }
 
         // Breeding events
         if (eventVisibility.breeding) {
             if (formData.lastHeatDate) {
-                addEvent('breeding', formData.lastHeatDate, 'Heat Cycle', 'Last estrus cycle');
+                addEvent('breeding', formData.lastHeatDate, t('animalDetail.tabs.heatCycle'), t('animalDetail.tabs.lastEstrusCycle'));
             }
             if (formData.lastReproductiveEventDate) {
-                addEvent('breeding', formData.lastReproductiveEventDate, 'Reproductive Event', 'Last reproductive event');
+                addEvent('breeding', formData.lastReproductiveEventDate, t('animalDetail.tabs.reproductiveEvent'), t('animalDetail.tabs.lastReproductiveEvent'));
             }
             if (formData.lastMatingDate) {
-                addEvent('breeding', formData.lastMatingDate, 'Last Mating', 'Previous mating event');
+                addEvent('breeding', formData.lastMatingDate, t('animalDetail.tabs.lastMating'), t('animalDetail.tabs.previousMatingEvent'));
             }
             if (formData.lastConceptionDate) {
-                addEvent('breeding', formData.lastConceptionDate, 'Conception', 'Successful conception');
+                addEvent('breeding', formData.lastConceptionDate, t('animalDetail.tabs.conception'), t('animalDetail.tabs.successfulConception'));
             }
             if (formData.matingDate) {
-                addEvent('breeding', formData.matingDate, 'Mating', 'Animal mating date');
+                addEvent('breeding', formData.matingDate, t('animalDetail.tabs.mating'), t('animalDetail.tabs.animalMatingDate'));
             }
             if (formData.expectedDueDate) {
-                addEvent('breeding', formData.expectedDueDate, 'Expected Delivery', 'Expected delivery/birth date');
+                addEvent('breeding', formData.expectedDueDate, t('animalDetail.tabs.expectedDelivery'), t('animalDetail.tabs.expectedDeliveryBirthDate'));
             }
             if (formData.developmentPeriodStart) {
-                addEvent('breeding', formData.developmentPeriodStart, 'Development Period Started', 'Pregnancy/development period beginning');
+                addEvent('breeding', formData.developmentPeriodStart, t('animalDetail.tabs.developmentPeriodStarted'), t('animalDetail.tabs.pregnancyDevelopmentPeriodBeginning'));
             }
             if (formData.nursingStartDate) {
-                addEvent('breeding', formData.nursingStartDate, 'Nursing Started', 'Nursing period began');
+                addEvent('breeding', formData.nursingStartDate, t('animalDetail.tabs.nursingStarted'), t('animalDetail.tabs.nursingPeriodBegan'));
             }
             if (formData.weaningDate) {
-                addEvent('breeding', formData.weaningDate, 'Weaning', 'Offspring weaning date');
+                addEvent('breeding', formData.weaningDate, t('animalDetail.tabs.weaning'), t('animalDetail.tabs.offspringWeaningDate'));
             }
             if (formData.lastPregnancyDate) {
-                addEvent('breeding', formData.lastPregnancyDate, 'Last Pregnancy', 'Previous pregnancy occurrence');
+                addEvent('breeding', formData.lastPregnancyDate, t('animalDetail.tabs.lastPregnancy'), t('animalDetail.tabs.previousPregnancyOccurrence'));
             }
             (parseJsonArrayField(formData.breedingRecords) || []).forEach((record, idx) => {
-                if (record?.birthEventDate) addEvent('breeding', record.birthEventDate, 'Birth/Hatching Event', `Litter size: ${record.litterSizeBorn || 'Unknown'}`, `birth-${record.birthEventDate}-${idx}`);
+                if (record?.birthEventDate) addEvent('breeding', record.birthEventDate, t('animalDetail.tabs.birthHatchingEvent'), t('audit.timeline.litterSize', { count: record.litterSizeBorn || t('animalList.unknown') }), `birth-${record.birthEventDate}-${idx}`);
             });
         }
 
         // Keeper events
         if (eventVisibility.keeper) {
             (formData.ownershipHistory || []).forEach((ownership, idx) => {
-                if (ownership?.startDate) addEvent('keeper', ownership.startDate, 'Keeper Changed', `New keeper: ${ownership.ownerName || 'Unknown'}`, `keeper-${ownership.startDate}-${idx}`);
+                if (ownership?.startDate) addEvent('keeper', ownership.startDate, t('animalDetail.tabs.keeperChanged'), t('audit.timeline.newKeeper', { name: ownership.ownerName || t('animalList.unknown') }), `keeper-${ownership.startDate}-${idx}`);
             });
             if (formData.purchaseDate) {
-                addEvent('keeper', formData.purchaseDate, 'Animal Purchased', `Purchased for: ${formData.purchasePrice ? `${getCurrencySymbol(formData.purchasePriceCurrency)}${formData.purchasePrice}` : 'Unknown price'}`);
+                addEvent('keeper', formData.purchaseDate, t('animalDetail.tabs.animalPurchased'), t('audit.timeline.purchasedFor', { price: formData.purchasePrice ? `${getCurrencySymbol(formData.purchasePriceCurrency)}${formData.purchasePrice}` : t('audit.timeline.unknownPrice') }));
             }
             if (formData.saleDate) {
-                addEvent('keeper', formData.saleDate, 'Animal Sold', `Sold for: ${formData.salePrice ? `${getCurrencySymbol(formData.saleRecordCurrency)}${formData.salePrice}` : 'Unknown price'}`);
+                addEvent('keeper', formData.saleDate, t('animalDetail.tabs.animalSold'), t('audit.timeline.soldFor', { price: formData.salePrice ? `${getCurrencySymbol(formData.saleRecordCurrency)}${formData.salePrice}` : t('audit.timeline.unknownPrice') }));
             }
         }
 
@@ -3485,7 +3454,7 @@ addEvent(
         if (eventVisibility.health) {
             (parseJsonArrayField(formData.parasitePreventionSchedule) || []).forEach((schedule, idx) => {
                 if (schedule?.startDate) {
-                    const frequency = schedule.interval && schedule.intervalUnit ? t('animalForm.health.preventiveCare.everyInterval', { interval: schedule.interval, unit: t(`animalForm.health.preventiveCare.intervalUnits.${schedule.intervalUnit}`, { count: schedule.interval }) }) : '';
+                    const frequency = schedule.interval && schedule.intervalUnit ? t('animalForm.health.preventiveCare.everyInterval', { interval: schedule.interval, unit: t(`animalForm.health.preventiveCare.intervalUnits.${schedule.intervalUnit}`, { count: Number(schedule.interval) }) }) : '';
                     addEvent('health', schedule.startDate, t('animalForm.health.preventiveCare.parasitePrevention'), `${schedule.treatment}${frequency}`, `parasite-schedule-${schedule.startDate}-${idx}`);
                 }
             });
@@ -3494,7 +3463,7 @@ addEvent(
         // Status changes
         if (eventVisibility.status) {
             if (formData.dateOfDeath) {
-                addEvent('status', formData.dateOfDeath, 'Animal Deceased', `Status: ${formData.status || 'Deceased'}`);
+                addEvent('status', formData.dateOfDeath, t('animalDetail.tabs.animalDeceased'), t('animalDetail.tabs.statusLine', { status: valueLabel(formData.status || 'Deceased') }));
             }
         }
 
@@ -3505,16 +3474,16 @@ addEvent(
                 if (c.field === 'lastFedDate') return null;
                 const newVal = formatLogValue(c.newValue);
                 const oldVal = formatLogValue(c.oldValue);
-                if (oldVal && newVal) return `${c.label}: ${oldVal} → ${newVal}`;
-                if (newVal === 'Completed' || newVal === 'Skipped') return `${c.label}: **${newVal}**`;
-                return `${c.label}${newVal ? `: ${newVal}` : ''}`;
+                if (oldVal && newVal) return `${changeLogLabel(c)}: ${valueLabel(oldVal)} → ${valueLabel(newVal)}`;
+                if (newVal === 'Completed' || newVal === 'Skipped') return `${changeLogLabel(c)}: **${valueLabel(newVal)}**`;
+                return `${changeLogLabel(c)}${newVal ? `: ${valueLabel(newVal)}` : ''}`;
             }).filter(Boolean);
             const titles = {
                 feeding: log.changes.some(c => c.field === 'lastFedDate' && c.label === 'Feeding Skipped') ? t('animals.form.feedingSkipped') : t('animals.form.fed'),
                 care: t('animals.form.careUpdated'),
                 field: t('animals.form.recordUpdated')
             };
-            addEvent(log.category, log.createdAt, titles[log.category] || 'Animal Log', parts.join('; '), `animallog-${log._id}`);
+            addEvent(log.category, log.createdAt, titles[log.category] || t('animalDetail.tabs.animalLog'), parts.join('; '), `animallog-${log._id}`);
         });
 
         return events.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -4886,7 +4855,7 @@ addEvent(
                                                         {points.map((p, i) => (
                                                             i % Math.max(1, Math.floor(points.length / 5)) === 0 && (
                                                                 <text key={`weight-date-${i}`} x={p.x} y={height - margin.bottom + 16} textAnchor="middle" fontSize="9" fill="#6b7280">
-                                                                    {new Date(p.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                                                    {new Date(p.date).toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric' })}
                                                                 </text>
                                                             )
                                                         ))}
@@ -5040,7 +5009,7 @@ addEvent(
                                         {galleryImages.map((img, index) => (
                                             <div key={img.id} className={`relative group aspect-square rounded-lg overflow-hidden border-2 bg-gray-100 dark:bg-dark-surface
                                                 ${index === 0 ? 'border-primary' : 'border-gray-200 dark:border-dark-border'}`}>
-                                                <img src={img.url} alt={`Gallery item ${index + 1}`} className="w-full h-full object-cover" />
+                                                <img src={img.url} alt={t('audit.animalDetail.galleryImage', { n: index + 1 })} className="w-full h-full object-cover" />
                                                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
                                                     <button
                                                         type="button"
@@ -5463,7 +5432,7 @@ addEvent(
                                                 <span>
                                                     <strong>{schedule.treatment}</strong>{' '}
 {t('common.starting')} {schedule.startDate}
-                                                    {schedule.interval && schedule.intervalUnit ? ` (every ${schedule.interval} ${schedule.intervalUnit}s)` : ''}
+                                                    {schedule.interval && schedule.intervalUnit ? ` ${t('animalForm.health.preventiveCare.everyInterval', { interval: schedule.interval, unit: t(`animalForm.health.preventiveCare.intervalUnits.${schedule.intervalUnit}`, { count: Number(schedule.interval) }) })}` : ''}
                                                 </span>
                                                 <button type="button" onClick={() => removeArrayItem('parasitePreventionSchedule', i)}><Trash2 size={14} className="text-red-500" /></button>
                                             </div>
@@ -6189,7 +6158,7 @@ addEvent(
                                 <FormSection title={t('animalDetail.care.animalSpecificTasks')} icon={<CheckSquare size={16} />}>
                                     <div className="space-y-3">
                                         <datalist id="care-task-suggestions">
-                                            {CARE_TASK_SUGGESTIONS.map(s => <option key={s} value={s} />)}
+                                            {getCareTaskSuggestions().map(s => <option key={s} value={s} />)}
                                         </datalist>
 
                                         <ApplyCareTemplateButton
@@ -6613,7 +6582,7 @@ addEvent(
 </p>                                                    <div className="space-y-1">
                                                         {formData.pregnancyHistory.map((date, idx) => (
                                                             <div key={idx} className="flex items-center justify-between text-xs p-1 bg-white dark:bg-dark-card-bg border border-blue-100 dark:border-blue-700/60 rounded">
-                                                                <span>🤰 {new Date(date + 'T00:00:00').toLocaleDateString()}</span>
+                                                                <span>🤰 {new Date(date + 'T00:00:00').toLocaleDateString(getDateLocale())}</span>
                                                                 <button 
                                                                     type="button"
                                                                     onClick={() => setFormData(p => ({...p, pregnancyHistory: p.pregnancyHistory.filter((_, i) => i !== idx)}))}
@@ -7380,12 +7349,12 @@ addEvent(
                                                     <div className="flex items-center gap-2 min-w-0 flex-1">
                                                         {entry.country && <span className={`${getCountryFlag(entry.country)} inline-block h-4 w-6 flex-shrink-0`}></span>}
                                                         <div className="min-w-0 flex-1">
-                                                            <p className="text-sm font-medium text-gray-800 dark:text-dark-text truncate">{entry.ownerName || 'Unnamed'}</p>
+                                                            <p className="text-sm font-medium text-gray-800 dark:text-dark-text truncate">{entry.ownerName || t('common.unnamedAnimal')}</p>
                                                             {entry.userId_public && <p className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{entry.userId_public}</p>}
                                                             <div className="flex gap-2 text-xs text-gray-500 dark:text-dark-text-muted mt-1">
-                                                                <span>{entry.startDate || 'TBD'}</span>
+                                                                <span>{entry.startDate || t('audit.animalForm.tbd')}</span>
                                                                 {entry.endDate && <span>→ {entry.endDate}</span>}
-                                                                {entry.ownershipType && <span className="bg-gray-100 dark:bg-dark-surface px-1.5 py-0.5 rounded">{entry.ownershipType}</span>}
+                                                                {entry.ownershipType && <span className="bg-gray-100 dark:bg-dark-surface px-1.5 py-0.5 rounded">{valueLabel(entry.ownershipType)}</span>}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -7430,7 +7399,7 @@ addEvent(
                                                         {ohUserResults.map(u => {
                                                             const showP = u.showPersonalName ?? false;
                                                             const showB = u.showBreederName ?? false;
-                                                            const dName = (showP && showB && u.personalName && u.breederName) ? `${u.personalName} (${u.breederName})` : (showB && u.breederName) ? u.breederName : (showP && u.personalName) ? u.personalName : 'Anonymous';
+                                                            const dName = (showP && showB && u.personalName && u.breederName) ? `${u.personalName} (${u.breederName})` : (showB && u.breederName) ? u.breederName : (showP && u.personalName) ? u.personalName : t('audit.animalForm.anonymous');
                                                             return (
                                                                 <button key={u.id_public} type="button" onClick={() => { setOhSelectedUser(u); setOhOwnerName(dName); setOhCountry(u.country || ''); setOhUserResults([]); }} className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-dark-surface-hover flex items-center gap-2">
                                                                     {u.profileImage && u.profileImage !== 'present' ? <img src={u.profileImage} className="w-7 h-7 rounded-full object-cover flex-shrink-0" alt="" /> : <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-dark-surface flex items-center justify-center flex-shrink-0"><User size={12} className="text-gray-400 dark:text-dark-text-muted" /></div>}
@@ -7477,7 +7446,7 @@ addEvent(
                                         <select value={ohCountry} onChange={e => setOhCountry(e.target.value)} className="block w-full p-2 border border-gray-300 dark:border-dark-border rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text text-sm focus:ring-primary focus:border-primary">
                                             <option value="">{t('animals.form.countryOptional')}</option>
                                             {[['US','United States'],['CA','Canada'],['GB','United Kingdom'],['AU','Australia'],['NZ','New Zealand'],['DE','Germany'],['FR','France'],['IT','Italy'],['ES','Spain'],['NL','Netherlands'],['SE','Sweden'],['NO','Norway'],['DK','Denmark'],['CH','Switzerland'],['BE','Belgium'],['AT','Austria'],['PL','Poland'],['CZ','Czech Republic'],['IE','Ireland'],['PT','Portugal'],['GR','Greece'],['RU','Russia'],['JP','Japan'],['KR','South Korea'],['CN','China'],['IN','India'],['BR','Brazil'],['MX','Mexico'],['ZA','South Africa'],['SG','Singapore'],['HK','Hong Kong'],['MY','Malaysia'],['TH','Thailand']].map(([code, name]) => (
-                                                <option key={code} value={code}>{name}</option>
+                                                <option key={code} value={code}>{getCountryName(code) || name}</option>
                                             ))}
                                         </select>
 
@@ -7601,7 +7570,7 @@ addEvent(
                                                     <div key={doc.id} className="flex items-center justify-between gap-2 p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg">
                                                         <a href={doc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary-dark hover:underline truncate min-w-0">
                                                             <FileText size={14} className="flex-shrink-0" />
-                                                            <span className="truncate">{doc.filename || 'Document'}</span>
+                                                            <span className="truncate">{doc.filename || t('audit.animalForm.document')}</span>
                                                         </a>
                                                         <button type="button" onClick={() => handleRemoveDocument(doc.id)} className="text-red-500 hover:text-red-700 flex-shrink-0" title={t('animals.form.removeDocument')}>
                                                             <Trash2 size={14} />

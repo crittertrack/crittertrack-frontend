@@ -1,3 +1,4 @@
+import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
@@ -57,7 +58,7 @@ const NewsItem = ({ item, isExpanded, onToggle, API_BASE_URL, authToken }) => {
                 </h3>
                 <div className={`flex items-center gap-2 flex-shrink-0 ${styles.meta}`}>
                     <p className="text-xs font-medium">
-                        {new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {new Date(item.createdAt).toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric' })}
                     </p>
                     {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>

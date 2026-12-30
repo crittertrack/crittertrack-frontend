@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import i18n from '../i18n';
 import apiClient from '../utils/apiClient';
 
 // Define interfaces for better type safety
@@ -184,8 +185,8 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
 
         const isArchiving = !animal.archived;
         const confirmMsg = isArchiving
-            ? `Archive ${animal.name || 'this animal'}? It will be hidden from main lists but remain in pedigrees.`
-            : `Restore ${animal.name || 'this animal'} from the archive?`;
+            ? i18n.t('workflow.archive.confirmArchive', { name: animal.name || i18n.t('workflow.archive.thisAnimal') })
+            : i18n.t('workflow.archive.confirmRestore', { name: animal.name || i18n.t('workflow.archive.thisAnimal') });
 
         if (!skipConfirmation && !window.confirm(confirmMsg)) return;
 
@@ -221,7 +222,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
     const handleSaveAnimal = useCallback(async (method: string, url: string, data: Animal | FormData) => {
         try {
             if (!authToken) {
-                throw new Error('Authentication token is missing. Please log in again.');
+                throw new Error(i18n.t('workflow.session.noToken'));
             }
 
             // Add creatorId_public if not present (for new animals)
@@ -271,7 +272,7 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
             const originalStatus = animalToEdit?.status;
             const newStatus = finalAnimal?.status;
             if (newStatus === 'Rehomed' && originalStatus !== 'Rehomed' && !finalAnimal.archived) {
-                if (window.confirm("You've marked this animal as Rehomed. Would you also like to archive this animal's record? It will be hidden from main lists but remain in pedigrees.")) {
+                if (window.confirm(i18n.t('workflow.archive.confirmRehomed'))) {
                     // Reuse the existing archive handler, but skip its confirmation prompt.
                     // We pass archived: false to ensure it performs the 'archive' action.
                     await handleArchiveAnimal({ ...finalAnimal, archived: false }, true);
