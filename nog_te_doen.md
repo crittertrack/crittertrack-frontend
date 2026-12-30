@@ -35,4 +35,4 @@ Klein, middel en groot geven aan hoeveel werk het is.
 
 | Nr | Omvang | Wens | Besluit |
 |---|---|---|---|
-| E21 | Groot | Nieuwe talen: Duits, Italiaans, Spaans en Pools (eerste set was Engels, Nederlands, Frans). De app laadt al alleen de gekozen taal. Eén taal tegelijk, Duits eerst. | ja |
+| E21 | Groot | Nieuwe talen: Italiaans, Spaans en Pools, één tegelijk. Duits is klaar (beheerpaneel blijft Engels), maar moet nog gelezen worden door een Duitstalige fokker; de juridische teksten door iemand met juridische kennis. | ja |

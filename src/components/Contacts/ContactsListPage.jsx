@@ -103,7 +103,7 @@ const ContactsListPage = ({ API_BASE_URL, authToken, showModalMessage }) => {
     return (
         <div className="p-4 md:p-6">
             <div className="bg-white dark:bg-dark-card-bg rounded-lg shadow overflow-hidden">
-                <header className="p-4 flex justify-between items-center border-b border-gray-200 dark:border-dark-text-muted">
+                <header className="p-4 flex flex-wrap gap-3 justify-between items-center border-b border-gray-200 dark:border-dark-text-muted">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
                             <Users size={28} className="text-primary" />

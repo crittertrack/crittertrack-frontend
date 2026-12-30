@@ -315,7 +315,7 @@ const [scope, setScope] = useState('both');
                     </p>
                     <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.id_public}</p>
                     <p className="text-sm text-gray-600 dark:text-dark-text-secondary">
-                        {animal.species} &bull; {valueLabel(animal.gender)} &bull; {valueLabel(animal.status || 'Unknown')}
+                        {getLocalizedSpeciesName(animal.species)} &bull; {valueLabel(animal.gender)} &bull; {valueLabel(animal.status || 'Unknown')}
                     </p>
                 </div>
                 {isGlobal && <span className="text-xs text-black bg-primary px-2 py-1 rounded-full flex-shrink-0">{t('animals.form.global')}</span>}
@@ -3070,9 +3070,9 @@ const AnimalFormModalV2 = ({
     }, [formData.ownerId_public, API_BASE_URL]);
 
     // Sync breeding fertility state to formData
+    const untouchedBreedingRef = useRef(null);
     useEffect(() => {
-        setFormData(prev => ({
-            ...prev,
+        const breeding = {
             fertilityStatus: currentReproductiveState.fertilityStatus,
             lastReproductiveEventDate: reproductiveCycle.lastReproductiveEventDate,
             reproductiveEventCycleLength: reproductiveCycle.reproductiveEventCycleLength,
@@ -3095,7 +3095,9 @@ const AnimalFormModalV2 = ({
             reproductiveHealthNotes: reproductiveHealth.reproductiveHealthNotes,
             reproductiveStateOverride: reproductiveStateOverride ? true : false,
             reproductiveStateOverrideReason: reproductiveStateOverrideReason
-        }));
+        };
+        untouchedBreedingRef.current ||= breeding;
+        setFormData(prev => ({ ...prev, ...breeding }));
     }, [currentReproductiveState, reproductiveCycle, conceptionHistory, developmentDetails, reproductiveOutcomes, reproductiveHealth, reproductiveStateOverride, reproductiveStateOverrideReason]);
 
     // Sync timeline data to formData
@@ -3904,7 +3906,12 @@ addEvent(
                 return;
             }
 
-            const saveResponse = await onSave(method, url, payloadForRequest, initialFormDataRef.current);
+            // What this form fills in by itself (defaults, the calculated health status, the photo) is
+            // no change by the user; the admin screen lists every difference with this snapshot.
+            const untouched = { ...initialFormDataRef.current, ...untouchedBreedingRef.current };
+            untouched.healthStatus = calculateHealthStatusShared(untouched).calculatedStatus;
+            untouched.imageUrl = untouched.photoUrl = animalToEdit?.imageUrl || animalToEdit?.photoUrl || null;
+            const saveResponse = await onSave(method, url, payloadForRequest, untouched);
 
             // Persist any brand-new appearance values into the user's per-species dropdown
             // lists, so they're offered as suggestions next time (fire-and-forget never

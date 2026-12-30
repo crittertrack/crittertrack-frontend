@@ -1629,8 +1629,8 @@ export default {
     "Ouvrez Outils > Animaux partagés. Notez ce que vous avez payé ou reçu pour l’animal. CritterTrack le répartit selon les parts et indique qui doit encore payer qui. Vous avez reçu l’argent ? Cliquez sur « Reçu ». Si l’animal est transféré avec un prix, celui-ci est réparti automatiquement. Si vous le vendez autrement, ajoutez la recette vous-même.",
   "Changing shares or stopping":
     "Modifier les parts ou arrêter",
-  "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. Give or ask for a whole share to stop sharing. When the manager gives away their whole share, the person who gets it becomes the manager.":
-    "Cliquez sur « Modifier les parts » sur la page de l’animal. Vous pouvez donner une part ou en demander une. Tous les propriétaires doivent être d’accord. Pour arrêter le partage, donnez ou demandez une part entière. Si le gestionnaire donne toute sa part, la personne qui la reçoit devient gestionnaire.",
+  "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. To stop, click \"Give my share back\": it goes straight back to the person you got it from. When the manager gives away their whole share, the person who gets it becomes the manager.":
+    "Cliquez sur « Modifier les parts » sur la page de l’animal. Vous pouvez donner une part ou en demander une. Tous les propriétaires doivent être d’accord. Pour arrêter, cliquez sur « Rendre ma part » : elle revient aussitôt à la personne qui vous l’avait donnée. Si le gestionnaire donne toute sa part, la personne qui la reçoit devient gestionnaire.",
   "Breeding Line Report":
     "Bilan de lignée",
   "How related the animals in a breeding line are, and how that is developing.":

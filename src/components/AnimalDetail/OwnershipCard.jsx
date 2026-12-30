@@ -56,6 +56,10 @@ const OwnershipCard = ({ animal, authToken, onMovedAway, onChangeShares, onOpenS
         if (pending.type !== 'share' && !window.confirm(question)) return;
         send(`${pending._id}/accept`, null, t(recall ? 'ownership.givenBack' : 'shared.changed'), pending.type !== 'share');
     };
+    const myShare = owners.find((o) => o.isMe);
+    const giveBackShare = () => {
+        if (window.confirm(t('shared.confirmGiveBack', { name, percent: myShare.percent, to: personName(ownership.shareBackTo) }))) send('share/return', { animalId_public: animal.id_public }, null, true);
+    };
     const pendingText = () => {
         const object = (person) => (person?.isMe ? t('shared.youObject') : personName(person));
         const people = { name, from: object(pending.from), to: object(pending.to), asker: personName(pending.asker), percent: pending.percent };
@@ -89,6 +93,7 @@ const OwnershipCard = ({ animal, authToken, onMovedAway, onChangeShares, onOpenS
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-200 dark:border-dark-border pt-3">
                     <Users size={16} className="flex-shrink-0 text-gray-500 dark:text-dark-text-secondary" />
                     <p className="min-w-0 flex-1 basis-56 font-medium text-gray-900 dark:text-dark-text">{owners.map((o) => `${meOrName(o)} ${o.percent}%${o.isManager ? ` (${t('shared.manager')})` : ''}`).join(' · ')}</p>
+                    {ownership.shareBackTo && !pending && <button type="button" disabled={busy} onClick={giveBackShare} className={PLAIN}><RotateCcw size={14} /> {t('shared.giveBack')}</button>}
                     {isOwner && onChangeShares && !pending && <button type="button" onClick={onChangeShares} className={PLAIN}>{t('shared.changeShares')}</button>}
                     {isOwner && onOpenShared && <button type="button" onClick={onOpenShared} className={PLAIN}><Receipt size={14} /> {t('shared.costs')}</button>}
                     {maker && !maker.isMe && isOwner && <p className="basis-full">{t('shared.makerSees', { maker: personName(maker) })}</p>}

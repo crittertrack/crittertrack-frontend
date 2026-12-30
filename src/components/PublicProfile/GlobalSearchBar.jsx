@@ -4,6 +4,7 @@ import apiClient from '../../utils/apiClient';
 import { AnimalNameWithFlag } from '../../utils/animalDisplayName';
 import { Flame, Gem, History, Loader2, Search, Trash2, User, Cat, X } from 'lucide-react';
 import { valueLabel } from '../../utils/valueLabel';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const getDonationBadge = (user, t) => {
     if (!user) return null;
@@ -425,7 +426,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                                     <AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-start justify-start gap-1 text-left" textClassName="break-words leading-snug text-left" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />
                                                 </p>
                                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                                    {animal.species} · {valueLabel(animal.gender)} · {animal.id_public}
+                                                    {getLocalizedSpeciesName(animal.species)} · {valueLabel(animal.gender)} · {animal.id_public}
                                                 </p>
                                             </div>
                                         </div>

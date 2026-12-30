@@ -3362,7 +3362,7 @@ useEffect(() => {
                                                                 return (
                                                                     <tr key={animal.id_public} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover cursor-pointer" onClick={() => onViewAnimal(animal)}>
                                                                         <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono"><RecordId record={animal} /></div></div></div></td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{getLocalizedSpeciesName(animal.species) || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : '•'}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || '•'}</td>
@@ -3468,7 +3468,7 @@ useEffect(() => {
                                                                 return (
                                                                     <tr key={animal.id_public} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover cursor-pointer" onClick={() => onViewAnimal(animal)}>
                                                                         <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono"><RecordId record={animal} /></div></div></div></td>
-                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
+                                                                        <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{getLocalizedSpeciesName(animal.species) || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : '•'}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{lifeStageKey ? t(`animalHome.lifeStages.${lifeStageKey}`) : animal.lifeStage || '•'}</td>
@@ -3517,11 +3517,11 @@ useEffect(() => {
             >
                 {responsiveIcon}
                 {/* Icon stays left at every width; only the text next to it stacks on a phone
-                    (value over label) to keep the card short. sm:flex-none lets it size to
+                    (value over label) to keep the card short. sm:flex-initial lets it size to
                     content again in Full's wider card. */}
-                <div className="flex flex-col min-w-0 flex-1 sm:flex-none sm:ml-2.5 lg:ml-4 leading-tight">
+                <div className="flex flex-col min-w-0 flex-1 sm:flex-initial sm:ml-2.5 lg:ml-4 leading-tight">
                     <span className="text-sm sm:text-2xl font-bold truncate">{value}</span>
-                    <span className="text-[10px] sm:text-sm font-medium opacity-90 truncate sm:line-clamp-2">{label}</span>
+                    <span className={`text-[10px] sm:text-sm font-medium opacity-90 truncate ${isInlinePill ? '' : 'sm:line-clamp-2 sm:whitespace-normal'}`}>{label}</span>
                 </div>
                 {hasDropdown && (
                     <button onClick={(e) => { e.stopPropagation(); if (onDropdownToggle) onDropdownToggle(); }} className={`${isInlinePill ? '' : 'absolute top-1 right-1 sm:top-2 sm:right-2'} p-1 text-inherit opacity-60 hover:opacity-100 shrink-0`}>
@@ -3831,7 +3831,7 @@ useEffect(() => {
                     <AnimalImage src={animal.imageUrl} alt={animal.name} className="w-10 h-10 rounded-md object-cover flex-shrink-0" />
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.species}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{getLocalizedSpeciesName(animal.species)}</div>
                     </div>
                 </div>
 
@@ -4007,7 +4007,7 @@ useEffect(() => {
                     <AnimalImage src={animal.imageUrl} alt={animal.name} className="w-8 h-8 rounded-md object-cover flex-shrink-0" iconSize={16} />
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.species}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{getLocalizedSpeciesName(animal.species)}</div>
                     </div>
                 </div>
 
@@ -4083,7 +4083,7 @@ useEffect(() => {
                     <AnimalImage src={animal.imageUrl} alt={animal.name} className="w-10 h-10 rounded-md object-cover flex-shrink-0" />
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.species}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{getLocalizedSpeciesName(animal.species)}</div>
                     </div>
                 </div>
 
@@ -4126,7 +4126,7 @@ useEffect(() => {
                     <AnimalImage src={animal.imageUrl} alt={animal.name} className="w-10 h-10 rounded-md object-cover flex-shrink-0" />
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.species}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{getLocalizedSpeciesName(animal.species)}</div>
                     </div>
                 </div>
 
@@ -4162,7 +4162,7 @@ useEffect(() => {
                     <AnimalImage src={animal.imageUrl} alt={animal.name} className="w-10 h-10 rounded-md object-cover flex-shrink-0" />
                     <div className="min-w-0">
                         <div className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ')}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.species}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{getLocalizedSpeciesName(animal.species)}</div>
                     </div>
                 </div>
 
@@ -6721,7 +6721,7 @@ useEffect(() => {
                                                 </div>
                                             </td>
                                         )}
-                                        {listViewColumns.species && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text">{getSpeciesLatinName(animal.species)}</div>}</td>}
+                                        {listViewColumns.species && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{getLocalizedSpeciesName(animal.species) || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text">{getSpeciesLatinName(animal.species)}</div>}</td>}
                                         {listViewColumns.variety && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>}
                                         {listViewColumns.enclosure && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : '•'}</td>}
                                         {listViewColumns.lifeStage && <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.lifeStage ? getLifeStageDisplayName(animal.lifeStage, t) : '•'}</td>}

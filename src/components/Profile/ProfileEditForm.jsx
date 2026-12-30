@@ -22,6 +22,7 @@ import { getCountryName, US_STATES, getStateName } from '../../utils/locationUti
 import { downloadBlob } from '../../utils/nativeDownload';
 import MedicationReminderSettings from './MedicationReminderSettings';
 import TableImport from './TableImport';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 // Lesson ids for the Settings page-header info button, keyed by tab id. The visible hint text lives in the
 // profile.edit.tabInfo.<tabId> keys and is rendered inside the component, so it follows the language.
@@ -1483,7 +1484,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                     {filteredAppearanceOptions.map(opt => (
                                         <div key={opt._id} className="flex items-center gap-3 px-3 py-2 bg-white dark:bg-dark-card-bg text-sm">
                                             <div className="min-w-0 shrink-0 w-40 text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                                                {opt.species} <span className="mx-1">·</span> <span className="capitalize">{opt.field}</span>
+                                                {getLocalizedSpeciesName(opt.species)} <span className="mx-1">·</span> <span className="capitalize">{opt.field}</span>
                                             </div>
                                             {editingOptionId === opt._id ? (
                                                 <input
@@ -3159,7 +3160,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             <option value="">{t('uiLeftovers.pick')}</option>
                                                                             {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{s}</option>)}
                                                                           </select>
-                                                                        : <span className="text-gray-500 dark:text-dark-text-muted">{a.species}</span>}
+                                                                        : <span className="text-gray-500 dark:text-dark-text-muted">{getLocalizedSpeciesName(a.species)}</span>}
                                                                 </td>
                                                                 <td className="px-2 py-1.5">
                                                                     {conflict

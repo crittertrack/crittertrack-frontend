@@ -841,7 +841,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                                                 >
                                                                     <span className="font-medium text-sm dark:text-dark-text">{animal.id_public}</span>
                                                                     <span className="text-gray-600 dark:text-dark-text-secondary text-sm"> • {animal.name}</span>
-                                                                    {animal.species && <span className="text-xs text-gray-400 dark:text-dark-text-muted ml-1">({animal.species})</span>}
+                                                                    {animal.species && <span className="text-xs text-gray-400 dark:text-dark-text-muted ml-1">({getLocalizedSpeciesName(animal.species)})</span>}
                                                                 </button>
                                                             ))}
                                                         </div>

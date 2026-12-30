@@ -10,6 +10,8 @@ describe('LegalDocument', () => {
         ['en', 'privacy', '1. Information We Collect'],
         ['fr', 'privacy', '1. Informations que nous collectons'],
         ['nl', 'privacy', '1. Gegevens die we verzamelen'],
+        ['de', 'privacy', '1. Welche Daten wir erheben'],
+        ['de', 'terms', '1. CritterTrack nutzen'],
         ['en', 'terms', '1. Using CritterTrack'],
         ['fr', 'terms', '1. Utiliser CritterTrack'],
         ['nl', 'terms', '1. CritterTrack gebruiken'],

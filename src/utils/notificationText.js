@@ -80,6 +80,8 @@ const PATTERNS = {
     shared_animal: [
         [/^(?<name>.+) added (?<kind>costs|income) of (?<amount>[\d.]+) for (?<animal>.+)\.$/, ({ kind, ...v }) => t(kind === 'costs' ? 'sharedCosts' : 'sharedIncome', v)],
         [/^(?<name>.+) received your payment of (?<amount>[\d.]+) for (?<animal>.+)\.$/, (v) => t('sharedPaid', v)],
+        [/^(?<name>.+) gave you back a share of (?<percent>\d+)% in (?<animal>.+)\.$/, (v) => t('sharedReturned', v)],
+        [/^(?<name>.+) gave (?<to>.+) a share of (?<percent>\d+)% in (?<animal>.+)\.$/, (v) => t('followedShared', v)],
         [/^Another owner of (?<animal>.+) deleted their account\. That share is now yours\.$/, (v) => t('sharedOwnerGone', v)],
         [/^You are now the manager of (?<animal>.+), because the previous manager deleted their account\.$/, (v) => t('sharedManager', v)],
     ],
@@ -141,9 +143,9 @@ const PATTERNS = {
                 t(full ? 'animalAssignedFull' : 'animalAssigned', { animal }),
                 changes && t('changes', { changes: changeList(changes) }),
             ].filter(Boolean).join(' '), reason)],
-        [new RegExp(`^${ADMIN} has transferred your animal "(?<animal>.+?)" to another owner\\.(?<sold> It will now appear in your Sold Animals archive\\.)?${REASON}$`),
-            ({ animal, sold, reason }) => withReason([
-                t('animalMovedAway', { animal }), sold && t('nowInSoldArchive'),
+        [new RegExp(`^${ADMIN} has transferred your animal "(?<animal>.+?)" to (?:another owner|(?<owner>.+?))\\.(?<sold> It will now appear in your Sold Animals archive\\.)?${REASON}$`),
+            ({ animal, owner, sold, reason }) => withReason([
+                owner ? t('animalMovedAwayTo', { animal, owner }) : t('animalMovedAway', { animal }), sold && t('nowInSoldArchive'),
             ].filter(Boolean).join(' '), reason)],
     ],
 };

@@ -288,11 +288,14 @@ const { t } = useTranslation();
         setNewOwnerResults([]);
     };
 
+    // Only giving the animal another owner speaks for itself.
+    const needsReason = !selectedNewOwner || Object.keys(pendingFieldEdits || {}).length > 0;
+
     // Final "Save" on the owner-change screen — the only point where anything is actually
     // persisted for the admin edit flow. Sends the diffed field edits plus (optionally) the new
-    // owner, in one PATCH with one required reason.
+    // owner, in one PATCH with one reason.
     const handleFinalAdminSave = async () => {
-        if (!ownerChangeReason.trim()) {
+        if (needsReason && !ownerChangeReason.trim()) {
             setError(t('adminUi.pleaseProvideAReasonForThisChange'));
             return;
         }
@@ -302,7 +305,6 @@ const { t } = useTranslation();
             fieldEdits.creatorId = selectedNewOwner._id;
             fieldEdits.creatorId_public = selectedNewOwner.id_public;
             fieldEdits.isOwned = true;
-            fieldEdits.isDisplay = true;
         }
 
         if (Object.keys(fieldEdits).length === 0) {
@@ -857,8 +859,8 @@ const { t } = useTranslation();
             )}
 
             {/* Owner-change + reason screen — the "second screen" reached via Continue. Lets the
-                admin quick-change the animal's owner (optional) and requires a reason before the
-                field edits (and any owner change) are actually persisted together in one save. */}
+                admin quick-change the animal's owner (optional) and requires a reason for
+                field edits before they (and any owner change) are actually persisted together in one save. */}
             {showOwnerChangeScreen && selectedAnimal && (
                 <div className="animal-modal-overlay" onClick={() => { if (!savingOwnerChange) { setShowEditModal(false); setShowOwnerChangeScreen(false); setSelectedAnimal(null); } }}>
                     <div className="animal-modal confirm-modal" onClick={e => e.stopPropagation()}>
@@ -926,7 +928,7 @@ const { t } = useTranslation();
                             </div>
 
                             <div className="form-row full-width">
-                                <label>{t('adminUi.reasonForChange')}</label>
+                                <label>{needsReason ? t('adminUi.reasonForChange') : t('adminUi.reasonForChange').replace(/ \*$/, '')}</label>
                                 <input
                                     type="text"
                                     value={ownerChangeReason}

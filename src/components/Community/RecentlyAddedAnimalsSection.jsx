@@ -4,6 +4,7 @@ import { Cat, Loader2, Image as ImageIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import SectionCard, { linkClass } from './SectionCard';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const PREVIEW = 4;
 const FETCH = 24;
@@ -58,7 +59,7 @@ const RecentlyAddedAnimalsSection = ({ authToken, API_BASE_URL }) => {
                                     ) : <ImageIcon size={32} />}
                                 </span>
                                 <span className="block mt-2 font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{title}</span>
-                                <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">{[animal.species, animal.id_public].filter(Boolean).join(' · ')}</span>
+                                <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">{[getLocalizedSpeciesName(animal.species), animal.id_public].filter(Boolean).join(' · ')}</span>
                                 {animal.breederName && (
                                     <span className="block text-xs text-gray-400 dark:text-dark-text-muted truncate">{t('community.breederLabel', { name: animal.breederName })}</span>
                                 )}

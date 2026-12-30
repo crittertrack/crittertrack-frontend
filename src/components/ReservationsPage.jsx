@@ -11,6 +11,7 @@ import ContactAssignModal from './Contacts/ContactAssignModal';
 import { generateInvoicePdf } from '../utils/invoicePdf';
 import { reservationToInvoiceTransaction } from '../utils/reservationInvoice';
 import { downloadBlob } from '../utils/nativeDownload';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 
 const createEmptyWaitlistForm = () => {
     const now = new Date();
@@ -1016,7 +1017,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                         </div>
                                                         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${STATUS_PILL[animal.status] || STATUS_PILL.Available}`}>{statusText(animal.status)}</span>
-                                                            <span className="text-[11px] text-gray-500 dark:text-dark-text-muted">{[animal.species, genderText(animal.gender)].filter(Boolean).join(' • ')}</span>
+                                                            <span className="text-[11px] text-gray-500 dark:text-dark-text-muted">{[getLocalizedSpeciesName(animal.species), genderText(animal.gender)].filter(Boolean).join(' • ')}</span>
                                                         </div>
                                                     </div>
                                                     <button onClick={fetchAnimals} title={t('reservations.refresh')} className="text-gray-400 hover:text-gray-600 dark:hover:text-dark-text transition"><RefreshCw size={13} /></button>
@@ -1644,7 +1645,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                                                                     <button type="button" onClick={toggle} className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left">
                                                                         <span className="flex items-center gap-1.5 min-w-0">
                                                                             {isOpen ? <ChevronDown size={12} className="shrink-0 text-gray-400" /> : <ChevronRight size={12} className="shrink-0 text-gray-400" />}
-                                                                            <span className="text-xs text-gray-700 dark:text-dark-text truncate">{g.species}</span>
+                                                                            <span className="text-xs text-gray-700 dark:text-dark-text truncate">{getLocalizedSpeciesName(g.species)}</span>
                                                                         </span>
                                                                         {/* One counter per gender, so it is clear which gender is
                                                                             short and which is over-assigned. */}

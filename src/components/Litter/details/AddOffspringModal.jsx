@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
 import apiClient from '../../../utils/apiClient';
 import { getLitterAppearanceFields } from '../../../utils/litterSpeciesPresentation';
+import { getLocalizedSpeciesName } from '../../../utils/speciesUtils';
 
 const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, speciesOptions = [] }) => {
     const { t } = useTranslation();
@@ -288,7 +289,7 @@ const AddOffspringModal = ({ open, onClose, litter, offspring = [], onComplete, 
                                         disabled={savingId !== null}
                                         onChange={() => toggleSelected(animal.id_public)}
                                     />
-                                    <span>{animal.name || animal.id_public} <span className="text-xs text-gray-500">{animal.species}</span></span>
+                                    <span>{animal.name || animal.id_public} <span className="text-xs text-gray-500">{getLocalizedSpeciesName(animal.species)}</span></span>
                                 </label>
                             )) : !error && <p className="text-sm text-gray-500">{t('litters.details.addOffspring.none')}</p>}
                         </div>

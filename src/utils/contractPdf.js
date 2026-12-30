@@ -14,7 +14,7 @@ export const contractPrice = (contract, lang = i18n.language) => {
     return contract.currency ? Number(contract.price).toLocaleString(lang, { style: 'currency', currency: contract.currency }) : Number(contract.price).toFixed(2);
 };
 
-/** Name, species, sex, birth date, colour and chip of the animal, in the language of `t`. */
+/** Name, species, sex, birth date, variety and chip of the animal, in the language of `t`. */
 export const contractFacts = (contract, t, lang) => {
     const { animal } = contract;
     const species = i18n.getResource(lang, 'translation', 'speciesNames')?.[animal.species] || animal.species;
@@ -23,7 +23,7 @@ export const contractFacts = (contract, t, lang) => {
         [t('contracts.species'), species],
         [t('contracts.gender'), animal.gender && t(`animalList.${animal.gender.toLowerCase()}`, { defaultValue: animal.gender })],
         [t('contracts.born'), animal.birthDate && dayIn(animal.birthDate, lang)],
-        [t('contracts.color'), animal.color],
+        [t('contracts.variety'), animal.variety || animal.color],
         [t('contracts.chip'), animal.microchipNumber],
         [t('contracts.price'), contractPrice(contract, lang)],
     ].filter(([, value]) => value);

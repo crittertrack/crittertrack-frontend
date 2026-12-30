@@ -360,7 +360,7 @@ export const MORE_PAGES_LESSONS = [
       {
         stepNumber: 4,
         title: "Changing shares or stopping",
-        content: "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. Give or ask for a whole share to stop sharing. When the manager gives away their whole share, the person who gets it becomes the manager.",
+        content: "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. To stop, click \"Give my share back\": it goes straight back to the person you got it from. When the manager gives away their whole share, the person who gets it becomes the manager.",
       },
     ],
   },

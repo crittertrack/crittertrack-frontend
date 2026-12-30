@@ -17,6 +17,7 @@ import { matchBallPythonPhenotype, getBallPythonCarriers, BALL_PYTHON_GENE_LOCI,
 import PunnettSquare from './PunnettSquare';
 import { combineAlleles, createCombinedPunnettSquare } from '../utils/punnettSquare';
 import { getWildtypeCombination } from '../utils/geneLoci';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 
 // Define all gene loci with their possible allele combinations
 const GENE_LOCI = {
@@ -3636,7 +3637,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
                             {animal.name}
                             {animal.suffix && ` ${animal.suffix}`}
                           </p>
-                          <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{animal.id_public} • {animal.species}</p>
+                          <p className="text-sm text-gray-600 dark:text-dark-text-secondary">{animal.id_public} • {getLocalizedSpeciesName(animal.species)}</p>
                           {animal.geneticCode ? (
                             <p className="text-xs text-gray-500 dark:text-dark-text-muted font-mono mt-1 truncate">
                               {animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}

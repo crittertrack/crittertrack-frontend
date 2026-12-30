@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { X, Search, Loader2, User, Cat } from 'lucide-react';
 import AnimalImage from '../shared/AnimalImage';
-import { getSpeciesLatinName } from '../../utils/speciesUtils';
+import { getSpeciesLatinName, getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import { getDonationBadge, DonationBadge } from '../../utils/donationUtils';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 
@@ -61,7 +61,7 @@ const ParentSearchModal = ({
                     </p>
                     <p className="text-xs text-gray-500">{animal.id_public}</p>
                     <p className="text-sm text-gray-600">
-                        {animal.species} &bull; {showGender(t, animal.gender)} &bull; {showStatus(t, animal.status || 'Unknown')}
+                        {getLocalizedSpeciesName(animal.species)} &bull; {showGender(t, animal.gender)} &bull; {showStatus(t, animal.status || 'Unknown')}
                     </p>
                     {getSpeciesLatinName(animal.species) && (
                         <p className="text-xs italic text-gray-500">{getSpeciesLatinName(animal.species)}</p>
@@ -261,7 +261,7 @@ const LocalAnimalSearchModal = ({ title, currentId, onSelect, onClose, authToken
             <div>
                 <p className="font-semibold text-gray-800">{animal.prefix} {animal.name}{animal.suffix && ` ${animal.suffix}`} ({animal.id_public})</p>
                 <p className="text-sm text-gray-600">
-                    {animal.species} | {showGender(t, animal.gender)} | {showStatus(t, animal.status)}
+                    {getLocalizedSpeciesName(animal.species)} | {showGender(t, animal.gender)} | {showStatus(t, animal.status)}
                 </p>
                 {getSpeciesLatinName(animal.species) && (
                     <p className="text-xs italic text-gray-500">{getSpeciesLatinName(animal.species)}</p>
@@ -519,7 +519,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                         </p>
                     </div>
                     <p className="text-sm text-gray-600">
-                        {animal.species} &bull; {showGender(t, animal.gender)} &bull; <span className="font-mono">{animal.id_public}</span>
+                        {getLocalizedSpeciesName(animal.species)} &bull; {showGender(t, animal.gender)} &bull; <span className="font-mono">{animal.id_public}</span>
                     </p>
                     {animal.color && <p className="text-xs text-gray-500 mt-1">{animal.color}</p>}
                     {(animal.manualBreederName || animal.breederName) && (

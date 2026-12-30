@@ -3,6 +3,7 @@ import { serverMessage, translateApiError } from './serverMessage';
 import { SERVER_PATTERNS } from '../i18n/serverPatterns';
 import nl from '../i18n/more/nl';
 import fr from '../i18n/more/fr';
+import de from '../i18n/more/de';
 
 beforeEach(() => i18n.changeLanguage('nl'));
 afterAll(() => i18n.changeLanguage('en'));
@@ -34,7 +35,7 @@ test('texts the app recognises itself are never translated', () => {
         .forEach((text) => expect(serverMessage(text, 403)).toBe(text));
 });
 
-test.each(Object.entries({ fr }))('%s has the same sentences as Dutch', (_, language) => {
+test.each(Object.entries({ fr, de }))('%s has the same sentences as Dutch', (_, language) => {
     ['server', 'genes'].forEach((group) => expect(Object.keys(language[group])).toEqual(Object.keys(nl[group])));
     Object.keys(nl.server).forEach((key) => expect(key.endsWith('.')).toBe(false));
     [nl, language].forEach(({ server, serverPatterns, serverFault, genes }) => {

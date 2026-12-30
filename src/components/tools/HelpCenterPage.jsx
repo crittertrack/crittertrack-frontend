@@ -412,6 +412,7 @@ const POPULAR_ARTICLE_IDS = [
 const TRANSLATION_LOADERS = {
   nl: () => import('../../data/lessons/translations/nl'),
   fr: () => import('../../data/lessons/translations/fr'),
+  de: () => import('../../data/lessons/translations/de'),
 };
 
 // Article texts are written in English; other languages are looked up by the exact English text.

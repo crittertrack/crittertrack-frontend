@@ -49,14 +49,15 @@ const CASES = [
     ['content_edited', 'An admin has assigned the animal "Mimi" to your account as a full transfer and made the following changes: Name was edited. Reason: Typo', 'Een beheerder heeft het dier "Mimi" als volledige overdracht aan je account toegewezen. Wijzigingen: Naam aangepast. Reden: Typo'],
     ['content_edited', 'An admin has transferred your animal "Mimi" to another owner. It will now appear in your Sold Animals archive. Reason: Typo', 'Een beheerder heeft je dier "Mimi" aan een andere eigenaar overgedragen. Het staat nu in je archief met verkochte dieren. Reden: Typo'],
     ['content_edited', 'An admin has transferred your animal "Mimi" to another owner. Reason: Typo', 'Een beheerder heeft je dier "Mimi" aan een andere eigenaar overgedragen. Reden: Typo'],
+    ['content_edited', 'An admin has transferred your animal "Mimi" to Dr. Anna (CTU2). It will now appear in your Sold Animals archive.', 'Een beheerder heeft je dier "Mimi" overgedragen aan Dr. Anna (CTU2). Het staat nu in je archief met verkochte dieren.'],
 ];
 
 test.each(CASES)('%s: %s', (type, message, expected) => {
     expect(notificationText({ type, message })).toBe(expected);
 });
 
-test('every sentence has a complete French and English version', async () => {
-    for (const lang of ['fr', 'en']) {
+test('every sentence has a complete French, German and English version', async () => {
+    for (const lang of ['fr', 'de', 'en']) {
         await i18n.changeLanguage(lang);
         CASES.forEach(([type, message]) => {
             expect(notificationText({ type, message })).not.toMatch(/notifications\.text|\{\{|undefined/);

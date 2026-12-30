@@ -17,7 +17,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { formatDate, formatAnimalAge } from '../../utils/dateFormatter';
 import { userShareUrl } from '../../utils/publicUrl';
 import { getSpeciesCategory } from '../../utils/speciesFieldTemplates';
-import { getSpeciesDisplayName } from '../../utils/speciesUtils';
+import { getSpeciesDisplayName, getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import { getCountryName, getStateName, getCurrencySymbol } from '../../utils/locationUtils';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import { getSalePlacementTypeLabel } from '../../utils/placementUtils';
@@ -1166,7 +1166,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                                 <p className="text-sm font-semibold text-gray-800 dark:text-dark-text text-center">
                                     <AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-start justify-center gap-1 text-center" textClassName="break-words leading-snug text-center" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />
                                 </p>
-                                <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.species}{ageStr ? ` · ${ageStr}` : ''}</p>
+                                <p className="text-xs text-gray-500 dark:text-dark-text-muted">{getLocalizedSpeciesName(animal.species)}{ageStr ? ` · ${ageStr}` : ''}</p>
                                 {isSale && priceLabel && (
                                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700/60 rounded-full px-2 py-0.5 w-fit">
                                         {priceLabel}

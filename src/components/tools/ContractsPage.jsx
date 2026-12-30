@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FileText, Loader2, Pencil, Plus, Printer, Trash2 } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
 import { downloadBlob } from '../../utils/nativeDownload';
+import { varietyOf } from '../Litter/details/helpers';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import { generateContractPdf } from '../../utils/contractPdf';
 import InfoButton from '../shared/InfoButton';
@@ -71,7 +72,7 @@ const PaperForm = ({ options, error: optionsError, userProfile, onClose }) => {
         try {
             const { blob, filename } = await generateContractPdf({
                 paper: true, language: terms.language, from: { name: from.trim() }, to: { name: to.trim() }, animalId_public: animal.id_public,
-                animal: { name: formatAnimalDisplayName(animal), species: animal.species, gender: animal.gender, birthDate: animal.birthDate, color: animal.color, microchipNumber: animal.microchipNumber },
+                animal: { name: formatAnimalDisplayName(animal), species: animal.species, gender: animal.gender, birthDate: animal.birthDate, variety: varietyOf(animal), microchipNumber: animal.microchipNumber },
                 price: Number(price) || null, currency: terms.currency, createdAt: new Date(), extra: terms.extra.trim(),
                 clauses: options.clauses.filter((c) => terms.clauses.includes(c.key)).map((c) => ({ key: c.key, text: c.texts[terms.language] })),
             });

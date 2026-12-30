@@ -6,7 +6,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import apiClient from '../../utils/apiClient';
 import { getOrderedLitterImages } from '../../utils/litterGallery';
-import { getSpeciesLatinName } from '../../utils/speciesUtils';
+import { getSpeciesLatinName, getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import { getBallPythonDisplayPhenotype } from '../../data/ballPythonPhenotypeRules';
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import themeColors from '../../utils/themeColors';
@@ -1587,7 +1587,7 @@ const PedigreeChart = React.forwardRef(({ animalId, animalData, litterId = null,
             {/* -- Header row: Species | Title ------------------------ */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4, borderBottom: `1px solid ${certBorderColor}`, paddingBottom: 4 }}>
                 <div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 700, color: certFontColor, lineHeight: 1.2 }}>{subject?.species || t('animals.ui.unknownSpecies')}</div>
+                    <div style={{ fontSize: '1.4rem', fontWeight: 700, color: certFontColor, lineHeight: 1.2 }}>{getLocalizedSpeciesName(subject?.species) || t('animals.ui.unknownSpecies')}</div>
                     {subject?.species && getSpeciesLatinName(subject.species) && (
                         <div style={{ fontSize: '0.75rem', fontStyle: 'italic', color: '#6b7280' }}>{getSpeciesLatinName(subject.species)}</div>
                     )}

@@ -5,6 +5,7 @@ import apiClient from '../utils/apiClient';
 import { X, Loader2, ChevronLeft, Search, Plus, Camera, Cat } from 'lucide-react';
 import { uploadIfOnline } from '../utils/offlineRecords';
 import { getSpeciesCategory, getAppearanceFields } from '../utils/appearanceFields';
+import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 
 const GENDER_OPTIONS = ['Male', 'Female', 'Intersex', 'Mixed', 'Unknown'];
 const STATUS_OPTIONS = ['Pet', 'Growout', 'Breeder', 'Available', 'Booked', 'Retired', 'Deceased', 'Culled', 'Rehomed', 'Unknown'];
@@ -191,7 +192,7 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
                                     onClick={() => goto(ownedSpecies.length ? 'quickPick' : 'category')}
                                     className="text-xs font-semibold text-accent dark:text-dark-accent underline"
                                 >
-                                    {form.species || t('animals.ui.chooseSpecies')} · {t('animals.ui.changeSpecies')}
+                                    {getLocalizedSpeciesName(form.species) || t('animals.ui.chooseSpecies')} · {t('animals.ui.changeSpecies')}
                                 </button>
                             </div>
                             <div className="grid grid-cols-4 gap-2">

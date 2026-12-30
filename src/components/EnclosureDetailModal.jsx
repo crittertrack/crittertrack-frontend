@@ -121,7 +121,7 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
                                             {formatAnimalDisplayName(animal)}
                                         </p>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                            {[animal.species, translateAnimalLabel(t, animal.gender), shownId(animal.id_public)].filter(Boolean).join(' • ')}
+                                            {[getLocalizedSpeciesName(animal.species), translateAnimalLabel(t, animal.gender), shownId(animal.id_public)].filter(Boolean).join(' • ')}
                                         </p>
                                     </div>
                                 </button>
@@ -744,7 +744,7 @@ const EnclosureDetailModal = ({
                                                     {animal.prefix ? `${animal.prefix} ` : ''}{animal.name}{animal.suffix ? ` ${animal.suffix}` : ''}
                                                 </p>
                                                 <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                    {animal.species} • {translateAnimalLabel(t, animal.gender)} • {translateAnimalLabel(t, animal.status)}
+                                                    {getLocalizedSpeciesName(animal.species)} • {translateAnimalLabel(t, animal.gender)} • {translateAnimalLabel(t, animal.status)}
                                                 </p>
                                             </div>
                                             <span className="text-[11px] text-gray-400 dark:text-dark-text-muted"><RecordId record={animal} /></span>

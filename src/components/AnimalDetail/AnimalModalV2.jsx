@@ -522,7 +522,7 @@ useEffect(() => {
                                     {!isHeaderCollapsed && (
                                         <>
                                             <p className="text-xs text-gray-700 dark:text-dark-text-secondary">
-                                                {[animal.species, animal.strain, animal.breed, animal.origin, (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
+                                                {[getLocalizedSpeciesName(animal.species), animal.strain, animal.breed, animal.origin, (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
                                             </p>
                                             <div className="flex items-center gap-2 mt-2 sm:mt-3 flex-wrap">
                                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
@@ -534,9 +534,9 @@ useEffect(() => {
                                                     {animal.isDisplay ? t('animalDetail.public') : t('animalDetail.private')}
                                                 </span>
                                                 {animal.status && (isDeadStatus(animal.status) ? (
-                                                    <span className="bg-gray-800 dark:bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5">{animal.status}</span>
+                                                    <span className="bg-gray-800 dark:bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5">{getLocalizedAnimalStatus(animal.status, t)}</span>
                                                 ) : (
-                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><ClipboardList size={12} />{animal.status}</span>
+                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><ClipboardList size={12} />{getLocalizedAnimalStatus(animal.status, t)}</span>
                                                 ))}
                                                 {animal.lifeStage && <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5"><Sprout size={12} />{animal.lifeStage}</span>}
                                                 <StatusIndicator status={remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus) || 'Healthy'} icon={<HeartPulse size={12} />} />
@@ -1627,7 +1627,7 @@ useEffect(() => {
                                                             )}
                                                         </p>
                                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                            {mate.species}
+                                                            {getLocalizedSpeciesName(mate.species)}
                                                         </p>
                                                         <p className="text-[10px] text-gray-400 dark:text-dark-text-muted font-mono">
                                                             {mate.id_public}
@@ -2338,7 +2338,7 @@ useEffect(() => {
                                                         </p>
 
                                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                            {mate.species}
+                                                            {getLocalizedSpeciesName(mate.species)}
                                                         </p>
 
                                                         <p className="text-[10px] text-gray-400 dark:text-dark-text-muted font-mono">
@@ -2687,7 +2687,7 @@ useEffect(() => {
                 subtitle={shownId(animal.id_public)}
                 details={[
                     [
-                        animal.species,
+                        getLocalizedSpeciesName(animal.species),
                         !isFieldHiddenForSpecies('breed', animal.species) ? animal.breed : null,
                         !isFieldHiddenForSpecies('strain', animal.species) ? animal.strain : null
                     ].filter(Boolean).join(' - '),

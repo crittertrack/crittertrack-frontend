@@ -1629,8 +1629,8 @@ export default {
     "Ga naar Hulpmiddelen > Gedeelde dieren. Schrijf op wat je voor het dier hebt betaald of gekregen. CritterTrack verdeelt het naar aandeel en laat zien wie wie nog moet betalen. Heb je het geld gekregen? Klik op \"Ontvangen\". Draag je het dier over met een prijs, dan wordt die prijs vanzelf verdeeld. Verkoop je het op een andere manier, voeg de opbrengst dan zelf toe.",
   "Changing shares or stopping":
     "Aandelen wijzigen of stoppen",
-  "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. Give or ask for a whole share to stop sharing. When the manager gives away their whole share, the person who gets it becomes the manager.":
-    "Klik op de pagina van het dier op \"Aandelen wijzigen\". Je kunt een aandeel geven of om een aandeel vragen. Alle eigenaren moeten akkoord gaan. Wil je stoppen met delen, geef of vraag dan een heel aandeel. Geeft de beheerder zijn hele aandeel weg, dan wordt de ontvanger de beheerder.",
+  "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. To stop, click \"Give my share back\": it goes straight back to the person you got it from. When the manager gives away their whole share, the person who gets it becomes the manager.":
+    "Klik op de pagina van het dier op \"Aandelen wijzigen\". Je kunt een aandeel geven of om een aandeel vragen. Alle eigenaren moeten akkoord gaan. Wil je stoppen, klik dan op \"Mijn aandeel teruggeven\": het gaat direct terug naar degene van wie je het kreeg. Geeft de beheerder zijn hele aandeel weg, dan wordt de ontvanger de beheerder.",
   "Breeding Line Report":
     "Foklijnrapport",
   "How related the animals in a breeding line are, and how that is developing.":

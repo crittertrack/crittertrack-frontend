@@ -8,6 +8,7 @@ export const SUPPORTED_LANGUAGES = [
     { code: 'en', label: 'English', flag: 'gb' },
     { code: 'nl', label: 'Nederlands', flag: 'nl' },
     { code: 'fr', label: 'Français', flag: 'fr' },
+    { code: 'de', label: 'Deutsch', flag: 'de' },
 ];
 
 export const STORAGE_KEY = 'ct_lang';
@@ -17,6 +18,7 @@ export const STORAGE_KEY = 'ct_lang';
 const LOADERS = {
     nl: () => [import('./locales/nl'), import('./more/nl')],
     fr: () => [import('./locales/fr'), import('./more/fr')],
+    de: () => [import('./locales/de'), import('./more/de')],
 };
 const more = {};
 
@@ -47,6 +49,9 @@ if (typeof window !== 'undefined') {
         // localStorage unavailable (e.g. private mode / blocked): fall back to 'en'
     }
 }
+
+// Tells browsers and screen readers which language the page is in, so they do not offer to translate it.
+i18n.on('languageChanged', (lng) => { document.documentElement.lang = lng; });
 
 /** Resolves when the saved language is loaded; the app waits for it, so there is no flash of English. */
 export const i18nReady = i18n

@@ -333,7 +333,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
             </div>
 
             {/* Listing Type Tabs */}
-            <div className="flex gap-2 mb-4">
+            <div className="flex flex-wrap gap-2 mb-4">
                 <button
                     onClick={() => setListingType('all')}
                     className={`flex-1 py-2 px-4 rounded-lg font-medium transition ${

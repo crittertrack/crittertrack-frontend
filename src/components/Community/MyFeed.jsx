@@ -6,6 +6,7 @@ import { Users, Star, Edit, ShoppingBag, UserPlus, Search, Loader2, Cat, Mars, V
 import { getCurrencySymbol } from '../../utils/locationUtils';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import InfoButton from '../shared/InfoButton';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const MyFeed = ({ authToken, API_BASE_URL }) => {
     const navigate = useNavigate();
@@ -154,7 +155,7 @@ const MyFeed = ({ authToken, API_BASE_URL }) => {
                                             {fullName}
                                             {animal.gender === 'Male' ? <Mars size={14} strokeWidth={2.5} className="text-primary flex-shrink-0" /> : animal.gender === 'Female' ? <Venus size={14} strokeWidth={2.5} className="text-accent flex-shrink-0" /> : animal.gender === 'Intersex' ? <VenusAndMars size={14} strokeWidth={2.5} className="text-purple-500 flex-shrink-0" /> : <Circle size={14} strokeWidth={2.5} className="text-gray-400 flex-shrink-0" />}
                                         </p>
-                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.id_public} – {animal.species}</p>
+                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{animal.id_public} – {getLocalizedSpeciesName(animal.species)}</p>
                                         {variety && <p className="text-xs text-gray-400 dark:text-dark-text-muted truncate">{variety}</p>}
                                     </div>
                                     <button

@@ -1596,7 +1596,7 @@ useEffect(() => {
                                                             )}
                                                         </p>
                                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                            {mate.species}
+                                                            {getLocalizedSpeciesName(mate.species)}
                                                         </p>
                                                         <p className="text-[10px] text-gray-400 dark:text-dark-text-muted font-mono">
                                                             {mate.id_public}
@@ -2307,7 +2307,7 @@ useEffect(() => {
                                                         </p>
 
                                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                                            {mate.species}
+                                                            {getLocalizedSpeciesName(mate.species)}
                                                         </p>
 
                                                         <p className="text-[10px] text-gray-400 dark:text-dark-text-muted font-mono">
@@ -2652,7 +2652,7 @@ useEffect(() => {
                     subtitle={shownId(animal.id_public)}
                     details={[
                         [
-                            animal.species,
+                            getLocalizedSpeciesName(animal.species),
                             !isFieldHiddenForSpecies('breed', animal.species) ? animal.breed : null,
                             !isFieldHiddenForSpecies('strain', animal.species) ? animal.strain : null
                         ].filter(Boolean).join(' - '),
