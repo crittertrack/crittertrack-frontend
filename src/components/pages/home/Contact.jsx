@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -6,8 +6,11 @@ import {
   Info,
   MessageCircle,
   Mail,
-  ChevronDown,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
+import apiClient from '../../../utils/apiClient';
 
 const TOPICS = [
   { value: 'general', labelKey: 'homePages.contact.form.topics.general' },
@@ -57,7 +60,7 @@ function TextArea({ label, required, rows = 3, ...props }) {
 }
 
 export default function Contact() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [topic, setTopic] = useState('');
   const [contactPreference, setContactPreference] = useState('Email');
   const [form, setForm] = useState({
@@ -67,8 +70,53 @@ export default function Contact() {
     phone: '',
   });
 
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const sentRef = useRef(null);
+
+  // The form is long, so bring the confirmation into view.
+  useEffect(() => {
+    if (sent) sentRef.current?.scrollIntoView?.({ block: 'center' });
+  }, [sent]);
+
   const updateForm = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  // The answers are read from the form itself: every field with a name is sent along.
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (sending) return;
+    const { website, ...answers } = Object.fromEntries(new FormData(event.currentTarget));
+    if (!form.name.trim() || !answers.question?.trim()) {
+      setError(t('homePages.enquire.errorRequiredFields'));
+      return;
+    }
+    setError('');
+    setSending(true);
+    try {
+      await apiClient.post('/enquiries/contact', {
+        ...form,
+        phone: contactPreference === 'WhatsApp' ? form.phone : '',
+        contactPreference,
+        topic,
+        answers,
+        website,
+        language: i18n.language,
+      });
+      setSent(true);
+    } catch (err) {
+      const { status, data } = err?.response || {};
+      setError((status < 500 && data?.message) || t('homePages.contact.form.errorSending'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const startAgain = () => {
+    setTopic('');
+    setSent(false);
   };
 
   const renderTopicFields = () => {
@@ -76,11 +124,11 @@ export default function Contact() {
       case 'behaviour':
         return (
           <div className="space-y-4">
-            <TextInput label={t('homePages.contact.form.miceNames')} placeholder={t('homePages.contact.form.miceNamesExample')} />
+            <TextInput name="miceNames" label={t('homePages.contact.form.miceNames')} placeholder={t('homePages.contact.form.miceNamesExample')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput label={t('homePages.contact.form.miceCount')} type="number" min="1" placeholder={t('homePages.contact.form.miceCountExample')} />
+              <TextInput name="miceCount" label={t('homePages.contact.form.miceCount')} type="number" min="1" placeholder={t('homePages.contact.form.miceCountExample')} />
               <Field label={t('homePages.contact.form.groupComposition')}>
-                <select className={fieldClass} defaultValue="">
+                <select name="group" className={fieldClass} defaultValue="">
                   <option value="" disabled>{t('homePages.contact.form.select')}</option>
                   <option value="Females">{t('homePages.contact.form.females')}</option>
                   <option value="Males">{t('homePages.contact.form.males')}</option>
@@ -88,21 +136,21 @@ export default function Contact() {
                   <option value="Single mouse">{t('homePages.contact.form.singleMouse')}</option>
                 </select>
               </Field>
-              <TextInput label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.agesExample')} />
-              <TextInput label={t('homePages.contact.form.enclosureSize')} placeholder={t('homePages.contact.form.enclosureSizeExample')} />
+              <TextInput name="ages" label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.agesExample')} />
+              <TextInput name="enclosureSize" label={t('homePages.contact.form.enclosureSize')} placeholder={t('homePages.contact.form.enclosureSizeExample')} />
             </div>
-            <TextArea label={t('homePages.contact.form.housedTogether')} placeholder={t('homePages.contact.form.housedTogetherHint')} />
-            <TextArea label={t('homePages.contact.form.behaviourQuestion')} required placeholder={t('homePages.contact.form.behaviourQuestionHint')} />
+            <TextArea name="housedTogether" label={t('homePages.contact.form.housedTogether')} placeholder={t('homePages.contact.form.housedTogetherHint')} />
+            <TextArea name="question" label={t('homePages.contact.form.behaviourQuestion')} required placeholder={t('homePages.contact.form.behaviourQuestionHint')} />
           </div>
         );
       case 'health':
         return (
           <div className="space-y-4">
-            <TextInput label={t('homePages.contact.form.miceNames')} placeholder={t('homePages.contact.form.whichAnimals')} />
+            <TextInput name="miceNames" label={t('homePages.contact.form.miceNames')} placeholder={t('homePages.contact.form.whichAnimals')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.ageExample')} />
+              <TextInput name="ages" label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.ageExample')} />
               <Field label={t('homePages.contact.form.sex')}>
-                <select className={fieldClass} defaultValue="">
+                <select name="sex" className={fieldClass} defaultValue="">
                   <option value="" disabled>{t('homePages.contact.form.select')}</option>
                   <option value="Female">{t('homePages.contact.form.female')}</option>
                   <option value="Male">{t('homePages.contact.form.male')}</option>
@@ -111,17 +159,17 @@ export default function Contact() {
                 </select>
               </Field>
             </div>
-            <TextArea label={t('homePages.contact.form.noticed')} required placeholder={t('homePages.contact.form.noticedHint')} />
-            <TextInput label={t('homePages.contact.form.started')} placeholder={t('homePages.contact.form.startedExample')} />
+            <TextArea name="question" label={t('homePages.contact.form.noticed')} required placeholder={t('homePages.contact.form.noticedHint')} />
+            <TextInput name="started" label={t('homePages.contact.form.started')} placeholder={t('homePages.contact.form.startedExample')} />
             <Field label={t('homePages.contact.form.vetConsulted')}>
-              <select className={fieldClass} defaultValue="">
+              <select name="vet" className={fieldClass} defaultValue="">
                 <option value="" disabled>{t('homePages.contact.form.select')}</option>
                 <option value="Yes">{t('homePages.contact.form.yes')}</option>
                 <option value="No">{t('homePages.contact.form.no')}</option>
                 <option value="Appointment planned">{t('homePages.contact.form.appointmentPlanned')}</option>
               </select>
             </Field>
-            <TextArea label={t('homePages.contact.form.background')} placeholder={t('homePages.contact.form.backgroundHint')} />
+            <TextArea name="background" label={t('homePages.contact.form.background')} placeholder={t('homePages.contact.form.backgroundHint')} />
             <p className="text-xs text-gray-500 dark:text-dark-text-secondary">
               {t('homePages.contact.form.notEmergency')}
             </p>
@@ -130,9 +178,9 @@ export default function Contact() {
       case 'breeding':
         return (
           <div className="space-y-4">
-            <TextInput label={t('homePages.contact.form.animalsInvolved')} placeholder={t('homePages.contact.form.animalsInvolvedHint')} />
+            <TextInput name="animals" label={t('homePages.contact.form.animalsInvolved')} placeholder={t('homePages.contact.form.animalsInvolvedHint')} />
             <Field label={t('homePages.contact.form.questionConcerns')}>
-              <select className={fieldClass} defaultValue="">
+              <select name="concerns" className={fieldClass} defaultValue="">
                 <option value="" disabled>{t('homePages.contact.form.select')}</option>
                 <option value="Genetics">{t('homePages.contact.form.genetics')}</option>
                 <option value="Pairing or breeding plans">{t('homePages.contact.form.pairingPlans')}</option>
@@ -141,42 +189,42 @@ export default function Contact() {
                 <option value="General breeding question">{t('homePages.contact.form.generalBreeding')}</option>
               </select>
             </Field>
-            <TextArea label={t('homePages.contact.form.geneticInfo')} placeholder={t('homePages.contact.form.geneticInfoHint')} />
-            <TextArea label={t('homePages.contact.form.likeToKnow')} required placeholder={t('homePages.contact.form.describeQuestion')} />
+            <TextArea name="geneticInfo" label={t('homePages.contact.form.geneticInfo')} placeholder={t('homePages.contact.form.geneticInfoHint')} />
+            <TextArea name="question" label={t('homePages.contact.form.likeToKnow')} required placeholder={t('homePages.contact.form.describeQuestion')} />
           </div>
         );
       case 'care':
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput label={t('homePages.contact.form.miceCount')} type="number" min="1" placeholder={t('homePages.contact.form.miceCountExample')} />
+              <TextInput name="miceCount" label={t('homePages.contact.form.miceCount')} type="number" min="1" placeholder={t('homePages.contact.form.miceCountExample')} />
               <Field label={t('homePages.contact.form.sexComposition')}>
-                <select className={fieldClass} defaultValue="">
+                <select name="group" className={fieldClass} defaultValue="">
                   <option value="" disabled>{t('homePages.contact.form.select')}</option>
                   <option value="Females">{t('homePages.contact.form.females')}</option>
                   <option value="Males">{t('homePages.contact.form.males')}</option>
                   <option value="Mixed group">{t('homePages.contact.form.mixedGroup')}</option>
                 </select>
               </Field>
-              <TextInput label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.agesExample')} />
-              <TextInput label={t('homePages.contact.form.enclosureSize')} placeholder={t('homePages.contact.form.enclosureSizeExample')} />
+              <TextInput name="ages" label={t('homePages.contact.form.ages')} placeholder={t('homePages.contact.form.agesExample')} />
+              <TextInput name="enclosureSize" label={t('homePages.contact.form.enclosureSize')} placeholder={t('homePages.contact.form.enclosureSizeExample')} />
             </div>
-            <TextArea label={t('homePages.contact.form.currentSetup')} placeholder={t('homePages.contact.form.currentSetupHint')} />
-            <TextArea label={t('homePages.contact.form.adviceAbout')} required placeholder={t('homePages.contact.form.describeQuestion')} />
+            <TextArea name="setup" label={t('homePages.contact.form.currentSetup')} placeholder={t('homePages.contact.form.currentSetupHint')} />
+            <TextArea name="question" label={t('homePages.contact.form.adviceAbout')} required placeholder={t('homePages.contact.form.describeQuestion')} />
           </div>
         );
       case 'collaboration':
         return (
           <div className="space-y-4">
-            <TextInput label={t('homePages.contact.form.organisation')} placeholder={t('homePages.contact.form.organisationHint')} />
-            <TextArea label={t('homePages.contact.form.collaborationKind')} required placeholder={t('homePages.contact.form.collaborationHint')} />
+            <TextInput name="organisation" label={t('homePages.contact.form.organisation')} placeholder={t('homePages.contact.form.organisationHint')} />
+            <TextArea name="question" label={t('homePages.contact.form.collaborationKind')} required placeholder={t('homePages.contact.form.collaborationHint')} />
           </div>
         );
       case 'other':
       case 'general':
         return (
           <TextArea
-            label={t('homePages.contact.form.likeToAsk')}
+            name="question" label={t('homePages.contact.form.likeToAsk')}
             required
             rows={5}
             placeholder={t('homePages.contact.form.likeToAskHint')}
@@ -248,11 +296,24 @@ export default function Contact() {
             </div>
           </section>
 
-          {/* Contact form preview */}
-          <form
-            onSubmit={(event) => event.preventDefault()}
-            className="space-y-7"
-          >
+          {sent ? (
+            <section ref={sentRef} role="status" className="rounded-lg border border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20 p-5 text-center space-y-3">
+              <CheckCircle size={32} className="mx-auto text-green-600 dark:text-green-400" />
+              <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
+                {t('homePages.contact.form.sentTitle')}
+              </h2>
+              <p className="text-sm text-gray-700 dark:text-dark-text-secondary">
+                {t('homePages.contact.form.sentText')}
+              </p>
+              <button type="button" onClick={startAgain} className="text-sm font-medium text-gray-700 dark:text-dark-text underline">
+                {t('homePages.contact.form.sendAnother')}
+              </button>
+            </section>
+          ) : (
+          <form onSubmit={handleSubmit} className="space-y-7">
+            {/* Invisible for visitors; only spam robots fill it in */}
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+
             <section className="space-y-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-800 dark:text-dark-text">
@@ -368,7 +429,7 @@ export default function Contact() {
               </Field>
 
               {topic && (
-                <div className="rounded-xl bg-page-bg/70 dark:bg-dark-surface/70 p-4 sm:p-5 space-y-4">
+                <div key={topic} className="rounded-xl bg-page-bg/70 dark:bg-dark-surface/70 p-4 sm:p-5 space-y-4">
                   {renderTopicFields()}
                 </div>
               )}
@@ -379,7 +440,7 @@ export default function Contact() {
                 {t('homePages.contact.form.anythingElse')}
               </h2>
               <TextArea
-                label={t('homePages.contact.form.additional')}
+                name="additional" label={t('homePages.contact.form.additional')}
                 rows={4}
                 placeholder={t('homePages.contact.form.additionalHint')}
               />
@@ -391,19 +452,27 @@ export default function Contact() {
             <div className="rounded-lg bg-page-bg dark:bg-dark-surface p-3 flex items-start gap-2">
               <Info size={16} className="shrink-0 text-primary mt-0.5" />
               <p className="text-xs text-gray-600 dark:text-dark-text-secondary leading-relaxed">
-                {t('homePages.contact.form.previewNote')}
+                {t('homePages.contact.form.sendNote')}
               </p>
             </div>
 
+            {error && (
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-300">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <button
-              type="button"
-              disabled
-              className="w-full rounded-xl bg-primary text-gray-900 font-semibold py-3 text-sm opacity-60 cursor-not-allowed"
-              title={t('homePages.contact.form.submitDisabledTitle')}
+              type="submit"
+              disabled={sending}
+              className="w-full rounded-xl bg-primary text-gray-900 font-semibold py-3 text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {t('homePages.contact.form.submitDisabled')}
+              {sending && <Loader2 size={16} className="animate-spin" />}
+              {sending ? t('homePages.enquire.sending') : t('homePages.contact.form.send')}
             </button>
           </form>
+          )}
         </main>
       </div>
     </div>

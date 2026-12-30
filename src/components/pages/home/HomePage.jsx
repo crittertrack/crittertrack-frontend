@@ -34,6 +34,8 @@ import CareGuidelines from './CareGuidelines';
 import AdoptionPolicies from './AdoptionPolicies';
 import FAQ from './FAQ';
 import Contact from './Contact';
+import Enquire from './Enquire';
+import MorningstarNotFound from './MorningstarNotFound';
 import SummaryGuide from './SummaryGuide';
 import ExperienceAndMentorship from '../ExperienceAndMentorship';
 import SpaceHousingAndEquipment from '../SpaceHousingAndEquipment';
@@ -171,6 +173,7 @@ const SubpageMap = {
   '/faq': FAQ,
   '/introducing-mice': IntroducingMice,
   '/contact': Contact,
+  '/enquire': Enquire,
   '/summary-guide': SummaryGuide,
   '/experience-and-mentorship': ExperienceAndMentorship,
   '/space-housing-and-equipment': SpaceHousingAndEquipment,
@@ -182,7 +185,6 @@ const SubpageMap = {
   '/finances': FinancesAndBudgeting,
   '/offspring-and-placement': OffspringSurplusMalesAndPlacement,
   '/time-records-and-commitment': RecordsTimeAndLongTermCommitment,
-  // REMOVED: '/morningstar/animal': GeneralAnimalDetail - now handled by AppRoutes properly
 };
 
 // Homepage introduction
@@ -235,7 +237,7 @@ function HomeContent() {
   );
 }
 
-export default function HomePage({ setAuthToken, fetchUserProfile }) {
+export default function HomePage({ setAuthToken, fetchUserProfile, showModalMessage }) {
   const { t } = useTranslation();
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
 
@@ -302,17 +304,17 @@ export default function HomePage({ setAuthToken, fetchUserProfile }) {
   } else if (activePage.startsWith('/animal/male/')) {
     PageComponent = BreedingMaleDetail;
     const id = activePage.replace('/animal/male/', '');
-    routeParams = { id_public: id, setAuthToken, fetchUserProfile };
+    routeParams = { id_public: id, setAuthToken, fetchUserProfile, showModalMessage };
   } else if (activePage.startsWith('/animal/female/')) {
     PageComponent = BreedingFemaleDetail;
     const id = activePage.replace('/animal/female/', '');
-    routeParams = { id_public: id, setAuthToken, fetchUserProfile };
-  } else if (activePage.startsWith('/animal/')) {
+    routeParams = { id_public: id, setAuthToken, fetchUserProfile, showModalMessage };
+  } else if (activePage.startsWith('/animal/general/')) {
     PageComponent = GeneralAnimalDetail;
-    const id = activePage.replace('/animal/', '');
+    const id = activePage.replace('/animal/general/', '');
     routeParams = { id_public: id };
   } else {
-    PageComponent = SubpageMap[activePage] || HomeContent;
+    PageComponent = SubpageMap[activePage] || MorningstarNotFound;
   }
 
   return (

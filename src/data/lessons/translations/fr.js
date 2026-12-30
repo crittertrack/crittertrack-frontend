@@ -1,6 +1,10 @@
 // Help Center translations. Key = the exact English text in the lesson files or HelpCenterPage.jsx.
 // If you change an English text, change its key here too; otherwise the English text is shown.
 export default {
+    "Weighing the whole litter":
+        "Peser toute la portée",
+    "Open a litter and choose the Weights tab. All its animals are listed under each other: type a weight, press Enter, and you are at the next one. Each animal gets a growth line, and you see a warning when one does not gain weight or is much lighter than the others. The weights are also saved with the measurements of each animal.":
+        "Ouvrez une portée et choisissez l’onglet Poids. Tous les animaux sont listés les uns sous les autres : saisissez un poids, appuyez sur Entrée, et vous êtes au suivant. Chaque animal a sa courbe de croissance, et un avertissement apparaît quand l’un d’eux ne prend pas de poids ou est beaucoup plus léger que les autres. Les poids sont aussi enregistrés avec les mesures de chaque animal.",
   "Getting Around CritterTrack":
     "Se repérer dans CritterTrack",
   "Get familiar with the navigation, menus, and shortcuts you will use throughout CritterTrack.":
@@ -1651,6 +1655,10 @@ export default {
     "Animaux les moins apparentés",
   "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
     "Ces animaux sont les moins apparentés au reste de la lignée : ce sont eux qui aident le plus à préserver la diversité. Un animal aux parents inconnus semble toujours non apparenté, même si ce n’est pas le cas. Vérifiez un couple avec le calculateur de COI avant de faire reproduire.",
+  "Health in the line":
+    "La santé dans la lignée",
+  "Under \"Health\" you see which illnesses occur in the line, the average age at death and how many young died before weaning. Animals that died or left also count, but an animal without news does not count as healthy. You choose the kind of illness or the reason of death when you edit an animal. For older animals, click \"Fill in\": you can give several animals the same reason at once. Only you can see this part.":
+    "Sous « Santé », vous voyez les maladies présentes dans la lignée, l’âge moyen au décès et le nombre de petits décédés avant le sevrage. Les animaux décédés ou partis comptent aussi, mais un animal sans nouvelles ne compte pas comme sain. Vous choisissez le type de maladie ou le motif du décès en modifiant un animal. Pour les animaux plus anciens, cliquez sur « Compléter » : vous pouvez donner le même motif à plusieurs animaux à la fois. Vous seul voyez cette partie.",
   "Trial Pairs":
     "Couples à l’essai",
   "Saving and comparing possible pairs before you plan a mating.":

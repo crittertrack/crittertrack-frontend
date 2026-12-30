@@ -1,6 +1,10 @@
 // Help Center translations. Key = the exact English text in the lesson files or HelpCenterPage.jsx.
 // If you change an English text, change its key here too; otherwise the English text is shown.
 export default {
+    "Weighing the whole litter":
+        "Den ganzen Wurf wiegen",
+    "Open a litter and choose the Weights tab. All its animals are listed under each other: type a weight, press Enter, and you are at the next one. Each animal gets a growth line, and you see a warning when one does not gain weight or is much lighter than the others. The weights are also saved with the measurements of each animal.":
+        "Öffne einen Wurf und wähle den Tab Gewichte. Alle Tiere stehen untereinander: Gib ein Gewicht ein, drücke Enter und du bist beim nächsten. Jedes Tier bekommt eine Wachstumslinie, und du siehst eine Warnung, wenn eines nicht zunimmt oder viel leichter ist als die anderen. Die Gewichte werden auch bei den Messungen jedes Tieres gespeichert.",
     "Getting Around CritterTrack":
         "Dich in CritterTrack zurechtfinden",
     "Get familiar with the navigation, menus, and shortcuts you will use throughout CritterTrack.":
@@ -1651,7 +1655,11 @@ export default {
         "Am wenigsten verwandte Tiere",
     "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
         "Diese Tiere sind am wenigsten mit dem Rest der Linie verwandt und helfen am meisten, sie vielfältig zu halten. Ein Tier mit unbekannten Eltern wirkt immer nicht verwandt, auch wenn es das doch ist. Prüfe ein Paar mit dem Inzuchtrechner, bevor du züchtest.",
-    "Trial Pairs":
+    "Health in the line":
+    "Gesundheit in der Linie",
+  "Under \"Health\" you see which illnesses occur in the line, the average age at death and how many young died before weaning. Animals that died or left also count, but an animal without news does not count as healthy. You choose the kind of illness or the reason of death when you edit an animal. For older animals, click \"Fill in\": you can give several animals the same reason at once. Only you can see this part.":
+    "Unter \"Gesundheit\" siehst du, welche Krankheiten in der Linie vorkommen, das durchschnittliche Alter beim Tod und wie viele Jungtiere vor dem Absetzen gestorben sind. Auch gestorbene oder ausgezogene Tiere zählen mit, aber ein Tier ohne Nachricht gilt nicht als gesund. Die Art der Krankheit oder den Todesgrund wählst du, wenn du ein Tier bearbeitest. Klicke bei älteren Tieren auf \"Ergänzen\": Du kannst mehreren Tieren auf einmal denselben Grund geben. Nur du siehst diesen Teil.",
+  "Trial Pairs":
         "Probepaare",
     "Saving and comparing possible pairs before you plan a mating.":
         "Mögliche Paare speichern und vergleichen, bevor du eine Verpaarung planst.",

@@ -1,6 +1,8 @@
 ﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ManagerOnly from './ManagerOnly';
 import { getDateLocale } from '../../utils/dateLocale';
+import { withCategory } from '../../utils/healthCategories';
+import HealthCategorySelect from '../shared/HealthCategorySelect';
 import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
@@ -1683,7 +1685,7 @@ const AnimalFormModalV2 = ({
     const [newParasiteControl, setNewParasiteControl] = useState({ date: new Date().toISOString().substring(0, 10), treatment: '', notes: '' });
     const [newProcedure, setNewProcedure] = useState({ date: new Date().toISOString().substring(0, 10), name: '', notes: '' });
     const [newLabResult, setNewLabResult] = useState({ date: new Date().toISOString().substring(0, 10), testName: '', result: '', notes: '' });
-    const [newMedicalCondition, setNewMedicalCondition] = useState({ name: '', notes: '' });
+    const [newMedicalCondition, setNewMedicalCondition] = useState({ name: '', notes: '', category: '' });
     const [newAllergy, setNewAllergy] = useState({ name: '', notes: '' });
     const [newMedication, setNewMedication] = useState({ name: '', dose: '', reason: '', notes: '', startDate: '', stopDate: '', intervalValue: '', intervalUnit: 'hours' });
     const [newVetVisit, setNewVetVisit] = useState({ date: new Date().toISOString().substring(0, 10), reason: '', notes: '' });
@@ -2118,20 +2120,21 @@ const AnimalFormModalV2 = ({
     };
 
     const addMedicalCondition = () => {
-        if (!newMedicalCondition.name) {
+        if (!newMedicalCondition.name && !newMedicalCondition.category) {
             showModalMessage(t('animalForm.validation.missingData'), t('animalForm.health.validation.conditionRequired'));
             return;
         }
         const record = {
             id: Date.now().toString(),
-            name: newMedicalCondition.name,
-            notes: newMedicalCondition.notes || ''
+            name: newMedicalCondition.name || t(`healthCategories.${newMedicalCondition.category}`),
+            notes: newMedicalCondition.notes || '',
+            ...(newMedicalCondition.category && { category: newMedicalCondition.category })
         };
         setFormData(prev => ({
             ...prev,
             medicalConditions: [...(parseJsonArrayField(prev.medicalConditions) || []), record]
         }));
-        setNewMedicalCondition({ name: '', notes: '' });
+        setNewMedicalCondition({ name: '', notes: '', category: '' });
     };
 
     const addAllergy = () => {
@@ -2636,6 +2639,7 @@ const AnimalFormModalV2 = ({
             activity: animalToEdit.activity || '',
             lifeStage: animalToEdit.lifeStage || '',
             causeOfDeath: animalToEdit.causeOfDeath || '',
+            deathCategory: animalToEdit.deathCategory || '',
             necropsyResults: animalToEdit.necropsyResults || '',
             insurance: animalToEdit.insurance || '',
             legalStatus: animalToEdit.legalStatus || '',
@@ -2818,6 +2822,7 @@ const AnimalFormModalV2 = ({
             activity: '',
             lifeStage: '',
             causeOfDeath: '',
+            deathCategory: '',
             necropsyResults: '',
             insurance: '',
             legalStatus: '',
@@ -5355,7 +5360,8 @@ addEvent(
                                     <div className="space-y-2 pt-3 border-t">
                                         <h4 className="text-sm font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.medicalConditions')}</h4>
                                         <div className="bg-white dark:bg-dark-card-bg p-3 rounded-lg border border-gray-200 dark:border-dark-border space-y-3">
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                                <HealthCategorySelect kind="condition" value={newMedicalCondition.category} onChange={(category) => setNewMedicalCondition({ ...newMedicalCondition, category })} aria-label={t('healthCategories.kind')} placeholder={t('healthCategories.kind')} />
                                                 <input type="text" value={newMedicalCondition.name} onChange={(e) => setNewMedicalCondition({ ...newMedicalCondition, name: e.target.value })} placeholder={t('animalForm.health.medicalConditions.namePlaceholder')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                                 <input type="text" value={newMedicalCondition.notes} onChange={(e) => setNewMedicalCondition({ ...newMedicalCondition, notes: e.target.value })} placeholder={t('animalForm.notes')} className="py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                             </div>
@@ -5363,7 +5369,7 @@ addEvent(
                                         </div>
                                         {(formData.medicalConditions || []).filter(Boolean).map((rec, i) => (
                                             <div key={i} className="flex justify-between items-start gap-2 text-xs p-1.5 bg-white dark:bg-dark-card-bg rounded border">
-                                                <span className="flex-1 min-w-0 break-words">{rec.name} {rec.notes && `(${rec.notes})`}</span>
+                                                <span className="flex-1 min-w-0 break-words">{withCategory(t, rec.category, rec.name)} {rec.notes && `(${rec.notes})`}</span>
                                                 <button type="button" onClick={() => removeArrayItem('medicalConditions', i)} className="flex-shrink-0"><Trash2 size={14} className="text-red-500" /></button>
                                             </div>
                                         ))}
@@ -5621,6 +5627,10 @@ addEvent(
                                             <DatePicker name="deceasedDate" value={formData.deceasedDate} onChange={handleChange} maxDate={new Date()} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                         </div>
                                         <div>
+                                            <label htmlFor="deathCategory" className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('healthCategories.reason')}</label>
+                                            <HealthCategorySelect id="deathCategory" kind="death" status={formData.status} value={formData.deathCategory} onChange={(deathCategory) => setFormData(prev => ({ ...prev, deathCategory }))} className="mt-1 block w-full" />
+                                        </div>
+                                        <div className="md:col-span-2">
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.health.causeOfDeath')}</label>
                                             <input type="text" name="causeOfDeath" value={formData.causeOfDeath} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                         </div>
@@ -7715,9 +7725,9 @@ addEvent(
                     />
                 )}
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-300 dark:border-dark-border flex-shrink-0">
-                    <div className="flex justify-between items-center">
-                        <div className="flex space-x-4">
+                <div className="p-3 sm:p-6 border-t border-gray-300 dark:border-dark-border flex-shrink-0">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
+                        <div className="flex flex-wrap gap-3">
                             <button type="button" onClick={onCancel} className="bg-gray-300 hover:bg-gray-400 text-gray-800 dark:text-dark-text font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                 <ArrowLeft size={18} />
                                 <span>{t('animalForm.cancel')}</span>
@@ -7754,7 +7764,7 @@ addEvent(
                                 ) : null;
                             })()}
                         </div>
-                        <div className="flex space-x-4">
+                        <div className="flex flex-wrap gap-3 ml-auto">
                             {onSaveAndAddAnother && (
                                 <button type="submit" disabled={loading} onClick={() => { submitModeRef.current = 'addAnother'; }} className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2 disabled:opacity-50">
                                     {loading ? <Loader2 size={18} className="animate-spin" /> : <PlusCircle size={18} />}

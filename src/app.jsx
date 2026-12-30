@@ -70,8 +70,7 @@ import { useModerationMode } from './hooks/useModerationMode.ts';
 import { AppRoutes } from './AppRoutes';
 import NewsTickerBanner from './components/NewsTickerBanner';
 import AdminAccountModeBanner from './components/AdminAccountModeBanner';
-import { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage, PublicBreedingMaleDetail, PublicBreedingFemaleDetail, PublicGeneralAnimalDetail } from './PublicPages';
-import MorningstarNotFound from './components/pages/home/MorningstarNotFound';
+import { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage } from './PublicPages';
 import ToolsDropdown from './components/ToolsDropdown';
 import CommunityDropdown from './components/CommunityDropdown';
 import LatestNewsCard from './components/LatestNewsCard';
@@ -87,12 +86,10 @@ import { valueLabel } from './utils/valueLabel';
 // Lazy-loaded  these are only reachable from rarely-hit branches (logged-out
 // marketing views, non-owner edit fallback), so keep them out of the main bundle.
 const GeneticsCalculator = lazy(() => import('./components/GeneticsCalculator'));
-const EnquirePage = lazy(() => import('./components/pages/home/Enquire'));
 const DonationView = lazy(() => import('./components/Donation/DonationView'));
 const ResourcesPage = lazy(() => import('./components/tools/ResourcesPage'));
 const SupportersPage = lazy(() => import('./components/Donation/SupportersPage'));
 const HomePage = lazy(() => import('./components/pages/home/HomePage'));
-const ContactPage = lazy(() => import('./components/pages/home/Contact'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
@@ -2896,9 +2893,9 @@ const AppRouter = () => {
                         <Route path="/care-guidelines" element={<HomePage />} />
                         <Route path="/adoption-policies" element={<HomePage />} />
                         <Route path="/faq" element={<HomePage />} />
-                        <Route path="/contact" element={<ContactPage />} />
+                        <Route path="/contact" element={<HomePage />} />
                         <Route path="/introducing-mice" element={<HomePage />} />
-                        <Route path="/enquire" element={<EnquirePage />} />
+                        <Route path="/enquire" element={<HomePage />} />
                         <Route path="/summary-guide" element={<HomePage />} />
                         <Route path="/experience-and-mentorship" element={<HomePage />} />
                         <Route path="/space-housing-and-equipment" element={<HomePage />} />
@@ -2912,11 +2909,11 @@ const AppRouter = () => {
                         <Route path="/time-records-and-commitment" element={<HomePage />} />
                         {/* Morningstar animal detail routes — pass auth state/actions so that
                             login success can persist and navigate to /breeding-admin. */}
-                        <Route path="/animal/male/:id_public" element={<PublicBreedingMaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
-                        <Route path="/animal/female/:id_public" element={<PublicBreedingFemaleDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
-                        <Route path="/animal/general/:id_public" element={<PublicGeneralAnimalDetail setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
+                        <Route path="/animal/male/:id_public" element={<HomePage setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
+                        <Route path="/animal/female/:id_public" element={<HomePage setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
+                        <Route path="/animal/general/:id_public" element={<HomePage setAuthToken={setAuthToken} fetchUserProfile={fetchUserProfile} showModalMessage={showModalMessage} />} />
                         {/* Unknown Morningstar routes  Morningstar-specific not-found */}
-                        <Route path="*" element={<MorningstarNotFound />} />
+                        <Route path="*" element={<HomePage />} />
                     </>
                 )}
                 {/* CritterTrack hostname � full authenticated application shell */}

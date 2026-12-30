@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { InfoCard } from './DashboardComponents';
 import { IdentificationNumbersCard } from './IdentificationTabContent';
 import { AppearanceTabContent } from './AppearanceTabContent';
+import { withCategory } from '../../utils/healthCategories';
 import VetReportButton from '../shared/VetReportButton';
 import { Stethoscope, Pill, Syringe, Bug, HeartPulse, AlertTriangle } from 'lucide-react';
 
@@ -109,7 +110,7 @@ export const LiteRecordsTabContent = ({ animal, API_BASE_URL, authToken }) => {
                 icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}
                 records={parseRecords(animal.medicalConditions)}
                 emptyText={t('animalDetail.records.noMedicalConditionsRecorded')}
-                primary={(c) => str(c.name) || str(c.condition)}
+                primary={(c) => withCategory(t, c.category, str(c.name) || str(c.condition))}
                 secondary={(c) => join(str(c.status), str(c.severity), str(c.notes))}
             />
 

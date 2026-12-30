@@ -1,6 +1,10 @@
 // Help Center translations. Key = the exact English text in the lesson files or HelpCenterPage.jsx.
 // If you change an English text, change its key here too; otherwise the English text is shown.
 export default {
+    "Weighing the whole litter":
+        "Het hele nest wegen",
+    "Open a litter and choose the Weights tab. All its animals are listed under each other: type a weight, press Enter, and you are at the next one. Each animal gets a growth line, and you see a warning when one does not gain weight or is much lighter than the others. The weights are also saved with the measurements of each animal.":
+        "Open een nest en kies het tabblad Gewichten. Alle dieren staan onder elkaar: typ een gewicht, druk op Enter en je bent bij het volgende. Elk dier krijgt een groeilijn, en je ziet een waarschuwing als er één niet aankomt of veel lichter is dan de anderen. De gewichten worden ook bewaard bij de metingen van elk dier.",
   "Getting Around CritterTrack":
     "Wegwijs in CritterTrack",
   "Get familiar with the navigation, menus, and shortcuts you will use throughout CritterTrack.":
@@ -1651,6 +1655,10 @@ export default {
     "Minst verwante dieren",
   "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
     "Deze dieren zijn het minst verwant aan de rest van de lijn en helpen dus het meest om variatie te houden. Een dier met onbekende ouders lijkt altijd niet verwant, ook als het dat wel is. Controleer een koppel met de COI-calculator voordat je fokt.",
+  "Health in the line":
+    "Gezondheid in de lijn",
+  "Under \"Health\" you see which illnesses occur in the line, the average age at death and how many young died before weaning. Animals that died or left also count, but an animal without news does not count as healthy. You choose the kind of illness or the reason of death when you edit an animal. For older animals, click \"Fill in\": you can give several animals the same reason at once. Only you can see this part.":
+    "Onder \"Gezondheid\" zie je welke ziektes in de lijn voorkomen, de gemiddelde leeftijd bij overlijden en hoeveel jongen er vóór het spenen zijn overleden. Dieren die zijn overleden of vertrokken tellen ook mee, maar een dier zonder nieuws telt niet als gezond. De soort ziekte of de reden van overlijden kies je als je een dier bewerkt. Klik voor oudere dieren op \"Aanvullen\": je kunt meerdere dieren tegelijk dezelfde reden geven. Alleen jij ziet dit deel.",
   "Trial Pairs":
     "Proefkoppels",
   "Saving and comparing possible pairs before you plan a mating.":

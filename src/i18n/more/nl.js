@@ -494,6 +494,12 @@ export default {
             "De show is verwijderd.",
         "Breeding line not found":
             "Deze foklijn bestaat niet (meer).",
+        "The list could not be loaded":
+            "De lijst kon niet worden geladen.",
+        "Choose a reason and at least one animal":
+            "Kies een reden en minstens één dier.",
+        "The reason could not be saved":
+            "De reden kon niet worden opgeslagen.",
         "The breeding line report could not be made":
             "Het foklijnrapport kon niet worden gemaakt.",
         "Choose a male and a female":

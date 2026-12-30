@@ -494,6 +494,12 @@ export default {
             "L’exposition a été supprimée.",
         "Breeding line not found":
             "Cette lignée n’existe pas ou plus.",
+        "The list could not be loaded":
+            "La liste n’a pas pu être chargée.",
+        "Choose a reason and at least one animal":
+            "Choisissez un motif et au moins un animal.",
+        "The reason could not be saved":
+            "Le motif n’a pas pu être enregistré.",
         "The breeding line report could not be made":
             "Le bilan de lignée n’a pas pu être établi.",
         "Choose a male and a female":

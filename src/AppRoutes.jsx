@@ -62,8 +62,6 @@ const AvailableForReservationPage = lazy(() => import('./components/pages/home/A
 const CareGuidelinesPage = lazy(() => import('./components/pages/home/CareGuidelines'));
 const AdoptionPoliciesPage = lazy(() => import('./components/pages/home/AdoptionPolicies'));
 const FAQPage = lazy(() => import('./components/pages/home/FAQ'));
-const ContactPage = lazy(() => import('./components/pages/home/Contact'));
-const EnquirePage = lazy(() => import('./components/pages/home/Enquire'));
 const IntroducingMice = lazy(() => import('./components/pages/home/IntroducingMice'));
 const SummaryBreedingPage = lazy(() => import('./components/pages/home/SummaryGuide'));
 
@@ -842,8 +840,8 @@ export function AppRoutes({
           <Route path="/about-me" element={<HomePage />} />
           <Route path="/adoption-policies" element={<HomePage />} />
           <Route path="/faq" element={<HomePage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/enquire" element={<EnquirePage />} />
+          <Route path="/contact" element={<HomePage />} />
+          <Route path="/enquire" element={<HomePage />} />
           <Route path="/introducing-mice" element={<HomePage />} />
           <Route path="/summary-guide" element={<HomePage />} />
           <Route path="/experience-and-mentorship" element={<HomePage />} />

@@ -494,6 +494,12 @@ export default {
             "Ausstellung gelöscht.",
         "Breeding line not found":
             "Zuchtlinie nicht gefunden.",
+        "The list could not be loaded":
+            "Die Liste konnte nicht geladen werden.",
+        "Choose a reason and at least one animal":
+            "Wähle einen Grund und mindestens ein Tier.",
+        "The reason could not be saved":
+            "Der Grund konnte nicht gespeichert werden.",
         "The breeding line report could not be made":
             "Der Bericht zur Zuchtlinie konnte nicht erstellt werden.",
         "Choose a male and a female":

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from './utils/apiClient';
 import { Loader2, XCircle, Download, X, Lock } from 'lucide-react';
@@ -12,13 +12,6 @@ import { API_BASE_URL } from './utils/apiConfig';
 import { downloadBlob } from './utils/nativeDownload';
 import { trackRecentlyViewed } from './utils/recentlyViewed';
 import { formatAnimalDisplayName } from './utils/animalDisplayName';
-
-// Lazy-loaded morningstar detail pages, rendered inside the public layout so that
-// logged-in and incognito visitors see the same shell for /morningstar/* routes.
-const BreedingMaleDetail = lazy(() => import('./components/pages/home/BreedingMaleDetail'));
-const BreedingFemaleDetail = lazy(() => import('./components/pages/home/BreedingFemaleDetail'));
-const GeneralAnimalDetail = lazy(() => import('./components/pages/home/GeneralAnimalDetail'));
-
 
 const PrivateAnimalScreen = ({ onBack }) => {
     const { t } = useTranslation();
@@ -40,53 +33,6 @@ const PrivateAnimalScreen = ({ onBack }) => {
         </div>
     );
 };
-
-// Public layout wrapper for morningstar detail pages —
-// No crittertrack header/logo/home. Just a full-page content area
-// with the dark/light background theme matching the rest of the app.
-function PublicMorningstarLayout({ children }) {
-    return (
-        <div className="min-h-screen bg-page-bg dark:bg-dark-bg flex flex-col items-center p-6">
-            <Suspense fallback={
-                <div className="min-h-[60vh] flex items-center justify-center">
-                    <Loader2 className="animate-spin text-primary" size={48} />
-                </div>
-            }>
-                {children}
-            </Suspense>
-        </div>
-    );
-}
-
-const PublicBreedingMaleDetail = ({setAuthToken, fetchUserProfile, showModalMessage}) => (
-    <PublicMorningstarLayout>
-        <BreedingMaleDetail
-            setAuthToken={setAuthToken}
-            fetchUserProfile={fetchUserProfile}
-            showModalMessage={showModalMessage}
-        />
-    </PublicMorningstarLayout>
-);
-
-const PublicBreedingFemaleDetail = ({setAuthToken, fetchUserProfile, showModalMessage}) => (
-    <PublicMorningstarLayout>
-        <BreedingFemaleDetail
-            setAuthToken={setAuthToken}
-            fetchUserProfile={fetchUserProfile}
-            showModalMessage={showModalMessage}
-        />
-    </PublicMorningstarLayout>
-);
-
-const PublicGeneralAnimalDetail = ({setAuthToken, fetchUserProfile, showModalMessage}) => (
-    <PublicMorningstarLayout>
-        <GeneralAnimalDetail
-            setAuthToken={setAuthToken}
-            fetchUserProfile={fetchUserProfile}
-            showModalMessage={showModalMessage}
-        />
-    </PublicMorningstarLayout>
-);
 
 const PublicAnimalPage = () => {
     const { animalId } = useParams();
@@ -505,4 +451,4 @@ const PrivacyPolicyPage = () => {
 };
 
 // Router Wrapper Component
-export { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage, PublicBreedingMaleDetail, PublicBreedingFemaleDetail, PublicGeneralAnimalDetail };
+export { PublicAnimalPage, PublicProfilePage, PrivacyPolicyPage };

@@ -152,6 +152,11 @@ export const LITTER_MANAGEMENT_LESSONS = [
         title: 'The offspring grid',
         content: 'Linked offspring show as a card grid with status icons (Heart for owned, Eye for public, Hourglass/ScanHeart/Droplet for in-mating/pregnant/nursing). The orange Unlink icon removes an animal from the litter without deleting its record, while a separate bulk-delete mode (red Trash button) lets you select multiple and delete the animals themselves.',
       },
+      {
+        stepNumber: 5,
+        title: 'Weighing the whole litter',
+        content: 'Open a litter and choose the Weights tab. All its animals are listed under each other: type a weight, press Enter, and you are at the next one. Each animal gets a growth line, and you see a warning when one does not gain weight or is much lighter than the others. The weights are also saved with the measurements of each animal.',
+      },
     ],
   },
   {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, Loader2 } from 'lucide-react';
@@ -7,14 +7,14 @@ import InfoButton from '../shared/InfoButton';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import { breedingLineGlyph, breedingLineTextStyle } from '../../utils/breedingLineColor';
 import { getDateLocale } from '../../utils/dateLocale';
+import LineHealthSection from './LineHealthSection';
+import { Bar, Section, Table, Tile, percent } from './lineReportParts';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const SELECT = 'w-full py-2.5 px-3 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-primary';
 const ALL = 'all'; // every animal, with or without a line
 const FEW_GENERATIONS = 3;
 const LARGE_SHARE = 25;
-
-const percent = (value) => (value === null || value === undefined ? '–' : `${value.toLocaleString(getDateLocale(), { maximumFractionDigits: 1 })}%`);
 
 /** 'rising' | 'falling' | 'stable': the average next litter compared with the animals of today. */
 export const coiTrend = ({ nextCoi, averageCoi }) => {
@@ -23,39 +23,6 @@ export const coiTrend = ({ nextCoi, averageCoi }) => {
     return averageCoi - nextCoi > 1 ? 'falling' : 'stable';
 };
 const TREND_ICONS = { rising: ArrowUpRight, falling: ArrowDownRight, stable: ArrowRight };
-
-const Section = ({ title, hint, children }) => (
-    <section className="mt-8">
-        <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{title}</h2>
-        <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-3">{hint}</p>
-        {children}
-    </section>
-);
-
-const Tile = ({ label, value }) => (
-    <div className="p-3 border border-gray-200 dark:border-dark-border rounded-lg">
-        <p className="text-xs text-gray-600 dark:text-dark-text-secondary">{label}</p>
-        <p className="text-2xl font-semibold text-gray-900 dark:text-dark-text">{value}</p>
-    </div>
-);
-
-// Bars start at zero; the longest value in the list fills the row. The number is always written next to it.
-const Bar = ({ value, max, title }) => (
-    <div title={title} className="h-3 min-w-[2rem] border-l border-gray-300 dark:border-dark-text-muted">
-        <div className="h-full rounded-r bg-blue-600 dark:bg-blue-400" style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }} />
-    </div>
-);
-
-const Table = ({ head, children }) => (
-    <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left text-gray-800 dark:text-dark-text">
-            <thead className="text-xs text-gray-600 dark:text-dark-text-secondary border-b border-gray-200 dark:border-dark-border">
-                <tr>{head.map((label, i) => <th key={i} scope="col" className="py-2 pr-3 font-medium">{label}</th>)}</tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-dark-border">{children}</tbody>
-        </table>
-    </div>
-);
 
 const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
     const { t } = useTranslation();
@@ -81,6 +48,16 @@ const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
         return () => { current = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeId, species, attempt]);
+
+    // After filling in reasons: new numbers, while the page stays where it is.
+    const shown = useRef('');
+    shown.current = `${activeId}|${species}`;
+    const refresh = () => {
+        const asked = shown.current;
+        apiClient.get('/pedigree/line-report', { params: { line: activeId, species } })
+            .then(({ data }) => { if (shown.current === asked) setReport(data); })
+            .catch(() => {}); // the old numbers stay
+    };
 
     const name = (id) => (report.animals[id] ? formatAnimalDisplayName(report.animals[id]) : id);
     const animal = (id) => (report.animals[id] && onViewAnimal
@@ -215,9 +192,10 @@ const LineReportPage = ({ breedingLineDefs = [], onViewAnimal }) => {
                 </div>
             )}
             {!report && !error && <div className="flex justify-center py-12"><Loader2 size={32} className="animate-spin text-gray-400" /></div>}
-            {report && report.totalAnimals === 0 && <p className="py-8 text-center text-gray-600 dark:text-dark-text-secondary">{tl('empty')}</p>}
-            {report && report.totalAnimals > 0 && report.currentAnimals === 0 && <p className="py-8 text-center text-gray-600 dark:text-dark-text-secondary">{tl('noneLeft')}</p>}
+            {report && report.totalAnimals === 0 && !report.health?.total && <p className="py-8 text-center text-gray-600 dark:text-dark-text-secondary">{tl('empty')}</p>}
+            {report && (report.totalAnimals > 0 || report.health?.total > 0) && report.currentAnimals === 0 && <p className="py-8 text-center text-gray-600 dark:text-dark-text-secondary">{tl('noneLeft')}</p>}
             {report && report.currentAnimals > 0 && details()}
+            {report?.health?.total > 0 && <LineHealthSection key={`${activeId}|${report.species}`} health={report.health} line={activeId} species={report.species} allAnimals={!line} animal={animal} onSaved={refresh} />}
         </div>
     );
 };

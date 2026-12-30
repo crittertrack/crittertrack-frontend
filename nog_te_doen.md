@@ -9,8 +9,7 @@ Bijgewerkt: 30 december 2026. Dit is de enige lijst met open punten: fouten, oud
 | Nr | Wat | Waarom | Wie | Besluit |
 |---|---|---|---|---|
 | A6 | Een nieuwe Android-versie maken en op een telefoon testen, ook een pushmelding in het Nederlands en het kiezen, maken en downloaden van een foto (de toestemming voor alle foto's is weggehaald). | De app op de telefoon bevat de verbeteringen anders niet. | Jij | |
-| A7 | Na het deployen van de backend controleren of de inteeltpercentages (COI) van nesten zijn bijgewerkt. | De backend doet dit vanzelf, één keer, ongeveer twee minuten na de start. In het logboek van Railway staat dan een regel die begint met `[Inbreeding] Stored values updated`. | Jij | |
-| A8 | Na het deployen van de backend controleren of foto's echt gewist worden: verwijder een testdier met foto en kijk na ongeveer 7 uur in het logboek van Railway. | Er hoort een regel te staan met `[IMAGE REMOVAL] removed=1` en `failed=0`. Staat er `check R2_IMAGE_BUCKET`, dan moet in Railway de variabele `R2_IMAGE_BUCKET` komen, met de naam van de opslag (bucket) waar de foto's in staan. | Jij | |
+| A9 | Na het deployen het contactformulier van Morningstar één keer echt versturen en kijken of de mail aankomt. | Er is alleen met nagemaakte mails getest. Kijk ook of "beantwoorden" naar het adres van de bezoeker gaat. |
 
 ## B. Beslissen: vóór het einde van de beta of later?
 
@@ -19,7 +18,6 @@ Bijgewerkt: 30 december 2026. Dit is de enige lijst met open punten: fouten, oud
 | B4 | Resterende grote updates backend: `mongoose` 9, `firebase-admin` 14, `cheerio` | Er staan nog veiligheidsmeldingen open. Ze vragen een nieuwere Node-versie of er is nog geen passende versie. | Later | |
 | B6 | Grote updates app: `jspdf`, `i18next`, `react-scripts` | Er zijn veiligheidsmeldingen. Die van `react-scripts` gaan vooral over het bouwen, niet over de website zelf. | Later | |
 | B8 | Capacitor-bouwtool van versie 7 naar 8 | Werkt nu wel. Vraagt mogelijk een nieuwere Node-versie. | Later | |
-| B9 | Drie onzekere kleurnamen | Gerbil `a/a chm/chh e/e g/g`: Black Eyed White (NGS) of Light Colorpoint Silver Nutmeg (AGS). Gerbil `d/d`: "Dilute" plus de kleur, behalve Blue. Mastomys `b/b r/r`: Cinnamon Ruby Eye Dilution. | Later. Jij zoekt dit uit. | |
 
 ## D. De beta afsluiten (pas als A en E klaar zijn, en alles in B met "ja")
 
@@ -35,4 +33,9 @@ Klein, middel en groot geven aan hoeveel werk het is.
 
 | Nr | Omvang | Wens | Besluit |
 |---|---|---|---|
-| E21 | Groot | Nieuwe talen: Italiaans, Spaans en Pools, één tegelijk. Duits is klaar (beheerpaneel blijft Engels), maar moet nog gelezen worden door een Duitstalige fokker; de juridische teksten door iemand met juridische kennis. | ja |
+| E21 | Groot | Nieuwe talen: Spaans en Pools, één tegelijk (eerst overleggen). Duits en Italiaans zijn klaar (beheerpaneel blijft Engels), maar moeten nog gelezen worden door een Duitstalige en een Italiaanstalige fokker; de juridische teksten door iemand met juridische kennis. | ja |
+| E23 | Klein | Gezondheid per foklijn is gebouwd. Nog doen, na het online zetten: samen met een eenmalig script de redenen invullen bij de oude dieren in het eigen archief. Eerst de aantallen laten zien, pas wijzigen na akkoord. | ja |
+| E24 | Middel | Marktplaats: zoekopdracht bewaren en een melding krijgen bij een passend dier. | ja |
+| E26 | Middel | Verblijfmodus: QR-code op een verblijf scannen en meteen voeren, schoonmaken of wegen afvinken. | ja |
+| E27 | Middel | Oppasmodus: tijdelijke link voor de oppas met alleen de taken van die dagen, zonder toegang tot het account. | ja |
+| E28 | Klein | CritterTrack-kalender tonen in Google Agenda of Apple Agenda. | ja |

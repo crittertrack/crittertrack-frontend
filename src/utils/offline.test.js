@@ -259,3 +259,11 @@ test('a request the page stopped itself is not kept', async () => {
     await expect(apiClient.put('/animals/CTC1', { color: 'Blue' }, { signal: stop.signal })).rejects.toThrow('canceled');
     expect(await getQueuedWrites()).toHaveLength(0);
 });
+
+test('a weight that still has to be sent shows up in the offspring of the litter', () => {
+    const { answerWithWaiting: answer } = jest.requireActual('./offlineRecords');
+    const waiting = [{ kind: 'update', type: 'animals', method: 'put', url: '/animals/CTC7', data: { growthRecords: [{ weight: '9' }] } }];
+    const shown = answer('/litters/CTL-1/offspring', {}, [{ id_public: 'CTC7' }, { id_public: 'CTC8' }], waiting);
+    expect(shown[0].growthRecords).toEqual([{ weight: '9' }]);
+    expect(shown[1]).toEqual({ id_public: 'CTC8' });
+});

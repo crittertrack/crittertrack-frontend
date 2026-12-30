@@ -335,6 +335,11 @@ export const MORE_PAGES_LESSONS = [
         title: "Least related animals",
         content: "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.",
       },
+      {
+        stepNumber: 5,
+        title: "Health in the line",
+        content: "Under \"Health\" you see which illnesses occur in the line, the average age at death and how many young died before weaning. Animals that died or left also count, but an animal without news does not count as healthy. You choose the kind of illness or the reason of death when you edit an animal. For older animals, click \"Fill in\": you can give several animals the same reason at once. Only you can see this part.",
+      },
     ],
   },
   {

@@ -7,6 +7,7 @@ import { DetailJsonList } from './utils';
 import { InfoCard, InfoItem, StructuredClearanceItem } from './DashboardComponents';
 import { isFieldHiddenForSpecies } from '../../utils/speciesFieldTemplates';
 import MedicationDoseHistory from './MedicationDoseHistory';
+import { withCategory } from '../../utils/healthCategories';
 import VetReportButton from '../shared/VetReportButton';
 import { everyLabel } from '../../utils/vetReportContent';
 
@@ -218,7 +219,7 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
             <InfoCard title={t('animalDetail.health.activeMedicalRecords')} icon={<HeartPulse size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     {hasActiveRecords ? (
                          <>
-                            {medicalConditions.length > 0 && <DetailJsonList label={t('animalDetail.health.medicalConditions')} data={medicalConditions.filter(Boolean)} renderItem={item => `${item.condition || item.name}`} />}
+                            {medicalConditions.length > 0 && <DetailJsonList label={t('animalDetail.health.medicalConditions')} data={medicalConditions.filter(Boolean)} renderItem={item => withCategory(t, item.category, item.condition || item.name)} />}
                             {allergies.length > 0 && <DetailJsonList label={t('animalDetail.health.allergies')} data={allergies.filter(Boolean)} renderItem={item => `${item.allergen || item.name}`} />}
                             {medications.length > 0 && <DetailJsonList label={t('animalDetail.health.currentMedications')} data={medications.filter(Boolean)} renderItem={item => {
                                 const parts = [item.name || item.medication];
@@ -294,10 +295,10 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                 </InfoCard>
                 {/* End of Life Card */}
                 <InfoCard title={t('animalDetail.health.endOfLifeInformation')} icon={<Scale size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
-                    {(animal.deceasedDate || animal.causeOfDeath || animal.necropsyResults || animal.endOfLifeCareNotes) ? (
+                    {(animal.deceasedDate || animal.causeOfDeath || animal.deathCategory || animal.necropsyResults || animal.endOfLifeCareNotes) ? (
                         <div className="space-y-3">
                             {animal.deceasedDate && <InfoItem label={animal.status === 'Culled' ? t('animalDetail.health.culledDate') : t('animalDetail.health.deceasedDate')} value={formatDate(animal.deceasedDate)} />}
-                            {animal.causeOfDeath && <InfoItem label={t('animalDetail.health.causeOfDeath')} value={animal.causeOfDeath} />}
+                            {(animal.causeOfDeath || animal.deathCategory) && <InfoItem label={t('animalDetail.health.causeOfDeath')} value={withCategory(t, animal.deathCategory, animal.causeOfDeath)} />}
                             {animal.necropsyResults && <InfoItem label={t('animalDetail.health.necropsyResults')} value={animal.necropsyResults} />}
                             {animal.endOfLifeCareNotes && <InfoItem label={t('animalDetail.health.endOfLifeCareNotes')}>
                                 <p className="whitespace-pre-wrap">{animal.endOfLifeCareNotes}</p>

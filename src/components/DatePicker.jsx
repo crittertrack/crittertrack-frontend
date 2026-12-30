@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import ReactDatePicker, { registerLocale } from 'react-datepicker';
 import { useTranslation } from 'react-i18next';
-import { nl, fr, de } from 'date-fns/locale';
+import { nl, fr, de, it } from 'date-fns/locale';
 import { getDateLocale } from '../utils/dateLocale';
 import 'react-datepicker/dist/react-datepicker.css';
 import './DatePicker.css';
@@ -10,6 +10,7 @@ import './DatePicker.css';
 registerLocale('nl', nl);
 registerLocale('fr', fr);
 registerLocale('de', de);
+registerLocale('it', it);
 
 /**
  * Custom DatePicker component that follows the app language

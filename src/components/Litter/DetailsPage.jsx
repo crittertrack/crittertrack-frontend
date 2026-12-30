@@ -9,6 +9,7 @@ import { deriveStoredStatus } from '../../utils/litterStatus';
 import OverviewTab from './details/OverviewTab';
 const GeneticsTab = React.lazy(() => import('./details/GeneticsTab'));
 const OffspringTab = React.lazy(() => import('./details/OffspringTab'));
+const WeightsTab = React.lazy(() => import('./details/WeightsTab'));
 const PedigreesTab = React.lazy(() => import('./details/PedigreesTab'));
 const GalleryTab = React.lazy(() => import('./details/GalleryTab'));
 const FinanceOverviewCard = React.lazy(() => import('../shared/FinanceOverviewCard'));
@@ -17,6 +18,7 @@ const TABS = [
     { id: 'overview' },
     { id: 'genetics' },
     { id: 'offspring' },
+    { id: 'weights' },
     { id: 'pedigrees' },
     { id: 'gallery' },
     { id: 'finances' },
@@ -265,7 +267,7 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
 
     useEffect(() => {
         if (!litter) return;
-        if (activeTab === 'offspring') loadOffspring();
+        if (activeTab === 'offspring' || activeTab === 'weights') loadOffspring();
         if (activeTab === 'genetics') {
             loadGeneticsSummary();
             loadOffspring();
@@ -453,6 +455,21 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                             speciesOptions={speciesOptions}
                         />
                     </React.Suspense>
+            )}
+            {activeTab === 'weights' && (
+                offspringStatus === 'error'
+                    ? <TabError message={offspringError} onRetry={() => loadOffspring(true)} />
+                    : offspring.length === 0 && offspringStatus !== 'loaded'
+                        ? <TabLoading />
+                        : <React.Suspense fallback={<TabLoading />}>
+                            <WeightsTab
+                                litterId={ctilid}
+                                birthDate={litter.birthDate}
+                                offspring={offspring}
+                                onSaved={() => loadOffspring(true)}
+                                onAddOffspring={() => setTab('offspring')}
+                            />
+                        </React.Suspense>
             )}
             {activeTab === 'gallery' && (
                 galleryStatus === 'error'

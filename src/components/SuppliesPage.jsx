@@ -237,9 +237,9 @@ const SuppliesPage = ({ authToken, API_BASE_URL, showModalMessage }) => {
                     </button>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                        <Package size={18} className="text-blue-600 dark:text-dark-info-blue-hover" />
+                        <Package size={18} className="shrink-0 text-blue-600 dark:text-dark-info-blue-hover" />
                         <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('supplies.title')}</h3>
                         <span className="text-xs bg-blue-100 dark:bg-dark-info-blue/20 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">{t('supplies.items', { count: supplies.length })}</span>
                         <InfoButton title={t('supplies.title')} lessonId="supplies-inventory">
@@ -249,7 +249,7 @@ const SuppliesPage = ({ authToken, API_BASE_URL, showModalMessage }) => {
                     </div>
                     <button
                         onClick={() => { setSupplyForm({ name: '', category: 'Other', currentStock: '', unit: '', reorderThreshold: '', notes: '', isFeederAnimal: false, feederType: '', feederSize: '', costPerUnit: '', nextOrderDate: '', orderFrequency: '', orderFrequencyUnit: 'months' }); setEditingSupplyId(null); setSupplyFormVisible(v => !v); }}
-                        className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 dark:bg-dark-info-blue hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover text-white text-sm rounded-lg font-medium transition"
+                        className="flex shrink-0 items-center gap-1 whitespace-nowrap px-3 py-1.5 bg-blue-600 dark:bg-dark-info-blue hover:bg-blue-700 dark:hover:bg-dark-info-blue-hover text-white text-sm rounded-lg font-medium transition"
                     >
                         <Plus size={14} /> {t('supplies.addItem')}
                     </button>

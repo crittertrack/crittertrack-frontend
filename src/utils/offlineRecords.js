@@ -161,6 +161,10 @@ export const answerWithWaiting = (url, extraParams, data, queue, lists = {}) => 
         const change = queue.filter((item) => item.type === 'tasks' && shown(item)).pop();
         return change ? { ...data, ...change.data } : data;
     }
+    if (/^\/litters\/[^/]+\/offspring$/.test(path) && Array.isArray(data)) {
+        const items = queue.filter((item) => shown(item) && item.kind !== 'create');
+        return data.map((animal) => items.reduce((result, item) => changeOf(item, 'animals', result), animal));
+    }
     const record = recordOf(anyAnimal(url));
     if (record && data && !Array.isArray(data) && queue.some(shown)) return queue.filter((item) => shown(item) && item.kind !== 'create').reduce((result, item) => changeOf(item, record.type, result), data);
     return data;

@@ -6096,7 +6096,7 @@ useEffect(() => {
                         {!isLite && (
                             <>
                                 <ClipboardList size={20} className="sm:w-6 sm:h-6 shrink-0 text-primary-dark dark:text-dark-accent" />
-                                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-dark-text truncate min-w-0" data-tutorial-target="my-animals-title">
+                                <h2 className={`${liteViewTitle.length > 12 ? 'text-lg leading-tight line-clamp-2' : 'text-2xl truncate'} sm:text-3xl sm:line-clamp-1 font-bold text-gray-800 dark:text-dark-text min-w-0`} data-tutorial-target="my-animals-title">
                                     {liteViewTitle}
                                 </h2>
                             </>

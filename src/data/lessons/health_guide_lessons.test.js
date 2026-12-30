@@ -2,6 +2,7 @@ import { HEALTH_GUIDE_ARTICLES, HEALTH_GUIDE_SOURCES } from './health_guide_less
 import nl from './translations/nl';
 import fr from './translations/fr';
 import de from './translations/de';
+import italian from './translations/it';
 
 const texts = ({ title, description, guide }) => [title, description, ...guide.urgent, ...guide.signs, ...guide.actions, ...guide.vet, ...Object.values(guide.species)];
 
@@ -12,6 +13,7 @@ test.each(HEALTH_GUIDE_ARTICLES.map((article) => [article.id, article]))('%s is 
         expect(nl[text]).toBeTruthy();
         expect(fr[text]).toBeTruthy();
         expect(de[text]).toBeTruthy();
+        expect(italian[text]).toBeTruthy();
         expect(text).not.toMatch(/\d\s*(mg|ml|mcg|µg|drops)\b/i);
     });
 });
