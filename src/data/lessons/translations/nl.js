@@ -677,8 +677,8 @@ export default {
     "Dit is niet één algemeen schema: elk type (vachtverzorging, borstelen, wassen, nagels/klauwen/hoeven, gebit, dagelijkse beweging, bench-, zindelijkheids- en lijntraining en meer) wordt per dier apart bijgehouden en verschijnt pas als je er een frequentie voor hebt ingesteld. \"Gereed\" registreert het als vandaag gedaan; \"Overslaan\" (alleen bij achterstallige taken) als overgeslagen.",
   "Custom Animal Care tasks":
     "Eigen verzorgingstaken",
-  "For anything without a dedicated schedule type - a weekly weigh-in, a monthly nail trim, whatever you define - Custom Animal Care tasks work the same way, with their own name, frequency, and Done/Skip actions.":
-    "Voor alles zonder eigen schema, zoals wekelijks wegen of maandelijks nagels knippen, maak je eigen verzorgingstaken. Ze werken hetzelfde: met een naam, een frequentie en de acties Gereed en Overslaan.",
+  "For anything without a dedicated schedule type - a weekly weigh-in, a monthly nail trim, whatever you define - Custom Animal Care tasks work the same way, with their own name, frequency, and Done/Skip actions. Is a task due but not convenient now? Choose \"Postpone\" to move it to tomorrow, by 3 days or by a week. This also works for schedules and enclosure tasks.":
+    "Voor alles zonder eigen schema, zoals wekelijks wegen of maandelijks nagels knippen, maak je eigen verzorgingstaken. Ze werken hetzelfde: met een naam, een frequentie en de acties Gereed en Overslaan. Is een taak aan de beurt, maar komt het nu niet uit? Kies 'Uitstellen' om hem te verzetten naar morgen, met 3 dagen of met een week. Dit werkt ook bij schema's en taken voor verblijven.",
   "Where schedules get set up":
     "Waar je schema's instelt",
   "This tab only tracks and marks progress - it doesn't create new schedules. Feeding, Grooming, and Special Care schedules are set up from the animal's own edit form on the Routine Care tab; Training schedules are set up on the Behavior tab.":
@@ -765,8 +765,8 @@ export default {
     "Met de knop \"Pushmeldingen op dit apparaat inschakelen\" krijg je echte meldingen op je apparaat voor berichten, verzoeken en dagelijkse herinneringen voor verzorging, voeding en gezondheid. Dat werkt alleen in een ondersteunde browser; op iPhone of iPad moet je CritterTrack eerst op je beginscherm zetten. Daarna kun je per categorie kiezen waarvoor je een melding wilt.",
   "Email notifications":
     "E-mailmeldingen",
-  "Four mutually exclusive options control what gets emailed to you: None, Requests Only (breeder/transfer/breeding requests), Messages Only, or All.":
-    "Je kiest één van vier opties voor wat je per e-mail ontvangt: Geen, Alleen verzoeken (van fokkers, over overdrachten en over de fok), Alleen berichten of Alles.",
+  "Four mutually exclusive options control what gets emailed to you: None, Requests Only (breeder/transfer/breeding requests), Messages Only, or All. Below that you can turn on the overview by email: one email every day, or every Monday, with what there is to do. Every overview has a link to stop it.":
+    "Je kiest één van vier opties voor wat je per e-mail ontvangt: Geen, Alleen verzoeken (van fokkers, over overdrachten en over de fok), Alleen berichten of Alles. Daaronder kun je het overzicht per e-mail aanzetten: elke dag of elke maandag één e-mail met wat er te doen is. In elk overzicht staat een link om te stoppen.",
   "Settings: Info & Adoption":
     "Instellingen: Info & adoptie",
   "Optional long-form content shown on your public profile's own Info & Adoption tab.":
@@ -861,8 +861,8 @@ export default {
     "Upload een eerder geëxporteerd .json- of .zip-bestand en klik eerst op \"Import bekijken\". Je ziet per onderdeel welke registraties nieuw zijn en welke botsen; er wordt niets opgeslagen tot je bevestigt.",
   "Importing from other pedigree software":
     "Importeren uit andere stamboomprogramma's",
-  "Dedicated importers exist for ZooEasy, Kintraks, and SimpleBreed (via profile URL), each with their own dry-run preview and duplicate-conflict resolution step before anything is actually imported.":
-    "Er zijn importfuncties voor ZooEasy, Kintraks en SimpleBreed (via de profiel-URL), elk met een eigen voorbeeld en een stap om dubbele registraties op te lossen voordat er iets wordt geïmporteerd.",
+  "Dedicated importers exist for ZooEasy, Kintraks, and SimpleBreed (via profile URL), each with their own dry-run preview and duplicate-conflict resolution step before anything is actually imported. Do you have another list, for example from Excel? Use \"Import from another file\": you choose what each column means, check the animals and only then import them. Your choices are remembered on this device.":
+    "Er zijn importfuncties voor ZooEasy, Kintraks en SimpleBreed (via de profiel-URL), elk met een eigen voorbeeld en een stap om dubbele registraties op te lossen voordat er iets wordt geïmporteerd. Heb je een andere lijst, bijvoorbeeld uit Excel? Gebruik 'Importeren uit een ander bestand': je kiest wat elke kolom betekent, controleert de dieren en importeert ze daarna pas. Je keuzes worden op dit apparaat onthouden.",
   "Settings: Account":
     "Instellingen: Account",
   "Login credentials and the account deletion danger zone.":

@@ -69,7 +69,7 @@ export const SETTINGS_TAB_LESSONS = [
       {
         stepNumber: 6,
         title: 'Email notifications',
-        content: 'Four mutually exclusive options control what gets emailed to you: None, Requests Only (breeder/transfer/breeding requests), Messages Only, or All.',
+        content: 'Four mutually exclusive options control what gets emailed to you: None, Requests Only (breeder/transfer/breeding requests), Messages Only, or All. Below that you can turn on the overview by email: one email every day, or every Monday, with what there is to do. Every overview has a link to stop it.',
       },
     ],
   },
@@ -201,7 +201,7 @@ export const SETTINGS_TAB_LESSONS = [
       {
         stepNumber: 3,
         title: 'Importing from other pedigree software',
-        content: 'Dedicated importers exist for ZooEasy, Kintraks, and SimpleBreed (via profile URL), each with their own dry-run preview and duplicate-conflict resolution step before anything is actually imported.',
+        content: 'Dedicated importers exist for ZooEasy, Kintraks, and SimpleBreed (via profile URL), each with their own dry-run preview and duplicate-conflict resolution step before anything is actually imported. Do you have another list, for example from Excel? Use "Import from another file": you choose what each column means, check the animals and only then import them. Your choices are remembered on this device.',
       },
     ],
   },

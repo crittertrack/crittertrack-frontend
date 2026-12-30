@@ -8,6 +8,7 @@ import {
     UtensilsCrossed, Wrench, X, XCircle
 } from 'lucide-react';
 import { formatDate, parseLocalDate } from '../../utils/dateFormatter';
+import { isTaskDue } from '../../utils/taskDue';
 import { renderRichText } from '../../utils/richText';
 import { BroadcastPoll } from './Banners';
 
@@ -202,24 +203,6 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
     // -- Compute management items ------------------------------------
     const mgmtItems = [];
     if (mgmtEnabled && !mgmtLoading) {
-        const daysSince = (dateStr) => {
-            if (!dateStr) return null;
-            const d = parseLocalDate(dateStr); d.setHours(0, 0, 0, 0);
-            return Math.floor((today - d) / 86400000);
-        };
-        const isTaskDue = (lastDate, freqDays) => {
-            if (!freqDays) return false;
-            if (!lastDate) return true;
-            const ds = daysSince(lastDate);
-            return ds !== null && ds >= Number(freqDays);
-        };
-        // Enclosure cleaningTasks store frequency+frequencyUnit, not frequencyDays convert so isTaskDue works.
-        const cleaningTaskFreqDays = (t) => {
-            if (t.frequencyDays) return t.frequencyDays;
-            if (!t.frequency) return null;
-            const mult = t.frequencyUnit === 'weeks' ? 7 : t.frequencyUnit === 'months' ? 30 : t.frequencyUnit === 'years' ? 365 : 1;
-            return t.frequency * mult;
-        };
         // Feeding uses an hours-based interval (supports multiple feedings/day)
         const isFeedingDue = (lastDate, intervalHours) => {
             if (!intervalHours) return false;
@@ -236,18 +219,18 @@ const NotificationsHub = ({ authToken, API_BASE_URL }) => {
         }
         let careDueCount = 0;
         animals.forEach(a => {
-            careDueCount += (a.animalCareTasks || []).filter(t => isTaskDue(t.lastDoneDate, t.frequencyDays)).length;
-            careDueCount += SCHEDULE_FIELD_KEYS.filter(key => isTaskDue(a[key]?.lastDoneDate, a[key]?.frequencyDays)).length;
+            careDueCount += (a.animalCareTasks || []).filter(t => isTaskDue(t)).length;
+            careDueCount += SCHEDULE_FIELD_KEYS.filter(key => isTaskDue(a[key])).length;
         });
         // Standalone (not animal-linked) custom tasks store frequency+frequencyUnit, not frequencyDays.
-        careDueCount += generalCareTasks.filter(t => isTaskDue(t.lastDoneDate, cleaningTaskFreqDays(t))).length;
+        careDueCount += generalCareTasks.filter(t => isTaskDue(t)).length;
         if (careDueCount > 0) {
             const key = 'mgmt-care';
             if (!mgmtDismissed[key]) mgmtItems.push({ key, type: 'care', label: t('notifications.hub.care'), icon: '\uD83E\uDDF4', description: t('notifications.hub.careDesc', { count: careDueCount }) });
         }
         let maintDueCount = 0;
         enclosures.forEach(enc => {
-            maintDueCount += (enc.cleaningTasks || []).filter(t => isTaskDue(t.lastDoneDate, cleaningTaskFreqDays(t))).length;
+            maintDueCount += (enc.cleaningTasks || []).filter(t => isTaskDue(t)).length;
         });
         if (maintDueCount > 0) {
             const key = 'mgmt-maintenance';

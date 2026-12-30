@@ -677,8 +677,8 @@ export default {
     "Il ne s’agit pas d’un programme unique : chaque type (toilettage, brossage, bain, ongles/griffes/sabots, soins dentaires, exercice quotidien, cage, propreté, laisse, etc.) est suivi séparément pour chaque animal et n’apparaît qu’après avoir défini sa fréquence. « Terminé » l’enregistre comme fait aujourd’hui ; « Ignorer », visible en cas de retard, comme sauté.",
   "Custom Animal Care tasks":
     "Tâches de soins personnalisées",
-  "For anything without a dedicated schedule type - a weekly weigh-in, a monthly nail trim, whatever you define - Custom Animal Care tasks work the same way, with their own name, frequency, and Done/Skip actions.":
-    "Pour tout ce qui n’a pas de programme dédié, comme une pesée hebdomadaire ou une coupe de griffes mensuelle, les tâches personnalisées fonctionnent de la même façon, avec leur nom, leur fréquence et les actions Terminé et Ignorer.",
+  "For anything without a dedicated schedule type - a weekly weigh-in, a monthly nail trim, whatever you define - Custom Animal Care tasks work the same way, with their own name, frequency, and Done/Skip actions. Is a task due but not convenient now? Choose \"Postpone\" to move it to tomorrow, by 3 days or by a week. This also works for schedules and enclosure tasks.":
+    "Pour tout ce qui n’a pas de programme dédié, comme une pesée hebdomadaire ou une coupe de griffes mensuelle, les tâches personnalisées fonctionnent de la même façon, avec leur nom, leur fréquence et les actions Terminé et Ignorer. Une tâche est à faire mais le moment ne convient pas ? Choisissez « Reporter » pour la déplacer à demain, de 3 jours ou d’une semaine. Cela fonctionne aussi pour les programmes et les tâches d’enclos.",
   "Where schedules get set up":
     "Où créer les programmes",
   "This tab only tracks and marks progress - it doesn't create new schedules. Feeding, Grooming, and Special Care schedules are set up from the animal's own edit form on the Routine Care tab; Training schedules are set up on the Behavior tab.":
@@ -765,8 +765,8 @@ export default {
     "Le bouton « Activer les notifications push sur cet appareil » active de vraies alertes pour les messages, les demandes et les rappels quotidiens de soins, d’alimentation et de santé. Il faut un navigateur compatible ; sur iPhone/iPad, ajoutez d’abord CritterTrack à l’écran d’accueil. Une liste par catégorie permet ensuite d’affiner ce qui déclenche une notification.",
   "Email notifications":
     "Notifications par e-mail",
-  "Four mutually exclusive options control what gets emailed to you: None, Requests Only (breeder/transfer/breeding requests), Messages Only, or All.":
-    "Quatre options, une seule à la fois : Aucune, Demandes uniquement (éleveurs, transferts, reproduction), Messages uniquement ou Toutes.",
+  "Four mutually exclusive options control what gets emailed to you: None, Requests Only (breeder/transfer/breeding requests), Messages Only, or All. Below that you can turn on the overview by email: one email every day, or every Monday, with what there is to do. Every overview has a link to stop it.":
+    "Quatre options, une seule à la fois : Aucune, Demandes uniquement (éleveurs, transferts, reproduction), Messages uniquement ou Toutes. En dessous, vous pouvez activer le récapitulatif par e-mail : un e-mail par jour, ou chaque lundi, avec ce qu’il y a à faire. Chaque récapitulatif contient un lien pour l’arrêter.",
   "Settings: Info & Adoption":
     "Paramètres : Infos et adoption",
   "Optional long-form content shown on your public profile's own Info & Adoption tab.":
@@ -861,8 +861,8 @@ export default {
     "Envoyez un fichier .json ou .zip exporté auparavant et cliquez d’abord sur « Aperçu de l’import ». Vous voyez par section les nouvelles fiches et celles en conflit ; rien n’est enregistré avant votre confirmation.",
   "Importing from other pedigree software":
     "Importer depuis d’autres logiciels de pedigree",
-  "Dedicated importers exist for ZooEasy, Kintraks, and SimpleBreed (via profile URL), each with their own dry-run preview and duplicate-conflict resolution step before anything is actually imported.":
-    "Des importations dédiées existent pour ZooEasy, Kintraks et SimpleBreed (par l’URL du profil), chacune avec son aperçu et une étape de résolution des doublons avant tout import.",
+  "Dedicated importers exist for ZooEasy, Kintraks, and SimpleBreed (via profile URL), each with their own dry-run preview and duplicate-conflict resolution step before anything is actually imported. Do you have another list, for example from Excel? Use \"Import from another file\": you choose what each column means, check the animals and only then import them. Your choices are remembered on this device.":
+    "Des importations dédiées existent pour ZooEasy, Kintraks et SimpleBreed (par l’URL du profil), chacune avec son aperçu et une étape de résolution des doublons avant tout import. Vous avez une autre liste, par exemple dans Excel ? Utilisez « Importer depuis un autre fichier » : vous choisissez ce que signifie chaque colonne, vérifiez les animaux et les importez ensuite. Vos choix sont mémorisés sur cet appareil.",
   "Settings: Account":
     "Paramètres : Compte",
   "Login credentials and the account deletion danger zone.":

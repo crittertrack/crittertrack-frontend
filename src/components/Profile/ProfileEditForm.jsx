@@ -21,6 +21,7 @@ import { API_BASE_URL } from '../../utils/apiConfig';
 import { getCountryName, US_STATES, getStateName } from '../../utils/locationUtils';
 import { downloadBlob } from '../../utils/nativeDownload';
 import MedicationReminderSettings from './MedicationReminderSettings';
+import TableImport from './TableImport';
 
 // Lesson ids for the Settings page-header info button, keyed by tab id. The visible hint text lives in the
 // profile.edit.tabInfo.<tabId> keys and is rendered inside the component, so it follows the language.
@@ -201,6 +202,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     const [showBio, setShowBio] = useState(userProfile.showBio ?? true);
     const [showStatsTab, setShowStatsTab] = useState(userProfile.showStatsTab ?? true);
     const [allowMessages, setAllowMessages] = useState(userProfile.allowMessages === undefined ? true : !!userProfile.allowMessages);
+    const [emailDigest, setEmailDigest] = useState(userProfile.emailDigest || 'none');
     const [showReadReceipts, setShowReadReceipts] = useState(userProfile.showReadReceipts !== false);
     const [emailNotificationPreference, setEmailNotificationPreference] = useState(userProfile.emailNotificationPreference || 'none');
     const [isNativePlatform] = useState(() => Capacitor.isNativePlatform());
@@ -539,6 +541,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             allowMessages: allowMessages,
             showReadReceipts: showReadReceipts,
             emailNotificationPreference: emailNotificationPreference,
+            emailDigest,
             country: country || null,
             state: country === 'US' ? (usState || null) : null,
         };
@@ -1155,6 +1158,15 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                 />
                                 <span><Trans i18nKey="profile.edit.rich222" components={{ b: <strong /> }} /></span>
                             </label>
+                        </div>
+
+                        <div className="pt-2">
+                            <label htmlFor="email-digest" className="block text-sm font-medium text-gray-800 dark:text-dark-text">{t('emailDigest.label')}</label>
+                            <p className="text-sm text-gray-600 dark:text-dark-text-secondary mb-2">{t('emailDigest.explanation')}</p>
+                            <select id="email-digest" value={emailDigest} onChange={(e) => setEmailDigest(e.target.value)} disabled={profileLoading}
+                                className="p-2 text-sm border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-card-bg text-gray-800 dark:text-dark-text">
+                                {['none', 'daily', 'weekly'].map((choice) => <option key={choice} value={choice}>{t(`emailDigest.${choice}`)}</option>)}
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -1848,6 +1860,8 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                         </div>
                     )}
                 </div>
+
+                <TableImport speciesList={zeSpeciesList} showModalMessage={showModalMessage} />
 
                 {/* -- Third-party import disclaimer ---------------------------- */}
                 <div className="border-t dark:border-dark-border pt-5">

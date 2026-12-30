@@ -2,6 +2,8 @@
 import { serverMessage } from '../../utils/serverMessage';
 import { animalPatchFor, litterPatchFor } from '../../utils/reproStatusUpdate';
 import { getDateLocale } from '../../utils/dateLocale';
+import { isTaskDue, taskNextDueDate } from '../../utils/taskDue';
+import SnoozeTaskControl from '../shared/SnoozeTaskControl';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
@@ -1982,13 +1984,6 @@ useEffect(() => {
         return Math.floor((today - d) / 86400000);
     };
 
-    const isDue = (lastDate, freqDays) => {
-        if (!freqDays) return false;
-        if (!lastDate) return true;
-        const ds = daysSince(lastDate);
-        return ds !== null && ds >= Number(freqDays);
-    };
-
     // Feeding uses an hours-based interval (supports multiple feedings/day, e.g. 12h = 2x/day),
     // so it needs real elapsed-hours precision rather than the midnight-truncated daysSince() above.
     const hoursSince = (dateStr) => {
@@ -2076,17 +2071,17 @@ useEffect(() => {
                 const reasons = [];
                 if (isFeedingDue(a.lastFedDate, a.feedingIntervalHours)) reasons.push(t('feedingCare.feedingDue'));
                 (a.animalCareTasks || []).forEach(task => {
-                    if (isDue(task.lastDoneDate, task.frequencyDays)) {
+                    if (isTaskDue(task)) {
                         reasons.push(t('feedingCare.taskDue', { task: task.taskName }));
                     }
                 });
                 GROOMING_SCHEDULE_DEFS.forEach(def => {
-                    if (a[def.key]?.frequencyDays && isDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) {
+                    if (isTaskDue(a[def.key])) {
                         reasons.push(t('feedingCare.taskDue', { task: getScheduleDisplayLabel(def) }));
                     }
                 });
                 TRAINING_SCHEDULE_DEFS.forEach(def => {
-                    if (a[def.key]?.frequencyDays && isDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) {
+                    if (isTaskDue(a[def.key])) {
                         reasons.push(t('feedingCare.taskDue', { task: getScheduleDisplayLabel(def) }));
                     }
                 });
@@ -2105,60 +2100,12 @@ useEffect(() => {
     const healthEnclosureIds = new Set(healthEnclosures.map(e => e._id));
     const inHealthEnclosure = useCallback(a => a.enclosureId && healthEnclosureIds.has(a.enclosureId), [healthEnclosureIds]);
 
-    const isTaskDue = useCallback((task) => {
-        const freq = task.frequencyDays || task.frequency;
-        if (!freq) return false;
-        if (!task.lastDoneDate) return true;
-
-        const lastDone = parseLocalDate(task.lastDoneDate);
-        const nextDue = new Date(lastDone);
-        
-        let frequencyInDays = task.frequencyDays;
-        if (!frequencyInDays && task.frequency) {
-            if (task.frequencyUnit === 'weeks') {
-                frequencyInDays = task.frequency * 7;
-            } else if (task.frequencyUnit === 'months') {
-                frequencyInDays = task.frequency * 30;
-            } else { // Assumes 'days'
-                frequencyInDays = task.frequency;
-            }
-        }
-
-        if (!frequencyInDays) return false;
-
-        nextDue.setDate(nextDue.getDate() + Number(frequencyInDays));
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        nextDue.setHours(0, 0, 0, 0);
-
-        return nextDue <= today;
-    }, []);
-
-    // Next due date for a task, for display purposes (e.g. the Custom Tasks "Next Due" column).
-    // Returns null if the task has no frequency set (one-off/no schedule).
-    const getTaskNextDueDate = useCallback((task) => {
-        let frequencyInDays = task.frequencyDays;
-        if (!frequencyInDays && task.frequency) {
-            if (task.frequencyUnit === 'weeks') frequencyInDays = task.frequency * 7;
-            else if (task.frequencyUnit === 'months') frequencyInDays = task.frequency * 30;
-            else if (task.frequencyUnit === 'years') frequencyInDays = task.frequency * 365;
-            else frequencyInDays = task.frequency; // 'days'
-        }
-        if (!frequencyInDays) return null;
-
-        const base = task.lastDoneDate ? parseLocalDate(task.lastDoneDate) : new Date();
-        const nextDue = new Date(base);
-        nextDue.setDate(nextDue.getDate() + Number(frequencyInDays));
-        return nextDue;
-    }, []);
-
     const enclosureMaintenanceDueCount = useMemo(() => {
         return enclosures.reduce((count, enc) => {
             const hasDueTask = (enc.cleaningTasks || []).some(isTaskDue);
             return count + (hasDueTask ? 1 : 0);
         }, 0);
-    }, [enclosures, isTaskDue]);
+    }, [enclosures]);
 
     const enclosuresNeedingAttention = useMemo(() => {
         return enclosures
@@ -2167,7 +2114,7 @@ useEffect(() => {
                 dueTasks: (enc.cleaningTasks || []).filter(isTaskDue)
             }))
             .filter(enc => enc.dueTasks.length > 0);
-    }, [enclosures, isTaskDue]);
+    }, [enclosures]);
 
     const totalDueEnclosureTasks = useMemo(() => {
         return enclosuresNeedingAttention.reduce((sum, enc) => sum + enc.dueTasks.length, 0);
@@ -2193,13 +2140,13 @@ useEffect(() => {
     const enclosureCleaningFlat = useMemo(() => {
         return enclosures.flatMap(enc => (enc.cleaningTasks || []).map(task => ({ enclosure: enc, task })));
     }, [enclosures]);
-    const enclosureCleaningDue = useMemo(() => enclosureCleaningFlat.filter(e => isTaskDue(e.task)), [enclosureCleaningFlat, isTaskDue]);
-    const enclosureCleaningOk = useMemo(() => enclosureCleaningFlat.filter(e => !isTaskDue(e.task)), [enclosureCleaningFlat, isTaskDue]);
+    const enclosureCleaningDue = useMemo(() => enclosureCleaningFlat.filter(e => isTaskDue(e.task)), [enclosureCleaningFlat]);
+    const enclosureCleaningOk = useMemo(() => enclosureCleaningFlat.filter(e => !isTaskDue(e.task)), [enclosureCleaningFlat]);
 
     // Standalone (not animal/enclosure-linked) custom tasks for the Feeding & Care management tab.
     const generalCareTasksList = generalTasksState?.generalCareTasks || [];
-    const generalTaskDue = useMemo(() => generalCareTasksList.filter(t => isTaskDue(t)), [generalCareTasksList, isTaskDue]);
-    const generalTaskOk = useMemo(() => generalCareTasksList.filter(t => !isTaskDue(t)), [generalCareTasksList, isTaskDue]);
+    const generalTaskDue = useMemo(() => generalCareTasksList.filter(t => isTaskDue(t)), [generalCareTasksList]);
+    const generalTaskOk = useMemo(() => generalCareTasksList.filter(t => !isTaskDue(t)), [generalCareTasksList]);
 
     // The original 'allAnimals' variable (used for the main list and management views) remains unchanged.
     // Must exclude view-only animals (e.g. transferred away, kept only for pedigree/history access)
@@ -2366,19 +2313,19 @@ useEffect(() => {
     const groomingScheduleEntries = allAnimals.flatMap(a =>
         GROOMING_SCHEDULE_DEFS.filter(def => a[def.key]?.frequencyDays).map(def => ({ animal: a, ...def }))
     );
-    const groomingScheduleDue = groomingScheduleEntries.filter(entry => isDue(entry.animal[entry.key]?.lastDoneDate, entry.animal[entry.key]?.frequencyDays));
-    const groomingScheduleOk = groomingScheduleEntries.filter(entry => !isDue(entry.animal[entry.key]?.lastDoneDate, entry.animal[entry.key]?.frequencyDays));
+    const groomingScheduleDue = groomingScheduleEntries.filter(entry => isTaskDue(entry.animal[entry.key]));
+    const groomingScheduleOk = groomingScheduleEntries.filter(entry => !isTaskDue(entry.animal[entry.key]));
     const trainingScheduleEntries = allAnimals.flatMap(a =>
         TRAINING_SCHEDULE_DEFS.filter(def => a[def.key]?.frequencyDays).map(def => ({ animal: a, ...def }))
     );
-    const trainingScheduleDue = trainingScheduleEntries.filter(entry => isDue(entry.animal[entry.key]?.lastDoneDate, entry.animal[entry.key]?.frequencyDays));
-    const trainingScheduleOk = trainingScheduleEntries.filter(entry => !isDue(entry.animal[entry.key]?.lastDoneDate, entry.animal[entry.key]?.frequencyDays));
+    const trainingScheduleDue = trainingScheduleEntries.filter(entry => isTaskDue(entry.animal[entry.key]));
+    const trainingScheduleOk = trainingScheduleEntries.filter(entry => !isTaskDue(entry.animal[entry.key]));
     // Flatten Custom Animal Care tasks to one entry per task per animal, matching the Grooming/Training bar layout.
     const animalCareTaskEntries = animalsWithAnimalTasks.flatMap(a =>
         (a.animalCareTasks || []).map((task, taskIdx) => ({ animal: a, task, taskIdx }))
     );
-    const animalCareTaskDue = animalCareTaskEntries.filter(entry => isDue(entry.task.lastDoneDate, entry.task.frequencyDays));
-    const animalCareTaskOk = animalCareTaskEntries.filter(entry => !isDue(entry.task.lastDoneDate, entry.task.frequencyDays));
+    const animalCareTaskDue = animalCareTaskEntries.filter(entry => isTaskDue(entry.task));
+    const animalCareTaskOk = animalCareTaskEntries.filter(entry => !isTaskDue(entry.task));
     const scheduledCareDueCount = animalCareTaskDue.length;
     // Unique-animal totals for the Feeding & Care StatCards (entries assigned, not due counts Needs Attention covers due).
     const feedingAssignedCount = feedDue.length + feedOk.length;
@@ -2390,7 +2337,7 @@ useEffect(() => {
         ...groomingScheduleDue.map(entry => ({ animal: entry.animal, reason: t('feedingCare.taskDue', { task: getScheduleDisplayLabel(entry) }) })),
         ...trainingScheduleDue.map(entry => ({ animal: entry.animal, reason: t('feedingCare.taskDue', { task: getScheduleDisplayLabel(entry) }) })),
         ...animalsWithAnimalTasks.flatMap(a => (a.animalCareTasks || [])
-            .filter(task => isDue(task.lastDoneDate, task.frequencyDays))
+            .filter(task => isTaskDue(task))
             .map(task => ({ animal: a, reason: t('feedingCare.taskDue', { task: task.taskName }) }))
         ),
         // Standalone (not animal-linked) custom tasks no `animal`, keyed/clicked by task id instead.
@@ -4213,9 +4160,9 @@ useEffect(() => {
 
     // Generic bar row for a single dedicated schedule task (Grooming/Special Care/Training).
     // Each row represents ONE schedule field on ONE animal tasks are never merged/shared.
-    const ScheduleAnimalBar = ({ animal, label, fieldName, onViewAnimal, onEditAnimal, handleMarkScheduleDone, handleSkipScheduleTask, handleDeleteScheduleTask }) => {
+    const ScheduleAnimalBar = ({ animal, label, fieldName, onViewAnimal, onEditAnimal, handleMarkScheduleDone, handleSkipScheduleTask, handleDeleteScheduleTask, handleSnoozeSchedule }) => {
         const sched = animal[fieldName] || {};
-        const due = isDue(sched.lastDoneDate, sched.frequencyDays);
+        const due = isTaskDue(sched);
         return (
             <div className="grid grid-cols-1 sm:grid-cols-[repeat(6,minmax(0,1fr))_7.5rem_15rem] items-center gap-2 sm:gap-4 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border-b border-gray-100 dark:border-dark-text-muted sm:border sm:border-b sm:border-transparent sm:hover:border-gray-200 dark:sm:hover:border-dark-border">
                 <div className="sm:col-span-2 flex items-center gap-3 cursor-pointer" onClick={() => onViewAnimal(animal)}>
@@ -4239,6 +4186,7 @@ useEffect(() => {
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => handleMarkScheduleDone(e, animal, fieldName)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={12} /> {t('animalList.done')}</button>
                     {due && <button onClick={(e) => handleSkipScheduleTask(e, animal, fieldName)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> {t('feedingCare.skip')}</button>}
+                    <SnoozeTaskControl task={{ ...sched, taskName: label }} onSnooze={until => handleSnoozeSchedule(animal, fieldName, until)} />
                     {taskUndoStack[`sched_${animal.id_public}_${fieldName}`] && <button onClick={(e) => handleRevertTask(e, `sched_${animal.id_public}_${fieldName}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
                     <button onClick={(e) => handleDeleteScheduleTask(e, animal, fieldName, label)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteSchedule')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
@@ -4249,8 +4197,8 @@ useEffect(() => {
 
     // Bar row for a single custom animal care task (one row per task per animal), matching the
     // Grooming/Special Care/Training bar layout.
-    const AnimalCareTaskBar = ({ animal, taskIdx, task, onViewAnimal, onEditAnimal, handleMarkAnimalCareTaskDone, handleSkipAnimalCareTask, handleDeleteAnimalCareTask }) => {
-        const due = isDue(task.lastDoneDate, task.frequencyDays);
+    const AnimalCareTaskBar = ({ animal, taskIdx, task, onViewAnimal, onEditAnimal, handleMarkAnimalCareTaskDone, handleSkipAnimalCareTask, handleDeleteAnimalCareTask, handleSnoozeAnimalCareTask }) => {
+        const due = isTaskDue(task);
         return (
             <div className="grid grid-cols-1 sm:grid-cols-[repeat(6,minmax(0,1fr))_7.5rem_15rem] items-center gap-2 sm:gap-4 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border-b border-gray-100 dark:border-dark-text-muted sm:border sm:border-b sm:border-transparent sm:hover:border-gray-200 dark:sm:hover:border-dark-border">
                 <div className="sm:col-span-2 flex items-center gap-3 cursor-pointer" onClick={() => onViewAnimal(animal)}>
@@ -4261,7 +4209,7 @@ useEffect(() => {
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : t('animalList.notAvailable')}</div>
+                <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.lastDone')}: </span>{task.lastDoneDate ? formatDateShort(task.lastDoneDate) : <span className="text-orange-500 dark:text-orange-400">{t('feedingCare.never')}</span>}</div>
 
                 <div className="text-xs text-gray-600 dark:text-dark-text-secondary"><span className="sm:hidden font-semibold">{t('feedingCare.frequency')}: </span>{task.frequencyDays ? getCareFrequencyLabel(task.frequencyDays) : t('animalList.notAvailable')}</div>
 
@@ -4274,6 +4222,7 @@ useEffect(() => {
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => handleMarkAnimalCareTaskDone(e, animal, taskIdx)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={12} /> {t('animalList.done')}</button>
                     {due && <button onClick={(e) => handleSkipAnimalCareTask(e, animal, taskIdx)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={12} /> {t('feedingCare.skip')}</button>}
+                    <SnoozeTaskControl task={task} onSnooze={until => handleSnoozeAnimalCareTask(animal, taskIdx, until)} />
                     {taskUndoStack[`care_${animal.id_public}_${taskIdx}`] && <button onClick={(e) => handleRevertTask(e, `care_${animal.id_public}_${taskIdx}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
                     <button onClick={(e) => handleDeleteAnimalCareTask(e, animal, taskIdx)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteTask')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEditAnimal(animal); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
@@ -4284,7 +4233,7 @@ useEffect(() => {
 
     // Enclosure task row for the Feeding & Care tab separate UI surface from the
     // enclosure cards/detail modal, but reads/writes the exact same Enclosure.cleaningTasks data.
-    const EnclosureCleaningTaskBar = ({ enclosure, task, onViewEnclosure, handleMarkEnclosureCleaningTaskDone, handleDeleteEnclosureCleaningTask }) => {
+    const EnclosureCleaningTaskBar = ({ enclosure, task, onViewEnclosure, handleMarkEnclosureCleaningTaskDone, handleDeleteEnclosureCleaningTask, handleSnoozeEnclosureTask }) => {
         const due = isTaskDue(task);
         const freqLabel = task.frequencyDays
             ? getCareFrequencyLabel(task.frequencyDays)
@@ -4328,6 +4277,7 @@ useEffect(() => {
 
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => handleMarkEnclosureCleaningTaskDone(e, enclosure, task._id)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={12} /> {t('animalList.done')}</button>
+                    <SnoozeTaskControl task={task} onSnooze={until => handleSnoozeEnclosureTask(enclosure, task._id, until)} />
                     {taskUndoStack[`enc_${enclosure._id}_${task._id}`] && <button onClick={(e) => handleRevertTask(e, `enc_${enclosure._id}_${task._id}`)} className="flex items-center gap-1 whitespace-nowrap text-xs px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50" title={t('feedingCare.undoLastAction')}><Undo2 size={12} /> {t('feedingCare.revert')}</button>}
                     <button onClick={(e) => handleDeleteEnclosureCleaningTask(e, enclosure, task._id)} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteTask')}><Trash2 size={14} /></button>
                 </div>
@@ -4338,10 +4288,10 @@ useEffect(() => {
     // Standalone (not animal/enclosure-linked) custom task row for the Feeding & Care tab
     // e.g. "Feed the mouse colony". Optional assignedAnimals is display-only context, not a
     // per-animal schedule (the task itself has exactly one due date/one reminder).
-    const GeneralTaskBar = ({ task, onEdit, onMarkDone, onSkip, onDelete }) => {
+    const GeneralTaskBar = ({ task, onEdit, onMarkDone, onSkip, onSnooze, onDelete }) => {
         const due = isTaskDue(task);
         const freqLabel = task.frequency ? getCareFrequencyLabel(task.frequency, task.frequencyUnit || 'days') : t('animalList.notAvailable');
-        const nextDueDate = getTaskNextDueDate(task);
+        const nextDueDate = taskNextDueDate(task);
         const assignedNames = (task.assignedAnimals || []).map(id => allAnimalsRaw.find(a => a.id_public === id)?.name || id);
         return (
             <div className="grid grid-cols-1 sm:grid-cols-[repeat(7,minmax(0,1fr))_7.5rem_15rem] items-center gap-2 sm:gap-4 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border-b border-gray-100 dark:border-dark-text-muted sm:border sm:border-b sm:border-transparent sm:hover:border-gray-200 dark:sm:hover:border-dark-border">
@@ -4372,6 +4322,7 @@ useEffect(() => {
                 <div className="sm:text-right flex items-center gap-1 justify-end flex-wrap">
                     <button onClick={(e) => { e.stopPropagation(); onMarkDone(task); }} title={t('feedingCare.markDone')} aria-label={t('feedingCare.markDone')} className="p-1.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"><Check size={14} /></button>
                     {due && <button onClick={(e) => { e.stopPropagation(); onSkip(task); }} title={t('feedingCare.skip')} aria-label={t('feedingCare.skip')} className="p-1.5 rounded-full bg-gray-100 dark:bg-dark-card-bg text-gray-500 dark:text-dark-text-muted hover:bg-gray-200 dark:hover:bg-dark-border border border-gray-200 dark:border-dark-text-muted"><SkipForward size={14} /></button>}
+                    <SnoozeTaskControl task={task} onSnooze={until => onSnooze(task, until)} />
                     <button onClick={(e) => { e.stopPropagation(); onDelete(task); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-red-500 rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover" title={t('feedingCare.deleteTask')} aria-label={t('feedingCare.deleteTask')}><Trash2 size={14} /></button>
                     <button onClick={(e) => { e.stopPropagation(); onEdit(task); }} className="p-1.5 text-gray-400 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text rounded-full hover:bg-gray-200 dark:hover:bg-dark-surface-hover"><Edit size={14} /></button>
                 </div>
@@ -4556,7 +4507,7 @@ useEffect(() => {
             e.stopPropagation();
             const prevTasks = enclosure.cleaningTasks || [];
             const prevTask = prevTasks.find(t => t._id === taskId);
-            const updated = prevTasks.map(t => t._id === taskId ? { ...t, lastDoneDate: new Date().toISOString() } : t);
+            const updated = prevTasks.map(t => t._id === taskId ? { ...t, lastDoneDate: new Date().toISOString(), snoozedUntil: null } : t);
             setEnclosures(prev => prev.map(enc => enc._id === enclosure._id ? { ...enc, cleaningTasks: updated } : enc));
             // The /complete route marks the task done, lowers stock for the task's assigned supplies
             // (with unit conversion), records the Usage-budget entries and logs the history entry.
@@ -4609,7 +4560,7 @@ useEffect(() => {
             const fieldName = 'animalCareTasks';
             const prevList = animal[fieldName] || [];
             const updated = [...prevList];
-            updated[taskIdx] = { ...updated[taskIdx], lastDoneDate: new Date().toISOString() };
+            updated[taskIdx] = { ...updated[taskIdx], lastDoneDate: new Date().toISOString(), lastSkipped: false, snoozedUntil: null };
             // Optimistic update
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: updated } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: updated } }));
@@ -4631,7 +4582,7 @@ useEffect(() => {
             const prevList = animal[fieldName] || [];
             const updated = [...prevList];
             const taskName = updated[taskIdx]?.taskName || t('feedingCare.careTask');
-            updated[taskIdx] = { ...updated[taskIdx], lastDoneDate: new Date().toISOString(), lastSkipped: true };
+            updated[taskIdx] = { ...updated[taskIdx], lastDoneDate: new Date().toISOString(), lastSkipped: true, snoozedUntil: null };
             // Optimistic update
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: updated } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: updated } }));
@@ -4676,7 +4627,7 @@ useEffect(() => {
         const handleMarkScheduleDone = (e, animal, fieldName) => {
             e.stopPropagation();
             const prevValue = animal[fieldName] || {};
-            const updated = { ...prevValue, lastDoneDate: new Date().toISOString() };
+            const updated = { ...prevValue, lastDoneDate: new Date().toISOString(), lastSkipped: false, snoozedUntil: null };
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: updated } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: updated } }));
             apiClient.put(`/animals/${animal.id_public}`, { [fieldName]: updated })
@@ -4692,7 +4643,7 @@ useEffect(() => {
         const handleSkipScheduleTask = (e, animal, fieldName) => {
             e.stopPropagation();
             const prevValue = animal[fieldName] || {};
-            const updated = { ...prevValue, lastDoneDate: new Date().toISOString(), lastSkipped: true };
+            const updated = { ...prevValue, lastDoneDate: new Date().toISOString(), lastSkipped: true, snoozedUntil: null };
             setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: updated } : a));
             window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: updated } }));
             apiClient.put(`/animals/${animal.id_public}`, { [fieldName]: updated })
@@ -4723,6 +4674,23 @@ useEffect(() => {
                 await apiClient.put(`/animals/${animal.id_public}`, { [fieldName]: prevValue })
                     .catch(err => { console.error('Revert delete schedule task failed:', err); fetchAllAnimals(); });
             } }));
+        };
+
+        // Postpones a task of an animal (fieldName + value are the changed field) or of an enclosure.
+        const saveAnimalField = (animal, fieldName, value) => {
+            setAllAnimalsRaw(prev => prev.map(a => a.id_public === animal.id_public ? { ...a, [fieldName]: value } : a));
+            window.dispatchEvent(new CustomEvent('animal-updated', { detail: { id_public: animal.id_public, [fieldName]: value } }));
+            apiClient.put(`/animals/${animal.id_public}`, { [fieldName]: value })
+                .catch(err => { console.error('Postponing task failed:', err); fetchAllAnimals(); });
+        };
+        const handleSnoozeSchedule = (animal, fieldName, snoozedUntil) => saveAnimalField(animal, fieldName, { ...animal[fieldName], snoozedUntil });
+        const handleSnoozeAnimalCareTask = (animal, taskIdx, snoozedUntil) => saveAnimalField(animal, 'animalCareTasks',
+            (animal.animalCareTasks || []).map((task, i) => i === taskIdx ? { ...task, snoozedUntil } : task));
+        const handleSnoozeEnclosureTask = (enclosure, taskId, snoozedUntil) => {
+            const cleaningTasks = (enclosure.cleaningTasks || []).map(task => task._id === taskId ? { ...task, snoozedUntil } : task);
+            setEnclosures(prev => prev.map(enc => enc._id === enclosure._id ? { ...enc, cleaningTasks } : enc));
+            apiClient.patch(`/enclosures/${enclosure._id}`, { cleaningTasks })
+                .catch(err => { console.error('Postponing enclosure task failed:', err); fetchEnclosures(); });
         };
 
         const handleUnquarantine = (e, animal) => {
@@ -4997,6 +4965,7 @@ useEffect(() => {
                                             onEdit={t => { setEditingGeneralTask(t); setShowGeneralTaskModal(true); }}
                                             onMarkDone={t => generalTasksState?.markGeneralTaskDone(t.id)}
                                             onSkip={t => generalTasksState?.skipGeneralTask(t.id)}
+                                            onSnooze={(t, snoozedUntil) => generalTasksState?.updateGeneralTask(t.id, { snoozedUntil })}
                                             onDelete={taskToDelete => { if (window.confirm(t('feedingCare.deleteCustomTaskConfirm', { name: taskToDelete.taskName }))) generalTasksState?.deleteGeneralTask(taskToDelete.id); }} />,
                                     },
                                     {
@@ -5009,25 +4978,25 @@ useEffect(() => {
                                         key: 'grooming', title: t('feedingCare.groomingSpecialCare'), icon: <Scissors size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
                                         list: [...groomingScheduleDue, ...groomingScheduleOk], dueCount: groomingScheduleDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')],
                                         emptyText: t('feedingCare.noRoutineCareSchedules'),
-                                        renderRow: entry => <ScheduleAnimalBar key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={getScheduleDisplayLabel(entry)} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
+                                        renderRow: entry => <ScheduleAnimalBar handleSnoozeSchedule={handleSnoozeSchedule} key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={getScheduleDisplayLabel(entry)} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
                                     },
                                     {
                                         key: 'training', title: t('feedingCare.training'), icon: <Dumbbell size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
                                         list: [...trainingScheduleDue, ...trainingScheduleOk], dueCount: trainingScheduleDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')],
                                         emptyText: t('feedingCare.noBehaviorSchedules'),
-                                        renderRow: entry => <ScheduleAnimalBar key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={getScheduleDisplayLabel(entry)} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
+                                        renderRow: entry => <ScheduleAnimalBar handleSnoozeSchedule={handleSnoozeSchedule} key={`${entry.animal.id_public}_${entry.key}`} animal={entry.animal} label={getScheduleDisplayLabel(entry)} fieldName={entry.key} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkScheduleDone={handleMarkScheduleDone} handleSkipScheduleTask={handleSkipScheduleTask} handleDeleteScheduleTask={handleDeleteScheduleTask} />,
                                     },
                                     {
                                         key: 'animalcare', title: t('feedingCare.customAnimalCare'), icon: <ClipboardList size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
                                         list: [...animalCareTaskDue, ...animalCareTaskOk], dueCount: animalCareTaskDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')],
                                         emptyText: t('feedingCare.noAnimalCareTasks'),
-                                        renderRow: entry => <AnimalCareTaskBar key={`${entry.animal.id_public}_${entry.taskIdx}`} animal={entry.animal} taskIdx={entry.taskIdx} task={entry.task} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkAnimalCareTaskDone={handleMarkAnimalCareTaskDone} handleSkipAnimalCareTask={handleSkipAnimalCareTask} handleDeleteAnimalCareTask={handleDeleteAnimalCareTask} />,
+                                        renderRow: entry => <AnimalCareTaskBar handleSnoozeAnimalCareTask={handleSnoozeAnimalCareTask} key={`${entry.animal.id_public}_${entry.taskIdx}`} animal={entry.animal} taskIdx={entry.taskIdx} task={entry.task} onViewAnimal={onViewAnimal} onEditAnimal={onEditAnimal} handleMarkAnimalCareTaskDone={handleMarkAnimalCareTaskDone} handleSkipAnimalCareTask={handleSkipAnimalCareTask} handleDeleteAnimalCareTask={handleDeleteAnimalCareTask} />,
                                     },
                                     {
                                         key: 'enclosurecleaning', title: t('feedingCare.enclosureTasks'), icon: <Wrench size={16} className="text-teal-700 dark:text-teal-300" />, headerClass: 'bg-teal-50 dark:bg-teal-900/20 border-b border-teal-100 dark:border-teal-900/40',
                                         list: [...enclosureCleaningDue, ...enclosureCleaningOk], dueCount: enclosureCleaningDue.length, colLabels: [t('feedingCare.lastDone'), t('feedingCare.task')], entityLabel: t('feedingCare.enclosure'),
                                         emptyText: t('feedingCare.noEnclosureTasks'),
-                                        renderRow: entry => <EnclosureCleaningTaskBar key={`${entry.enclosure._id}_${entry.task._id}`} enclosure={entry.enclosure} task={entry.task} onViewEnclosure={handleOpenDetail} handleMarkEnclosureCleaningTaskDone={handleMarkEnclosureCleaningTaskDone} handleDeleteEnclosureCleaningTask={handleDeleteEnclosureCleaningTask} />,
+                                        renderRow: entry => <EnclosureCleaningTaskBar handleSnoozeEnclosureTask={handleSnoozeEnclosureTask} key={`${entry.enclosure._id}_${entry.task._id}`} enclosure={entry.enclosure} task={entry.task} onViewEnclosure={handleOpenDetail} handleMarkEnclosureCleaningTaskDone={handleMarkEnclosureCleaningTaskDone} handleDeleteEnclosureCleaningTask={handleDeleteEnclosureCleaningTask} />,
                                     },
                                 ];
 

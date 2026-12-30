@@ -9,7 +9,9 @@ import {
     Lightbulb, RefreshCw, Star, Info, Activity, Plus
 } from 'lucide-react';
 import AnimalImage from './shared/AnimalImage';
-import { formatDate, parseLocalDate } from '../utils/dateFormatter';
+import SnoozeTaskControl from './shared/SnoozeTaskControl';
+import { daysUntilTaskDue } from '../utils/taskDue';
+import { formatDate } from '../utils/dateFormatter';
 import { formatAnimalDisplayName } from '../utils/animalDisplayName';
 import { getEnclosurePurposeLabel, normalizeEnclosurePurpose } from '../utils/enclosurePurpose';
 import { enclosureChangeLabel } from '../utils/changeLogLabel';
@@ -263,23 +265,8 @@ const EnclosureDetailModal = ({
         const tasks = enclosure.cleaningTasks || [];
         if (tasks.length === 0) return [];
 
-        const getDaysUntilDue = (task) => {
-            if (!task.frequencyDays && !task.frequency) return Infinity; // No schedule, sort last
-            if (!task.lastDoneDate) return -Infinity; // Never done, due now, sort first
-
-            const lastDone = parseLocalDate(task.lastDoneDate);
-            const nextDue = new Date(lastDone);
-            const frequencyInDays = task.frequencyDays || (task.frequencyUnit === 'weeks' ? task.frequency * 7 : task.frequencyUnit === 'months' ? task.frequency * 30 : task.frequency);
-            nextDue.setDate(nextDue.getDate() + frequencyInDays);
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            nextDue.setHours(0, 0, 0, 0);
-
-            return (nextDue - today) / (1000 * 60 * 60 * 24);
-        };
-
-        return [...tasks].sort((a, b) => getDaysUntilDue(a) - getDaysUntilDue(b));
+        const order = (task) => daysUntilTaskDue(task) ?? Infinity; // no schedule: last
+        return [...tasks].sort((a, b) => (order(a) === order(b) ? 0 : order(a) - order(b)));
     }, [enclosure.cleaningTasks]);
 
     const combinedHistory = useMemo(() => {
@@ -412,34 +399,33 @@ const EnclosureDetailModal = ({
         }
     };
 
-    // Get task status - assumes frequency is in days for now
     const getTaskStatus = (task) => {
-        if (!task.frequencyDays && !task.frequency) return { color: 'text-gray-400', label: t('enclosures.detail.noSchedule'), overdue: false };
-        if (!task.lastDoneDate) return { color: 'text-red-600', label: t('enclosures.detail.dueNow'), overdue: true };
+        const days = daysUntilTaskDue(task);
+        if (days === null) return { color: 'text-gray-400', label: t('enclosures.detail.noSchedule'), overdue: false };
+        if (days < 0) return { color: 'text-red-600', label: t('enclosures.detail.daysOverdue', { count: -days }), overdue: true };
+        if (days === 0) return { color: 'text-red-600', label: t('enclosures.detail.dueNow'), overdue: true };
+        return { color: 'text-green-600', label: t('enclosures.detail.daysRemaining', { count: days }), overdue: false };
+    };
 
-        const lastDone = parseLocalDate(task.lastDoneDate);
-        const nextDue = new Date(lastDone);
-        const frequencyInDays = task.frequencyDays || (task.frequencyUnit === 'weeks' ? task.frequency * 7 : task.frequencyUnit === 'months' ? task.frequency * 30 : task.frequency);
-        nextDue.setDate(nextDue.getDate() + frequencyInDays);
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        nextDue.setHours(0, 0, 0, 0);
-
-        if (nextDue < today) {
-            const daysOver = Math.floor((today - nextDue) / (1000 * 60 * 60 * 24));
-            return { color: 'text-red-600', label: t('enclosures.detail.daysOverdue', { count: daysOver }), overdue: true };
+    const handleSnoozeTask = async (task, snoozedUntil) => {
+        setUpdatingTask(task._id);
+        try {
+            await apiClient.patch(`/enclosures/${enclosure._id}`, {
+                cleaningTasks: enclosure.cleaningTasks.map(item => item._id === task._id ? { ...item, snoozedUntil } : item),
+            });
+            onRefresh?.();
+        } catch (err) {
+            console.error('Failed to postpone task:', err);
+            showModalMessage?.(t('enclosures.detail.error'), err.response?.data?.message || t('enclosures.detail.taskUpdateFailed'));
+        } finally {
+            setUpdatingTask(null);
         }
-        const daysLeft = Math.ceil((nextDue - today) / (1000 * 60 * 60 * 24));
-        return { color: 'text-green-600', label: t('enclosures.detail.daysRemaining', { count: daysLeft }), overdue: false };
     };
 
     const formatTaskFrequency = (task) => {
-        const unit = ['days', 'weeks', 'months'].includes(task.frequencyUnit) ? task.frequencyUnit : 'days';
-        return t('enclosures.form.everyFrequency', {
-            count: task.frequencyDays || task.frequency,
-            unit: t(`enclosures.form.${unit}`),
-        });
+        const count = Number(task.frequencyDays || task.frequency);
+        const unit = !task.frequencyDays && ['weeks', 'months', 'years'].includes(task.frequencyUnit) ? task.frequencyUnit : 'days';
+        return t('feedingCare.everyFrequency', { count, unit: t(`feedingCare.periods.${count === 1 ? unit.slice(0, -1) : unit}`) });
     };
 
     return (
@@ -875,13 +861,13 @@ const EnclosureDetailModal = ({
                                         return (
                                             <div
                                                 key={task._id || idx}
-                                                className={`flex items-center gap-3 p-3 rounded-lg border ${
+                                                className={`flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-lg border ${
                                                     status.overdue
                                                         ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
                                                         : 'bg-gray-50 dark:bg-dark-card-bg border-gray-100 dark:border-dark-text-muted'
                                                 }`}
                                             >
-                                                <div className="flex-1 min-w-0">
+                                                <div className="basis-full sm:basis-0 sm:flex-1 min-w-0">
                                                     <p className="text-sm font-medium text-gray-800 dark:text-dark-text">{task.taskName}</p>
                                                     <div className="text-xs text-gray-500 dark:text-dark-text-muted flex items-center gap-3 flex-wrap mt-1">                                                        {task.type && (() => {
                                                             const type = task.type || 'Other';
@@ -910,7 +896,7 @@ const EnclosureDetailModal = ({
                                                     </div>
                                                     {task.notes && <p className="text-xs text-gray-400 italic mt-1">{task.notes}</p>}
                                                 </div>
-                                                <div className="text-right flex-shrink-0">
+                                                <div className="mr-auto sm:mr-0 sm:text-right flex-shrink-0">
                                                     <p className={`text-xs font-semibold ${status.color}`}>{status.label}</p>
                                                     {task.lastDoneDate && (
                                                         <p className="text-[10px] text-gray-400">
@@ -918,6 +904,7 @@ const EnclosureDetailModal = ({
                                                         </p>
                                                     )}
                                                 </div>
+                                                <SnoozeTaskControl task={task} disabled={updatingTask === task._id} onSnooze={until => handleSnoozeTask(task, until)} />
                                                 <button
                                                     onClick={() => handleCompleteTask(task)}
                                                     disabled={updatingTask === task._id}

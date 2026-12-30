@@ -36,8 +36,6 @@ Klein, middel en groot geven aan hoeveel werk het is.
 | Nr | Omvang | Wens | Besluit |
 |---|---|---|---|
 | E2 | Middel | Gids met gezondheidsklachten en verzorgingstips in het Helpcentrum, met duidelijke verwijzing naar de dierenarts | ja, in het Helpcentrum |
-| E5 | Middel | E-mailoverzichten instellen en ook gewone verzorgingstaken uitstellen (kan nu alleen bij medicijnen) | ja |
 | E10 | Groot | Gedeeld eigendom van fokdieren, verdeling van kosten en beschikbaarheid. Nu is er alleen een tekstveld. | ja |
-| E12 | Middel | Import verbeteren: kolommen zelf koppelen en andere CSV-bestanden inlezen. Voorbeeld en dubbelcontrole bestaan al voor ZooEasy, Kintraks en SimpleBreed. | ja |
 | E14 | Groot | Offline ook nieuwe gegevens toevoegen, en hulp bij tegenstrijdige wijzigingen. Bekijken, wijzigen en verwijderen kan al. | ja |
 | E17 | Groot | Fokcontracten maken en akkoord vastleggen bij een overdracht | ja |

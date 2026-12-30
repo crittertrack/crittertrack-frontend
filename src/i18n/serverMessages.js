@@ -3,6 +3,12 @@
 // Not listed on purpose: "Token expired", "Account suspended" and "Account banned". The app recognises
 // an expired session and a suspension by that English text (useAppAuth.ts, AuthView.jsx).
 export const SERVER_MESSAGES = {
+    'Choose a CSV or Excel file': ['Kies een CSV- of Excel-bestand.', 'Choisissez un fichier CSV ou Excel.'],
+    'No rows were found in this file. The first row must have the names of the columns': ['In dit bestand zijn geen rijen gevonden. In de eerste rij moeten de namen van de kolommen staan.', 'Aucune ligne n’a été trouvée dans ce fichier. La première ligne doit contenir les noms des colonnes.'],
+    'This file is too large. The maximum is 5 MB': ['Dit bestand is te groot. Het mag maximaal 5 MB zijn.', 'Ce fichier est trop volumineux. Le maximum est de 5 Mo.'],
+    'The file could not be read': ['Het bestand kan niet worden gelezen.', 'Le fichier n’a pas pu être lu.'],
+    'The import could not be checked. Try again': ['De import kon niet worden gecontroleerd. Probeer het opnieuw.', 'L’importation n’a pas pu être vérifiée. Réessayez.'],
+    'The import stopped halfway. You can start it again: animals that were already added are skipped': ['De import is halverwege gestopt. Je kunt hem opnieuw starten: dieren die al zijn toegevoegd, worden overgeslagen.', 'L’importation s’est arrêtée en cours de route. Vous pouvez la relancer : les animaux déjà ajoutés sont ignorés.'],
     'Login failed. Please check your email and password, and try again. If the user counter does not show a count, server might be down for maintenance': [
         'Inloggen is mislukt. Controleer je e-mailadres en wachtwoord en probeer het opnieuw. Zie je geen aantal bij de gebruikersteller, dan is de server misschien in onderhoud.',
         'La connexion a échoué. Vérifiez votre adresse e-mail et votre mot de passe, puis réessayez. Si le compteur d’utilisateurs n’affiche aucun nombre, le serveur est peut-être en maintenance.',

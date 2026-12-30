@@ -237,7 +237,7 @@ export const ANIMAL_LIST_TOUR_LESSONS = [
       {
         stepNumber: 4,
         title: 'Custom Animal Care tasks',
-        content: 'For anything without a dedicated schedule type - a weekly weigh-in, a monthly nail trim, whatever you define - Custom Animal Care tasks work the same way, with their own name, frequency, and Done/Skip actions.',
+        content: 'For anything without a dedicated schedule type - a weekly weigh-in, a monthly nail trim, whatever you define - Custom Animal Care tasks work the same way, with their own name, frequency, and Done/Skip actions. Is a task due but not convenient now? Choose "Postpone" to move it to tomorrow, by 3 days or by a week. This also works for schedules and enclosure tasks.',
       },
       {
         stepNumber: 5,

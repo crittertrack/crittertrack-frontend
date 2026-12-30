@@ -16,20 +16,10 @@ import { ALERT_CATEGORIES } from '../../utils/alertCategories';
 import { isDeadStatus } from '../../utils/constants';
 import { GROOMING_SCHEDULE_DEFS, TRAINING_SCHEDULE_DEFS } from '../../utils/scheduleFieldDefs';
 import { parseLocalDate } from '../../utils/dateFormatter';
+import { isTaskDue } from '../../utils/taskDue';
 import { remapLegacyHealthStatus } from '../../utils/medicalStatus';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import '../NewsTickerBanner.css';
-
-// Day-based "is this overdue" check (grooming/training/maintenance schedules).
-const isTaskDue = (lastDate, freqDays) => {
-  if (!freqDays) return false;
-  if (!lastDate) return true;
-  const last = parseLocalDate(lastDate);
-  if (!last) return true;
-  last.setHours(0, 0, 0, 0);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  return Math.floor((today - last) / 86400000) >= Number(freqDays);
-};
 
 // Hours-based "is this overdue" check (feeding supports multiple feedings/day).
 const isFeedingDue = (lastDate, intervalHours) => {
@@ -38,14 +28,6 @@ const isFeedingDue = (lastDate, intervalHours) => {
   const d = new Date(lastDate);
   if (isNaN(d.getTime())) return false;
   return (Date.now() - d.getTime()) / 3600000 >= Number(intervalHours);
-};
-
-// Enclosure cleaningTasks store frequency+frequencyUnit, not frequencyDays convert so isTaskDue works.
-const cleaningTaskFreqDays = (t) => {
-  if (t.frequencyDays) return t.frequencyDays;
-  if (!t.frequency) return null;
-  const mult = t.frequencyUnit === 'weeks' ? 7 : t.frequencyUnit === 'months' ? 30 : t.frequencyUnit === 'years' ? 365 : 1;
-  return t.frequency * mult;
 };
 
 // Same display-name precedence as MessagesView's conversation list (getDisplayName).
@@ -249,17 +231,17 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
     if (alertSettings.grooming) {
       let count = 0;
       const names = new Set();
-      animals.forEach(a => GROOMING_SCHEDULE_DEFS.forEach(def => { if (isTaskDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) { count++; names.add(animalDisplayName(a)); } }));
+      animals.forEach(a => GROOMING_SCHEDULE_DEFS.forEach(def => { if (isTaskDue(a[def.key])) { count++; names.add(animalDisplayName(a)); } }));
       if (count > 0) items.push({ id: 'grooming', icon: Scissors, iconColor: 'text-teal-300', text: t('notifications.bar.grooming', { count, names: formatNameList([...names]) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
     }
     if (alertSettings.training) {
       let count = 0;
       const names = new Set();
-      animals.forEach(a => TRAINING_SCHEDULE_DEFS.forEach(def => { if (isTaskDue(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays)) { count++; names.add(animalDisplayName(a)); } }));
+      animals.forEach(a => TRAINING_SCHEDULE_DEFS.forEach(def => { if (isTaskDue(a[def.key])) { count++; names.add(animalDisplayName(a)); } }));
       if (count > 0) items.push({ id: 'training', icon: Dumbbell, iconColor: 'text-lime-300', text: t('notifications.bar.training', { count, names: formatNameList([...names]) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
     }
     if (alertSettings.careTasks) {
-      const due = generalCareTasks.filter(t => isTaskDue(t.lastDoneDate, cleaningTaskFreqDays(t)));
+      const due = generalCareTasks.filter(t => isTaskDue(t));
       const taskNames = due.map(task => {
         const assignedNames = (task.assignedAnimals || [])
           .map(id => animals.find(animal => animal.id_public === id))
@@ -346,7 +328,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
       if (due.length > 0) items.push({ id: 'health', icon: HeartPulse, iconColor: 'text-red-300', text: t('notifications.bar.health', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'health' } }) });
     }
     if (alertSettings.maintenance) {
-      const due = enclosures.filter(enc => (enc.cleaningTasks || []).some(t => isTaskDue(t.lastDoneDate, cleaningTaskFreqDays(t))));
+      const due = enclosures.filter(enc => (enc.cleaningTasks || []).some(t => isTaskDue(t)));
       if (due.length > 0) items.push({ id: 'maintenance', icon: Wrench, iconColor: 'text-orange-300', text: t('notifications.bar.maintenance', { count: due.length, names: formatNameList(due.map(enc => enc.name || t('notifications.bar.unnamed'))) }), onClick: () => navigate('/', { state: { animalView: 'enclosures' } }) });
     }
     if (alertSettings.supplies) {

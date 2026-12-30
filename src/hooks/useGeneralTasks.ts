@@ -60,11 +60,11 @@ export function useGeneralTasks(authToken: string | null, API_BASE_URL: string) 
     }, [saveGeneralTasks]);
 
     const markGeneralTaskDone = useCallback((id: string) => {
-        updateGeneralTask(id, { lastDoneDate: new Date().toISOString(), lastSkipped: false });
+        updateGeneralTask(id, { lastDoneDate: new Date().toISOString(), lastSkipped: false, snoozedUntil: null });
     }, [updateGeneralTask]);
 
     const skipGeneralTask = useCallback((id: string) => {
-        updateGeneralTask(id, { lastDoneDate: new Date().toISOString(), lastSkipped: true });
+        updateGeneralTask(id, { lastDoneDate: new Date().toISOString(), lastSkipped: true, snoozedUntil: null });
     }, [updateGeneralTask]);
 
     const deleteGeneralTask = useCallback((id: string) => {

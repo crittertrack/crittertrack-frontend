@@ -1,4 +1,5 @@
 import { getDateLocale } from '../../utils/dateLocale';
+import { taskNextDueDate, toDateString } from '../../utils/taskDue';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
@@ -165,16 +166,11 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     };
     const getLitterName = (l) => l.breedingPairCodeName || l.litter_id_public || t('calendar.unnamedLitter');
     const getSireDam = (l) => `${getParentDisplayName(l.sire, l.sireId_public)} · ${getParentDisplayName(l.dam, l.damId_public)}`;
-    const nextDueDate = (lastDate, freqDays) => {
-        if (!freqDays) return null;
-        const base = lastDate ? new Date(lastDate.substring(0,10) + 'T00:00:00') : new Date();
-        if (isNaN(base.getTime())) return null;
-        const next = new Date(base);
-        next.setDate(next.getDate() + Number(freqDays));
-        return `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-${String(next.getDate()).padStart(2,'0')}`;
+    const nextDueDate = (task) => {
+        const next = taskNextDueDate(task);
+        return next && toDateString(next);
     };
-    // Feeding uses an hours-based interval (supports multiple feedings/day); needs full
-    // timestamp precision rather than the midnight-truncated day math nextDueDate() uses above.
+    // Feeding uses an hours-based interval (supports multiple feedings/day), so it needs the exact time.
     const nextFeedingDueDate = (lastDate, intervalHours) => {
         if (!intervalHours) return null;
         const base = lastDate ? new Date(lastDate) : new Date();
@@ -302,7 +298,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             _calFeedType: a.dietType || '',
         });
         (a.animalCareTasks || []).forEach(task => {
-            const dn = nextDueDate(task.lastDoneDate, task.frequencyDays);
+            const dn = nextDueDate(task);
             if (dn) addAnimalEvent(dn, 'caretask', {
                 ...a,
                 _calLabel: task.taskName || task.name || t('calendar.animalTask'),
@@ -312,7 +308,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         });
         // Dedicated, individually-tracked Grooming/Special Care schedules
         GROOMING_SCHEDULE_DEFS.forEach(def => {
-            const dn = nextDueDate(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays);
+            const dn = nextDueDate(a[def.key]);
             if (dn) addAnimalEvent(dn, 'grooming', {
                 ...a,
                 _calLabel: getScheduleLabel(def),
@@ -322,7 +318,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         });
         // Dedicated, individually-tracked Training schedules
         TRAINING_SCHEDULE_DEFS.forEach(def => {
-            const dn = nextDueDate(a[def.key]?.lastDoneDate, a[def.key]?.frequencyDays);
+            const dn = nextDueDate(a[def.key]);
             if (dn) addAnimalEvent(dn, 'training', {
                 ...a,
                 _calLabel: getScheduleLabel(def),
@@ -351,14 +347,6 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         }
     });
 
-    // Enclosure cleaningTasks store frequency+frequencyUnit, not frequencyDays convert so nextDueDate works.
-    const cleaningTaskFreqDays = (task) => {
-        if (task.frequencyDays) return task.frequencyDays;
-        if (!task.frequency) return null;
-        const mult = task.frequencyUnit === 'weeks' ? 7 : task.frequencyUnit === 'months' ? 30 : task.frequencyUnit === 'years' ? 365 : 1;
-        return task.frequency * mult;
-    };
-
     // Enclosure cleaning/maintenance tasks filterable by enclosure name
     const filteredEnclosures = enclosures.filter(enc => {
         if (!q) return true;
@@ -366,7 +354,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     });
     filteredEnclosures.forEach(enc => {
         (enc.cleaningTasks || []).forEach(task => {
-            const dn = nextDueDate(task.lastDoneDate, cleaningTaskFreqDays(task));
+            const dn = nextDueDate(task);
             if (dn && calendarEventFilters.maintenance) {
                 if (!eventMap[dn]) eventMap[dn] = [];
                 eventMap[dn].push({
