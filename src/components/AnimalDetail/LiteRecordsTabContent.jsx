@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { InfoCard } from './DashboardComponents';
 import { IdentificationNumbersCard } from './IdentificationTabContent';
 import { AppearanceTabContent } from './AppearanceTabContent';
+import VetReportButton from '../shared/VetReportButton';
 import { Stethoscope, Pill, Syringe, Bug, HeartPulse, AlertTriangle } from 'lucide-react';
 
 // Records arrays are stored as arrays but can arrive JSON-encoded (mirrors the parsers used
@@ -62,6 +63,7 @@ export const LiteRecordsTabContent = ({ animal, API_BASE_URL, authToken }) => {
     if (!animal) return null;
     return (
         <div className="space-y-6">
+            <div className="flex justify-end"><VetReportButton animal={animal} /></div>
             <IdentificationNumbersCard animal={animal} />
 
             <AppearanceTabContent animal={animal} API_BASE_URL={API_BASE_URL} authToken={authToken} />

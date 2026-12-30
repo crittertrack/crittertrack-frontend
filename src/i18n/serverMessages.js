@@ -347,6 +347,14 @@ export const SERVER_MESSAGES = {
         'Dit dier is door iemand anders aan je overgedragen en kan niet door samenvoegen worden verwijderd. Houd juist dit dier.',
         'Cet animal vous a été transféré par une autre personne et ne peut pas être supprimé par fusion. Conservez plutôt celui-ci.',
     ],
+    'These animals have changed in the meantime. Compare them again': [
+        'Deze dieren zijn intussen gewijzigd. Vergelijk ze opnieuw.',
+        'Ces animaux ont été modifiés entre-temps. Comparez-les à nouveau.',
+    ],
+    'Failed to compare animals': [
+        'Het vergelijken van de dieren is mislukt.',
+        'La comparaison des animaux a échoué.',
+    ],
     'These animals are recorded as parent and offspring, so they cannot be merged': [
         'Deze dieren staan geregistreerd als ouder en nakomeling en kunnen daarom niet worden samengevoegd.',
         'Ces animaux sont enregistrés comme parent et petit ; ils ne peuvent donc pas être fusionnés.',

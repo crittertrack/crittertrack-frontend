@@ -133,7 +133,7 @@ export const ANIMAL_RECORD_TAB_LESSONS = [
       {
         stepNumber: 7,
         title: 'Procedures, Labs & Vet Visits',
-        content: 'Use Medical Procedures and Lab Results to keep dated records of procedures, tests, and results. Under Veterinary Care, you can save the Primary Veterinarian and log visits with a date, reason, and notes.',
+        content: 'Use Medical Procedures and Lab Results to keep dated records of procedures, tests, and results. Under Veterinary Care, you can save the Primary Veterinarian and log visits with a date, reason, and notes. The "Overview for the vet" button at the top of the Health tab makes a PDF with the details you choose, to take with you or send to your vet.',
       },
       {
         stepNumber: 8,

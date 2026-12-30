@@ -7,6 +7,8 @@ import { DetailJsonList } from './utils';
 import { InfoCard, InfoItem, StructuredClearanceItem } from './DashboardComponents';
 import { isFieldHiddenForSpecies } from '../../utils/speciesFieldTemplates';
 import MedicationDoseHistory from './MedicationDoseHistory';
+import VetReportButton from '../shared/VetReportButton';
+import { everyLabel } from '../../utils/vetReportContent';
 
 // Helper to parse fields that might be JSON strings or arrays
 const parseHealthRecords = (data) => {
@@ -80,6 +82,9 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
     const vaccinations = hidden('vaccinations') ? [] : parseHealthRecords(animal.vaccinations);
     const dewormingRecords = hidden('dewormingRecords') ? [] : parseHealthRecords(animal.dewormingRecords);
     const parasiteControl = parseHealthRecords(animal.parasiteControl);
+    // Older records hold plain text here.
+    const parasiteSchedule = parseHealthRecords(animal.parasitePreventionSchedule);
+    const parasiteScheduleText = typeof animal.parasitePreventionSchedule === 'string' && parasiteSchedule.length === 0 && animal.parasitePreventionSchedule.trim() !== '[]' ? animal.parasitePreventionSchedule : '';
     const medicalProcedures = parseHealthRecords(animal.medicalProcedures);
     const labResults = parseHealthRecords(animal.labResults || animal.laboratoryResults);
     const medicalConditions = parseHealthRecords(animal.medicalConditions);
@@ -87,7 +92,7 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
     const medications = parseHealthRecords(animal.medications);
     const vetVisits = parseHealthRecords(animal.vetVisits);
 
-    const hasPreventiveCare = vaccinations.length > 0 || dewormingRecords.length > 0 || parasiteControl.length > 0 || animal.parasitePreventionSchedule;
+    const hasPreventiveCare = vaccinations.length > 0 || dewormingRecords.length > 0 || parasiteControl.length > 0 || parasiteSchedule.length > 0 || !!parasiteScheduleText;
     const hasProcedures = medicalProcedures.length > 0 || labResults.length > 0;
     const hasActiveRecords = medicalConditions.length > 0 || allergies.length > 0 || medications.length > 0;
     const hasVetCare = animal.primaryVet || vetVisits.length > 0;
@@ -106,6 +111,7 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
 
     return (
         <div className="space-y-6">
+                {!isPublic && <div className="flex justify-end"><VetReportButton animal={animal} /></div>}
                 <InfoCard title={t('animalDetail.health.statusAndPreventiveCare')} icon={<Shield size={18} className="text-gray-400 dark:text-dark-text-muted" />}>
                     <div className="pb-3 border-b border-gray-200 dark:border-dark-border space-y-3">
                         <InfoItem label={t('animalDetail.health.overallHealthStatus')}>
@@ -137,15 +143,20 @@ export const HealthTabContent = ({ animal, isPublic = false }) => {
                     </div>
                     {hasPreventiveCare ? (
                         <>
-                            {animal.parasitePreventionSchedule && (
+                            {(parasiteSchedule.length > 0 || parasiteScheduleText) && (
                                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 rounded mb-4">
                                     <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-2">📅 {t('animalDetail.health.upcomingPreventionSchedule')}</p>
-                                    <p className="text-sm text-blue-900">{animal.parasitePreventionSchedule}</p>
+                                    {parasiteScheduleText && <p className="text-sm text-blue-900 dark:text-blue-200">{parasiteScheduleText}</p>}
+                                    {parasiteSchedule.map((item, i) => (
+                                        <p key={i} className="text-sm text-blue-900 dark:text-blue-200">
+                                            {[item.treatment, item.startDate && t('animalDetail.health.fromDate', { date: formatDate(item.startDate) }), everyLabel(item.interval, item.intervalUnit)].filter(Boolean).join(' – ')}
+                                        </p>
+                                    ))}
                                 </div>
                             )}
                             {vaccinations.length > 0 && <DetailJsonList label={t('animalDetail.health.vaccinations')} data={vaccinations} renderItem={v => `${v.name} ${v.date ? `(${formatDate(v.date)})` : ''}`} />}
                             {dewormingRecords.length > 0 && <DetailJsonList label={t('animalDetail.health.dewormingRecords')} data={dewormingRecords} renderItem={r => `${r.medication} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
-                            {parasiteControl.length > 0 && <DetailJsonList label={t('animalDetail.health.parasiteControl')} data={parasiteControl} renderItem={r => `${r.treatment} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
+                            {parasiteControl.length > 0 && <DetailJsonList label={t('animalDetail.health.parasiteControl')} data={parasiteControl} renderItem={r => `${r.treatment || r.name || r.medication || t('animalList.unknown')} ${r.date ? `(${formatDate(r.date)})` : ''}`} />}
                         </>
                     ) : (
                         <p className="text-sm text-gray-400 dark:text-dark-text-muted">{t('animalDetail.health.noPreventiveCareRecords')}</p>

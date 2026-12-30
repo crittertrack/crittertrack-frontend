@@ -9,6 +9,7 @@ import apiClient from '../../utils/apiClient';
 import { resolveLiteMode } from '../../utils/liteMode';
 import LiteAnimalRow from './LiteAnimalRow';
 import ArchiveScreen from '../ArchiveScreen';
+import DuplicatesScreen from './DuplicatesScreen';
 import NotificationPanel from '../Notifications/NotificationPanel';
 import EnclosureDetailModal from '../EnclosureDetailModal'; // Import new modal
 import AnimalImage from '../shared/AnimalImage';
@@ -672,7 +673,6 @@ const AnimalList = ({
         _saveAnimalCollections({ ...animalCollections, [animalId]: current.filter(cid => cid !== collectionId) });
     };
 
-    // Duplicates state
      const [defaultMyAnimalsViewMode, setDefaultMyAnimalsViewMode] = useState(() => {
         try { return localStorage.getItem(`ct_default_my_animals_view_mode_${userKey}`) || 'cards'; } catch { return 'cards'; }
     });
@@ -697,8 +697,6 @@ const AnimalList = ({
     }, [defaultEnclosuresViewMode, userKey]);
 
     const [showDuplicatesScreen, setShowDuplicatesScreen] = useState(false);
-    const [duplicateGroups, setDuplicateGroups] = useState([]);
-    const [duplicatesLoading, setDuplicatesLoading] = useState(false);
     const [supplyForm, setSupplyForm] = useState({ name: '', category: 'Other', currentStock: '', unit: '', reorderThreshold: '', notes: '', isFeederAnimal: false, feederType: '', feederSize: '', costPerUnit: '', nextOrderDate: '', orderFrequency: '', orderFrequencyUnit: 'months' });
     const [supplyFormVisible, setSupplyFormVisible] = useState(false);
     const [editingSupplyId, setEditingSupplyId] = useState(null);
@@ -1517,14 +1515,6 @@ useEffect(() => {
     useEffect(() => {
         if (animalView !== 'management') { setSupplyFormVisible(false); setShowDuplicatesScreen(false); }
     }, [animalView]);
-    
-    // Auto-fetch duplicates when duplicates screen opens for the first time
-    useEffect(() => {
-        if (showDuplicatesScreen && duplicateGroups.length === 0 && !duplicatesLoading) {
-            fetchDuplicates();
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showDuplicatesScreen]);
 
     const handleEnclosureTagAdd = useCallback(() => {
         if (!newEnclosureTag.trim()) return;
@@ -3133,223 +3123,14 @@ useEffect(() => {
         return formatDateDisplay(dateStr);
     };
 
-    // Fetch duplicates from API
-    const fetchDuplicates = async () => {
-        setDuplicatesLoading(true);
-        try {
-            const url = `/animals/duplicates`;
-            console.log('[Duplicates] Fetching from:', url);
-            console.log('[Duplicates] Auth token:', authToken ? 'Present' : 'Missing');
-            const res = await apiClient.get(url);
-            console.log('Duplicates response:', res.data);
-            const groups = res.data.groups || [];
-            
-            // Validate that all animals have id_public
-            groups.forEach((group, gIdx) => {
-                if (!group.primary?.id_public) {
-                    console.error(`Group ${gIdx} primary missing id_public:`, group.primary);
-                }
-                group.duplicates?.forEach((dup, dIdx) => {
-                    if (!dup.animal?.id_public) {
-                        console.error(`Group ${gIdx} duplicate ${dIdx} missing id_public:`, dup.animal);
-                    }
-                });
-            });
-            
-            setDuplicateGroups(groups);
-        } catch (err) {
-            console.error('Failed to fetch duplicates:', err);
-            console.error('Error response:', err.response);
-            console.error('Error data:', err.response?.data);
-            console.error('Error status:', err.response?.status);
-            console.error('Error message:', err.response?.data?.message);
-            showModalMessage(t('animals.list.error'), err.response?.data?.message || t('animals.list.dupLoadFailed'));
-        } finally {
-            setDuplicatesLoading(false);
-        }
-    };
-
-    // -- Duplicates Screen --------------------------------------------------------
-    const renderDuplicatesScreen = () => {
-
-        const handleDismiss = async (id1, id2) => {
-            // Validate IDs before proceeding
-            if (!id1 || !id2) {
-                showModalMessage(t('animals.list.error'), t('animals.list.dupInvalidIds'));
-                console.error('Invalid IDs for dismiss:', { id1, id2 });
-                return;
-            }
-            
-            try {
-                console.log('Dismissing duplicate pair:', { id1, id2 });
-                await apiClient.post(`/animals/duplicates/dismiss`, 
-                    { id1, id2 }
-                );
-                // Remove from UI
-                setDuplicateGroups(prev => prev.map(group => ({
-                    ...group,
-                    duplicates: (group.duplicates || []).filter(d => 
-                        !((group.primary.id_public === id1 && d.animal.id_public === id2) ||
-                          (group.primary.id_public === id2 && d.animal.id_public === id1))
-                    )
-                })).filter(group => (group.duplicates || []).length > 0));
-            } catch (err) {
-                showModalMessage(t('animals.list.error'), err.response?.data?.message || t('animals.list.dupDismissFailed'));
-            }
-        };
-
-        const handleMerge = async (keepId, deleteId) => {
-            // Validate IDs before proceeding
-            if (!keepId || !deleteId) {
-                showModalMessage(t('animals.list.error'), t('animals.list.dupInvalidIds'));
-                console.error('Invalid IDs for merge:', { keepId, deleteId });
-                return;
-            }
-            
-            const keepAnimal = [...duplicateGroups.flatMap(g => [g.primary, ...((g.duplicates || []).map(d => d.animal))])].find(a => a.id_public === keepId);
-            const deleteAnimal = [...duplicateGroups.flatMap(g => [g.primary, ...((g.duplicates || []).map(d => d.animal))])].find(a => a.id_public === deleteId);
-            
-            if (!keepAnimal || !deleteAnimal) {
-                showModalMessage(t('animals.list.error'), t('animals.list.dupNotFound'));
-                console.error('Animals not found:', { keepAnimal, deleteAnimal });
-                return;
-            }
-            
-            if (!window.confirm(t('animals.list.mergeConfirm', { remove: deleteAnimal?.name, keep: keepAnimal?.name }))) return;
-
-            try {
-                console.log('Merging animals:', { keepId, deleteId });
-                const res = await apiClient.post(`/animals/duplicates/merge`,
-                    { keepId, deleteId }
-                );
-                showModalMessage(t('animals.list.success'), serverMessage(res.data.message) || t('animals.list.merged'));
-                // Remove merged pair from UI
-                setDuplicateGroups(prev => prev.map(group => ({
-                    ...group,
-                    duplicates: (group.duplicates || []).filter(d => d.animal.id_public !== deleteId)
-                })).filter(group => (group.duplicates || []).length > 0));
-                // Refresh animal list
-                fetchAnimals();
-            } catch (err) {
-                showModalMessage(t('animals.list.error'), err.response?.data?.message || t('animals.list.mergeFailed'));
-            }
-        };
-
-        const formatReasons = (reasons) => {
-            if (!reasons) return t('animalList.unknownReason');
-            return (reasons || []).map(r => {
-                if (r === 'exact_name') return t('animalList.exactNameMatch');
-                if (r.startsWith('similar_name_')) return t('animalList.similarNameMatch', { type: r.split('_')[2] });
-                if (r === 'same_birthdate_species') return t('animalList.sameBirthdateSpecies');
-                if (r === 'same_parents') return t('animalList.sameParents');
-                return r;
-            }).join(' • ');
-        };
-
-        return (
-            <div className="mt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                    <button
-                        onClick={() => setShowDuplicatesScreen(false)}
-                        className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text transition"
-                    >
-                        <ChevronLeft size={16} />
-                        {animalView === 'list' ? t('animals.list.backToMyAnimals') : t('animals.list.backToManagement')}
-                    </button>
-                    <button
-                        onClick={fetchDuplicates}
-                        disabled={duplicatesLoading}
-                        className="flex items-center gap-1 text-xs text-gray-400 dark:text-dark-text-muted hover:text-gray-600 dark:hover:text-dark-text-secondary transition disabled:opacity-50"
-                    >
-                        <RefreshCw size={12} />
-                        {t('animalList.refresh')}
-                    </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Search size={18} className="text-amber-600 dark:text-amber-400" />
-                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('animals.list.findDuplicates')}</h3>
-                    <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full">{t('audit.animalList.groups', { count: duplicateGroups.length })}</span>
-                </div>
-
-                {duplicatesLoading ? (
-                    <div className="flex justify-center py-12">
-                        <Loader2 size={32} className="animate-spin text-gray-400 dark:text-dark-text-muted" />
-                    </div>
-                ) : duplicateGroups.length === 0 ? (
-                    <div className="text-center py-16 text-gray-400 dark:text-dark-text-muted">
-                        <Sparkles size={48} className="text-gray-300 dark:text-dark-border mx-auto mb-3" />
-                        <p className="text-sm font-medium">{t('animals.list.noDuplicates')}</p>
-                        <p className="text-xs mt-1">{t('animals.list.cleanCollection')}</p>
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {duplicateGroups.map((group, gIdx) => (
-                            <div key={gIdx} className="border border-amber-200 dark:border-amber-700/60 rounded-lg bg-amber-50/30 dark:bg-amber-900/10 p-4 space-y-3">
-                                {(group.duplicates || []).map((dup, dIdx) => (
-                                    <div key={dIdx} className="bg-white dark:bg-dark-card-bg rounded-lg border border-gray-200 dark:border-dark-border shadow-sm">
-                                        <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-700/60 flex items-center justify-between">
-                                            <div className="text-xs text-amber-700 dark:text-amber-300 font-medium">
-                                                {formatReasons(dup.reasons)}
-                                            </div>
-                                            <div className="flex gap-2">
-                                                <button
-                                                    onClick={() => handleDismiss(group.primary.id_public, dup.animal.id_public)}
-                                                    className="text-xs px-2 py-1 bg-white dark:bg-dark-card-bg hover:bg-gray-50 dark:hover:bg-dark-surface-hover border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-text-secondary rounded transition"
-                                                >
-                                                    {t('animals.list.notDuplicate')}
-                                                </button>
-                                                <button
-                                                    onClick={() => {
-                                                        const choice = window.confirm(t('animals.list.keepWhich', { primary: group.primary.name, other: dup.animal.name }));
-                                                        if (choice) {
-                                                            handleMerge(group.primary.id_public, dup.animal.id_public);
-                                                        } else {
-                                                            handleMerge(dup.animal.id_public, group.primary.id_public);
-                                                        }
-                                                    }}
-                                                    className="text-xs px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded transition"
-                                                >
-                                                    {t('animals.list.merge')}
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div className="grid grid-cols-2 divide-x divide-gray-200 dark:divide-dark-border">
-                                            {[group.primary, dup.animal].map((animal, aIdx) => (
-                                                <div key={aIdx} className="p-3 space-y-2">
-                                                    <div className="flex items-start gap-2">
-                                                        <div className="w-12 h-12 bg-gray-100 dark:bg-dark-surface rounded overflow-hidden flex-shrink-0">
-                                                            <AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} className="w-full h-full object-cover" iconSize={20} />
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <p className="font-semibold text-gray-800 dark:text-dark-text text-sm truncate">{formatAnimalDisplayName(animal)}</p>
-                                                            <p className="text-xs text-gray-500 dark:text-dark-text-muted">{animal.species} • {animal.gender || t('animals.list.unknown')}</p>
-                                                            {animal.breederAssignedId && <p className="text-xs text-gray-400 dark:text-dark-text-muted">{t('audit.animalList.id', { id: animal.breederAssignedId })}</p>}
-                                                        </div>
-                                                    </div>
-                                                    {animal.birthDate && (
-                                                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                                            <span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.born')}</span> {new Date(animal.birthDate).toLocaleDateString(getDateLocale())}
-                                                        </div>
-                                                    )}
-                                                    {(animal.sireId_public || animal.damId_public) && (
-                                                        <div className="text-xs text-gray-600 dark:text-dark-text-secondary">
-                                                            <span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.parents')}</span> {[animal.sireId_public, animal.damId_public].filter(Boolean).join(' • ')}
-                                                        </div>
-                                                    )}
-                                                    <div className="text-xs"><span className="text-gray-400 dark:text-dark-text-muted">{t('animals.list.status')}</span> <span className={isDeadStatus(animal.status) ? 'text-gray-500 dark:text-dark-text-muted' : 'text-green-600 dark:text-green-400'}>{animal.status || t('animalList.notAvailable')}</span></div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-        );
-    };
+    const renderDuplicatesScreen = () => (
+        <DuplicatesScreen
+            onBack={() => setShowDuplicatesScreen(false)}
+            backLabel={animalView === 'list' ? t('animals.list.backToMyAnimals') : t('animals.list.backToManagement')}
+            onMerged={fetchAnimals}
+            showModalMessage={showModalMessage}
+        />
+    );
 
     // -- Archive Screen -----------------------------------------------------------
     const renderArchiveScreen = () => {
@@ -6493,12 +6274,11 @@ useEffect(() => {
                                 <X size={12} strokeWidth={3} />
                             </button>
                         )}
-                        {/* Find Duplicates administrative tool. Hidden in Lite, and hidden on
-                            mobile generally: it's icon-only there, but it still occupies a slot in
-                            the wrapping header row and was pushing Add Animal onto its own line. */}
+                        {/* Find Duplicates administrative tool. Hidden in Lite. On mobile it sits below
+                            this row, because here it pushed Add Animal onto its own line. */}
                         {!showArchiveScreen && (
                             <button
-                                onClick={() => { setDuplicateGroups([]); setShowDuplicatesScreen(v => !v); }}
+                                onClick={() => { setShowDuplicatesScreen(v => !v); }}
                                 className={`${isLite ? 'hidden' : 'hidden sm:flex'} items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg border transition ${showDuplicatesScreen ? 'bg-amber-500 dark:bg-amber-700 text-white border-amber-500 dark:border-amber-700' : 'text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 border-amber-200 dark:border-amber-800'}`}
                                 title={t('animalList.findDuplicates')}
                             >
@@ -6562,6 +6342,18 @@ useEffect(() => {
                         )}
                     </div>
                 </div>
+
+                {/* Find Duplicates on mobile (see the note at the desktop button) */}
+                {!isLite && isListLikeView && !showArchiveScreen && !showDuplicatesScreen && (
+                    <div className="sm:hidden flex justify-end -mt-2 mb-3">
+                        <button
+                            onClick={() => setShowDuplicatesScreen(true)}
+                            className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"
+                        >
+                            <Search size={14} /> {t('animalList.findDuplicates')}
+                        </button>
+                    </div>
+                )}
 
                 {/* Conditional Dashboards */}
                 {animalView === 'enclosures' ? (

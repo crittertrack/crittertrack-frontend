@@ -1,6 +1,6 @@
 // Politique de confidentialité (FR). Même structure que privacy.en.js.
 export default {
-    updated: 'Dernière mise à jour : 26 octobre 2026',
+    updated: 'Dernière mise à jour : 30 décembre 2026',
     sections: [
         { blocks: [
             'CritterTrack aide les propriétaires d’animaux et les éleveurs à suivre leurs animaux, leurs pedigrees et leurs registres d’élevage, le tout au même endroit.',
@@ -78,7 +78,7 @@ export default {
         ] },
         { title: '8. Durée de conservation de vos données', blocks: [
             'Les informations de votre compte et vos fiches d’animaux sont en général conservées tant que votre compte reste actif. Cela vous permet de continuer à accéder à vos informations et à les gérer chaque fois que vous utilisez CritterTrack.',
-            'Si vous décidez de supprimer votre compte, vos informations personnelles seront supprimées dans un délai de 30 jours. Certaines informations peuvent devoir être conservées plus longtemps lorsque la loi l’exige ou pour des raisons de sécurité légitimes.',
+            'Si vous décidez de supprimer votre compte, vos informations personnelles seront supprimées dans un délai de 30 jours. Des copies peuvent subsister dans nos sauvegardes pendant 12 mois au maximum, après quoi elles sont supprimées automatiquement. Certaines informations peuvent devoir être conservées plus longtemps lorsque la loi l’exige ou pour des raisons de sécurité légitimes.',
         ] },
         { title: '9. Confidentialité des enfants', blocks: [
             'CritterTrack est destiné aux utilisateurs âgés de 16 ans et plus. Nous ne permettons pas sciemment à des enfants de moins de 16 ans de créer un compte sans le consentement d’un parent ou tuteur légal lorsque la loi l’exige.',

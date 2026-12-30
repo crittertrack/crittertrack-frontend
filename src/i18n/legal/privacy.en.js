@@ -1,7 +1,7 @@
 // Privacy Policy content. Blocks: string = paragraph, array = bullet list whose items are a
 // string or ['Bold label:', 'text']. '{email}' becomes the contact mailto link.
 export default {
-    updated: 'Last updated: October 26, 2026',
+    updated: 'Last updated: December 30, 2026',
     sections: [
         { blocks: [
             'CritterTrack helps animal owners and breeders keep track of their animals, pedigrees, and breeding records, all in one place.',
@@ -79,7 +79,7 @@ export default {
         ] },
         { title: '8. How Long We Keep Your Data', blocks: [
             'Your account information and animal records are generally kept for as long as your account remains active. This allows you to continue accessing and managing your information whenever you use CritterTrack.',
-            'If you decide to delete your account, your personal information will be deleted within 30 days. Some information may need to be kept longer where required by law or for legitimate security reasons.',
+            'If you decide to delete your account, your personal information will be deleted within 30 days. Copies in our backups can remain for up to 12 months, after which they are deleted automatically. Some information may need to be kept longer where required by law or for legitimate security reasons.',
         ] },
         { title: "9. Children's Privacy", blocks: [
             'CritterTrack is intended for users aged 16 and older. We do not knowingly allow children under 16 to create accounts without the consent of a parent or legal guardian where such consent is required by law.',

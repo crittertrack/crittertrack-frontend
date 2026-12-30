@@ -59,7 +59,7 @@ export const SETTINGS_TAB_LESSONS = [
       {
         stepNumber: 4,
         title: 'Messaging preferences',
-        content: 'A single "Allow other breeders to message me" checkbox. Turning it off only blocks messages from other users - it doesn\'t affect moderator/system notifications.',
+        content: '"Allow other breeders to message me": turning it off only blocks messages from other users - it doesn\'t affect moderator/system notifications. With "Show when messages have been read" the word "Read" appears below the last message someone has seen. It only works when both of you have it on.',
       },
       {
         stepNumber: 5,

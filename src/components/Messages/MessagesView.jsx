@@ -48,6 +48,8 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
         if (!selectedConversation) return;
         
         const interval = setInterval(() => {
+            // Fetching marks messages as read, so not while nobody is looking.
+            if (document.visibilityState === 'hidden') return;
             fetchMessages(selectedConversation.otherUserId);
         }, 3000);
 
@@ -85,6 +87,9 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
             showModalMessage && showModalMessage(t('messaging.error'), t('messaging.failedToLoadMessages'));
         }
     };
+
+    // "Read" is shown once, below the last message the other person has seen.
+    const lastReadId = messages.reduce((last, msg) => (msg.read && msg.senderId !== selectedConversation?.otherUserId ? msg._id : last), null);
 
     const getDisplayName = (user) => {
         if (!user) return t('messaging.deletedUser');
@@ -349,7 +354,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                     </div>
 
                     {/* Messages Thread */}
-                    <div className="flex-1 flex flex-col">
+                    <div className="flex-1 min-w-0 flex flex-col">
                         {!selectedConversation ? (
                             <div className="flex items-center justify-center h-full text-gray-400 dark:text-dark-text-muted px-4">
                                 <div className="text-center">
@@ -423,7 +428,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                             const isSentByMe = msg.senderId.toString() === selectedConversation.otherUserId ? false : true;
                                             const hasImages = msg.images && msg.images.length > 0;
                                             return (
-                                                <div key={msg._id} className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} group`}>
+                                                <div key={msg._id} className={`flex flex-col ${isSentByMe ? 'items-end' : 'items-start'} group`}>
                                                     <div className={`max-w-[70%] rounded-lg px-4 py-2 ${
                                                         isSentByMe 
                                                             ? 'bg-blue-500 dark:bg-dark-info-blue text-white' 
@@ -481,6 +486,9 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                             )}
                                                         </div>
                                                     </div>
+                                                    {msg._id === lastReadId && (
+                                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-0.5">{t('messaging.read')}</p>
+                                                    )}
                                                 </div>
                                             );
                                         })
@@ -540,7 +548,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                     value={newMessage}
                                                     onChange={(e) => setNewMessage(e.target.value)}
                                                     placeholder={t('messaging.typeAMessage')}
-                                                    className="flex-1 px-4 py-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                                    className="flex-1 min-w-0 px-4 py-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text dark:placeholder-dark-text-muted focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                                     disabled={sending}
                                                 />
                                                 {/* Image picker button next to send */}
@@ -556,7 +564,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                                 <button
                                                     type="submit"
                                                     disabled={sending || (!newMessage.trim() && selectedImages.length === 0)}
-                                                    className="bg-blue-500 dark:bg-dark-info-blue text-white px-6 py-2 rounded-lg hover:bg-blue-600 dark:hover:bg-dark-info-blue-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                                    className="bg-blue-500 dark:bg-dark-info-blue text-white px-3 sm:px-6 py-2 rounded-lg hover:bg-blue-600 dark:hover:bg-dark-info-blue-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                                 >
                                                     {sending ? (
                                                         <>

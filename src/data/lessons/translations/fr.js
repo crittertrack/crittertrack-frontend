@@ -251,8 +251,8 @@ export default {
     "Ajoutez des certificats comme OFA hanches, coudes, cœur ou yeux, PennHIP, CAER yeux ou un test génétique. Notez le résultat, la date de délivrance et, si besoin, un numéro de certificat. Autres informations de santé comprend aussi des champs libres pour la date de stérilisation, la dirofilariose, les résultats de tests génétiques et les affections chroniques.",
   "Procedures, Labs & Vet Visits":
     "Interventions, analyses et visites vétérinaires",
-  "Use Medical Procedures and Lab Results to keep dated records of procedures, tests, and results. Under Veterinary Care, you can save the Primary Veterinarian and log visits with a date, reason, and notes.":
-    "Tenez un registre daté des interventions médicales et des résultats d’analyses. Sous les soins vétérinaires, enregistrez le vétérinaire principal et les visites avec date, motif et notes.",
+  "Use Medical Procedures and Lab Results to keep dated records of procedures, tests, and results. Under Veterinary Care, you can save the Primary Veterinarian and log visits with a date, reason, and notes. The \"Overview for the vet\" button at the top of the Health tab makes a PDF with the details you choose, to take with you or send to your vet.":
+    "Tenez un registre daté des interventions médicales et des résultats d’analyses. Sous les soins vétérinaires, enregistrez le vétérinaire principal et les visites avec date, motif et notes. Le bouton « Aperçu pour le vétérinaire » en haut de l’onglet Santé crée un PDF avec les données de votre choix, à emporter ou à envoyer à votre vétérinaire.",
   "End of Life":
     "Fin de vie",
   "When the animal's Status is set to Deceased on the Dashboard tab, you can record its Deceased Date, Cause of Death, Necropsy Results, and End of Life Care Notes, including any burial, cremation, or memorial arrangements.":
@@ -541,8 +541,8 @@ export default {
     "L’en-tête de chaque groupe permet aussi de supprimer ou d’archiver plusieurs animaux. Le groupe passe alors en mode sélection : cochez les animaux, puis confirmez avec « Supprimer la sélection » ou « Archiver la sélection », ou revenez avec Annuler.",
   "Find Duplicates":
     "Trouver les doublons",
-  "The \"Find Duplicates\" button (top-right, magnifying glass) scans for animals that look like accidental duplicates so you can review and clean them up.":
-    "Le bouton « Trouver les doublons » (loupe en haut à droite) recherche les animaux qui semblent enregistrés deux fois par erreur, afin que vous puissiez les vérifier.",
+  "The \"Find Duplicates\" button (magnifying glass, top-right; on a phone just below the title) looks for animals that seem to have been entered twice, so you can review them.":
+    "Le bouton « Trouver les doublons » (loupe en haut à droite, juste sous le titre sur un téléphone) recherche les animaux qui semblent enregistrés deux fois, afin que vous puissiez les vérifier.",
   "Pin your favorite tab":
     "Épingler votre onglet favori",
   "Tip: hover any tab in the row above the dashboard (My Animals, Collections, Enclosures, Reproduction, Health, Feeding & Care) and click its pin icon to set that tab as your default view - it'll open automatically next time you visit.":
@@ -701,12 +701,12 @@ export default {
     "Chaque animal archivé a un bouton « Désarchiver » pour revenir dans vos listes actives. Si vos animaux ont été transférés à plusieurs destinataires, un filtre par destinataire apparaît au-dessus de la liste ; cliquez sur le nom ou l’avatar d’un destinataire pour ouvrir son profil public.",
   "Finding duplicate animals":
     "Rechercher les animaux en double",
-  "The \"Find Duplicates\" button (magnifying glass, top-right) scans your animals for likely accidental duplicates - flagged by an exact or similar name match, matching birthdate + species, or matching parents - and groups each match with the reason(s) it was flagged.":
-    "Le bouton « Trouver les doublons » (loupe en haut à droite) cherche les doublons probables : nom identique ou proche, même date de naissance et espèce, ou mêmes parents. Chaque groupe indique la ou les raisons du signalement.",
-  "Merge vs. Dismiss":
-    "Fusionner ou ignorer",
-  "\"Merge\" keeps one animal and permanently deletes the other. Everything only the deleted record had (such as weights, photos and health records) is added to the one you keep, along with its litters, offspring, logs and transactions. Where the two differ, the kept value stays and the other is noted in the timeline. This can't be undone, so double-check which one you're keeping. \"Dismiss\" instead just marks the pair as \"not a duplicate\" so it stops showing up here, without changing either animal.":
-    "« Fusionner » garde un animal et supprime définitivement l’autre. Tout ce que seule la fiche supprimée contenait (poids, photos, données de santé…) est ajouté à celui que vous gardez, ainsi que les portées, petits, journaux et transactions. En cas de différence, la valeur conservée reste et l’autre est notée dans la chronologie. C’est irréversible : vérifiez bien lequel vous conservez. « Ignorer » marque simplement la paire comme « Pas un doublon » pour qu’elle n’apparaisse plus, sans modifier les animaux.",
+  "The \"Find Duplicates\" button (magnifying glass, top-right; on a phone just below the title) looks for animals of the same species with the same or nearly the same name, or the same ID number. The same birth date or parents are mentioned as extra evidence, but on their own they do not count, so littermates are not listed. With every pair you see why it was found.":
+    "Le bouton « Trouver les doublons » (loupe en haut à droite, juste sous le titre sur un téléphone) cherche les animaux de la même espèce portant le même nom ou un nom presque identique, ou le même numéro d’identification. La même date de naissance ou les mêmes parents sont indiqués comme indice supplémentaire, mais ne suffisent pas : les frères et sœurs de portée ne figurent donc pas dans la liste. Chaque paire indique pourquoi elle a été trouvée.",
+  "Merge or not a duplicate":
+    "Fusionner ou pas un doublon",
+  "\"Merge\" keeps one animal and permanently deletes the other. You first choose which one stays. Where the two differ, for example in color or birth date, you choose per detail which value is right; the other one is noted in the timeline. Everything only the deleted record had, such as weights, photos and health records, is added to the one you keep, along with its litters, offspring, logs and transactions. This can't be undone. \"Not a duplicate\" only stops the pair from showing up here, without changing either animal.":
+    "« Fusionner » garde un animal et supprime définitivement l’autre. Vous choisissez d’abord lequel reste. Si les deux diffèrent, par exemple par la couleur ou la date de naissance, vous choisissez la bonne valeur pour chaque donnée ; l’autre est notée dans la chronologie. Tout ce que seule la fiche supprimée contenait (poids, photos, données de santé…) est ajouté à celui que vous gardez, ainsi que les portées, descendants, journaux et transactions. C’est irréversible. « Pas un doublon » retire seulement la paire de cette liste, sans modifier les animaux.",
   "The Alerts dropdown":
     "Le menu des alertes",
   "The \"Alerts On/Off\" button (bell icon) in the dashboard row opens a checklist of categories - Feeding, Grooming/Special Care, Training, Reproduction, Medical/Quarantine, Enclosure Maintenance, Supply Restocking, and Birthdays - controlling which of these show up in the notification ticker at the very top of every page, not just this one.":
@@ -757,8 +757,8 @@ export default {
     "Cette liste détermine ce qui apparaît sur votre carte de profil publique : nom personnel (activé par défaut), nom d’éleveur, adresse e-mail, site web, lien de réseau social, bio et onglet Statistiques. Les cases nom d’éleveur, site web, réseau social et bio n’apparaissent qu’une fois le champ rempli.",
   "Messaging preferences":
     "Préférences de messagerie",
-  "A single \"Allow other breeders to message me\" checkbox. Turning it off only blocks messages from other users - it doesn't affect moderator/system notifications.":
-    "Une seule case : « Autoriser les autres éleveurs à me contacter ». La désactiver bloque uniquement les messages d’autres utilisateurs, pas ceux des modérateurs ni du système.",
+  "\"Allow other breeders to message me\": turning it off only blocks messages from other users - it doesn't affect moderator/system notifications. With \"Show when messages have been read\" the word \"Read\" appears below the last message someone has seen. It only works when both of you have it on.":
+    "« Autoriser les autres éleveurs à me contacter » : la désactivation bloque seulement les messages des autres utilisateurs, pas les notifications des modérateurs ou du système. Avec « Indiquer quand les messages ont été lus », la mention « Lu » apparaît sous le dernier message vu. Cela ne fonctionne que si vous l’avez tous les deux activé.",
   "Push notifications":
     "Notifications push",
   "The \"Enable push notifications on this device\" button turns on real device alerts for messages, requests, and daily care/feeding/health reminders (requires a supported browser - on iPhone/iPad you must Add to Home Screen first). Once enabled, a per-category checklist appears so you can fine-tune exactly what triggers a push.":

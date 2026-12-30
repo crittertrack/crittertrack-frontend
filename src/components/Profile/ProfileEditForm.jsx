@@ -201,6 +201,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     const [showBio, setShowBio] = useState(userProfile.showBio ?? true);
     const [showStatsTab, setShowStatsTab] = useState(userProfile.showStatsTab ?? true);
     const [allowMessages, setAllowMessages] = useState(userProfile.allowMessages === undefined ? true : !!userProfile.allowMessages);
+    const [showReadReceipts, setShowReadReceipts] = useState(userProfile.showReadReceipts !== false);
     const [emailNotificationPreference, setEmailNotificationPreference] = useState(userProfile.emailNotificationPreference || 'none');
     const [isNativePlatform] = useState(() => Capacitor.isNativePlatform());
     const [pushSupported] = useState(() => isNativePlatform || isPushSupported());
@@ -536,6 +537,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             showBio: bio ? showBio : true,
             showStatsTab: showStatsTab,
             allowMessages: allowMessages,
+            showReadReceipts: showReadReceipts,
             emailNotificationPreference: emailNotificationPreference,
             country: country || null,
             state: country === 'US' ? (usState || null) : null,
@@ -1053,6 +1055,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             <input type="checkbox" checked={allowMessages} onChange={(e) => setAllowMessages(e.target.checked)} 
                                 className="rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
                             <span>{t('profile.edit.allowOtherBreedersToMessage')}</span>
+                        </label>
+                        <label className="flex items-start space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
+                            <input type="checkbox" checked={showReadReceipts} onChange={(e) => setShowReadReceipts(e.target.checked)} 
+                                className="mt-0.5 rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
+                            <span>{t('profile.edit.showReadReceipts')}</span>
                         </label>
                     </div>
 

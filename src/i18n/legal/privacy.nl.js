@@ -1,6 +1,6 @@
 // Privacybeleid (NL). Zelfde structuur als privacy.en.js.
 export default {
-    updated: 'Laatst bijgewerkt: 26 oktober 2026',
+    updated: 'Laatst bijgewerkt: 30 december 2026',
     sections: [
         { blocks: [
             'CritterTrack helpt diereneigenaren en fokkers om hun dieren, stambomen en fokregistraties bij te houden, alles op één plek.',
@@ -78,7 +78,7 @@ export default {
         ] },
         { title: '8. Hoe lang we je gegevens bewaren', blocks: [
             'Je accountgegevens en dierrecords worden over het algemeen bewaard zolang je account actief blijft. Zo kun je je gegevens blijven raadplegen en beheren wanneer je CritterTrack gebruikt.',
-            'Als je besluit je account te verwijderen, worden je persoonsgegevens binnen 30 dagen verwijderd. Sommige gegevens moeten mogelijk langer worden bewaard als de wet dat vereist of om legitieme beveiligingsredenen.',
+            'Als je besluit je account te verwijderen, worden je persoonsgegevens binnen 30 dagen verwijderd. In onze back-ups kunnen ze nog maximaal 12 maanden blijven staan; daarna worden ze automatisch gewist. Sommige gegevens moeten mogelijk langer worden bewaard als de wet dat vereist of om legitieme beveiligingsredenen.',
         ] },
         { title: '9. Privacy van kinderen', blocks: [
             'CritterTrack is bedoeld voor gebruikers vanaf 16 jaar. We staan niet bewust toe dat kinderen onder de 16 een account aanmaken zonder toestemming van een ouder of wettelijk voogd waar de wet dat vereist.',

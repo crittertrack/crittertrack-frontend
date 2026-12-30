@@ -251,8 +251,8 @@ export default {
     "Voeg gezondheidsverklaringen toe, zoals OFA voor heupen, ellebogen, hart of ogen, PennHIP, CAER-oogonderzoek of een genetische test. Noteer de uitslag, de afgiftedatum en eventueel een certificaatnummer. Bij Overige gezondheidsinformatie zijn er ook vrije velden voor de datum van sterilisatie/castratie, hartwormstatus, uitslagen van genetische tests en chronische aandoeningen.",
   "Procedures, Labs & Vet Visits":
     "Ingrepen, laboratorium en dierenartsbezoeken",
-  "Use Medical Procedures and Lab Results to keep dated records of procedures, tests, and results. Under Veterinary Care, you can save the Primary Veterinarian and log visits with a date, reason, and notes.":
-    "Leg medische ingrepen en laboratoriumuitslagen vast met een datum. Onder diergeneeskundige zorg bewaar je de vaste dierenarts en noteer je bezoeken met datum, reden en notities.",
+  "Use Medical Procedures and Lab Results to keep dated records of procedures, tests, and results. Under Veterinary Care, you can save the Primary Veterinarian and log visits with a date, reason, and notes. The \"Overview for the vet\" button at the top of the Health tab makes a PDF with the details you choose, to take with you or send to your vet.":
+    "Leg medische ingrepen en laboratoriumuitslagen vast met een datum. Onder diergeneeskundige zorg bewaar je de vaste dierenarts en noteer je bezoeken met datum, reden en notities. Met de knop \"Overzicht voor de dierenarts\" boven aan het tabblad Gezondheid maak je een pdf met de gegevens die je kiest, om mee te nemen of naar je dierenarts te sturen.",
   "End of Life":
     "Levenseinde",
   "When the animal's Status is set to Deceased on the Dashboard tab, you can record its Deceased Date, Cause of Death, Necropsy Results, and End of Life Care Notes, including any burial, cremation, or memorial arrangements.":
@@ -541,8 +541,8 @@ export default {
     "In de kop van elke groep kun je ook kiezen om meerdere dieren te verwijderen of te archiveren. De groep gaat dan in de selectiemodus: vink de dieren aan en bevestig met \"Selectie verwijderen\" of \"Selectie archiveren\", of stop met Annuleren.",
   "Find Duplicates":
     "Duplicaten zoeken",
-  "The \"Find Duplicates\" button (top-right, magnifying glass) scans for animals that look like accidental duplicates so you can review and clean them up.":
-    "De knop \"Duplicaten zoeken\" (vergrootglas rechtsboven) zoekt dieren die per ongeluk dubbel lijken te staan, zodat je ze kunt controleren en opruimen.",
+  "The \"Find Duplicates\" button (magnifying glass, top-right; on a phone just below the title) looks for animals that seem to have been entered twice, so you can review them.":
+    "De knop \"Duplicaten zoeken\" (vergrootglas rechtsboven, op een telefoon net onder de titel) zoekt dieren die dubbel lijken te staan, zodat je ze kunt controleren.",
   "Pin your favorite tab":
     "Je favoriete tabblad vastzetten",
   "Tip: hover any tab in the row above the dashboard (My Animals, Collections, Enclosures, Reproduction, Health, Feeding & Care) and click its pin icon to set that tab as your default view - it'll open automatically next time you visit.":
@@ -701,12 +701,12 @@ export default {
     "Elk gearchiveerd dier heeft een knop \"Uit archief halen\" om het weer in je actieve lijsten te zetten. Heb je dieren aan verschillende ontvangers verkocht of overgedragen, dan verschijnt boven die lijst een filter op ontvanger. Klik op de naam of foto van een ontvanger om het openbare profiel te openen.",
   "Finding duplicate animals":
     "Dubbele dieren zoeken",
-  "The \"Find Duplicates\" button (magnifying glass, top-right) scans your animals for likely accidental duplicates - flagged by an exact or similar name match, matching birthdate + species, or matching parents - and groups each match with the reason(s) it was flagged.":
-    "De knop \"Duplicaten zoeken\" (vergrootglas rechtsboven) zoekt dieren die waarschijnlijk per ongeluk dubbel staan: met dezelfde of een vergelijkbare naam, dezelfde geboortedatum en soort, of dezelfde ouders. Bij elke groep staat waarom die is gevonden.",
-  "Merge vs. Dismiss":
-    "Samenvoegen of negeren",
-  "\"Merge\" keeps one animal and permanently deletes the other. Everything only the deleted record had (such as weights, photos and health records) is added to the one you keep, along with its litters, offspring, logs and transactions. Where the two differ, the kept value stays and the other is noted in the timeline. This can't be undone, so double-check which one you're keeping. \"Dismiss\" instead just marks the pair as \"not a duplicate\" so it stops showing up here, without changing either animal.":
-    "Met \"Samenvoegen\" houd je één dier over en wordt het andere definitief verwijderd. Alles wat alleen het verwijderde dier had, zoals gewichten, foto's en gezondheidsgegevens, komt bij het dier dat je houdt, net als de nesten, nakomelingen, logboeken en transacties. Verschillen de gegevens, dan blijft de waarde van het dier dat je houdt staan en komt de andere in de tijdlijn. Dit kan niet ongedaan worden gemaakt, dus controleer goed welk dier je bewaart. Met \"Negeren\" markeer je het paar als \"Geen duplicaat\"; het verschijnt hier dan niet meer en er verandert niets aan de dieren.",
+  "The \"Find Duplicates\" button (magnifying glass, top-right; on a phone just below the title) looks for animals of the same species with the same or nearly the same name, or the same ID number. The same birth date or parents are mentioned as extra evidence, but on their own they do not count, so littermates are not listed. With every pair you see why it was found.":
+    "De knop \"Duplicaten zoeken\" (vergrootglas rechtsboven, op een telefoon net onder de titel) zoekt dieren van dezelfde soort met dezelfde of bijna dezelfde naam, of met hetzelfde ID-nummer. Dezelfde geboortedatum of ouders staan erbij als extra aanwijzing, maar tellen niet op zichzelf. Nestgenoten staan dus niet in de lijst. Bij elk paar zie je waarom het gevonden is.",
+  "Merge or not a duplicate":
+    "Samenvoegen of geen duplicaat",
+  "\"Merge\" keeps one animal and permanently deletes the other. You first choose which one stays. Where the two differ, for example in color or birth date, you choose per detail which value is right; the other one is noted in the timeline. Everything only the deleted record had, such as weights, photos and health records, is added to the one you keep, along with its litters, offspring, logs and transactions. This can't be undone. \"Not a duplicate\" only stops the pair from showing up here, without changing either animal.":
+    "Met \"Samenvoegen\" houd je één dier over en wordt het andere definitief verwijderd. Je kiest eerst welk dier blijft. Verschillen de twee, bijvoorbeeld in kleur of geboortedatum, dan kies je per gegeven wat klopt; het andere komt in de tijdlijn. Alles wat alleen het verwijderde dier had, zoals gewichten, foto's en gezondheidsgegevens, komt bij het dier dat je houdt, net als de nesten, nakomelingen, logboeken en transacties. Dit kan niet ongedaan worden gemaakt. Met \"Geen duplicaat\" verdwijnt het paar alleen uit deze lijst; er verandert niets aan de dieren.",
   "The Alerts dropdown":
     "Het menu voor meldingen",
   "The \"Alerts On/Off\" button (bell icon) in the dashboard row opens a checklist of categories - Feeding, Grooming/Special Care, Training, Reproduction, Medical/Quarantine, Enclosure Maintenance, Supply Restocking, and Birthdays - controlling which of these show up in the notification ticker at the very top of every page, not just this one.":
@@ -757,8 +757,8 @@ export default {
     "Hier bepaal je precies wat er op je openbare profielkaart staat: persoonlijke naam (standaard aan), fokkersnaam, e-mailadres, website, socialmedialink, bio en het tabblad Statistieken. De vakjes voor fokkersnaam, website, sociale media en bio zie je pas als je dat veld hebt ingevuld.",
   "Messaging preferences":
     "Berichtvoorkeuren",
-  "A single \"Allow other breeders to message me\" checkbox. Turning it off only blocks messages from other users - it doesn't affect moderator/system notifications.":
-    "Er is één vakje: \"Andere fokkers toestaan mij berichten te sturen\". Zet je het uit, dan blokkeer je alleen berichten van andere gebruikers, niet die van moderators of het systeem.",
+  "\"Allow other breeders to message me\": turning it off only blocks messages from other users - it doesn't affect moderator/system notifications. With \"Show when messages have been read\" the word \"Read\" appears below the last message someone has seen. It only works when both of you have it on.":
+    "\"Andere fokkers toestaan mij berichten te sturen\": zet je dit uit, dan blokkeer je alleen berichten van andere gebruikers. Meldingen van moderators en het systeem blijven gewoon komen. Met \"Laten zien wanneer berichten gelezen zijn\" staat er \"Gelezen\" onder het laatste bericht dat iemand heeft gezien. Dat werkt alleen als jullie het allebei aan hebben staan.",
   "Push notifications":
     "Pushmeldingen",
   "The \"Enable push notifications on this device\" button turns on real device alerts for messages, requests, and daily care/feeding/health reminders (requires a supported browser - on iPhone/iPad you must Add to Home Screen first). Once enabled, a per-category checklist appears so you can fine-tune exactly what triggers a push.":

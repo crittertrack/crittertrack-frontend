@@ -57,7 +57,7 @@ export const ANIMAL_LIST_TOUR_LESSONS = [
       {
         stepNumber: 11,
         title: 'Find Duplicates',
-        content: 'The "Find Duplicates" button (top-right, magnifying glass) scans for animals that look like accidental duplicates so you can review and clean them up.',
+        content: 'The "Find Duplicates" button (magnifying glass, top-right; on a phone just below the title) looks for animals that seem to have been entered twice, so you can review them.',
       },
       {
         stepNumber: 12,
@@ -269,12 +269,12 @@ export const ANIMAL_LIST_TOUR_LESSONS = [
       {
         stepNumber: 3,
         title: 'Finding duplicate animals',
-        content: 'The "Find Duplicates" button (magnifying glass, top-right) scans your animals for likely accidental duplicates - flagged by an exact or similar name match, matching birthdate + species, or matching parents - and groups each match with the reason(s) it was flagged.',
+        content: 'The "Find Duplicates" button (magnifying glass, top-right; on a phone just below the title) looks for animals of the same species with the same or nearly the same name, or the same ID number. The same birth date or parents are mentioned as extra evidence, but on their own they do not count, so littermates are not listed. With every pair you see why it was found.',
       },
       {
         stepNumber: 4,
-        title: 'Merge vs. Dismiss',
-        content: '"Merge" keeps one animal and permanently deletes the other. Everything only the deleted record had (such as weights, photos and health records) is added to the one you keep, along with its litters, offspring, logs and transactions. Where the two differ, the kept value stays and the other is noted in the timeline. This can\'t be undone, so double-check which one you\'re keeping. "Dismiss" instead just marks the pair as "not a duplicate" so it stops showing up here, without changing either animal.',
+        title: 'Merge or not a duplicate',
+        content: '"Merge" keeps one animal and permanently deletes the other. You first choose which one stays. Where the two differ, for example in color or birth date, you choose per detail which value is right; the other one is noted in the timeline. Everything only the deleted record had, such as weights, photos and health records, is added to the one you keep, along with its litters, offspring, logs and transactions. This can\'t be undone. "Not a duplicate" only stops the pair from showing up here, without changing either animal.',
       },
       {
         stepNumber: 5,
