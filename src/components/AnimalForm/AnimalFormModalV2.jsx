@@ -2631,7 +2631,6 @@ const AnimalFormModalV2 = ({
             activity: animalToEdit.activity || '',
             lifeStage: animalToEdit.lifeStage || '',
             causeOfDeath: animalToEdit.causeOfDeath || '',
-            deceasedDate: animalToEdit.deceasedDate ? new Date(animalToEdit.deceasedDate).toISOString().substring(0, 10) : '',
             necropsyResults: animalToEdit.necropsyResults || '',
             insurance: animalToEdit.insurance || '',
             legalStatus: animalToEdit.legalStatus || '',
@@ -2787,7 +2786,6 @@ const AnimalFormModalV2 = ({
             allergies: [],
             medications: [],
             breedingRecords: [],
-            pregnancyHistory: [],
             vetVisits: '',
             primaryVet: '',
             // Backward compatible legacy fields
@@ -2815,7 +2813,6 @@ const AnimalFormModalV2 = ({
             activity: '',
             lifeStage: '',
             causeOfDeath: '',
-            deceasedDate: '',
             necropsyResults: '',
             insurance: '',
             legalStatus: '',
@@ -3462,8 +3459,8 @@ addEvent(
 
         // Status changes
         if (eventVisibility.status) {
-            if (formData.dateOfDeath) {
-                addEvent('status', formData.dateOfDeath, t('animalDetail.tabs.animalDeceased'), t('animalDetail.tabs.statusLine', { status: valueLabel(formData.status || 'Deceased') }));
+            if (formData.deceasedDate) {
+                addEvent('status', formData.deceasedDate, formData.status === 'Culled' ? t('animalDetail.tabs.animalCulled') : t('animalDetail.tabs.animalDeceased'), t('animalDetail.tabs.statusLine', { status: valueLabel(formData.status || 'Deceased') }));
             }
         }
 

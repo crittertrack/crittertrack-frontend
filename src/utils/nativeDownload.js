@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import i18n from '../i18n';
 
 const MediaSave = registerPlugin('MediaSave');
 
@@ -66,6 +67,7 @@ export const downloadBlob = async (blob, filename) => {
                 filePath: uri,
                 filename,
                 mimeType,
+                message: i18n.t('common.savedToDownloads', { filename }),
             });
             // Clean up cache file after saving to Downloads
             try {

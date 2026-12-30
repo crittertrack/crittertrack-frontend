@@ -82,35 +82,6 @@ export function useModerationMode(
         }
     }, [inModeratorMode, userProfile, showModalMessage]);
 
-    /**
-     * Authenticate moderator with code
-     */
-    const handleModerationAuth = useCallback(
-        async (code: string) => {
-            try {
-                const response = await apiClient.post(
-                    '/admin/mod-auth',
-                    { code }
-                );
-
-                if (response.data.success) {
-                    localStorage.setItem('moderationAuthenticated', 'true');
-                    setInModeratorMode(true);
-                    setShowModerationAuthModal(false);
-                    setModAuthCode('');
-                    setModAuthError('');
-                    console.log('[MOD AUTH] Authentication successful');
-                } else {
-                    setModAuthError(i18n.t('workflow.session.invalidAuthCode'));
-                }
-            } catch (error) {
-                console.error('[MOD AUTH] Authentication failed:', error);
-                setModAuthError(error.response?.data?.message || i18n.t('workflow.session.authFailed'));
-            }
-        },
-        [authToken, API_BASE_URL]
-    );
-
     // ========== RETURN ALL STATE & HANDLERS ==========
     return {
         // Mode States
@@ -135,6 +106,5 @@ export function useModerationMode(
 
         // Handlers
         handleToggleModerationMode,
-        handleModerationAuth,
     };
 }

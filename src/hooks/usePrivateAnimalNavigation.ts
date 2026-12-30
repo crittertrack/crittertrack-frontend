@@ -342,27 +342,6 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
         }
     }, [authToken, API_BASE_URL, animalToView]);
 
-    /**
-     * Restore a view-only animal (when viewing unowned animal)
-     * Makes API call to restore endpoint
-     */
-    const handleRestoreViewOnlyAnimal = useCallback(async (id_public: string) => {
-        if (!id_public || !authToken) return;
-
-        try {
-            const response = await apiClient.post(
-                `/animals/${id_public}/restore`,
-                {}
-            );
-
-            window.dispatchEvent(new Event('animals-changed'));
-            return response.data;
-        } catch (error) {
-            console.error('[handleRestoreViewOnlyAnimal] Error:', error);
-            throw error;
-        }
-    }, [authToken, API_BASE_URL]);
-
     // ========== EFFECTS ==========
 
     /**
@@ -528,6 +507,5 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
         handleArchiveAnimal,
         handleDeleteAnimal,
         toggleAnimalOwned,
-        handleRestoreViewOnlyAnimal,
     };
 }

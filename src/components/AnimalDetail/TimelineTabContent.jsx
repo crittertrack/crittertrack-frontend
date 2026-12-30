@@ -461,11 +461,11 @@ const aggregateAnimalTimelineEvents = (animal, animalLogs) => {
         });
 
         // Status changes
-        if (animal.dateOfDeath) {
+        if (animal.deceasedDate) {
             events.push({
-                id: 'death-' + animal.dateOfDeath,
+                id: 'death-' + animal.deceasedDate,
                 type: 'status',
-                date: animal.dateOfDeath,
+                date: animal.deceasedDate,
                 title: animal.status === 'Culled' ? i18n.t('animalDetail.tabs.animalCulled') : i18n.t('animalDetail.tabs.animalDeceased'),
                 description: i18n.t('animalDetail.tabs.statusLine', { status: valueLabel(animal.status || 'Deceased') })
             });

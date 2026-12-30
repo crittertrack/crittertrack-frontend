@@ -106,7 +106,7 @@ public class MediaSavePlugin extends Plugin {
             }
 
             if (success) {
-                final String msg = "Saved " + filename + " to Downloads";
+                final String msg = call.getString("message", "Saved " + filename + " to Downloads");
                 getActivity().runOnUiThread(() -> Toast.makeText(context, msg, Toast.LENGTH_LONG).show());
 
                 JSObject ret = new JSObject();

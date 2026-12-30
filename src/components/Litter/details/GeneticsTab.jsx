@@ -156,6 +156,7 @@ const GeneticsTab = ({ litter, offspring = [], breedingLineDefs = [], animalBree
         'chinesedwarfhamster',
         'gerbil',
         'mastomys',
+        'natalrats',
         'ballpython',
     ].includes(speciesKey);
     const geneticDiscoveriesSupported = offspringCalculationsSupported;

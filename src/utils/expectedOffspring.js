@@ -34,25 +34,35 @@ import {
   matchBallPythonPhenotype,
   parseBallPythonGeneticCode,
 } from '../data/ballPythonPhenotypeRules';
+import {
+  getGerbilCarriers,
+  matchGerbilPhenotype,
+  GERBIL_GENE_LOCI,
+} from '../data/gerbilPhenotypeRules';
+import {
+  getMastomysCarriers,
+  matchMastomysPhenotype,
+  MASTOMYS_GENE_LOCI,
+} from '../data/mastomysPhenotypeRules';
 import { MOUSE_PHENOTYPE_EXAMPLES } from '../data/mousePhenotypeExamples';
 
-const RULES_BY_SPECIES = {
-  fancyrat: matchFancyRatPhenotype,
-  syrianhamster: matchSyrianHamsterPhenotype,
-  campbellsdwarfhamster: matchCampbellsDwarfHamsterPhenotype,
-  russiandwarfhamster: matchRussianDwarfHamsterPhenotype,
-  roborovskidwarfhamster: matchRoborovskiDwarfHamsterPhenotype,
-  chinesedwarfhamster: matchChineseDwarfHamsterPhenotype,
-  ballpython: matchBallPythonPhenotype,
+const MASTOMYS_RULES = { match: matchMastomysPhenotype, carriers: getMastomysCarriers, loci: MASTOMYS_GENE_LOCI };
+// Rodents whose phenotype and carriers come from their own rules file. Fancy Mouse and Ball
+// Python are handled separately.
+const RODENT_RULES = {
+  fancyrat: { match: matchFancyRatPhenotype, carriers: getFancyRatCarriers, loci: RAT_GENE_LOCI },
+  syrianhamster: { match: matchSyrianHamsterPhenotype, carriers: getSyrianHamsterCarriers, loci: SYRIAN_HAMSTER_GENE_LOCI },
+  campbellsdwarfhamster: { match: matchCampbellsDwarfHamsterPhenotype, carriers: getCampbellsDwarfHamsterCarriers, loci: CAMPBELLS_DWARF_HAMSTER_GENE_LOCI },
+  russiandwarfhamster: { match: matchRussianDwarfHamsterPhenotype, carriers: getRussianDwarfHamsterCarriers, loci: RUSSIAN_DWARF_HAMSTER_GENE_LOCI },
+  roborovskidwarfhamster: { match: matchRoborovskiDwarfHamsterPhenotype, carriers: getRoborovskiDwarfHamsterCarriers, loci: ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI },
+  chinesedwarfhamster: { match: matchChineseDwarfHamsterPhenotype, carriers: getChineseDwarfHamsterCarriers, loci: CHINESE_DWARF_HAMSTER_GENE_LOCI },
+  gerbil: { match: matchGerbilPhenotype, carriers: getGerbilCarriers, loci: GERBIL_GENE_LOCI },
+  mastomys: MASTOMYS_RULES,
+  natalrats: MASTOMYS_RULES, // the name Mastomys are saved under
 };
-const GENE_LOCI_BY_SPECIES = {
-  fancyrat: RAT_GENE_LOCI,
-  syrianhamster: SYRIAN_HAMSTER_GENE_LOCI,
-  campbellsdwarfhamster: CAMPBELLS_DWARF_HAMSTER_GENE_LOCI,
-  russiandwarfhamster: RUSSIAN_DWARF_HAMSTER_GENE_LOCI,
-  roborovskidwarfhamster: ROBOROVSKI_DWARF_HAMSTER_GENE_LOCI,
-  chinesedwarfhamster: CHINESE_DWARF_HAMSTER_GENE_LOCI,
-};
+const getRodentRules = (speciesKey) => (
+  speciesKey && Object.prototype.hasOwnProperty.call(RODENT_RULES, speciesKey) ? RODENT_RULES[speciesKey] : null
+);
 
 const MOUSE_ALLELE_TRAITS = {
   A: { A: 'Agouti', a: 'Black', at: 'Tan', Ay: 'Dominant Red', Avy: 'Brindle', Aw: 'White-Bellied Agouti', ae: 'Extreme Black' },
@@ -290,9 +300,7 @@ function getSpeciesKey(species) {
 
 function getSpeciesRules(species) {
   const speciesKey = getSpeciesKey(species);
-  return speciesKey && Object.prototype.hasOwnProperty.call(RULES_BY_SPECIES, speciesKey)
-    ? RULES_BY_SPECIES[speciesKey]
-    : null;
+  return speciesKey === 'ballpython' ? matchBallPythonPhenotype : getRodentRules(speciesKey)?.match || null;
 }
 
 function parseGeneticCode(code, species) {
@@ -317,7 +325,7 @@ function parseGeneticCode(code, species) {
     return genotype;
   }
 
-  const geneLoci = GENE_LOCI_BY_SPECIES[speciesKey];
+  const geneLoci = getRodentRules(speciesKey)?.loci;
   if (!geneLoci) return {};
 
   const genotype = {};
@@ -743,15 +751,10 @@ export function computeGeneticDiscoveries(
 ) {
   const speciesKey = getSpeciesKey(species);
   const isMouse = speciesKey === 'fancymouse' || speciesKey === 'mouse';
-  const isRat = speciesKey === 'fancyrat';
-  const isSyrianHamster = speciesKey === 'syrianhamster';
-  const isCampbellsHamster = speciesKey === 'campbellsdwarfhamster';
-  const isRussianHamster = speciesKey === 'russiandwarfhamster';
-  const isRoborovskiHamster = speciesKey === 'roborovskidwarfhamster';
-  const isChineseHamster = speciesKey === 'chinesedwarfhamster';
+  const rodentRules = getRodentRules(speciesKey);
   const isBallPython = speciesKey === 'ballpython';
   if (
-    (!isMouse && !isRat && !isSyrianHamster && !isCampbellsHamster && !isRussianHamster && !isRoborovskiHamster && !isChineseHamster && !isBallPython)
+    (!isMouse && !rodentRules && !isBallPython)
     || !Array.isArray(offspringCodes)
     || !offspringCodes.length
   ) {
@@ -783,20 +786,8 @@ export function computeGeneticDiscoveries(
   offspringCodes.forEach((offspringCode, index) => {
     const offspringGenotype = normalizeGenotype(parseGeneticCode(offspringCode, species));
     if (Object.keys(offspringGenotype).length) {
-      if (isRat || isSyrianHamster || isCampbellsHamster || isRussianHamster || isRoborovskiHamster || isChineseHamster || isBallPython) {
-        const phenotypeMatch = isRat
-          ? matchFancyRatPhenotype(offspringGenotype)
-          : isSyrianHamster
-            ? matchSyrianHamsterPhenotype(offspringGenotype)
-            : isCampbellsHamster
-              ? matchCampbellsDwarfHamsterPhenotype(offspringGenotype)
-              : isRussianHamster
-                ? matchRussianDwarfHamsterPhenotype(offspringGenotype)
-                : isRoborovskiHamster
-                  ? matchRoborovskiDwarfHamsterPhenotype(offspringGenotype)
-                  : isChineseHamster
-                    ? matchChineseDwarfHamsterPhenotype(offspringGenotype)
-                    : matchBallPythonPhenotype(offspringGenotype);
+      if (rodentRules || isBallPython) {
+        const phenotypeMatch = (rodentRules?.match || matchBallPythonPhenotype)(offspringGenotype);
         const phenotype = phenotypeMatch?.phenotype;
         if (phenotype && !expectedTraitNames.has(phenotype.toLowerCase())) {
           const recommendations = [];
@@ -819,19 +810,7 @@ export function computeGeneticDiscoveries(
           if (expectedTraitNames.has(carrierTrait.toLowerCase())) return;
           const recommendations = [];
           Object.entries(offspringGenotype).forEach(([locus, notation]) => {
-            const locusCarriers = isRat
-              ? getFancyRatCarriers({ [locus]: notation })
-              : isSyrianHamster
-                ? getSyrianHamsterCarriers({ [locus]: notation })
-                : isCampbellsHamster
-                  ? getCampbellsDwarfHamsterCarriers({ [locus]: notation })
-                  : isRussianHamster
-                    ? getRussianDwarfHamsterCarriers({ [locus]: notation })
-                    : isRoborovskiHamster
-                      ? getRoborovskiDwarfHamsterCarriers({ [locus]: notation })
-                      : isChineseHamster
-                        ? getChineseDwarfHamsterCarriers({ [locus]: notation })
-                        : [];
+            const locusCarriers = rodentRules?.carriers({ [locus]: notation }) || [];
             if (!locusCarriers.includes(carrier)) return;
             if (!parsedSireGenotype[locus] || !parsedDamGenotype[locus]) return;
             recommendations.push(
@@ -976,6 +955,7 @@ export function computeExpectedOffspring(sireCode, damCode, species, options = {
     offspringCombos = nextCombos;
   }
 
+  const rodentRules = getRodentRules(speciesKey);
   const phenotypeProbabilities = {};
   const carrierProbabilities = {};
   const traitCombos = {};
@@ -984,43 +964,14 @@ export function computeExpectedOffspring(sireCode, damCode, species, options = {
     traitCombos[trait].push(genotype);
   };
   for (const combo of offspringCombos) {
-    const ratMatch = speciesKey === 'fancyrat'
-      ? matchFancyRatPhenotype(normalizeGenotype(combo.genotype))
-      : null;
-    const syrianMatch = speciesKey === 'syrianhamster'
-      ? matchSyrianHamsterPhenotype(normalizeGenotype(combo.genotype))
-      : null;
-    const campbellsMatch = speciesKey === 'campbellsdwarfhamster'
-      ? matchCampbellsDwarfHamsterPhenotype(normalizeGenotype(combo.genotype))
-      : null;
-    const russianMatch = speciesKey === 'russiandwarfhamster'
-      ? matchRussianDwarfHamsterPhenotype(normalizeGenotype(combo.genotype))
-      : null;
-    const roborovskiMatch = speciesKey === 'roborovskidwarfhamster'
-      ? matchRoborovskiDwarfHamsterPhenotype(normalizeGenotype(combo.genotype))
-      : null;
-    const chineseMatch = speciesKey === 'chinesedwarfhamster'
-      ? matchChineseDwarfHamsterPhenotype(normalizeGenotype(combo.genotype))
-      : null;
-    const phenotype = ratMatch?.phenotype
-      || syrianMatch?.phenotype
-      || campbellsMatch?.phenotype
-      || russianMatch?.phenotype
-      || roborovskiMatch?.phenotype
-      || chineseMatch?.phenotype
+    const rodentMatch = rodentRules?.match(normalizeGenotype(combo.genotype));
+    const phenotype = rodentMatch?.phenotype
       || matchGenotypePhenotype(combo.genotype, species)
       || 'Unknown';
     phenotypeProbabilities[phenotype] =
       (phenotypeProbabilities[phenotype] || 0) + combo.probability;
     recordTraitCombo(phenotype, combo.genotype);
-    [
-      ...(ratMatch?.carriers || []),
-      ...(syrianMatch?.carriers || []),
-      ...(campbellsMatch?.carriers || []),
-      ...(russianMatch?.carriers || []),
-      ...(roborovskiMatch?.carriers || []),
-      ...(chineseMatch?.carriers || []),
-    ].forEach((carrier) => {
+    (rodentMatch?.carriers || []).forEach((carrier) => {
       const trait = `${carrier} (carrier)`;
       carrierProbabilities[trait] =
         (carrierProbabilities[trait] || 0) + combo.probability;
@@ -1079,12 +1030,7 @@ export function computeConfirmedOffspringTraits(offspringCodes, species, appeara
     const appearance = appearanceFields?.[index] || {};
     const speciesKey = getSpeciesKey(species);
     const isMouse = speciesKey === 'fancymouse' || speciesKey === 'mouse';
-    const isRat = speciesKey === 'fancyrat';
-    const isSyrianHamster = speciesKey === 'syrianhamster';
-    const isCampbellsHamster = speciesKey === 'campbellsdwarfhamster';
-    const isRussianHamster = speciesKey === 'russiandwarfhamster';
-    const isRoborovskiHamster = speciesKey === 'roborovskidwarfhamster';
-    const isChineseHamster = speciesKey === 'chinesedwarfhamster';
+    const rodentRules = getRodentRules(speciesKey);
     const parsedCode = species ? parseGeneticCode(offspringCode, species) : {};
     let traits;
     const appearanceTraits = appearanceKeys.flatMap(([key, label]) => {
@@ -1113,18 +1059,8 @@ export function computeConfirmedOffspringTraits(offspringCodes, species, appeara
           });
         });
       }
-    } else if ((isRat || isSyrianHamster || isCampbellsHamster || isRussianHamster || isRoborovskiHamster || isChineseHamster) && Object.keys(parsedCode).length) {
-      const phenotypeMatch = isRat
-        ? matchFancyRatPhenotype(normalizeGenotype(parsedCode))
-        : isSyrianHamster
-          ? matchSyrianHamsterPhenotype(normalizeGenotype(parsedCode))
-          : isCampbellsHamster
-            ? matchCampbellsDwarfHamsterPhenotype(normalizeGenotype(parsedCode))
-            : isRussianHamster
-              ? matchRussianDwarfHamsterPhenotype(normalizeGenotype(parsedCode))
-              : isRoborovskiHamster
-                ? matchRoborovskiDwarfHamsterPhenotype(normalizeGenotype(parsedCode))
-                : matchChineseDwarfHamsterPhenotype(normalizeGenotype(parsedCode));
+    } else if (rodentRules && Object.keys(parsedCode).length) {
+      const phenotypeMatch = rodentRules.match(normalizeGenotype(parsedCode));
       traits = phenotypeMatch?.phenotype ? [phenotypeMatch.phenotype] : [];
       if (phenotypeMatch?.carriers?.length) {
         traits.push(...phenotypeMatch.carriers.map((carrier) => `${carrier} (carrier)`));

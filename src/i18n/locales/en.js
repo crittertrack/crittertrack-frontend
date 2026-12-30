@@ -2,6 +2,7 @@
 // Keys are grouped by surface: common, controls, nav, animalList, animalHome, search, collections, enclosures, auth.
 export default {
     common: {
+        savedToDownloads: '{{filename}} saved to Downloads',
         unnamedAnimal: 'Unnamed',
         livedAge: 'Lived {{age}}',
         ageUnits: {

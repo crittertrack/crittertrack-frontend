@@ -348,6 +348,197 @@ export function parseMouseGeneticCode(codeString) {
   return genotype;
 }
 
+const GERBIL_BUILDER = {
+  loci: GERBIL_GENE_LOCI,
+  hetLoci: GERBIL_POSSIBLE_HET_LOCI,
+  parse: parseGerbilGeneticCode,
+  build: buildGerbilGeneticCode,
+  match: matchGerbilPhenotype,
+  groups: [{ key: 'colorGenes', loci: ['a', 'c', 'd', 'e', 'g', 'p'] }, { key: 'markingGenes', loci: ['sp'] }],
+  example: 'a/a C/chm P/p Sp/ns',
+};
+const MASTOMYS_BUILDER = {
+  loci: MASTOMYS_GENE_LOCI,
+  hetLoci: MASTOMYS_POSSIBLE_HET_LOCI,
+  parse: parseMastomysGeneticCode,
+  build: buildMastomysGeneticCode,
+  match: matchMastomysPhenotype,
+  groups: [{ key: 'colorGenes', loci: ['b', 'p', 'r'] }, { key: 'markingGenes', loci: ['W'] }],
+  example: 'B/b p/p W/w',
+};
+const LOCI_BUILDERS = {
+  Gerbil: GERBIL_BUILDER,
+  Mastomys: MASTOMYS_BUILDER,
+  'Natal Rats': MASTOMYS_BUILDER, // the name Mastomys are saved under
+};
+
+// Gene picker for species that only need a list of loci and a rules file (see LOCI_BUILDERS).
+function LociGeneBuilder({ config, value, onChange, possibleHets, onPossibleHetsChange, renderSeedButton }) {
+  const { t } = useTranslation();
+  const g = (key, options) => t(`animalForm.appearance.genetics.${key}`, options);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isManual, setIsManual] = useState(false);
+  const [code, setCode] = useState('');
+  const [hets, setHets] = useState([]);
+  const genotype = config.parse(code);
+
+  const open = () => {
+    setCode(value || '');
+    setHets(possibleHets || []);
+    setIsManual(false);
+    setIsOpen(true);
+  };
+  const save = () => {
+    onChange(config.build(genotype));
+    if (onPossibleHetsChange) onPossibleHetsChange(hets);
+    setIsOpen(false);
+  };
+
+  const phenotypeColor = (phenotype) => (isLethalLabel(phenotype) ? 'text-red-600 dark:text-red-400' : 'text-blue-800 dark:text-blue-200');
+  const block = (label, text, strong) => (
+    <div>
+      <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{label}:</div>
+      <div className={strong ? `text-base font-semibold ${phenotypeColor(text)}` : 'text-sm text-blue-700 dark:text-blue-300'}>{text}</div>
+    </div>
+  );
+  const describe = (parsed) => {
+    const result = Object.keys(parsed).length ? config.match(parsed) : null;
+    return {
+      result,
+      details: (
+        <>
+          {result?.phenotype && block(g('phenotype'), result.phenotype, true)}
+          {result?.carriers?.length > 0 && block(g('carriedGenes'), result.carriers.map(translateGeneText).join(', '))}
+          {result?.notes?.map((note) => (
+            <p key={note} className="text-xs text-blue-700 dark:text-blue-300">{translateGeneText(note)}</p>
+          ))}
+        </>
+      ),
+    };
+  };
+  const saved = describe(config.parse(value));
+  const preview = describe(genotype);
+  const hetNames = (possibleHets || [])
+    .filter((het) => het?.locus && het.percent)
+    .map((het) => config.hetLoci.find((entry) => entry.locus === het.locus)?.name || het.locus);
+  const secondaryButton = 'px-4 py-2 bg-gray-100 dark:bg-dark-surface hover:bg-gray-200 dark:hover:bg-dark-surface-hover text-gray-800 dark:text-dark-text rounded-lg transition';
+
+  return (
+    <>
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary">{g('geneticCode')}</label>
+        <div className="flex gap-2">
+          <div className="flex-1 p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-gray-50 dark:bg-dark-surface text-gray-900 dark:text-dark-text font-mono text-sm min-h-[42px] flex items-center">
+            {value || <span className="text-gray-400 dark:text-dark-text-muted">{g('notSet')}</span>}
+          </div>
+          <button type="button" onClick={open} className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded font-medium transition whitespace-nowrap">
+            {value ? g('editGenes') : g('add')}
+          </button>
+        </div>
+        {(saved.result || hetNames.length > 0) && (
+          <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-3 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-1">
+            {saved.details}
+            {hetNames.length > 0 && block(g('possibleCarriedGenes'), hetNames.join(', '))}
+            {saved.result && renderSeedButton(saved.result.breakdown || {}, (saved.result.carriers || []).join(', '))}
+          </div>
+        )}
+        <p className="text-xs text-gray-500 dark:text-dark-text-muted">{g('clickVisual')}</p>
+      </div>
+
+      {isOpen && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col">
+            <div className="flex flex-wrap justify-between items-center gap-3 border-b dark:border-dark-border p-6">
+              <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text">{g('builderTitle')}</h2>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => setIsManual(!isManual)} className={secondaryButton}>
+                  {isManual ? g('switchToVisual') : g('switchToManual')}
+                </button>
+                <button type="button" onClick={() => setIsOpen(false)} className={secondaryButton}>{t('animalForm.cancel')}</button>
+                <button type="button" onClick={save} className="px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-semibold transition">
+                  {g('saveGenetics')}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-4 rounded-lg border border-blue-200 dark:border-dark-info-blue/60 space-y-2">
+                <div>
+                  <div className="text-sm font-medium text-blue-900 dark:text-blue-300">{g('genotype')}:</div>
+                  <div className="font-mono text-base text-blue-800 dark:text-blue-200">{config.build(genotype) || g('selectGenesBelow')}</div>
+                </div>
+                {preview.details}
+              </div>
+
+              {isManual ? (
+                <>
+                  <div>
+                    <label htmlFor="loci-gene-code" className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-2">{g('manualEntry')}</label>
+                    <textarea
+                      id="loci-gene-code"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      placeholder={g('exampleCode', { code: config.example })}
+                      className="w-full p-3 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent font-mono text-sm"
+                      rows="4"
+                    />
+                  </div>
+                  <div className="bg-amber-50 dark:bg-amber-900/20 p-4 rounded text-sm text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                    <Info size={18} className="flex-shrink-0 mt-0.5" />
+                    <div>
+                      {g('manualFormat', { code: '' })}<code className="bg-white dark:bg-dark-card-bg px-1 rounded">{config.example}</code>
+                      <br />{g('manualVisualHint')}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <PossibleHetsEditor
+                    possibleHets={hets}
+                    lociList={config.hetLoci}
+                    title={g('possibleCarriedGenes')}
+                    onAdd={() => addPossibleHetEntry(setHets, config.hetLoci)}
+                    onChange={(index, field, val) => changePossibleHetEntry(setHets, index, field, val)}
+                    onRemove={(index) => removePossibleHetEntry(setHets, index)}
+                  />
+                  {config.groups.map((group) => (
+                    <div key={group.key}>
+                      <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text mb-3">{g(`geneGroups.${group.key}`)}</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {group.loci.map((locus) => (
+                          <div key={locus} className="bg-white dark:bg-dark-surface p-3 rounded border border-gray-200 dark:border-dark-border flex flex-col">
+                            <label htmlFor={`gene-${locus}`} className="block text-sm font-semibold text-gray-700 dark:text-dark-text-secondary mb-1">
+                              {config.loci[locus].name} ({locus})
+                            </label>
+                            <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-2 leading-snug">{translateGeneText(config.loci[locus].description)}</p>
+                            <select
+                              id={`gene-${locus}`}
+                              value={genotype[locus] || ''}
+                              onChange={(e) => setCode(config.build({ ...genotype, [locus]: e.target.value }))}
+                              className="w-full p-2 border border-gray-300 dark:border-dark-text-muted rounded bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-accent focus:border-accent mt-auto"
+                            >
+                              <option value="">•</option>
+                              {config.loci[locus].combinations.map((combo) => <option key={combo} value={combo}>{combo}</option>)}
+                            </select>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="bg-blue-50 dark:bg-dark-info-blue/20 p-4 rounded text-sm text-blue-800 dark:text-blue-300 flex items-start gap-2">
+                    <Info size={18} className="flex-shrink-0 mt-0.5" />
+                    <div><strong>{g('tip')}:</strong> {g('selectGenotypeTip')} {g('generatedTip')}</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityForm, possibleHets, onPossibleHetsChange, onSeedAppearance }) => {
   const { t } = useTranslation();
   const geneGroupKeys = {
@@ -2287,6 +2478,20 @@ const GeneticCodeBuilder = ({ species, gender, value, onChange, onOpenCommunityF
           </div>
         )}
       </>
+    );
+  }
+
+  if (Object.prototype.hasOwnProperty.call(LOCI_BUILDERS, species)) {
+    return (
+      <LociGeneBuilder
+        key={species}
+        config={LOCI_BUILDERS[species]}
+        value={value}
+        onChange={onChange}
+        possibleHets={possibleHets}
+        onPossibleHetsChange={onPossibleHetsChange}
+        renderSeedButton={renderSeedAppearanceButton}
+      />
     );
   }
 

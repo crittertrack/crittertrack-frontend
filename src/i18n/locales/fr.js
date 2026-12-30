@@ -1,5 +1,6 @@
 export default {
     common: {
+        savedToDownloads: '{{filename}} a été enregistré dans Téléchargements',
         unnamedAnimal: 'Sans nom',
         livedAge: 'A vécu {{age}}',
         ageUnits: {
@@ -7146,7 +7147,6 @@ manualNoteWarning: 'Cette fiche manuelle ne remplace {{not}} la {{litterManageme
         donThanks: 'Merci d\'envisager de soutenir CritterTrack. Votre générosité est profondément appréciée !',
         supThanks: 'Merci à chacun de nos soutiens, qu\'ils figurent ici ou non : cette liste ne comprend que les soutiens ayant choisi d\'être affichés publiquement sur Ko-fi.',
         monthlySupporter: 'Soutien mensuel',
-        unknown: 'Inconnu',
 loadingLineage: 'Chargement de la lignée',
 lineageAnimalsFound_one: '{{count}} animal trouvé',
 lineageAnimalsFound_other: '{{count}} animaux trouvés',

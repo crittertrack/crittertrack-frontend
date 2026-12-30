@@ -95,6 +95,10 @@ export const SERVER_MESSAGES = {
         'Vul de verificatiecode van 6 cijfers in.',
         'Saisissez le code de vérification à 6 chiffres.',
     ],
+    'Failed to change password': [
+        'Je wachtwoord kon niet worden gewijzigd.',
+        'Impossible de modifier le mot de passe.',
+    ],
     'Password must be at least 6 characters long': [
         'Je wachtwoord moet minstens 6 tekens lang zijn.',
         'Le mot de passe doit contenir au moins 6 caractères.',

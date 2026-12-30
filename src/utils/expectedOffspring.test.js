@@ -862,3 +862,41 @@ describe('computeGeneticDiscoveries', () => {
     }]);
   });
 });
+
+it('does not crash on unexpected ball python offspring', () => {
+  expect(() => computeGeneticDiscoveries('Pastel', 'Pastel', ['Het Clown', 'Clown', 'Pied/Normal', 'Clown/Normal'], 'Ball Python', [])).not.toThrow();
+});
+
+describe('Gerbil and Mastomys', () => {
+  it('predicts gerbil colours and carriers', () => {
+    expect(computeExpectedOffspring('A/a', 'a/a', 'Gerbil', { includeGenes: true })).toEqual([
+      { trait: 'Black', probability: 50, gene: 'a/a' },
+      { trait: 'Golden Agouti', probability: 50, gene: 'A/a' },
+      { trait: 'Black (Non-agouti) (carrier)', probability: 50, gene: 'A/a' },
+    ]);
+  });
+
+  it('handles the three-allele colour locus of the gerbil', () => {
+    const traits = computeExpectedOffspring('a/a chm/chh', 'a/a chm/chh', 'Gerbil')
+      .filter(({ trait }) => !trait.endsWith('(carrier)'));
+    expect(traits).toEqual([
+      { trait: 'Siamese', probability: 50 },
+      { trait: 'Burmese', probability: 25 },
+      { trait: 'Dark Tailed White', probability: 25 },
+    ]);
+  });
+
+  it.each(['Mastomys', 'Natal Rats'])('predicts Mastomys saved as %s', (species) => {
+    expect(computeExpectedOffspring('p/p W/w', 'p/p w/w', species)).toEqual([
+      { trait: 'Argente', probability: 50 },
+      { trait: 'Argente Headspot', probability: 50 },
+    ]);
+  });
+
+  it('summarises offspring and finds unexpected colours', () => {
+    expect(computeConfirmedOffspringTraits(['b/b', 'B/b'], 'Natal Rats').map(({ trait }) => trait))
+      .toEqual(expect.arrayContaining(['Cinnamon', 'Cinnamon (carrier)']));
+    const found = computeGeneticDiscoveries('A/A', 'a/a', ['a/a'], 'Gerbil', computeExpectedOffspring('A/A', 'a/a', 'Gerbil'));
+    expect(found).toEqual([{ trait: 'Black', recommendations: [{ parent: 'Sire', locus: 'a', genotype: 'A/a' }] }]);
+  });
+});

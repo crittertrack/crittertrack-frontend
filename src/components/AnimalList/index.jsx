@@ -220,36 +220,6 @@ const formatDateDisplay = (dateStr) => {
     try { return formatDateShort(dateStr); } catch(e) { return dateStr; }
 };
 
-const BreedingLineManagerModal = ({ lines, onClose, onClearLine }) => {
-    const { t } = useTranslation();
-    return (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60" onClick={onClose}>
-            <div className="bg-white dark:bg-dark-card-bg rounded-lg shadow-xl p-4 w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="flex justify-between items-center mb-3 pb-3 border-b dark:border-dark-text-muted">
-                    <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">{t('reproduction.manageLines')}</h3>
-                    <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-dark-surface-hover"><X size={20} /></button>
-                </div>
-                <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
-                    {sortLinesGradientFirst((lines || []).filter(l => l.name)).map(line => (
-                        <div key={line.id} className="flex items-center justify-between p-2 border rounded-md hover:bg-gray-50 dark:border-dark-text-muted dark:hover:bg-dark-surface-hover">
-                            <div className="flex items-center gap-3">
-                                <span style={breedingLineBgStyle(line.color)} className="w-4 h-4 rounded-full border border-gray-300 dark:border-dark-text-muted"></span>
-                                <span className="font-medium text-gray-800 dark:text-dark-text">{line.name}</span>
-                            </div>
-                            <button onClick={() => onClearLine(line.id)} className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" title={t('reproduction.clearLine')}>
-                                <Trash2 size={16} />
-                            </button>
-                        </div>
-                    ))}
-                    {(lines || []).filter(l => l.name).length === 0 && (
-                        <p className="text-sm text-gray-500 dark:text-dark-text-secondary text-center py-4">{t('reproduction.noNamedLines')}</p>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-};
-
 // -- Module-level cache so AnimalList survives unmount/remount without refetching --
 let _alCache = null;       // last animals array
 let _familyTreePrefetchCacheByUser = {};
@@ -290,7 +260,6 @@ const AnimalList = ({
     // Breeding lines (display-only for cards)
     breedingLineDefs = [],
     animalBreedingLines = {},
-    onBreedingLinesUpdate,
     speciesOptions = [],
     locations,
     fetchLocations,
@@ -735,7 +704,6 @@ const AnimalList = ({
     const [supplySaving, setSupplySaving] = useState(false);
     const [supplies, setSupplies] = useState([]);
     const [suppliesLoading, setSuppliesLoading] = useState(false);
-    const [showBreedingLineManager, setShowBreedingLineManager] = useState(false);
     const [supplyCategoryFilter, setSupplyCategoryFilter] = useState('All');
     const [restockingSupplyId, setRestockingSupplyId] = useState(null);
     const [restockForm, setRestockForm] = useState({ qty: '', cost: '', date: new Date().toISOString().slice(0, 10), notes: '' });
@@ -1460,30 +1428,6 @@ useEffect(() => {
                 </div>
             </div>
         );
-    };
-
-    const handleClearBreedingLine = async (lineId) => {
-        const lineToClear = breedingLineDefs.find(l => l.id === lineId);
-        if (!lineToClear || !lineToClear.name) return;
-
-        if (!window.confirm(t('animals.list.clearLineConfirm', { name: lineToClear.name }))) {
-            return;
-        }
-
-        try {
-            // Assumes a backend endpoint that clears the name and unassigns from all animals.
-            await apiClient.delete(`/breeding-lines/${lineId}`);
-
-            showModalMessageRef.current(t('common.success'), t('animalList.breedingLineCleared', { name: lineToClear.name }));
-
-            // Trigger a refetch in the parent component
-            onBreedingLinesUpdate?.();
-            setShowBreedingLineManager(false);
-
-        } catch (error) {
-            console.error('Error clearing breeding line:', error);
-            showModalMessageRef.current(t('common.error'), error.response?.data?.message || t('animalList.failedToClearBreedingLine'));
-        }
     };
 
     useEffect(() => {
@@ -7332,13 +7276,6 @@ const showWeanedButton = animal.gender !== 'Male' && animal.isNursing && daysSin
                     showModalMessage={showModalMessage}
                     onNotificationChange={() => window.dispatchEvent(new CustomEvent('notifications-changed'))}
                     onViewAnimal={handleViewAnimalFromNotification}
-                />
-            )}
-            {showBreedingLineManager && (
-                <BreedingLineManagerModal
-                    lines={breedingLineDefs}
-                    onClose={() => setShowBreedingLineManager(false)}
-                    onClearLine={handleClearBreedingLine}
                 />
             )}
             <EnclosureModal

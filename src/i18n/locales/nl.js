@@ -2,6 +2,7 @@
 // Keys collected from git history and merged from English source.
 export default {
     common: {
+        savedToDownloads: '{{filename}} is opgeslagen in Downloads',
         unnamedAnimal: 'Naamloos',
         livedAge: 'Leefde {{age}}',
         ageUnits: {
@@ -7149,7 +7150,6 @@ manualNoteWarning: 'Deze handmatige registratie vervangt {{not}} het {{litterMan
         supThanks: 'Bedankt aan al onze supporters, ook degenen die hier niet vermeld staan: deze lijst bevat alleen supporters die ervoor hebben gekozen openbaar vermeld te worden op Ko-fi.',
         monthlySupporter: 'Maandelijkse supporter',
         oneTimeDonation: 'Eenmalige donatie',
-        unknown: 'Onbekend',
 loadingLineage: 'Afstamming laden',
 lineageAnimalsFound_one: '{{count}} dier gevonden',
 lineageAnimalsFound_other: '{{count}} dieren gevonden',
