@@ -8,6 +8,7 @@ import {
     Trash2, Loader2, ChevronDown, ChevronUp, Settings, BarChart2, Search, QrCode,
     Lightbulb, RefreshCw, Star, Info, Activity, Plus
 } from 'lucide-react';
+import NotSentBadge, { RecordId, shownId } from './shared/NotSentBadge';
 import AnimalImage from './shared/AnimalImage';
 import SnoozeTaskControl from './shared/SnoozeTaskControl';
 import { daysUntilTaskDue } from '../utils/taskDue';
@@ -120,7 +121,7 @@ const AnimalPickerModal = ({ animals, onSelect, onClose, title, X, Search }) => 
                                             {formatAnimalDisplayName(animal)}
                                         </p>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">
-                                            {animal.species} • {translateAnimalLabel(t, animal.gender)} • {animal.id_public}
+                                            {[animal.species, translateAnimalLabel(t, animal.gender), shownId(animal.id_public)].filter(Boolean).join(' • ')}
                                         </p>
                                     </div>
                                 </button>
@@ -445,6 +446,7 @@ const EnclosureDetailModal = ({
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-4">
                         <h2 className="text-2xl font-bold text-white" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>{enclosure.name}</h2>
+                        <NotSentBadge record={enclosure} />
                         <p className="text-sm text-gray-200" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
                             {enclosure.enclosureType && `${enclosure.enclosureType} • `}
                             {enclosure.locationName || enclosure.location || t('enclosures.detail.noLocation')}
@@ -745,7 +747,7 @@ const EnclosureDetailModal = ({
                                                     {animal.species} • {translateAnimalLabel(t, animal.gender)} • {translateAnimalLabel(t, animal.status)}
                                                 </p>
                                             </div>
-                                            <span className="text-[11px] text-gray-400 dark:text-dark-text-muted">{animal.id_public}</span>
+                                            <span className="text-[11px] text-gray-400 dark:text-dark-text-muted"><RecordId record={animal} /></span>
                                             {/* Always visible, not hover-only: touch devices have no
                                                 hover, so an opacity-0 group-hover:opacity-100 button
                                                 was completely unreachable on mobile - and even on

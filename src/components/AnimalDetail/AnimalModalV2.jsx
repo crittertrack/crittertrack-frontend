@@ -8,7 +8,9 @@ import {
     Activity, AlertTriangle, Medal, Target, Key, Ban, Check, RefreshCw, Leaf, BookOpen, FileText, Calendar, Trophy, Loader2, ClipboardList, Hourglass,
     Clock, User, Camera, ChevronDown, ChevronUp, ChevronRight, Image as ImageIcon, FileJson, ArrowLeftRight, Share, Info, Network, Star,
     Scale, HeartOff, Eye, EyeOff, RotateCcw, PlusCircle, Trash2, Hospital, Droplet, ScanHeart, Cake, Baby, Dumbbell,
+    UserPlus,
 } from 'lucide-react';
+import NotSentBadge, { shownId } from '../shared/NotSentBadge';
 import { formatDate, litterAge } from '../../utils/dateFormatter';
 import { DeceasedCornerBadge } from '../shared/DeceasedBanner';
 import { isDeadStatus } from '../../utils/constants';
@@ -34,6 +36,11 @@ import { BreedingTabContent } from './BreedingTabContent';
 import { InfoCard, InfoItem, TimelineItem } from './DashboardComponents'; // This component is used in AnimalModalV2.jsx
 import { EnclosureCard } from './EnclosureCard';
 import { RecordsTabContent } from './RecordsTabContent';
+import OwnershipCard from './OwnershipCard';
+import { AnimalContracts } from '../contracts/ContractList';
+import CoOwnerModal from '../Modals/CoOwnerModal';
+import SharedBadge from '../shared/SharedBadge';
+import useOwnership from '../../hooks/useOwnership';
 import InfoButton from '../shared/InfoButton';
 import QRCodeLabelModal from '../shared/QRCodeLabelModal';
 import CareSheetButton from '../shared/CareSheetButton';
@@ -110,6 +117,7 @@ const AnimalModalV2 = ({
     onClose,
     onEdit,
     onOpenShow,
+    onOpenShared,
     onArchive,
     onAddSibling,
     onTransfer,
@@ -120,7 +128,6 @@ const AnimalModalV2 = ({
     onToggleOwned,
     userProfile,
     handleReturnTransferredAnimal,
-    handleWithdrawTransfer,
     handleAcceptTransfer,
     handleRejectTransfer,
     breedingLineDefs = [], 
@@ -164,6 +171,9 @@ const AnimalModalV2 = ({
     const [expandedPedigreeRecords, setExpandedPedigreeRecords] = useState({});
     const [breedingRecordOffspring, setBreedingRecordOffspring] = useState({});
     // Same aggregated event list as the Timeline tab Recent Activity is just its top 5.
+    const ownership = useOwnership(animal, authToken);
+    const [sharing, setSharing] = useState(false);
+    const [shareSentTo, setShareSentTo] = useState('');
     const animalTimelineEvents = useAnimalTimelineEvents(animal, API_BASE_URL, authToken);
 
     useEffect(() => {
@@ -506,7 +516,9 @@ useEffect(() => {
     {animal.gender === 'Female' && (
         <Venus className="text-pink-500 shrink-0" size={24} />
     )}
-</h2>
+    <NotSentBadge record={animal} />
+    <SharedBadge animal={animal} />
+                                    </h2>
                                     {!isHeaderCollapsed && (
                                         <>
                                             <p className="text-xs text-gray-700 dark:text-dark-text-secondary">
@@ -552,7 +564,7 @@ useEffect(() => {
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap justify-end sm:flex-nowrap">
                                     {onToggleOwned && <button onClick={() => onToggleOwned(animal.id_public, !animal.isOwned)} className={`p-2 rounded-lg transition ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary'}`} title={animal.isOwned ? t('animalDetail.markNotOwned') : t('animalDetail.markOwned')}>{animal.isOwned ? <Heart size={16} /> : <HeartOff size={16} />}</button>}
-                                    {onUpdateAnimal && <button onClick={() => {
+                                    {onUpdateAnimal && !animal.isCoOwner && <button onClick={() => {
                                         const newIsDisplay = !animal.isDisplay;
                                         onUpdateAnimal({ ...animal, isDisplay: newIsDisplay });
                                         apiClient.put(`/animals/${animal.id_public}`, { isDisplay: newIsDisplay }).catch(() => onUpdateAnimal({ ...animal, isDisplay: !newIsDisplay }));
@@ -574,42 +586,30 @@ useEffect(() => {
                                             return null; // View-only, no transfer buttons
                                         }
 
-                                        // CASE 2: Animal was transferred TO current user (they are the new owner, have originalCreatorId set)
-                                        // => Show amber RotateCw button to return to original breeder
+                                        // CASE 2: a request is open: OwnershipCard shows it, with the buttons to answer or withdraw it.
+                                        if (ownership ? ownership.pending : animal.pendingTransferId) return null;
+
+                                        // CASE 3: the owner can pass the animal on, and give back an animal that was received.
                                         const isNewOwner = animal.originalCreatorId && !isOriginalCreator && isCurrentOwner;
-                                        if (isNewOwner && handleReturnTransferredAnimal) {
-                                            return (
-                                                <button
-                                                    onClick={() => handleReturnTransferredAnimal(animal.id_public)}
-                                                    className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 transition"
-                                                    title={t('animalDetail.returnToOriginalBreeder')}
-                                                >
-                                                    <RotateCcw size={16} />
-                                                </button>
-                                            );
-                                        }
-
-                                        // CASE 3: There's a pending transfer ID on this animal
-                                        if (animal.pendingTransferId && handleWithdrawTransfer) {
-                                            // The current user is the sender => show withdraw button (RotateCcw)
-                                            return (
-                                                <button
-                                                    onClick={() => handleWithdrawTransfer(animal.pendingTransferId)}
-                                                    className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 transition"
-                                                    title={t('animalDetail.withdrawPendingTransfer')}
-                                                >
-                                                    <RotateCcw size={16} />
-                                                </button>
-                                            );
-                                        }
-                                        // Note: Accept/Reject buttons are shown via notifications panel, not the animal modal header
-
-                                        // CASE 4: Default - show transfer button
-                                        return onTransfer ? (
-                                            <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.transferAnimal')}>
-                                                <ArrowLeftRight size={16} />
-                                            </button>
-                                        ) : null;
+                                        return (
+                                            <>
+                                                {onTransfer && (
+                                                    <button onClick={() => onTransfer(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.transferAnimal')} aria-label={t('animalDetail.transferAnimal')}>
+                                                        <ArrowLeftRight size={16} />
+                                                    </button>
+                                                )}
+                                                {ownership && !ownership.owners?.length && (
+                                                    <button onClick={() => { setShareSentTo(''); setSharing(true); }} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('shared.add')} aria-label={t('shared.add')}>
+                                                        <UserPlus size={16} />
+                                                    </button>
+                                                )}
+                                                {isNewOwner && handleReturnTransferredAnimal && (
+                                                    <button onClick={() => handleReturnTransferredAnimal(animal.id_public)} className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 transition" title={t('animalDetail.returnToOriginalBreeder')} aria-label={t('animalDetail.returnToOriginalBreeder')}>
+                                                        <RotateCcw size={16} />
+                                                    </button>
+                                                )}
+                                            </>
+                                        );
                                     })()}
                                     {onAddSibling && <button onClick={() => onAddSibling(animal)} className="p-2 bg-gray-200 dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary rounded-lg hover:bg-gray-300 dark:hover:bg-dark-surface-hover transition" title={t('animalDetail.addSibling')} aria-label={t('animalDetail.addSibling')}><Users size={16} /></button>}
                                     {onArchive && (
@@ -795,7 +795,7 @@ useEffect(() => {
                                                         {(() => {
                                                             const lines = sortLinesGradientFirst(hideRedundantLegacyLines((animalBreedingLines[animal.id_public] || []).map(lineId => breedingLineDefs.find(l => l.id === lineId)).filter(l => l && l.name && l.enabled !== false)));
                                                             const idParts = [
-                                                                animal.id_public,
+                                                                shownId(animal.id_public),
                                                                 animal.breederAssignedId,
                                                                 animal.microchipNumber,
                                                                 animal.pedigreeRegistrationId,
@@ -841,6 +841,9 @@ useEffect(() => {
                         </div>
                     </div>
                 </div>
+
+                <OwnershipCard animal={animal} authToken={authToken} onMovedAway={onClose} onChangeShares={() => { setShareSentTo(''); setSharing(true); }} onOpenShared={onOpenShared} sentTo={shareSentTo} />
+                {sharing && <CoOwnerModal animal={animal} owners={ownership?.owners || []} onClose={() => setSharing(false)} onSent={(name) => { setSharing(false); setShareSentTo(name); }} />}
 
                 {/* Tabs sticky so it's still reachable when the header (image/info) is taller than the viewport */}
                 <div className="sticky top-0 z-10 bg-white dark:bg-dark-card-bg border-b border-gray-200 dark:border-dark-border">
@@ -2645,6 +2648,7 @@ useEffect(() => {
                     )}
                     {activeTab === 'records' && (
                         <div className="space-y-6">
+                            <AnimalContracts animal={animal} />
                             {isLite ? (
                                 <LiteRecordsTabContent
                                     animal={animal}
@@ -2680,7 +2684,7 @@ useEffect(() => {
             <QRCodeLabelModal
                 value={shareUrl}
                 title={[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ') || t('animalDetail.animal')}
-                subtitle={animal.id_public}
+                subtitle={shownId(animal.id_public)}
                 details={[
                     [
                         animal.species,

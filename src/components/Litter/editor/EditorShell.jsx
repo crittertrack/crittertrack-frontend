@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { shownId } from '../../shared/NotSentBadge';
 import { ArrowLeft, Check, Loader2, UserRound, CalendarDays, Heart, ChartNoAxesColumn, PawPrint, Target, Images } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../../utils/apiClient';
@@ -255,7 +256,7 @@ export default function EditorShell({
                 if (result.failedImages) warnings.push(t('litters.editor.photosFailed', { count: result.failedImages }));
                 showModalMessage(t('litters.editor.warningTitle'), t('litters.editor.savedWithWarnings', { details: warnings.join(t('litters.editor.and')) }));
             } else {
-                showModalMessage(t('common.success'), result.message);
+                showModalMessage(...(result.queued ? [t('offline.savedOfflineTitle'), t('offline.savedOffline')] : [t('common.success'), result.message]));
             }
             onDone(result.litter || litter, result.status);
         } catch (err) {
@@ -354,7 +355,7 @@ export default function EditorShell({
                     </button>
                     <div className="min-w-0">
                         <h1 className="text-xl font-bold text-gray-900 dark:text-dark-text">{isEdit ? t('litters.editor.editTitle') : t('litters.editor.newTitle')}</h1>
-                        {isEdit && <div className="text-xs text-gray-500 dark:text-dark-text-muted">{litter.litter_id_public}</div>}
+                        {isEdit && <div className="text-xs text-gray-500 dark:text-dark-text-muted">{shownId(litter.litter_id_public)}</div>}
                     </div>
                 </div>
                 <div className="flex gap-2">

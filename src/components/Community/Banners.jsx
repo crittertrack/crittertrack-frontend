@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import apiClient from '../../utils/apiClient';
 import { Check, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MAIN_BUTTON } from '../Notifications/notificationParts';
 
-export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, hideTitle = false }) => {
+export const BroadcastPoll = ({ broadcast, authToken, API_BASE_URL, hideTitle = false }) => {
     const { t } = useTranslation();
     const [selectedOptions, setSelectedOptions] = useState([]);
     const [hasVoted, setHasVoted] = useState(false);
@@ -59,9 +60,9 @@ export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, 
     const pollHasEnded = broadcast.pollEndsAt && new Date() > new Date(broadcast.pollEndsAt);
 
     return (
-        <div className={`border rounded-lg p-4 ${isEmbedded ? 'bg-white border-gray-200' : 'bg-blue-50 border-blue-200'}`}>
-            {!hideTitle && <h4 className="font-bold text-gray-800 mb-2">{broadcast.pollQuestion || broadcast.title}</h4>}
-            {broadcast.content && <p className="text-sm text-gray-600 my-2">{broadcast.content}</p>}
+        <div className="border rounded-lg p-4 bg-white dark:bg-dark-card-bg border-gray-200 dark:border-dark-surface">
+            {!hideTitle && <h4 className="font-bold text-gray-800 dark:text-dark-text mb-2">{broadcast.pollQuestion || broadcast.title}</h4>}
+            {broadcast.content && <p className="text-sm text-gray-600 dark:text-dark-text-secondary my-2">{broadcast.content}</p>}
             <div className="mt-2 space-y-2">
                 {pollResults.map((option, index) => {
                     const isSelected = selectedOptions.includes(index);
@@ -71,20 +72,20 @@ export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, 
                         <div key={index} className="relative">
                             {hasVoted && (
                                 <div 
-                                    className="absolute top-0 left-0 h-full bg-cyan-100/50 rounded-md"
+                                    className="absolute top-0 left-0 h-full bg-primary/40 dark:bg-dark-primary/40 rounded-md"
                                     style={{ width: `${percentage}%` }}
                                 />
                             )}
                             <button
                                 onClick={() => handleOptionClick(index)}
                                 disabled={hasVoted || pollHasEnded}
-                                className={`relative w-full text-left p-2 border rounded-md text-sm transition-colors ${
-                                    isSelected ? 'bg-cyan-100 border-cyan-400 font-semibold' : 'bg-gray-50 hover:bg-gray-100'
+                                className={`relative w-full text-left p-2 border text-gray-800 dark:text-dark-text rounded-md text-sm transition-colors ${
+                                    isSelected ? 'bg-primary/30 border-primary-dark dark:border-dark-primary font-semibold' : 'bg-gray-50 border-gray-200 hover:bg-gray-100 dark:bg-dark-surface-hover dark:border-dark-surface dark:hover:bg-dark-border'
                                 } ${hasVoted || pollHasEnded ? 'cursor-default' : 'cursor-pointer'}`}
                             >
                                 <div className="flex justify-between items-center">
                                     <span>{option.text}</span>
-                                    {hasVoted && <span className="text-xs font-bold text-gray-600">{percentage}% ({option.votes})</span>}
+                                    {hasVoted && <span className="text-xs font-bold text-gray-600 dark:text-dark-text-secondary">{percentage}% ({option.votes})</span>}
                                 </div>
                             </button>
                         </div>
@@ -92,7 +93,7 @@ export const BroadcastPoll = ({ broadcast, isEmbedded, authToken, API_BASE_URL, 
                 })}
             </div>
             {!hasVoted && !pollHasEnded && (
-                <button onClick={handleVote} disabled={submitting || selectedOptions.length === 0} className="mt-3 w-full bg-cyan-600 text-white font-semibold py-2 rounded-lg hover:bg-cyan-700 transition disabled:bg-gray-300">
+                <button onClick={handleVote} disabled={submitting || selectedOptions.length === 0} className={`mt-3 w-full ${MAIN_BUTTON}`}>
                     {submitting ? <Loader2 className="animate-spin inline-block" /> : t('community.vote')}
                 </button>
             )}

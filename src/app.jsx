@@ -32,8 +32,8 @@ import CustomAppLogo from './components/shared/CustomAppLogo';
 import LiteModeToggle from './components/LiteModeToggle';
 import LoadingSpinner from './components/shared/LoadingSpinner';
 import OfflineBanner from './components/shared/OfflineBanner';
-import SyncFailureBanner from './components/shared/SyncFailureBanner';
-import { prefetchAppData } from './utils/prefetchOfflineData';
+import { prefetchAppData, prefetchPages } from './utils/prefetchOfflineData';
+import { startOfflineSync } from './utils/offlineSync';
 import { warmImageCache } from './utils/offlineImageCache';
 import AnimalImageUpload from './components/AnimalImageUpload';
 import { compressImageFile, compressImageToMaxSize, compressImageWithWorker } from './utils/imageCompression';
@@ -542,6 +542,10 @@ const App = () => {
         window.addEventListener('api-network-status', onNetworkStatus);
         return () => window.removeEventListener('api-network-status', onNetworkStatus);
     }, [authToken]);
+
+    // Sends what was added or changed without internet, also when the app was closed in the meantime.
+    useEffect(() => (authToken ? startOfflineSync() : undefined), [authToken]);
+    useEffect(() => (authToken ? prefetchPages() : undefined), [authToken]);
 
     useEffect(() => {
         if (userProfile?.profileImage) warmImageCache(userProfile.profileImage);
@@ -2071,7 +2075,7 @@ if (!isPublicRoute) {
                             )}
                         </div>
                         <div className="relative" ref={toolsMenuDesktopRef}>
-                            <button onClick={() => setShowToolsMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                            <button onClick={() => setShowToolsMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shared-animals', 'contracts', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Wrench size={18} className="mb-1" />
                                 <span>{t('nav.tools')}</span>
                             </button>
@@ -2338,7 +2342,7 @@ if (!isPublicRoute) {
                             )}
                         </div>
                         <div className="relative" ref={toolsMenuMobileRef}>
-                            <button onClick={() => setShowToolsMenu(p => !p)} className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                            <button onClick={() => setShowToolsMenu(p => !p)} className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shared-animals', 'contracts', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Wrench size={18} className="mb-0.5" />
                                 <span>{t('nav.tools')}</span>
                             </button>
@@ -2545,7 +2549,7 @@ if (!isPublicRoute) {
             {/* Animal detail overlay - renders on top of whatever route is active */}
             {animalToView && (() => {
                 // Only show editable modal if: user created it AND it's not marked as view-only
-                const iCurrentlyOwn = animalToView.creatorId_public === userProfile?.id_public && !animalToView.isViewOnly;
+                const iCurrentlyOwn = (animalToView.creatorId_public === userProfile?.id_public || animalToView.isCoOwner) && !animalToView.isViewOnly;
                 if (iCurrentlyOwn) {
                     const AnimalModalComponent = isLite ? LiteAnimalModal : AnimalModalV2;
                     return (
@@ -2554,14 +2558,15 @@ if (!isPublicRoute) {
                             onClose={handleBackFromAnimal}
                             onEdit={handleEditAnimal}
                             onOpenShow={(showId) => { handleCloseAllAnimals(); navigate(`/shows/${showId}`); }}
-                            onArchive={handleArchiveAnimal}
+                            onOpenShared={() => { handleCloseAllAnimals(); navigate('/shared-animals'); }}
+                            onArchive={animalToView.isCoOwner ? undefined : handleArchiveAnimal}
                             onAddSibling={handleAddSibling}
-                            onTransfer={handleOpenTransferWithAnimal}
+                            onTransfer={animalToView.isCoOwner ? undefined : handleOpenTransferWithAnimal}
                             API_BASE_URL={API_BASE_URL}
                             authToken={authToken}
                             onViewAnimal={handleViewAnimal}
                             onUpdateAnimal={handleAnimalFieldUpdate}
-                            onToggleOwned={toggleAnimalOwned}
+                            onToggleOwned={animalToView.isCoOwner ? undefined : toggleAnimalOwned}
                             userProfile={userProfile}
                             handleReturnTransferredAnimal={transferWorkflow.handleReturnTransferredAnimal}
                             handleWithdrawTransfer={transferWorkflow.handleWithdrawTransfer}
@@ -2598,7 +2603,7 @@ if (!isPublicRoute) {
             {/* Animal edit overlay */}
             {animalToEdit && (
                 (() => {
-                    const iCurrentlyOwn = animalToEdit.creatorId_public === userProfile?.id_public;
+                    const iCurrentlyOwn = animalToEdit.creatorId_public === userProfile?.id_public || animalToEdit.isCoOwner;
                     const AnimalFormComponent = isLite ? LiteAnimalFormModal : AnimalFormModalV2;
                     return (
                         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 flex items-start justify-center p-4">
@@ -2609,7 +2614,7 @@ if (!isPublicRoute) {
                                     species={animalToEdit.species}
                                     onSave={handleSaveAnimalWithRefresh}
                                     onCancel={handleCancelEditAnimal}
-                                    onDelete={handleDeleteAnimal}
+                                    onDelete={animalToEdit.isCoOwner ? undefined : handleDeleteAnimal}
                                     authToken={authToken}
                                     showModalMessage={showModalMessage}
                                     API_BASE_URL={API_BASE_URL}
@@ -2859,7 +2864,6 @@ const AppRouter = () => {
     return (
         <>
             <OfflineBanner />
-            <SyncFailureBanner />
             <Routes>
                 <Route path="/privacypolicy" element={<PrivacyPolicyPage />} />
                 <Route path="/animal/:animalId" element={<PublicAnimalPage />} />

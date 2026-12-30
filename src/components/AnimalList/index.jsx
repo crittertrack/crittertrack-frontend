@@ -28,6 +28,8 @@ import {
     Sparkles, Trash2, Turtle, Venus, VenusAndMars, Wrench, X, Scissors, Dumbbell, Undo2,
     Bookmark, Tag, Gift, Egg, Rabbit, Trophy, Crown, Shield, Award, Layers
 } from 'lucide-react';
+import NotSentBadge, { RecordId } from '../shared/NotSentBadge';
+import { uploadIfOnline } from '../../utils/offlineRecords';
 import FamilyTreeView from '../FamilyTree/FamilyTreeView';
 import { formatDate, formatDateShort, calculateBreedingAge, formatLocalDate, parseLocalDate, isStatusPeriodActive } from '../../utils/dateFormatter';
 import { isHealthEnclosurePurpose } from '../../utils/enclosurePurpose';
@@ -966,7 +968,11 @@ const AnimalList = ({
             setEnclosures(res.data);
         } catch (err) { console.error('[fetchEnclosures]', err); }
     }, [authToken]);
-    useEffect(() => { fetchEnclosures(); }, [fetchEnclosures]);
+    useEffect(() => {
+        fetchEnclosures();
+        window.addEventListener('offline-synced', fetchEnclosures);
+        return () => window.removeEventListener('offline-synced', fetchEnclosures);
+    }, [fetchEnclosures]);
 
 
     // Fetch archived + sold/transferred animals from API
@@ -1094,17 +1100,17 @@ const AnimalList = ({
                 imageUrl: dataToSave.imageUrl, // This will now be correct from handleEnclosureImageChange
             };
 
+            let photoSkipped = false;
             if (imageFileToSave) {
                 // Only upload if there's a new file
                 const uploadFormData = new FormData();
                 uploadFormData.append('file', imageFileToSave);
                 uploadFormData.append('type', 'enclosure'); // Add type for backend processing
-                const res = await apiClient.post(`/upload`, uploadFormData, {
+                const { url, skipped } = await uploadIfOnline(() => apiClient.post(`/upload`, uploadFormData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
-                });
-                console.log('[AnimalList] Image upload response data:', res.data); // Log the full response data for debugging
-                payload.imageUrl = res.data.url; // Use 'url' to be consistent with other uploads
-                console.log('[AnimalList] Image uploaded. New imageUrl (from response):', payload.imageUrl); // Log the updated URL
+                }));
+                photoSkipped = skipped;
+                if (url) payload.imageUrl = url;
             } else if (enclosureImagePreview === null && dataToSave.imageUrl !== '') {
                 // If no new file, preview is null, but formData still has an imageUrl,
                 // it means the user removed the image. Clear it.
@@ -1126,6 +1132,7 @@ const AnimalList = ({
             }
             handleCloseEnclosureModal();
             fetchEnclosures();
+            if (photoSkipped) showModalMessageRef.current(t('offline.photoSkippedTitle'), t('offline.photoSkipped'));
         } catch (err) {
             showModalMessageRef.current(t('common.error'), err.response?.data?.message || t('common.failedToSaveEnclosure'));
         } finally {
@@ -1391,6 +1398,7 @@ useEffect(() => {
                 <div className="p-3 flex-grow flex flex-col">
                     {/* Name */}
                     <h3 className="font-bold text-base text-gray-800 dark:text-dark-text truncate">{enclosure.name}</h3>
+                    <NotSentBadge record={enclosure} />
                     
                     {/* Type, Size, Location */}
                     <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
@@ -2532,27 +2540,7 @@ useEffect(() => {
 
         // Update database in the background
         try {
-            const response = await fetch(`${API_BASE_URL}/animals/${animalId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`
-                },
-                body: JSON.stringify({ 
-                    isDisplay: newPrivacyValue 
-                })
-            });
-
-            if (!response.ok) {
-                // Revert on failure
-                const revertedAnimals = animals.map(animal => 
-                    animal.id_public === animalId 
-                        ? { ...animal, isDisplay: !newPrivacyValue }
-                        : animal
-                );
-                setAnimals(revertedAnimals);
-                showModalMessage(t('animalHome.error'), t('animalHome.failedToUpdatePrivacy'));
-            }
+            await apiClient.put(`/animals/${animalId}`, { isDisplay: newPrivacyValue });
         } catch (error) {
             console.error('Error updating privacy:', error);
             // Revert on error
@@ -2578,27 +2566,7 @@ useEffect(() => {
 
         // Update database in the background
         try {
-            const response = await fetch(`${API_BASE_URL}/animals/${animalId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`
-                },
-                body: JSON.stringify({ 
-                    isOwned: newOwnedValue
-                })
-            });
-
-            if (!response.ok) {
-                // Revert on failure
-                const revertedAnimals = animals.map(animal => 
-                    animal.id_public === animalId 
-                        ? { ...animal, isOwned: !newOwnedValue }
-                        : animal
-                );
-                setAnimals(revertedAnimals);
-                showModalMessage(t('animalHome.error'), t('animalHome.failedToUpdateOwned'));
-            }
+            await apiClient.put(`/animals/${animalId}`, { isOwned: newOwnedValue });
         } catch (error) {
             console.error('Error updating owned status:', error);
             // Revert on error
@@ -2614,7 +2582,8 @@ useEffect(() => {
 
     const toggleBulkPrivacy = async (species, makePublic) => {
         const speciesAnimals = groupedAnimals[species] || [];
-        const animalIds = speciesAnimals.map(animal => animal.id_public);
+        // Only the manager of a shared animal decides about this.
+        const animalIds = speciesAnimals.filter(animal => !animal.isCoOwner).map(animal => animal.id_public);
         
         if (animalIds.length === 0) {
             showModalMessage(t('animalHome.noAnimalsTitle'), t('animalHome.noAnimalsForSpecies'));
@@ -2644,16 +2613,7 @@ useEffect(() => {
         let failedUpdates = 0;
         for (const animalId of animalIds) {
             try {
-                await fetch(`${API_BASE_URL}/animals/${animalId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({ 
-                        isDisplay: makePublic 
-                    })
-                });
+                await apiClient.put(`/animals/${animalId}`, { isDisplay: makePublic });
             } catch (error) {
                 console.error(`Error updating animal ${animalId}:`, error);
                 failedUpdates++;
@@ -2667,39 +2627,31 @@ useEffect(() => {
     };
 
     const toggleAllAnimalsPrivacy = async (makePublic) => {
-        if (animals.length === 0) {
+        const mine = animals.filter(animal => !animal.isCoOwner); // the manager decides about a shared animal
+        if (mine.length === 0) {
             showModalMessage(t('animalHome.noAnimalsTitle'), t('animalHome.noAnimalsFound'));
             return;
         }
 
-        const confirmChange = window.confirm(t(makePublic ? 'animalHome.confirmMakePublic' : 'animalHome.confirmMakePrivate', { count: animals.length }));
+        const confirmChange = window.confirm(t(makePublic ? 'animalHome.confirmMakePublic' : 'animalHome.confirmMakePrivate', { count: mine.length }));
         if (!confirmChange) return;
 
         // Update local state immediately for instant UI feedback
         const updatedAnimals = animals.map(animal => ({
             ...animal,
-            isDisplay: makePublic
+            isDisplay: animal.isCoOwner ? animal.isDisplay : makePublic
         }));
         setAnimals(updatedAnimals);
         setAllAnimalsRaw(prev => prev.map(animal => ({
             ...animal,
-            isDisplay: makePublic
+            isDisplay: animal.isCoOwner ? animal.isDisplay : makePublic
         })));
 
         // Update database in the background
         let failedUpdates = 0;
-        for (const animal of animals) {
+        for (const animal of mine) {
             try {
-                await fetch(`${API_BASE_URL}/animals/${animal.id_public}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({ 
-                        isDisplay: makePublic 
-                    })
-                });
+                await apiClient.put(`/animals/${animal.id_public}`, { isDisplay: makePublic });
             } catch (error) {
                 console.error(`Error updating animal ${animal.id_public}:`, error);
                 failedUpdates++;
@@ -2931,7 +2883,7 @@ useEffect(() => {
                         bottom edge. */}
                     <div className="w-full px-2 pb-2 flex justify-between items-center shrink-0">
                         {/* Privacy and Owned toggles bottom-left */}
-                        {!isSelectable && !hideControls && (
+                        {!isSelectable && !hideControls && !animal.isCoOwner && (
                             <div className="flex items-center gap-1">
                                 {/* Owned toggle */}
                                 <button
@@ -2978,7 +2930,7 @@ useEffect(() => {
                             </div>
                         )}
                         {/* Spacer if no toggles */}
-                        {(isSelectable || hideControls) && <div></div>}
+                        {(isSelectable || hideControls || animal.isCoOwner) && <div></div>}
                         {/* DNA icon (CTU2 only, ongoing check): rendered on every pass, so it
                             appears the moment an animal gains a Genetic Code and disappears when
                             it's cleared no extra wiring needed. As the middle child of this
@@ -2992,7 +2944,7 @@ useEffect(() => {
                         {/* Fixed-height, right-aligned CTC ID, matching the public card's
                             px-2 pb-2 / text-xs treatment. h-5 keeps the row the same height
                             whether or not the toggles to its left are shown. */}
-                        <div className="h-5 flex items-center text-xs text-gray-500 dark:text-dark-text-muted">{animal.id_public}</div>
+                        <div className="h-5 flex items-center text-xs text-gray-500 dark:text-dark-text-muted"><RecordId record={animal} /></div>
                     </div>
                     {/* Status bar row 1. Normally the reproductive state pill, but a caller can
                         pass statusSlot to take the row over instead - the Collections and Enclosures
@@ -3034,6 +2986,11 @@ useEffect(() => {
                             {animal.originalCreatorId && !isSelectable && (
                                 <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-600 dark:text-dark-text-secondary" title={t('animalHome.receivedAnimal')}>
                                     <ArrowLeftRight size={12} strokeWidth={2.5} />
+                                </span>
+                            )}
+                            {animal.coOwners?.length > 0 && !isSelectable && (
+                                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-violet-700 dark:text-violet-300" role="img" aria-label={t('shared.badge')} title={t('shared.badge')}>
+                                    <Users size={12} strokeWidth={2.5} />
                                 </span>
                             )}
                             <div className="text-xs font-medium text-gray-700 dark:text-dark-text-secondary">
@@ -3404,7 +3361,7 @@ useEffect(() => {
                                                                 const activeLines = sortLinesGradientFirst(hideRedundantLegacyLines(breedingLineDefs.filter(l => assignedIds.includes(l.id) && l.name && l.enabled !== false)));
                                                                 return (
                                                                     <tr key={animal.id_public} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover cursor-pointer" onClick={() => onViewAnimal(animal)}>
-                                                                        <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{animal.id_public}</div></div></div></td>
+                                                                        <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono"><RecordId record={animal} /></div></div></div></td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : '•'}</td>
@@ -3510,7 +3467,7 @@ useEffect(() => {
                                                                 const activeLines = sortLinesGradientFirst(hideRedundantLegacyLines(breedingLineDefs.filter(l => assignedIds.includes(l.id) && l.name && l.enabled !== false)));
                                                                 return (
                                                                     <tr key={animal.id_public} className="hover:bg-gray-50 dark:hover:bg-dark-surface-hover cursor-pointer" onClick={() => onViewAnimal(animal)}>
-                                                                        <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{animal.id_public}</div></div></div></td>
+                                                                        <td className="px-3 py-1.5"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-md bg-gray-100 dark:bg-dark-card-bg flex-shrink-0 overflow-hidden"><AnimalImage src={animal.imageUrl || animal.photoUrl} alt={animal.name} iconSize={20} /></div><div><div className="font-medium text-gray-800 dark:text-dark-text flex items-center gap-1.5 text-sm"><AnimalNameWithFlag animal={animal} wrapperClassName="inline-flex max-w-full items-center gap-1.5" textClassName="truncate" flagClassName="inline-block h-4 w-6 shrink-0 align-middle rounded-sm border border-slate-200 dark:border-slate-700 overflow-hidden" />{animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}</div><div className="text-xs text-gray-500 dark:text-dark-text-muted font-mono"><RecordId record={animal} /></div></div></div></td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{animal.species || '•'}</div>{getSpeciesLatinName(animal.species) && <div className="text-xs text-gray-400 dark:text-dark-text-muted">{getSpeciesLatinName(animal.species)}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text"><div>{varietyStr}</div>{animal.geneticCode && <div className="text-xs text-gray-400 dark:text-dark-text-muted font-mono">{animal.species === 'Ball Python' ? getBallPythonDisplayPhenotype(animal.geneticCode, animal.possibleHets) : animal.geneticCode}</div>}</td>
                                                                         <td className="px-3 py-1.5 text-gray-600 dark:text-dark-text">{animal.enclosureId ? enclosureMap.get(animal.enclosureId) || t('animalList.notAvailable') : '•'}</td>
@@ -6049,39 +6006,31 @@ useEffect(() => {
     };
 
     const toggleAllAnimalsOwned = async (makeOwned) => {
-        if (animals.length === 0) {
+        const mine = animals.filter(animal => !animal.isCoOwner); // the manager decides about a shared animal
+        if (mine.length === 0) {
             showModalMessage(t('animalHome.noAnimalsTitle'), t('animalHome.noAnimalsFound'));
             return;
         }
 
-        const confirmChange = window.confirm(t(makeOwned ? 'animalHome.confirmSetOwned' : 'animalHome.confirmSetUnowned', { count: animals.length }));
+        const confirmChange = window.confirm(t(makeOwned ? 'animalHome.confirmSetOwned' : 'animalHome.confirmSetUnowned', { count: mine.length }));
         if (!confirmChange) return;
 
         // Update local state immediately for instant UI feedback
         const updatedAnimals = animals.map(animal => ({
             ...animal,
-            isOwned: makeOwned,
+            isOwned: animal.isCoOwner ? animal.isOwned : makeOwned,
         }));
         setAnimals(updatedAnimals);
         setAllAnimalsRaw(prev => prev.map(animal => ({
             ...animal,
-            isOwned: makeOwned,
+            isOwned: animal.isCoOwner ? animal.isOwned : makeOwned,
         })));
 
         // Update database in the background
         let failedUpdates = 0;
-        for (const animal of animals) {
+        for (const animal of mine) {
             try {
-                await fetch(`${API_BASE_URL}/animals/${animal.id_public}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({
-                        isOwned: makeOwned,
-                    })
-                });
+                await apiClient.put(`/animals/${animal.id_public}`, { isOwned: makeOwned });
             } catch (error) {
                 console.error(`Error updating animal ${animal.id_public}:`, error);
                 failedUpdates++;
@@ -6634,7 +6583,7 @@ useEffect(() => {
                             onViewAnimal={onViewAnimal}
                             toggleAnimalOwned={toggleAnimalOwned}
                             onUpdateAnimal={onUpdateAnimal}
-                            isSelectable={liteBulkTransferMode && animal.isOwned !== false && !animal.pendingTransferId}
+                            isSelectable={liteBulkTransferMode && !animal.isCoOwner && animal.isOwned !== false && !animal.pendingTransferId}
                             isSelected={liteTransferSelectedIds.has(animal.id_public)}
                             onToggleSelect={() => setLiteTransferSelectedIds((previous) => {
                                 const next = new Set(previous);
@@ -6767,7 +6716,7 @@ useEffect(() => {
                                                             </span>
                                                             {animal.gender === 'Male' ? <Mars className="w-3.5 h-3.5 text-primary" /> : animal.gender === 'Female' ? <Venus className="w-3.5 h-3.5 text-accent" /> : animal.gender === 'Intersex' ? <VenusAndMars className="w-3.5 h-3.5 text-purple-500" /> : null}
                                                         </div>
-                                                        <div className="text-xs text-gray-500 dark:text-dark-text font-mono">{animal.id_public}</div>
+                                                        <div className="text-xs text-gray-500 dark:text-dark-text font-mono"><RecordId record={animal} /></div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -6993,7 +6942,7 @@ useEffect(() => {
                                             animal={animal} 
                                             onEditAnimal={onEditAnimal}
                                             species={species}
-                                            isSelectable={isBulkMode && (!isTransferMode || (animal.isOwned !== false && !animal.pendingTransferId))}
+                                            isSelectable={isBulkMode && !animal.isCoOwner && (!isTransferMode || (animal.isOwned !== false && !animal.pendingTransferId))}
                                             isSelected={selected.includes(animal.id_public)}
                                             onToggleSelect={toggleAnimalSelection}
                                             onTogglePrivacy={toggleAnimalPrivacy}
@@ -7090,7 +7039,11 @@ useEffect(() => {
                 <QuickAddAnimalModal
                     authToken={authToken}
                     onClose={() => setShowQuickAdd(false)}
-                    onCreated={async () => { setShowQuickAdd(false); await handleRefresh(); }}
+                    onCreated={async (_animal, { photoSkipped } = {}) => {
+                        setShowQuickAdd(false);
+                        if (photoSkipped) showModalMessage(t('offline.photoSkippedTitle'), t('offline.photoSkipped'));
+                        await handleRefresh();
+                    }}
                 />
             )}
             </div>

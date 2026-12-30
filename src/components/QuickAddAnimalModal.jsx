@@ -3,6 +3,7 @@ import i18n from '../i18n';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { X, Loader2, ChevronLeft, Search, Plus, Camera, Cat } from 'lucide-react';
+import { uploadIfOnline } from '../utils/offlineRecords';
 import { getSpeciesCategory, getAppearanceFields } from '../utils/appearanceFields';
 
 const GENDER_OPTIONS = ['Male', 'Female', 'Intersex', 'Mixed', 'Unknown'];
@@ -87,16 +88,17 @@ const QuickAddAnimalModal = ({ authToken, onClose, onCreated, initialValues = {}
         setError('');
         try {
             const payload = { ...form, ...extraFields, isOwned: true };
+            let photoSkipped = false;
             if (imageFile) {
                 const fd = new FormData();
                 fd.append('file', imageFile);
                 fd.append('type', 'animal');
-                const uploadRes = await apiClient.post('/upload', fd);
-                const url = uploadRes.data?.url;
+                const { url, skipped } = await uploadIfOnline(() => apiClient.post('/upload', fd));
+                photoSkipped = skipped;
                 if (url) { payload.imageUrl = url; payload.photoUrl = url; }
             }
             const response = await apiClient.post('/animals', payload);
-            onCreated(response.data);
+            onCreated(response.data, { photoSkipped });
         } catch (err) {
             setError(err.response?.data?.message || i18n.t('animals.ui.failedToAddAnimal'));
         } finally {

@@ -2,6 +2,8 @@
 import { useTranslation } from 'react-i18next';
 import { formatAgeParts } from '../../utils/ageLabel';
 import { Mars, Venus, CircleDot } from 'lucide-react';
+import { RecordId } from '../shared/NotSentBadge';
+import SharedBadge from '../shared/SharedBadge';
 import AnimalImage from '../shared/AnimalImage';
 import apiClient from '../../utils/apiClient';
 import { formatLocalDate } from '../../utils/dateFormatter';
@@ -137,7 +139,7 @@ const LiteAnimalRow = ({
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary">
                     {valueLabel(animal.status) || '•'}
                 </span>
-                <span className="text-[10px] font-mono text-gray-400 dark:text-dark-text-muted">{animal.id_public}</span>
+                <span className="text-[10px] font-mono text-gray-400 dark:text-dark-text-muted"><RecordId record={animal} /></span><SharedBadge animal={animal} className="!text-[10px] !px-1.5" />
             </div>
 
             {/* MIDDLE reproductive status, general status, CTC ID. Fixed-width and rigid, with
@@ -154,7 +156,7 @@ const LiteAnimalRow = ({
                 <span className="text-[10px] font-semibold px-2 py-1 rounded-full whitespace-nowrap bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary">
                     {valueLabel(animal.status) || '•'}
                 </span>
-                <span className="text-[10px] font-mono text-gray-400 dark:text-dark-text-muted">{animal.id_public}</span>
+                <span className="text-[10px] font-mono text-gray-400 dark:text-dark-text-muted"><RecordId record={animal} /></span><SharedBadge animal={animal} className="!text-[10px] !px-1.5" />
             </div>
 
             {/* RIGHT owned + public toggles. On mobile these get their own full-width row at the
@@ -168,8 +170,9 @@ const LiteAnimalRow = ({
                   fixed-width right-aligned box. */}
               <div className="flex items-center justify-end gap-1.5 w-full pl-[3.75rem] sm:w-40 sm:pl-0 shrink-0">
                 <button
+                    disabled={animal.isCoOwner}
                     onClick={() => toggleAnimalOwned(animal.id_public, !animal.isOwned)}
-                    className={`px-2 py-1 text-[11px] font-semibold rounded-lg transition ${
+                    className={`px-2 py-1 text-[11px] font-semibold rounded-lg transition disabled:opacity-50 ${
                         animal.isOwned
                             ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
                             : 'bg-gray-100 dark:bg-dark-surface text-gray-500 dark:text-dark-text-muted'
@@ -178,7 +181,7 @@ const LiteAnimalRow = ({
                 >{animal.isOwned ? t('animalList.ownedAnimal') : t('animalList.unownedAnimal')}</button>
                 <button
                     onClick={togglePublic}
-                    disabled={busy}
+                    disabled={busy || animal.isCoOwner}
                     className={`px-2 py-1 text-[11px] font-semibold rounded-lg transition disabled:opacity-50 ${
                         animal.isDisplay
                             ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'

@@ -43,3 +43,17 @@ test('the Reservations article next-steps link opens the transfers guide', async
     fireEvent.click(screen.getByRole('button', { name: 'Send a full ownership transfer' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Transferring Animal Ownership' })).toBeTruthy();
 });
+
+test('a health guide page shows the emergency signs, the disclaimer and its sources', () => {
+    renderAt('lesson=health-diarrhoea');
+    expect(screen.getByRole('heading', { level: 3, name: 'Emergency: call a vet now' })).toBeTruthy();
+    expect(screen.getByText(/does not replace a vet/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'PetMD: wet tail in hamsters' }).getAttribute('href')).toMatch(/^https:/);
+    expect(screen.queryByRole('heading', { name: 'Step-by-step guide' })).toBeNull();
+});
+
+test('a complaint in Dutch finds the health guide', () => {
+    renderAt('');
+    fireEvent.change(screen.getByPlaceholderText('Search help articles...'), { target: { value: 'niezen' } });
+    expect(screen.getByRole('button', { name: /Sneezing or trouble breathing/ })).toBeTruthy();
+});

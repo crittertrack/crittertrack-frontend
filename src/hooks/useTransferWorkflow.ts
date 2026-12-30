@@ -22,6 +22,14 @@ interface TransferData {
     notes?: string;
     transferType?: 'sale' | 'purchase' | 'gift';
     currency?: string;
+    contract?: ContractTerms;
+}
+
+interface ContractTerms {
+    language: string;
+    clauses: string[];
+    extra: string;
+    currency: string;
 }
 
 type PreSelectedTransactionType = 'transfer' | 'sale';
@@ -193,6 +201,7 @@ export function useTransferWorkflow(
             price: parsedPrice,
             notes: transferData.notes || '',
             transferType: transferData.transferType || 'gift',
+            contract: transferData.contract,
         };
 
         console.log('[TRANSFER] Submitting transfer:', payload);
@@ -317,7 +326,7 @@ export function useTransferWorkflow(
     }, [showModalMessage]);
 
     // Handle bulk transfer submission
-    const handleSubmitBulkTransfer = useCallback(async () => {
+    const handleSubmitBulkTransfer = useCallback(async (contract?: ContractTerms) => {
         if (!Array.isArray(transferAnimals) || transferAnimals.length === 0) {
             showModalMessage(i18n.t('workflow.transfer.error'), i18n.t('workflow.transfer.selectAnimals'));
             return;
@@ -351,6 +360,7 @@ export function useTransferWorkflow(
                 price: parsedPrice,
                 notes: transferNotes || undefined,
                 transferType: parsedPrice > 0 ? 'sale' : 'gift',
+                contract,
             });
 
             if (!Array.isArray(data?.transfers) || data.transfers.length !== animalIds.length) {

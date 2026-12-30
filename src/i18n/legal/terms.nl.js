@@ -1,6 +1,6 @@
 // Servicevoorwaarden (NL). Zelfde structuur als terms.en.js.
 export default {
-    updated: 'Laatst bijgewerkt: 26 oktober 2026',
+    updated: 'Laatst bijgewerkt: 30 december 2026',
     sections: [
         { blocks: [
             'CritterTrack is een platform voor diereneigenaren en fokkers om hun dieren te beheren, fokregistraties bij te houden, stambomen te verkennen en contact te leggen met anderen in de community.',
@@ -34,6 +34,7 @@ export default {
                 ['Dierrecords:', 'Je bent verantwoordelijk voor de juistheid van de gegevens die je invoert, waaronder stambomen, genetica en fokregistraties.'],
                 ['Openbare informatie:', 'Content die je openbaar maakt, kan door andere gebruikers worden bekeken en verschijnen in zoekresultaten, stambomen of communityfuncties.'],
                 ['Toestemming om te tonen:', 'Door content toe te voegen, geef je CritterTrack toestemming om die op te slaan, te verwerken en te tonen voor zover nodig om de functies die je gebruikt te leveren, in overeenstemming met je privacy-instellingen.'],
+                ['Contracten:', 'Je kunt afspraken met een andere gebruiker vastleggen in een contract. Die afspraken gelden tussen jullie tweeën. CritterTrack is daarbij geen partij, controleert niet of ze rechtsgeldig zijn en geeft geen juridisch advies.'],
             ],
             'Als je denkt dat content op CritterTrack zonder toestemming is geüpload of onjuiste gegevens bevat die jou raken, neem dan contact met ons op.',
         ] },

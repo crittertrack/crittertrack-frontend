@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import ManagerOnly from './ManagerOnly';
 import { getDateLocale } from '../../utils/dateLocale';
 import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,7 @@ import {
     Thermometer, Feather, Medal, Target, Ban, Package, ScrollText, Link, Unlink, Baby, Bell, Plus, RotateCcw, Camera, Upload, Search, Star, ArrowRight,
     Loader2, ChevronDown, ChevronUp, ChevronRight, Info, AlertCircle, DollarSign, Settings, Check,
 } from 'lucide-react';
+import { uploadIfOnline } from '../../utils/offlineRecords';
 import DatePicker from '../DatePicker';
 import MedicationReminderFields from './MedicationReminderFields';
 import ApplyCareTemplateButton from './ApplyCareTemplateButton';
@@ -259,11 +261,11 @@ const renderBoldText = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((segment, i)
 
 const AssignContactModal = ContactAssignModal;
 
-const ContactDisplayField = ({ label, placeholder, value, onEdit }) => (
+const ContactDisplayField = ({ label, placeholder, value, onEdit, locked = false }) => (
     <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-dark-text-secondary">{label}</label>
         <div
-            onClick={onEdit}
+            onClick={locked ? undefined : onEdit}
             className="mt-1 flex justify-between items-center p-2.5 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg cursor-pointer hover:border-primary"
         >
             <span className={`text-sm ${value ? "text-gray-900 dark:text-dark-text" : "text-gray-400 dark:text-dark-text-muted"}`}>{value || placeholder}</span>
@@ -1442,7 +1444,10 @@ const AssignEnclosureModal = ({ isOpen, onClose, onSelect, availableEnclosures, 
     );
 };
 
-const FormSection = ({ title, icon, children, initiallyOpen = false }) => {
+// Only the manager of a shared animal may offer it.
+const SALE_STATUSES = ['Available', 'Booked', 'Rehomed', 'Sold'];
+
+const FormSection = ({ title, icon, children, initiallyOpen = false, locked = false }) => {
     const [isOpen, setIsOpen] = useState(initiallyOpen);
     return (
         <div className="bg-gray-50 dark:bg-dark-surface p-3 rounded-lg border border-gray-200 dark:border-dark-border">
@@ -1450,7 +1455,7 @@ const FormSection = ({ title, icon, children, initiallyOpen = false }) => {
                 <h3 className="text-base font-semibold text-gray-700 dark:text-dark-text-secondary flex items-center gap-1.5">{icon}{title}</h3>
                 {isOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
             </button>
-            {isOpen && <div className="mt-3 pt-3 border-t space-y-3">{children}</div>}
+            {isOpen && <ManagerOnly locked={locked}><div className="mt-3 pt-3 border-t space-y-3">{children}</div></ManagerOnly>}
         </div>
     );
 };
@@ -3819,15 +3824,13 @@ addEvent(
                 const fd = new FormData();
                 fd.append('file', img.file);
                 fd.append('type', 'animal');
-                return apiClient.post(`/upload`, fd, {
+                return uploadIfOnline(() => apiClient.post(`/upload`, fd, {
                     headers: { 'Content-Type': 'multipart/form-data' }
-                }).then(res => ({
-                    id: img.id,
-                    url: res.data.url
-                }));
+                })).then(res => ({ id: img.id, ...res }));
             });
 
             const uploadedImages = await Promise.all(uploadPromises);
+            const photoSkipped = uploadedImages.some(img => img.skipped);
             const uploadedUrlMap = new Map(uploadedImages.map(img => [img.id, img.url]));
 
             const finalImageUrls = galleryImages.map(img => {
@@ -3895,7 +3898,8 @@ addEvent(
                 : payloadToSave;
 
             if (animalToEdit && Object.keys(payloadForRequest).length === 0) {
-                showModalMessage(t('common.noChangesToSave'), t('common.noEditsToSave'));
+                if (photoSkipped) showModalMessage(t('offline.photoSkippedTitle'), t('offline.needsConnection'));
+                else showModalMessage(t('common.noChangesToSave'), t('common.noEditsToSave'));
                 setLoading(false);
                 return;
             }
@@ -3952,8 +3956,9 @@ addEvent(
 
             if (!animalToEdit) {
                 window.dispatchEvent(new Event('animals-changed'));
-                showModalMessage(t('common.success'), t('common.animalAdded', { name: formData.name }));
+                if (!photoSkipped) showModalMessage(...(saveResponse?.queued ? [t('offline.savedOfflineTitle'), t('offline.savedOffline')] : [t('common.success'), t('common.animalAdded', { name: formData.name })]));
             }
+            if (photoSkipped) showModalMessage(t('offline.photoSkippedTitle'), t('offline.photoSkipped'));
             if (submitModeRef.current === 'addAnother' && onSaveAndAddAnother) {
                 submitModeRef.current = 'close';
                 onSaveAndAddAnother();
@@ -4004,6 +4009,8 @@ addEvent(
     // Species template: prefer the real Species collection category (covers custom species too),
     // falling back to the static category map for species not present in speciesOptions yet.
     const speciesCategory = (speciesOptions || []).find(s => s.name === formData.species)?.category || getSpeciesCategory(formData.species);
+    // The server refuses these changes from a co-owner too, see MANAGER_FIELDS in the backend.
+    const isCoOwner = !!animalToEdit?.isCoOwner;
     const hiddenField = (field) => isFieldHiddenForSpecies(field, formData.species, speciesCategory);
     const fieldLabel = (field, def) => getFieldLabel(field, formData.species, def, speciesCategory);
     const careFieldLabel = (field, def, translationKey) => {
@@ -4144,6 +4151,7 @@ addEvent(
                     </h2>
                 </div>
 
+                {isCoOwner && <p className="flex-shrink-0 px-3 sm:px-6 py-2 text-sm border-b border-gray-300 dark:border-dark-border text-gray-800 dark:text-dark-text">{t('shared.formNotice')}</p>}
                 {/* Tabs */}
                 <div className="bg-[#e1f2f5] dark:bg-dark-card-bg z-10 border-b border-gray-300 dark:border-dark-border px-3 sm:px-6 py-2">
                     <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -4223,6 +4231,7 @@ addEvent(
                                         </button>
                                         {!sectionsCollapsed.identity && (
                                             <div className="mt-3 pt-3 border-t space-y-3">
+                                                <ManagerOnly locked={isCoOwner}>
                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.prefix')}</label>
@@ -4240,7 +4249,9 @@ addEvent(
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                     </div>
                                                 </div>
+                                                </ManagerOnly>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                    <ManagerOnly locked={isCoOwner}>
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.genderRequired')}</label>
                                                         <select name="gender" value={formData.gender} onChange={handleChange} required
@@ -4248,18 +4259,21 @@ addEvent(
                                                             {GENDER_OPTIONS.map(g => <option key={g} value={g}>{t(`animalList.${g.toLowerCase()}`, { defaultValue: g })}</option>)}
                                                         </select>
                                                     </div>
+                                                    </ManagerOnly>
+                                                    <ManagerOnly locked={isCoOwner}>
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.dateOfBirth')}</label>
                                                         <DatePicker name="birthDate" value={formData.birthDate} onChange={handleChange} maxDate={new Date()}
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
                                                     </div>
+                                                    </ManagerOnly>
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animalForm.statusRequired')}</label>
-                                                        <select name="status" value={formData.status} onChange={handleChange} required
+                                                        <select name="status" value={formData.status} onChange={handleChange} required disabled={isCoOwner && SALE_STATUSES.includes(animalToEdit.status)}
                                                             className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary">
                                                             {STATUS_OPTIONS.map(s => {
                                                                 const statusKey = { 'In Treatment': 'inTreatment', 'Grow-out': 'growout', Growout: 'growout' }[s] || s.toLowerCase();
-                                                                return <option key={s} value={s}>{t(`animalList.${statusKey}`, { defaultValue: s })}</option>;
+                                                                return <option key={s} value={s} disabled={isCoOwner && SALE_STATUSES.includes(s)}>{t(`animalList.${statusKey}`, { defaultValue: s })}</option>;
                                                             })}
                                                         </select>
                                                     </div>
@@ -4332,6 +4346,7 @@ addEvent(
                                             </div>
                                         </button>
                                         {!sectionsCollapsed.breederOwner && (
+                                            <ManagerOnly locked={isCoOwner}>
                                             <div className="mt-3 pt-3 border-t space-y-3">
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                     <div className="flex items-end gap-2">
@@ -4341,6 +4356,7 @@ addEvent(
                                                                 placeholder={t('animalForm.clickToAssignBreeder')}
                                                                 value={breederInfo ? (breederInfo.breederName || breederInfo.personalName) : formData.manualBreederName}
                                                                 onEdit={() => { setAssignModalTarget('breeder'); setAssignModalOpen(true); }}
+                                                                locked={isCoOwner}
                                                             />
                                                         </div>
                                                         {(breederInfo || formData.manualBreederName) && (
@@ -4356,6 +4372,7 @@ addEvent(
                                                                 placeholder={t('animalForm.clickToAssignOwner')}
                                                                 value={ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : formData.manualownerName}
                                                                 onEdit={() => { setAssignModalTarget('owner'); setAssignModalOpen(true); }}
+                                                                locked={isCoOwner}
                                                             />
                                                         </div>
                                                         {(ownerInfo || formData.manualownerName) && (
@@ -4372,6 +4389,7 @@ addEvent(
                                                     </div>
                                                 </div>
                                             </div>
+                                            </ManagerOnly>
                                         )}
                                     </div>
 
@@ -4384,6 +4402,7 @@ addEvent(
                                             </div>
                                         </button>
                                         {!sectionsCollapsed.availability && (
+                                            <ManagerOnly locked={isCoOwner}>
                                             <div className="mt-3 pt-3 border-t space-y-3">
                                                 {/* For Sale */}
                                                 <div className="bg-white dark:bg-dark-card-bg p-2 rounded-lg border border-gray-200 dark:border-dark-border space-y-2">
@@ -4426,6 +4445,7 @@ addEvent(
                                                     )}
                                                 </div>}
                                             </div>
+                                            </ManagerOnly>
                                         )}
                                     </div>
                                 </div>
@@ -4459,6 +4479,7 @@ addEvent(
                                         </div>
                                     </button>
                                     {!sectionsCollapsed.identificationNumbers && (
+                                        <ManagerOnly locked={isCoOwner}>
                                         <div className="mt-3 pt-3 border-t space-y-3">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                             <div>
@@ -4546,6 +4567,7 @@ addEvent(
                                             </div>
                                         </div>
                                         </div>
+                                        </ManagerOnly>
                                     )}
                                 </div>
                                 )}
@@ -4632,6 +4654,7 @@ addEvent(
                                         </div>
                                     </button>
                                     {!sectionsCollapsed.tags && (
+                                        <ManagerOnly locked={isCoOwner}>
                                         <div className="mt-3 pt-3 border-t space-y-3">
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('animalForm.identification.tagsDescription')}</label>
                                             <input type="text" placeholder={t('animalForm.identification.tagsPlaceholder')} value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const trimmed = tagInput.trim(); if (trimmed && !formData.tags.includes(trimmed)) { setFormData({ ...formData, tags: [...formData.tags, trimmed] }); setTagInput(''); } } else if (e.key === 'Backspace' && !tagInput && formData.tags.length > 0) { setFormData({ ...formData, tags: formData.tags.slice(0, -1) }); } }} onBlur={() => { const trimmed = tagInput.trim(); if (trimmed && !formData.tags.includes(trimmed)) { setFormData({ ...formData, tags: [...formData.tags, trimmed] }); setTagInput(''); } }} className="block w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text shadow-sm bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text focus:ring-primary focus:border-primary" />
@@ -4646,6 +4669,7 @@ addEvent(
                                                 </div>
                                             )}
                                         </div>
+                                        </ManagerOnly>
                                     )}
                                 </div>
                                 )}
@@ -4655,7 +4679,7 @@ addEvent(
                         {activeTab === 'appearance' && (
                             <div className="space-y-6">
                                 {!isSectionHidden('appearance', 'appearance') && (
-                                <FormSection title={t('animalForm.appearance.title')} icon={<Palette size={16} />} initiallyOpen>
+                                <FormSection locked={isCoOwner} title={t('animalForm.appearance.title')} icon={<Palette size={16} />} initiallyOpen>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{localizedAppearanceFieldLabel('color', 'Color')}</label>
@@ -4723,7 +4747,7 @@ addEvent(
                                 </FormSection>
                                 )}
                                 {!isSectionHidden('appearance', 'geneticInfo') && (
-                                <FormSection title={t('animalForm.appearance.geneticInfo')} icon={<Dna size={16} />}>
+                                <FormSection locked={isCoOwner} title={t('animalForm.appearance.geneticInfo')} icon={<Dna size={16} />}>
                                     <GeneticCodeBuilder species={formData.species} gender={formData.gender} value={formData.geneticCode} onChange={(v) => setFormData(p => ({ ...p, geneticCode: v }))} possibleHets={formData.possibleHets} onPossibleHetsChange={(v) => setFormData(p => ({ ...p, possibleHets: v }))} onOpenCommunityForm={() => setShowCommunityGeneticsModal(true)} onSeedAppearance={handleSeedAppearance} />
                                 </FormSection>
                                 )}
@@ -5933,6 +5957,7 @@ addEvent(
                                 {!isSectionHidden('care', 'enclosure') && (
                                 <FormSection title={t('animalDetail.care.enclosure')} icon={<Home size={16} />}>
                                     {/* Enclosure Assignment */}
+                                    <ManagerOnly locked={isCoOwner}>
                                     <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-700/60 space-y-2 mb-4">
                                         <label className="block text-xs font-semibold text-gray-700 dark:text-dark-text-secondary">{t('animalForm.care.enclosureAssignment')}</label>
                                         {selectedEnclosure ? (
@@ -6035,6 +6060,7 @@ addEvent(
                                             </div>
                                         )}
                                     </div>
+                                    </ManagerOnly>
                                 </FormSection>
                                 )}
 
@@ -6983,6 +7009,7 @@ addEvent(
 
                             return (<>
                                 {ctcModal}
+                                <ManagerOnly locked={isCoOwner}>
                                 <div className="space-y-6">
                                     <div className="flex items-center gap-2">
                                         <Dna size={18} className="text-orange-500" />
@@ -7042,6 +7069,7 @@ addEvent(
                                         </div>
                                     </div>
                                 </div>
+                                </ManagerOnly>
                             </>);
                         })()}
                         
@@ -7337,7 +7365,7 @@ addEvent(
                         {activeTab === 'records' && (
                             <div className="space-y-4">
                                 {!isSectionHidden('records', 'ownershipHistory') && (
-                                <FormSection title={t('animals.form.ownershipHistory')} icon={<Home size={16} />} initiallyOpen>
+                                <FormSection locked={isCoOwner} title={t('animals.form.ownershipHistory')} icon={<Home size={16} />} initiallyOpen>
                                     {/* Existing entries */}
                                     {(formData.ownershipHistory || []).length > 0 && (
                                         <div className="space-y-2 mb-4">
@@ -7506,7 +7534,7 @@ addEvent(
                                 </FormSection>
                                 )}
                                 {!isSectionHidden('records', 'salePurchase') && (
-                                <FormSection title={t('animals.form.salePurchase')} icon={<DollarSign size={16} />}>
+                                <FormSection locked={isCoOwner} title={t('animals.form.salePurchase')} icon={<DollarSign size={16} />}>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 pb-4 border-b border-gray-200 dark:border-dark-border">
                                         <div><label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animals.form.purchaseDate')}</label><input type="date" name="purchaseDate" value={formData.purchaseDate} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" /></div>
                                         <div className="flex gap-2">
@@ -7536,6 +7564,7 @@ addEvent(
                                             </div>
                                             <input type="text" name="buyerContact" value={formData.buyerContact} onChange={handleChange} placeholder={t('animals.form.phoneEmailOrAddress')} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" />
                                         </div>
+                                        {animalToEdit?.originalCreatorId && <p className="md:col-span-2 text-xs text-gray-600 dark:text-dark-text-secondary">{t('ownership.saleSeen')}</p>}
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div><label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animals.form.breedingRights')}</label><select name="breedingRightsPurchased" value={formData.breedingRightsPurchased} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text"><option value="">{t('animals.form.notSpecified')}</option><option value="yes">{t('animals.form.yesBreedingRightsIncluded')}</option><option value="conditional">{t('animals.form.conditionalLimitedTerms')}</option><option value="no">{t('animals.form.noBreedingRightsNotIncluded')}</option></select></div>
@@ -7550,7 +7579,7 @@ addEvent(
                                 </FormSection>
                                 )}
                                 {!isSectionHidden('records', 'legalDocumentation') && (
-                                <FormSection title={t('animals.form.legalDocumentation')} icon={<FileCheck size={16} />}>
+                                <FormSection locked={isCoOwner} title={t('animals.form.legalDocumentation')} icon={<FileCheck size={16} />}>
                                     <div><label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animals.form.licenseNumber')}</label><input type="text" name="licenseNumber" value={formData.licenseNumber} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" /></div>
                                     <div><label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animals.form.licenseJurisdiction')}</label><input type="text" name="licenseJurisdiction" value={formData.licenseJurisdiction} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" /></div>
                                     <div><label className="block text-xs font-medium text-gray-700 dark:text-dark-text-secondary">{t('animals.form.insurance')}</label><input type="text" name="insurance" value={formData.insurance} onChange={handleChange} className="mt-1 block w-full py-1.5 px-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text" /></div>
@@ -7702,7 +7731,7 @@ addEvent(
                                 }
                                 // A pending outgoing transfer must be withdrawn before this animal can be deleted,
                                 // otherwise the recipient is left with a notification for an animal that no longer exists.
-                                if (animalToEdit.pendingTransferId && handleWithdrawTransfer) {
+                                if (animalToEdit.pendingTransferId && handleWithdrawTransfer && !animalToEdit.isCoOwner) {
                                     return (
                                         <button type="button" onClick={() => handleWithdrawTransfer(animalToEdit.pendingTransferId)} className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 shadow-md flex items-center space-x-2">
                                             <RotateCcw size={18} />

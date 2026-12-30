@@ -9,7 +9,7 @@ const DATE_WIDTH = 48;
 
 // The built-in PDF font only knows Western European letters; others lose their accent or become "?".
 const WINDOWS_1252 = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
-const printable = (value) => [...String(value ?? '').normalize('NFC')].map((char) => {
+export const printable = (value) => [...String(value ?? '').normalize('NFC')].map((char) => {
     if (char === '\n' || (char >= ' ' && char <= 'ÿ') || WINDOWS_1252.includes(char)) return char;
     if (char === 'ł') return 'l';
     if (char === 'Ł') return 'L';

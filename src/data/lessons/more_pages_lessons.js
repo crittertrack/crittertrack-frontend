@@ -338,6 +338,60 @@ export const MORE_PAGES_LESSONS = [
     ],
   },
   {
+    id: 'shared-animals',
+    title: "Shared Animals",
+    description: "Owning an animal together with someone, and splitting the costs.",
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Adding a co-owner",
+        content: "Open one of your animals and click \"Add a co-owner\" at the top (the person with a plus). Choose someone and the share they get, for example 40%. Nothing changes until they accept. After that the animal is on both your lists with the label \"Shared\".",
+      },
+      {
+        stepNumber: 2,
+        title: "Who can do what",
+        content: "All owners see the profile and record care, health and breeding. One of you is the manager. Only the manager changes the name, pedigree, numbers, appearance, genetic code, visibility and sale. Selling, giving away or returning the animal is only possible when all owners agree.",
+      },
+      {
+        stepNumber: 3,
+        title: "Splitting costs and income",
+        content: "Open Tools > Shared Animals. Write down what you paid or received for the animal. CritterTrack splits it by share and shows who still has to pay whom. Did you get the money? Click \"Received\". When the animal is transferred with a price, that price is split automatically. If you sell it another way, add the income yourself.",
+      },
+      {
+        stepNumber: 4,
+        title: "Changing shares or stopping",
+        content: "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. Give or ask for a whole share to stop sharing. When the manager gives away their whole share, the person who gets it becomes the manager.",
+      },
+    ],
+  },
+  {
+    id: 'contracts',
+    title: "Contracts",
+    description: "Writing down what you agree when an animal changes hands.",
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Adding a contract",
+        content: "Transfer an animal and tick \"Add a contract\". Start with a template, tick the agreements you want, such as whether the new owner may breed with the animal, and add your own text if you like. The names, the animal, the price and the date are added automatically. When you transfer several animals at once, each animal gets its own contract.",
+      },
+      {
+        stepNumber: 2,
+        title: "Agreeing or refusing",
+        content: "The new owner clicks \"Read contract\" in the notification, ticks that they have read it, and agrees. Only then does the animal change hands. If they refuse, the whole transfer is cancelled and the animal stays where it is. Nobody can change a contract after it was sent. Made a mistake? Withdraw the transfer and send a new one.",
+      },
+      {
+        stepNumber: 3,
+        title: "Finding a contract",
+        content: "Open Tools > Contracts, or the Records tab of the animal. You can save every contract as a PDF. Only you and the other person can read it; other owners of the animal cannot. When the animal goes back, the contract gets the label \"Ended\", but you can still read it.",
+      },
+      {
+        stepNumber: 4,
+        title: "Templates and contracts on paper",
+        content: "On the Contracts page you can save templates, for example one for pets and one for breeding animals. Does the new owner not use CritterTrack? Choose \"Make a contract on paper\" there: you get a PDF with room for both signatures. CritterTrack does not store that one. A contract in CritterTrack is not legal advice.",
+      },
+    ],
+  },
+  {
     id: 'trial-pairs',
     title: "Trial Pairs",
     description: "Saving and comparing possible pairs before you plan a mating.",
@@ -517,7 +571,7 @@ export const MORE_PAGES_LESSONS = [
       {
         stepNumber: 2,
         title: 'Acting on a notification',
-        content: 'Transfer and view-only requests get full Accept/Decline buttons. Breeder, parent (sire/dam), and link requests only show Reject/Acknowledge instead - that\'s because the assignment is applied automatically as soon as the request is sent, so there\'s nothing to "accept". Rejecting one of these is what actually undoes it, clearing the breeder or sire/dam link back off the animal; Acknowledge just clears it from your pending list and leaves the assignment as-is.',
+        content: 'A transfer request has the buttons Accept and Decline. If there is a contract with it, you see Read contract first. Requests about a breeder, owner, parent or litter have Agree and Decline. That link already applies as soon as the request is sent: Agree only clears it from your list, and Decline removes the link from the animal again. Messages that need no answer are cleared with the cross.',
       },
     ],
   },

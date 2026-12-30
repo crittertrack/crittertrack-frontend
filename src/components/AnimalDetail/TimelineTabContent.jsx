@@ -7,6 +7,8 @@ import { formatDate } from '../../utils/dateFormatter';
 import { valueLabel } from '../../utils/valueLabel';
 import { changeLogLabel } from '../../utils/changeLogLabel';
 import { getCurrencySymbol } from '../../utils/locationUtils';
+import useOwnership from '../../hooks/useOwnership';
+import { ownershipEvents } from '../../utils/ownershipEvents';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -494,7 +496,14 @@ export const useAnimalTimelineEvents = (animal, API_BASE_URL, authToken) => {
         return () => { cancelled = true; };
     }, [animal?.id_public, API_BASE_URL, authToken]);
 
-    return useMemo(() => aggregateAnimalTimelineEvents(animal, animalLogs), [animal, animalLogs]);
+    const ownership = useOwnership(animal, authToken);
+    return useMemo(() => {
+        const events = aggregateAnimalTimelineEvents(animal, animalLogs);
+        // The sale typed on the animal itself is in both lists.
+        const day = (date) => (date ? String(date).slice(0, 10) : '');
+        const extra = ownership && ownershipEvents({ ...ownership, sales: ownership.sales.filter((s) => s.date && !(day(s.date) === day(animal.saleDate) && s.price === animal.salePrice)) });
+        return extra?.length ? [...events, ...extra].sort((a, b) => new Date(b.date) - new Date(a.date)) : events;
+    }, [animal, animalLogs, ownership]);
 };
 
 export const TimelineTabContent = ({ animal, API_BASE_URL, authToken }) => {

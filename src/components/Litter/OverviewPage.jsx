@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
 import { Circle, Eye, EyeOff, Edit, Lightbulb, Loader2, Mars, Venus, Plus, Search, BookOpen, Trash2 } from 'lucide-react';
+import NotSentBadge, { shownId } from '../shared/NotSentBadge';
 import { formatDateShort } from '../../utils/dateFormatter';
 import { deriveStoredStatus, LITTER_STATUS_LABELS } from '../../utils/litterStatus';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
@@ -276,7 +277,7 @@ const LitterCard = ({
                         </div>
                     </div>
                     <div className="mt-1 text-xs text-gray-500 dark:text-dark-text-muted truncate">
-                        {[litter.litter_id_public, dateLabel].filter(Boolean).join(t('litters.overview.idDateSeparator'))}
+                        {[shownId(litter.litter_id_public), dateLabel].filter(Boolean).join(t('litters.overview.idDateSeparator'))} <NotSentBadge record={litter} />
                     </div>
                 </div>
                 <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${getBadgeBg(status)}`}>
@@ -519,6 +520,8 @@ const LittersOverviewPage = ({
 
     useEffect(() => {
         fetchLitters();
+        window.addEventListener('offline-synced', fetchLitters);
+        return () => window.removeEventListener('offline-synced', fetchLitters);
     }, [fetchLitters]);
 
     // Warm the lazy-loaded details chunk so opening a litter does not wait on the download.

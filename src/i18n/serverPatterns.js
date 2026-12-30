@@ -1,0 +1,20 @@
+// Backend sentences with a variable part. The translations are in more/<language>.js, serverPatterns,
+// in this same order; {1} and {2} there are the captured groups.
+export const SERVER_PATTERNS = [
+    /^Merged "(.+)" into "(.+)"$/,
+    /^Animal (\S+) already has a pending transfer request$/,
+    /^Cannot convert (.+) to the inventory unit (.+)\. Choose compatible units$/,
+    /^Collection name too long: (.+)$/,
+    /^Could not parse file: (.+)$/,
+    /^Failed to parse CSV: (.+)$/,
+    /^(.+) already has gestation and weaning values$/,
+    /^This dose has already been snoozed (\d+) times$/,
+    /^Please wait (\d+) more seconds before resending$/,
+    /^Species "(.+)" already exists$/,
+    /^Cannot have more than (\d+) custom fields$/,
+    /^Custom field title '(.+)' exceeds 100 character limit$/,
+    /^Custom field '(.+)' value exceeds 2000 character limit$/,
+    /^Breeder info field '.+' exceeds 2000 character limit$/,
+    /^Cannot assign \w+ animals to an enclosure$/,
+    /^Request failed with status code (\d+)$/,
+];

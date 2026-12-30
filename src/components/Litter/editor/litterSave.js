@@ -164,7 +164,7 @@ export const createLitter = async (form, ctx) => {
     const message = parts.length ? i18n.t('litters.editor.save.createdWith', { parts: parts.join(', ') }) : i18n.t('litters.editor.save.created');
 
     window.dispatchEvent(new Event('animals-changed'));
-    return { status: 'created', litter: { ...response.data, litter_id_public: publicId }, message, failedOffspring: created.failed, failedImages };
+    return { status: 'created', queued: !!response.queued, litter: { ...response.data, litter_id_public: publicId }, message, failedOffspring: created.failed, failedImages };
 };
 
 /**
@@ -196,7 +196,7 @@ export const updateLitter = async (form, ctx) => {
     const allIds = [...created.ids, ...(form.linkedOffspringIds || [])];
 
     const isNewBirth = !!form.birthDate && !original?.birthDate;
-    await apiClient.put(`/litters/${litterId}`, buildUpdatePayload(form, correctedCounts, allIds, original));
+    const saved = await apiClient.put(`/litters/${litterId}`, buildUpdatePayload(form, correctedCounts, allIds, original));
 
     if (isNewBirth) await syncDamPostBirth(form.damId_public);
     if (form.birthOutcome === 'All lost') await clearDamReproState(form.damId_public);
@@ -214,5 +214,5 @@ export const updateLitter = async (form, ctx) => {
         ));
     }
 
-    return { status: 'updated', message: i18n.t('litters.editor.save.updated'), failedOffspring: created.failed };
+    return { status: 'updated', queued: !!saved?.queued, message: i18n.t('litters.editor.save.updated'), failedOffspring: created.failed };
 };

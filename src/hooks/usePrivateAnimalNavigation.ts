@@ -101,6 +101,19 @@ export function usePrivateAnimalNavigation(authToken: string | null, API_BASE_UR
         [animalToView, privateAnimalInitialTab, authToken, API_BASE_URL]
     );
 
+    // The open animal was added or changed without internet and has been sent now: show it as it is on the server.
+    const openId = animalToView?.id_public;
+    useEffect(() => {
+        if (!openId || !authToken) return undefined;
+        const reload = () => {
+            apiClient.get(`/animals/any/${openId}`)
+                .then(res => setAnimalToView(prev => (prev && prev.id_public === openId ? res.data : prev)))
+                .catch(() => {});
+        };
+        window.addEventListener('offline-synced', reload);
+        return () => window.removeEventListener('offline-synced', reload);
+    }, [openId, authToken]);
+
     /**
      * Edit an animal
      */

@@ -4,9 +4,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, Bug, CalendarDays, ChevronRight, Download,
   Dna, HeartPulse, HeartHandshake, Lightbulb, Link2, PawPrint, Search, Settings,
-  Sparkles, Sprout, ThumbsDown, ThumbsUp
+  Sparkles, Sprout, Stethoscope, ThumbsDown, ThumbsUp
 } from 'lucide-react';
 import { TUTORIAL_LESSONS } from '../../data/tutorialLessonsNew';
+import { HEALTH_GUIDE_ARTICLES } from '../../data/lessons/health_guide_lessons';
+import HealthGuideArticle, { healthGuideSections } from './HealthGuideArticle';
 import SpeciesValuesSuggestion from './SpeciesValuesSuggestion';
 
 const TOPICS = [
@@ -37,6 +39,13 @@ const TOPICS = [
     description: 'Track matings, pregnancies, litters, offspring and weaning.',
     Icon: HeartHandshake,
     color: 'orange',
+  },
+  {
+    id: 'health-guide',
+    title: 'Health guide',
+    description: 'What does my animal have? Signs of illness, emergencies and when to see the vet.',
+    Icon: Stethoscope,
+    color: 'green',
   },
   {
     id: 'care',
@@ -148,8 +157,11 @@ const getTopicId = (lesson, sectionId) => {
   return 'planning';
 };
 
+// All texts of a page of the health guide
+const guideTexts = ({ guide }) => (guide ? [...guide.urgent, ...guide.signs, ...guide.actions, ...guide.vet, ...Object.values(guide.species)] : []);
+
 const getReadTime = (lesson) => {
-  const words = `${lesson.description || ''} ${lesson.steps.map(step => step.content || '').join(' ')}`
+  const words = `${lesson.description || ''} ${lesson.steps.map(step => step.content || '').join(' ')} ${guideTexts(lesson).join(' ')}`
     .trim()
     .split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 180));
@@ -244,7 +256,7 @@ const PWA_INSTALL_ARTICLE = {
     },
     {
       title: 'Open CritterTrack from your home screen',
-      content: 'Use the new CritterTrack icon to open the web app. Sign in with your existing account. It uses your CritterTrack account and can keep changes available offline to sync when you are online again.',
+      content: 'Use the new CritterTrack icon to open the web app and sign in with your existing account. Without internet you can still add and change animals, litters, weights, enclosures and care tasks. They show "Not sent yet" and are sent by themselves when you are online again. Did you change the same thing somewhere else in the meantime? Then CritterTrack shows both versions and you choose. Photos and medication doses need internet.',
     },
   ],
   tips: [
@@ -374,6 +386,7 @@ const ARTICLES = [
   SUPPORT_CRITTERTRACK_ARTICLE,
   CUSTOM_SPECIES_ARTICLE,
   RESERVATIONS_ARTICLE,
+  ...HEALTH_GUIDE_ARTICLES,
   ...LESSONS.filter(lesson => lesson.id !== 'getting-started-animals').map(lesson => {
     const topicId = getTopicId(lesson, lesson.sourceSectionId);
     return {
@@ -418,8 +431,13 @@ const localizeArticle = (article, map) => {
       content: tr(step.content),
       ...(step.link ? { link: { ...step.link, label: tr(step.link.label) } } : {}),
     })),
+    ...(article.guide ? { guide: {
+      ...article.guide,
+      ...Object.fromEntries(['urgent', 'signs', 'actions', 'vet'].map(part => [part, article.guide[part].map(tr)])),
+      species: Object.fromEntries(Object.entries(article.guide.species).map(([key, text]) => [key, tr(text)])),
+    } } : {}),
     // Keeps English search words working in every language
-    originalText: [article.title, article.description, ...article.steps.flatMap(step => [step.title, step.content])].join(' '),
+    originalText: [article.title, article.description, ...article.steps.flatMap(step => [step.title, step.content]), ...guideTexts(article)].join(' '),
   };
 };
 
@@ -475,6 +493,7 @@ const HelpCenterPage = ({ speciesOptions = [], showModalMessage }) => {
       article.originalText || '',
       ...(article.searchTerms || []),
       ...article.steps.flatMap(step => [step.title, step.content]),
+      ...guideTexts(article),
     ].join(' ').toLocaleLowerCase();
     return searchableText.includes(normalizedQuery);
   }), [activeTopicId, localizedArticles, normalizedQuery, t]);
@@ -691,7 +710,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
     .map(id => articles.find(item => item.id === id))
     .filter(Boolean);
   const topicArticles = articles.filter(item => item.topicId === article.topicId);
-  const sectionLinks = [
+  const sectionLinks = article.guide ? healthGuideSections(t, article.guide) : [
     ...(article.prerequisites?.length ? [{ id: 'before-you-start', label: t('help.beforeYouStart') }] : []),
     { id: 'step-by-step-guide', label: t('help.stepByStepGuide') },
     ...article.steps.map((step, index) => ({
@@ -819,7 +838,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
           </section>
         )}
 
-        <section id="step-by-step-guide" className="scroll-mt-5">
+        {article.guide ? <HealthGuideArticle guide={article.guide} /> : <section id="step-by-step-guide" className="scroll-mt-5">
           <h3 className="mb-1 text-lg font-bold text-gray-900 dark:text-dark-text">{t('help.stepByStepGuide')}</h3>
           <ol className="divide-y divide-gray-100 dark:divide-dark-border">
             {article.steps.map((step, index) => (
@@ -845,7 +864,7 @@ const ArticleDetail = ({ article, articles, topics, backLabel, helpfulVote, onVo
               </li>
             ))}
           </ol>
-        </section>
+        </section>}
 
         {/* Auto-calculation article only: let a user send us values for a species that has none yet */}
         {article.id === 'litter-auto-calculations' && (

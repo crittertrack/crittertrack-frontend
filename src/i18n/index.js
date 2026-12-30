@@ -1,10 +1,8 @@
-﻿import i18n from 'i18next';
+import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 import en from './locales/en';
-import nl from './locales/nl';
-import fr from './locales/fr';
 
 export const SUPPORTED_LANGUAGES = [
     { code: 'en', label: 'English', flag: 'gb' },
@@ -14,36 +12,59 @@ export const SUPPORTED_LANGUAGES = [
 
 export const STORAGE_KEY = 'ct_lang';
 
-// Read the saved language synchronously before init so the very first React
-// render already uses the correct language — no flash of English before Dutch/FR.
+// English is part of the app, because a missing text falls back to it. Every other language is
+// only downloaded when somebody uses it.
+const LOADERS = {
+    nl: () => [import('./locales/nl'), import('./more/nl')],
+    fr: () => [import('./locales/fr'), import('./more/fr')],
+};
+const more = {};
+
+/** The texts of the current language that are looked up by their English sentence; {} in English. */
+export const moreText = () => more[(i18n.resolvedLanguage || i18n.language || 'en').slice(0, 2)] || {};
+
+const lazyLanguages = {
+    type: 'backend',
+    init: () => {},
+    read: (language, namespace, done) => {
+        if (!LOADERS[language]) { done(null, {}); return; }
+        Promise.all(LOADERS[language]()).then(([texts, extra]) => {
+            more[language] = extra.default;
+            done(null, texts.default);
+        }, (error) => {
+            console.error(`Could not load language ${language}:`, error);
+            done(error, false);
+        });
+    },
+};
+
 let initialLng = 'en';
 if (typeof window !== 'undefined') {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved && ['en', 'nl', 'fr'].includes(saved)) {
-            initialLng = saved;
-        }
+        if (SUPPORTED_LANGUAGES.some(({ code }) => code === saved)) initialLng = saved;
     } catch {
-        // localStorage unavailable (e.g. private mode / blocked) — fall back to 'en'
+        // localStorage unavailable (e.g. private mode / blocked): fall back to 'en'
     }
 }
 
-i18n
+/** Resolves when the saved language is loaded; the app waits for it, so there is no flash of English. */
+export const i18nReady = i18n
+    .use(lazyLanguages)
     .use(LanguageDetector)
     .use(initReactI18next)
     .init({
-        resources: {
-            en: { translation: en },
-            nl: { translation: nl },
-            fr: { translation: fr },
-        },
+        resources: { en: { translation: en } },
+        partialBundledLanguages: true,
+        initImmediate: false,
         lng: initialLng,
         fallbackLng: 'en',
-        supportedLngs: ['en', 'nl', 'fr'],
+        supportedLngs: SUPPORTED_LANGUAGES.map(({ code }) => code),
         load: 'languageOnly',
         interpolation: {
             escapeValue: false,
         },
+        react: { useSuspense: false },
         detection: {
             order: ['localStorage', 'navigator', 'htmlTag'],
             caches: ['localStorage'],

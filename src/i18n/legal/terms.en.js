@@ -1,6 +1,6 @@
 // Terms of Service content. Same block format as privacy.en.js.
 export default {
-    updated: 'Last updated: October 26, 2026',
+    updated: 'Last updated: December 30, 2026',
     sections: [
         { blocks: [
             'CritterTrack is a platform for animal owners and breeders to manage their animals, keep breeding records, explore pedigrees, and connect with others in the community.',
@@ -34,6 +34,7 @@ export default {
                 ['Animal Records:', 'You are responsible for the accuracy of the information you enter, including pedigrees, genetics, and breeding records.'],
                 ['Public Information:', 'Content you choose to make public may be viewed by other users and appear in searches, pedigrees, or community features.'],
                 ['Permission to Display:', 'By adding content, you allow CritterTrack to store, process, and display it as needed to provide the features you use, in accordance with your privacy settings.'],
+                ['Contracts:', 'You can write down agreements with another user in a contract. Those agreements are between the two of you. CritterTrack is not a party to them, does not check whether they are legally valid, and does not give legal advice.'],
             ],
             'If you believe content on CritterTrack has been uploaded without permission or contains incorrect information that affects you, please contact us.',
         ] },

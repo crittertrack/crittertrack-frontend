@@ -1,136 +1,115 @@
-// Central axios instance — attaches baseURL + auth header automatically so call sites
-// don't need to repeat `${API_BASE_URL}` and `Authorization: Bearer ${authToken}` everywhere.
-// Also the single choke point where network-status/offline detection hooks in (see
-// useOnlineStatus.js), which scattered raw `axios` calls could never provide. Also handles the
-// native app's offline needs: caches GET responses (offlineCache.js) to serve back when a
-// request fails with no network, and queues PUT/PATCH/DELETE requests (offlineQueue.js) for
-// automatic replay on reconnect — see the response interceptor below. Requires
-// public/service-worker.js to NOT swallow /api/ network failures into a fake response (it
-// used to), since that would prevent axios from ever seeing a true network error here.
+// Central axios instance: attaches the base URL and the token, so call sites do not have to. Also the single
+// place where the app keeps working without internet:
+//  - every GET answer is kept (offlineCache.js) and given back when there is no connection;
+//  - what is added or changed without a connection waits in a queue (offlineQueue.js) and is sent by
+//    offlineSync.js. Until then it is shown on top of the known data (offlineRecords.js).
+// Requires public/service-worker.js to NOT turn network failures of /api/ into a fake answer, since then a
+// missing connection would never be noticed here.
 import axios from 'axios';
+import i18n from '../i18n';
 import { API_BASE_URL } from './apiConfig';
 import { translateApiError } from './serverMessage';
 import { cacheGet, cacheSet } from './offlineCache';
-import { enqueueWrite, getQueuedWrites, removeQueuedWrite } from './offlineQueue';
+import { enqueueWrite, getLists, getQueuedWrites, getRealIds, mustWait } from './offlineQueue';
+import { answerFromLists, answerWithWaiting, hasTempId, newRequestId, replaceIds, waitingKind } from './offlineRecords';
 
 const apiClient = axios.create({ baseURL: API_BASE_URL });
-const isAdminAccountMode = () => sessionStorage.getItem('adminAccountMode') === 'active';
+// An admin who is looking at somebody else's account never uses or fills the offline storage.
+export const isAdminAccountMode = () => sessionStorage.getItem('adminAccountMode') === 'active';
 
-apiClient.interceptors.request.use((config) => {
+const cacheKeyFor = (config) => `${config.url}${config.params ? `?${JSON.stringify(config.params)}` : ''}`;
+const isTempUrl = (url) => hasTempId(String(url || ''));
+// The server recognises a request that is sent twice by this id (utils/clientRequests.js in the backend).
+const PROTECTED = ['animals', 'litters', 'enclosures', 'feeding', 'taskDone'];
+
+const answer = (config, data, extra) => ({ data, status: 200, statusText: 'OK (offline)', headers: {}, config, ...extra });
+const queueRequest = async (config, data) => {
+    const result = await enqueueWrite({ method: config.method, url: config.url, data });
+    return result && answer(config, result, { status: 202, statusText: 'Queued (offline)', queued: true });
+};
+const needsConnection = (config) => Object.assign(new Error(i18n.t('offline.needsConnection')), {
+    config, response: { status: 409, data: { message: i18n.t('offline.needsConnection') }, headers: {}, config },
+});
+const knownAnswer = async (config) => {
+    const cached = await cacheGet(cacheKeyFor(config));
+    const [queue, lists] = await Promise.all([getQueuedWrites(), getLists()]);
+    if (cached) return answer(config, answerWithWaiting(config.url, config.params, cached.data, queue, lists), { fromCache: true, cachedAt: cached.timestamp });
+    const listed = answerFromLists(config.url, config.params, queue, lists);
+    return listed === undefined ? null : answer(config, listed, { fromCache: true });
+};
+
+apiClient.interceptors.request.use(async (config) => {
     const token = localStorage.getItem('authToken');
     if (token && !config.headers?.Authorization) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${token}`;
     }
+    if (isAdminAccountMode()) return config;
+
+    // `direct` is used by offlineSync.js itself.
+    const isWrite = config.method !== 'get';
+    const known = isWrite ? waitingKind(config.method, config.url, config.data) : null;
+    if (known && config.data) {
+        const { _pending, _new, ...data } = config.data;
+        config.data = known.kind === 'create' && PROTECTED.includes(known.type) ? { clientRequestId: newRequestId(), ...data } : data;
+    }
+    const isPlain = !(typeof FormData !== 'undefined' && config.data instanceof FormData);
+    if (isTempUrl(config.url) || hasTempId(config.params || {}) || (isWrite && isPlain && config.data && hasTempId(config.data))) {
+        const ids = await getRealIds();
+        config.url = replaceIds(config.url, ids);
+        config.params = replaceIds(config.params, ids);
+        if (isPlain) config.data = replaceIds(config.data, ids);
+    }
+    if (config.direct) return config;
+
+    if (!isWrite) {
+        // Something that only exists on this device: the server does not know it.
+        if (isTempUrl(config.url)) config.adapter = async () => { const local = await knownAnswer(config); if (local) return local; throw needsConnection(config); };
+        return config;
+    }
+    if (known ? await mustWait(config) : isTempUrl(config.url) || (isPlain && config.data && hasTempId(config.data))) {
+        const { data } = config;
+        config.adapter = async () => { const queued = known && await queueRequest(config, data); if (queued) return queued; throw needsConnection(config); };
+    }
     return config;
 });
 
-// Only PUT/PATCH/DELETE (edits/deletes to existing records) get queued while offline — POST
-// (create) is excluded since create-flows often chain further calls off a server-generated id
-// that doesn't exist yet while offline (see offlineQueue.js).
-const QUEUEABLE_METHODS = new Set(['put', 'patch', 'delete']);
-
-// By the time a request fails, axios has already serialized config.data into a JSON string
-// (if it started as a plain object) — parse it back so the queued item can be replayed later
-// via apiClient(config) exactly like the original call site invoked it.
-const parseQueuedData = (data) => {
+// By the time a request fails, axios has turned the data into text.
+const parseData = (data) => {
     if (typeof data !== 'string') return data;
     try { return JSON.parse(data); } catch { return data; }
 };
+const reportOnline = (online) => window.dispatchEvent(new CustomEvent('api-network-status', { detail: { online } }));
 
-// Cache key covers the request path + any query params, so distinct queries against the same
-// endpoint (e.g. different filters) don't clobber each other's cached data.
-const cacheKeyFor = (config) => `${config.url}${config.params ? `?${JSON.stringify(config.params)}` : ''}`;
-
-// A request that never reached the server (no `error.response`) means the network is
-// down/unreachable, as opposed to the server responding with a 4xx/5xx. Broadcast that
-// distinction globally so any component (e.g. useOnlineStatus) can react without every
-// call site needing its own try/catch classification logic.
 apiClient.interceptors.response.use(
-    (response) => {
-        window.dispatchEvent(new CustomEvent('api-network-status', { detail: { online: true } }));
-        // Fire-and-forget: cache successful GET bodies so they can be served back when offline.
-        if (response.config.method === 'get' && !isAdminAccountMode()) {
-            cacheSet(cacheKeyFor(response.config), response.data);
-        }
+    async (response) => {
+        if (response.queued || response.fromCache) return response;
+        reportOnline(true);
+        const { config } = response;
+        if (config.method !== 'get' || isAdminAccountMode() || ![undefined, '', 'json'].includes(config.responseType)) return response;
+        // A page instead of data comes from the login screen of a public wifi network, not from the server.
+        if (typeof response.data === 'string') return response;
+        // Fire-and-forget: kept as the server gave it, without what is still waiting.
+        cacheSet(cacheKeyFor(config), response.data);
+        if (config.direct) return response;
+        const queue = await getQueuedWrites();
+        if (queue.length) response.data = answerWithWaiting(config.url, config.params, response.data, queue, await getLists());
         return response;
     },
     async (error) => {
-        if (!error.response) {
-            window.dispatchEvent(new CustomEvent('api-network-status', { detail: { online: false } }));
-            // Only GET requests get served from cache — writes must never be silently
-            // faked while offline, so those still reject and the caller handles the failure.
-            if (error.config?.method === 'get' && !isAdminAccountMode()) {
-                const cached = await cacheGet(cacheKeyFor(error.config));
-                if (cached) {
-                    return {
-                        data: cached.data,
-                        status: 200,
-                        statusText: 'OK (from offline cache)',
-                        headers: {},
-                        config: error.config,
-                        fromCache: true,
-                        cachedAt: cached.timestamp,
-                    };
-                }
-            }
-            // Edits/deletes get queued for automatic replay once back online, and resolve
-            // optimistically here so call sites behave the same as a normal success (many
-            // already apply their own optimistic local state update before the request; those
-            // that instead rely on `response.data` being the full updated document should treat
-            // it as a merge, not a replace — this synthetic response only echoes the sent
-            // payload, not a server-computed document).
-            if (error.config?.method && QUEUEABLE_METHODS.has(error.config.method) && !isAdminAccountMode()) {
-                const data = parseQueuedData(error.config.data);
-                await enqueueWrite({ method: error.config.method, url: error.config.url, data });
-                return {
-                    data: data || {},
-                    status: 202,
-                    statusText: 'Queued (offline)',
-                    headers: {},
-                    config: error.config,
-                    queued: true,
-                };
+        // No answer at all means no connection, unless the page itself stopped the request.
+        const { config } = error;
+        if (config && !error.response && error.code !== 'ERR_CANCELED') {
+            reportOnline(false);
+            if (!config.direct && !isAdminAccountMode()) {
+                const local = config.method === 'get' ? await knownAnswer(config)
+                    : await queueRequest(config, parseData(config.data)).catch(() => null); // not kept: then the page has to say it failed
+                if (local) return local;
             }
         }
         return Promise.reject(translateApiError(error));
     }
 );
-
-// Sends every queued write to the server in original order, dropping items the server itself
-// rejects (4xx/5xx — that write is broken, not just blocked by connectivity) so they can't
-// stall everything queued after them. Safe to call repeatedly — no-ops while already running.
-let flushing = false;
-export const flushWriteQueue = async () => {
-    if (flushing || isAdminAccountMode()) return;
-    flushing = true;
-    try {
-        const queued = await getQueuedWrites();
-        for (const item of queued) {
-            if (isAdminAccountMode()) break;
-            try {
-                await apiClient({ method: item.method, url: item.url, data: item.data });
-            } catch (err) {
-                if (!err.response) break; // still offline — stop, retry the rest next reconnect
-                // Server permanently rejected this specific write (e.g. the record was changed
-                // or deleted in the meantime) — surface it so the user isn't left wondering why
-                // an offline edit silently never applied, instead of just dropping it unseen.
-                window.dispatchEvent(new CustomEvent('offline-write-failed', {
-                    detail: { method: item.method, url: item.url, status: err.response.status },
-                }));
-            }
-            await removeQueuedWrite(item.id);
-        }
-    } finally {
-        flushing = false;
-    }
-};
-
-let wasOnline = true;
-window.addEventListener('api-network-status', (e) => {
-    if (e.detail.online && !wasOnline && !isAdminAccountMode()) flushWriteQueue();
-    wasOnline = e.detail.online;
-});
 
 // Prefetching (prefetchAppData) and whichever page is currently mounted often request the same
 // GET endpoint (e.g. /animals) within the same tick right after login — without this, that's a
@@ -139,6 +118,7 @@ window.addEventListener('api-network-status', (e) => {
 const inFlightGets = new Map();
 const rawGet = apiClient.get.bind(apiClient);
 apiClient.get = (url, config) => {
+    if (config?.direct) return rawGet(url, config);
     const token = config?.headers?.Authorization?.replace(/^Bearer\s+/i, '') ||
         localStorage.getItem('authToken') || 'anonymous';
     const key = `${token}:${url}${config?.params ? `?${JSON.stringify(config.params)}` : ''}`;

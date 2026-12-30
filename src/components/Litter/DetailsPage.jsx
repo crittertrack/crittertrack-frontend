@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
 import { ArrowLeft, ArrowRight, Edit, Eye, EyeOff, Loader2 } from 'lucide-react';
+import NotSentBadge, { shownId } from '../shared/NotSentBadge';
 import { deriveStoredStatus } from '../../utils/litterStatus';
 import OverviewTab from './details/OverviewTab';
 const GeneticsTab = React.lazy(() => import('./details/GeneticsTab'));
@@ -189,7 +190,11 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
         }
     }, [ctilid, showModalMessage]);
 
-    useEffect(() => { load(); }, [load]);
+    useEffect(() => {
+        load();
+        window.addEventListener('offline-synced', load);
+        return () => window.removeEventListener('offline-synced', load);
+    }, [load]);
 
     // AUTO-WEANING: If litter is past the 90-day nursing cutoff and not yet weaned,
     // mark it as weaned when the page loads. The stored (expected) weaning date is kept as is;
@@ -342,9 +347,10 @@ const LitterDetailsPage = ({ showModalMessage, onViewAnimal, handleViewAnimal, b
                     </button>
                     <h1 className="min-w-0 truncate text-lg font-semibold text-gray-900 dark:text-dark-text" data-testid="litter-title">
                         {litter.breedingPairCodeName
-                            ? <>{litter.breedingPairCodeName}{litter.litter_id_public && <span className="font-normal text-gray-500 dark:text-dark-text-muted">{t('litters.details.page.litterIdSuffix', { id: litter.litter_id_public })}</span>}</>
-                            : litter.litter_id_public}
+                            ? <>{litter.breedingPairCodeName}{shownId(litter.litter_id_public) && <span className="font-normal text-gray-500 dark:text-dark-text-muted">{t('litters.details.page.litterIdSuffix', { id: litter.litter_id_public })}</span>}</>
+                            : shownId(litter.litter_id_public) || t('litters.overview.unnamed')}
                     </h1>
+                    <NotSentBadge record={litter} className="shrink-0" />
                 </div>
                 <div className="flex items-center gap-2">
                     <button

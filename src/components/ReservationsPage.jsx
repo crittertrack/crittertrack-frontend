@@ -1138,6 +1138,7 @@ const ReservationsPage = ({ authToken, API_BASE_URL, showModalMessage, onViewAni
                 placeholder={t('reservations.buyerContact')}
                 className={`${inputCls} mt-1.5`}
             />
+            {animal.originalCreatorId && <p className="mt-1.5 text-xs text-gray-600 dark:text-dark-text-secondary">{t('ownership.saleSeen')}</p>}
         </div>
 
         {/* Placement Type */}

@@ -7,7 +7,7 @@ import apiClient from '../../utils/apiClient';
 import { notificationText } from '../../utils/notificationText';
 import { useNavigate } from 'react-router-dom';
 import {
-  Shield, Info, AlertTriangle, CheckCircle, X,
+  Shield, Info, AlertTriangle, X,
   Utensils, Scissors, Dumbbell, Heart, HeartPulse, Wrench, Package, Cake, ClipboardList,
 } from 'lucide-react';
 import { useUnreadMessages, useUnreadNotifications } from '../../hooks/useNotificationCounts';
@@ -19,6 +19,7 @@ import { parseLocalDate } from '../../utils/dateFormatter';
 import { isTaskDue } from '../../utils/taskDue';
 import { remapLegacyHealthStatus } from '../../utils/medicalStatus';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
+import { MAIN_BUTTON, NotificationIcon, notificationLook } from './notificationParts';
 import '../NewsTickerBanner.css';
 
 // Hours-based "is this overdue" check (feeding supports multiple feedings/day).
@@ -44,7 +45,7 @@ const NOTIFICATION_TYPE_LABELS = {
   breeder_request: 'a breeder request', parent_request: 'a parent request',
   transfer_request: 'a transfer request', transfer_accepted: 'an accepted transfer', transfer_declined: 'a declined transfer',
   transfer_cancelled: 'a cancelled transfer', animal_returned: 'a returned animal', animal_recalled: 'a recalled animal',
-  litter_assignment: 'a litter assignment', mating_reminder: 'a mating reminder', show_reminder: 'a show reminder',
+  shared_animal: 'a shared animal', litter_assignment: 'a litter assignment', mating_reminder: 'a mating reminder', show_reminder: 'a show reminder', admin_notice: 'a message from CritterTrack',
   new_rating: 'a new rating', bug_report_update: 'your bug report', report_status_update: 'a report you filed',
   report_feedback: 'a report you filed',
 };
@@ -226,19 +227,19 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
 
     if (alertSettings.feeding) {
       const due = animals.filter(a => isFeedingDue(a.lastFedDate, a.feedingIntervalHours));
-      if (due.length > 0) items.push({ id: 'feeding', icon: Utensils, iconColor: 'text-amber-300', text: t('notifications.bar.feeding', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
+      if (due.length > 0) items.push({ id: 'feeding', icon: Utensils, text: t('notifications.bar.feeding', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
     }
     if (alertSettings.grooming) {
       let count = 0;
       const names = new Set();
       animals.forEach(a => GROOMING_SCHEDULE_DEFS.forEach(def => { if (isTaskDue(a[def.key])) { count++; names.add(animalDisplayName(a)); } }));
-      if (count > 0) items.push({ id: 'grooming', icon: Scissors, iconColor: 'text-teal-300', text: t('notifications.bar.grooming', { count, names: formatNameList([...names]) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
+      if (count > 0) items.push({ id: 'grooming', icon: Scissors, text: t('notifications.bar.grooming', { count, names: formatNameList([...names]) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
     }
     if (alertSettings.training) {
       let count = 0;
       const names = new Set();
       animals.forEach(a => TRAINING_SCHEDULE_DEFS.forEach(def => { if (isTaskDue(a[def.key])) { count++; names.add(animalDisplayName(a)); } }));
-      if (count > 0) items.push({ id: 'training', icon: Dumbbell, iconColor: 'text-lime-300', text: t('notifications.bar.training', { count, names: formatNameList([...names]) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
+      if (count > 0) items.push({ id: 'training', icon: Dumbbell, text: t('notifications.bar.training', { count, names: formatNameList([...names]) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
     }
     if (alertSettings.careTasks) {
       const due = generalCareTasks.filter(t => isTaskDue(t));
@@ -250,7 +251,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
         const taskName = task.taskName || t('notifications.bar.customTask');
         return assignedNames.length ? `${taskName} • ${formatNameList(assignedNames)}` : taskName;
       });
-      if (due.length > 0) items.push({ id: 'careTasks', icon: ClipboardList, iconColor: 'text-blue-300', text: t('notifications.bar.careTasks', { count: due.length, names: formatNameList(taskNames) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
+      if (due.length > 0) items.push({ id: 'careTasks', icon: ClipboardList, text: t('notifications.bar.careTasks', { count: due.length, names: formatNameList(taskNames) }), onClick: () => navigate('/', { state: { animalView: 'feeding' } }) });
     }
     if (alertSettings.reproduction) {
       let mated = 0;
@@ -320,20 +321,20 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
         if (mated > 0) parts.push(t('notifications.bar.matings', { count: mated, names: matedNames ? ` ${matedNames}` : '' }));
         if (due > 0) parts.push(t('notifications.bar.births', { count: due, names: dueNames ? ` ${dueNames}` : '' }));
         if (weaned > 0) parts.push(t('notifications.bar.weanings', { count: weaned, names: weanedNames ? ` ${weanedNames}` : '' }));
-        items.push({ id: 'reproduction', icon: Heart, iconColor: 'text-pink-300', text: t('notifications.bar.reproduction', { parts: parts.join(', ') }), onClick: () => navigate('/', { state: { animalView: 'reproduction' } }) });
+        items.push({ id: 'reproduction', icon: Heart, text: t('notifications.bar.reproduction', { parts: parts.join(', ') }), onClick: () => navigate('/', { state: { animalView: 'reproduction' } }) });
       }
     }
     if (alertSettings.health) {
       const due = animals.filter(a => a.isQuarantine || a.isInTreatment || ['Concern', 'Critical'].includes(remapLegacyHealthStatus(a.healthStatusOverride || a.healthStatus)));
-      if (due.length > 0) items.push({ id: 'health', icon: HeartPulse, iconColor: 'text-red-300', text: t('notifications.bar.health', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'health' } }) });
+      if (due.length > 0) items.push({ id: 'health', icon: HeartPulse, text: t('notifications.bar.health', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'health' } }) });
     }
     if (alertSettings.maintenance) {
       const due = enclosures.filter(enc => (enc.cleaningTasks || []).some(t => isTaskDue(t)));
-      if (due.length > 0) items.push({ id: 'maintenance', icon: Wrench, iconColor: 'text-orange-300', text: t('notifications.bar.maintenance', { count: due.length, names: formatNameList(due.map(enc => enc.name || t('notifications.bar.unnamed'))) }), onClick: () => navigate('/', { state: { animalView: 'enclosures' } }) });
+      if (due.length > 0) items.push({ id: 'maintenance', icon: Wrench, text: t('notifications.bar.maintenance', { count: due.length, names: formatNameList(due.map(enc => enc.name || t('notifications.bar.unnamed'))) }), onClick: () => navigate('/', { state: { animalView: 'enclosures' } }) });
     }
     if (alertSettings.supplies) {
       const due = supplies.filter(s => (s.reorderThreshold != null && Number(s.currentStock) <= Number(s.reorderThreshold)) || (s.nextOrderDate && parseLocalDate(s.nextOrderDate) <= today));
-      if (due.length > 0) items.push({ id: 'supplies', icon: Package, iconColor: 'text-cyan-300', text: t('notifications.bar.supplies', { count: due.length, names: formatNameList(due.map(s => s.name || t('notifications.bar.unnamedSupply'))) }), onClick: () => navigate('/supplies') });
+      if (due.length > 0) items.push({ id: 'supplies', icon: Package, text: t('notifications.bar.supplies', { count: due.length, names: formatNameList(due.map(s => s.name || t('notifications.bar.unnamedSupply'))) }), onClick: () => navigate('/supplies') });
     }
     if (alertSettings.birthdays) {
       const due = animals.filter(a => {
@@ -342,7 +343,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
         // Only from the first anniversary onward (not on the birth date itself)
         return !isNaN(b.getTime()) && b.getFullYear() < today.getFullYear() && b.getMonth() === today.getMonth() && b.getDate() === today.getDate();
       });
-      if (due.length > 0) items.push({ id: 'birthdays', icon: Cake, iconColor: 'text-fuchsia-300', text: t('notifications.bar.birthdays', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'list' } }) });
+      if (due.length > 0) items.push({ id: 'birthdays', icon: Cake, text: t('notifications.bar.birthdays', { count: due.length, names: formatNameList(due.map(animalDisplayName)) }), onClick: () => navigate('/', { state: { animalView: 'list' } }) });
     }
     return items;
   }, [careDataLoaded, alertSettings, animals, litters, enclosures, supplies, generalCareTasks, navigate, t]);
@@ -364,21 +365,21 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
   const items = [];
   if (activeWarnings.length > 0) {
     items.push({
-      id: 'warnings', icon: AlertTriangle, iconColor: 'text-yellow-300',
+      id: 'warnings', icon: AlertTriangle,
       text: t('notifications.bar.warnings', { count: activeWarnings.length }),
       onClick: () => setExpandedId(prev => prev === 'warnings' ? null : 'warnings'),
     });
   }
   modMessages.forEach(msg => {
     items.push({
-      id: `mod-${msg._id}`, icon: Info, iconColor: 'text-blue-300',
+      id: `mod-${msg._id}`, icon: Info,
       text: t('notifications.bar.modNotice', { message: notificationText(msg) }),
       onClick: () => setExpandedId(prev => prev === `mod-${msg._id}` ? null : `mod-${msg._id}`),
     });
   });
   if (isUrgent && adminCount > 0) {
     items.push({
-      id: 'admin-messages', icon: Shield, iconColor: 'text-red-300',
+      id: 'admin-messages', icon: Shield,
       text: t('notifications.bar.adminMessages', { count: adminCount }),
       onClick: () => { if (setShowMessages) setShowMessages(true); refetchMessages(); },
     });
@@ -386,7 +387,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
   if (notificationCount > 0) {
     const notifDesc = describeNotification(latestNotification);
     items.push({
-      id: 'notifications', icon: Info, iconColor: 'text-purple-300',
+      id: 'notifications', icon: Info,
       text: notifDesc
         ? t('notifications.bar.notifRegarding', { count: notificationCount, what: notifDesc })
         : t('notifications.bar.notif', { count: notificationCount }),
@@ -396,7 +397,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
   if (regularMessageCount > 0) {
     const senderName = latestMessageSender ? getSenderDisplayName(latestMessageSender) : null;
     items.push({
-      id: 'regular-messages', icon: Shield, iconColor: 'text-purple-300',
+      id: 'regular-messages', icon: Shield,
       text: senderName
         ? t('notifications.bar.msgFrom', { count: regularMessageCount, who: senderName })
         : t('notifications.bar.msg', { count: regularMessageCount }),
@@ -417,7 +418,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
       onClick={item.onClick}
       className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center font-semibold"
     >
-      <item.icon size={14} className={`inline-block mr-1.5 flex-shrink-0 ${item.iconColor}`} />
+      <item.icon size={14} className="inline-block mr-1.5 flex-shrink-0" />
       {item.text}
     </button>
   );
@@ -450,12 +451,12 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
           </button>
           {expandedWarnings && (
             <div>
-              <h3 className="font-bold text-yellow-800 dark:text-yellow-400 mb-2 flex items-center gap-1">
-                <AlertTriangle size={16} /> {t('notifications.bar.warningHeader', { count: expandedWarnings.length })}
+              <h3 className="font-bold text-gray-800 dark:text-dark-text mb-2 flex items-center gap-2">
+                <NotificationIcon look={notificationLook({ type: 'warning' })} /> {t('notifications.bar.warningHeader', { count: expandedWarnings.length })}
               </h3>
               <div className="space-y-2">
                 {expandedWarnings.map((warning, index) => (
-                  <div key={index} className="bg-yellow-50 dark:bg-yellow-900/30 p-2 rounded text-xs text-yellow-800 dark:text-yellow-200">
+                  <div key={index} className="bg-gray-50 dark:bg-dark-surface-hover border border-gray-200 dark:border-dark-surface p-2 rounded text-xs text-gray-700 dark:text-dark-text">
                     <p className="font-semibold">{t('notifications.bar.warningItem', { index: index + 1 })}</p>
                     {warning.subject && <p className="mt-1"><strong>{t('notifications.bar.regarding')}</strong> {warning.subject}</p>}
                     <p className="mt-1"><strong>{t('notifications.bar.reason')}</strong> {warning.reason}</p>
@@ -465,7 +466,7 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
                 ))}
               </div>
               {expandedWarnings.length >= 3 && (
-                <p className="text-xs mt-2 text-red-600 font-semibold">
+                <p className="text-xs mt-2 text-red-700 dark:text-red-300 font-semibold">
                   {t('notifications.bar.suspendedNotice')}
                 </p>
               )}
@@ -473,21 +474,20 @@ const NotificationBar = ({ authToken, API_BASE_URL, userProfile, setShowNotifica
           )}
           {expandedModMessage && (
             <div>
-              <h3 className="font-bold text-blue-800 dark:text-blue-400 mb-2 flex items-center gap-1">
-                <Info size={16} /> {t('notifications.bar.noticeFromModerationTeam')}
+              <h3 className="font-bold text-gray-800 dark:text-dark-text mb-2 flex items-center gap-2">
+                <NotificationIcon look={notificationLook({ type: 'moderator_message' })} /> {t('notifications.bar.noticeFromModerationTeam')}
               </h3>
-              <p className="text-blue-700 dark:text-blue-300">{notificationText(expandedModMessage)}</p>
+              <p className="whitespace-pre-wrap text-gray-700 dark:text-dark-text">{notificationText(expandedModMessage)}</p>
               {expandedModMessage.metadata?.subject && (
-                <p className="text-xs font-semibold mt-1 text-blue-600 dark:text-blue-300"><strong>{t('notifications.bar.regarding')}</strong> {expandedModMessage.metadata.subject}</p>
+                <p className="text-xs font-semibold mt-1 text-gray-700 dark:text-dark-text"><strong>{t('notifications.bar.regarding')}</strong> {expandedModMessage.metadata.subject}</p>
               )}
-              <p className="text-xs text-blue-500 mt-1">{new Date(expandedModMessage.createdAt).toLocaleString(getDateLocale())}</p>
+              <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">{new Date(expandedModMessage.createdAt).toLocaleString(getDateLocale())}</p>
               <button
                 onClick={() => handleAcknowledgeModMessage(expandedModMessage._id)}
                 disabled={processingModMessage === expandedModMessage._id}
-                className="mt-3 flex items-center space-x-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
+                className={`mt-3 ${MAIN_BUTTON}`}
               >
-                <CheckCircle size={14} />
-                <span>{t('notifications.bar.acknowledge')}</span>
+                {t('messaging.markRead')}
               </button>
             </div>
           )}

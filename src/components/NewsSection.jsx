@@ -2,61 +2,27 @@ import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
-import { Loader2, Rss, ChevronDown, ChevronUp, BarChart2, Info } from 'lucide-react';
+import { Loader2, Rss, ChevronDown, ChevronUp } from 'lucide-react';
 import { BroadcastPoll } from './Community/Banners';
 import { renderRichText, SmartLink } from '../utils/richText';
+import { CARD, NotificationIcon, notificationLook } from './Notifications/notificationParts';
 import InfoButton from './shared/InfoButton';
 
 const NewsItem = ({ item, isExpanded, onToggle, API_BASE_URL, authToken }) => {
     const { t } = useTranslation();
     const isPoll = item.broadcastType === 'poll' || item.type === 'poll';
-    const isAnnouncement = item.broadcastType === 'announcement' || item.type === 'announcement';
     const title = isPoll ? (item.pollQuestion || item.title) : (item.title || t('news.announcement'));
 
-    const getCardStyles = () => {
-        if (isPoll) {
-            return {
-                card: 'bg-cyan-50 border-cyan-200',
-                header: 'hover:bg-cyan-100',
-                title: 'text-cyan-800',
-                meta: 'text-cyan-600',
-                border: 'border-cyan-200',
-            };
-        }
-        if (isAnnouncement) {
-            return {
-                card: 'bg-purple-50 border-purple-200',
-                header: 'hover:bg-purple-100',
-                title: 'text-purple-800',
-                meta: 'text-purple-600',
-                border: 'border-purple-200',
-            };
-        }
-        // Default to info style
-        return { card: 'bg-blue-50 border-blue-200', header: 'hover:bg-blue-100', title: 'text-blue-800', meta: 'text-blue-600', border: 'border-blue-200' };
-    };
-
-    const styles = getCardStyles();
-
-    const getBroadcastIcon = () => {
-        if (isPoll) {
-            return <BarChart2 size={16} className="inline-block mr-2 text-cyan-600 flex-shrink-0" />;
-        }
-        if (isAnnouncement) {
-            return <Rss size={16} className="inline-block mr-2 text-purple-600 flex-shrink-0" />;
-        }
-        // Default to info
-        return <Info size={16} className="inline-block mr-2 text-blue-600 flex-shrink-0" />;
-    };
+    const look = notificationLook({ type: isPoll ? 'poll' : 'news' });
 
     return (
-        <div className={`rounded-lg shadow-sm border overflow-hidden ${styles.card}`}>
-            <div className={`flex justify-between items-center p-3 cursor-pointer transition-colors ${styles.header}`} onClick={onToggle}>
-                <h3 className={`font-semibold text-sm pr-2 ${styles.title} flex items-center`}>
-                    {getBroadcastIcon()}
+        <div className={`${CARD} shadow-sm overflow-hidden`}>
+            <div className="flex justify-between items-center p-3 cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-dark-surface-hover" onClick={onToggle}>
+                <h3 className={"font-semibold text-sm pr-2 text-gray-800 dark:text-dark-text flex items-center gap-3"}>
+                    <NotificationIcon look={look} />
                     <span>{title}</span>
                 </h3>
-                <div className={`flex items-center gap-2 flex-shrink-0 ${styles.meta}`}>
+                <div className="flex items-center gap-2 flex-shrink-0 text-gray-500 dark:text-dark-text-secondary">
                     <p className="text-xs font-medium">
                         {new Date(item.createdAt).toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric' })}
                     </p>
@@ -64,9 +30,9 @@ const NewsItem = ({ item, isExpanded, onToggle, API_BASE_URL, authToken }) => {
                 </div>
             </div>
             {isExpanded && (
-                 <div className={`p-3 border-t bg-white dark:bg-dark-card-bg ${styles.border}`}>
+                 <div className="p-3 border-t border-gray-200 dark:border-dark-surface">
                     {isPoll ? (
-                        <BroadcastPoll broadcast={item} authToken={authToken} API_BASE_URL={API_BASE_URL} isEmbedded={true} hideTitle={true} />
+                        <BroadcastPoll broadcast={item} authToken={authToken} API_BASE_URL={API_BASE_URL} hideTitle={true} />
                     ) : (
                         <>
                             <div className="text-xs text-gray-700 dark:text-dark-text-secondary max-w-none">{renderRichText(item.message || item.content)}</div>

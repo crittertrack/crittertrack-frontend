@@ -8,6 +8,7 @@ import {
     Clock, User, Camera, ChevronDown, ChevronUp, ChevronRight, Image as ImageIcon, FileJson, Share, Info, Network, Star,
     Scale, Eye, EyeOff, TableOfContents, Users, HeartOff, Hospital, CheckCircle, Droplet, ScanHeart, Cake, Baby, Dumbbell
 } from 'lucide-react';
+import NotSentBadge, { shownId } from '../shared/NotSentBadge';
 import { formatDate, litterAge } from '../../utils/dateFormatter';
 import { DeceasedCornerBadge } from '../shared/DeceasedBanner';
 import { isDeadStatus } from '../../utils/constants';
@@ -33,6 +34,9 @@ import { BreedingTabContent } from './BreedingTabContent';
 import { InfoCard, InfoItem, TimelineItem } from './DashboardComponents';
 import { EnclosureCard } from './EnclosureCard';
 import { RecordsTabContent } from './RecordsTabContent';
+import OwnershipCard from './OwnershipCard';
+import { AnimalContracts } from '../contracts/ContractList';
+import SharedBadge from '../shared/SharedBadge';
 import ReportButton from '../ReportButton';
 import InfoButton from '../shared/InfoButton';
 import { getCachedInbreeding, setCachedInbreeding } from '../../utils/animalDataCache';
@@ -523,17 +527,20 @@ useEffect(() => {
     {animal.gender === 'Female' && (
         <Venus className="text-pink-500 shrink-0" size={24} />
     )}
-</h2>
+    <NotSentBadge record={animal} />
+    <SharedBadge animal={animal} />
+                                    </h2>
                                     {!isHeaderCollapsed && (
                                         <>
                                             <p className="text-xs text-gray-700 dark:text-dark-text-secondary">
                                                 {[getLocalizedSpeciesName(animal.species), animal.strain, animal.breed, getLocalizedOrigin(animal.origin, t), (animal.conservationStatus && animal.conservationStatus !== 'Not Evaluated' ? animal.conservationStatus : null)].filter(Boolean).join(' • ')}
                                             </p>
                                             <div className="flex items-center gap-2 mt-2 sm:mt-3 flex-wrap">
-                                                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
+                                                {/* an animal of mine that lives with someone else: `isOwned` is about that person */}
+                                                {!animal.isViewOnly && <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isOwned ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
                                                     {animal.isOwned ? <Heart size={12} /> : <HeartOff size={12} />}
                                                     {animal.isOwned ? t('animalList.owned') : t('animalDetail.notOwned')}
-                                                </span>
+                                                </span>}
                                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${animal.isDisplay ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-gray-200 dark:bg-dark-surface text-gray-800 dark:text-dark-text'}`}>
                                                     {animal.isDisplay ? <Eye size={12} /> : <EyeOff size={12} />}
                                                     {animal.isDisplay ? t('animalList.publicAnimal') : t('animalList.privateAnimal')}
@@ -759,7 +766,7 @@ useEffect(() => {
                                                         {(() => {
                                                             const lines = sortLinesGradientFirst(hideRedundantLegacyLines((animalBreedingLines[animal.id_public] || []).map(lineId => breedingLineDefs.find(l => l.id === lineId)).filter(l => l && l.name && l.enabled !== false)));
                                                             const idParts = [
-                                                                animal.id_public,
+                                                                shownId(animal.id_public),
                                                                 animal.breederAssignedId,
                                                                 animal.microchipNumber,
                                                                 animal.pedigreeRegistrationId,
@@ -805,6 +812,8 @@ useEffect(() => {
                         </div>
                     </div>
                 </div>
+
+                <OwnershipCard animal={animal} authToken={authToken} onMovedAway={onClose} />
 
                 {/* Tabs sticky so it's still reachable when the header (image/info) is taller than the viewport */}
                 <div className="sticky top-0 z-10 bg-white dark:bg-dark-card-bg border-b border-gray-200 dark:border-dark-border">
@@ -2606,6 +2615,7 @@ useEffect(() => {
                     )}
                     {activeTab === 'records' && (
                         <div className="space-y-6">
+                            {authToken && <AnimalContracts animal={animal} />}
                             <RecordsTabContent animal={animal} API_BASE_URL={API_BASE_URL} />
                         </div>
                     )}
@@ -2639,7 +2649,7 @@ useEffect(() => {
                 <QRCodeLabelModal
                     value={shareUrl}
                     title={[animal.prefix, animal.name, animal.suffix].filter(Boolean).join(' ') || t('audit.animalDetail.animal')}
-                    subtitle={animal.id_public}
+                    subtitle={shownId(animal.id_public)}
                     details={[
                         [
                             animal.species,

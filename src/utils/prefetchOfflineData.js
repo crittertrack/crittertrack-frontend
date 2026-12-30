@@ -9,6 +9,7 @@ import { warmImageCache } from './offlineImageCache';
 
 const PREFETCH_ENDPOINTS = [
     '/animals',
+    '/animals/archived',
     '/litters',
     '/enclosures',
     '/supplies',
@@ -21,6 +22,23 @@ const PREFETCH_ENDPOINTS = [
     '/appearance-options',
     '/push/preferences',
 ];
+
+// The pages that also work without internet. On the website a page is downloaded when it is first opened, so
+// without this it could not be opened offline (the Android app has every page built in).
+const PAGES = [
+    () => import('../components/AnimalList'),
+    () => import('../components/AnimalForm'),
+    () => import('../components/Modals/SpeciesModals'),
+    () => import('../components/Litter/OverviewPage'),
+    () => import('../components/Litter/DetailsPage'),
+    () => import('../components/Litter/EditorPage'),
+    () => import('../components/CalendarPage'),
+];
+/** Gives a function that cancels it. */
+export const prefetchPages = () => {
+    const timer = setTimeout(() => PAGES.forEach((load) => load().catch(() => {})), 5000); // after the page itself
+    return () => clearTimeout(timer);
+};
 
 const imageUrlsOf = (list) => (Array.isArray(list) ? list.map((item) => item.imageUrl || item.photoUrl).filter(Boolean) : []);
 

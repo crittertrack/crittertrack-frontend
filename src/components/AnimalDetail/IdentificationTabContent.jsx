@@ -2,6 +2,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Hash, FolderOpen, Globe, Tag, Users } from 'lucide-react';
+import { RecordId } from '../shared/NotSentBadge';
 
 import { InfoCard, InfoItem } from './DashboardComponents';
 import {
@@ -86,7 +87,7 @@ export const IdentificationNumbersCard = ({ animal }) => {
 
                 <InfoItem
                     label={t('animalDetail.identification.critterTrackId')}
-                    value={animal.id_public}
+                    value={<RecordId record={animal} />}
                 />
 
                 {animal.breederAssignedId && (

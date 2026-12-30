@@ -19,6 +19,8 @@ const LittersOverviewPage = lazy(() => import('./components/Litter/OverviewPage'
 const LitterDetailsPage = lazy(() => import('./components/Litter/DetailsPage'));
 const LitterEditorPage = lazy(() => import('./components/Litter/EditorPage'));
 const CalendarPage = lazy(() => import('./components/CalendarPage'));
+const ContractsPage = lazy(() => import('./components/tools/ContractsPage'));
+const SharedAnimalsPage = lazy(() => import('./components/tools/SharedAnimalsPage'));
 const LineReportPage = lazy(() => import('./components/tools/LineReportPage'));
 const ShowsPage = lazy(() => import('./components/Shows/ShowsPage'));
 const ShowEditorPage = lazy(() => import('./components/Shows/ShowEditorPage'));
@@ -803,6 +805,8 @@ export function AppRoutes({
         <LineageFinderPage onViewAnimal={handleViewAnimal} speciesOptions={speciesOptions || []} />
       } />
 
+      <Route path="/shared-animals" element={<SharedAnimalsPage onViewAnimal={handleViewAnimal} />} />
+      <Route path="/contracts" element={<ContractsPage userProfile={userProfile} />} />
       <Route path="/line-report" element={<LineReportPage breedingLineDefs={breedingLineDefs} onViewAnimal={handleViewAnimal} />} />
 
       {/* Report Page */}

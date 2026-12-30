@@ -95,20 +95,24 @@ export default {
     "L’envoi d’une demande ne change pas immédiatement le propriétaire. Le destinataire reçoit une notification et peut l’accepter ou la refuser. En attendant, l’animal reste dans votre compte et vous pouvez continuer à gérer sa fiche.",
   "Cancelling a pending transfer":
     "Annuler un transfert en attente",
-  "Changed your mind? While the recipient has not responded, the two-way-arrow Transfer button changes to a red button with a circular arrow. Click it to cancel the pending request and keep the animal in your account.":
-    "Vous avez changé d’avis ? Tant que le destinataire n’a pas répondu, le bouton Transférer devient un bouton rouge avec une flèche circulaire. Cliquez dessus pour annuler la demande et garder l’animal dans votre compte.",
+  "Changed your mind? While the recipient has not answered, a bar above the tabs of the animal shows that you are waiting. Click \"Withdraw request\" there to keep the animal. If you have waited longer than a day, you can also send a reminder.":
+    "Vous avez changé d’avis ? Tant que le destinataire n’a pas répondu, une barre au-dessus des onglets de l’animal indique que vous attendez une réponse. Cliquez sur « Retirer la demande » pour garder l’animal. Après plus d’un jour d’attente, vous pouvez aussi envoyer un rappel.",
   "What happens after acceptance?":
     "Que se passe-t-il après l’acceptation ?",
-  "Once the recipient accepts, they become the new owner and receive full editing access to the animal. The animal is removed from your active My Animals list and can be found under Sold/Archived instead. You remain listed as the original breeder and keep permanent view-only access to the record, allowing its pedigree and history to remain connected.":
-    "Dès que le destinataire accepte, il devient le nouveau propriétaire et peut modifier entièrement la fiche. L’animal quitte votre liste active Mes animaux et se retrouve sous Vendu/archivé. Vous restez indiqué comme éleveur d’origine et gardez un accès permanent en lecture, ce qui préserve le pedigree et l’historique.",
-  "Returning an animal to its original breeder":
-    "Rendre un animal à son éleveur d’origine",
-  "If an animal was transferred to you, the transfer button turns into a return button with a yellow/red circular arrow. In edit the delete button also gets replaced with a \"Return to Original Breeder\" button. You can use this to request a transfer back to the original breeder. Just like a regular transfer, the animal does not change hands immediately.":
-    "Si un animal vous a été transféré, le bouton de transfert devient un bouton de retour avec une flèche circulaire jaune et rouge. Dans l’écran de modification, le bouton de suppression est remplacé par « Rendre à l’éleveur d’origine ». Il permet de demander un transfert vers l’éleveur d’origine. Comme pour un transfert normal, l’animal ne change pas immédiatement de propriétaire.",
+  "Once the recipient accepts, they become the owner. An animal has one profile, which moves along and stays linked to its litters and pedigree. If you made the profile, you keep the animal in your archive under Sold/Transferred and keep seeing everything, also when it is passed on again. Click \"History\" on the animal to see its owners, sales and litters. If you received the animal from someone else, it disappears from your account once you pass it on.":
+    "Dès que le destinataire accepte, il devient propriétaire. Un animal a une seule fiche, qui le suit et reste liée à ses portées et à son pedigree. Si vous avez créé la fiche, l’animal reste dans vos archives sous Vendus/transférés et vous continuez à tout voir, même s’il est transmis à nouveau. Cliquez sur « Historique » pour voir ses propriétaires, ses ventes et ses portées. Si vous avez reçu l’animal de quelqu’un d’autre, il disparaît de votre compte lorsque vous le transmettez.",
+  "Giving back or passing on an animal you received":
+    "Rendre ou transmettre un animal reçu",
+  "An animal you received has two buttons at the top: Transfer passes it on to someone else, and \"Give back\" (the round arrow) offers it to the person you got it from. In both cases nothing changes until the other person accepts. You cannot delete an animal you received, but you can archive it.":
+    "Un animal reçu a deux boutons en haut : Transférer le transmet à quelqu’un d’autre, et « Rendre » (la flèche ronde) le propose à la personne de qui vous l’avez reçu. Dans les deux cas, rien ne change tant que l’autre personne n’a pas accepté. Vous ne pouvez pas supprimer un animal reçu, mais vous pouvez l’archiver.",
+  "Asking for an animal back":
+    "Demander le retour d’un animal",
+  "Did you make the profile, and does the animal live with someone else? Open it from your archive and click \"Ask back\". The current owner gets your request with your reason, and the animal only comes back to you if they agree. If the owner deletes their account, the animal returns to your archive by itself.":
+    "Vous avez créé la fiche et l’animal vit chez quelqu’un d’autre ? Ouvrez-le depuis vos archives et cliquez sur « Demander le retour ». Le propriétaire actuel reçoit votre demande avec votre raison, et l’animal ne revient que s’il accepte. Si le propriétaire supprime son compte, l’animal revient de lui-même dans vos archives.",
   "Accepting or declining a return":
     "Accepter ou refuser un retour",
-  "When someone requests to return an animal to you, you will receive a notification under Pending Requests. You can Accept or Decline the return. Ownership only changes once you accept, and the animal will then become available in your active records again.":
-    "Lorsqu’une personne demande à vous rendre un animal, vous recevez une notification sous Demandes en attente. Vous pouvez accepter ou refuser. La propriété ne change qu’après votre acceptation ; l’animal redevient alors disponible dans vos fiches actives.",
+  "When someone requests to return an animal to you, you will receive a notification. You can Accept or Decline the return. Ownership only changes once you accept, and the animal will then become available in your active records again.":
+    "Lorsqu’une personne demande à vous rendre un animal, vous recevez une notification. Vous pouvez accepter ou refuser. La propriété ne change qu’après votre acceptation ; l’animal redevient alors disponible dans vos fiches actives.",
   "Account Settings & the Breeder Registry":
     "Paramètres du compte et registre des éleveurs",
   "Manage your profile, choose what other users can see, and set your breeding status for each species.":
@@ -1369,8 +1373,8 @@ export default {
     "Les demandes de transfert, les demandes de lien et les annonces du système sont réunies dans ce panneau.",
   "Acting on a notification":
     "Répondre à une notification",
-  "Transfer and view-only requests get full Accept/Decline buttons. Breeder, parent (sire/dam), and link requests only show Reject/Acknowledge instead - that's because the assignment is applied automatically as soon as the request is sent, so there's nothing to \"accept\". Rejecting one of these is what actually undoes it, clearing the breeder or sire/dam link back off the animal; Acknowledge just clears it from your pending list and leaves the assignment as-is.":
-    "Les demandes de transfert et de consultation ont les boutons Accepter et Refuser. Celles concernant l’éleveur, un parent (père/mère) ou un lien n’ont que Rejeter et Prendre en compte, car l’attribution s’applique dès l’envoi de la demande. La rejeter l’annule et retire le lien de l’animal ; Prendre en compte la retire seulement de votre liste et conserve l’attribution.",
+  "A transfer request has the buttons Accept and Decline. If there is a contract with it, you see Read contract first. Requests about a breeder, owner, parent or litter have Agree and Decline. That link already applies as soon as the request is sent: Agree only clears it from your list, and Decline removes the link from the animal again. Messages that need no answer are cleared with the cross.":
+    "Une demande de transfert a les boutons Accepter et Refuser. Si un contrat l’accompagne, vous voyez d’abord Lire le contrat. Les demandes concernant un éleveur, un propriétaire, un parent ou une portée ont les boutons D’accord et Refuser. Ce lien s’applique dès l’envoi de la demande : D’accord la retire seulement de votre liste, Refuser retire à nouveau le lien de l’animal. Les messages qui ne demandent pas de réponse se ferment avec la croix.",
   "The Alert Ticker (Top Banner)":
     "Le bandeau d’alertes en haut",
   "The scrolling banner below the header that surfaces unread items and overdue care alerts.":
@@ -1481,8 +1485,8 @@ export default {
     "Ouvrez CritterTrack dans Safari, touchez Partager, faites défiler et choisissez « Sur l’écran d’accueil », puis confirmez avec Ajouter. Sur iOS, le bouton d’installation ouvre ces instructions, car Safari ne propose pas d’installation automatique.",
   "Open CritterTrack from your home screen":
     "Ouvrir CritterTrack depuis l’écran d’accueil",
-  "Use the new CritterTrack icon to open the web app. Sign in with your existing account. It uses your CritterTrack account and can keep changes available offline to sync when you are online again.":
-    "Ouvrez l’application web avec la nouvelle icône CritterTrack et connectez-vous avec votre compte. Les modifications faites hors ligne peuvent être conservées et synchronisées une fois de retour en ligne.",
+  "Use the new CritterTrack icon to open the web app and sign in with your existing account. Without internet you can still add and change animals, litters, weights, enclosures and care tasks. They show \"Not sent yet\" and are sent by themselves when you are online again. Did you change the same thing somewhere else in the meantime? Then CritterTrack shows both versions and you choose. Photos and medication doses need internet.":
+    "Ouvrez l'application web avec la nouvelle icône CritterTrack et connectez-vous avec votre compte existant. Même sans internet, vous pouvez ajouter et modifier des animaux, des portées, des poids, des enclos et des tâches de soins. Ils portent alors la mention \"Pas encore envoyé\" et sont envoyés automatiquement dès que vous êtes de nouveau en ligne. Vous avez modifié la même chose ailleurs entre-temps ? CritterTrack affiche alors les deux versions et vous choisissez. Les photos et les doses de médicaments nécessitent internet.",
   "On Android, the Google Play app is a separate native app and is listed above the web install option.":
     "Sur Android, l’application Google Play est une application distincte, présentée au-dessus de l’option web.",
   "If the web install option is disabled, try a supported browser. On iPhone or iPad, use Safari and follow the Add to Home Screen steps.":
@@ -1587,6 +1591,46 @@ export default {
     "Enregistrer les résultats",
   "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.":
     "À partir du jour de l’exposition, vous pouvez saisir pour chaque animal le titre ou le classement, la note, le juge et les commentaires. Ils sont aussi ajoutés à l’onglet Dossiers de l’animal et y restent si vous supprimez ensuite l’exposition. Si l’animal est public, ses résultats peuvent aussi être visibles sur sa page publique.",
+  "Contracts":
+    "Contrats",
+  "Writing down what you agree when an animal changes hands.":
+    "Noter ce que vous convenez lorsqu’un animal change de propriétaire.",
+  "Adding a contract":
+    "Ajouter un contrat",
+  "Transfer an animal and tick \"Add a contract\". Start with a template, tick the agreements you want, such as whether the new owner may breed with the animal, and add your own text if you like. The names, the animal, the price and the date are added automatically. When you transfer several animals at once, each animal gets its own contract.":
+    "Transférez un animal et cochez « Ajouter un contrat ». Commencez avec un modèle, cochez les accords souhaités, par exemple si le nouveau propriétaire peut faire reproduire l’animal, et ajoutez votre propre texte si vous le voulez. Les noms, l’animal, le prix et la date sont ajoutés automatiquement. Si vous transférez plusieurs animaux à la fois, chacun reçoit son propre contrat.",
+  "Agreeing or refusing":
+    "Accepter ou refuser",
+  "The new owner clicks \"Read contract\" in the notification, ticks that they have read it, and agrees. Only then does the animal change hands. If they refuse, the whole transfer is cancelled and the animal stays where it is. Nobody can change a contract after it was sent. Made a mistake? Withdraw the transfer and send a new one.":
+    "Le nouveau propriétaire clique sur « Lire le contrat » dans la notification, coche qu’il l’a lu et l’accepte. L’animal ne change de propriétaire qu’à ce moment-là. En cas de refus, tout le transfert est annulé et l’animal reste où il est. Personne ne peut modifier un contrat envoyé. Une erreur ? Retirez le transfert et envoyez-en un nouveau.",
+  "Finding a contract":
+    "Retrouver un contrat",
+  "Open Tools > Contracts, or the Records tab of the animal. You can save every contract as a PDF. Only you and the other person can read it; other owners of the animal cannot. When the animal goes back, the contract gets the label \"Ended\", but you can still read it.":
+    "Ouvrez Outils > Contrats, ou l’onglet Dossiers de l’animal. Vous pouvez enregistrer chaque contrat en PDF. Seuls vous et l’autre personne pouvez le lire ; les autres propriétaires de l’animal ne le peuvent pas. Si l’animal est rendu, le contrat porte la mention « Terminé », mais reste lisible.",
+  "Templates and contracts on paper":
+    "Modèles et contrats sur papier",
+  "On the Contracts page you can save templates, for example one for pets and one for breeding animals. Does the new owner not use CritterTrack? Choose \"Make a contract on paper\" there: you get a PDF with room for both signatures. CritterTrack does not store that one. A contract in CritterTrack is not legal advice.":
+    "Sur la page Contrats, vous pouvez enregistrer des modèles, par exemple un pour les animaux de compagnie et un pour les reproducteurs. Le nouveau propriétaire n’utilise pas CritterTrack ? Choisissez-y « Créer un contrat sur papier » : vous obtenez un PDF avec de la place pour les deux signatures. CritterTrack ne le conserve pas. Un contrat dans CritterTrack n’est pas un conseil juridique.",
+  "Shared Animals":
+    "Animaux partagés",
+  "Owning an animal together with someone, and splitting the costs.":
+    "Posséder un animal à plusieurs et répartir les frais.",
+  "Adding a co-owner":
+    "Ajouter un copropriétaire",
+  "Open one of your animals and click \"Add a co-owner\" at the top (the person with a plus). Choose someone and the share they get, for example 40%. Nothing changes until they accept. After that the animal is on both your lists with the label \"Shared\".":
+    "Ouvrez l’un de vos animaux et cliquez en haut sur « Ajouter un copropriétaire » (la silhouette avec un plus). Choisissez une personne et sa part, par exemple 40 %. Rien ne change tant qu’elle n’a pas accepté. Ensuite, l’animal figure dans vos deux listes avec la mention « Partagé ».",
+  "Who can do what":
+    "Qui peut faire quoi",
+  "All owners see the profile and record care, health and breeding. One of you is the manager. Only the manager changes the name, pedigree, numbers, appearance, genetic code, visibility and sale. Selling, giving away or returning the animal is only possible when all owners agree.":
+    "Tous les propriétaires voient la fiche et notent les soins, la santé et la reproduction. L’un de vous est le gestionnaire. Lui seul modifie le nom, le pedigree, les numéros, l’apparence, le code génétique, la visibilité et la vente. L’animal ne peut être vendu, donné ou rendu qu’avec l’accord de tous les propriétaires.",
+  "Splitting costs and income":
+    "Répartir les frais et les recettes",
+  "Open Tools > Shared Animals. Write down what you paid or received for the animal. CritterTrack splits it by share and shows who still has to pay whom. Did you get the money? Click \"Received\". When the animal is transferred with a price, that price is split automatically. If you sell it another way, add the income yourself.":
+    "Ouvrez Outils > Animaux partagés. Notez ce que vous avez payé ou reçu pour l’animal. CritterTrack le répartit selon les parts et indique qui doit encore payer qui. Vous avez reçu l’argent ? Cliquez sur « Reçu ». Si l’animal est transféré avec un prix, celui-ci est réparti automatiquement. Si vous le vendez autrement, ajoutez la recette vous-même.",
+  "Changing shares or stopping":
+    "Modifier les parts ou arrêter",
+  "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. Give or ask for a whole share to stop sharing. When the manager gives away their whole share, the person who gets it becomes the manager.":
+    "Cliquez sur « Modifier les parts » sur la page de l’animal. Vous pouvez donner une part ou en demander une. Tous les propriétaires doivent être d’accord. Pour arrêter le partage, donnez ou demandez une part entière. Si le gestionnaire donne toute sa part, la personne qui la reçoit devient gestionnaire.",
   "Breeding Line Report":
     "Bilan de lignée",
   "How related the animals in a breeding line are, and how that is developing.":
@@ -1627,4 +1671,435 @@ export default {
     "COI de chaque couple",
   "Every suggested pairing also shows the expected COI of the litter. Enter a maximum COI to hide closely related pairs, or sort each group from low to high. Expand a card and click \"Save as trial pair\" to keep a pairing and compare it later. Animals that have died, are archived, neutered or infertile are not suggested.":
     "Chaque couple proposé affiche aussi le COI prévu de la portée. Indiquez un COI maximal pour masquer les couples trop apparentés, ou triez chaque groupe par ordre croissant. Ouvrez une carte et cliquez sur « Enregistrer comme couple à l’essai » pour garder un couple et le comparer plus tard. Les animaux décédés, archivés, castrés ou stériles ne sont pas proposés.",
+  // Health guide
+  "Is this an emergency?":
+    "Est-ce une urgence ?",
+  "The signs for which you call a vet straight away, for every species in this guide.":
+    "Les signes pour lesquels il faut appeler tout de suite un vétérinaire, pour toutes les espèces de ce guide.",
+  "Trouble breathing: gasping, or breathing fast and heavily.":
+    "Difficulté à respirer : l’animal cherche son air ou respire vite et avec effort.",
+  "The animal is limp, does not react, or cannot stand up.":
+    "L’animal est mou, ne réagit pas ou ne peut pas se lever.",
+  "A seizure, or sudden paralysis.":
+    "Une convulsion ou une paralysie soudaine.",
+  "A guinea pig that has stopped eating or no longer passes droppings.":
+    "Un cobaye qui ne mange plus ou ne fait plus de crottes.",
+  "A hamster with a wet, dirty bottom or watery diarrhoea.":
+    "Un hamster dont l’arrière-train est mouillé et sale ou qui a une diarrhée liquide.",
+  "A birth in which she strains but no young is coming.":
+    "Une mise bas où la femelle pousse sans qu’aucun petit ne sorte.",
+  "Tissue that sticks out of the bottom, or an eye that bulges out.":
+    "Un tissu qui sort de l’arrière-train, ou un œil qui ressort.",
+  "Overheating, heavy bleeding, or an animal that cannot pass urine.":
+    "Un coup de chaleur, un saignement important, ou un animal qui n’arrive pas à uriner.",
+  "Small rodents hide it when they are ill. By the time you notice something, it can already be serious.":
+    "Les petits rongeurs cachent leur maladie. Quand vous remarquez quelque chose, cela peut déjà être grave.",
+  "Early signs: less interest in food or treats, losing weight, sitting hunched, a rough or fluffed-up coat, being quieter than normal.":
+    "Premiers signes : moins d’intérêt pour la nourriture ou les friandises, perte de poids, position voûtée, poil terne ou hérissé, animal plus calme que d’habitude.",
+  "Call first. Say which species it is, how old it is, what you see and since when.":
+    "Appelez d’abord. Indiquez l’espèce, l’âge, ce que vous voyez et depuis quand.",
+  "Take the animal in a small, closed carrier with a soft cloth, away from draughts and direct sun.":
+    "Transportez l’animal dans une petite caisse fermée avec un tissu doux, à l’abri des courants d’air et du soleil.",
+  "Keep the animal quiet and handle it as little as possible.":
+    "Gardez l’animal au calme et manipulez-le le moins possible.",
+  "Do not give medicines yourself, also not leftovers from another animal. Some antibiotics are deadly for hamsters and guinea pigs.":
+    "Ne donnez pas de médicaments vous-même, même des restes d’un autre animal. Certains antibiotiques sont mortels pour les hamsters et les cobayes.",
+  "Are you unsure? Call anyway. The vet can judge over the phone how quickly you need to come.":
+    "Vous hésitez ? Appelez quand même. Le vétérinaire peut estimer au téléphone à quelle vitesse vous devez venir.",
+  "Find out now which practice near you treats small rodents, and where you can go in the evening and at the weekend.":
+    "Cherchez dès maintenant quel cabinet près de chez vous soigne les petits rongeurs, et où aller le soir et le week-end.",
+  "Sneezing or trouble breathing":
+    "Éternuements ou difficultés à respirer",
+  "Sneezing, sniffling, rattling or clicking sounds, and fast or heavy breathing.":
+    "Éternuements, reniflements, bruits de râle ou de claquement, respiration rapide ou difficile.",
+  "The animal gasps for air, or you see its sides move strongly with each breath.":
+    "L’animal cherche son air, ou ses flancs bougent fortement à chaque respiration.",
+  "It has trouble breathing and does not eat or hardly moves.":
+    "Il respire difficilement et ne mange pas ou bouge à peine.",
+  "Sneezing, sniffling, or discharge from the nose or eyes.":
+    "Éternuements, reniflements, ou écoulement du nez ou des yeux.",
+  "A rattling, clicking or chattering sound when breathing.":
+    "Un bruit de râle, de claquement ou de crépitement pendant la respiration.",
+  "Less active, eating less, losing weight.":
+    "Animal moins actif, qui mange moins et maigrit.",
+  "Keep a sick animal apart from the others and wash your hands after touching it.":
+    "Isolez l’animal malade des autres et lavez-vous les mains après l’avoir touché.",
+  "Remove soiled bedding every day and keep the room free of smoke, sprays and dust.":
+    "Retirez chaque jour la litière souillée et évitez la fumée, les sprays et la poussière dans la pièce.",
+  "Use paper bedding instead of untreated wood chips, which can irritate the airways.":
+    "Utilisez une litière en papier plutôt que des copeaux de bois non traités, qui peuvent irriter les voies respiratoires.",
+  "Make an appointment as soon as the sneezing keeps coming back, or when there is a sound with the breathing or discharge from the nose.":
+    "Prenez rendez-vous dès que les éternuements reviennent, ou si vous entendez un bruit à la respiration ou voyez un écoulement du nez.",
+  "Are several animals sneezing? Mention that, because the cause is often contagious.":
+    "Plusieurs animaux éternuent ? Signalez-le, car la cause est souvent contagieuse.",
+  "Airway infections are common. An infection with mycoplasma cannot be cured completely, but a vet can treat the complaints.":
+    "Les infections respiratoires sont fréquentes. Une infection à mycoplasmes ne guérit pas complètement, mais un vétérinaire peut traiter les symptômes.",
+  "Long-lasting airway disease is the most common health problem in rats. Many rats can still live with it for a good while with treatment.":
+    "La maladie respiratoire chronique est le problème de santé le plus fréquent chez le rat. Avec un traitement, beaucoup de rats peuvent encore vivre un bon moment.",
+  "Wheezing or trouble breathing: see a vet promptly.":
+    "Sifflements ou difficulté à respirer : consultez rapidement un vétérinaire.",
+  "Go to the vet immediately. Pneumonia is a leading cause of death, especially in young guinea pigs.":
+    "Allez immédiatement chez le vétérinaire. La pneumonie est l’une des principales causes de décès, surtout chez les jeunes cobayes.",
+  "Not eating, drooling or losing weight":
+    "Ne mange pas, bave ou maigrit",
+  "Often a problem with the teeth, but it can also be a sign of almost any other illness.":
+    "Souvent un problème de dents, mais cela peut aussi être le signe de presque toute autre maladie.",
+  "A guinea pig that does not eat, or has no droppings. The gut can stop working, and that is life-threatening.":
+    "Un cobaye qui ne mange pas ou n’a pas de crottes. L’intestin peut s’arrêter de fonctionner, ce qui met sa vie en danger.",
+  "A swollen, hard belly.":
+    "Un ventre gonflé et dur.",
+  "Any small rodent that eats nothing and is quiet or limp.":
+    "Tout petit rongeur qui ne mange rien et qui est abattu ou mou.",
+  "It goes to the food but does not eat, or drops it.":
+    "L’animal va vers la nourriture mais ne mange pas ou la laisse tomber.",
+  "A wet chin or drooling.":
+    "Un menton mouillé ou de la bave.",
+  "Front teeth that are too long or crooked.":
+    "Des incisives trop longues ou de travers.",
+  "Weight loss and fewer or smaller droppings.":
+    "Une perte de poids et des crottes moins nombreuses ou plus petites.",
+  "Check that the water bottle works and that there is fresh food.":
+    "Vérifiez que le biberon fonctionne et qu’il y a de la nourriture fraîche.",
+  "Offer food the animal knows and likes. Give a guinea pig fresh hay.":
+    "Proposez des aliments que l’animal connaît et aime. Donnez du foin frais au cobaye.",
+  "Weigh the animal every day and write it down, together with what it eats.":
+    "Pesez l’animal chaque jour et notez son poids ainsi que ce qu’il mange.",
+  "Do not cut the teeth yourself. That can hurt the animal.":
+    "Ne coupez pas les dents vous-même : vous pourriez blesser l’animal.",
+  "Make an appointment the same day if the animal eats clearly less than normal.":
+    "Prenez rendez-vous le jour même si l’animal mange nettement moins que d’habitude.",
+  "Teeth that have been too long before often need to be checked and shortened regularly.":
+    "Des dents qui ont déjà été trop longues doivent souvent être contrôlées et raccourcies régulièrement.",
+  "Front teeth that are too long are one of the most common problems in mice.":
+    "Des incisives trop longues sont l’un des problèmes les plus fréquents chez la souris.",
+  "Front teeth that are too long can wound the mouth and even grow into the nose.":
+    "Des incisives trop longues peuvent blesser la bouche et même pousser jusque dans le nez.",
+  "Guinea pigs must get vitamin C from their food every day and need plenty of hay to wear down their teeth. A rough coat, limping and swollen joints can point to too little vitamin C.":
+    "Les cobayes doivent trouver de la vitamine C chaque jour dans leur alimentation et ont besoin de beaucoup de foin pour user leurs dents. Un poil terne, une boiterie et des articulations gonflées peuvent indiquer un manque de vitamine C.",
+  "Diarrhoea or a wet bottom":
+    "Diarrhée ou arrière-train mouillé",
+  "Soft or watery droppings, and wet or matted fur around the tail.":
+    "Crottes molles ou liquides, et poils mouillés ou collés autour de la queue.",
+  "A hamster with diarrhoea or a wet tail. This can become fatal quickly; a vet needs to see it within 24 hours.":
+    "Un hamster avec de la diarrhée ou la queue mouillée. Cela peut vite devenir mortel ; un vétérinaire doit le voir dans les 24 heures.",
+  "A guinea pig with diarrhoea.":
+    "Un cobaye avec de la diarrhée.",
+  "Diarrhoea in an animal that is quiet, cold or no longer eats, or that is still very young.":
+    "Une diarrhée chez un animal abattu, froid, qui ne mange plus, ou encore très jeune.",
+  "Pink or red tissue that sticks out of the bottom.":
+    "Un tissu rose ou rouge qui sort de l’arrière-train.",
+  "Soft, watery or smelly droppings.":
+    "Des crottes molles, liquides ou malodorantes.",
+  "Wet, dirty fur around the tail and belly.":
+    "Des poils mouillés et sales autour de la queue et du ventre.",
+  "A hunched posture, a bloated or painful belly, eating less.":
+    "Une position voûtée, un ventre gonflé ou douloureux, moins d’appétit.",
+  "Call the vet before you try anything yourself: a small animal dries out quickly.":
+    "Appelez le vétérinaire avant d’essayer quoi que ce soit : un petit animal se déshydrate vite.",
+  "Make sure there is always fresh water within reach.":
+    "Veillez à ce qu’il y ait toujours de l’eau fraîche à portée.",
+  "Keep the food the same unless the vet says otherwise, and clean the cage every day.":
+    "Ne changez pas l’alimentation sauf avis du vétérinaire, et nettoyez la cage chaque jour.",
+  "Mice and rats with diarrhoea also need to see a vet, the same day if they are quiet or eat less.":
+    "Les souris et les rats qui ont la diarrhée doivent aussi voir un vétérinaire, le jour même s’ils sont abattus ou mangent moins.",
+  "Take fresh droppings with you in a clean, closed container.":
+    "Apportez des crottes fraîches dans un petit récipient propre et fermé.",
+  "Diarrhoea after antibiotics? Contact the vet immediately.":
+    "Diarrhée après des antibiotiques ? Contactez immédiatement le vétérinaire.",
+  "Worms can also be the cause.":
+    "Des vers peuvent aussi en être la cause.",
+  "Diarrhoea with a swollen belly can be salmonella. People can catch that too.":
+    "Une diarrhée avec le ventre gonflé peut être une salmonellose, transmissible à l’être humain.",
+  "Animals between 3 and 10 weeks old have the highest risk of wet tail. Keep new hamsters apart for at least 30 days.":
+    "Les animaux de 3 à 10 semaines ont le plus de risques d’avoir la « queue mouillée ». Isolez les nouveaux hamsters pendant au moins 30 jours.",
+  "The wrong food and infections are the most common causes. Some guinea pigs get worse very quickly.":
+    "Une mauvaise alimentation et les infections sont les causes les plus fréquentes. L’état de certains cobayes se dégrade très vite.",
+  "Itching, bald patches or scabs":
+    "Démangeaisons, zones sans poils ou croûtes",
+  "Often mites, lice, fungus, or cage mates that nibble on the coat.":
+    "Souvent des acariens, des poux, un champignon, ou des congénères qui grignotent le pelage.",
+  "Itching so bad that the animal scratches itself open or has seizures.":
+    "Des démangeaisons si fortes que l’animal se blesse en se grattant ou a des convulsions.",
+  "Large open or infected wounds, or an animal that also eats less.":
+    "De grandes plaies ouvertes ou infectées, ou un animal qui mange aussi moins.",
+  "A lot of scratching, scabs, dandruff or thin fur.":
+    "L’animal se gratte beaucoup ; croûtes, pellicules ou poil clairsemé.",
+  "Bald patches with scales or crusts, often on the head: this can be ringworm, a fungus.":
+    "Des zones sans poils avec squames ou croûtes, souvent sur la tête : il peut s’agir de teigne, un champignon.",
+  "Short, neatly nibbled fur or whiskers without scabs: usually done by a cage mate.":
+    "Des poils ou moustaches coupés court, nettement, sans croûtes : c’est généralement l’œuvre d’un congénère.",
+  "Look at all animals in the same cage, also those without complaints.":
+    "Examinez tous les animaux de la même cage, même ceux sans symptômes.",
+  "Wear gloves and wash your hands until you know what it is. People can catch ringworm.":
+    "Portez des gants et lavez-vous les mains tant que vous ne savez pas ce que c’est. La teigne se transmet à l’être humain.",
+  "Clean the cage and replace the bedding and nest material.":
+    "Nettoyez la cage et remplacez la litière et le matériel de nid.",
+  "Do not use flea products for cats or dogs, unless the vet prescribes it.":
+    "N’utilisez pas de produit antipuces pour chats ou chiens, sauf prescription du vétérinaire.",
+  "Make an appointment for itching, scabs or bald patches. The vet can see which cause it is, and each cause needs a different treatment.":
+    "Prenez rendez-vous en cas de démangeaisons, de croûtes ou de zones sans poils. Le vétérinaire peut en trouver la cause, et chaque cause demande un traitement différent.",
+  "Is it nibbling by a cage mate? Take the one that does it out of the group, or give more space and things to do.":
+    "C’est un congénère qui grignote ? Retirez-le du groupe, ou donnez plus d’espace et d’occupations.",
+  "Mites cause severe itching. Fur mites and lice of mice do not live on people.":
+    "Les acariens provoquent de fortes démangeaisons. Les acariens du pelage et les poux de la souris ne vivent pas sur l’être humain.",
+  "Untreated mites can weaken a rat severely and even be fatal.":
+    "Sans traitement, les acariens peuvent affaiblir gravement un rat, voire le tuer.",
+  "Mites are common, especially in older males.":
+    "Les acariens sont fréquents, surtout chez les mâles âgés.",
+  "Mites give intense itching with crusts and hair loss, and can even cause seizures.":
+    "Les acariens provoquent de fortes démangeaisons avec croûtes et perte de poils, et peuvent même causer des convulsions.",
+  "A lump or swelling":
+    "Une bosse ou un gonflement",
+  "It can be an abscess, a cyst or a tumour. From the outside you usually cannot tell the difference.":
+    "Cela peut être un abcès, un kyste ou une tumeur. De l’extérieur, la différence ne se voit généralement pas.",
+  "The lump bleeds, is open or smells.":
+    "La bosse saigne, est ouverte ou sent mauvais.",
+  "The animal can no longer eat, walk or breathe properly because of it.":
+    "Elle empêche l’animal de manger, de marcher ou de respirer normalement.",
+  "A lump under the skin, for example on the belly, under the armpit or at the neck.":
+    "Une bosse sous la peau, par exemple sur le ventre, sous l’aisselle ou au cou.",
+  "A warm or painful swelling, often after a bite: this can be an abscess, a pocket of pus.":
+    "Un gonflement chaud ou douloureux, souvent après une morsure : ce peut être un abcès, une poche de pus.",
+  "Write down where the lump is and how big it is, and take a photo next to a ruler.":
+    "Notez l’emplacement et la taille de la bosse, et prenez une photo avec une règle à côté.",
+  "Do not squeeze it and do not prick it open.":
+    "Ne la pressez pas et ne la percez pas.",
+  "Have every lump looked at as soon as possible. A small lump is easier to remove than a large one.":
+    "Faites examiner toute bosse dès que possible. Une petite bosse est plus facile à retirer qu’une grosse.",
+  "Tumours under the skin are nearly always malignant in mice.":
+    "Chez la souris, les tumeurs sous la peau sont presque toujours malignes.",
+  "Tumours of the milk glands are common. Most are not malignant, but they can double in size within two weeks. So do not wait.":
+    "Les tumeurs des mamelles sont fréquentes. La plupart ne sont pas malignes, mais elles peuvent doubler de taille en deux semaines. N’attendez donc pas.",
+  "Many growths are benign. Abscesses are often on the head, after a bite or a fight.":
+    "Beaucoup de grosseurs sont bénignes. Les abcès se trouvent souvent sur la tête, après une morsure ou une bagarre.",
+  "Tumours are more common after the age of 5. A swelling on the jaw can come from a tooth.":
+    "Les tumeurs sont plus fréquentes après l’âge de 5 ans. Un gonflement de la mâchoire peut venir d’une dent.",
+  "Wounds and fights":
+    "Plaies et bagarres",
+  "Bites and scratches from cage mates, and what to do about the fighting itself.":
+    "Morsures et griffures entre congénères, et que faire contre les bagarres.",
+  "Bleeding that does not stop while you press on it with a clean cloth.":
+    "Un saignement qui ne s’arrête pas quand vous appuyez avec un linge propre.",
+  "A deep wound, or a wound to the eye, belly or genitals.":
+    "Une plaie profonde, ou une plaie à l’œil, au ventre ou aux parties génitales.",
+  "A tail or toe that turns black or cold.":
+    "Une queue ou un doigt qui devient noir ou froid.",
+  "Scabs on the back, the tail, the face or around the genitals.":
+    "Des croûtes sur le dos, la queue, le visage ou autour des parties génitales.",
+  "Chasing, squeaking and one animal that stays away from the others or the food.":
+    "Des poursuites, des cris, et un animal qui reste à l’écart des autres ou de la nourriture.",
+  "Separate the animals that fight straight away.":
+    "Séparez tout de suite les animaux qui se battent.",
+  "Rinse a small wound with lukewarm water and use clean paper bedding.":
+    "Rincez une petite plaie à l’eau tiède et utilisez une litière en papier propre.",
+  "Look every day whether the wound gets thick, red, warm or smelly.":
+    "Vérifiez chaque jour si la plaie gonfle, rougit, chauffe ou sent mauvais.",
+  "Have bite wounds checked by a vet: they look small, but often become infected.":
+    "Faites contrôler les morsures par un vétérinaire : elles semblent petites mais s’infectent souvent.",
+  "Males can fight very fiercely. Animals that have really wounded each other are better kept apart for good.":
+    "Les mâles peuvent se battre très violemment. Mieux vaut séparer définitivement les animaux qui se sont vraiment blessés.",
+  "Males that do not know each other often fight when you put them together.":
+    "Des mâles qui ne se connaissent pas se battent souvent quand on les met ensemble.",
+  "Separate hamsters that fight. Bites often turn into an abscess.":
+    "Séparez les hamsters qui se battent. Une morsure se transforme souvent en abcès.",
+  "Eye problems and red tears":
+    "Problèmes d’yeux et larmes rouges",
+  "A closed, wet, crusted or bulging eye, or red-brown marks around the eyes and nose.":
+    "Un œil fermé, humide, croûteux ou qui ressort, ou des traces brun-rouge autour des yeux et du nez.",
+  "An eye that bulges out of its socket.":
+    "Un œil qui sort de son orbite.",
+  "A wound to the eye, or an eye that suddenly turns cloudy.":
+    "Une blessure à l’œil, ou un œil qui devient soudainement trouble.",
+  "Squinting, rubbing, tears, crusts or redness.":
+    "L’animal cligne ou se frotte l’œil ; larmes, croûtes ou rougeur.",
+  "Red-brown crusts around the eyes or nose. In rats this looks like blood, but usually it is a pigment from a gland behind the eye.":
+    "Des croûtes brun-rouge autour des yeux ou du nez. Chez le rat, cela ressemble à du sang, mais c’est généralement un pigment d’une glande située derrière l’œil.",
+  "Gently soften crusts with a clean cloth and lukewarm water.":
+    "Ramollissez doucement les croûtes avec un linge propre et de l’eau tiède.",
+  "Check for dusty bedding or sharp hay in the cage.":
+    "Vérifiez s’il y a de la litière poussiéreuse ou du foin piquant dans la cage.",
+  "Do not use eye drops for people or left over from another animal.":
+    "N’utilisez pas de collyre pour humains ou provenant d’un autre animal.",
+  "Make an appointment as soon as possible if an eye is closed, wet or crusted.":
+    "Prenez rendez-vous dès que possible si un œil est fermé, humide ou croûteux.",
+  "Red tears are a sign of stress or illness, often of the airways. Go to the vet promptly.":
+    "Les larmes rouges sont un signe de stress ou de maladie, souvent respiratoire. Consultez rapidement un vétérinaire.",
+  "An inflamed eye can come from dust, an injury or an infection.":
+    "Un œil enflammé peut être dû à la poussière, à une blessure ou à une infection.",
+  "An eye infection often goes together with an airway infection. So also listen to the breathing.":
+    "Une infection de l’œil accompagne souvent une infection respiratoire. Surveillez donc aussi la respiration.",
+  "Crooked head, paralysis or seizures":
+    "Tête penchée, paralysie ou convulsions",
+  "Problems with balance or movement. They can come from the ear, the brain or the nerves.":
+    "Des problèmes d’équilibre ou de mouvement, qui peuvent venir de l’oreille, du cerveau ou des nerfs.",
+  "A seizure: the animal cramps, shakes and does not react.":
+    "Une convulsion : l’animal se crispe, tremble et ne réagit pas.",
+  "Sudden paralysis, or an animal that rolls over and cannot stand up.":
+    "Une paralysie soudaine, ou un animal qui roule sur lui-même et ne peut pas se lever.",
+  "The head is held at an angle, or the animal walks in circles or falls over.":
+    "La tête est penchée, ou l’animal tourne en rond ou tombe.",
+  "Weak or dragging front or back legs.":
+    "Des pattes avant ou arrière faibles ou qui traînent.",
+  "Put the animal in a low cage without ladders and floors, with soft bedding.":
+    "Placez l’animal dans une cage basse sans échelles ni étages, avec une litière douce.",
+  "Put food and water close by and check that the animal can reach it.":
+    "Mettez la nourriture et l’eau tout près et vérifiez que l’animal peut les atteindre.",
+  "During a seizure: do not hold the animal, remove hard objects, and film it if you can.":
+    "Pendant une convulsion : ne tenez pas l’animal, retirez les objets durs et filmez si possible.",
+  "Go to the vet the same day for a crooked head. An ear infection is treatable, but the sooner you start, the better.":
+    "Si la tête est penchée, consultez le jour même. Une otite se soigne, mais plus tôt vous commencez, mieux c’est.",
+  "A crooked head is usually an inner ear infection. In older rats a tumour in the brain or a stroke is also possible. Slowly getting weaker hind legs are also seen in old rats.":
+    "Une tête penchée est généralement due à une infection de l’oreille interne. Chez les rats âgés, ce peut aussi être une tumeur au cerveau ou un AVC. Les vieux rats peuvent aussi perdre peu à peu la force des pattes arrière.",
+  "Weakness or paralysis can also come from too little vitamin E in the food.":
+    "Une faiblesse ou une paralysie peut aussi venir d’un manque de vitamine E dans l’alimentation.",
+  "Tilting the head, circling or rolling often comes from an ear infection. Severe mites can cause seizures.":
+    "Une tête penchée, des cercles ou des roulades viennent souvent d’une otite. Une forte infestation d’acariens peut causer des convulsions.",
+  "Too hot: heatstroke":
+    "Trop chaud : coup de chaleur",
+  "Small rodents cannot get rid of heat well. Heatstroke can be fatal quickly.":
+    "Les petits rongeurs évacuent mal la chaleur. Un coup de chaleur peut vite être mortel.",
+  "Drooling, fast shallow breathing, being weak, or no longer wanting to move in warm weather.":
+    "Par temps chaud : bave, respiration rapide et superficielle, faiblesse ou refus de bouger.",
+  "Pale gums, cramps or not reacting.":
+    "Gencives pâles, convulsions ou absence de réaction.",
+  "Lying stretched out, being restless or, on the contrary, very quiet.":
+    "L’animal est étendu de tout son long, agité ou au contraire très calme.",
+  "Panting or drooling.":
+    "L’animal halète ou bave.",
+  "Put the animal in a cool, shady place straight away.":
+    "Mettez tout de suite l’animal dans un endroit frais et ombragé.",
+  "Moisten the coat with cool water or a cool, wet towel. Do not use ice or ice-cold water, and do not put the animal under water.":
+    "Humidifiez le pelage avec de l’eau fraîche ou une serviette mouillée fraîche. N’utilisez pas de glace ni d’eau glacée, et ne plongez pas l’animal dans l’eau.",
+  "Go to the vet immediately and cool it on the way. Do not lose time at home.":
+    "Partez immédiatement chez le vétérinaire et rafraîchissez l’animal en route. Ne perdez pas de temps à la maison.",
+  "Always have the animal checked, also when it seems to recover.":
+    "Faites toujours examiner l’animal, même s’il semble se remettre.",
+  "To prevent it: shade, fresh air, always water, and a frozen water bottle wrapped in a towel to lie against.":
+    "Pour l’éviter : de l’ombre, de l’air frais, toujours de l’eau, et une bouteille d’eau congelée enveloppée dans une serviette contre laquelle se coucher.",
+  "Preferably keep mice at 18 to 26 °C. If it is hot and there is no water, they can die within a few hours. Check the bottle every day.":
+    "Gardez les souris de préférence entre 18 et 26 °C. S’il fait chaud et qu’il n’y a pas d’eau, elles peuvent mourir en quelques heures. Contrôlez le biberon chaque jour.",
+  "Preferably keep rats at 18 to 26 °C.":
+    "Gardez les rats de préférence entre 18 et 26 °C.",
+  "Guinea pigs feel best at 18 to 23 °C. Problems can start from 24 °C, and above 28 °C the risk is high.":
+    "Les cobayes se sentent le mieux entre 18 et 23 °C. Des problèmes peuvent survenir dès 24 °C, et au-dessus de 28 °C le risque est élevé.",
+  "A cold hamster that does not wake up":
+    "Un hamster froid qui ne se réveille pas",
+  "A hamster that gets too cold can sink into a kind of deep sleep, called torpor. This is dangerous, but the animal can still be alive.":
+    "Un hamster qui a trop froid peut tomber dans une sorte de sommeil profond, appelé torpeur. C’est dangereux, mais l’animal peut encore être en vie.",
+  "The hamster is cold, limp and does not react to touch or sound. Warm it gently and call the vet.":
+    "Le hamster est froid, mou et ne réagit ni au toucher ni au bruit. Réchauffez-le doucement et appelez le vétérinaire.",
+  "Before that: sleeping more, being drowsy, shivering or trembling.":
+    "Avant cela : il dort davantage, est somnolent, frissonne ou tremble.",
+  "Curled up in a ball, with very slow and shallow breathing. Look closely for a while before you think the animal has died.":
+    "Roulé en boule, avec une respiration très lente et superficielle. Observez-le attentivement un moment avant de penser qu’il est mort.",
+  "Take the hamster to a warm room and hold it against your body.":
+    "Emmenez le hamster dans une pièce chaude et tenez-le contre vous.",
+  "Warm it slowly. A lukewarm water bottle wrapped in a towel is fine, but it must never be hot.":
+    "Réchauffez-le lentement. Une bouillotte tiède enveloppée dans une serviette convient, mais elle ne doit jamais être chaude.",
+  "Do not put food or water in its mouth while it is not properly awake.":
+    "Ne mettez ni nourriture ni eau dans sa bouche tant qu’il n’est pas bien réveillé.",
+  "Have the hamster checked as soon as possible, also when it has woken up.":
+    "Faites examiner le hamster dès que possible, même s’il s’est réveillé.",
+  "To prevent it: keep the room at 18 to 21 °C all year round, without draughts.":
+    "Pour l’éviter : gardez la pièce entre 18 et 21 °C toute l’année, sans courants d’air.",
+  "Problems with peeing or blood in the urine":
+    "Problèmes pour uriner ou sang dans l’urine",
+  "Best known in guinea pigs, which often get bladder stones. Any small rodent can have it.":
+    "Surtout connu chez les cobayes, qui ont souvent des calculs. Tout petit rongeur peut en souffrir.",
+  "The animal strains but hardly any urine comes, or none at all. The way out may be blocked, and that is life-threatening.":
+    "L’animal pousse, mais presque pas ou pas d’urine ne sort. Le passage peut être bouché, ce qui met sa vie en danger.",
+  "Red or pink urine, or blood in the bedding.":
+    "Une urine rouge ou rose, ou du sang dans la litière.",
+  "Squeaking or sitting hunched when peeing, or peeing small amounts often.":
+    "L’animal couine ou se voûte en urinant, ou urine souvent et peu.",
+  "Drinking and peeing much more than normal: this can point to the kidneys.":
+    "L’animal boit et urine beaucoup plus que d’habitude : cela peut venir des reins.",
+  "Put the animal on white paper, so you can see the colour and amount of the urine. Take a photo.":
+    "Placez l’animal sur du papier blanc pour voir la couleur et la quantité d’urine. Prenez une photo.",
+  "Make sure there is always plenty of fresh water.":
+    "Veillez à ce qu’il y ait toujours assez d’eau fraîche.",
+  "Have an animal with blood in the urine or pain when peeing checked straight away, the same day.":
+    "Faites examiner tout de suite, le jour même, un animal qui a du sang dans l’urine ou mal en urinant.",
+  "Weight loss, a lot of thirst and a wetter cage can point to the kidneys.":
+    "Une perte de poids, une grande soif et une cage plus humide peuvent indiquer un problème de reins.",
+  "Bladder stones are common and often come back. Males have the highest risk of a blockage. In a female, blood can also come from the womb.":
+    "Les calculs sont fréquents et reviennent souvent. Les mâles ont le plus de risques d’obstruction. Chez la femelle, le sang peut aussi venir de l’utérus.",
+  "Sore feet or limping":
+    "Pattes douloureuses ou boiterie",
+  "Swollen, red or wounded feet, nails that are too long, or a leg the animal does not use.":
+    "Des pattes gonflées, rouges ou blessées, des griffes trop longues, ou une patte que l’animal n’utilise pas.",
+  "A leg that is at a strange angle, hangs loose or bleeds.":
+    "Une patte dans une position anormale, qui pend ou qui saigne.",
+  "Thread or fluff wrapped tightly around a leg or toe, or a toe that turns dark.":
+    "Un fil ou des fibres serrés autour d’une patte ou d’un doigt, ou un doigt qui devient foncé.",
+  "Red, bald or thick spots under the feet, sometimes with a scab or wound.":
+    "Des zones rouges, sans poils ou épaisses sous les pattes, parfois avec une croûte ou une plaie.",
+  "Limping, moving less or not wanting to stand on a leg.":
+    "L’animal boite, bouge moins ou ne veut pas s’appuyer sur une patte.",
+  "Use a solid floor with soft, dry bedding instead of wire, and clean it more often.":
+    "Utilisez un sol plein avec une litière douce et sèche plutôt que du grillage, et nettoyez plus souvent.",
+  "Remove fluffy nest material with long threads. It can get wrapped around legs.":
+    "Retirez les matériaux de nid cotonneux à longs fils : ils peuvent s’enrouler autour des pattes.",
+  "Keep an animal that limps in a low cage.":
+    "Gardez un animal qui boite dans une cage basse.",
+  "Have wounds under the feet and limping checked. An infection can go deep and be very painful.":
+    "Faites examiner les plaies sous les pattes et toute boiterie. Une infection peut être profonde et très douloureuse.",
+  "In very dry air, narrow rings can form on the tail and the feet swell. Keep the humidity between 30 and 70%.":
+    "Dans un air très sec, des anneaux étroits peuvent se former sur la queue et les pattes gonflent. Gardez l’humidité entre 30 et 70 %.",
+  "A wheel and floors with a solid surface are safer than wire.":
+    "Une roue et des étages à surface pleine sont plus sûrs que le grillage.",
+  "Wounds under the feet are common, especially in animals that are too heavy or live on a wire or dirty floor. Limping can also come from too little vitamin C.":
+    "Les plaies sous les pattes sont fréquentes, surtout chez les animaux trop lourds ou vivant sur du grillage ou un sol sale. Une boiterie peut aussi venir d’un manque de vitamine C.",
+  "A difficult birth":
+    "Une mise bas difficile",
+  "How to see that a birth is not going well, and what you should and should not do.":
+    "Comment voir qu’une mise bas se passe mal, et ce qu’il faut faire ou non.",
+  "She strains but no young is coming, or a young is stuck.":
+    "Elle pousse mais aucun petit ne sort, ou un petit est coincé.",
+  "A lot of blood, or green-brown discharge without a young.":
+    "Beaucoup de sang, ou des pertes brun-vert sans qu’un petit ne sorte.",
+  "She becomes weak, cold or stops reacting.":
+    "Elle devient faible ou froide, ou ne réagit plus.",
+  "Restless, hunched, with long-lasting contractions that have no result.":
+    "Agitée, voûtée, avec des contractions prolongées sans résultat.",
+  "The due date has passed and she looks ill or eats less.":
+    "La date prévue est passée et elle semble malade ou mange moins.",
+  "Leave her alone as much as possible and watch from a distance. Disturbing her causes stress.":
+    "Laissez-la tranquille autant que possible et observez de loin. La déranger la stresse.",
+  "Write down when the straining started and when each young was born.":
+    "Notez l’heure du début des efforts et celle de chaque naissance.",
+  "Never pull on a young yourself.":
+    "Ne tirez jamais vous-même sur un petit.",
+  "If you doubt whether the birth is going well, call straight away. Waiting is dangerous for mother and young.":
+    "Si vous doutez du bon déroulement de la mise bas, appelez tout de suite. Attendre est dangereux pour la mère et les petits.",
+  "After the birth: red, hard or painful teats, or a mother that is ill or does not eat, also need a vet the same day.":
+    "Après la mise bas : des mamelles rouges, dures ou douloureuses, ou une mère malade ou qui ne mange pas, nécessitent aussi un vétérinaire le jour même.",
+  "Mice are normally pregnant for 19 to 21 days.":
+    "La gestation de la souris dure normalement de 19 à 21 jours.",
+  "Rats are normally pregnant for 21 to 23 days.":
+    "La gestation du rat dure normalement de 21 à 23 jours.",
+  "A mother that is stressed or touched too much can leave or eat her young. Inflamed milk glands usually appear 7 to 10 days after the birth.":
+    "Une mère stressée ou trop manipulée peut abandonner ou manger ses petits. L’infection des mamelles apparaît généralement 7 à 10 jours après la mise bas.",
+  "Normally a young comes every 3 to 7 minutes and it is over within about half an hour. The risk is highest when a female has her first litter after the age of 6 months, because the pelvis no longer widens well. A caesarean is risky for the mother.":
+    "Normalement, un petit naît toutes les 3 à 7 minutes et tout est terminé en une demi-heure environ. Le risque est le plus élevé quand une femelle a sa première portée après l’âge de 6 mois, car le bassin ne s’élargit plus bien. Une césarienne est risquée pour la mère.",
+  "Preventing illness: daily care and hygiene":
+    "Prévenir les maladies : soins quotidiens et hygiène",
+  "What you can check yourself, how to keep new and sick animals apart, and what people can catch.":
+    "Ce que vous pouvez vérifier vous-même, comment isoler les animaux nouveaux ou malades, et ce que l’être humain peut attraper.",
+  "Every day: does every animal eat, drink and move as normal? Is the water bottle working?":
+    "Chaque jour : chaque animal mange, boit et bouge-t-il normalement ? Le biberon fonctionne-t-il ?",
+  "Every week: weigh, and look at the teeth, eyes, nose, coat, feet and bottom. Feel for lumps.":
+    "Chaque semaine : pesez l’animal et regardez les dents, les yeux, le nez, le pelage, les pattes et l’arrière-train. Vérifiez s’il y a des bosses.",
+  "Keep new animals apart for at least 30 days, preferably in another room, and care for them last.":
+    "Isolez les nouveaux animaux pendant au moins 30 jours, de préférence dans une autre pièce, et soignez-les en dernier.",
+  "Give fresh water every day and food that suits the species. Remove wet and dirty bedding.":
+    "Donnez chaque jour de l’eau fraîche et une alimentation adaptée à l’espèce. Retirez la litière mouillée et sale.",
+  "Write down weights and complaints in the animal’s Health tab. You then see sooner that something is wrong.":
+    "Notez les poids et les symptômes dans l’onglet Santé de l’animal. Vous verrez ainsi plus tôt que quelque chose ne va pas.",
+  "Have your animals checked once a year, also when they seem healthy.":
+    "Faites contrôler vos animaux une fois par an, même s’ils semblent en bonne santé.",
+  "Some diseases can pass to people, such as ringworm, salmonella and rat-bite fever. Do you become ill after a bite or contact with a sick animal? Call your doctor and mention your animals.":
+    "Certaines maladies se transmettent à l’être humain, comme la teigne, la salmonellose et la fièvre par morsure de rat. Vous tombez malade après une morsure ou un contact avec un animal malade ? Appelez votre médecin et parlez-lui de vos animaux.",
+  "Pregnant people and people with a weak immune system are better off not caring for sick rodents themselves.":
+    "Si vous êtes enceinte ou si vos défenses immunitaires sont faibles, laissez de préférence quelqu’un d’autre s’occuper des rongeurs malades.",
 };

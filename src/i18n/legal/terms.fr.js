@@ -1,6 +1,6 @@
 // Conditions d'utilisation (FR). Même structure que terms.en.js.
 export default {
-    updated: 'Dernière mise à jour : 26 octobre 2026',
+    updated: 'Dernière mise à jour : 30 décembre 2026',
     sections: [
         { blocks: [
             'CritterTrack est une plateforme permettant aux propriétaires d’animaux et aux éleveurs de gérer leurs animaux, de tenir des registres d’élevage, d’explorer des pedigrees et d’échanger avec d’autres membres de la communauté.',
@@ -34,6 +34,7 @@ export default {
                 ['Fiches d’animaux :', 'Vous êtes responsable de l’exactitude des informations que vous saisissez, y compris les pedigrees, la génétique et les registres d’élevage.'],
                 ['Informations publiques :', 'Le contenu que vous choisissez de rendre public peut être consulté par d’autres utilisateurs et apparaître dans les recherches, les pedigrees ou les fonctionnalités communautaires.'],
                 ['Autorisation d’affichage :', 'En ajoutant du contenu, vous autorisez CritterTrack à le stocker, le traiter et l’afficher selon les besoins pour fournir les fonctionnalités que vous utilisez, conformément à vos paramètres de confidentialité.'],
+                ['Contrats :', 'Vous pouvez noter vos accords avec un autre utilisateur dans un contrat. Ces accords vous concernent tous les deux. CritterTrack n’y est pas partie, ne vérifie pas leur validité juridique et ne donne pas de conseil juridique.'],
             ],
             'Si vous pensez que du contenu sur CritterTrack a été envoyé sans autorisation ou contient des informations incorrectes qui vous concernent, veuillez nous contacter.',
         ] },

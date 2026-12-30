@@ -92,23 +92,27 @@ export default {
   "Waiting for a response":
     "Wachten op een reactie",
   "Sending a transfer request does not immediately change ownership. The recipient receives a notification and can choose to Accept or Decline. Until they accept, the animal remains in your account and you can continue managing its records.":
-    "Met het versturen van een verzoek is het dier nog niet overgedragen. De ontvanger krijgt een melding en kan kiezen voor Accepteren of Afwijzen. Tot dat moment blijft het dier in je account en kun je de gegevens gewoon beheren.",
+    "Met het versturen van een verzoek is het dier nog niet overgedragen. De ontvanger krijgt een melding en kan kiezen voor Accepteren of Weigeren. Tot dat moment blijft het dier in je account en kun je de gegevens gewoon beheren.",
   "Cancelling a pending transfer":
     "Een openstaande overdracht annuleren",
-  "Changed your mind? While the recipient has not responded, the two-way-arrow Transfer button changes to a red button with a circular arrow. Click it to cancel the pending request and keep the animal in your account.":
-    "Van gedachten veranderd? Zolang de ontvanger niet heeft gereageerd, is de knop Overdragen met de twee pijlen een rode knop met een ronde pijl. Klik daarop om het verzoek te annuleren en het dier in je account te houden.",
+  "Changed your mind? While the recipient has not answered, a bar above the tabs of the animal shows that you are waiting. Click \"Withdraw request\" there to keep the animal. If you have waited longer than a day, you can also send a reminder.":
+    "Van gedachten veranderd? Zolang de ontvanger niet heeft gereageerd, staat boven de tabbladen van het dier dat je op antwoord wacht. Klik daar op \"Verzoek intrekken\" om het dier te houden. Wacht je langer dan een dag, dan kun je ook een herinnering sturen.",
   "What happens after acceptance?":
     "Wat gebeurt er na acceptatie?",
-  "Once the recipient accepts, they become the new owner and receive full editing access to the animal. The animal is removed from your active My Animals list and can be found under Sold/Archived instead. You remain listed as the original breeder and keep permanent view-only access to the record, allowing its pedigree and history to remain connected.":
-    "Zodra de ontvanger accepteert, is die de nieuwe eigenaar met volledige bewerkrechten. Het dier verdwijnt uit je actieve lijst Mijn dieren en staat voortaan onder Verkocht/gearchiveerd. Je blijft vermeld als oorspronkelijke fokker en kunt de registratie altijd blijven bekijken, zodat stamboom en geschiedenis verbonden blijven.",
-  "Returning an animal to its original breeder":
-    "Een dier teruggeven aan de oorspronkelijke fokker",
-  "If an animal was transferred to you, the transfer button turns into a return button with a yellow/red circular arrow. In edit the delete button also gets replaced with a \"Return to Original Breeder\" button. You can use this to request a transfer back to the original breeder. Just like a regular transfer, the animal does not change hands immediately.":
-    "Is een dier aan jou overgedragen, dan wordt de overdrachtsknop een teruggaveknop met een geel-rode ronde pijl. In het bewerkscherm staat op de plaats van de verwijderknop de knop \"Terugsturen naar oorspronkelijke fokker\". Hiermee vraag je een overdracht terug naar de oorspronkelijke fokker aan. Net als bij een gewone overdracht wisselt het dier niet meteen van eigenaar.",
+  "Once the recipient accepts, they become the owner. An animal has one profile, which moves along and stays linked to its litters and pedigree. If you made the profile, you keep the animal in your archive under Sold/Transferred and keep seeing everything, also when it is passed on again. Click \"History\" on the animal to see its owners, sales and litters. If you received the animal from someone else, it disappears from your account once you pass it on.":
+    "Zodra de ontvanger accepteert, is die de eigenaar. Een dier heeft één profiel, dat meeverhuist en gekoppeld blijft aan de nesten en de stamboom. Heb jij het profiel gemaakt, dan blijft het dier in je archief staan onder Verkocht/overgedragen en blijf je alles zien, ook als het weer wordt doorgegeven. Klik bij het dier op \"Geschiedenis\" voor de eigenaren, verkopen en nesten. Kreeg je het dier van iemand anders, dan verdwijnt het uit je account als je het doorgeeft.",
+  "Giving back or passing on an animal you received":
+    "Een gekregen dier teruggeven of doorgeven",
+  "An animal you received has two buttons at the top: Transfer passes it on to someone else, and \"Give back\" (the round arrow) offers it to the person you got it from. In both cases nothing changes until the other person accepts. You cannot delete an animal you received, but you can archive it.":
+    "Een dier dat je hebt gekregen, heeft bovenaan twee knoppen: met Overdragen geef je het door aan iemand anders, en met \"Teruggeven\" (de ronde pijl) bied je het aan aan degene van wie je het kreeg. In beide gevallen verandert er pas iets als de ander accepteert. Een gekregen dier kun je niet verwijderen, maar wel archiveren.",
+  "Asking for an animal back":
+    "Een dier terughalen",
+  "Did you make the profile, and does the animal live with someone else? Open it from your archive and click \"Ask back\". The current owner gets your request with your reason, and the animal only comes back to you if they agree. If the owner deletes their account, the animal returns to your archive by itself.":
+    "Heb jij het profiel gemaakt en woont het dier bij iemand anders? Open het vanuit je archief en klik op \"Terughalen\". De huidige eigenaar krijgt je verzoek met je reden, en het dier komt alleen terug als die akkoord gaat. Verwijdert de eigenaar het account, dan komt het dier vanzelf terug in je archief.",
   "Accepting or declining a return":
     "Een teruggave accepteren of afwijzen",
-  "When someone requests to return an animal to you, you will receive a notification under Pending Requests. You can Accept or Decline the return. Ownership only changes once you accept, and the animal will then become available in your active records again.":
-    "Als iemand een dier aan je wil teruggeven, krijg je een melding onder Openstaande verzoeken. Je kunt de teruggave accepteren of afwijzen. Pas als je accepteert, word je weer eigenaar en staat het dier weer tussen je actieve registraties.",
+  "When someone requests to return an animal to you, you will receive a notification. You can Accept or Decline the return. Ownership only changes once you accept, and the animal will then become available in your active records again.":
+    "Als iemand een dier aan je wil teruggeven, krijg je een melding. Je kunt de teruggave accepteren of weigeren. Pas als je accepteert, word je weer eigenaar en staat het dier weer tussen je actieve registraties.",
   "Account Settings & the Breeder Registry":
     "Accountinstellingen en het fokkersregister",
   "Manage your profile, choose what other users can see, and set your breeding status for each species.":
@@ -1369,8 +1373,8 @@ export default {
     "Overdrachtsverzoeken, koppelverzoeken en systeemaankondigingen staan samen in dit paneel.",
   "Acting on a notification":
     "Op een melding reageren",
-  "Transfer and view-only requests get full Accept/Decline buttons. Breeder, parent (sire/dam), and link requests only show Reject/Acknowledge instead - that's because the assignment is applied automatically as soon as the request is sent, so there's nothing to \"accept\". Rejecting one of these is what actually undoes it, clearing the breeder or sire/dam link back off the animal; Acknowledge just clears it from your pending list and leaves the assignment as-is.":
-    "Verzoeken voor een overdracht of om een dier te mogen bekijken, hebben de knoppen Accepteren en Afwijzen. Bij verzoeken over fokker, ouder (vader/moeder) of koppelingen zie je alleen Afwijzen en Bevestigen, omdat de toewijzing al geldt zodra het verzoek is verstuurd. Wijs je zo'n verzoek af, dan wordt de koppeling met de fokker of ouder weer verwijderd. Met Bevestigen verdwijnt het alleen uit je lijst en blijft de toewijzing staan.",
+  "A transfer request has the buttons Accept and Decline. If there is a contract with it, you see Read contract first. Requests about a breeder, owner, parent or litter have Agree and Decline. That link already applies as soon as the request is sent: Agree only clears it from your list, and Decline removes the link from the animal again. Messages that need no answer are cleared with the cross.":
+    "Een overdrachtsverzoek heeft de knoppen Accepteren en Weigeren. Hoort er een contract bij, dan zie je eerst Contract lezen. Verzoeken over een fokker, eigenaar, ouder of nest hebben Akkoord en Weigeren. Die koppeling geldt al zodra het verzoek is verstuurd: met Akkoord verdwijnt het alleen uit je lijst, met Weigeren wordt de koppeling weer van het dier verwijderd. Berichten waar je niets mee hoeft te doen, ruim je op met het kruisje.",
   "The Alert Ticker (Top Banner)":
     "De meldingenbalk bovenaan",
   "The scrolling banner below the header that surfaces unread items and overdue care alerts.":
@@ -1481,8 +1485,8 @@ export default {
     "Open CritterTrack in Safari, tik op Deel, scrol naar beneden, kies \"Zet op beginscherm\" en bevestig met Voeg toe. Op iOS opent de installatieknop deze uitleg, omdat Safari de installatie niet zelf aanbiedt.",
   "Open CritterTrack from your home screen":
     "CritterTrack openen vanaf je beginscherm",
-  "Use the new CritterTrack icon to open the web app. Sign in with your existing account. It uses your CritterTrack account and can keep changes available offline to sync when you are online again.":
-    "Open de webapp met het nieuwe CritterTrack-pictogram en log in met je bestaande account. Wijzigingen die je offline maakt, kunnen worden bewaard en gesynchroniseerd zodra je weer online bent.",
+  "Use the new CritterTrack icon to open the web app and sign in with your existing account. Without internet you can still add and change animals, litters, weights, enclosures and care tasks. They show \"Not sent yet\" and are sent by themselves when you are online again. Did you change the same thing somewhere else in the meantime? Then CritterTrack shows both versions and you choose. Photos and medication doses need internet.":
+    "Open de webapp met het nieuwe CritterTrack-pictogram en log in met je bestaande account. Ook zonder internet kun je dieren, nesten, gewichten, verblijven en verzorgingstaken toevoegen en wijzigen. Er staat dan \"Nog niet verstuurd\" bij, en ze worden vanzelf verstuurd zodra je weer online bent. Heb je hetzelfde intussen ook ergens anders gewijzigd? Dan laat CritterTrack beide versies zien en kies jij. Voor foto's en medicijndoses is internet nodig.",
   "On Android, the Google Play app is a separate native app and is listed above the web install option.":
     "Op Android is de app uit Google Play een aparte app; die staat boven de optie voor de webapp.",
   "If the web install option is disabled, try a supported browser. On iPhone or iPad, use Safari and follow the Add to Home Screen steps.":
@@ -1587,6 +1591,46 @@ export default {
     "De resultaten vastleggen",
   "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.":
     "Vanaf de dag van de show kun je per dier de titel of plaats, de score, de keurmeester en opmerkingen invullen. Die komen ook op het tabblad Registraties van het dier te staan en blijven daar als je de show later verwijdert. Is het dier openbaar, dan kunnen de resultaten ook op de openbare pagina te zien zijn.",
+  "Contracts":
+    "Contracten",
+  "Writing down what you agree when an animal changes hands.":
+    "Vastleggen wat je afspreekt als een dier een nieuwe eigenaar krijgt.",
+  "Adding a contract":
+    "Een contract toevoegen",
+  "Transfer an animal and tick \"Add a contract\". Start with a template, tick the agreements you want, such as whether the new owner may breed with the animal, and add your own text if you like. The names, the animal, the price and the date are added automatically. When you transfer several animals at once, each animal gets its own contract.":
+    "Draag een dier over en vink \"Contract toevoegen\" aan. Begin met een sjabloon, vink de afspraken aan die je wilt, bijvoorbeeld of de nieuwe eigenaar met het dier mag fokken, en voeg eventueel eigen tekst toe. De namen, het dier, de prijs en de datum komen er vanzelf in. Draag je meer dieren tegelijk over, dan krijgt elk dier een eigen contract.",
+  "Agreeing or refusing":
+    "Akkoord gaan of weigeren",
+  "The new owner clicks \"Read contract\" in the notification, ticks that they have read it, and agrees. Only then does the animal change hands. If they refuse, the whole transfer is cancelled and the animal stays where it is. Nobody can change a contract after it was sent. Made a mistake? Withdraw the transfer and send a new one.":
+    "De nieuwe eigenaar klikt in de melding op \"Contract lezen\", vinkt aan dat het gelezen is en gaat akkoord. Pas dan krijgt het dier een nieuwe eigenaar. Bij weigeren gaat de hele overdracht niet door en blijft het dier waar het is. Na het versturen kan niemand het contract wijzigen. Foutje gemaakt? Trek de overdracht in en stuur een nieuwe.",
+  "Finding a contract":
+    "Een contract terugvinden",
+  "Open Tools > Contracts, or the Records tab of the animal. You can save every contract as a PDF. Only you and the other person can read it; other owners of the animal cannot. When the animal goes back, the contract gets the label \"Ended\", but you can still read it.":
+    "Open Hulpmiddelen > Contracten, of het tabblad Registraties van het dier. Je kunt elk contract opslaan als PDF. Alleen jij en de ander kunnen het lezen; andere eigenaren van het dier niet. Gaat het dier terug, dan krijgt het contract het label \"Afgelopen\", maar je kunt het nog steeds lezen.",
+  "Templates and contracts on paper":
+    "Sjablonen en contracten op papier",
+  "On the Contracts page you can save templates, for example one for pets and one for breeding animals. Does the new owner not use CritterTrack? Choose \"Make a contract on paper\" there: you get a PDF with room for both signatures. CritterTrack does not store that one. A contract in CritterTrack is not legal advice.":
+    "Op de pagina Contracten kun je sjablonen bewaren, bijvoorbeeld een voor huisdieren en een voor fokdieren. Gebruikt de nieuwe eigenaar geen CritterTrack? Kies daar \"Contract op papier maken\": je krijgt een PDF met ruimte voor beide handtekeningen. Die bewaart CritterTrack niet. Een contract in CritterTrack is geen juridisch advies.",
+  "Shared Animals":
+    "Gedeelde dieren",
+  "Owning an animal together with someone, and splitting the costs.":
+    "Samen met iemand een dier bezitten en de kosten verdelen.",
+  "Adding a co-owner":
+    "Een mede-eigenaar toevoegen",
+  "Open one of your animals and click \"Add a co-owner\" at the top (the person with a plus). Choose someone and the share they get, for example 40%. Nothing changes until they accept. After that the animal is on both your lists with the label \"Shared\".":
+    "Open een van je dieren en klik bovenaan op \"Mede-eigenaar toevoegen\" (het poppetje met een plus). Kies iemand en het aandeel dat diegene krijgt, bijvoorbeeld 40%. Er verandert niets tot die persoon accepteert. Daarna staat het dier bij jullie allebei in de lijst, met het label \"Gedeeld\".",
+  "Who can do what":
+    "Wie mag wat",
+  "All owners see the profile and record care, health and breeding. One of you is the manager. Only the manager changes the name, pedigree, numbers, appearance, genetic code, visibility and sale. Selling, giving away or returning the animal is only possible when all owners agree.":
+    "Alle eigenaren zien het profiel en houden verzorging, gezondheid en fokkerij bij. Eén van jullie is de beheerder. Alleen de beheerder wijzigt naam, stamboom, nummers, uiterlijk, genetische code, zichtbaarheid en verkoop. Verkopen, weggeven of teruggeven kan alleen als alle eigenaren akkoord zijn.",
+  "Splitting costs and income":
+    "Kosten en opbrengsten verdelen",
+  "Open Tools > Shared Animals. Write down what you paid or received for the animal. CritterTrack splits it by share and shows who still has to pay whom. Did you get the money? Click \"Received\". When the animal is transferred with a price, that price is split automatically. If you sell it another way, add the income yourself.":
+    "Ga naar Hulpmiddelen > Gedeelde dieren. Schrijf op wat je voor het dier hebt betaald of gekregen. CritterTrack verdeelt het naar aandeel en laat zien wie wie nog moet betalen. Heb je het geld gekregen? Klik op \"Ontvangen\". Draag je het dier over met een prijs, dan wordt die prijs vanzelf verdeeld. Verkoop je het op een andere manier, voeg de opbrengst dan zelf toe.",
+  "Changing shares or stopping":
+    "Aandelen wijzigen of stoppen",
+  "Click \"Change shares\" on the page of the animal. You can give a share or ask for one. All owners have to agree. Give or ask for a whole share to stop sharing. When the manager gives away their whole share, the person who gets it becomes the manager.":
+    "Klik op de pagina van het dier op \"Aandelen wijzigen\". Je kunt een aandeel geven of om een aandeel vragen. Alle eigenaren moeten akkoord gaan. Wil je stoppen met delen, geef of vraag dan een heel aandeel. Geeft de beheerder zijn hele aandeel weg, dan wordt de ontvanger de beheerder.",
   "Breeding Line Report":
     "Foklijnrapport",
   "How related the animals in a breeding line are, and how that is developing.":
@@ -1627,4 +1671,435 @@ export default {
     "COI van elk koppel",
   "Every suggested pairing also shows the expected COI of the litter. Enter a maximum COI to hide closely related pairs, or sort each group from low to high. Expand a card and click \"Save as trial pair\" to keep a pairing and compare it later. Animals that have died, are archived, neutered or infertile are not suggested.":
     "Bij elk voorgesteld koppel zie je ook de verwachte COI van het nest. Vul een maximale COI in om nauw verwante koppels te verbergen, of sorteer elke groep van laag naar hoog. Klap een kaart open en klik op \"Bewaar als proefkoppel\" om een koppel te bewaren en later te vergelijken. Dieren die zijn overleden, gearchiveerd, gecastreerd of onvruchtbaar zijn, worden niet voorgesteld.",
+  // Health guide
+  "Is this an emergency?":
+    "Is dit spoed?",
+  "The signs for which you call a vet straight away, for every species in this guide.":
+    "De signalen waarbij je meteen een dierenarts belt, voor elke diersoort in deze gids.",
+  "Trouble breathing: gasping, or breathing fast and heavily.":
+    "Moeite met ademen: happen naar lucht, of snel en zwaar ademen.",
+  "The animal is limp, does not react, or cannot stand up.":
+    "Het dier is slap, reageert niet of kan niet opstaan.",
+  "A seizure, or sudden paralysis.":
+    "Een toeval of plotselinge verlamming.",
+  "A guinea pig that has stopped eating or no longer passes droppings.":
+    "Een cavia die niet meer eet of niet meer keutelt.",
+  "A hamster with a wet, dirty bottom or watery diarrhoea.":
+    "Een hamster met een natte, vieze achterkant of waterdunne diarree.",
+  "A birth in which she strains but no young is coming.":
+    "Een bevalling waarbij ze perst maar er geen jong komt.",
+  "Tissue that sticks out of the bottom, or an eye that bulges out.":
+    "Weefsel dat uit de achterkant steekt, of een oog dat uitpuilt.",
+  "Overheating, heavy bleeding, or an animal that cannot pass urine.":
+    "Oververhitting, hevig bloeden, of een dier dat niet kan plassen.",
+  "Small rodents hide it when they are ill. By the time you notice something, it can already be serious.":
+    "Kleine knaagdieren verbergen dat ze ziek zijn. Als jij iets merkt, kan het al ernstig zijn.",
+  "Early signs: less interest in food or treats, losing weight, sitting hunched, a rough or fluffed-up coat, being quieter than normal.":
+    "Vroege signalen: minder zin in eten of lekkers, afvallen, in elkaar gedoken zitten, een ruwe of opgezette vacht, stiller zijn dan normaal.",
+  "Call first. Say which species it is, how old it is, what you see and since when.":
+    "Bel eerst. Vertel welke diersoort het is, hoe oud het is, wat je ziet en sinds wanneer.",
+  "Take the animal in a small, closed carrier with a soft cloth, away from draughts and direct sun.":
+    "Vervoer het dier in een kleine, dichte vervoersbox met een zachte doek, uit de tocht en de zon.",
+  "Keep the animal quiet and handle it as little as possible.":
+    "Houd het dier rustig en pak het zo min mogelijk op.",
+  "Do not give medicines yourself, also not leftovers from another animal. Some antibiotics are deadly for hamsters and guinea pigs.":
+    "Geef zelf geen medicijnen, ook geen restjes van een ander dier. Sommige antibiotica zijn dodelijk voor hamsters en cavia’s.",
+  "Are you unsure? Call anyway. The vet can judge over the phone how quickly you need to come.":
+    "Twijfel je? Bel dan toch. De dierenarts kan aan de telefoon inschatten hoe snel je moet komen.",
+  "Find out now which practice near you treats small rodents, and where you can go in the evening and at the weekend.":
+    "Zoek nu al uit welke praktijk bij jou in de buurt kleine knaagdieren behandelt, en waar je ’s avonds en in het weekend terechtkunt.",
+  "Sneezing or trouble breathing":
+    "Niezen of moeite met ademen",
+  "Sneezing, sniffling, rattling or clicking sounds, and fast or heavy breathing.":
+    "Niezen, snuffen, rochelende of klikkende geluiden, en snel of zwaar ademen.",
+  "The animal gasps for air, or you see its sides move strongly with each breath.":
+    "Het dier hapt naar lucht, of je ziet de flanken bij elke ademhaling sterk bewegen.",
+  "It has trouble breathing and does not eat or hardly moves.":
+    "Het ademt moeilijk en eet niet of beweegt nauwelijks.",
+  "Sneezing, sniffling, or discharge from the nose or eyes.":
+    "Niezen, snuffen, of vocht uit de neus of ogen.",
+  "A rattling, clicking or chattering sound when breathing.":
+    "Een rochelend, klikkend of ratelend geluid bij het ademen.",
+  "Less active, eating less, losing weight.":
+    "Minder actief, minder eten, afvallen.",
+  "Keep a sick animal apart from the others and wash your hands after touching it.":
+    "Zet een ziek dier apart van de andere dieren en was je handen nadat je het hebt aangeraakt.",
+  "Remove soiled bedding every day and keep the room free of smoke, sprays and dust.":
+    "Haal elke dag de vuile bodembedekking weg en houd de kamer vrij van rook, sprays en stof.",
+  "Use paper bedding instead of untreated wood chips, which can irritate the airways.":
+    "Gebruik papieren bodembedekking in plaats van onbehandelde houtkrullen, want die kunnen de luchtwegen irriteren.",
+  "Make an appointment as soon as the sneezing keeps coming back, or when there is a sound with the breathing or discharge from the nose.":
+    "Maak een afspraak zodra het niezen terug blijft komen, of als je geluid bij het ademen hoort of vocht uit de neus ziet.",
+  "Are several animals sneezing? Mention that, because the cause is often contagious.":
+    "Niezen er meer dieren? Vertel dat erbij, want de oorzaak is vaak besmettelijk.",
+  "Airway infections are common. An infection with mycoplasma cannot be cured completely, but a vet can treat the complaints.":
+    "Luchtweginfecties komen veel voor. Een infectie met mycoplasma gaat niet helemaal over, maar een dierenarts kan de klachten behandelen.",
+  "Long-lasting airway disease is the most common health problem in rats. Many rats can still live with it for a good while with treatment.":
+    "Langdurige luchtwegziekte is het meest voorkomende gezondheidsprobleem bij ratten. Met behandeling kunnen veel ratten er nog een tijd mee leven.",
+  "Wheezing or trouble breathing: see a vet promptly.":
+    "Piepen of moeite met ademen: ga snel naar de dierenarts.",
+  "Go to the vet immediately. Pneumonia is a leading cause of death, especially in young guinea pigs.":
+    "Ga meteen naar de dierenarts. Longontsteking is een van de belangrijkste doodsoorzaken, vooral bij jonge cavia’s.",
+  "Not eating, drooling or losing weight":
+    "Niet eten, kwijlen of afvallen",
+  "Often a problem with the teeth, but it can also be a sign of almost any other illness.":
+    "Vaak een probleem met het gebit, maar het kan ook bij bijna elke andere ziekte horen.",
+  "A guinea pig that does not eat, or has no droppings. The gut can stop working, and that is life-threatening.":
+    "Een cavia die niet eet of geen keutels heeft. De darmen kunnen stilvallen, en dat is levensgevaarlijk.",
+  "A swollen, hard belly.":
+    "Een opgezette, harde buik.",
+  "Any small rodent that eats nothing and is quiet or limp.":
+    "Elk klein knaagdier dat niets eet en stil of slap is.",
+  "It goes to the food but does not eat, or drops it.":
+    "Het dier gaat wel naar het eten, maar eet niet of laat het vallen.",
+  "A wet chin or drooling.":
+    "Een natte kin of kwijlen.",
+  "Front teeth that are too long or crooked.":
+    "Voortanden die te lang of scheef zijn.",
+  "Weight loss and fewer or smaller droppings.":
+    "Afvallen, en minder of kleinere keutels.",
+  "Check that the water bottle works and that there is fresh food.":
+    "Controleer of de drinkfles werkt en of er vers voer is.",
+  "Offer food the animal knows and likes. Give a guinea pig fresh hay.":
+    "Bied eten aan dat het dier kent en lekker vindt. Geef een cavia vers hooi.",
+  "Weigh the animal every day and write it down, together with what it eats.":
+    "Weeg het dier elke dag en schrijf het op, samen met wat het eet.",
+  "Do not cut the teeth yourself. That can hurt the animal.":
+    "Knip de tanden niet zelf. Daarmee kun je het dier verwonden.",
+  "Make an appointment the same day if the animal eats clearly less than normal.":
+    "Maak dezelfde dag een afspraak als het dier duidelijk minder eet dan normaal.",
+  "Teeth that have been too long before often need to be checked and shortened regularly.":
+    "Tanden die eerder te lang waren, moeten vaak regelmatig worden gecontroleerd en ingekort.",
+  "Front teeth that are too long are one of the most common problems in mice.":
+    "Te lange voortanden zijn een van de meest voorkomende problemen bij muizen.",
+  "Front teeth that are too long can wound the mouth and even grow into the nose.":
+    "Te lange voortanden kunnen de bek verwonden en zelfs in de neus groeien.",
+  "Guinea pigs must get vitamin C from their food every day and need plenty of hay to wear down their teeth. A rough coat, limping and swollen joints can point to too little vitamin C.":
+    "Cavia’s moeten elke dag vitamine C uit hun eten halen en hebben veel hooi nodig om hun tanden af te slijten. Een ruwe vacht, mank lopen en dikke gewrichten kunnen wijzen op te weinig vitamine C.",
+  "Diarrhoea or a wet bottom":
+    "Diarree of een natte achterkant",
+  "Soft or watery droppings, and wet or matted fur around the tail.":
+    "Zachte of waterdunne ontlasting, en natte of samengeklitte vacht rond de staart.",
+  "A hamster with diarrhoea or a wet tail. This can become fatal quickly; a vet needs to see it within 24 hours.":
+    "Een hamster met diarree of een natte staart. Dit kan snel dodelijk worden; een dierenarts moet het dier binnen 24 uur zien.",
+  "A guinea pig with diarrhoea.":
+    "Een cavia met diarree.",
+  "Diarrhoea in an animal that is quiet, cold or no longer eats, or that is still very young.":
+    "Diarree bij een dier dat stil of koud is, niet meer eet, of nog heel jong is.",
+  "Pink or red tissue that sticks out of the bottom.":
+    "Roze of rood weefsel dat uit de achterkant steekt.",
+  "Soft, watery or smelly droppings.":
+    "Zachte, waterdunne of stinkende ontlasting.",
+  "Wet, dirty fur around the tail and belly.":
+    "Natte, vieze vacht rond de staart en de buik.",
+  "A hunched posture, a bloated or painful belly, eating less.":
+    "In elkaar gedoken zitten, een opgeblazen of pijnlijke buik, minder eten.",
+  "Call the vet before you try anything yourself: a small animal dries out quickly.":
+    "Bel de dierenarts voordat je zelf iets probeert: een klein dier droogt snel uit.",
+  "Make sure there is always fresh water within reach.":
+    "Zorg dat er altijd vers water binnen bereik is.",
+  "Keep the food the same unless the vet says otherwise, and clean the cage every day.":
+    "Houd het voer hetzelfde, tenzij de dierenarts iets anders zegt, en maak het hok elke dag schoon.",
+  "Mice and rats with diarrhoea also need to see a vet, the same day if they are quiet or eat less.":
+    "Ook muizen en ratten met diarree moeten naar de dierenarts, dezelfde dag als ze stil zijn of minder eten.",
+  "Take fresh droppings with you in a clean, closed container.":
+    "Neem verse ontlasting mee in een schoon, afgesloten bakje.",
+  "Diarrhoea after antibiotics? Contact the vet immediately.":
+    "Diarree na antibiotica? Neem meteen contact op met de dierenarts.",
+  "Worms can also be the cause.":
+    "Ook wormen kunnen de oorzaak zijn.",
+  "Diarrhoea with a swollen belly can be salmonella. People can catch that too.":
+    "Diarree met een dikke buik kan salmonella zijn. Dat kunnen mensen ook krijgen.",
+  "Animals between 3 and 10 weeks old have the highest risk of wet tail. Keep new hamsters apart for at least 30 days.":
+    "Dieren van 3 tot 10 weken oud hebben de meeste kans op een natte staart. Houd nieuwe hamsters minstens 30 dagen apart.",
+  "The wrong food and infections are the most common causes. Some guinea pigs get worse very quickly.":
+    "Verkeerd voer en infecties zijn de meest voorkomende oorzaken. Sommige cavia’s gaan heel snel achteruit.",
+  "Itching, bald patches or scabs":
+    "Jeuk, kale plekken of korstjes",
+  "Often mites, lice, fungus, or cage mates that nibble on the coat.":
+    "Vaak mijten, luizen, schimmel, of hokgenoten die aan de vacht knabbelen.",
+  "Itching so bad that the animal scratches itself open or has seizures.":
+    "Zo veel jeuk dat het dier zich openkrabt of toevallen krijgt.",
+  "Large open or infected wounds, or an animal that also eats less.":
+    "Grote open of ontstoken wonden, of een dier dat ook minder eet.",
+  "A lot of scratching, scabs, dandruff or thin fur.":
+    "Veel krabben, korstjes, schilfers of een dunne vacht.",
+  "Bald patches with scales or crusts, often on the head: this can be ringworm, a fungus.":
+    "Kale plekken met schilfers of korsten, vaak op de kop: dit kan ringworm zijn, een schimmel.",
+  "Short, neatly nibbled fur or whiskers without scabs: usually done by a cage mate.":
+    "Kort en netjes afgeknabbelde vacht of snorharen zonder korstjes: dat doet meestal een hokgenoot.",
+  "Look at all animals in the same cage, also those without complaints.":
+    "Bekijk alle dieren in hetzelfde hok, ook die zonder klachten.",
+  "Wear gloves and wash your hands until you know what it is. People can catch ringworm.":
+    "Draag handschoenen en was je handen zolang je niet weet wat het is. Mensen kunnen ringworm ook krijgen.",
+  "Clean the cage and replace the bedding and nest material.":
+    "Maak het hok schoon en vervang de bodembedekking en het nestmateriaal.",
+  "Do not use flea products for cats or dogs, unless the vet prescribes it.":
+    "Gebruik geen vlooienmiddel voor katten of honden, tenzij de dierenarts dat voorschrijft.",
+  "Make an appointment for itching, scabs or bald patches. The vet can see which cause it is, and each cause needs a different treatment.":
+    "Maak een afspraak bij jeuk, korstjes of kale plekken. De dierenarts kan zien wat de oorzaak is, en elke oorzaak heeft een andere behandeling nodig.",
+  "Is it nibbling by a cage mate? Take the one that does it out of the group, or give more space and things to do.":
+    "Is het geknabbel van een hokgenoot? Haal dan het dier dat het doet uit de groep, of geef meer ruimte en afleiding.",
+  "Mites cause severe itching. Fur mites and lice of mice do not live on people.":
+    "Mijten geven hevige jeuk. Vachtmijten en luizen van muizen leven niet op mensen.",
+  "Untreated mites can weaken a rat severely and even be fatal.":
+    "Onbehandelde mijten kunnen een rat ernstig verzwakken en zelfs dodelijk zijn.",
+  "Mites are common, especially in older males.":
+    "Mijten komen veel voor, vooral bij oudere mannetjes.",
+  "Mites give intense itching with crusts and hair loss, and can even cause seizures.":
+    "Mijten geven heftige jeuk met korsten en haaruitval, en kunnen zelfs toevallen veroorzaken.",
+  "A lump or swelling":
+    "Een bult of zwelling",
+  "It can be an abscess, a cyst or a tumour. From the outside you usually cannot tell the difference.":
+    "Het kan een abces, een cyste of een tumor zijn. Aan de buitenkant zie je het verschil meestal niet.",
+  "The lump bleeds, is open or smells.":
+    "De bult bloedt, is open of stinkt.",
+  "The animal can no longer eat, walk or breathe properly because of it.":
+    "Het dier kan er niet meer goed door eten, lopen of ademen.",
+  "A lump under the skin, for example on the belly, under the armpit or at the neck.":
+    "Een bult onder de huid, bijvoorbeeld op de buik, onder de oksel of bij de nek.",
+  "A warm or painful swelling, often after a bite: this can be an abscess, a pocket of pus.":
+    "Een warme of pijnlijke zwelling, vaak na een beet: dit kan een abces zijn, een holte met pus.",
+  "Write down where the lump is and how big it is, and take a photo next to a ruler.":
+    "Schrijf op waar de bult zit en hoe groot hij is, en maak een foto met een liniaal ernaast.",
+  "Do not squeeze it and do not prick it open.":
+    "Knijp er niet in en prik hem niet door.",
+  "Have every lump looked at as soon as possible. A small lump is easier to remove than a large one.":
+    "Laat elke bult zo snel mogelijk bekijken. Een kleine bult is makkelijker te verwijderen dan een grote.",
+  "Tumours under the skin are nearly always malignant in mice.":
+    "Tumoren onder de huid zijn bij muizen bijna altijd kwaadaardig.",
+  "Tumours of the milk glands are common. Most are not malignant, but they can double in size within two weeks. So do not wait.":
+    "Tumoren in de melkklieren komen veel voor. De meeste zijn niet kwaadaardig, maar ze kunnen binnen twee weken twee keer zo groot worden. Wacht dus niet af.",
+  "Many growths are benign. Abscesses are often on the head, after a bite or a fight.":
+    "Veel gezwellen zijn goedaardig. Abcessen zitten vaak op de kop, na een beet of gevecht.",
+  "Tumours are more common after the age of 5. A swelling on the jaw can come from a tooth.":
+    "Tumoren komen vaker voor na de leeftijd van 5 jaar. Een zwelling aan de kaak kan van een kies komen.",
+  "Wounds and fights":
+    "Wonden en gevechten",
+  "Bites and scratches from cage mates, and what to do about the fighting itself.":
+    "Beten en krabben van hokgenoten, en wat je aan het vechten zelf doet.",
+  "Bleeding that does not stop while you press on it with a clean cloth.":
+    "Bloeden dat niet stopt terwijl je er met een schone doek op drukt.",
+  "A deep wound, or a wound to the eye, belly or genitals.":
+    "Een diepe wond, of een wond aan het oog, de buik of de geslachtsdelen.",
+  "A tail or toe that turns black or cold.":
+    "Een staart of teen die zwart of koud wordt.",
+  "Scabs on the back, the tail, the face or around the genitals.":
+    "Korstjes op de rug, de staart, het gezicht of rond de geslachtsdelen.",
+  "Chasing, squeaking and one animal that stays away from the others or the food.":
+    "Opjagen, piepen, en één dier dat uit de buurt van de anderen of het eten blijft.",
+  "Separate the animals that fight straight away.":
+    "Haal de dieren die vechten meteen uit elkaar.",
+  "Rinse a small wound with lukewarm water and use clean paper bedding.":
+    "Spoel een kleine wond met lauw water en gebruik schone, papieren bodembedekking.",
+  "Look every day whether the wound gets thick, red, warm or smelly.":
+    "Kijk elke dag of de wond dik, rood of warm wordt, of gaat stinken.",
+  "Have bite wounds checked by a vet: they look small, but often become infected.":
+    "Laat bijtwonden nakijken door de dierenarts: ze lijken klein, maar raken vaak ontstoken.",
+  "Males can fight very fiercely. Animals that have really wounded each other are better kept apart for good.":
+    "Mannetjes kunnen heel fel vechten. Dieren die elkaar echt hebben verwond, kun je beter blijvend apart houden.",
+  "Males that do not know each other often fight when you put them together.":
+    "Mannetjes die elkaar niet kennen, vechten vaak als je ze bij elkaar zet.",
+  "Separate hamsters that fight. Bites often turn into an abscess.":
+    "Zet hamsters die vechten uit elkaar. Uit een beet ontstaat vaak een abces.",
+  "Eye problems and red tears":
+    "Oogklachten en rode tranen",
+  "A closed, wet, crusted or bulging eye, or red-brown marks around the eyes and nose.":
+    "Een dicht, nat, korstig of uitpuilend oog, of roodbruine vlekken rond de ogen en neus.",
+  "An eye that bulges out of its socket.":
+    "Een oog dat uit de oogkas puilt.",
+  "A wound to the eye, or an eye that suddenly turns cloudy.":
+    "Een wond aan het oog, of een oog dat plotseling troebel wordt.",
+  "Squinting, rubbing, tears, crusts or redness.":
+    "Knijpen, wrijven, tranen, korstjes of roodheid.",
+  "Red-brown crusts around the eyes or nose. In rats this looks like blood, but usually it is a pigment from a gland behind the eye.":
+    "Roodbruine korstjes rond de ogen of neus. Bij ratten lijkt dit op bloed, maar meestal is het een kleurstof uit een klier achter het oog.",
+  "Gently soften crusts with a clean cloth and lukewarm water.":
+    "Week korstjes voorzichtig los met een schone doek en lauw water.",
+  "Check for dusty bedding or sharp hay in the cage.":
+    "Kijk of er stoffige bodembedekking of scherp hooi in het hok ligt.",
+  "Do not use eye drops for people or left over from another animal.":
+    "Gebruik geen oogdruppels voor mensen of die over zijn van een ander dier.",
+  "Make an appointment as soon as possible if an eye is closed, wet or crusted.":
+    "Maak zo snel mogelijk een afspraak als een oog dicht, nat of korstig is.",
+  "Red tears are a sign of stress or illness, often of the airways. Go to the vet promptly.":
+    "Rode tranen zijn een teken van stress of ziekte, vaak van de luchtwegen. Ga snel naar de dierenarts.",
+  "An inflamed eye can come from dust, an injury or an infection.":
+    "Een ontstoken oog kan komen door stof, een verwonding of een infectie.",
+  "An eye infection often goes together with an airway infection. So also listen to the breathing.":
+    "Een oogontsteking gaat vaak samen met een luchtweginfectie. Let dus ook op de ademhaling.",
+  "Crooked head, paralysis or seizures":
+    "Scheve kop, verlamming of toevallen",
+  "Problems with balance or movement. They can come from the ear, the brain or the nerves.":
+    "Problemen met het evenwicht of bewegen. Ze kunnen uit het oor, de hersenen of de zenuwen komen.",
+  "A seizure: the animal cramps, shakes and does not react.":
+    "Een toeval: het dier verkrampt, schokt en reageert niet.",
+  "Sudden paralysis, or an animal that rolls over and cannot stand up.":
+    "Plotselinge verlamming, of een dier dat omrolt en niet kan opstaan.",
+  "The head is held at an angle, or the animal walks in circles or falls over.":
+    "De kop staat scheef, of het dier loopt rondjes of valt om.",
+  "Weak or dragging front or back legs.":
+    "Zwakke of slepende voor- of achterpoten.",
+  "Put the animal in a low cage without ladders and floors, with soft bedding.":
+    "Zet het dier in een laag hok zonder trapjes en verdiepingen, met zachte bodembedekking.",
+  "Put food and water close by and check that the animal can reach it.":
+    "Zet eten en water vlakbij en kijk of het dier erbij kan.",
+  "During a seizure: do not hold the animal, remove hard objects, and film it if you can.":
+    "Bij een toeval: houd het dier niet vast, haal harde spullen weg, en film het als dat lukt.",
+  "Go to the vet the same day for a crooked head. An ear infection is treatable, but the sooner you start, the better.":
+    "Ga bij een scheve kop dezelfde dag naar de dierenarts. Een oorontsteking is te behandelen, maar hoe eerder je begint, hoe beter.",
+  "A crooked head is usually an inner ear infection. In older rats a tumour in the brain or a stroke is also possible. Slowly getting weaker hind legs are also seen in old rats.":
+    "Een scheve kop is meestal een ontsteking van het binnenoor. Bij oudere ratten kan het ook een tumor in de hersenen of een beroerte zijn. Oude ratten kunnen ook langzaam zwakkere achterpoten krijgen.",
+  "Weakness or paralysis can also come from too little vitamin E in the food.":
+    "Zwakte of verlamming kan ook komen door te weinig vitamine E in het voer.",
+  "Tilting the head, circling or rolling often comes from an ear infection. Severe mites can cause seizures.":
+    "Een scheve kop, rondjes lopen of omrollen komt vaak door een oorontsteking. Veel mijten kunnen toevallen veroorzaken.",
+  "Too hot: heatstroke":
+    "Te warm: oververhitting",
+  "Small rodents cannot get rid of heat well. Heatstroke can be fatal quickly.":
+    "Kleine knaagdieren kunnen hun warmte slecht kwijt. Oververhitting kan snel dodelijk zijn.",
+  "Drooling, fast shallow breathing, being weak, or no longer wanting to move in warm weather.":
+    "Kwijlen, snel en oppervlakkig ademen, slap zijn of niet meer willen bewegen bij warm weer.",
+  "Pale gums, cramps or not reacting.":
+    "Bleek tandvlees, krampen of niet reageren.",
+  "Lying stretched out, being restless or, on the contrary, very quiet.":
+    "Languit liggen, onrustig zijn of juist heel stil.",
+  "Panting or drooling.":
+    "Hijgen of kwijlen.",
+  "Put the animal in a cool, shady place straight away.":
+    "Zet het dier meteen op een koele plek in de schaduw.",
+  "Moisten the coat with cool water or a cool, wet towel. Do not use ice or ice-cold water, and do not put the animal under water.":
+    "Maak de vacht nat met koel water of een koele, natte handdoek. Gebruik geen ijs of ijskoud water, en dompel het dier niet onder.",
+  "Go to the vet immediately and cool it on the way. Do not lose time at home.":
+    "Ga meteen naar de dierenarts en koel het dier onderweg. Verlies thuis geen tijd.",
+  "Always have the animal checked, also when it seems to recover.":
+    "Laat het dier altijd nakijken, ook als het lijkt op te knappen.",
+  "To prevent it: shade, fresh air, always water, and a frozen water bottle wrapped in a towel to lie against.":
+    "Voorkomen doe je met schaduw, frisse lucht, altijd water, en een bevroren fles water in een handdoek om tegenaan te liggen.",
+  "Preferably keep mice at 18 to 26 °C. If it is hot and there is no water, they can die within a few hours. Check the bottle every day.":
+    "Houd muizen het liefst bij 18 tot 26 °C. Bij hitte zonder water kunnen ze al binnen een paar uur sterven. Controleer de fles elke dag.",
+  "Preferably keep rats at 18 to 26 °C.":
+    "Houd ratten het liefst bij 18 tot 26 °C.",
+  "Guinea pigs feel best at 18 to 23 °C. Problems can start from 24 °C, and above 28 °C the risk is high.":
+    "Cavia’s voelen zich het best bij 18 tot 23 °C. Vanaf 24 °C kunnen er problemen ontstaan, en boven 28 °C is het risico groot.",
+  "A cold hamster that does not wake up":
+    "Een koude hamster die niet wakker wordt",
+  "A hamster that gets too cold can sink into a kind of deep sleep, called torpor. This is dangerous, but the animal can still be alive.":
+    "Een hamster die het te koud krijgt, kan in een soort diepe slaap raken: torpor. Dat is gevaarlijk, maar het dier kan nog leven.",
+  "The hamster is cold, limp and does not react to touch or sound. Warm it gently and call the vet.":
+    "De hamster is koud en slap en reageert niet op aanraken of geluid. Warm hem rustig op en bel de dierenarts.",
+  "Before that: sleeping more, being drowsy, shivering or trembling.":
+    "Daarvoor: meer slapen, suf zijn, rillen of beven.",
+  "Curled up in a ball, with very slow and shallow breathing. Look closely for a while before you think the animal has died.":
+    "Opgerold tot een balletje, met een heel langzame en oppervlakkige ademhaling. Kijk een tijdje goed voordat je denkt dat het dier dood is.",
+  "Take the hamster to a warm room and hold it against your body.":
+    "Breng de hamster naar een warme kamer en houd hem tegen je lichaam.",
+  "Warm it slowly. A lukewarm water bottle wrapped in a towel is fine, but it must never be hot.":
+    "Warm hem langzaam op. Een lauwe kruik in een handdoek mag, maar hij mag nooit heet zijn.",
+  "Do not put food or water in its mouth while it is not properly awake.":
+    "Stop geen eten of water in zijn bek zolang hij niet goed wakker is.",
+  "Have the hamster checked as soon as possible, also when it has woken up.":
+    "Laat de hamster zo snel mogelijk nakijken, ook als hij weer wakker is.",
+  "To prevent it: keep the room at 18 to 21 °C all year round, without draughts.":
+    "Voorkomen doe je door de kamer het hele jaar op 18 tot 21 °C te houden, zonder tocht.",
+  "Problems with peeing or blood in the urine":
+    "Problemen met plassen of bloed bij de plas",
+  "Best known in guinea pigs, which often get bladder stones. Any small rodent can have it.":
+    "Vooral bekend bij cavia’s, die vaak blaasstenen krijgen. Elk klein knaagdier kan het hebben.",
+  "The animal strains but hardly any urine comes, or none at all. The way out may be blocked, and that is life-threatening.":
+    "Het dier perst, maar er komt bijna geen of geen plas. De uitgang kan verstopt zijn, en dat is levensgevaarlijk.",
+  "Red or pink urine, or blood in the bedding.":
+    "Een rode of roze plas, of bloed in de bodembedekking.",
+  "Squeaking or sitting hunched when peeing, or peeing small amounts often.":
+    "Piepen of in elkaar gedoken zitten bij het plassen, of vaak kleine beetjes plassen.",
+  "Drinking and peeing much more than normal: this can point to the kidneys.":
+    "Veel meer drinken en plassen dan normaal: dat kan op de nieren wijzen.",
+  "Put the animal on white paper, so you can see the colour and amount of the urine. Take a photo.":
+    "Zet het dier op wit papier, zodat je de kleur en hoeveelheid van de plas ziet. Maak een foto.",
+  "Make sure there is always plenty of fresh water.":
+    "Zorg dat er altijd genoeg vers water is.",
+  "Have an animal with blood in the urine or pain when peeing checked straight away, the same day.":
+    "Laat een dier met bloed bij de plas of pijn bij het plassen meteen nakijken, dezelfde dag nog.",
+  "Weight loss, a lot of thirst and a wetter cage can point to the kidneys.":
+    "Afvallen, veel dorst en een natter hok kunnen wijzen op de nieren.",
+  "Bladder stones are common and often come back. Males have the highest risk of a blockage. In a female, blood can also come from the womb.":
+    "Blaasstenen komen veel voor en komen vaak terug. Mannetjes hebben de meeste kans op een verstopping. Bij een vrouwtje kan het bloed ook uit de baarmoeder komen.",
+  "Sore feet or limping":
+    "Zere poten of mank lopen",
+  "Swollen, red or wounded feet, nails that are too long, or a leg the animal does not use.":
+    "Dikke, rode of kapotte voetjes, te lange nagels, of een poot die het dier niet gebruikt.",
+  "A leg that is at a strange angle, hangs loose or bleeds.":
+    "Een poot die raar staat, los hangt of bloedt.",
+  "Thread or fluff wrapped tightly around a leg or toe, or a toe that turns dark.":
+    "Draad of pluis die strak om een poot of teen zit, of een teen die donker wordt.",
+  "Red, bald or thick spots under the feet, sometimes with a scab or wound.":
+    "Rode, kale of dikke plekken onder de voetjes, soms met een korst of wond.",
+  "Limping, moving less or not wanting to stand on a leg.":
+    "Mank lopen, minder bewegen of niet op een poot willen staan.",
+  "Use a solid floor with soft, dry bedding instead of wire, and clean it more often.":
+    "Gebruik een dichte bodem met zachte, droge bodembedekking in plaats van draad, en maak vaker schoon.",
+  "Remove fluffy nest material with long threads. It can get wrapped around legs.":
+    "Haal pluizig nestmateriaal met lange draden weg. Dat kan om de poten draaien.",
+  "Keep an animal that limps in a low cage.":
+    "Houd een dier dat mank loopt in een laag hok.",
+  "Have wounds under the feet and limping checked. An infection can go deep and be very painful.":
+    "Laat wonden onder de voetjes en mank lopen nakijken. Een ontsteking kan diep gaan en veel pijn doen.",
+  "In very dry air, narrow rings can form on the tail and the feet swell. Keep the humidity between 30 and 70%.":
+    "Bij heel droge lucht kunnen er smalle ringen op de staart ontstaan en worden de voetjes dik. Houd de luchtvochtigheid tussen 30 en 70%.",
+  "A wheel and floors with a solid surface are safer than wire.":
+    "Een loopwiel en verdiepingen met een dicht oppervlak zijn veiliger dan draad.",
+  "Wounds under the feet are common, especially in animals that are too heavy or live on a wire or dirty floor. Limping can also come from too little vitamin C.":
+    "Wonden onder de voetjes komen veel voor, vooral bij dieren die te zwaar zijn of op draad of een vieze bodem leven. Mank lopen kan ook komen door te weinig vitamine C.",
+  "A difficult birth":
+    "Een moeilijke bevalling",
+  "How to see that a birth is not going well, and what you should and should not do.":
+    "Hoe je ziet dat een bevalling niet goed gaat, en wat je wel en niet moet doen.",
+  "She strains but no young is coming, or a young is stuck.":
+    "Ze perst maar er komt geen jong, of er zit een jong vast.",
+  "A lot of blood, or green-brown discharge without a young.":
+    "Veel bloed, of groenbruine afscheiding zonder dat er een jong komt.",
+  "She becomes weak, cold or stops reacting.":
+    "Ze wordt slap of koud, of reageert niet meer.",
+  "Restless, hunched, with long-lasting contractions that have no result.":
+    "Onrustig, in elkaar gedoken, met lang aanhoudende weeën zonder resultaat.",
+  "The due date has passed and she looks ill or eats less.":
+    "De uitgerekende dag is voorbij en ze ziet er ziek uit of eet minder.",
+  "Leave her alone as much as possible and watch from a distance. Disturbing her causes stress.":
+    "Laat haar zo veel mogelijk met rust en kijk van een afstand. Storen geeft stress.",
+  "Write down when the straining started and when each young was born.":
+    "Schrijf op wanneer het persen begon en wanneer elk jong werd geboren.",
+  "Never pull on a young yourself.":
+    "Trek nooit zelf aan een jong.",
+  "If you doubt whether the birth is going well, call straight away. Waiting is dangerous for mother and young.":
+    "Twijfel je of de bevalling goed gaat, bel dan meteen. Afwachten is gevaarlijk voor de moeder en de jongen.",
+  "After the birth: red, hard or painful teats, or a mother that is ill or does not eat, also need a vet the same day.":
+    "Na de bevalling: ook met rode, harde of pijnlijke tepels, of een moeder die ziek is of niet eet, moet je dezelfde dag naar de dierenarts.",
+  "Mice are normally pregnant for 19 to 21 days.":
+    "Muizen zijn normaal 19 tot 21 dagen drachtig.",
+  "Rats are normally pregnant for 21 to 23 days.":
+    "Ratten zijn normaal 21 tot 23 dagen drachtig.",
+  "A mother that is stressed or touched too much can leave or eat her young. Inflamed milk glands usually appear 7 to 10 days after the birth.":
+    "Een moeder die stress heeft of te vaak wordt aangeraakt, kan haar jongen in de steek laten of opeten. Ontstoken melkklieren ontstaan meestal 7 tot 10 dagen na de bevalling.",
+  "Normally a young comes every 3 to 7 minutes and it is over within about half an hour. The risk is highest when a female has her first litter after the age of 6 months, because the pelvis no longer widens well. A caesarean is risky for the mother.":
+    "Normaal komt er om de 3 tot 7 minuten een jong en is het binnen ongeveer een half uur klaar. Het risico is het grootst als een vrouwtje haar eerste nest krijgt na de leeftijd van 6 maanden, omdat het bekken dan niet goed meer wijkt. Een keizersnede is riskant voor de moeder.",
+  "Preventing illness: daily care and hygiene":
+    "Ziekte voorkomen: dagelijkse zorg en hygiëne",
+  "What you can check yourself, how to keep new and sick animals apart, and what people can catch.":
+    "Wat je zelf kunt controleren, hoe je nieuwe en zieke dieren apart houdt, en wat mensen kunnen krijgen.",
+  "Every day: does every animal eat, drink and move as normal? Is the water bottle working?":
+    "Elke dag: eet, drinkt en beweegt elk dier zoals normaal? Werkt de drinkfles?",
+  "Every week: weigh, and look at the teeth, eyes, nose, coat, feet and bottom. Feel for lumps.":
+    "Elke week: wegen, en kijken naar de tanden, ogen, neus, vacht, voetjes en achterkant. Voel of er bultjes zitten.",
+  "Keep new animals apart for at least 30 days, preferably in another room, and care for them last.":
+    "Houd nieuwe dieren minstens 30 dagen apart, het liefst in een andere kamer, en verzorg ze als laatste.",
+  "Give fresh water every day and food that suits the species. Remove wet and dirty bedding.":
+    "Geef elke dag vers water en voer dat bij de diersoort past. Haal natte en vieze bodembedekking weg.",
+  "Write down weights and complaints in the animal’s Health tab. You then see sooner that something is wrong.":
+    "Schrijf gewichten en klachten op in het tabblad Gezondheid van het dier. Dan zie je eerder dat er iets mis is.",
+  "Have your animals checked once a year, also when they seem healthy.":
+    "Laat je dieren één keer per jaar nakijken, ook als ze gezond lijken.",
+  "Some diseases can pass to people, such as ringworm, salmonella and rat-bite fever. Do you become ill after a bite or contact with a sick animal? Call your doctor and mention your animals.":
+    "Sommige ziektes kunnen op mensen overgaan, zoals ringworm, salmonella en rattenbeetziekte. Word je ziek na een beet of na contact met een ziek dier? Bel dan je huisarts en vertel over je dieren.",
+  "Pregnant people and people with a weak immune system are better off not caring for sick rodents themselves.":
+    "Ben je zwanger of heb je een zwakke afweer? Laat zieke knaagdieren dan liever door iemand anders verzorgen.",
 };

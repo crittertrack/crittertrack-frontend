@@ -825,7 +825,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                                     const q = animalSearchQuery.toLowerCase();
                                                     const filtered = animals
                                                         .filter(a => !selectedSpecies || a.species === selectedSpecies)
-                                                        .filter(a => a.soldStatus !== 'sold')
+                                                        .filter(a => !a.isViewOnly)
                                                         .filter(a => !q || a.name?.toLowerCase().includes(q) || a.id_public?.toLowerCase().includes(q))
                                                         .slice(0, 50);
                                                     return filtered.length > 0 ? (
@@ -857,8 +857,8 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                                     <p className="text-xs text-gray-500 mt-1">
                                         {!animalsLoading && (
                                             selectedSpecies
-                                                ? t('budgetModal.availableForSpecies', { count: animals.filter(a => a.species === selectedSpecies && a.soldStatus !== 'sold').length, species: getLocalizedSpeciesName(selectedSpecies) })
-                                                : t('budgetModal.animalsHint', { count: animals.filter(a => a.soldStatus !== 'sold').length })
+                                                ? t('budgetModal.availableForSpecies', { count: animals.filter(a => a.species === selectedSpecies && !a.isViewOnly).length, species: getLocalizedSpeciesName(selectedSpecies) })
+                                                : t('budgetModal.animalsHint', { count: animals.filter(a => !a.isViewOnly).length })
                                         )}
                                     </p>
                                 </div>

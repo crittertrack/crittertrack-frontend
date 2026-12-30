@@ -2,11 +2,9 @@ import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
-import {
-    AlertCircle, AlertTriangle, Baby, Check, CheckCircle,
-    Info, Loader2, PawPrint, Shield, XCircle, X
-} from 'lucide-react';
+import { Check, Info, X } from 'lucide-react';
 import { renderRichText } from '../../utils/richText';
+import { CARD, MAIN_BUTTON, NotificationIcon, notificationLook } from './notificationParts';
 
 
 // Poll Component for Broadcasts
@@ -445,45 +443,21 @@ const UrgentBroadcastPopup = ({ authToken, API_BASE_URL }) => {
     if (!urgentBroadcast) return null;
 
     const isAlert = urgentBroadcast.broadcastType === 'alert';
-    const bgColor = isAlert ? 'bg-red-50' : 'bg-orange-50';
-    const borderColor = isAlert ? 'border-red-500' : 'border-orange-500';
-    const textColor = isAlert ? 'text-red-800' : 'text-orange-800';
-    const iconColor = isAlert ? 'text-red-500' : 'text-orange-500';
-    const btnColor = isAlert ? 'bg-red-600 hover:bg-red-700' : 'bg-orange-600 hover:bg-orange-700';
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[9999]">
-            <div className={`${bgColor} border-2 ${borderColor} rounded-xl shadow-2xl max-w-lg w-full p-6 animate-pulse-once`}>
-                <div className="flex items-start">
-                    <div className="flex-shrink-0">
-                        <AlertTriangle className={`h-8 w-8 ${iconColor}`} />
-                    </div>
-                    <div className="ml-4 flex-1">
-                        <h3 className={`text-xl font-bold ${textColor}`}>
-                            {isAlert ? <><AlertCircle size={18} className="inline-block align-middle mr-1" /> {t('messaging.urgentAlert')}</> : <><AlertTriangle size={18} className="inline-block align-middle mr-1" /> {t('messaging.importantNotice')}</>}
-                        </h3>
-                        <h4 className={`text-lg font-semibold ${textColor} mt-2`}>
-                            {urgentBroadcast.title || t('messaging.systemMessage')}
-                        </h4>
-                        <p className={`mt-3 ${textColor} text-sm leading-relaxed`}>
-                            {renderRichText(urgentBroadcast.message)}
-                        </p>
-                        <p className={`mt-3 text-xs ${iconColor}`}>
-                            {new Date(urgentBroadcast.createdAt).toLocaleString(getDateLocale())}
-                        </p>
-                        <button
-                            onClick={handleAcknowledge}
-                            className={`mt-4 w-full ${btnColor} text-white font-semibold py-3 px-4 rounded-lg transition-colors`}
-                        >
-                            {t('messaging.iUnderstand')}
-                        </button>
-                    </div>
+            <div role="alertdialog" aria-modal="true" className={`${CARD} shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 flex items-start gap-3`}>
+                <NotificationIcon look={notificationLook({ type: isAlert ? 'alert' : 'warning' })} />
+                <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-gray-600 dark:text-dark-text-secondary">{t(isAlert ? 'messaging.urgentAlert' : 'messaging.importantNotice')}</p>
+                    <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text">{urgentBroadcast.title || t('messaging.systemMessage')}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-700 dark:text-dark-text">{renderRichText(urgentBroadcast.message)}</p>
+                    <p className="mt-2 text-xs text-gray-500 dark:text-dark-text-secondary">{new Date(urgentBroadcast.createdAt).toLocaleString(getDateLocale())}</p>
+                    <button onClick={handleAcknowledge} className={`mt-4 w-full ${MAIN_BUTTON}`}>{t('messaging.iUnderstand')}</button>
                 </div>
             </div>
         </div>
     );
 };
-
-// Notification Panel Component
 
 export { BroadcastPoll, BroadcastBanner, UrgentBroadcastPopup };

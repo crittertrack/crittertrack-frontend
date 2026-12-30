@@ -18,6 +18,11 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
     const [recipientType, setRecipientType] = useState('all');
     const [country, setCountry] = useState('');
     const [broadcastType, setBroadcastType] = useState('info');
+    const [noticeTemplate, setNoticeTemplate] = useState('breederStatus');
+    const [onlyUnlisted, setOnlyUnlisted] = useState(false);
+    const isNotice = broadcastType === 'notice';
+    const isReadyMade = isNotice && noticeTemplate !== '';
+    const sentLabel = t(broadcastType === 'poll' ? 'adminUi.poll' : isNotice ? 'adminUi.noticeSent' : 'adminUi.broadcast');
     const [scheduleEnabled, setScheduleEnabled] = useState(false);
     const [scheduledDate, setScheduledDate] = useState('');
     const [scheduledTime, setScheduledTime] = useState('');
@@ -246,7 +251,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                 setLoading(false);
                 return;
             }
-        } else {
+        } else if (!isReadyMade) {
             if (!subject || !message) {
                 setError(t('adminUi.subjectAndMessageAreRequired'));
                 setLoading(false);
@@ -263,7 +268,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
         // Validate scheduled time if enabled
         let scheduledFor = null;
-        if (scheduleEnabled) {
+        if (scheduleEnabled && !isNotice) {
             if (!scheduledDate || !scheduledTime) {
                 setError(t('adminUi.pleaseSelectBothDateAndTimeFor'));
                 setLoading(false);
@@ -314,6 +319,10 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
             } else {
                 // Regular broadcast payload
                 payload.message = message;
+                if (isNotice) {
+                    payload.onlyUnlisted = onlyUnlisted;
+                    if (isReadyMade) payload.template = noticeTemplate;
+                }
             }
 
             const response = await fetch(`${API_BASE_URL}/moderation/broadcast`, {
@@ -338,9 +347,9 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
 
             const testSuffix = testMode ? ` ${t('adminUi.testUser', { count: data.recipientCount })}` : ` ${t('adminUi.toUsers', { count: data.recipientCount })}`;
             if (scheduledFor) {
-                setSuccess(t('adminUi.scheduledFor', { p1: broadcastType === 'poll' ? t('adminUi.poll') : t('adminUi.broadcast'), p2: scheduledFor.toLocaleString(getDateLocale()), p3: testSuffix }));
+                setSuccess(t('adminUi.scheduledFor', { p1: sentLabel, p2: scheduledFor.toLocaleString(getDateLocale()), p3: testSuffix }));
             } else {
-                setSuccess(t('adminUi.sentSuccessfully', { p1: broadcastType === 'poll' ? t('adminUi.poll') : t('adminUi.broadcast'), p2: testSuffix }));
+                setSuccess(t('adminUi.sentSuccessfully', { p1: sentLabel, p2: testSuffix }));
             }
             
             // Reset form
@@ -656,14 +665,35 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                 disabled={loading}
                             >
                                 <option value="info">{t('adminUi.infoGeneralInformation')}</option>
+                                <option value="notice">{t('adminUi.noticeType')}</option>
                                 <option value="announcement">{t('adminUi.announcementImportantNews')}</option>
                                 <option value="poll">{t('adminUi.pollInteractiveSurvey')}</option>
                                 <option value="warning">{t('adminUi.warningActionMayBeRequired')}</option>
                                 <option value="alert">{t('adminUi.alertUrgentMessage')}</option>
                             </select>
+                            {isNotice && <small>{t('adminUi.noticeAbout')}</small>}
                         </div>
 
-                        {broadcastType !== 'poll' && (
+                        {isNotice && (
+                            <>
+                                <div className="form-group">
+                                    <label htmlFor="notice-template">{t('adminUi.noticeTemplate')}</label>
+                                    <select id="notice-template" value={noticeTemplate} onChange={(e) => setNoticeTemplate(e.target.value)} disabled={loading}>
+                                        <option value="breederStatus">{t('adminUi.noticeBreeder')}</option>
+                                        <option value="">{t('adminUi.noticeOwn')}</option>
+                                    </select>
+                                    {isReadyMade && <small>{t('adminUi.noticePreview')} “{t('notifications.text.breederStatusNotice')}”</small>}
+                                </div>
+                                <div className="form-group schedule-toggle">
+                                    <label className="checkbox-label">
+                                        <input type="checkbox" checked={onlyUnlisted} onChange={(e) => setOnlyUnlisted(e.target.checked)} disabled={loading} />
+                                        <span>{t('adminUi.noticeUnlisted')}</span>
+                                    </label>
+                                </div>
+                            </>
+                        )}
+
+                        {broadcastType !== 'poll' && !isReadyMade && (
                             <div className="form-group">
                                 <label>{t('adminUi.subjectTitle')}</label>
                                 <input
@@ -780,7 +810,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                     <small>{t('adminUi.leaveEmptyForPollsThatDonT')}</small>
                                 </div>
                             </div>
-                        ) : (
+                        ) : !isReadyMade && (
                             <>
                                 {/* Regular Message Field */}
                                 <div className="form-group">
@@ -820,6 +850,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                             </>
                         )}
 
+                        {!isNotice && (
                         <div className="form-group schedule-toggle">
                             <label className="checkbox-label">
                                 <input
@@ -831,8 +862,9 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                                 <span>{t('adminUi.scheduleForLater')}</span>
                             </label>
                         </div>
+                        )}
 
-                        {scheduleEnabled && (
+                        {scheduleEnabled && !isNotice && (
                             <div className="schedule-fields">
                                 <div className="form-group">
                                     <label>{t('adminUi.date')}</label>
@@ -885,7 +917,7 @@ export default function CommunicationTab({ API_BASE_URL, authToken }) {
                         )}
 
                         <button type="submit" className="btn-send" disabled={loading}>
-                            {loading ? t('adminUi.sending') : testMode ? t('adminUi.sendTestBroadcast') : scheduleEnabled ? t('adminUi.scheduleBroadcast') : t('adminUi.sendNow')}
+                            {loading ? t('adminUi.sending') : testMode ? t('adminUi.sendTestBroadcast') : scheduleEnabled && !isNotice ? t('adminUi.scheduleBroadcast') : t('adminUi.sendNow')}
                         </button>
                     </form>
                 </div>

@@ -3,13 +3,35 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
-import {
-    AlertCircle, AlertTriangle, Baby, Bell, Check, CheckCircle, ChevronDown, ChevronUp,
-    Loader2, PawPrint, Shield, Sparkles, Trash2, Trophy, X, XCircle
-} from 'lucide-react';
-import { formatDate } from '../../utils/dateFormatter';
+import { Eye, FileText, Loader2, X } from 'lucide-react';
 import { notificationText, notificationStatusLabel } from '../../utils/notificationText';
+import { CARD, MAIN_BUTTON, NotificationIcon, notificationLook, PLAIN_BUTTON } from './notificationParts';
 import InfoButton from '../shared/InfoButton';
+import ContractModal from '../contracts/ContractModal';
+
+const DATE = 'mt-1 text-xs text-gray-500 dark:text-dark-text-secondary';
+const when = (date) => new Date(date).toLocaleString(getDateLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+
+const CloseButton = ({ label, ...props }) => (
+    <button type="button" aria-label={label} title={label} className="-mr-1 -mt-1 flex-shrink-0 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-dark-text-secondary dark:hover:bg-dark-surface disabled:opacity-50" {...props}><X size={18} /></button>
+);
+
+// What someone should know before answering a transfer request.
+const TransferDetails = ({ metadata, onReadContract }) => {
+    const { t } = useTranslation();
+    const { price, notes, isReturn, isRecall, isShare, isConsent, contractId, agreementId } = metadata;
+    return (
+        <div className="mt-1 space-y-1 text-sm text-gray-600 dark:text-dark-text-secondary">
+            {price > 0 && <p>{t('ownership.price', { price: Number(price).toFixed(2) })}</p>}
+            {notes && <p className="whitespace-pre-wrap break-words">“{notes}”</p>}
+            {isConsent ? <p>{t(isShare ? 'shared.consentShareNotice' : 'shared.consentMoveNotice')}</p>
+                : isShare ? <p>{t('shared.shareNotice')}</p>
+                    : isRecall ? <p>{t('ownership.recallNotice')}</p> : !isReturn && <p>{t('ownership.makerNotice')}</p>}
+            {contractId && <p className="font-semibold">{t('contracts.hasContract')}</p>}
+            {agreementId && <button type="button" onClick={() => onReadContract(agreementId)} className="inline-flex items-center gap-1 font-medium underline"><FileText size={14} /> {t('contracts.earlier')}</button>}
+        </div>
+    );
+};
 
 const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage, onNotificationChange, onViewAnimal }) => {
     const { t } = useTranslation();
@@ -17,6 +39,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(null);
+    const [contractId, setContractId] = useState(null);
 
     useEffect(() => {
         fetchNotifications();
@@ -106,11 +129,11 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
         }
     };
 
-    const handleAcceptTransfer = async (transferId) => {
+    const handleAcceptTransfer = async (transferId, { isRecall, isShare } = {}) => {
         setProcessing(transferId);
         try {
-            await apiClient.post(`/transfers/${transferId}/accept`, {});
-            showModalMessage(t('messaging.success'), t('messaging.transferAcceptedAnimalHasBeen'));
+            const { data } = await apiClient.post(`/transfers/${transferId}/accept`, {});
+            showModalMessage(t('messaging.success'), t(data?.waiting ? 'shared.agreedWaiting' : isShare ? 'shared.changed' : isRecall ? 'ownership.givenBack' : 'messaging.transferAcceptedAnimalHasBeen'));
             fetchNotifications();
             if (onNotificationChange) onNotificationChange();
             window.dispatchEvent(new Event('animals-changed'));
@@ -184,6 +207,11 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
 
     return (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+            {contractId && <ContractModal id={contractId} onClose={() => setContractId(null)} onAnswered={(text, accepted) => {
+                showModalMessage(t(accepted ? 'messaging.success' : 'messaging.declined'), text);
+                fetchNotifications();
+                onNotificationChange?.();
+            }} />}
             <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
                 <div className="flex justify-between items-center border-b dark:border-dark-text p-4">
                     <h3 className="text-xl font-bold text-gray-800 dark:text-dark-text flex items-center gap-2">
@@ -197,7 +225,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                     </button>
                 </div>
 
-                <div className="flex-grow overflow-y-auto p-4 space-y-4">
+                <div className="flex-grow overflow-y-auto p-4 space-y-2.5">
                     {loading ? (
                         <div className="flex justify-center py-8">
                             <Loader2 className="animate-spin dark:text-dark-text-muted" size={32} />
@@ -206,223 +234,73 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                         <p className="text-center text-gray-500 dark:text-dark-text-muted py-8">{t('messaging.noNotifications')}</p>
                     ) : (
                         <>
-                            {pendingNotifications.length > 0 && (
-                                <div>
-                                    <h4 className="font-bold text-gray-700 dark:text-dark-text-secondary mb-2">{t('messaging.pendingRequests')}</h4>
-                                    {pendingNotifications.map(notification => (
-                                        <div key={notification._id} className={`border rounded-lg p-4 mb-2 ${
-                                            notification.type === 'content_edited' 
-                                                ? 'bg-orange-100 border-orange-400' 
-                                                : notification.type === 'litter_assignment'
-                                                ? 'bg-green-50 border-green-300'
-                                                : notification.type === 'mating_reminder'
-                                                ? 'bg-indigo-50 border-indigo-300'
-                                                : !notification.read ? 'bg-primary/20 border-primary' : 'bg-white'
-                                        }`}>
-                                            {/* Moderation Notice Header */}
-                                            {notification.type === 'content_edited' && (
-                                                <div className="flex items-center text-orange-700 font-semibold mb-2">
-                                                    <AlertTriangle size={16} className="mr-2 flex-shrink-0" />
-                                                    <span>{t('messaging.moderationNotice')}</span>
-                                                </div>
-                                            )}
-                                            {/* Litter Assignment Header */}
-                                            {notification.type === 'litter_assignment' && (
-                                                <div className="flex items-center text-green-700 font-semibold mb-2 text-sm">
-                                                    <Baby size={16} className="mr-2 flex-shrink-0" />
-                                                    <span>{t('notifications.panel.litterAssignment', { role: notification.parentType === 'sire' ? t('notifications.panel.sire') : t('notifications.panel.dam') })}</span>
-                                                </div>
-                                            )}
-                                            {/* Mating Reminder Header */}
-                                            {notification.type === 'mating_reminder' && (
-                                                <div className="flex items-center text-indigo-700 font-semibold mb-2 text-sm">
-                                                    <PawPrint size={16} className="mr-2 flex-shrink-0" />
-                                                    <span>{t('messaging.plannedMatingToday')}</span>
-                                                </div>
-                                            )}
-                                            <div className="flex items-start space-x-3 mb-2">
-                                                {/* Moderation Icon for content_edited */}
-                                                {notification.type === 'content_edited' && (
-                                                    <div className="flex-shrink-0 w-16 h-16 bg-orange-200 rounded-md overflow-hidden flex items-center justify-center">
-                                                        <Shield size={32} className="text-orange-600" />
-                                                    </div>
-                                                )}
-                                                {/* Animal Thumbnail - hide for content_edited */}
-                                                {notification.type !== 'content_edited' && (
-                                                <div 
-                                                    className={`flex-shrink-0 w-16 h-16 bg-gray-200 rounded-md overflow-hidden transition-opacity ${notification.type === 'litter_assignment' ? '' : 'cursor-pointer hover:opacity-80'}`}
-                                                    onClick={() => {
-                                                        if (notification.type !== 'litter_assignment' && notification.animalId_public && onViewAnimal) {
-                                                            onViewAnimal(notification.animalId_public, true);
-                                                        }
-                                                    }}
-                                                    title={notification.type === 'litter_assignment' ? undefined : t('messaging.clickToViewAnimal')}
-                                                >
-                                                    {notification.animalImageUrl ? (
-                                                        <img 
-                                                            src={notification.animalImageUrl} 
-                                                            alt={notification.animalName}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100 text-indigo-500">
-                                                            {notification.type === 'litter_assignment' ? <Baby size={28} className="text-green-500" /> : notification.type === 'mating_reminder' ? <PawPrint size={28} className="text-indigo-500" /> : notification.type === 'show_reminder' ? <Trophy size={28} className="text-amber-500" /> : <AlertCircle size={28} />}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                )}
-                                                {/* Notification Message */}
-                                                <div className="flex-1">
-                                                    <p className="text-sm text-gray-700">{notificationText(notification)}</p>
-                                                    <p className="text-xs text-gray-500 mt-1">
-                                                        {new Date(notification.createdAt).toLocaleString(getDateLocale())}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex space-x-2">
-                                                {/* Transfer Request */}
-                                                {notification.type === 'transfer_request' && notification.transferId && (
-                                                    <>
-                                                        <button
-                                                            onClick={() => handleAcceptTransfer(notification.transferId)}
-                                                            disabled={processing === notification.transferId}
-                                                            className="flex items-center space-x-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                        >
-                                                            <CheckCircle size={14} />
-                                                            <span>{t('messaging.accept')}</span>
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDeclineTransfer(notification.transferId)}
-                                                            disabled={processing === notification.transferId}
-                                                            className="flex items-center space-x-1 bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                        >
-                                                            <XCircle size={14} />
-                                                            <span>{t('messaging.decline')}</span>
-                                                        </button>
-                                                    </>
-                                                )}
-                                                {/* Breeder, Owner, and Parent Requests */}
-                                                {(notification.type === 'breeder_request' || notification.type === 'owner_request' || notification.type === 'parent_request') && (
-                                                    <>
-                                                        <button
-                                                            onClick={() => handleReject(notification._id)}
-                                                            disabled={processing === notification._id}
-                                                            className="flex items-center space-x-1 bg-accent hover:bg-accent/80 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                        >
-                                                            <XCircle size={14} />
-                                                            <span>{t('messaging.reject')}</span>
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleApprove(notification._id)}
-                                                            disabled={processing === notification._id}
-                                                            title={t('messaging.theLinkIsAlreadyIn')}
-                                                            className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                        >
-                                                            <CheckCircle size={14} />
-                                                            <span>{t('messaging.acknowledge')}</span>
-                                                        </button>
-                                                    </>
-                                                )}
-                                                {/* Content Edited - Acknowledge button */}
-                                                {notification.type === 'content_edited' && (
-                                                    <button
-                                                        onClick={() => handleApprove(notification._id)}
-                                                        disabled={processing === notification._id}
-                                                        className="flex items-center space-x-1 bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                    >
-                                                        <CheckCircle size={14} />
-                                                        <span>{t('messaging.acknowledge')}</span>
-                                                    </button>
-                                                )}
-                                                {/* Litter Assignment - owner can reject to unassign their animal from the litter */}
-                                                {notification.type === 'litter_assignment' && (
-                                                    <>
-                                                        <button
-                                                            onClick={() => handleReject(notification._id)}
-                                                            disabled={processing === notification._id}
-                                                            className="flex items-center space-x-1 bg-accent hover:bg-accent/80 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                        >
-                                                            <XCircle size={14} />
-                                                            <span>{t('messaging.reject')}</span>
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleApprove(notification._id)}
-                                                            disabled={processing === notification._id}
-                                                            className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                        >
-                                                            <CheckCircle size={14} />
-                                                            <span>{t('messaging.acknowledge')}</span>
-                                                        </button>
-                                                    </>
-                                                )}
-                                                {/* Mating Reminder - informational only, just needs to be clearable */}
-                                                {notification.type === 'mating_reminder' && (
-                                                    <button
-                                                        onClick={() => handleApprove(notification._id)}
-                                                        disabled={processing === notification._id}
-                                                        className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-                                                    >
-                                                        <CheckCircle size={14} />
-                                                        <span>{t('messaging.acknowledge')}</span>
-                                                    </button>
-                                                )}
-                                                {notification.type === 'show_reminder' && notification.metadata?.showId && (
-                                                    <button
-                                                        onClick={() => { onClose(); navigate(`/shows/${notification.metadata.showId}`); }}
-                                                        className="flex items-center space-x-1 bg-primary hover:bg-primary/90 text-black px-3 py-1 rounded text-sm"
-                                                    >
-                                                        <Trophy size={14} />
-                                                        <span>{t('shows.open')}</span>
-                                                    </button>
-                                                )}
-                                                {/* Delete button for other notifications */}
-                                                {notification.type !== 'breeder_request' &&
-                                                 notification.type !== 'owner_request' &&
-                                                 notification.type !== 'parent_request' &&
-                                                 notification.type !== 'transfer_request' && 
-                                                 notification.type !== 'content_edited' &&
-                                                 notification.type !== 'litter_assignment' &&
-                                                 notification.type !== 'mating_reminder' && (
-                                                    <button
-                                                        onClick={() => handleDelete(notification._id)}
-                                                        className="flex items-center space-x-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                        <span>{t('messaging.delete')}</span>
-                                                    </button>
-                                                )}
+                            {pendingNotifications.map(notification => {
+                                const { _id, type, metadata = {}, transferId } = notification;
+                                const look = notificationLook(notification);
+                                const busy = processing === _id || (!!transferId && processing === transferId);
+                                const isTransfer = type === 'transfer_request' && transferId;
+                                const isLink = ['breeder_request', 'owner_request', 'parent_request', 'litter_assignment'].includes(type);
+                                const seenFirst = type === 'content_edited' || type === 'mating_reminder';
+                                const canView = notification.animalId_public && onViewAnimal && !['litter_assignment', 'content_edited'].includes(type);
+                                const title = type === 'admin_notice' && !metadata.template ? notification.title
+                                    : type === 'litter_assignment' ? t('notifications.panel.litterAssignment', { role: t(`notifications.panel.${notification.parentType === 'sire' ? 'sire' : 'dam'}`) })
+                                        : t(`notifications.titles.${look[2]}`);
+                                return (
+                                    <div key={_id} className={`${CARD} flex items-start gap-3 p-3.5`}>
+                                        <NotificationIcon look={look} />
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-semibold text-gray-800 dark:text-dark-text">
+                                                {title}
+                                                {!notification.read && <span role="img" aria-label={t('notifications.panel.unread')} title={t('notifications.panel.unread')} className="ml-2 inline-block h-2 w-2 rounded-full bg-accent align-middle" />}
+                                            </p>
+                                            <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-dark-text">{notificationText(notification)}</p>
+                                            {isTransfer && <TransferDetails metadata={metadata} onReadContract={setContractId} />}
+                                            <p className={DATE}>{when(notification.createdAt)}</p>
+                                            <div className="mt-2.5 flex flex-wrap gap-2 empty:hidden">
+                                                {isTransfer && (metadata.contractId
+                                                    ? <button onClick={() => setContractId(metadata.contractId)} className={MAIN_BUTTON}>{t('contracts.read')}</button>
+                                                    : <button onClick={() => handleAcceptTransfer(transferId, metadata)} disabled={busy} className={MAIN_BUTTON}>{t('messaging.accept')}</button>)}
+                                                {isTransfer && <button onClick={() => handleDeclineTransfer(transferId)} disabled={busy} className={PLAIN_BUTTON}>{t('messaging.decline')}</button>}
+                                                {isLink && <button onClick={() => handleApprove(_id)} disabled={busy} title={type === 'litter_assignment' ? undefined : t('messaging.theLinkIsAlreadyIn')} className={MAIN_BUTTON}>{t('messaging.agree')}</button>}
+                                                {isLink && <button onClick={() => handleReject(_id)} disabled={busy} className={PLAIN_BUTTON}>{t('messaging.decline')}</button>}
+                                                {type === 'content_edited' && <button onClick={() => handleApprove(_id)} disabled={busy} className={MAIN_BUTTON}>{t('messaging.markRead')}</button>}
+                                                {type === 'show_reminder' && metadata.showId && <button onClick={() => { onClose(); navigate(`/shows/${metadata.showId}`); }} className={MAIN_BUTTON}>{t('shows.open')}</button>}
+                                                {type === 'admin_notice' && metadata.template === 'breederStatus' && <button onClick={() => { onClose(); navigate('/settings/directory'); }} className={MAIN_BUTTON}>{t('messaging.setStatus')}</button>}
                                             </div>
                                         </div>
-                                    ))}
-                                </div>
-                            )}
+                                        <div className="flex flex-shrink-0 flex-col items-end gap-2">
+                                            {!isTransfer && !isLink && <CloseButton onClick={() => (seenFirst ? handleApprove(_id) : handleDelete(_id))} disabled={busy} label={t(seenFirst ? 'messaging.markRead' : 'messaging.delete')} />}
+                                            {type !== 'content_edited' && notification.animalImageUrl && (
+                                                <button type="button" disabled={!canView} onClick={() => onViewAnimal(notification.animalId_public, true)} title={canView ? t('messaging.clickToViewAnimal') : undefined} className="h-14 w-14 overflow-hidden rounded-lg">
+                                                    <img src={notification.animalImageUrl} alt={notification.animalName} className="h-full w-full object-cover" />
+                                                </button>
+                                            )}
+                                            {canView && !notification.animalImageUrl && (
+                                                <button type="button" onClick={() => onViewAnimal(notification.animalId_public, true)} title={t('messaging.clickToViewAnimal')} aria-label={t('messaging.clickToViewAnimal')} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-dark-text-secondary dark:hover:bg-dark-surface"><Eye size={18} /></button>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
 
                             {otherNotifications.length > 0 && (
-                                <div>
-                                    <h4 className="font-bold text-gray-700 mb-2">{t('messaging.history')}</h4>
-                                    {otherNotifications.map(notification => (
-                                        <div key={notification._id} className="border rounded-lg p-4 mb-2 bg-gray-50">
-                                            <div className="flex justify-between items-start">
-                                                <div className="flex-grow">
-                                                    <p className="text-sm text-gray-700 mb-1">{notificationText(notification)}</p>
-                                                    <p className="text-xs text-gray-500">
-                                                        {new Date(notification.createdAt).toLocaleString(getDateLocale())} ·{' '}
-                                                        <span className={`ml-1 ${notification.status === 'approved' ? 'text-green-600' : 'text-red-600'}`}>
-                                                            {notificationStatusLabel(notification.status)}
-                                                        </span>
-                                                    </p>
-                                                </div>
-                                                <button
-                                                    onClick={() => handleDelete(notification._id)}
-                                                    className="text-gray-400 hover:text-red-600 ml-2"
-                                                >
-                                                    <X size={16} />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
+                                <h4 className="pt-2 font-bold text-gray-800 dark:text-dark-text">{t('messaging.history')}</h4>
                             )}
+                            {otherNotifications.map(notification => (
+                                <div key={notification._id} className={`${CARD} flex items-start gap-3 p-3 !bg-gray-50 dark:!bg-dark-surface-hover`}>
+                                    <NotificationIcon look={notificationLook(notification)} />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-dark-text">{notificationText(notification)}</p>
+                                        <p className={DATE}>
+                                            {when(notification.createdAt)}
+                                            <span className={`ml-2 inline-block rounded-full px-2 py-0.5 font-semibold first-letter:uppercase ${['approved', 'accepted'].includes(notification.status) ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-gray-200 text-gray-700 dark:bg-dark-surface dark:text-white'}`}>
+                                                {notificationStatusLabel(notification.status)}
+                                            </span>
+                                        </p>
+                                    </div>
+                                    <CloseButton onClick={() => handleDelete(notification._id)} label={t('messaging.delete')} />
+                                </div>
+                            ))}
                         </>
                     )}
                 </div>

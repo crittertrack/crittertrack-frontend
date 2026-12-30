@@ -1092,7 +1092,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                 <input type="checkbox" checked={pushPreferences[cat.id] !== false}
                                                     onChange={(e) => handleTogglePushCategory(cat.id, e.target.checked)}
                                                     className="rounded text-primary-dark focus:ring-primary-dark" />
-                                                <span>{cat.label}{cat.description ? ` • ${cat.description}` : ''}</span>
+                                                <span>{t(`pushCategories.${cat.id}`, { defaultValue: cat.label })}</span>
                                             </label>
                                         ))}
                                     </div>

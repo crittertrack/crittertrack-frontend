@@ -1,6 +1,8 @@
 import i18n from '../i18n';
 import { serverMessage, translateApiError } from './serverMessage';
-import { SERVER_MESSAGES } from '../i18n/serverMessages';
+import { SERVER_PATTERNS } from '../i18n/serverPatterns';
+import nl from '../i18n/more/nl';
+import fr from '../i18n/more/fr';
 
 beforeEach(() => i18n.changeLanguage('nl'));
 afterAll(() => i18n.changeLanguage('en'));
@@ -20,10 +22,10 @@ test('hides technical server faults, but only for 5xx answers', () => {
     expect(serverMessage('Failed to do something new', 400)).toBe('Failed to do something new');
 });
 
-test('unknown text and English are left alone', () => {
+test('unknown text and English are left alone', async () => {
     expect(serverMessage('Brand new sentence.', 400)).toBe('Brand new sentence.');
     expect(serverMessage(undefined)).toBe(undefined);
-    i18n.changeLanguage('en');
+    await i18n.changeLanguage('en');
     expect(serverMessage('Failed to fetch litters', 500)).toBe('Failed to fetch litters');
 });
 
@@ -32,10 +34,12 @@ test('texts the app recognises itself are never translated', () => {
         .forEach((text) => expect(serverMessage(text, 403)).toBe(text));
 });
 
-test('every sentence has a Dutch and a French version', () => {
-    Object.entries(SERVER_MESSAGES).forEach(([key, value]) => {
-        expect(key.endsWith('.')).toBe(false);
-        expect(value.filter(Boolean)).toHaveLength(2);
+test.each(Object.entries({ fr }))('%s has the same sentences as Dutch', (_, language) => {
+    ['server', 'genes'].forEach((group) => expect(Object.keys(language[group])).toEqual(Object.keys(nl[group])));
+    Object.keys(nl.server).forEach((key) => expect(key.endsWith('.')).toBe(false));
+    [nl, language].forEach(({ server, serverPatterns, serverFault, genes }) => {
+        expect(serverPatterns).toHaveLength(SERVER_PATTERNS.length);
+        expect([...Object.values(server), ...serverPatterns, serverFault, ...Object.values(genes)].filter((text) => !text)).toEqual([]);
     });
 });
 

@@ -35,7 +35,4 @@ Klein, middel en groot geven aan hoeveel werk het is.
 
 | Nr | Omvang | Wens | Besluit |
 |---|---|---|---|
-| E2 | Middel | Gids met gezondheidsklachten en verzorgingstips in het Helpcentrum, met duidelijke verwijzing naar de dierenarts | ja, in het Helpcentrum |
-| E10 | Groot | Gedeeld eigendom van fokdieren, verdeling van kosten en beschikbaarheid. Nu is er alleen een tekstveld. | ja |
-| E14 | Groot | Offline ook nieuwe gegevens toevoegen, en hulp bij tegenstrijdige wijzigingen. Bekijken, wijzigen en verwijderen kan al. | ja |
-| E17 | Groot | Fokcontracten maken en akkoord vastleggen bij een overdracht | ja |
+| E21 | Groot | Nieuwe talen: Duits, Italiaans, Spaans en Pools (eerste set was Engels, Nederlands, Frans). De app laadt al alleen de gekozen taal. Eén taal tegelijk, Duits eerst. | ja |

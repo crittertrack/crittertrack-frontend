@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, TrendingUp, Trophy } from 'lucide-react';
+import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, TrendingUp, Trophy, Users, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const toolLinks = [
@@ -35,10 +35,20 @@ const toolLinks = [
     icon: <TrendingUp size={16} className="mr-2" />,
   },
   {
+    href: '/shared-animals',
+    labelKey: 'nav.sharedAnimals',
+    icon: <Users size={16} className="mr-2" />,
+    divider: true,
+  },
+  {
+    href: '/contracts',
+    labelKey: 'nav.contracts',
+    icon: <FileText size={16} className="mr-2" />,
+  },
+  {
     href: '/shows',
     labelKey: 'nav.shows',
     icon: <Trophy size={16} className="mr-2" />,
-    divider: true,
   },
 ];
 
