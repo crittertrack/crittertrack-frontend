@@ -36,7 +36,6 @@ Klein, middel en groot geven aan hoeveel werk het is.
 |---|---|---|---|
 | E1 | Middel | Gezondheidsoverzicht van een dier voor de dierenarts (alleen lezen) | ja |
 | E2 | Middel | Gids met gezondheidsklachten en verzorgingstips in het Helpcentrum, met duidelijke verwijzing naar de dierenarts | ja, in het Helpcentrum |
-| E3 | Klein tot middel | Showkalender. Resultaten per dier kun je al bijhouden; komende shows, inschrijvingen en voorbereidingslijsten nog niet. | bespreken |
 | E4 | Middel | Foto's in berichten en per bericht zien of het gelezen is | |
 | E5 | Middel | E-mailoverzichten instellen en ook gewone verzorgingstaken uitstellen (kan nu alleen bij medicijnen) | ja |
 | E6 | Middel | Kanbanbord voor geplande koppelingen. De gewone kalender toont geplande en verwachte worpen al. | twijfel |

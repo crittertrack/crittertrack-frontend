@@ -17,7 +17,7 @@ const parseJsonArrayField = (data) => {
     return Array.isArray(data) ? data : [];
 };
 
-export const RecordsTabContent = ({ animal }) => {
+export const RecordsTabContent = ({ animal, onOpenShow }) => {
     const { t } = useTranslation();
 
     const hasLicensing = animal.licenseNumber || animal.licenseJurisdiction;
@@ -217,8 +217,10 @@ export const RecordsTabContent = ({ animal }) => {
                                     <div key={idx} className="p-3 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded border border-amber-200 dark:border-amber-700/60">
                                         <div className="flex items-start justify-between">
                                             <div className="flex-1">
-                                                <p className="font-semibold text-amber-900">{show.showName}</p>
-                                                <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{formatDate(show.date)}</p>
+                                                {show.showId && onOpenShow
+                                                    ? <button type="button" onClick={() => onOpenShow(show.showId)} className="text-left font-semibold text-amber-900 dark:text-amber-200 underline">{show.showName}</button>
+                                                    : <p className="font-semibold text-amber-900 dark:text-amber-200">{show.showName}</p>}
+                                                <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{[formatDate(show.date), show.showClass].filter(Boolean).join(' · ')}</p>
                                                 {show.titleEarned && <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">{show.titleEarned}</p>}
                                                 {show.score && <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.records.score')}: {show.score}</p>}
                                                 {show.judgeName && <p className="text-xs text-gray-700 dark:text-dark-text-secondary">{t('animalDetail.records.judge')}: {show.judgeName}</p>}

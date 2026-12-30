@@ -109,6 +109,7 @@ const AnimalModalV2 = ({
     animal,
     onClose,
     onEdit,
+    onOpenShow,
     onArchive,
     onAddSibling,
     onTransfer,
@@ -2651,7 +2652,7 @@ useEffect(() => {
                                     authToken={authToken}
                                 />
                             ) : (
-                                <RecordsTabContent animal={animal} API_BASE_URL={API_BASE_URL} />
+                                <RecordsTabContent animal={animal} API_BASE_URL={API_BASE_URL} onOpenShow={onOpenShow} />
                             )}
                         </div>
                     )}

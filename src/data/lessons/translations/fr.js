@@ -1567,4 +1567,24 @@ export default {
     "Enregistrer le revenu d’une vente dans le suivi du budget",
   "Send a full ownership transfer":
     "Transférer entièrement un animal",
+  "Shows":
+    "Expositions",
+  "Plan a show, keep track of your entries, and record the results.":
+    "Préparer une exposition, suivre vos inscriptions et enregistrer les résultats.",
+  "Plan a show":
+    "Préparer une exposition",
+  "Open Tools > Shows and choose \"New show\". Fill in the name and the date; the last day to enter, location, website, and notes are optional. The show and the last day to enter also appear in your Calendar.":
+    "Ouvrez Outils > Expositions et choisissez « Nouvelle exposition ». Indiquez le nom et la date ; le dernier jour pour s’inscrire, le lieu, le site web et les notes sont facultatifs. L’exposition et la fin des inscriptions apparaissent aussi dans votre calendrier.",
+  "Choose your animals":
+    "Choisir vos animaux",
+  "Add the animals you want to take and fill in their class. Tick \"Entered\" once an animal has been entered. You get a reminder 7 days and 1 day before entries close, unless all animals have been entered, and 1 day before the show.":
+    "Ajoutez les animaux que vous voulez emmener et indiquez leur classe. Cochez « Inscrit » une fois l’animal inscrit. Vous recevez un rappel 7 jours et 1 jour avant la fin des inscriptions, sauf si tous les animaux sont inscrits, puis un autre la veille de l’exposition.",
+  "Use the checklist":
+    "Utiliser la liste de contrôle",
+  "Change the list to suit you and tick off what is done. Your next show starts with the same list, with nothing ticked.":
+    "Adaptez la liste à vos besoins et cochez ce qui est fait. Votre prochaine exposition reprendra la même liste, sans rien de coché.",
+  "Record the results":
+    "Enregistrer les résultats",
+  "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.":
+    "À partir du jour de l’exposition, vous pouvez saisir pour chaque animal le titre ou le classement, la note, le juge et les commentaires. Ils sont aussi ajoutés à l’onglet Dossiers de l’animal et y restent si vous supprimez ensuite l’exposition. Si l’animal est public, ses résultats peuvent aussi être visibles sur sa page publique.",
 };

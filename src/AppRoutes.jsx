@@ -19,6 +19,8 @@ const LittersOverviewPage = lazy(() => import('./components/Litter/OverviewPage'
 const LitterDetailsPage = lazy(() => import('./components/Litter/DetailsPage'));
 const LitterEditorPage = lazy(() => import('./components/Litter/EditorPage'));
 const CalendarPage = lazy(() => import('./components/CalendarPage'));
+const ShowsPage = lazy(() => import('./components/Shows/ShowsPage'));
+const ShowEditorPage = lazy(() => import('./components/Shows/ShowEditorPage'));
 const BudgetingTab = lazy(() => import('./components/BudgetingTab'));
 const GeneticsCalculator = lazy(() => import('./components/GeneticsCalculator'));
 const SpeciesSelector = lazy(() => import('./components/Modals/SpeciesModals').then(m => ({ default: m.SpeciesSelector })));
@@ -644,6 +646,10 @@ export function AppRoutes({
       } />
 
       {/* COI Calculator */}
+      <Route path="/shows" element={<ShowsPage />} />
+      <Route path="/shows/new" element={<ShowEditorPage showModalMessage={showModalMessage} onViewAnimal={handleViewAnimal} />} />
+      <Route path="/shows/:id" element={<ShowEditorPage showModalMessage={showModalMessage} onViewAnimal={handleViewAnimal} />} />
+
       <Route path="/coi" element={
         <COICalculatorPage
           API_BASE_URL={API_BASE_URL}

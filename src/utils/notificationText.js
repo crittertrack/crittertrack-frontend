@@ -78,6 +78,11 @@ const PATTERNS = {
         [/^(?<animal>.+) was removed as the (?<role>sire|dam) of litter (?<litter>\S+) by its owner\.$/,
             ({ role, ...v }) => t('litterUnassigned', { ...v, role: known('roles', role) })],
     ],
+    show_reminder: [
+        [/^Entries for "(?<show>.+)" close tomorrow\.$/, (v) => t('showDeadlineTomorrow', v)],
+        [/^Entries for "(?<show>.+)" close in 7 days\.$/, (v) => t('showDeadlineWeek', v)],
+        [/^"(?<show>.+)" is tomorrow\.$/, (v) => t('showTomorrow', v)],
+    ],
     mating_reminder: [
         [/^Your planned mating (?:(?<litter>\S+) )?between (?<sire>.+) and (?<dam>.+) is scheduled for today\. Don't forget to record the outcome!$/,
             ({ litter, ...v }) => t('matingToday', { ...v, litter: litter ? ` ${litter}` : '' })],

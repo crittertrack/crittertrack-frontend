@@ -1567,4 +1567,24 @@ export default {
     "Inkomsten uit verkoop vastleggen in het budgetoverzicht",
   "Send a full ownership transfer":
     "Een dier volledig overdragen",
+  "Shows":
+    "Shows",
+  "Plan a show, keep track of your entries, and record the results.":
+    "Een show plannen, je inschrijvingen bijhouden en de resultaten vastleggen.",
+  "Plan a show":
+    "Een show plannen",
+  "Open Tools > Shows and choose \"New show\". Fill in the name and the date; the last day to enter, location, website, and notes are optional. The show and the last day to enter also appear in your Calendar.":
+    "Ga naar Hulpmiddelen > Shows en kies \"Nieuwe show\". Vul de naam en de datum in; de laatste dag om in te schrijven, de locatie, de website en notities zijn niet verplicht. De show en de laatste inschrijfdag staan ook in je kalender.",
+  "Choose your animals":
+    "Je dieren kiezen",
+  "Add the animals you want to take and fill in their class. Tick \"Entered\" once an animal has been entered. You get a reminder 7 days and 1 day before entries close, unless all animals have been entered, and 1 day before the show.":
+    "Voeg de dieren toe die je wilt meenemen en vul hun klasse in. Vink \"Ingeschreven\" aan zodra een dier is ingeschreven. Je krijgt 7 dagen en 1 dag voordat de inschrijving sluit een herinnering, behalve als alle dieren al zijn ingeschreven, en nog een op de dag vóór de show.",
+  "Use the checklist":
+    "De afvinklijst gebruiken",
+  "Change the list to suit you and tick off what is done. Your next show starts with the same list, with nothing ticked.":
+    "Pas de lijst aan zoals jij wilt en vink af wat klaar is. Je volgende show begint met dezelfde lijst, waarbij nog niets is afgevinkt.",
+  "Record the results":
+    "De resultaten vastleggen",
+  "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.":
+    "Vanaf de dag van de show kun je per dier de titel of plaats, de score, de keurmeester en opmerkingen invullen. Die komen ook op het tabblad Registraties van het dier te staan en blijven daar als je de show later verwijdert. Is het dier openbaar, dan kunnen de resultaten ook op de openbare pagina te zien zijn.",
 };

@@ -807,6 +807,34 @@ export const SERVER_MESSAGES = {
         'Pushberichten zijn niet ingesteld op de server.',
         'Les notifications push ne sont pas configurées sur le serveur.',
     ],
+    "Enter a name and a date for the show": [
+        "Vul een naam en een datum voor de show in.",
+        "Indiquez un nom et une date pour l’exposition.",
+    ],
+    "The end date cannot be before the start date": [
+        "De laatste dag kan niet vóór de eerste dag liggen.",
+        "Le dernier jour ne peut pas être antérieur au premier.",
+    ],
+    "A show can last 31 days at most": [
+        "Een show kan maximaal 31 dagen duren.",
+        "Une exposition peut durer 31 jours au maximum.",
+    ],
+    "The entry deadline cannot be after the show": [
+        "De laatste inschrijfdag kan niet na het begin van de show liggen.",
+        "La fin des inscriptions ne peut pas être postérieure au début de l’exposition.",
+    ],
+    "Show not found": [
+        "Deze show bestaat niet (meer).",
+        "Cette exposition n’existe pas ou plus.",
+    ],
+    "Something went wrong while saving or loading the show": [
+        "Er ging iets mis bij het opslaan of laden van de show.",
+        "Une erreur est survenue lors de l’enregistrement ou du chargement de l’exposition.",
+    ],
+    "Show deleted": [
+        "De show is verwijderd.",
+        "L’exposition a été supprimée.",
+    ],
     'Network Error': [
         'Geen verbinding met de server. Controleer je internetverbinding.',
         'Impossible de joindre le serveur. Vérifiez votre connexion Internet.',

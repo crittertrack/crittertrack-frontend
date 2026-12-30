@@ -1,10 +1,11 @@
 import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
 import {
     AlertCircle, AlertTriangle, Baby, Bell, Check, CheckCircle, ChevronDown, ChevronUp,
-    Loader2, PawPrint, Shield, Sparkles, Trash2, X, XCircle
+    Loader2, PawPrint, Shield, Sparkles, Trash2, Trophy, X, XCircle
 } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
 import { notificationText, notificationStatusLabel } from '../../utils/notificationText';
@@ -12,6 +13,7 @@ import InfoButton from '../shared/InfoButton';
 
 const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage, onNotificationChange, onViewAnimal }) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(null);
@@ -264,7 +266,7 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                         />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100 text-indigo-500">
-                                                            {notification.type === 'litter_assignment' ? <Baby size={28} className="text-green-500" /> : notification.type === 'mating_reminder' ? <PawPrint size={28} className="text-indigo-500" /> : <AlertCircle size={28} />}
+                                                            {notification.type === 'litter_assignment' ? <Baby size={28} className="text-green-500" /> : notification.type === 'mating_reminder' ? <PawPrint size={28} className="text-indigo-500" /> : notification.type === 'show_reminder' ? <Trophy size={28} className="text-amber-500" /> : <AlertCircle size={28} />}
                                                         </div>
                                                     )}
                                                 </div>
@@ -362,6 +364,15 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                     >
                                                         <CheckCircle size={14} />
                                                         <span>{t('messaging.acknowledge')}</span>
+                                                    </button>
+                                                )}
+                                                {notification.type === 'show_reminder' && notification.metadata?.showId && (
+                                                    <button
+                                                        onClick={() => { onClose(); navigate(`/shows/${notification.metadata.showId}`); }}
+                                                        className="flex items-center space-x-1 bg-primary hover:bg-primary/90 text-black px-3 py-1 rounded text-sm"
+                                                    >
+                                                        <Trophy size={14} />
+                                                        <span>{t('shows.open')}</span>
                                                     </button>
                                                 )}
                                                 {/* Delete button for other notifications */}

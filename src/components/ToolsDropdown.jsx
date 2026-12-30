@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Calculator, Dna, Target, TreeDeciduous, ScanSearch } from 'lucide-react';
+import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const toolLinks = [
@@ -29,6 +29,12 @@ const toolLinks = [
     labelKey: 'nav.lineageFinder',
     icon: <ScanSearch size={16} className="mr-2" />,
   },
+  {
+    href: '/shows',
+    labelKey: 'nav.shows',
+    icon: <Trophy size={16} className="mr-2" />,
+    divider: true,
+  },
 ];
 
 const ToolsDropdown = ({ onLinkClick }) => {
@@ -44,7 +50,7 @@ const ToolsDropdown = ({ onLinkClick }) => {
           className={({ isActive }) =>
             `flex items-center px-4 py-2 text-sm text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover ${
               isActive ? 'bg-gray-100 dark:bg-dark-surface font-semibold' : ''
-            }`
+            } ${link.divider ? 'mt-1 pt-3 border-t border-gray-200 dark:border-dark-border' : ''}`
           }
         >
           {link.icon}

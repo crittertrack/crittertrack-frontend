@@ -135,6 +135,33 @@ export const MORE_PAGES_LESSONS = [
     ],
   },
   {
+    id: 'show-planner',
+    title: "Shows",
+    description: "Plan a show, keep track of your entries, and record the results.",
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Plan a show",
+        content: "Open Tools > Shows and choose \"New show\". Fill in the name and the date; the last day to enter, location, website, and notes are optional. The show and the last day to enter also appear in your Calendar.",
+      },
+      {
+        stepNumber: 2,
+        title: "Choose your animals",
+        content: "Add the animals you want to take and fill in their class. Tick \"Entered\" once an animal has been entered. You get a reminder 7 days and 1 day before entries close, unless all animals have been entered, and 1 day before the show.",
+      },
+      {
+        stepNumber: 3,
+        title: "Use the checklist",
+        content: "Change the list to suit you and tick off what is done. Your next show starts with the same list, with nothing ticked.",
+      },
+      {
+        stepNumber: 4,
+        title: "Record the results",
+        content: "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.",
+      },
+    ],
+  },
+  {
     id: 'calendar-overview',
     title: 'Calendar',
     description: 'One combined schedule for every upcoming reproductive and care event.',

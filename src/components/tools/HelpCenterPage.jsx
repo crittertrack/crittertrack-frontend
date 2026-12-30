@@ -126,6 +126,7 @@ const COMMUNITY_LESSON_IDS = new Set([
 ]);
 const PLANNING_LESSON_IDS = new Set([
   'calendar-overview',
+  'show-planner',
   'budget-tracker',
   'supplies-inventory',
   'report-an-issue',

@@ -421,7 +421,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     };
 
     // Data Portability Export
-    const [exportSections, setExportSections] = useState({ animals: true, litters: true, enclosures: true, supplies: true, budget: true });
+    const [exportSections, setExportSections] = useState({ animals: true, litters: true, enclosures: true, supplies: true, budget: true, shows: true });
     const [exportFormat, setExportFormat] = useState('json');
     const [exportIncludeArchived, setExportIncludeArchived] = useState(false);
     const [exportIncludeSold, setExportIncludeSold] = useState(false);
@@ -1624,11 +1624,11 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                     <p className="text-xs text-gray-500 dark:text-dark-text-muted mb-3">{t('profile.edit.selectWhichSectionsToInclude')}</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-2 mb-4">
-                        {['animals','litters','enclosures','supplies','budget'].map(s => (
+                        {['animals','litters','enclosures','supplies','budget','shows'].map(s => (
                             <label key={s} className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-dark-text-secondary cursor-pointer">
                                 <input type="checkbox" checked={exportSections[s]} onChange={() => setExportSections(prev => ({ ...prev, [s]: !prev[s] }))}
                                     className="rounded" />
-                                <span className="capitalize">{s}</span>
+                                <span>{t(`nav.${s}`)}</span>
                             </label>
                         ))}
                     </div>

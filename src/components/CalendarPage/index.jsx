@@ -1,11 +1,12 @@
 import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '../../utils/apiClient';
 import {
     Calendar, ChevronLeft, ChevronRight, Search, X,
     CalendarPlus, Hourglass, BellRing, Cake, Rainbow,
     PartyPopper, UtensilsCrossed, Wrench, HandCoins, Package, Bell,
-    Scissors, Dumbbell, HeartPulse, Filter, ChevronDown,
+    Scissors, Dumbbell, HeartPulse, Filter, ChevronDown, Trophy,
 } from 'lucide-react';
 import { parseLocalDate } from '../../utils/dateFormatter';
 import { GROOMING_SCHEDULE_DEFS, TRAINING_SCHEDULE_DEFS, getScheduleLabel } from '../../utils/scheduleFieldDefs';
@@ -16,6 +17,7 @@ import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const CalendarPage = ({ authToken, API_BASE_URL }) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [calendarMonth, setCalendarMonth] = useState(() => { const d = new Date(); d.setDate(1); return d; });
     const [calendarTooltip, setCalendarTooltip] = useState(null);
     const [calendarQuery, setCalendarQuery] = useState('');
@@ -26,7 +28,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     const DEFAULT_EVENT_FILTERS = {
         planned: true, mated: true, due: true, born: true, weaned: true, birthday: true,
         feeding: true, grooming: true, training: true, health: true, maintenance: true,
-        caretask: true, supply: true, milestone: true,
+        caretask: true, supply: true, milestone: true, show: true,
     };
     const [calendarEventFilters, setCalendarEventFilters] = useState(() => {
         try {
@@ -62,6 +64,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
     const [animals, setAnimals] = useState([]);
     const [supplies, setSupplies] = useState([]);
     const [enclosures, setEnclosures] = useState([]);
+    const [shows, setShows] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -74,11 +77,14 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
             apiClient.get(`/animals`),
             apiClient.get(`/supplies`),
             apiClient.get(`/enclosures`),
-        ]).then(([l, a, s, e]) => {
+            // The rest of the calendar must keep working without the shows.
+            apiClient.get(`/shows`).catch(() => ({ data: [] })),
+        ]).then(([l, a, s, e, sh]) => {
             setLitters(Array.isArray(l.data) ? l.data : []);
             setAnimals((Array.isArray(a.data) ? a.data : []).filter(x => !x.isViewOnly && !x.archived));
             setSupplies(Array.isArray(s.data) ? s.data : []);
             setEnclosures(Array.isArray(e.data) ? e.data : []);
+            setShows(Array.isArray(sh.data) ? sh.data : []);
         }).catch(() => {}).finally(() => setLoading(false));
     }, [authToken, API_BASE_URL]);
 
@@ -111,6 +117,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         caretask:    { bg: 'bg-cyan-100 dark:bg-cyan-900/30 hover:bg-cyan-200 dark:hover:bg-cyan-900/50 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700/60', dot: 'bg-cyan-400', label: t('calendar.types.caretask'), Icon: HandCoins },
         supply:      { bg: 'bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-700/60', dot: 'bg-red-400', label: t('calendar.types.supply'), Icon: Package },
         milestone:   { bg: 'bg-lime-100 dark:bg-lime-900/30 hover:bg-lime-200 dark:hover:bg-lime-900/50 text-lime-800 dark:text-lime-300 border border-lime-300 dark:border-lime-700/60', dot: 'bg-lime-400', label: t('calendar.types.milestone'), Icon: Bell },
+        show:        { bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/30 hover:bg-fuchsia-200 dark:hover:bg-fuchsia-900/50 text-fuchsia-800 dark:text-fuchsia-300 border border-fuchsia-300 dark:border-fuchsia-700/60', dot: 'bg-fuchsia-400', label: t('calendar.types.show'), Icon: Trophy },
     };
 
     const fmtD = (v) => {
@@ -393,6 +400,16 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         });
     });
 
+    // Shows: every day of the show, plus the day entries close
+    shows.filter(s => !q || [s.name, s.location].filter(Boolean).join(' ').toLowerCase().includes(q)).forEach(s => {
+        const event = { _calLabel: s.name, _calDetail: s.location || '', _showId: s._id };
+        const last = parseLocalDate(s.endDate || s.startDate);
+        for (const day = parseLocalDate(s.startDate); day <= last; day.setDate(day.getDate() + 1)) {
+            addAnimalEvent(new Date(day), 'show', { ...event, _id: s._id });
+        }
+        addAnimalEvent(s.entryDeadline, 'show', { ...event, _id: `${s._id}-deadline`, _isDeadline: true });
+    });
+
     // Animal milestones
     if (calendarEventFilters.milestone) {
         filteredAnimals.forEach(a => {
@@ -464,7 +481,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
         .sort((a, b) => {
             if (a.dateKey < b.dateKey) return -1;
             if (a.dateKey > b.dateKey) return 1;
-            const order = { planned: 0, mated: 1, due: 2, born: 3, weaned: 4, birthday: 5, feeding: 6, grooming: 7, training: 8, health: 9, maintenance: 10, caretask: 11, supply: 12, milestone: 13 };
+            const order = { planned: 0, mated: 1, due: 2, born: 3, weaned: 4, birthday: 5, feeding: 6, grooming: 7, training: 8, health: 9, maintenance: 10, caretask: 11, supply: 12, milestone: 13, show: 14 };
             return (order[a.type] ?? 99) - (order[b.type] ?? 99);
         });
 
@@ -513,6 +530,9 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                     ? `${a._calAmount}${a._calUnit ? ` ${a._calUnit}` : ''}`
                     : '';
                 return { prefix: t('calendar.pill.order'), bold: a._calLabel || t('calendar.supply'), rest: amount };
+            }
+            if (ev.type === 'show') {
+                return { prefix: a._isDeadline ? t('calendar.pill.entriesClose') : t('calendar.pill.show'), bold: a._calLabel, rest: a._isDeadline ? '' : a._calDetail };
             }
             if (ev.type === 'milestone') {
                 return { prefix: t('calendar.pill.milestone'), bold: a._calLabel || t('calendar.types.milestone'), rest: a._calDetail || '' };
@@ -683,7 +703,7 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                                             key={i}
                                                             onClick={() => setCalendarTooltip(prev => (prev?.key === `${dateKey}-${i}`) ? null : { key: `${dateKey}-${i}`, litter: ev.litter, animal: ev.animal, type: ev.type })}
                                                             className={`w-full text-left px-1 py-0.5 sm:px-1.5 sm:py-1 rounded text-[9px] sm:text-[11px] leading-tight font-medium overflow-hidden transition-colors ${st.bg}`}
-                                                            title={ev.animal ? `${st.label}: ${getAnimalDisplayName(ev.animal)}` : `${st.label}: ${getLitterName(ev.litter)} (${getSireDam(ev.litter)})`}
+                                                            title={ev.animal ? `${st.label}: ${ev.type === 'show' ? ev.animal._calLabel : getAnimalDisplayName(ev.animal)}` : `${st.label}: ${getLitterName(ev.litter)} (${getSireDam(ev.litter)})`}
                                                         >
                                                             <span className="flex items-start gap-1 min-w-0 w-full">
                                                                 {getEventIcon(ev.type, 11, 'mt-[1px] flex-shrink-0')}
@@ -756,6 +776,11 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                                     {calendarTooltip.type === 'supply' && (<>
                                         <TooltipRow label={t('calendar.detail.supply')} value={a._calLabel} />
                                         <TooltipRow label={t('calendar.detail.category')} value={a._calDetail} />
+                                    </>)}
+                                    {calendarTooltip.type === 'show' && (<>
+                                        {a._isDeadline && <p className="text-sm text-gray-800 dark:text-dark-text">{t('calendar.detail.lastEntryDay')}</p>}
+                                        <TooltipRow label={t('calendar.detail.location')} value={a._calDetail} />
+                                        <button onClick={() => navigate(`/shows/${a._showId}`)} className="mt-1 px-3 py-1 text-sm bg-primary hover:bg-primary/90 text-black rounded">{t('shows.open')}</button>
                                     </>)}
                                     {calendarTooltip.type === 'milestone' && (<>
                                         <TooltipRow label={t('calendar.detail.animal')} value={a._calDetail} />
