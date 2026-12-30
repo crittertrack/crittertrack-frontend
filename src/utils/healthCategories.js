@@ -1,7 +1,7 @@
 // Fixed reasons next to the free text of a medical condition and a cause of death, so that they can
 // be counted in the breeding line report. The backend has the same keys (utils/healthCategories.js).
 export const HEALTH_CATEGORIES = ['tumor', 'respiratory', 'skin', 'teeth', 'digestive', 'heart', 'urinary', 'neurological', 'birth', 'injury', 'oldAge', 'unknown', 'other'];
-export const CULL_CATEGORIES = ['character', 'appearance', 'surplus', 'otherReason'];
+export const CULL_CATEGORIES = ['character', 'appearance', 'surplus', 'surplusMales', 'otherReason'];
 
 /** The choices for a condition, or for the death of an animal with this status. */
 export const categoriesFor = (kind, status) => {
