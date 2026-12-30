@@ -539,6 +539,7 @@ failedToUpdateAnimal: 'Impossible de mettre à jour l’animal.',
         targetOutcome: 'Résultat souhaité',
         familyTree: 'Arbre généalogique',
         lineageFinder: 'Recherche de lignée',
+        lineReport: 'Bilan de lignée',
         shows: 'Expositions',
         account: 'Compte',
         profile: 'Profil',
@@ -3790,6 +3791,79 @@ timeline: {
             food: 'Emporter de la nourriture et de l’eau',
             papers: 'Imprimer les documents',
             firstAid: 'Emporter une trousse de secours'
+        }
+    },
+    lineReport: {
+        info: 'Voyez à quel point les animaux d’une de vos lignées sont apparentés, si la consanguinité augmente et quels animaux sont les moins apparentés. Tout est calculé à partir des pedigrees enregistrés.',
+        intro: 'À quel point les animaux de votre lignée sont-ils apparentés, et la situation s’améliore-t-elle ?',
+        line: 'Lignée',
+        species: 'Espèce',
+        animal: 'Animal',
+        failed: 'Impossible de charger le bilan.',
+        tryAgain: 'Réessayer',
+        allAnimals: 'Tous les animaux',
+        noLines: 'Vous n’avez pas encore de lignée : ce bilan porte donc sur tous vos animaux.',
+        toSettings: 'Créer une lignée',
+        empty: 'Cette lignée ne contient encore aucun animal. Vous pouvez attribuer une lignée en modifiant un animal.',
+        empty_all: 'Vous n’avez pas encore ajouté d’animaux.',
+        noneLeft: 'Cette lignée ne compte plus aucun animal vivant qui vous appartienne.',
+        noneLeft_all: 'Vous n’avez actuellement aucun animal vivant.',
+        trend: {
+            rising: 'La consanguinité augmente.',
+            falling: 'La consanguinité diminue.',
+            stable: 'La consanguinité est stable.',
+            numbers: 'Les animaux ont actuellement un COI moyen de {{now}}. Une portée de deux animaux de cette lignée aurait en moyenne {{next}}.',
+            numbers_all: 'Les animaux ont actuellement un COI moyen de {{now}}. Une portée de deux de vos animaux aurait en moyenne {{next}}.'
+        },
+        noPairs: 'Impossible de prévoir une prochaine portée : cette lignée n’a pas à la fois un mâle et une femelle reproducteurs.',
+        noPairs_all: 'Impossible de prévoir une prochaine portée : vous n’avez pas à la fois un mâle et une femelle reproducteurs.',
+        leansOn: '{{share}} de cette lignée vient de {{name}}.',
+        leansOn_all: '{{share}} de l’ascendance de vos animaux vient de {{name}}.',
+        known: 'En moyenne, {{number}} générations d’ancêtres sont connues pour ces animaux. Les ancêtres manquants comptent comme non apparentés : la consanguinité réelle peut donc être plus élevée.',
+        tiles: {
+            animals: 'Animaux vivants',
+            coi: 'COI moyen actuel',
+            next: 'COI moyen d’une prochaine portée',
+            kinship: 'Parenté moyenne dans la lignée',
+            kinship_all: 'Parenté moyenne entre vos animaux'
+        },
+        generations: {
+            title: 'Consanguinité par génération',
+            hint: 'La génération 1 correspond aux premiers animaux de la lignée. Les animaux décédés ou partis sont inclus.',
+            hint_all: 'La génération 1 correspond aux animaux sans parents dans vos propres registres. Les animaux décédés ou partis sont inclus.',
+            generation: 'Génération',
+            animals: 'Animaux',
+            average: 'COI moyen',
+            highest: 'COI le plus élevé'
+        },
+        founders: {
+            title: 'Fondateurs',
+            hint: 'Les plus anciens ancêtres connus, et la part des animaux vivants qui vient de chacun d’eux.',
+            share: 'Part',
+            in: 'Présent chez',
+            count: '{{count}} animaux sur {{total}}',
+            more: 'Les {{shown}} principaux fondateurs sur {{total}} sont affichés.',
+            unknown: '{{share}} vient de parents inconnus.'
+        },
+        rare: {
+            title: 'Fondateurs que vous risquez de perdre',
+            hint: 'Ces fondateurs ne survivent que chez un ou deux animaux. Si ceux-ci ne se reproduisent pas, leur part disparaît de la lignée.',
+            hint_all: 'Ces fondateurs ne survivent que chez un ou deux animaux. Si ceux-ci ne se reproduisent pas, leur part disparaît.',
+            onlyIn: 'ne survit que chez',
+            lost: 'Déjà disparus de la lignée : {{names}}.',
+            lost_all: 'Absents de vos animaux vivants : {{names}}.'
+        },
+        candidates: {
+            title: 'Animaux les moins apparentés',
+            hint: 'Plus la parenté est faible, moins l’animal est apparenté au reste de la lignée. Vérifiez toujours le COI d’un couple avant de faire reproduire.',
+            hint_all: 'Plus la parenté est faible, moins l’animal est apparenté à vos autres animaux. Vérifiez toujours le COI d’un couple avant de faire reproduire.',
+            none: 'Cette lignée ne compte aucun animal reproducteur.',
+            none_all: 'Vous n’avez aucun animal reproducteur.',
+            kinship: 'Parenté avec la lignée',
+            kinship_all: 'Parenté avec vos animaux',
+            coi: 'COI propre',
+            noParents: 'Parents inconnus : la parenté peut être plus élevée',
+            oneParent: 'Un parent inconnu : la parenté peut être plus élevée'
         }
     },
     calendar: {

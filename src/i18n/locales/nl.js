@@ -541,6 +541,7 @@ failedToUpdateAnimal: 'Het dier kon niet worden bijgewerkt.',
         targetOutcome: 'Gewenst resultaat',
         familyTree: 'Stamboom',
         lineageFinder: 'Verwantschapszoeker',
+        lineReport: 'Foklijnrapport',
         shows: 'Shows',
         account: 'Account',
         profile: 'Profiel',
@@ -3792,6 +3793,79 @@ timeline: {
             food: 'Voer en water inpakken',
             papers: 'Papieren printen',
             firstAid: 'EHBO-set inpakken'
+        }
+    },
+    lineReport: {
+        info: 'Bekijk hoe verwant de dieren in een van je foklijnen zijn, of de inteelt oploopt en welke dieren het minst verwant zijn. Alles wordt berekend uit de vastgelegde stambomen.',
+        intro: 'Hoe verwant zijn de dieren in je foklijn, en gaat het de goede of de verkeerde kant op?',
+        line: 'Foklijn',
+        species: 'Diersoort',
+        animal: 'Dier',
+        failed: 'Het rapport kon niet worden geladen.',
+        tryAgain: 'Opnieuw proberen',
+        allAnimals: 'Alle dieren',
+        noLines: 'Je hebt nog geen foklijnen, dus dit rapport gaat over al je dieren.',
+        toSettings: 'Een foklijn aanmaken',
+        empty: 'Er zitten nog geen dieren in deze foklijn. Je wijst een foklijn toe als je een dier bewerkt.',
+        empty_all: 'Je hebt nog geen dieren toegevoegd.',
+        noneLeft: 'Er zijn geen levende dieren van jezelf meer in deze foklijn.',
+        noneLeft_all: 'Je hebt op dit moment geen levende dieren.',
+        trend: {
+            rising: 'De inteelt loopt op.',
+            falling: 'De inteelt daalt.',
+            stable: 'De inteelt blijft gelijk.',
+            numbers: 'De dieren hebben nu gemiddeld {{now}} COI. Een nest van twee dieren uit deze lijn komt gemiddeld op {{next}}.',
+            numbers_all: 'De dieren hebben nu gemiddeld {{now}} COI. Een nest van twee van je dieren komt gemiddeld op {{next}}.'
+        },
+        noPairs: 'Een volgend nest is niet te voorspellen: deze lijn heeft geen mannetje én vrouwtje waarmee je kunt fokken.',
+        noPairs_all: 'Een volgend nest is niet te voorspellen: je hebt geen mannetje én vrouwtje waarmee je kunt fokken.',
+        leansOn: '{{share}} van deze lijn komt van {{name}}.',
+        leansOn_all: '{{share}} van de afstamming van je dieren komt van {{name}}.',
+        known: 'Van deze dieren zijn gemiddeld {{number}} generaties voorouders bekend. Ontbrekende voorouders tellen als niet verwant, dus de echte inteelt kan hoger zijn.',
+        tiles: {
+            animals: 'Levende dieren',
+            coi: 'Gemiddelde COI nu',
+            next: 'Gemiddelde COI volgend nest',
+            kinship: 'Gemiddelde verwantschap in de lijn',
+            kinship_all: 'Gemiddelde verwantschap tussen je dieren'
+        },
+        generations: {
+            title: 'Inteelt per generatie',
+            hint: 'Generatie 1 zijn de eerste dieren in de lijn. Dieren die zijn overleden of vertrokken, tellen mee.',
+            hint_all: 'Generatie 1 zijn de dieren zonder ouders in je eigen administratie. Dieren die zijn overleden of vertrokken, tellen mee.',
+            generation: 'Generatie',
+            animals: 'Dieren',
+            average: 'Gemiddelde COI',
+            highest: 'Hoogste COI'
+        },
+        founders: {
+            title: 'Stamdieren',
+            hint: 'De oudste bekende voorouders, en hoeveel van de levende dieren van elk van hen komt.',
+            share: 'Aandeel',
+            in: 'Zit in',
+            count: '{{count}} van {{total}} dieren',
+            more: 'De {{shown}} grootste van {{total}} stamdieren worden getoond.',
+            unknown: '{{share}} komt van ouders die niet bekend zijn.'
+        },
+        rare: {
+            title: 'Stamdieren die je kunt verliezen',
+            hint: 'Deze stamdieren leven nog maar in één of twee dieren voort. Fok je daar niet mee, dan verdwijnt hun aandeel uit de lijn.',
+            hint_all: 'Deze stamdieren leven nog maar in één of twee dieren voort. Fok je daar niet mee, dan verdwijnt hun aandeel.',
+            onlyIn: 'leeft alleen nog voort in',
+            lost: 'Al verdwenen uit de lijn: {{names}}.',
+            lost_all: 'Komt niet meer voor bij je levende dieren: {{names}}.'
+        },
+        candidates: {
+            title: 'Minst verwante dieren',
+            hint: 'Hoe lager de verwantschap, hoe minder het dier verwant is aan de rest van de lijn. Controleer altijd de COI van een koppel voordat je fokt.',
+            hint_all: 'Hoe lager de verwantschap, hoe minder het dier verwant is aan je andere dieren. Controleer altijd de COI van een koppel voordat je fokt.',
+            none: 'Er zijn in deze lijn geen dieren waarmee je kunt fokken.',
+            none_all: 'Je hebt geen dieren waarmee je kunt fokken.',
+            kinship: 'Verwantschap met de lijn',
+            kinship_all: 'Verwantschap met je dieren',
+            coi: 'Eigen COI',
+            noParents: 'Ouders onbekend, dus mogelijk meer verwant dan hier staat',
+            oneParent: 'Eén ouder onbekend, dus mogelijk meer verwant dan hier staat'
         }
     },
     calendar: {

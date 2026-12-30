@@ -1587,4 +1587,24 @@ export default {
     "Enregistrer les résultats",
   "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.":
     "À partir du jour de l’exposition, vous pouvez saisir pour chaque animal le titre ou le classement, la note, le juge et les commentaires. Ils sont aussi ajoutés à l’onglet Dossiers de l’animal et y restent si vous supprimez ensuite l’exposition. Si l’animal est public, ses résultats peuvent aussi être visibles sur sa page publique.",
+  "Breeding Line Report":
+    "Bilan de lignée",
+  "How related the animals in a breeding line are, and how that is developing.":
+    "À quel point les animaux d’une lignée sont apparentés, et comment cela évolue.",
+  "Choose a breeding line":
+    "Choisir une lignée",
+  "Open Tools > Breeding Line Report and choose one of your lines. You create lines in your settings and assign them to an animal when you edit it. Choose \"All animals\" for a report on every animal you have. If there are several species, you can choose the species as well.":
+    "Ouvrez Outils > Bilan de lignée et choisissez une de vos lignées. Vous créez les lignées dans vos paramètres et les attribuez en modifiant un animal. Choisissez « Tous les animaux » pour un bilan de tous vos animaux. S’il y a plusieurs espèces, vous pouvez aussi choisir l’espèce.",
+  "Is inbreeding rising?":
+    "La consanguinité augmente-t-elle ?",
+  "The report compares the average COI of your living animals with that of a next litter, averaged over every possible pair in the line. If the next litter is higher, inbreeding is rising. The table shows how the COI developed per generation.":
+    "Le bilan compare le COI moyen de vos animaux vivants à celui d’une prochaine portée, en moyenne sur tous les couples possibles de la lignée. S’il est plus élevé, la consanguinité augmente. Le tableau montre l’évolution du COI par génération.",
+  "Founders":
+    "Fondateurs",
+  "Founders are the oldest known ancestors. A large share means the line leans heavily on one animal. Founders that live on in only one or two animals are listed separately, so that you can keep them in the line in time.":
+    "Les fondateurs sont les plus anciens ancêtres connus. Une part importante signifie que la lignée repose fortement sur un seul animal. Ceux qui ne survivent que chez un ou deux animaux sont listés à part, pour que vous puissiez les conserver à temps.",
+  "Least related animals":
+    "Animaux les moins apparentés",
+  "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
+    "Ces animaux sont les moins apparentés au reste de la lignée : ce sont eux qui aident le plus à préserver la diversité. Un animal aux parents inconnus semble toujours non apparenté, même si ce n’est pas le cas. Vérifiez un couple avec le calculateur de COI avant de faire reproduire.",
 };

@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, Trophy } from 'lucide-react';
+import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, TrendingUp, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const toolLinks = [
@@ -28,6 +28,11 @@ const toolLinks = [
     href: '/lineage',
     labelKey: 'nav.lineageFinder',
     icon: <ScanSearch size={16} className="mr-2" />,
+  },
+  {
+    href: '/line-report',
+    labelKey: 'nav.lineReport',
+    icon: <TrendingUp size={16} className="mr-2" />,
   },
   {
     href: '/shows',

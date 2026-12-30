@@ -1587,4 +1587,24 @@ export default {
     "De resultaten vastleggen",
   "From the day of the show you can fill in the title or placing, score, judge, and comments for each animal. They are also added to the Records tab of the animal, and they stay there if you delete the show later. If the animal is public, its results can be seen on its public page as well.":
     "Vanaf de dag van de show kun je per dier de titel of plaats, de score, de keurmeester en opmerkingen invullen. Die komen ook op het tabblad Registraties van het dier te staan en blijven daar als je de show later verwijdert. Is het dier openbaar, dan kunnen de resultaten ook op de openbare pagina te zien zijn.",
+  "Breeding Line Report":
+    "Foklijnrapport",
+  "How related the animals in a breeding line are, and how that is developing.":
+    "Hoe verwant de dieren in een foklijn zijn, en hoe dat zich ontwikkelt.",
+  "Choose a breeding line":
+    "Een foklijn kiezen",
+  "Open Tools > Breeding Line Report and choose one of your lines. You create lines in your settings and assign them to an animal when you edit it. Choose \"All animals\" for a report on every animal you have. If there are several species, you can choose the species as well.":
+    "Ga naar Hulpmiddelen > Foklijnrapport en kies een van je foklijnen. Foklijnen maak je aan bij je instellingen en wijs je toe als je een dier bewerkt. Met \"Alle dieren\" krijg je een rapport over al je dieren. Heb je meer diersoorten, dan kun je ook de soort kiezen.",
+  "Is inbreeding rising?":
+    "Loopt de inteelt op?",
+  "The report compares the average COI of your living animals with that of a next litter, averaged over every possible pair in the line. If the next litter is higher, inbreeding is rising. The table shows how the COI developed per generation.":
+    "Het rapport vergelijkt de gemiddelde COI van je levende dieren met die van een volgend nest, gemiddeld over alle mogelijke koppels in de lijn. Is een volgend nest hoger, dan loopt de inteelt op. In de tabel zie je hoe de COI zich per generatie heeft ontwikkeld.",
+  "Founders":
+    "Stamdieren",
+  "Founders are the oldest known ancestors. A large share means the line leans heavily on one animal. Founders that live on in only one or two animals are listed separately, so that you can keep them in the line in time.":
+    "Stamdieren zijn de oudste bekende voorouders. Een groot aandeel betekent dat de lijn sterk op één dier leunt. Stamdieren die nog maar in één of twee dieren voortleven, staan apart, zodat je ze op tijd kunt behouden.",
+  "Least related animals":
+    "Minst verwante dieren",
+  "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.":
+    "Deze dieren zijn het minst verwant aan de rest van de lijn en helpen dus het meest om variatie te houden. Een dier met onbekende ouders lijkt altijd niet verwant, ook als het dat wel is. Controleer een koppel met de COI-calculator voordat je fokt.",
 };

@@ -311,6 +311,33 @@ export const MORE_PAGES_LESSONS = [
     ],
   },
   {
+    id: 'breeding-line-report',
+    title: "Breeding Line Report",
+    description: "How related the animals in a breeding line are, and how that is developing.",
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Choose a breeding line",
+        content: "Open Tools > Breeding Line Report and choose one of your lines. You create lines in your settings and assign them to an animal when you edit it. Choose \"All animals\" for a report on every animal you have. If there are several species, you can choose the species as well.",
+      },
+      {
+        stepNumber: 2,
+        title: "Is inbreeding rising?",
+        content: "The report compares the average COI of your living animals with that of a next litter, averaged over every possible pair in the line. If the next litter is higher, inbreeding is rising. The table shows how the COI developed per generation.",
+      },
+      {
+        stepNumber: 3,
+        title: "Founders",
+        content: "Founders are the oldest known ancestors. A large share means the line leans heavily on one animal. Founders that live on in only one or two animals are listed separately, so that you can keep them in the line in time.",
+      },
+      {
+        stepNumber: 4,
+        title: "Least related animals",
+        content: "These animals are the least related to the rest of the line, so they help most to keep it varied. An animal with unknown parents always seems unrelated, even when it is not. Use the COI Calculator to check a pair before you breed.",
+      },
+    ],
+  },
+  {
     id: 'target-outcome-calculator',
     title: 'Target Outcome Calculator',
     description: 'Finding a pairing from your own animals likely to produce a specific trait.',

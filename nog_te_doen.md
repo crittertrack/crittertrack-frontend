@@ -40,10 +40,8 @@ Klein, middel en groot geven aan hoeveel werk het is.
 | E5 | Middel | E-mailoverzichten instellen en ook gewone verzorgingstaken uitstellen (kan nu alleen bij medicijnen) | ja |
 | E6 | Middel | Kanbanbord voor geplande koppelingen. De gewone kalender toont geplande en verwachte worpen al. | twijfel |
 | E7 | Klein tot middel | In Target Outcome de COI bij elk voorgesteld koppel tonen, met een maximum en sorteren. | ja |
-| E8 | Groot | COI-rapport over meerdere generaties, met verlies van voorouders en aandeel van stamdieren. | bespreken |
 | E9 | Middel | Proefworpen: koppels bewaren en vergelijken zonder echte registratie. | bespreken |
 | E10 | Groot | Gedeeld eigendom van fokdieren, verdeling van kosten en beschikbaarheid. Nu is er alleen een tekstveld. | ja |
-| E11 | Middel | Overzicht van genetische diversiteit per soort en foklijn, op basis van de bestaande AVK. | bespreken |
 | E12 | Middel | Import verbeteren: kolommen zelf koppelen en andere CSV-bestanden inlezen. Voorbeeld en dubbelcontrole bestaan al voor ZooEasy, Kintraks en SimpleBreed. | ja |
 | E13 | Middel | Dubbele dieren: ook op mobiel, per gegeven kiezen wat je houdt, nestgenoten niet meer als dubbel tonen. | ja |
 | E14 | Groot | Offline ook nieuwe gegevens toevoegen, en hulp bij tegenstrijdige wijzigingen. Bekijken, wijzigen en verwijderen kan al. | ja |

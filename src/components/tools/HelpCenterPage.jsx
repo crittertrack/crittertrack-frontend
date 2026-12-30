@@ -94,6 +94,7 @@ const GENETICS_LESSON_IDS = new Set([
   'target-outcome-calculator',
   'family-tree-explorer',
   'average-kinship',
+  'breeding-line-report',
 ]);
 const BREEDING_LESSON_IDS = new Set([
   'animal-tab-breeding',

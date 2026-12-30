@@ -19,6 +19,7 @@ const LittersOverviewPage = lazy(() => import('./components/Litter/OverviewPage'
 const LitterDetailsPage = lazy(() => import('./components/Litter/DetailsPage'));
 const LitterEditorPage = lazy(() => import('./components/Litter/EditorPage'));
 const CalendarPage = lazy(() => import('./components/CalendarPage'));
+const LineReportPage = lazy(() => import('./components/tools/LineReportPage'));
 const ShowsPage = lazy(() => import('./components/Shows/ShowsPage'));
 const ShowEditorPage = lazy(() => import('./components/Shows/ShowEditorPage'));
 const BudgetingTab = lazy(() => import('./components/BudgetingTab'));
@@ -798,6 +799,8 @@ export function AppRoutes({
       <Route path="/lineage" element={
         <LineageFinderPage onViewAnimal={handleViewAnimal} speciesOptions={speciesOptions || []} />
       } />
+
+      <Route path="/line-report" element={<LineReportPage breedingLineDefs={breedingLineDefs} onViewAnimal={handleViewAnimal} />} />
 
       {/* Report Page */}
       <Route path="/report" element={

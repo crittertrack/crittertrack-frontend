@@ -541,6 +541,7 @@ export default {
         targetOutcome: 'Target Outcome',
         familyTree: 'Family Tree',
         lineageFinder: 'Lineage Finder',
+        lineReport: 'Breeding Line Report',
         shows: 'Shows',
         account: 'Account',
         profile: 'Profile',
@@ -3833,6 +3834,79 @@ year_other: 'years',
             food: 'Pack food and water',
             papers: 'Print the papers',
             firstAid: 'Pack a first aid kit'
+        }
+    },
+    lineReport: {
+        info: 'See how related the animals in one of your breeding lines are, whether inbreeding is rising, and which animals are the least related. Everything is calculated from the recorded pedigrees.',
+        intro: 'How related are the animals in your line, and is it getting better or worse?',
+        line: 'Breeding line',
+        species: 'Species',
+        animal: 'Animal',
+        failed: 'The report could not be loaded.',
+        tryAgain: 'Try again',
+        allAnimals: 'All animals',
+        noLines: 'You do not have any breeding lines yet, so this report covers all your animals.',
+        toSettings: 'Create a breeding line',
+        empty: 'There are no animals in this line yet. You can assign a line to an animal when you edit it.',
+        empty_all: 'You have not added any animals yet.',
+        noneLeft: 'There are no living animals of your own left in this line.',
+        noneLeft_all: 'You have no living animals at the moment.',
+        trend: {
+            rising: 'Inbreeding is rising.',
+            falling: 'Inbreeding is falling.',
+            stable: 'Inbreeding is stable.',
+            numbers: 'The animals now have an average COI of {{now}}. A litter from two animals of this line would have {{next}} on average.',
+            numbers_all: 'The animals now have an average COI of {{now}}. A litter from two of your animals would have {{next}} on average.'
+        },
+        noPairs: 'A next litter cannot be predicted: this line does not have both a male and a female that can breed.',
+        noPairs_all: 'A next litter cannot be predicted: you do not have both a male and a female that can breed.',
+        leansOn: '{{share}} of this line comes from {{name}}.',
+        leansOn_all: '{{share}} of your animals’ ancestry comes from {{name}}.',
+        known: 'On average, {{number}} generations of ancestors are known for these animals. Missing ancestors count as unrelated, so the real inbreeding can be higher.',
+        tiles: {
+            animals: 'Living animals',
+            coi: 'Average COI now',
+            next: 'Average COI of a next litter',
+            kinship: 'Average kinship in the line',
+            kinship_all: 'Average kinship between your animals'
+        },
+        generations: {
+            title: 'Inbreeding per generation',
+            hint: 'Generation 1 are the first animals in the line. Animals that died or left are included.',
+            hint_all: 'Generation 1 are the animals without parents in your own records. Animals that died or left are included.',
+            generation: 'Generation',
+            animals: 'Animals',
+            average: 'Average COI',
+            highest: 'Highest COI'
+        },
+        founders: {
+            title: 'Founders',
+            hint: 'The oldest known ancestors, and how much of the living animals comes from each of them.',
+            share: 'Share',
+            in: 'Found in',
+            count: '{{count}} of {{total}} animals',
+            more: 'The {{shown}} largest of {{total}} founders are shown.',
+            unknown: '{{share}} comes from parents that are not known.'
+        },
+        rare: {
+            title: 'Founders you may lose',
+            hint: 'These founders live on in only one or two animals. If those do not breed, their share is gone from the line.',
+            hint_all: 'These founders live on in only one or two animals. If those do not breed, their share is gone from your animals.',
+            onlyIn: 'lives on only in',
+            lost: 'Already gone from the line: {{names}}.',
+            lost_all: 'No longer present in your living animals: {{names}}.'
+        },
+        candidates: {
+            title: 'Least related animals',
+            hint: 'The lower the kinship, the less related the animal is to the rest of the line. Always check the COI of a pair before you breed.',
+            hint_all: 'The lower the kinship, the less related the animal is to your other animals. Always check the COI of a pair before you breed.',
+            none: 'There are no animals that can breed in this line.',
+            none_all: 'You have no animals that can breed.',
+            kinship: 'Kinship with the line',
+            kinship_all: 'Kinship with your animals',
+            coi: 'Own COI',
+            noParents: 'Parents unknown, so it may be more related than shown',
+            oneParent: 'One parent unknown, so it may be more related than shown'
         }
     },
     calendar: {

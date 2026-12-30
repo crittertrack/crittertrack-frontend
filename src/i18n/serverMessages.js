@@ -835,6 +835,14 @@ export const SERVER_MESSAGES = {
         "De show is verwijderd.",
         "L’exposition a été supprimée.",
     ],
+    "Breeding line not found": [
+        "Deze foklijn bestaat niet (meer).",
+        "Cette lignée n’existe pas ou plus.",
+    ],
+    "The breeding line report could not be made": [
+        "Het foklijnrapport kon niet worden gemaakt.",
+        "Le bilan de lignée n’a pas pu être établi.",
+    ],
     'Network Error': [
         'Geen verbinding met de server. Controleer je internetverbinding.',
         'Impossible de joindre le serveur. Vérifiez votre connexion Internet.',
