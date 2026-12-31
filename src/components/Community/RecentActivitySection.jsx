@@ -35,7 +35,7 @@ const RecentActivitySection = ({ users }) => {
                                     </div>
                                 )}
                             </div>
-                            <p className="font-semibold text-sm text-gray-800 dark:text-dark-text break-words line-clamp-2 leading-tight"><MemberIcon user={user} /><span className="inline-block align-middle"><DonationBadge user={user} size="xs" /></span> {displayName}</p>
+                            <p className="font-semibold text-sm text-gray-800 dark:text-dark-text leading-tight flex items-center justify-center gap-1"><span className="min-w-0 break-words line-clamp-2"><MemberIcon user={user} />{displayName}</span><DonationBadge user={user} size="xs" /></p>
                             <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{user.id_public}</p>
                             {user.isNew && !user.isActive && (
                                 <span className="inline-block mt-1 text-xs bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded">{t('community.newBadge')}</span>

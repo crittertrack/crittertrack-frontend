@@ -87,19 +87,17 @@ const UserProfileCard = ({ userProfile, API_BASE_URL }) => {
         <div className="bg-white p-3 rounded-xl shadow-lg flex flex-col items-center text-center justify-between h-full" style={{minWidth: '200px', maxWidth: '220px'}}>
             {/* Names at top */}
             <div className="mb-2 w-full">
-                <div className="flex items-center justify-center gap-2 mb-2">
-                    <MemberIcon user={userProfile} size={16} />
-                    <DonationBadge user={userProfile} size="sm" />
-                </div>
                 {isPersonalNameVisible && (
-                    <h3 className="text-sm font-bold text-gray-900 line-clamp-3">
-                        {userProfile.personalName}
+                    <h3 className="text-sm font-bold text-gray-900 flex items-center justify-center gap-1">
+                        <span className="min-w-0 break-words line-clamp-3"><MemberIcon user={userProfile} />{userProfile.personalName}</span>
+                        <DonationBadge user={userProfile} size="sm" />
                     </h3>
                 )}
                 
                 {(isBreederNameVisible && userProfile.breederName) && (
-                    <div className="text-xs text-gray-700 font-semibold line-clamp-1">
-                        {userProfile.breederName}
+                    <div className="text-xs text-gray-700 font-semibold flex items-center justify-center gap-1">
+                        <span className="min-w-0 line-clamp-1">{!isPersonalNameVisible && <MemberIcon user={userProfile} />}{userProfile.breederName}</span>
+                        {!isPersonalNameVisible && <DonationBadge user={userProfile} size="sm" />}
                     </div>
                 )}
 
