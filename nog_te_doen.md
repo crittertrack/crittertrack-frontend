@@ -8,7 +8,7 @@ Bijgewerkt: 31 december 2026. Dit is de enige lijst met open punten: fouten, oud
 
 | Nr | Wat | Waarom | Wie | Besluit |
 |---|---|---|---|---|
-| A6 | Android-versie 1.3.1 (48) is gemaakt: uploaden naar Google Play en op een telefoon testen, ook een pushmelding in het Nederlands en het kiezen, maken en downloaden van een foto (de toestemming voor alle foto's is weggehaald). | De app op de telefoon bevat de verbeteringen anders niet. | Jij | |
+| A6 | Android-versie 1.3.2 (49) is gemaakt: uploaden naar Google Play en op een telefoon testen, ook een pushmelding in het Nederlands en het kiezen, maken en downloaden van een foto (de toestemming voor alle foto's is weggehaald). | De app op de telefoon bevat de verbeteringen anders niet. | Jij | |
 
 ## B. Beslissen: vóór het einde van de beta of later?
 
@@ -25,4 +25,4 @@ Klein, middel en groot geven aan hoeveel werk het is.
 | Nr | Omvang | Wens | Besluit |
 |---|---|---|---|
 | E21 | Middel | Duits, Italiaans, Spaans en Pools zijn klaar (beheerpaneel blijft Engels). Nog doen: laten lezen door een fokker die de taal als moedertaal heeft; de juridische teksten door iemand met juridische kennis. | ja |
-| E26 | Klein | Verblijfmodus is gebouwd. Nog doen: de website online zetten en Android 1.3.1 uitbrengen (A6). Pas dan opent een gescande QR-code de app; tot die tijd opent de website. | ja |
+| E26 | Klein | Verblijfmodus is gebouwd. Nog doen: de website online zetten en Android 1.3.2 uitbrengen (A6). Pas dan opent een gescande QR-code de app; tot die tijd opent de website. | ja |
