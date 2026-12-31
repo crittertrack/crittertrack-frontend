@@ -46,14 +46,20 @@ const lazyLanguages = {
     },
 };
 
+/** The language to start in: the one chosen before, else the first browser language we have, else English. */
+export const firstLanguage = (saved, browserLanguages = []) => [saved, ...browserLanguages]
+    .map((language) => String(language || '').slice(0, 2).toLowerCase())
+    .find((language) => SUPPORTED_LANGUAGES.some(({ code }) => code === language)) || 'en';
+
 let initialLng = 'en';
 if (typeof window !== 'undefined') {
+    let saved = null;
     try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (SUPPORTED_LANGUAGES.some(({ code }) => code === saved)) initialLng = saved;
+        saved = localStorage.getItem(STORAGE_KEY);
     } catch {
-        // localStorage unavailable (e.g. private mode / blocked): fall back to 'en'
+        // localStorage unavailable (e.g. private mode / blocked)
     }
+    initialLng = firstLanguage(saved, navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
 // Tells browsers and screen readers which language the page is in, so they do not offer to translate it.
