@@ -1895,7 +1895,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             >
                                 <option value="">{t('uiLeftovers.selectSpecies')}</option>
                                 {(zeSpeciesList || []).map(s => (
-                                    <option key={s.name} value={s.name}>{s.name}</option>
+                                    <option key={s.name} value={s.name}>{getLocalizedSpeciesName(s.name)}</option>
                                 ))}
                             </select>
                             <button
@@ -2389,7 +2389,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                             >
                                 <option value="">{t('uiLeftovers.selectSpecies')}</option>
                                 {(zeSpeciesList || []).map(s => (
-                                    <option key={s.name} value={s.name}>{s.name}</option>
+                                    <option key={s.name} value={s.name}>{getLocalizedSpeciesName(s.name)}</option>
                                 ))}
                             </select>
                             <button
@@ -3103,7 +3103,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                             className="border border-orange-300 dark:border-orange-700/60 rounded px-2 py-0.5 bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text font-medium"
                                         >
                                             <option value="">{t('uiLeftovers.pickSpecies')}</option>
-                                            {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{s}</option>)}
+                                            {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{getLocalizedSpeciesName(s)}</option>)}
                                         </select>
                                         {Object.keys(sbSpeciesOverrides).length > 0 && (
                                             <button type="button" onClick={() => setSbSpeciesOverrides({})} className="text-orange-400 hover:text-red-500 underline ml-1">{t('profile.edit.clear')}</button>
@@ -3158,7 +3158,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
                                                                             className={`border rounded px-1 py-0.5 text-xs font-medium ${sbSpeciesOverrides[a.sbId] ? 'bg-white dark:bg-dark-card-bg text-gray-700 dark:text-dark-text border-gray-300 dark:border-dark-text' : 'bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 border-orange-300 dark:border-orange-700/60'}`}
                                                                           >
                                                                             <option value="">{t('uiLeftovers.pick')}</option>
-                                                                            {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{s}</option>)}
+                                                                            {(sbFavoriteSpecies.length > 0 ? sbFavoriteSpecies : DEFAULT_SPECIES_OPTIONS).map(s => <option key={s} value={s}>{getLocalizedSpeciesName(s)}</option>)}
                                                                           </select>
                                                                         : <span className="text-gray-500 dark:text-dark-text-muted">{getLocalizedSpeciesName(a.species)}</span>}
                                                                 </td>

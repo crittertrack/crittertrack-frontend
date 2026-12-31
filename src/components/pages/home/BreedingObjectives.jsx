@@ -118,20 +118,20 @@ export default function BreedingObjectives() {
   ];
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-6 font-sans">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
 
           <nav className="mb-3">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -my-2.5"
             >
               <span>←</span> {t('homePages.breedingObjectives.backToHome')}
             </NavLink>
           </nav>
 
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
+          <h1 className="text-2xl sm:text-3xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-4">
             {t('homePages.breedingObjectives.title')}
           </h1>
 

@@ -1,6 +1,10 @@
 // Help Center translations. Key = the exact English text in the lesson files or HelpCenterPage.jsx.
 // If you change an English text, change its key here too; otherwise the English text is shown.
 export default {
+    "Scan the QR code of an enclosure":
+        "Den QR-Code eines Geheges scannen",
+    "Open an enclosure and click the QR icon to print a label for the cage. Scan it with your phone and you see at once who lives there and what is due. Tick off feeding for all animals together, tick off tasks, type in weights, or use \"All done\" for everything that is due. A mistake can be undone right away. It also works without internet: it is sent later. Only you can open the page. The checklist icon next to the QR icon opens the same page.":
+        "Öffne ein Gehege und klicke auf das QR-Symbol, um ein Etikett für den Käfig zu drucken. Scanne es mit deinem Handy, und du siehst sofort, wer dort lebt und was zu tun ist. Hake das Füttern für alle Tiere zusammen ab, hake Aufgaben ab, trage Gewichte ein oder nutze „Alles erledigt“ für alles, was fällig ist. Einen Fehler machst du sofort rückgängig. Es funktioniert auch ohne Internet: Dann wird es später gesendet. Nur du kannst die Seite öffnen. Das Listensymbol neben dem QR-Symbol öffnet dieselbe Seite.",
     "Weighing the whole litter":
         "Den ganzen Wurf wiegen",
     "Open a litter and choose the Weights tab. All its animals are listed under each other: type a weight, press Enter, and you are at the next one. Each animal gets a growth line, and you see a warning when one does not gain weight or is much lighter than the others. The weights are also saved with the measurements of each animal.":
@@ -2109,4 +2113,32 @@ export default {
         "Manche Krankheiten können auf Menschen übergehen, zum Beispiel Hautpilz, Salmonellen und Rattenbissfieber. Wirst du nach einem Biss oder Kontakt mit einem kranken Tier krank? Ruf deinen Arzt an und erwähne deine Tiere.",
     "Pregnant people and people with a weak immune system are better off not caring for sick rodents themselves.":
         "Schwangere und Menschen mit schwachem Immunsystem sollten kranke Nagetiere besser nicht selbst versorgen.",
+  "Sitter":
+    "Tiersitter",
+  "Letting someone care for your animals while you are away, without sharing your account.":
+    "Deine Tiere versorgen lassen, wenn du weg bist, ohne dein Konto zu teilen.",
+  "Making a link":
+    "Einen Link erstellen",
+  "Open Tools > Sitter and click \"New link\". Fill in the name of your sitter and the first and last day. Choose all enclosures or only some. You can also add instructions, a phone number for emergencies, and choose whether your sitter gives the medication. Then copy the link and send it to your sitter.":
+    "Öffne Werkzeuge > Tiersitter und klicke auf „Neuer Link“. Trag den Namen deines Tiersitters und den ersten und letzten Tag ein. Wähle alle Gehege oder nur einige. Du kannst auch Anweisungen und eine Telefonnummer für Notfälle hinzufügen und wählen, ob dein Tiersitter die Medikamente gibt. Kopiere dann den Link und schick ihn deinem Tiersitter.",
+  "What your sitter sees":
+    "Was dein Tiersitter sieht",
+  "Your sitter opens the link without an account and sees for each day what has to be done: medication, feeding and tasks. They can look ahead, but only tick things off on the day itself. They cannot see pedigrees, prices, contacts or finances, and cannot change or delete anything. Only tasks and medication with a schedule are on the list.":
+    "Dein Tiersitter öffnet den Link ohne Konto und sieht für jeden Tag, was zu tun ist: Medikamente, Füttern und Aufgaben. Vorausschauen geht, abhaken nur am Tag selbst. Stammbäume, Preise, Kontakte und Finanzen sind nicht zu sehen, und nichts lässt sich ändern oder löschen. Nur Aufgaben und Medikamente mit einem Zeitplan stehen auf der Liste.",
+  "Following along":
+    "Mitverfolgen",
+  "What your sitter ticks is saved with your animals straight away. On the Sitter page you see when it was done. If your sitter writes a message, you get a notification. A mistake? Your sitter can take back a tick on the same day.":
+    "Was dein Tiersitter abhakt, steht sofort bei deinen Tieren. Auf der Seite Tiersitter siehst du, wann es erledigt wurde. Schreibt dein Tiersitter eine Nachricht, bekommst du eine Benachrichtigung. Ein Fehler? Ein Häkchen lässt sich am selben Tag zurücknehmen.",
+  "QR codes and stopping":
+    "QR-Codes und beenden",
+  "If your sitter scans the QR code on an enclosure, the page opens with only the tasks of that enclosure. The link stops by itself after the last day. You can stop it earlier with \"Stop link\"; it then no longer works for anyone.":
+    "Scannt dein Tiersitter den QR-Code an einem Gehege, öffnet sich die Seite nur mit den Aufgaben dieses Geheges. Der Link endet von selbst nach dem letzten Tag. Du kannst ihn früher mit „Link beenden“ stoppen; dann funktioniert er für niemanden mehr.",
+  "Saving a search":
+    "Eine Suche speichern",
+  "Choose filters, for example a species, a colour and a country, and click \"Save search\". CritterTrack checks every hour and sends you a notification when a new animal matches, at most once a day for each search. Click it to see only the new animals. With the bell you switch the notifications of a search on or off. You can save up to 10 searches, and only you can see them.":
+    "Wähle Filter, zum Beispiel eine Tierart, eine Farbe und ein Land, und klicke auf „Suche speichern“. CritterTrack schaut jede Stunde nach und benachrichtigt dich, wenn ein passendes Tier dazukommt, höchstens einmal am Tag pro Suche. Klicke darauf, um nur die neuen Tiere zu sehen. Mit der Glocke schaltest du die Benachrichtigungen einer Suche an oder aus. Du kannst höchstens 10 Suchen speichern, und nur du siehst sie.",
+  "Showing it in your own calendar":
+    "Im eigenen Kalender anzeigen",
+  "Click \"Show in my own calendar\", choose what you want to see and make a link. Add that link to Google Calendar, Apple Calendar or Outlook; the steps are shown below the link. Your dates then appear there by themselves, for example \"Expected birth: Mies × Bram\". You can only read them there; you make changes in CritterTrack. Anyone with the link can read the dates, so keep it to yourself. If somebody else has it, make a new link: the old one stops working at once.":
+    "Klicke auf „In meinem Kalender anzeigen“, wähle, was du sehen möchtest, und erstelle einen Link. Füge diesen Link in Google Kalender, Apple Kalender oder Outlook ein; die Schritte stehen unter dem Link. Deine Termine erscheinen dort dann von selbst, zum Beispiel „Erwartete Geburt: Mies × Bram“. Du kannst sie dort nur lesen; ändern kannst du sie in CritterTrack. Jeder mit dem Link kann die Termine lesen, also behalte ihn für dich. Hat ihn doch jemand anders, erstelle einen neuen Link: Der alte funktioniert dann sofort nicht mehr.",
 };

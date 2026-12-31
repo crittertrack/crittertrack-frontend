@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 export default function AboutMe() {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-8 font-sans">
       <div className="max-w-4xl mx-auto">
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-6">
 
@@ -20,13 +20,13 @@ export default function AboutMe() {
               <nav className="mb-5">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary transition-colors flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary transition-colors flex items-center gap-1 py-2.5 -my-2.5"
             >
               <span aria-hidden="true">←</span> {t('publicPages.goBack')}
             </NavLink>
               </nav>
 
-              <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-5">
+              <h1 className="text-2xl sm:text-3xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-5">
                 {t('homePages.aboutMe.title')}
               </h1>
 

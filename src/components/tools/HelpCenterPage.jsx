@@ -414,6 +414,8 @@ const TRANSLATION_LOADERS = {
   fr: () => import('../../data/lessons/translations/fr'),
   de: () => import('../../data/lessons/translations/de'),
   it: () => import('../../data/lessons/translations/it'),
+  es: () => import('../../data/lessons/translations/es'),
+  pl: () => import('../../data/lessons/translations/pl'),
 };
 
 // Article texts are written in English; other languages are looked up by the exact English text.

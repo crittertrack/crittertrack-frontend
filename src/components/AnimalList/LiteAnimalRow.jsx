@@ -1,6 +1,7 @@
 ﻿import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatAgeParts } from '../../utils/ageLabel';
+import { isAgeUnknown } from '../../utils/constants';
 import { Mars, Venus, CircleDot } from 'lucide-react';
 import { RecordId } from '../shared/NotSentBadge';
 import SharedBadge from '../shared/SharedBadge';
@@ -67,7 +68,7 @@ const LiteAnimalRow = ({
     const { t } = useTranslation();
 
     const reproState = getReproState(animal, t);
-    const age = ageDetailed(animal.birthDate, animal.deceasedDate);
+    const age = isAgeUnknown(animal) ? null : ageDetailed(animal.birthDate, animal.deceasedDate);
 
     const togglePublic = async () => {
         if (busy) return;

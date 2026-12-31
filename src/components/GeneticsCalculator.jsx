@@ -3016,7 +3016,7 @@ const GeneticsCalculator = ({ API_BASE_URL, authToken, myAnimals = [], userRole 
 <option value="Mastomys">{t('genetics.mastomys')}</option>
                 <option value="Ball Python">{t('genetics.ballPython')}</option>
                 {availableSpecies.filter(s => s !== 'Fancy Mouse' && s !== 'Fancy Rat' && s !== 'Syrian Hamster' && s !== 'Campbells Dwarf Hamster' && s !== 'Russian Dwarf Hamster' && s !== 'Roborovski Dwarf Hamster' && s !== 'Chinese Dwarf Hamster' && s !== 'Gerbil' && s !== 'Mastomys' && s !== 'Ball Python').map(species => (
-                  <option key={species} value={species}>{species}</option>
+                  <option key={species} value={species}>{getLocalizedSpeciesName(species)}</option>
                 ))}
               </select>
               

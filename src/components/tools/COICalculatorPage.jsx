@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { Scale, Dna, Loader2, Search, Info, Network, ScrollText, X } from 'lucide-react';
 import InfoButton from '../shared/InfoButton';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import SavePairButton from '../shared/SavePairButton';
 import { resolveLiteMode } from '../../utils/liteMode';
 import { compareBreedingLines } from '../../utils/breedingLineColor';
@@ -179,7 +180,7 @@ const COICalculatorPage = ({ myAnimals, authToken, API_BASE_URL, breedingLineDef
               className="w-full p-2 border border-gray-300 dark:border-dark-text dark:bg-dark-card-bg dark:text-dark-text rounded-lg"
             >
               {speciesOptions.map(species => (
-                <option key={species} value={species}>{species}</option>
+                <option key={species} value={species}>{getLocalizedSpeciesName(species)}</option>
               ))}
             </select>
             <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">

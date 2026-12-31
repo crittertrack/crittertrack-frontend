@@ -11,7 +11,7 @@ import {
 import NotSentBadge, { shownId } from '../shared/NotSentBadge';
 import { formatDate, litterAge } from '../../utils/dateFormatter';
 import { DeceasedCornerBadge } from '../shared/DeceasedBanner';
-import { isDeadStatus } from '../../utils/constants';
+import { isAgeUnknown, isDeadStatus } from '../../utils/constants';
 import { openExternalLink } from '../../utils/externalLink';
 import { animalShareUrl } from '../../utils/publicUrl';
 import { isFieldHiddenForSpecies } from '../../utils/speciesFieldTemplates';
@@ -649,7 +649,7 @@ useEffect(() => {
                                                             <>
                                                                 {formatDate(animal.birthDate)}
                                                                 <span className="text-gray-500 dark:text-dark-text-muted ml-1">
-                                                                    {(() => {
+                                                                    {!isAgeUnknown(animal) && (() => {
                                                                         const birth = new Date(animal.birthDate);
                                                                         const endDate = animal.deceasedDate ? new Date(animal.deceasedDate) : new Date();
                                                                         let years = endDate.getFullYear() - birth.getFullYear();

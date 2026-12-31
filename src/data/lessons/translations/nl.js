@@ -1,6 +1,10 @@
 // Help Center translations. Key = the exact English text in the lesson files or HelpCenterPage.jsx.
 // If you change an English text, change its key here too; otherwise the English text is shown.
 export default {
+    "Scan the QR code of an enclosure":
+        "De QR-code van een verblijf scannen",
+    "Open an enclosure and click the QR icon to print a label for the cage. Scan it with your phone and you see at once who lives there and what is due. Tick off feeding for all animals together, tick off tasks, type in weights, or use \"All done\" for everything that is due. A mistake can be undone right away. It also works without internet: it is sent later. Only you can open the page. The checklist icon next to the QR icon opens the same page.":
+        "Open een verblijf en klik op het QR-pictogram om een label voor de kooi te printen. Scan het met je telefoon en je ziet meteen wie er woont en wat er te doen is. Vink het voeren voor alle dieren samen af, vink taken af, vul gewichten in, of gebruik \"Alles gedaan\" voor alles wat aan de beurt is. Een vergissing maak je meteen ongedaan. Het werkt ook zonder internet: dan wordt het later verstuurd. Alleen jij kunt de pagina openen. Het pictogram met de vinkjes naast het QR-pictogram opent dezelfde pagina.",
     "Weighing the whole litter":
         "Het hele nest wegen",
     "Open a litter and choose the Weights tab. All its animals are listed under each other: type a weight, press Enter, and you are at the next one. Each animal gets a growth line, and you see a warning when one does not gain weight or is much lighter than the others. The weights are also saved with the measurements of each animal.":
@@ -2110,4 +2114,32 @@ export default {
     "Sommige ziektes kunnen op mensen overgaan, zoals ringworm, salmonella en rattenbeetziekte. Word je ziek na een beet of na contact met een ziek dier? Bel dan je huisarts en vertel over je dieren.",
   "Pregnant people and people with a weak immune system are better off not caring for sick rodents themselves.":
     "Ben je zwanger of heb je een zwakke afweer? Laat zieke knaagdieren dan liever door iemand anders verzorgen.",
+  "Sitter":
+    "Oppas",
+  "Letting someone care for your animals while you are away, without sharing your account.":
+    "Je dieren laten verzorgen als je weg bent, zonder je account te delen.",
+  "Making a link":
+    "Een link maken",
+  "Open Tools > Sitter and click \"New link\". Fill in the name of your sitter and the first and last day. Choose all enclosures or only some. You can also add instructions, a phone number for emergencies, and choose whether your sitter gives the medication. Then copy the link and send it to your sitter.":
+    "Open Hulpmiddelen > Oppas en klik op \"Nieuwe link\". Vul de naam van je oppas in en de eerste en laatste dag. Kies alle verblijven of alleen een paar. Je kunt ook instructies en een telefoonnummer voor nood toevoegen, en kiezen of je oppas de medicatie geeft. Kopieer daarna de link en stuur hem naar je oppas.",
+  "What your sitter sees":
+    "Wat je oppas ziet",
+  "Your sitter opens the link without an account and sees for each day what has to be done: medication, feeding and tasks. They can look ahead, but only tick things off on the day itself. They cannot see pedigrees, prices, contacts or finances, and cannot change or delete anything. Only tasks and medication with a schedule are on the list.":
+    "Je oppas opent de link zonder account en ziet per dag wat er moet gebeuren: medicatie, voeren en taken. Vooruit kijken kan, maar afvinken alleen op de dag zelf. Je oppas ziet geen stambomen, prijzen, contacten of financiën, en kan niets wijzigen of verwijderen. Alleen taken en medicatie met een schema staan op de lijst.",
+  "Following along":
+    "Meekijken",
+  "What your sitter ticks is saved with your animals straight away. On the Sitter page you see when it was done. If your sitter writes a message, you get a notification. A mistake? Your sitter can take back a tick on the same day.":
+    "Wat je oppas afvinkt, staat meteen bij je dieren. Op de pagina Oppas zie je wanneer het is gedaan. Schrijft je oppas een bericht, dan krijg je een melding. Foutje? Je oppas kan een vinkje dezelfde dag nog terugdraaien.",
+  "QR codes and stopping":
+    "QR-codes en stoppen",
+  "If your sitter scans the QR code on an enclosure, the page opens with only the tasks of that enclosure. The link stops by itself after the last day. You can stop it earlier with \"Stop link\"; it then no longer works for anyone.":
+    "Scant je oppas de QR-code op een verblijf, dan opent de pagina met alleen de taken van dat verblijf. De link stopt vanzelf na de laatste dag. Je kunt hem eerder stoppen met \"Link stoppen\"; hij werkt dan voor niemand meer.",
+  "Saving a search":
+    "Een zoekopdracht bewaren",
+  "Choose filters, for example a species, a colour and a country, and click \"Save search\". CritterTrack checks every hour and sends you a notification when a new animal matches, at most once a day for each search. Click it to see only the new animals. With the bell you switch the notifications of a search on or off. You can save up to 10 searches, and only you can see them.":
+    "Kies filters, bijvoorbeeld een soort, een kleur en een land, en klik op \"Zoekopdracht bewaren\". CritterTrack kijkt elk uur en stuurt je een melding als er een passend dier bij komt, hoogstens één keer per dag per zoekopdracht. Klik erop om alleen de nieuwe dieren te zien. Met het belletje zet je de meldingen van een zoekopdracht aan of uit. Je kunt hoogstens 10 zoekopdrachten bewaren, en alleen jij ziet ze.",
+  "Showing it in your own calendar":
+    "In je eigen agenda tonen",
+  "Click \"Show in my own calendar\", choose what you want to see and make a link. Add that link to Google Calendar, Apple Calendar or Outlook; the steps are shown below the link. Your dates then appear there by themselves, for example \"Expected birth: Mies × Bram\". You can only read them there; you make changes in CritterTrack. Anyone with the link can read the dates, so keep it to yourself. If somebody else has it, make a new link: the old one stops working at once.":
+    "Klik op \"In mijn eigen agenda tonen\", kies wat je wilt zien en maak een link. Voeg die link toe aan Google Agenda, Apple Agenda of Outlook; de stappen staan onder de link. Je datums komen er dan vanzelf in, bijvoorbeeld \"Verwachte geboorte: Mies × Bram\". Je kunt ze daar alleen lezen; wijzigen doe je in CritterTrack. Iedereen met de link kan de datums lezen, dus houd hem voor jezelf. Heeft iemand anders hem toch, maak dan een nieuwe link: de oude werkt meteen niet meer.",
 };

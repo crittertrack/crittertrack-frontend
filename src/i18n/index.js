@@ -10,6 +10,8 @@ export const SUPPORTED_LANGUAGES = [
     { code: 'fr', label: 'Français', flag: 'fr' },
     { code: 'de', label: 'Deutsch', flag: 'de' },
     { code: 'it', label: 'Italiano', flag: 'it' },
+    { code: 'es', label: 'Español', flag: 'es' },
+    { code: 'pl', label: 'Polski', flag: 'pl' },
 ];
 
 export const STORAGE_KEY = 'ct_lang';
@@ -21,6 +23,8 @@ const LOADERS = {
     fr: () => [import('./locales/fr'), import('./more/fr')],
     de: () => [import('./locales/de'), import('./more/de')],
     it: () => [import('./locales/it'), import('./more/it')],
+    es: () => [import('./locales/es'), import('./more/es')],
+    pl: () => [import('./locales/pl'), import('./more/pl')],
 };
 const more = {};
 

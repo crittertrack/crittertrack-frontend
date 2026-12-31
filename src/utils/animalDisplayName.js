@@ -95,16 +95,19 @@ export const AnimalNameWithFlag = ({
             .join(' ') ||
         i18n.t('common.unnamedAnimal');
 
+    // Centred, unless the caller asks for text on the left
+    const left = /\btext-left\b/.test(`${textClassName} ${wrapperClassName}`);
+
     const defaultStyle = {
     direction: 'ltr',
     display: 'inline-flex',
     alignItems: 'flex-start',
-    justifyContent: 'center',
+    justifyContent: left ? 'flex-start' : 'center',
     gap: '0.25rem',
     maxWidth: '100%',
     minWidth: 0,
     verticalAlign: 'baseline',
-    textAlign: 'center',
+    textAlign: left ? 'left' : 'center',
 };
 
     return (
@@ -136,7 +139,7 @@ export const AnimalNameWithFlag = ({
                     whiteSpace: 'normal',
                     display: 'block',
                     flex: '0 1 auto',
-                    textAlign: 'center',
+                    textAlign: left ? 'left' : 'center',
                     ...textStyle,
                 }}
             >

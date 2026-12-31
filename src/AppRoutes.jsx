@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Route, Routes, useNavigate, Navigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { isMorningstar } from './utils/website-detection';
 import i18n from './i18n';
 
@@ -22,6 +22,8 @@ const CalendarPage = lazy(() => import('./components/CalendarPage'));
 const ContractsPage = lazy(() => import('./components/tools/ContractsPage'));
 const SharedAnimalsPage = lazy(() => import('./components/tools/SharedAnimalsPage'));
 const LineReportPage = lazy(() => import('./components/tools/LineReportPage'));
+const SittersPage = lazy(() => import('./components/tools/SittersPage'));
+const EnclosureCarePage = lazy(() => import('./components/EnclosureCarePage'));
 const ShowsPage = lazy(() => import('./components/Shows/ShowsPage'));
 const ShowEditorPage = lazy(() => import('./components/Shows/ShowEditorPage'));
 const BudgetingTab = lazy(() => import('./components/BudgetingTab'));
@@ -262,6 +264,9 @@ export function AppRoutes({
   API_BASE_URL
 }) {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  // The address in the QR code of an enclosure.
+  const scannedEnclosureId = new URLSearchParams(search).get('open');
 
   const handleViewPublicAnimal = (animal) => {
     handleViewAnimal(animal);
@@ -377,7 +382,7 @@ export function AppRoutes({
           initialAnimalView="collections"
         />
       } />
-      <Route path="/enclosures" element={
+      <Route path="/enclosures" element={scannedEnclosureId ? <EnclosureCarePage key={scannedEnclosureId} enclosureId={scannedEnclosureId} /> :
         <AnimalList 
           authToken={authToken}
           userProfile={userProfile}
@@ -805,6 +810,7 @@ export function AppRoutes({
 
       <Route path="/shared-animals" element={<SharedAnimalsPage onViewAnimal={handleViewAnimal} />} />
       <Route path="/contracts" element={<ContractsPage userProfile={userProfile} />} />
+      <Route path="/sitters" element={<SittersPage />} />
       <Route path="/line-report" element={<LineReportPage breedingLineDefs={breedingLineDefs} onViewAnimal={handleViewAnimal} />} />
 
       {/* Report Page */}

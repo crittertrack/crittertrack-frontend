@@ -61,7 +61,7 @@ const genderIcon = (gender) => {
 };
 
 const PILL =
-  'text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
+  'text-[11px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
 
 const sortDate = (litter) => {
   const date = new Date(litter.matingDate || '');
@@ -140,13 +140,14 @@ function ParentBlock({ animal, role, fallbackId }) {
         )}
       </div>
 
-      <div className="mt-2 flex items-center justify-center gap-1.5 min-w-0 w-full">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 min-w-0 w-full">
   {genderIcon(gender)}
 
   {hasAnimal ? (
     <AnimalNameWithFlag
       animal={animal}
       wrapperClassName="inline-flex max-w-full items-start justify-center gap-1 min-w-0"
+      wrapperStyle={{ flexWrap: 'wrap' }} // the flag goes above a long name
       textClassName="text-sm font-semibold text-gray-800 dark:text-dark-text leading-tight text-center break-words"
     />
   ) : (
@@ -171,8 +172,8 @@ function ParentBlock({ animal, role, fallbackId }) {
 
 function COIBlock({ value }) {
   return (
-    <div className="flex flex-col items-center justify-center px-2 min-w-[68px] pt-2">
-      <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
+    <div className="flex flex-col items-center justify-center sm:px-2 min-w-[52px] sm:min-w-[68px] pt-2">
+      <span className="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
         COI
       </span>
 
@@ -187,12 +188,12 @@ function PlannedDate({ date }) {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-3">
-      <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
+      <div className="hidden sm:flex w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface items-center justify-center shrink-0">
         <CalendarDays size={18} className="text-primary" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
+        <p className="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
           {t('homePages.litters.mated.date')}
         </p>
 
@@ -430,14 +431,14 @@ export default function MatedLitters() {
   });
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-6 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-6 font-sans">
       <div className="max-w-5xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
 
           <nav className="mb-4">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -my-2.5"
             >
               <span>←</span> {t('homePages.litters.backToHome')}
             </NavLink>
@@ -445,7 +446,7 @@ export default function MatedLitters() {
 
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
+              <h1 className="text-2xl sm:text-3xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-2">
                 {t('homePages.litters.mated.title')}
               </h1>
 

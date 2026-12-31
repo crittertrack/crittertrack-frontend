@@ -153,7 +153,7 @@ const getAnimalDetailUrl = (animal) => {
     return `/animal/female/${animal.id_public}`;
   }
 
-  return `/animal/${animal.id_public}`;
+  return `/animal/general/${animal.id_public}`;
 };
 
 // --------------------------------------------------
@@ -177,7 +177,7 @@ function AnimalImage({ image, name, className = '' }) {
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-primary/70">
           <ImageIcon size={28} strokeWidth={1.3} />
-          <span className="text-[10px] mt-1 text-center px-1">
+          <span className="text-[11px] mt-1 text-center px-1">
             {t('homePages.animalPhotograph')}
           </span>
         </div>
@@ -332,7 +332,7 @@ export default function ReadyForAdoption() {
   // ------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-3 sm:px-6 pt-1 pb-8 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-8 font-sans">
       <div className="max-w-4xl mx-auto">
 
         <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
@@ -341,7 +341,7 @@ export default function ReadyForAdoption() {
           <nav className="mb-5">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -my-2.5"
             >
               <ArrowLeft size={16} />
               {t('homePages.availableForReservation.backToHome')}
@@ -466,7 +466,7 @@ export default function ReadyForAdoption() {
           {!loading && !error && (
             <>
               {filteredAnimals.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
 
                   {filteredAnimals.map((animal) => {
                     const animalId = animal.id_public || animal.id;
@@ -494,14 +494,14 @@ export default function ReadyForAdoption() {
 
                       return (
                         <div className="min-w-0 flex-1">
-                          <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                          <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide mb-0.5">
                             {label === 'Dam' ? t('homePages.readyForAdoption.dam') : t('homePages.readyForAdoption.sire')}
                           </p>
 
                           {detailUrl ? (
                             <NavLink
                               to={detailUrl}
-                              className={`text-[11px] sm:text-xs font-semibold ${parentColor} hover:underline break-words`}
+                              className={`text-xs font-semibold ${parentColor} hover:underline break-words`}
                             >
                               <AnimalNameWithFlag
                                 animal={parent}
@@ -510,7 +510,7 @@ export default function ReadyForAdoption() {
                               />
                             </NavLink>
                           ) : (
-                            <div className={`text-[11px] sm:text-xs font-semibold ${parentColor}`}>
+                            <div className={`text-xs font-semibold ${parentColor}`}>
                               <AnimalNameWithFlag
                                 animal={parent}
                                 wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
@@ -520,7 +520,7 @@ export default function ReadyForAdoption() {
                           )}
 
                           {parentVariety && (
-                            <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-dark-text-secondary mt-0.5 break-words">
+                            <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-0.5 break-words">
                               {parentVariety}
                             </p>
                           )}
@@ -534,20 +534,20 @@ export default function ReadyForAdoption() {
                         className="min-w-0 overflow-hidden rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-dark-card-bg shadow-sm"
                       >
 
+                        {/* Phones: photo next to the name. Wider screens: photo on top. */}
+                        <div className="flex items-center sm:block">
                         {/* Animal photograph */}
                         <AnimalImage
                           image={animal.imageUrl || animal.photoUrl}
                           name={animal.name}
-                          className="w-full aspect-square"
+                          className="w-28 shrink-0 sm:w-full aspect-square"
                         />
 
-                        <div className="p-2.5 sm:p-4">
-
                           {/* Centered name and variety */}
-                          <div className="text-center min-w-0">
+                        <div className="flex-1 sm:text-center min-w-0 p-3 sm:px-4 sm:pt-4 sm:pb-0">
 
-                            <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words">
-                              <span className="inline-flex items-center justify-center gap-1 max-w-full">
+                            <h3 className="text-base font-semibold text-gray-800 dark:text-dark-text leading-tight break-words">
+                              <span className="inline-flex items-center justify-start sm:justify-center gap-1 max-w-full">
                                 {GenderIcon && (
                                   <GenderIcon
                                     size={15}
@@ -564,25 +564,28 @@ export default function ReadyForAdoption() {
                             </h3>
 
                             {getAnimalVariety(animal) && (
-                              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
+                              <p className="text-xs text-gray-500 dark:text-dark-text-secondary mt-1">
                                 {getAnimalVariety(animal)}
                               </p>
                             )}
 
                           </div>
+                        </div>
+
+                        <div className="p-3 sm:p-4 pt-0 sm:pt-0">
 
                           {/* Divider */}
-                          <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
+                          <div className="w-full border-t sm:border-t-2 border-gray-200 sm:border-gray-300 dark:border-gray-600 my-2 sm:my-3" />
 
                           {/* Birthdate | Age */}
                           <div className="grid grid-cols-2 gap-2">
 
                             <div className="min-w-0 border-r border-gray-300 dark:border-gray-600 pr-2">
-                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                              <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide">
                                 {t('homePages.availableForReservation.birthdate')}
                               </p>
 
-                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                              <p className="text-xs font-semibold text-gray-700 dark:text-dark-text">
                                 {animalBirthDate
                                   ? formatDateShort(animalBirthDate)
                                   : t('homePages.readyForAdoption.unknown')}
@@ -590,11 +593,11 @@ export default function ReadyForAdoption() {
                             </div>
 
                             <div className="min-w-0 pl-2">
-                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                              <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide">
                                 {t('homePages.availableForReservation.age')}
                               </p>
 
-                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                              <p className="text-xs font-semibold text-gray-700 dark:text-dark-text">
                                 {age}
                               </p>
                             </div>
@@ -602,27 +605,27 @@ export default function ReadyForAdoption() {
                           </div>
 
                           {/* Divider */}
-                          <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
+                          <div className="w-full border-t sm:border-t-2 border-gray-200 sm:border-gray-300 dark:border-gray-600 my-2 sm:my-3" />
 
                           {/* Placement | Price */}
                           <div className="grid grid-cols-2 gap-2">
 
                             <div className="min-w-0 border-r border-gray-300 dark:border-gray-600 pr-2">
-                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                              <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide">
                                 {t('homePages.availableForReservation.placement')}
                               </p>
 
-                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
+                              <p className="text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
                                 {placement || t('homePages.readyForAdoption.notSpecified')}
                               </p>
                             </div>
 
                             <div className="min-w-0 pl-2">
-                              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide">
+                              <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide">
                                 {t('homePages.availableForReservation.price')}
                               </p>
 
-                              <p className="text-[11px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                              <p className="text-xs font-semibold text-gray-700 dark:text-dark-text">
                                 {formatPrice(
                                   t,
                                   animal.salePriceAmount,
@@ -636,7 +639,7 @@ export default function ReadyForAdoption() {
                           {/* Parents */}
                           {(sire || dam) && (
                             <>
-                              <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 my-3" />
+                              <div className="w-full border-t sm:border-t-2 border-gray-200 sm:border-gray-300 dark:border-gray-600 my-2 sm:my-3" />
 
                               <div className="flex items-stretch gap-2">
 
@@ -660,7 +663,7 @@ export default function ReadyForAdoption() {
                                 `/enquire?animalId=${encodeURIComponent(animalId)}`
                               )
                             }
-                            className="w-full mt-3 rounded-lg bg-primary text-gray-900 font-semibold text-[11px] sm:text-sm py-2 sm:py-2.5 hover:bg-primary/90 transition"
+                            className="w-full mt-3 rounded-lg bg-primary text-gray-900 font-semibold text-sm py-3 sm:py-2.5 hover:bg-primary/90 transition"
                           >
                             <span className="inline-flex items-center justify-center gap-1.5">
                               <Heart size={14} />

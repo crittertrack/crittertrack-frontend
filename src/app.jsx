@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n';
-import { useParams, useNavigate, useLocation, useSearchParams, Routes, Route, Link as RouterLink } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useSearchParams, Routes, Route, Navigate, Link as RouterLink } from 'react-router-dom';
 import apiClient from './utils/apiClient';
 import { resolveLiteMode } from './utils/liteMode';
 import { LogOut, Cat, UserPlus, LogIn, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, Edit, Save, PlusCircle, Plus, ArrowLeft, Loader2, RefreshCw, User, Users, ClipboardList, BookOpen, Settings, Mail, Globe, Search, X, Mars, Venus, Eye, EyeOff, Heart, HeartOff, HeartHandshake, HeartPulse, Bell, XCircle, CheckCircle, Download, Upload, FileText, Link, Unlink, AlertCircle, DollarSign, Archive, ArrowLeftRight, RotateCcw, Info, Hourglass, MessageSquare, Ban, Flag, Scissors, VenusAndMars, Circle, Shield, Lock, AlertTriangle, ShoppingBag, Check, Star, Moon, MoonStar, Calculator, Network, TableOfContents, LayoutGrid, Home, Utensils, Wrench, Activity, ScrollText, Package, Calendar, Sparkles, QrCode, Images, Share2, Hash, Dna, TreeDeciduous, Tag, Egg, Brain, Trophy, Scale, FileCheck, Palette, Sprout, Ruler, FolderOpen, Leaf, Microscope, Stethoscope, UtensilsCrossed, Droplets, Droplet, Thermometer, Feather, Medal, Target, Key, Dumbbell, Gem, Flame, PawPrint, ArrowRight, LockOpen, Camera, BarChart2, Bird, Fish, Bug, Worm, Turtle, SlidersHorizontal, ScanHeart } from 'lucide-react';
@@ -10,7 +10,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import 'flag-icons/css/flag-icons.min.css';
 import { formatDate, formatDateShort, litterAge, formatTimeAgo } from './utils/dateFormatter';
 import { GENDER_OPTIONS, STATUS_OPTIONS, DEFAULT_SPECIES_OPTIONS } from './utils/constants';
-import { getSpeciesDisplayName, getSpeciesLatinName } from './utils/speciesUtils';
+import { getLocalizedSpeciesName, getSpeciesDisplayName, getSpeciesLatinName } from './utils/speciesUtils';
 import { getCountryFlag, getCountryName, US_STATES, getStateName, getCurrencySymbol } from './utils/locationUtils';
 import { AnimalNameWithFlag } from './utils/animalDisplayName';
 import { getDonationBadge, DonationBadge } from './utils/donationUtils';
@@ -80,6 +80,8 @@ import { API_BASE_URL } from './utils/apiConfig';
 import { downloadBlob } from './utils/nativeDownload';
 import { openExternalLink } from './utils/externalLink';
 import { Capacitor } from '@capacitor/core';
+import { appLinkPath } from './utils/publicUrl';
+import { sitterEnclosurePath } from './utils/sitter';
 import { App as CapacitorApp } from '@capacitor/app';
 import { valueLabel } from './utils/valueLabel';
 
@@ -93,6 +95,7 @@ const HomePage = lazy(() => import('./components/pages/home/HomePage'));
 const AnimalForm = lazy(() => import('./components/AnimalForm'));
 // Admin/moderator-only panel  pulls in recharts + ~10 admin tab components, so it
 // must never be part of the main bundle every visitor downloads.
+const SitterPage = lazy(() => import('./components/SitterPage'));
 const AdminPanel = lazy(() => import('./components/EnhancedAdminPanel'));
 
 // App version for cache invalidation - increment to force cache clear
@@ -1003,7 +1006,6 @@ const App = () => {
     const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
     const [hasSeenWelcomeGuide, setHasSeenWelcomeGuide] = useState(false);
 
-    const [showBetaSurvey, setShowBetaSurvey] = useState(false);
     
     const [showTermsModal, setShowTermsModal] = useState(false);
     const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -1312,9 +1314,6 @@ if (!isPublicRoute) {
         }
     }, [authToken, userProfile]);
 
-    // The beta follow-up survey no longer auto-opens on login. It can still be opened manually
-    // via onReopenBetaSurvey (see the notification/banner that passes betaSurveyStatus).
-
     // Fetch animals for offspring calculator when needed
     useEffect(() => {
         const fetchAnimalsForCalculator = async () => {
@@ -1488,11 +1487,6 @@ if (!isPublicRoute) {
             // Still hide the modal even if save failed
             setShowWelcomeGuide(false);
         }
-    };
-
-    const handleCloseBetaSurvey = async () => {
-        setShowBetaSurvey(false);
-        if (authToken) await fetchUserProfile(authToken);
     };
 
     const handleLoginSuccess = (token, keepSignedIn = false) => {
@@ -2019,14 +2013,12 @@ if (!isPublicRoute) {
                 <NewsTickerBanner
                     authToken={authToken}
                     API_BASE_URL={API_BASE_URL}
-                    betaSurveyStatus={userProfile?.betaSurveyFollowupStatus}
-                    onReopenBetaSurvey={() => setShowBetaSurvey(true)}
                 />
             </div>
 
             <header className="w-full bg-white dark:bg-dark-card-bg p-3 sm:p-4 rounded-xl shadow-lg mb-6 max-w-7xl overflow-visible transition-colors duration-200">
                 {/* Desktop: Two row layout with search bar on top */}
-                <div className="hidden md:block mb-3">
+                <div className="hidden lg:block mb-3">
                     <GlobalSearchBar 
                         API_BASE_URL={API_BASE_URL}
                         userId={userProfile?.id_public}
@@ -2035,35 +2027,35 @@ if (!isPublicRoute) {
                     />
                 </div>
                 
-                <div className="hidden md:flex justify-between items-center">
+                <div className="hidden lg:flex justify-between items-center gap-2">
                     <CustomAppLogo size="w-10 h-10" />
                     
-                    <nav className={`flex space-x-3 ${isLite ? 'flex-1' : ''}`}>
+                    <nav className={`flex xl:space-x-3 ${isLite ? 'flex-1' : ''}`}>
                         {true && (
                         <>
-                        <button onClick={() => navigate('/')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'list' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                        <button onClick={() => navigate('/')} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'list' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Cat size={18} className="mb-1" />
                             <span>{t('nav.animals')}</span>
                         </button>
-                        <button onClick={() => navigate('/litters')} data-tutorial-target="litters-btn" className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'litters' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                        <button onClick={() => navigate('/litters')} data-tutorial-target="litters-btn" className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'litters' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <BookOpen size={18} className="mb-1" />
                             <span>{t('nav.litters')}</span>
                         </button>
                         {!isLite && (<>
-                        <button onClick={() => navigate('/contacts')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'contacts' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                        <button onClick={() => navigate('/contacts')} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'contacts' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Users size={18} className="mb-1" />
                             <span>{t('nav.contacts')}</span>
                         </button>
-                        <button onClick={() => navigate('/marketplace')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'marketplace' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                        <button onClick={() => navigate('/marketplace')} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'marketplace' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <ShoppingBag size={18} className="mb-1" />
                             <span>{t('nav.marketplace')}</span>
                         </button>
-                        <button onClick={() => navigate('/calendar')} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'calendar' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                        <button onClick={() => navigate('/calendar')} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'calendar' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                             <Calendar size={18} className="mb-1" />
                             <span>{t('nav.calendar')}</span>
                         </button>
                         <div className="relative" ref={communityMenuDesktopRef}>
-                            <button onClick={() => setShowCommunityMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'community' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                            <button onClick={() => setShowCommunityMenu(p => !p)} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${currentView === 'community' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Users size={18} className="mb-1" />
                                 <span>{t('nav.community')}</span>
                             </button>
@@ -2072,7 +2064,7 @@ if (!isPublicRoute) {
                             )}
                         </div>
                         <div className="relative" ref={toolsMenuDesktopRef}>
-                            <button onClick={() => setShowToolsMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shared-animals', 'contracts', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                            <button onClick={() => setShowToolsMenu(p => !p)} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shared-animals', 'contracts', 'sitters', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Wrench size={18} className="mb-1" />
                                 <span>{t('nav.tools')}</span>
                             </button>
@@ -2081,7 +2073,7 @@ if (!isPublicRoute) {
                             )}
                         </div>
                         <div className="relative" ref={financeMenuDesktopRef}>
-                            <button onClick={() => setShowFinanceMenu(p => !p)} className={`px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['budget', 'inventory'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                            <button onClick={() => setShowFinanceMenu(p => !p)} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['budget', 'inventory'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <DollarSign size={18} className="mb-1" />
                                 <span>{t('nav.finance')}</span>
                             </button>
@@ -2094,7 +2086,7 @@ if (!isPublicRoute) {
                         )}
                     </nav>
 
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-1.5 xl:space-x-3">
                         <ThemeToggle />
 
                         <PushToggleButton authToken={authToken} API_BASE_URL={API_BASE_URL} showModalMessage={showModalMessage} />
@@ -2188,7 +2180,7 @@ if (!isPublicRoute) {
                 </div>
 
                 {/* Mobile: Four row layout with search bar */}
-                <div className="md:hidden overflow-x-visible">
+                <div className="lg:hidden overflow-x-visible">
                     {/* First row: Search bar */}
                     <div className="mb-3">
                         <GlobalSearchBar 
@@ -2200,10 +2192,10 @@ if (!isPublicRoute) {
                     </div>
                     
                     {/* Second row: Logo and action buttons */}
-                    <div className="flex justify-between items-center mb-3 gap-2">
-                        <CustomAppLogo size="w-8 h-8" lite={false} className="flex-shrink-0" />
+                    <div className="flex justify-between items-center mb-3 gap-1">
+                        <CustomAppLogo size="w-8 h-8" />
                         
-                        <div className="flex items-center space-x-2 flex-shrink-0">
+                        <div className="flex items-center space-x-1 min-[400px]:space-x-2 flex-shrink-0 max-[399px]:[&>button]:p-1.5 max-[399px]:[&>div>button]:p-1.5">
                             <ThemeToggle />
 
                             <PushToggleButton authToken={authToken} API_BASE_URL={API_BASE_URL} showModalMessage={showModalMessage} />
@@ -2253,7 +2245,7 @@ if (!isPublicRoute) {
                             <div className="relative" ref={profileMenuMobileRef}>
                                 <button
                                     onClick={() => setShowProfileMenu(p => !p)}
-                                    className="w-9 h-9 rounded-full bg-primary dark:bg-dark-primary flex items-center justify-center text-sm font-bold text-black hover:ring-2 hover:ring-primary/60 transition overflow-hidden flex-shrink-0 shadow-md"
+                                    className="w-9 h-9 !p-0 rounded-full bg-primary dark:bg-dark-primary flex items-center justify-center text-sm font-bold text-black hover:ring-2 hover:ring-primary/60 transition overflow-hidden flex-shrink-0 shadow-md"
                                     title={t('nav.account')}
                                 >
                                     {(userProfile?.profileImage || userProfile?.profileImageUrl)
@@ -2339,7 +2331,7 @@ if (!isPublicRoute) {
                             )}
                         </div>
                         <div className="relative" ref={toolsMenuMobileRef}>
-                            <button onClick={() => setShowToolsMenu(p => !p)} className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shared-animals', 'contracts', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                            <button onClick={() => setShowToolsMenu(p => !p)} className={`w-full px-2 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${['calculator', 'coi', 'target', 'pedigree', 'lineage', 'line-report', 'shared-animals', 'contracts', 'sitters', 'shows'].includes(currentView) ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
                                 <Wrench size={18} className="mb-0.5" />
                                 <span>{t('nav.tools')}</span>
                             </button>
@@ -2462,7 +2454,7 @@ if (!isPublicRoute) {
                                 >
                                     <option value="">{t('speciesRequest.selectSpecies')}</option>
                                     {speciesOptions.map(s => (
-                                        <option key={s._id || s.name} value={s.name}>{s.name}</option>
+                                        <option key={s._id || s.name} value={s.name}>{getLocalizedSpeciesName(s.name)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -2808,9 +2800,13 @@ if (!isPublicRoute) {
 // Router Wrapper Component
 const AppRouter = () => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
+    const { search } = useLocation();
     // The /user/:userId route renders outside of <App>, so it needs its own
     // Messages modal state/overlay rather than reaching into App's (out of scope there).
     const authToken = localStorage.getItem('authToken');
+    // A sitter without an account who scans the QR code of an enclosure goes to their own page.
+    const sitterPath = authToken ? null : sitterEnclosurePath(new URLSearchParams(search).get('open'));
     const [showMessages, setShowMessages] = useState(false);
     const [selectedConversation, setSelectedConversation] = useState(null);
     const [modalMessage, setModalMessage] = useState({ title: '', message: '' });
@@ -2834,6 +2830,19 @@ const AppRouter = () => {
         };
         document.addEventListener('click', handleExternalLinkClick);
         return () => document.removeEventListener('click', handleExternalLinkClick);
+    }, []);
+
+    // Native Android only: scanning the QR code of an enclosure opens the app on the page of that enclosure.
+    useEffect(() => {
+        if (!Capacitor.isNativePlatform()) return;
+        const open = (address) => {
+            const path = appLinkPath(address);
+            if (path) navigate(path);
+        };
+        CapacitorApp.getLaunchUrl().then((launch) => open(launch?.url)).catch(() => {});
+        const listenerPromise = CapacitorApp.addListener('appUrlOpen', ({ url }) => open(url));
+        return () => { listenerPromise.then((listener) => listener.remove()); };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Native Android only: the hardware back button goes back through the SPA's own route
@@ -2864,6 +2873,8 @@ const AppRouter = () => {
             <Routes>
                 <Route path="/privacypolicy" element={<PrivacyPolicyPage />} />
                 <Route path="/animal/:animalId" element={<PublicAnimalPage />} />
+                <Route path="/sitter/:token" element={<Suspense fallback={<LoadingSpinner />}><SitterPage /></Suspense>} />
+                {sitterPath && <Route path="/enclosures" element={<Navigate to={sitterPath} replace />} />}
                 <Route path="/user/:userId/*" element={
                     <PublicProfilePage
                         onOpenMessages={(conversation) => {

@@ -347,7 +347,8 @@ function AnimalImage({ image, name, className = '' }) {
         <img
           src={image}
           alt={name || t('homePages.animalPhotograph')}
-          className="h-full w-full object-cover max-w-full"
+          className="w-full h-full object-cover max-w-full"
+          loading="lazy"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center text-accent-purple/70">
@@ -390,7 +391,7 @@ function InfoCard({ label, value }) {
   if (displayValue === null || displayValue === '') return null;
 
   return (
-    <div className="rounded-lg bg-gray-50 p-4 dark:bg-dark-surface">
+    <div className="min-w-0 rounded-lg bg-gray-50 dark:bg-dark-surface p-3 sm:p-4">
       <p className="mb-1 text-xs text-gray-500 dark:text-dark-text-secondary">
         {label}
       </p>
@@ -801,7 +802,7 @@ const mostRecentLitter = offspringLitters
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-page-bg px-3 pb-8 pt-10 font-sans dark:bg-dark-bg sm:px-6">
+      <div className="min-h-screen bg-page-bg px-0 pb-8 pt-10 font-sans dark:bg-dark-bg sm:px-6">
         <div className="mx-auto max-w-4xl py-16 text-center">
           <PawPrint
             size={32}
@@ -822,7 +823,7 @@ const mostRecentLitter = offspringLitters
 
   if (!animal) {
     return (
-      <div className="min-h-screen bg-page-bg px-3 pb-8 pt-10 font-sans dark:bg-dark-bg sm:px-6">
+      <div className="min-h-screen bg-page-bg px-0 pb-8 pt-10 font-sans dark:bg-dark-bg sm:px-6">
         <div className="mx-auto max-w-4xl py-16 text-center">
           <PawPrint
             size={32}
@@ -898,7 +899,7 @@ const mostRecentLitter = offspringLitters
   // --------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-page-bg px-3 pb-8 pt-1 font-sans dark:bg-dark-bg sm:px-6">
+    <div className="min-h-screen bg-page-bg px-0 pb-8 pt-1 font-sans dark:bg-dark-bg sm:px-6">
       <div className="mx-auto max-w-4xl">
         <div className="rounded-xl bg-white p-4 shadow-lg dark:bg-dark-card-bg sm:p-6">
 
@@ -907,7 +908,7 @@ const mostRecentLitter = offspringLitters
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="mb-7 flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-accent-purple"
+            className="-mt-2.5 mb-2.5 sm:mb-[18px] py-2.5 flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-accent-purple"
           >
             <ArrowLeft size={16} />
             {t('homePages.availableForReservation.backToHome')}
@@ -915,7 +916,7 @@ const mostRecentLitter = offspringLitters
 
           {/* MAIN PROFILE */}
 
-          <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-5 md:gap-7 md:grid-cols-2">
 
             {/* MAIN PHOTOGRAPH AND GALLERY */}
 
@@ -962,7 +963,7 @@ const mostRecentLitter = offspringLitters
                 </p>
               )}
 
-              <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-5 min-w-0">
+              <h1 className="text-2xl sm:text-4xl font-bold break-words text-gray-800 dark:text-dark-text mb-4 sm:mb-5 min-w-0">
   <AnimalNameWithFlag
     animal={animal}
     wrapperClassName="inline-flex max-w-full items-start justify-start gap-1"
@@ -1125,7 +1126,7 @@ const mostRecentLitter = offspringLitters
 
           {/* DIVIDER */}
 
-          <div className="mb-7 mt-10 flex items-center gap-3">
+          <div className="flex items-center gap-3 my-6 sm:mt-10 sm:mb-7">
             <div className="h-1 flex-1 rounded-full bg-gradient-to-r from-accent-purple/90 via-accent-purple/60 to-transparent" />
             <span className="h-2 w-2 rounded-full bg-accent-purple/80" />
             <div className="h-1 flex-1 rounded-full bg-gradient-to-l from-accent-purple/90 via-accent-purple/60 to-transparent" />
@@ -1142,7 +1143,7 @@ const mostRecentLitter = offspringLitters
               title={t('homePages.parentsAndProfile')}
             >
               {mother || father ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2 sm:gap-4">
 
                   {mother ? (
                     <button
@@ -1260,7 +1261,7 @@ const mostRecentLitter = offspringLitters
                     'noopener,noreferrer'
                   )
                 }
-                className="mt-4 rounded-md bg-accent-purple px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-accent-purple/90"
+                className="mt-4 w-full sm:w-auto min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-md bg-accent-purple text-sm font-medium text-white transition-colors hover:bg-accent-purple/90"
               >
                 {t('homePages.animalDetail.seeFullProfile')}
               </button>
@@ -1290,7 +1291,7 @@ const mostRecentLitter = offspringLitters
               title={t('homePages.breedingInfo')}
             >
               {hasBreedingInformation ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <InfoCard
                     label={t('homePages.animalDetail.breedingStatus')}
                     value={breedingStatus}
@@ -1329,7 +1330,7 @@ const mostRecentLitter = offspringLitters
               title={t('homePages.temperamentAndBehaviour')}
             >
               {hasTemperamentInformation ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <InfoCard
                     label={t('homePages.animalDetail.behavioralTemperament')}
                     value={getBehaviorLabel(t, animal.behavioralTemperament)}
@@ -1362,19 +1363,19 @@ const mostRecentLitter = offspringLitters
           {/* DIRECT OFFSPRING */}
 
           {animal.offspring?.length > 0 && (
-            <div className="mt-10 overflow-x-auto border-t border-gray-200 pt-7 dark:border-dark-border">
+            <div className="mt-7 sm:mt-10 border-t border-gray-200 dark:border-dark-border pt-5 sm:pt-7">
 
-              <div className="mb-5 flex items-center justify-between gap-3">
+              <div className="flex items-baseline justify-between gap-3 mb-1 sm:mb-3">
                 <SectionHeading icon={PawPrint}>
                   {t('homePages.animalDetail.offspringOf', { name: displayName })}
                 </SectionHeading>
 
-                <span className="text-xs text-gray-500 dark:text-dark-text-secondary">
+                <span className="shrink-0 text-xs text-gray-500 dark:text-dark-text-secondary">
                   {t('homePages.readyForAdoption.count', { count: animal.offspring.length })}
                 </span>
               </div>
 
-              <div className="flex gap-4 overflow-x-auto pb-3">
+              <div className="flex gap-3 sm:gap-4 overflow-x-auto snap-x pb-3 -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0">
                 {animal.offspring.map(offspring => (
                   <button
                     key={offspring.id_public || offspring._id}
@@ -1388,7 +1389,7 @@ const mostRecentLitter = offspringLitters
                       if (route) navigate(route);
                     }}
                     disabled={!offspring.id_public}
-                    className="group w-32 flex-shrink-0 text-left disabled:cursor-default"
+                    className="group snap-start flex-shrink-0 w-32 text-left disabled:cursor-default"
                   >
                     <AnimalImage
                       image={getAnimalImages(offspring)[0]}

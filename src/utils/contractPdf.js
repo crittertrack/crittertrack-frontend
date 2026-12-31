@@ -1,6 +1,6 @@
 import i18n from '../i18n';
 import { parseLocalDate } from './dateFormatter';
-import { printable } from './vetReportPdf';
+import { pdfFont } from './pdfFont';
 
 const LEFT = 20;
 const RIGHT = 190;
@@ -36,12 +36,13 @@ export const generateContractPdf = async (contract) => {
     const lang = contract.language;
     await i18n.loadLanguages(lang); // it can be another language than the app is in
     const t = i18n.getFixedT(lang);
+    const { family, clean } = await pdfFont(doc, contract, lang);
     let y = 25;
-    const font = (size, style = 'normal', color = 30) => { doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(color); };
+    const font = (size, style = 'normal', color = 30) => { doc.setFont(family, style); doc.setFontSize(size); doc.setTextColor(color); };
     const room = (height) => { if (y + height > BOTTOM) { doc.addPage(); y = 22; } };
-    const write = (value, x, width, height = 5.4) => doc.splitTextToSize(printable(value), width).forEach((line) => { room(height); doc.text(line, x, y); y += height; });
-    const heading = (title) => { room(20); y += 5; font(12, 'bold'); doc.text(printable(title), LEFT, y); y += 7; };
-    const pair = (label, value) => { room(6); font(10.5, 'bold'); doc.text(printable(label), LEFT, y); font(10.5); write(value, LEFT + LABEL_WIDTH, RIGHT - LEFT - LABEL_WIDTH); };
+    const write = (value, x, width, height = 5.4) => doc.splitTextToSize(clean(value), width).forEach((line) => { room(height); doc.text(line, x, y); y += height; });
+    const heading = (title) => { room(20); y += 5; font(12, 'bold'); doc.text(clean(title), LEFT, y); y += 7; };
+    const pair = (label, value) => { room(6); font(10.5, 'bold'); doc.text(clean(label), LEFT, y); font(10.5); write(value, LEFT + LABEL_WIDTH, RIGHT - LEFT - LABEL_WIDTH); };
     const person = ({ name, id_public: id }) => (id && id !== name ? `${name} (${id})` : name);
 
     font(18, 'bold');
@@ -69,14 +70,14 @@ export const generateContractPdf = async (contract) => {
         room(62);
         y += 12;
         font(10.5, 'bold');
-        doc.text(printable(t('contracts.previousOwner')), LEFT, y);
-        doc.text(printable(t('contracts.newOwner')), 110, y);
+        doc.text(clean(t('contracts.previousOwner')), LEFT, y);
+        doc.text(clean(t('contracts.newOwner')), 110, y);
         font(10.5);
         doc.setDrawColor(120);
         doc.setLineWidth(0.2);
         ['signName', 'signAddress', 'signDate', 'signature'].forEach((key) => {
             y += key === 'signature' ? 17 : 11;
-            [LEFT, 110].forEach((x) => { font(9, 'normal', 90); doc.text(printable(t(`contracts.${key}`)), x, y - 0.8); doc.line(x + 26, y, x + 78, y); });
+            [LEFT, 110].forEach((x) => { font(9, 'normal', 90); doc.text(clean(t(`contracts.${key}`)), x, y - 0.8); doc.line(x + 26, y, x + 78, y); });
         });
     } else {
         y += 6;
@@ -91,7 +92,7 @@ export const generateContractPdf = async (contract) => {
     for (let page = 1; page <= pages; page += 1) {
         doc.setPage(page);
         font(8, 'normal', 120);
-        doc.text(printable(t('contracts.pdfFooter')), LEFT, 288);
+        doc.text(clean(t('contracts.pdfFooter')), LEFT, 288);
         doc.text(`${page} / ${pages}`, RIGHT, 288, { align: 'right' });
     }
     const file = `${t('contracts.fileName')}-${contract.animal.name || contract.animalId_public}`.replace(/[\\/:*?"<>|\s]+/g, '-');

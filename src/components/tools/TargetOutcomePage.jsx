@@ -4,6 +4,7 @@ import { Target, Dna, Loader2, Search, Settings, Palette, PlusCircle, X, Chevron
 import { GENE_LOCI as MOUSE_GENE_LOCI } from '../GeneticsCalculator';
 import { matchFancyRatPhenotype, RAT_GENE_LOCI as SHARED_RAT_GENE_LOCI } from '../../data/fancyRatPhenotypeRules';
 import InfoButton from '../shared/InfoButton';
+import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import SavePairButton from '../shared/SavePairButton';
 import { isDeadStatus } from '../../utils/constants';
 import { resolveLiteMode } from '../../utils/liteMode';
@@ -1090,7 +1091,7 @@ const TargetOutcomePage = ({ myAnimals, speciesOptions, userProfile }) => {
                 className="w-full p-2 border border-gray-300 dark:border-dark-text rounded-lg bg-white dark:bg-dark-card-bg dark:text-dark-text"
               >
                 <option value="" disabled>{t('genetics.selectASpecies')}</option>
-                {availableSpecies.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
+                {availableSpecies.map(s => <option key={s.name} value={s.name}>{getLocalizedSpeciesName(s.name)}</option>)}
               </select>
             </div>
             <div className="md:col-span-2 self-end">

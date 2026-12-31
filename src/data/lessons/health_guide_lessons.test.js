@@ -3,6 +3,8 @@ import nl from './translations/nl';
 import fr from './translations/fr';
 import de from './translations/de';
 import italian from './translations/it';
+import es from './translations/es';
+import pl from './translations/pl';
 
 const texts = ({ title, description, guide }) => [title, description, ...guide.urgent, ...guide.signs, ...guide.actions, ...guide.vet, ...Object.values(guide.species)];
 
@@ -14,6 +16,8 @@ test.each(HEALTH_GUIDE_ARTICLES.map((article) => [article.id, article]))('%s is 
         expect(fr[text]).toBeTruthy();
         expect(de[text]).toBeTruthy();
         expect(italian[text]).toBeTruthy();
+        expect(es[text]).toBeTruthy();
+        expect(pl[text]).toBeTruthy();
         expect(text).not.toMatch(/\d\s*(mg|ml|mcg|µg|drops)\b/i);
     });
 });

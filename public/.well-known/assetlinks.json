@@ -2,9 +2,9 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "net.crittertrack.twa",
+    "package_name": "com.crittertrack.app",
     "sha256_cert_fingerprints": [
-      "REPLACE_WITH_SHA256_FROM_PWABUILDER"
+      "9C:AB:91:EE:47:1F:70:79:42:7A:B7:63:4B:B4:8C:E1:4B:0A:DD:A4:E7:5B:E1:7D:87:18:DC:60:9E:EC:FB:A0"
     ]
   }
 }]

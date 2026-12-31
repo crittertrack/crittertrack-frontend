@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, ArrowLeftRight, Baby, BarChart2, Bell, Flag, Link2, Megaphone, PawPrint, Shield, Star, Trophy, User, Users } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Baby, BarChart2, Bell, Flag, Link2, Megaphone, PawPrint, Shield, ShoppingBag, Star, Trophy, User, UserCheck, Users } from 'lucide-react';
 
 // One look for everything that is a notification: the same card, and only the round icon differs.
 const TONES = {
@@ -23,6 +23,8 @@ const LOOKS = {
     parent_request: [Link2, 'purple', 'parent'],
     followed_animal: [PawPrint, 'purple', 'followed'],
     shared_animal: [Users, 'blue', 'shared'],
+    saved_search: [ShoppingBag, 'pink', 'savedSearch'],
+    sitter_message: [UserCheck, 'green', 'sitter'],
     litter_assignment: [Baby, 'green', 'litter'],
     mating_reminder: [PawPrint, 'amber', 'mating'],
     show_reminder: [Trophy, 'amber', 'show'],

@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { isAgeUnknown } from './constants';
 import { formatDate, parseLocalDate } from './dateFormatter';
 import { getDateLocale } from './dateLocale';
 import { formatAgeParts } from './ageLabel';
@@ -103,7 +104,7 @@ export const vetReportSections = (animal) => {
 
 export const buildVetReport = ({ animal, chosen, question = '' }) => {
     const sections = vetReportSections(animal);
-    const age = ageAt(animal.birthDate, animal.deceasedDate);
+    const age = isAgeUnknown(animal) ? '' : ageAt(animal.birthDate, animal.deceasedDate);
     const latest = weightRecords(animal).slice(-1)[0];
     const unit = animal.measurementUnits?.weight || 'g';
     const status = remapLegacyHealthStatus(animal.healthStatusOverride || animal.healthStatus);

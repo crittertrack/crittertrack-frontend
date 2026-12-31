@@ -631,7 +631,6 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                                     { id: 'care-templates', label: t('adminUi.careChecklistTemplates'), icon: ClipboardList, requiredRole: 'admin' },
                                     { id: 'feedback', label: t('adminUi.calculatorFeedback'), icon: Dna },
                                 { id: 'species-suggestions', label: t('adminUi.speciesValueSuggestions'), icon: PawPrint },
-                                    { id: 'beta-survey', label: t('adminUi.betaSurvey'), icon: ClipboardList },
                                     { id: 'system-settings', label: t('adminUi.systemSettings'), icon: Settings, requiredRole: 'admin' }
                                 ]}
                                 activeSection={activeSection}
@@ -744,16 +743,6 @@ const EnhancedAdminPanel = ({ isOpen, onClose, authToken, API_BASE_URL, userRole
                         {activeSection === 'species-suggestions' && (
                             <div className="p-8">
                                 <SpeciesSuggestionsTab />
-                            </div>
-                        )}
-
-                        {/* Beta Feedback Survey */}
-                        {activeSection === 'beta-survey' && (
-                            <div className="p-8">
-                                <FeedbackTab
-                                    API_BASE_URL={API_BASE_URL}
-                                    authToken={authToken}
-                                />
                             </div>
                         )}
 

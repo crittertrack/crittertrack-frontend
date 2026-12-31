@@ -50,7 +50,8 @@
     "build": "react-scripts build",
     "build:ci": "cross-env CI=false GENERATE_SOURCEMAP=true DISABLE_ESLINT_PLUGIN=true NODE_ENV=production react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "capacitor:copy:after": "node scripts/trim-android-images.js"
   },
   "eslintConfig": {
     "extends": [

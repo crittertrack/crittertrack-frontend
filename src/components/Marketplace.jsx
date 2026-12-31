@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { formatAgeParts } from '../utils/ageLabel';
 import i18n from '../i18n';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import ViewAnimalModalV2 from './AnimalDetail/ViewAnimalModalV2';
 import { getCountryFlag, getCountryName, US_STATES, getStateName } from '../utils/locationUtils';
 import { getLocalizedSpeciesName } from '../utils/speciesUtils';
 import InfoButton from './shared/InfoButton';
+import SavedSearches, { filterKey } from './SavedSearches';
 import { API_BASE_URL } from '../utils/apiConfig';
 import { formatAnimalDisplayName } from '../utils/animalDisplayName';
 import { getSalePlacementTypeLabel } from '../utils/placementUtils';
@@ -77,10 +79,19 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
     const [selectedCountry, setSelectedCountry] = useState('');
     const [selectedState, setSelectedState] = useState('');
     const [showFilters, setShowFilters] = useState(false);
+    const [typedVariety, setTypedVariety] = useState('');
+    const [variety, setVariety] = useState(''); // what is searched for: follows the typing after a moment
+
+    const [searches, setSearches] = useState([]); // saved by this user
+    const [onlyNew, setOnlyNew] = useState(null); // { key, ids }: the new animals of a saved search, until a filter changes
+    const [params] = useSearchParams();
+    const savedId = params.get('saved'); // from a notification
+    const requestCount = useRef(0);
     
     // Available filter options
     const [speciesOptions, setSpeciesOptions] = useState([]);
     const [countryOptions, setCountryOptions] = useState([]);
+    const [varietyOptions, setVarietyOptions] = useState([]);
     
     // Pagination
     const [pagination, setPagination] = useState({
@@ -107,37 +118,60 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         fetchFilterOptions();
     }, []);
 
+    useEffect(() => {
+        let isCurrent = true;
+        apiClient.get('/public/marketplace/varieties', { params: selectedSpecies ? { species: selectedSpecies } : {} })
+            .then(({ data }) => { if (isCurrent) setVarietyOptions(Array.isArray(data) ? data : []); }).catch(() => {}); // only suggestions
+        return () => { isCurrent = false; };
+    }, [selectedSpecies]);
+    useEffect(() => {
+        const timer = setTimeout(() => setVariety(typedVariety.trim()), 400);
+        return () => clearTimeout(timer);
+    }, [typedVariety]);
+
+    const filters = useMemo(() => Object.fromEntries(Object.entries({
+        type: listingType,
+        // Pet/Breeder placement applies to sale listings.
+        salePlacementType: placementFilter !== 'all' && listingType !== 'stud' ? placementFilter : '',
+        search: appliedSearchQuery, species: selectedSpecies, variety, gender: selectedGender, country: selectedCountry,
+        state: selectedCountry === 'US' ? selectedState : '',
+    }).filter(([, value]) => value)), [listingType, placementFilter, appliedSearchQuery, selectedSpecies, variety, selectedGender, selectedCountry, selectedState]);
+    const newIds = onlyNew?.key === filterKey(filters) ? onlyNew.ids : null;
+
+    const openSearch = useCallback((search, ids = null) => {
+        const f = search.filters;
+        setListingType(f.type || 'all');
+        setPlacementFilter(f.salePlacementType || 'all');
+        setSearchQuery(f.search || '');
+        setAppliedSearchQuery(f.search || '');
+        setSelectedSpecies(f.species || '');
+        setTypedVariety(f.variety || '');
+        setVariety(f.variety || '');
+        setSelectedGender(f.gender || '');
+        setSelectedCountry(f.country || '');
+        setSelectedState(f.state || '');
+        setOnlyNew(ids?.length ? { key: filterKey(f), ids } : null);
+    }, []);
+
+    // The saved searches; after a notification the new animals of that search are shown.
+    useEffect(() => {
+        if (!authToken) return;
+        apiClient.get('/saved-searches').then(({ data }) => {
+            const list = Array.isArray(data) ? data : [];
+            setSearches(list);
+            const asked = savedId && list.find((s) => s._id === savedId);
+            if (asked) openSearch(asked, asked.newIds);
+        }).catch((err) => console.error('Failed to fetch saved searches:', err));
+    }, [authToken, savedId, openSearch]);
+
     // Fetch marketplace animals
     const fetchAnimals = useCallback(async (page = 1) => {
         setLoading(true);
         setError(null);
+        const request = ++requestCount.current; // an older answer never replaces a newer one
         
         try {
-            const params = new URLSearchParams();
-            params.append('page', page);
-            params.append('limit', pagination.limit);
-            params.append('type', listingType);
-            
-            // Pet/Breeder placement applies to sale listings.
-            if (placementFilter !== 'all' && listingType !== 'stud') {
-                params.append('salePlacementType', placementFilter);
-            }
-            
-            if (appliedSearchQuery) {
-                params.append('search', appliedSearchQuery);
-            }
-            if (selectedSpecies) {
-                params.append('species', selectedSpecies);
-            }
-            if (selectedGender) {
-                params.append('gender', selectedGender);
-            }
-            if (selectedCountry) {
-                params.append('country', selectedCountry);
-            }
-            if (selectedCountry === 'US' && selectedState) {
-                params.append('state', selectedState);
-            }
+            const params = new URLSearchParams({ page, limit: pagination.limit, ...filters, ...(newIds && { ids: newIds.join(',') }) });
 
             const response = await apiClient.get(`/public/marketplace?${params.toString()}`, {
                 headers: {
@@ -145,22 +179,25 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                     'Pragma': 'no-cache'
                 }
             });
+            if (request !== requestCount.current) return;
             setAnimals(response.data.animals || []);
             setPagination(response.data.pagination || { page: 1, total: 0, totalPages: 0 });
         } catch (err) {
+            if (request !== requestCount.current) return;
             console.error('Failed to fetch marketplace:', err);
             setError(i18n.t('marketplace.failedToLoadMarketplacePlease'));
             setAnimals([]);
         } finally {
-            setLoading(false);
+            if (request === requestCount.current) setLoading(false);
         }
-    }, [listingType, placementFilter, appliedSearchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState, pagination.limit]);
+    }, [filters, newIds, pagination.limit]);
 
     // Fetch on mount and whenever an applied filter changes.
     // Typing in the search box alone does not send a request; submitting does.
     useEffect(() => {
         fetchAnimals(1);
-    }, [listingType, placementFilter, appliedSearchQuery, selectedSpecies, selectedGender, selectedCountry, selectedState]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [filters, newIds]);
 
     // Keep visible marketplace entries in sync when another view updates an animal.
     useEffect(() => {
@@ -227,6 +264,8 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         setSearchQuery('');
         setAppliedSearchQuery('');
         setSelectedSpecies('');
+        setTypedVariety('');
+        setVariety('');
         setSelectedGender('');
         setSelectedCountry('');
         setSelectedState('');
@@ -234,7 +273,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
         setListingType('all');
     };
 
-    const hasActiveFilters = searchQuery || selectedSpecies || selectedGender || selectedCountry || selectedState || placementFilter !== 'all' || listingType !== 'all';
+    const hasActiveFilters = searchQuery || selectedSpecies || typedVariety || selectedGender || selectedCountry || selectedState || placementFilter !== 'all' || listingType !== 'all';
 
     // Handle opening inquiry modal
     const handleOpenInquiry = (animal) => {
@@ -418,9 +457,20 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                             >
                                 <option value="">{t('marketplace.allSpecies')}</option>
                                 {speciesOptions.map((species) => (
-                                    <option key={species} value={species}>{species}</option>
+                                    <option key={species} value={species}>{getLocalizedSpeciesName(species)}</option>
                                 ))}
                             </select>
+                        </div>
+                        <div>
+                            <label htmlFor="marketplace-variety" className="block text-sm font-medium text-gray-700 dark:text-dark-text mb-1">{t('marketplace.variety')}</label>
+                            <input
+                                id="marketplace-variety" type="text" list="marketplace-varieties" autoComplete="off" maxLength={100}
+                                value={typedVariety}
+                                onChange={(e) => setTypedVariety(e.target.value)}
+                                placeholder={t('marketplace.varietyExample')}
+                                className="w-full px-3 py-2 border dark:border-dark-text rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-white dark:bg-dark-card-bg text-gray-900 dark:text-dark-text dark:placeholder-dark-text"
+                            />
+                            <datalist id="marketplace-varieties">{varietyOptions.map((option) => <option key={option} value={option} />)}</datalist>
                         </div>
                         {listingType !== 'stud' && (
                             <div>
@@ -504,6 +554,15 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                             )}
                         </div>
                     </div>
+                </div>
+            )}
+
+            {authToken && <SavedSearches searches={searches} onChange={setSearches} filters={filters} onOpen={(search) => openSearch(search)} />}
+
+            {newIds && (
+                <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-900 dark:text-blue-200">
+                    <span>{t('savedSearches.onlyNew')}</span>
+                    <button type="button" onClick={() => setOnlyNew(null)} className="min-h-[36px] font-medium underline">{t('savedSearches.showAll')}</button>
                 </div>
             )}
 

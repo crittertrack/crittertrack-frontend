@@ -16,7 +16,7 @@ import NotificationPanel from '../Notifications/NotificationPanel';
 import EnclosureDetailModal from '../EnclosureDetailModal'; // Import new modal
 import AnimalImage from '../shared/AnimalImage';
 import DeceasedBanner, { DeceasedCornerBadge } from '../shared/DeceasedBanner';
-import { DEAD_STATUSES, isDeadStatus } from '../../utils/constants';
+import { DEAD_STATUSES, isAgeUnknown, isDeadStatus } from '../../utils/constants';
 import { SPECIES_CATEGORY_MAP } from '../../utils/speciesFieldTemplates';
 import { getBallPythonDisplayPhenotype } from '../../data/ballPythonPhenotypeRules';
 import {
@@ -1699,8 +1699,14 @@ useEffect(() => {
         setEnclosureAnimals(occupants);
     }, [allAnimalsRaw, getLocationPath, locations]);
 
+    // Opened by a link, the enclosure can be there before the animals are loaded.
+    const openedEnclosureId = selectedEnclosure?._id || selectedEnclosure?.id;
     useEffect(() => {
-        const requestedEnclosureId = new URLSearchParams(routerLocation.search).get('open');
+        if (openedEnclosureId) setEnclosureAnimals(allAnimalsRaw.filter(a => a.enclosureId === openedEnclosureId));
+    }, [allAnimalsRaw, openedEnclosureId]);
+
+    useEffect(() => {
+        const requestedEnclosureId = new URLSearchParams(routerLocation.search).get('details');
         if (!requestedEnclosureId || routerLocation.pathname !== '/enclosures') return;
 
         const enclosure = enclosures.find(item => String(item._id || item.id) === requestedEnclosureId);
@@ -3353,7 +3359,7 @@ useEffect(() => {
                                                         </thead>
                                                         <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
                                                             {colAnimals.map(animal => {
-                                                                const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
+                                                                const ageStr = isAgeUnknown(animal) ? '' : calculateBreedingAge(animal.birthDate, animal.deceasedDate);
                                                                 const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || t('animalList.notAvailable');
                                                                 const lifeStageKey = LIFE_STAGE_TRANSLATION_KEYS[animal.lifeStage];
                                                                 const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
@@ -3459,7 +3465,7 @@ useEffect(() => {
                                                         </thead>
                                                         <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
                                                             {uncategorized.map(animal => {
-                                                                const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
+                                                                const ageStr = isAgeUnknown(animal) ? '' : calculateBreedingAge(animal.birthDate, animal.deceasedDate);
                                                                 const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || '•';
                                                                 const lifeStageKey = LIFE_STAGE_TRANSLATION_KEYS[animal.lifeStage];
                                                                 const statusKey = STATUS_TRANSLATION_KEYS[animal.status];
@@ -6096,7 +6102,7 @@ useEffect(() => {
                         {!isLite && (
                             <>
                                 <ClipboardList size={20} className="sm:w-6 sm:h-6 shrink-0 text-primary-dark dark:text-dark-accent" />
-                                <h2 className={`${liteViewTitle.length > 12 ? 'text-lg leading-tight line-clamp-2' : 'text-2xl truncate'} sm:text-3xl sm:line-clamp-1 font-bold text-gray-800 dark:text-dark-text min-w-0`} data-tutorial-target="my-animals-title">
+                                <h2 className={`${liteViewTitle.length > 11 ? 'text-lg leading-tight line-clamp-2' : 'text-2xl truncate'} sm:text-3xl sm:line-clamp-1 font-bold text-gray-800 dark:text-dark-text min-w-0`} data-tutorial-target="my-animals-title">
                                     {liteViewTitle}
                                 </h2>
                             </>
@@ -6686,7 +6692,7 @@ useEffect(() => {
                             const enclosureMap = new Map(enclosures.map(e => [e._id, e.name]));
                                 return displayedAnimalsForList.map(animal => {
                                     const birthDateObj = animal.birthDate ? new Date(animal.birthDate) : null;
-                                    const ageStr = calculateBreedingAge(animal.birthDate, animal.deceasedDate);
+                                    const ageStr = isAgeUnknown(animal) ? '' : calculateBreedingAge(animal.birthDate, animal.deceasedDate);
                                     const varietyStr = [animal.color, animal.coat, animal.earset, animal.markings, animal.eyeColor, animal.body].filter(Boolean).join(' ') || t('animalList.notAvailable');
                                     const assignedIds = animalBreedingLines[animal.id_public] || [];
                                     const activeLines = sortLinesGradientFirst(hideRedundantLegacyLines(breedingLineDefs.filter(l => assignedIds.includes(l.id) && l.name && l.enabled !== false)));

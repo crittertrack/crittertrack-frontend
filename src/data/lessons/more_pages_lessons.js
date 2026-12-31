@@ -132,6 +132,11 @@ export const MORE_PAGES_LESSONS = [
         title: 'Filtering and taking action',
         content: 'Narrow the list by species or location, then click any animal to view its full details or message the seller directly from there. This is the exact same pool of listings shown on each breeder\'s own public profile "For Sale / Stud" tab - Marketplace is just the combined, app-wide view of all of them.',
       },
+      {
+        stepNumber: 3,
+        title: "Saving a search",
+        content: "Choose filters, for example a species, a colour and a country, and click \"Save search\". CritterTrack checks every hour and sends you a notification when a new animal matches, at most once a day for each search. Click it to see only the new animals. With the bell you switch the notifications of a search on or off. You can save up to 10 searches, and only you can see them.",
+      },
     ],
   },
   {
@@ -175,6 +180,11 @@ export const MORE_PAGES_LESSONS = [
         stepNumber: 2,
         title: 'Searching and filtering events',
         content: 'The search box filters by pair, litter ID, sire/dam, animal, or enclosure. "Event Types" lets you show or hide whole categories of events at once.',
+      },
+      {
+        stepNumber: 3,
+        title: "Showing it in your own calendar",
+        content: "Click \"Show in my own calendar\", choose what you want to see and make a link. Add that link to Google Calendar, Apple Calendar or Outlook; the steps are shown below the link. Your dates then appear there by themselves, for example \"Expected birth: Mies × Bram\". You can only read them there; you make changes in CritterTrack. Anyone with the link can read the dates, so keep it to yourself. If somebody else has it, make a new link: the old one stops working at once.",
       },
     ],
   },
@@ -393,6 +403,33 @@ export const MORE_PAGES_LESSONS = [
         stepNumber: 4,
         title: "Templates and contracts on paper",
         content: "On the Contracts page you can save templates, for example one for pets and one for breeding animals. Does the new owner not use CritterTrack? Choose \"Make a contract on paper\" there: you get a PDF with room for both signatures. CritterTrack does not store that one. A contract in CritterTrack is not legal advice.",
+      },
+    ],
+  },
+  {
+    id: 'sitters',
+    title: "Sitter",
+    description: "Letting someone care for your animals while you are away, without sharing your account.",
+    steps: [
+      {
+        stepNumber: 1,
+        title: "Making a link",
+        content: "Open Tools > Sitter and click \"New link\". Fill in the name of your sitter and the first and last day. Choose all enclosures or only some. You can also add instructions, a phone number for emergencies, and choose whether your sitter gives the medication. Then copy the link and send it to your sitter.",
+      },
+      {
+        stepNumber: 2,
+        title: "What your sitter sees",
+        content: "Your sitter opens the link without an account and sees for each day what has to be done: medication, feeding and tasks. They can look ahead, but only tick things off on the day itself. They cannot see pedigrees, prices, contacts or finances, and cannot change or delete anything. Only tasks and medication with a schedule are on the list.",
+      },
+      {
+        stepNumber: 3,
+        title: "Following along",
+        content: "What your sitter ticks is saved with your animals straight away. On the Sitter page you see when it was done. If your sitter writes a message, you get a notification. A mistake? Your sitter can take back a tick on the same day.",
+      },
+      {
+        stepNumber: 4,
+        title: "QR codes and stopping",
+        content: "If your sitter scans the QR code on an enclosure, the page opens with only the tasks of that enclosure. The link stops by itself after the last day. You can stop it earlier with \"Stop link\"; it then no longer works for anyone.",
       },
     ],
   },

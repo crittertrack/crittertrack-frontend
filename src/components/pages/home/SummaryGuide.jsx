@@ -70,7 +70,7 @@ function GuideSection({ section }) {
         </span>
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-2">
+          <h2 className="text-xl sm:text-2xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-2">
             {t(section.titleKey)}
           </h2>
 
@@ -101,20 +101,20 @@ export default function IwantToBreed() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-10 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-10 font-sans">
       <div className="max-w-4xl mx-auto">
-        <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+        <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
           <nav className="mb-6">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -my-2.5"
             >
               <span aria-hidden="true">←</span> {t('publicPages.goBack')}
             </NavLink>
           </nav>
 
           <header className="mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-4">
+            <h1 className="text-2xl sm:text-4xl font-bold hyphens-auto break-words text-gray-800 dark:text-dark-text mb-4">
               {t('homePages.nav.guideToBreeding')}
             </h1>
 
@@ -154,7 +154,7 @@ export default function IwantToBreed() {
           ))}
 
           <section className="border-t border-gray-200 dark:border-gray-700 pt-7 mt-7">
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-3">
+            <h2 className="text-xl sm:text-2xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-3">
               {t('homePages.guideToBreeding.beforeTitle')}
             </h2>
 

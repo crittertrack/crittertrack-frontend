@@ -23,7 +23,7 @@ const TOPICS = [
 ];
 
 const fieldClass =
-  'mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary';
+  'mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface px-3 py-2.5 text-base sm:text-sm text-gray-800 dark:text-dark-text outline-none focus:border-primary';
 
 function Field({ label, children, required = false }) {
   return (
@@ -240,18 +240,18 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-10 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-10 font-sans">
       <div className="max-w-4xl mx-auto">
         <NavLink
           to="/"
-          className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 mb-3"
+          className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -mt-2.5 mb-0.5"
         >
           <span>←</span> {t('publicPages.goBack')}
         </NavLink>
 
-        <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8 space-y-7">
+        <main className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8 space-y-7">
           <header>
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-dark-text mb-2">
+            <h1 className="text-2xl sm:text-4xl font-bold hyphens-auto break-words text-gray-800 dark:text-dark-text mb-2">
               {t('homePages.contact.title')}
             </h1>
             <p className="text-gray-600 dark:text-dark-text-secondary italic leading-relaxed">

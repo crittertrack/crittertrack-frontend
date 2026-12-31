@@ -1,11 +1,12 @@
 import { getDateLocale } from '../utils/dateLocale';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import {
     X, Home, Cat, MapPin, Thermometer, Droplets, Calendar, CheckCircle, PlusCircle,
     AlertCircle, Users, Wrench, MessageSquare, Clock, Edit, Package, ClipboardList, Utensils,
-    Trash2, Loader2, ChevronDown, ChevronUp, Settings, BarChart2, Search, QrCode,
+    Trash2, Loader2, ChevronDown, ChevronUp, Settings, BarChart2, Search, QrCode, ListChecks,
     Lightbulb, RefreshCw, Star, Info, Activity, Plus
 } from 'lucide-react';
 import NotSentBadge, { RecordId, shownId } from './shared/NotSentBadge';
@@ -153,6 +154,7 @@ const EnclosureDetailModal = ({
     userProfile,
 }) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('dashboard');
     const [newNote, setNewNote] = useState('');
     const [notes, setNotes] = useState([]);
@@ -454,6 +456,16 @@ const EnclosureDetailModal = ({
                     </div>
                     <div className="absolute top-2 right-2 flex items-center gap-2 bg-black/20 p-1 rounded-lg">
                         <CareSheetButton type="enclosure" enclosure={enclosure} animals={animals} compact />
+                        <button
+                            type="button"
+                            onClick={() => navigate(`/enclosures?open=${encodeURIComponent(enclosureId)}`)}
+                            disabled={!enclosureId}
+                            className="p-2 rounded-md hover:bg-white/20 text-white disabled:opacity-50"
+                            title={t('enclosures.care.open')}
+                            aria-label={t('enclosures.care.open')}
+                        >
+                            <ListChecks size={18} />
+                        </button>
                         <button
                             type="button"
                             onClick={() => setShowQRCode(true)}

@@ -61,7 +61,7 @@ const genderIcon = (gender) => {
 };
 
 const PILL =
-  'text-[10px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
+  'text-[11px] rounded-full px-2 py-1 bg-page-bg dark:bg-dark-surface text-gray-600 dark:text-dark-text-secondary';
 
 const sortDate = (litter) => {
   const date = new Date(litter.matingDate || '');
@@ -143,13 +143,14 @@ function ParentBlock({ animal, role, fallbackId }) {
         )}
       </div>
 
-      <div className="mt-2 flex items-center justify-center gap-1.5 min-w-0 w-full">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 min-w-0 w-full">
   {genderIcon(gender)}
 
   {hasAnimal ? (
     <AnimalNameWithFlag
       animal={animal}
       wrapperClassName="inline-flex max-w-full items-start justify-center gap-1 min-w-0"
+      wrapperStyle={{ flexWrap: 'wrap' }} // the flag goes above a long name
       textClassName="text-sm font-semibold text-gray-800 dark:text-dark-text leading-tight text-center break-words"
     />
   ) : (
@@ -174,8 +175,8 @@ function ParentBlock({ animal, role, fallbackId }) {
 
 function COIBlock({ value }) {
   return (
-    <div className="flex flex-col items-center justify-center px-2 min-w-[68px] pt-2">
-      <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
+    <div className="flex flex-col items-center justify-center sm:px-2 min-w-[52px] sm:min-w-[68px] pt-2">
+      <span className="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
         COI
       </span>
 
@@ -190,12 +191,12 @@ function BirthDate({ date }) {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <div className="w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface flex items-center justify-center shrink-0">
+      <div className="hidden sm:flex w-9 h-9 rounded-lg bg-page-bg dark:bg-dark-surface items-center justify-center shrink-0">
         <CalendarDays size={18} className="text-success" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
+        <p className="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-dark-text-muted">
           {t('homePages.litters.bornOn')}
         </p>
 
@@ -383,7 +384,7 @@ function ConfirmedOffspring({ litter }) {
               {t('homePages.litters.countsError')}
             </p>
           ) : (
-            <div className="flex items-center flex-wrap gap-2 text-sm text-gray-800 dark:text-dark-text">
+            <div className="flex items-center flex-wrap gap-1 sm:gap-2 text-sm text-gray-800 dark:text-dark-text">
 
               <span className="text-lg font-bold tabular-nums">
                 {offspringCounts.total}
@@ -467,10 +468,14 @@ function ConfirmedOffspring({ litter }) {
   );
 }
 
+// Every card loads its own offspring, so the list is shown in parts.
+const PAGE_SIZE = 10;
+
 export default function PastLitters() {
   const { t } = useTranslation();
   const [selectedProject, setSelectedProject] = useState('All');
   const [selectedYear, setSelectedYear] = useState('All');
+  const [shown, setShown] = useState(PAGE_SIZE);
   const [litters, setLitters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -609,14 +614,14 @@ export default function PastLitters() {
   }, { sire: {}, dam: {} });
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-4 sm:px-6 pt-1 pb-6 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-6 font-sans">
       <div className="max-w-5xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-5 sm:p-8">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
 
           <nav className="mb-4">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -my-2.5"
             >
               <span>←</span> {t('homePages.litters.backToHome')}
             </NavLink>
@@ -624,7 +629,7 @@ export default function PastLitters() {
 
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-2">
+              <h1 className="text-2xl sm:text-3xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-2">
                 {t('homePages.litters.past.title')}
               </h1>
 
@@ -639,7 +644,7 @@ export default function PastLitters() {
               {PROJECT_FILTERS.map((project) => (
                 <button
                   key={project}
-                  onClick={() => setSelectedProject(project)}
+                  onClick={() => { setSelectedProject(project); setShown(PAGE_SIZE); }}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                     selectedProject === project
                       ? 'bg-primary text-gray-900'
@@ -653,8 +658,8 @@ export default function PastLitters() {
               {/* YEAR FILTER */}
               <select
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-                className="rounded-full px-4 py-2 text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                onChange={(e) => { setSelectedYear(e.target.value); setShown(PAGE_SIZE); }}
+                className="rounded-full px-4 py-2 text-base sm:text-sm font-semibold bg-page-bg dark:bg-dark-surface text-gray-700 dark:text-dark-text-secondary border border-gray-200 dark:border-dark-border focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               >
                 <option value="All">{t('homePages.allYears')}</option>
 
@@ -691,7 +696,7 @@ export default function PastLitters() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              {filtered.map((litter) => (
+              {filtered.slice(0, shown).map((litter) => (
                 <div
                   key={litter._id || litter.litter_id_public}
                   className="rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card-bg shadow-sm overflow-hidden"
@@ -723,6 +728,16 @@ export default function PastLitters() {
                 </div>
               ))}
             </div>
+          )}
+
+          {!loading && !error && filtered.length > shown && (
+            <button
+              type="button"
+              onClick={() => setShown((count) => count + PAGE_SIZE)}
+              className="mt-5 mx-auto block w-full sm:w-auto rounded-lg bg-primary text-gray-900 font-semibold text-sm px-8 py-3 hover:bg-primary/90 transition"
+            >
+              {t('tableImport.showMore', { count: filtered.length - shown })}
+            </button>
           )}
 
         </div>

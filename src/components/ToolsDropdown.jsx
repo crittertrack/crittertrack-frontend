@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, TrendingUp, Trophy, Users, FileText } from 'lucide-react';
+import { Calculator, Dna, Target, TreeDeciduous, ScanSearch, TrendingUp, Trophy, Users, FileText, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const toolLinks = [
@@ -44,6 +44,11 @@ const toolLinks = [
     href: '/contracts',
     labelKey: 'nav.contracts',
     icon: <FileText size={16} className="mr-2" />,
+  },
+  {
+    href: '/sitters',
+    labelKey: 'nav.sitters',
+    icon: <UserCheck size={16} className="mr-2" />,
   },
   {
     href: '/shows',

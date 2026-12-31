@@ -500,7 +500,7 @@ const BudgetingTab = ({ authToken, API_BASE_URL, showModalMessage, preSelectedAn
                             <span className="sm:hidden">{t('budgetPage.avgShort')}</span>
                             <div className="relative group">
                                 <Info size={14} className="text-purple-400 dark:text-dark-accent-purple cursor-help" />
-                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 dark:bg-dark-surface text-white dark:text-dark-text text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                                <div className="absolute bottom-full right-0 translate-x-2 mb-2 px-3 py-2 bg-gray-800 dark:bg-dark-surface text-white dark:text-dark-text text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none w-max max-w-[14rem] z-10">
                                     {t('budgetPage.averageTooltip')}
                                     <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-dark-surface"></div>
                                 </div>

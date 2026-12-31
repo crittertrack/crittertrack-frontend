@@ -85,6 +85,8 @@ const PATTERNS = {
         [/^Another owner of (?<animal>.+) deleted their account\. That share is now yours\.$/, (v) => t('sharedOwnerGone', v)],
         [/^You are now the manager of (?<animal>.+), because the previous manager deleted their account\.$/, (v) => t('sharedManager', v)],
     ],
+    saved_search: [[/^(?<count>\d+) new animals? match(?:es)? your marketplace search "(?<search>.+)"\.$/, ({ count, search }) => t('savedSearch', { count: Number(count), search })]],
+    sitter_message: [[/^(?<name>.+) looks after your animals and wrote: (?<text>[\s\S]+)$/, (v) => t('sitterMessage', v)]],
     followed_animal: [
         [/^(?<name>.+) gave (?<to>.+) a share of (?<percent>\d+)% in (?<animal>.+)\.$/, (v) => t('followedShared', v)],
         [/^(?<name>.+) transferred (?<animal>.+ \(\S+\)) to (?<to>.+)\.$/, (v) => t('followedMoved', v)],

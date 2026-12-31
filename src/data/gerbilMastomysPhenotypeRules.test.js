@@ -122,7 +122,7 @@ it('translates every description and note', async () => {
       .forEach(genotype => match(genotype).notes.forEach(note => texts.add(note)));
   });
   const previous = i18n.language;
-  for (const language of ['nl', 'fr', 'de', 'it']) {
+  for (const language of ['nl', 'fr', 'de', 'it', 'es', 'pl']) {
     await i18n.changeLanguage(language);
     expect([...texts].filter(text => translateGeneText(text) === text)).toEqual([]);
   }

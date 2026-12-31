@@ -252,7 +252,7 @@ export default function Enquire() {
 
   if (submitStatus === 'success') {
     return (
-      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
+      <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-6 font-sans">
         <div className="max-w-md mx-auto">
           <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8 text-center">
             <CheckCircle size={48} className="mx-auto text-green-500 mb-4" />
@@ -275,14 +275,14 @@ export default function Enquire() {
   }
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-6 font-sans">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
           {/* Back navigation */}
           <nav className="mb-6">
             <NavLink
               to="/"
-              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1"
+              className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 py-2.5 -my-2.5"
             >
               <ArrowLeft size={16} /> {t('homePages.enquire.backToHome')}
             </NavLink>
@@ -290,7 +290,7 @@ export default function Enquire() {
 
           {/* Page introduction */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-3">
+            <h1 className="text-2xl sm:text-3xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-3">
               {t('homePages.enquire.title')}
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed">
@@ -317,7 +317,7 @@ export default function Enquire() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-1.5">
+                  <p className="text-[11px] uppercase tracking-wide text-gray-400 mb-1.5">
                     {t('homePages.enquire.enquiryAbout')}
                   </p>
                   <div className="flex items-center gap-1.5 mb-1">
@@ -343,42 +343,42 @@ export default function Enquire() {
                     />
                   </div>
                   {getAnimalVariety(animal) && (
-                    <p className="text-[10px] sm:text-xs text-gray-500 dark:text-dark-text-secondary mb-2.5">
+                    <p className="text-xs text-gray-500 dark:text-dark-text-secondary mb-2.5">
                       {getAnimalVariety(animal)}
                     </p>
                   )}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 sm:gap-x-3 gap-y-1.5">
                     <div className="min-w-0">
-                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                      <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide mb-0.5">
                         {t('homePages.enquire.sex')}
                       </p>
-                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text capitalize">
+                      <p className="text-xs font-semibold text-gray-700 dark:text-dark-text capitalize">
                         {normalizeGender(animal.gender || animal.sex)
                           ? t(`marketplace.${normalizeGender(animal.gender || animal.sex)}`)
                           : animal.gender || animal.sex || '—'}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                      <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide mb-0.5">
                         {t('homePages.enquire.age')}
                       </p>
-                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                      <p className="text-xs font-semibold text-gray-700 dark:text-dark-text">
                         {animalAgeLabel}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                      <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide mb-0.5">
                         {t('homePages.enquire.placement')}
                       </p>
-                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
+                      <p className="text-xs font-semibold text-gray-700 dark:text-dark-text break-words">
                         {placement || t('homePages.readyForAdoption.notSpecified')}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                      <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide mb-0.5">
                         {t('homePages.enquire.price')}
                       </p>
-                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                      <p className="text-xs font-semibold text-gray-700 dark:text-dark-text">
                         {formatPrice(
                           animal.salePriceAmount,
                           animal.salePriceCurrency
@@ -388,10 +388,10 @@ export default function Enquire() {
                   </div>
                   {movingDate && (
                     <div className="mt-2 sm:mt-3">
-                      <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                      <p className="text-[11px] text-gray-500 dark:text-dark-text-secondary uppercase tracking-tight sm:tracking-wide mb-0.5">
                         {t('homePages.enquire.expectedToMove')}
                       </p>
-                      <p className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-dark-text">
+                      <p className="text-xs font-semibold text-gray-700 dark:text-dark-text">
                         {formatDateShort(movingDate)}
                       </p>
                     </div>
@@ -454,25 +454,25 @@ export default function Enquire() {
                 {t('homePages.enquire.contactPreference')} <span className="text-red-500">*</span>
               </label>
               <div className="space-y-2">
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="radio"
                     name="contactPreference"
                     value="whatsapp"
                     checked={formData.contactPreference === 'whatsapp'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
-                    className="primary-radio"
+                    className="primary-radio shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
                   {t('homePages.enquire.contactPrefWhatsApp')}
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="radio"
                     name="contactPreference"
                     value="email-only"
                     checked={formData.contactPreference === 'email-only'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, contactPreference: e.target.value }))}
-                    className="primary-radio"
+                    className="primary-radio shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
                   {t('homePages.enquire.contactPrefEmail')}
                 </label>
@@ -485,25 +485,25 @@ export default function Enquire() {
                 {t('homePages.enquire.enquiryPurpose')} <span className="text-red-500">*</span>
               </label>
               <div className="space-y-2">
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="radio"
                     name="enquiryPurpose"
                     value="pets"
                     checked={formData.enquiryPurpose === 'pets'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, enquiryPurpose: e.target.value }))}
-                    className="primary-radio"
+                    className="primary-radio shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
                   {t('homePages.enquire.purposePets')}
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="radio"
                     name="enquiryPurpose"
                     value="breeding"
                     checked={formData.enquiryPurpose === 'breeding'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, enquiryPurpose: e.target.value }))}
-                    className="primary-radio"
+                    className="primary-radio shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
                   {t('homePages.enquire.purposeBreeding')}
                 </label>
@@ -531,25 +531,25 @@ export default function Enquire() {
                 {t('homePages.enquire.existingMice')} <span className="text-red-500">*</span>
               </label>
               <div className="space-y-2">
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="radio"
                     name="hasExistingMice"
                     value="yes"
                     checked={formData.hasExistingMice === 'yes'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, hasExistingMice: e.target.value }))}
-                    className="primary-radio"
+                    className="primary-radio shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
                   {t('homePages.enquire.yes')}
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="radio"
                     name="hasExistingMice"
                     value="no"
                     checked={formData.hasExistingMice === 'no' || !formData.hasExistingMice}
                     onChange={(e) => setFormData((prev) => ({ ...prev, hasExistingMice: e.target.value }))}
-                    className="primary-radio"
+                    className="primary-radio shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
                   {t('homePages.enquire.no')}
                 </label>
@@ -580,7 +580,7 @@ export default function Enquire() {
                 {t('homePages.enquire.acknowledgementsHeading')}
               </p>
               <div className="space-y-2">
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="checkbox"
                     checked={formData.policyAgreements.adoptionProcess}
@@ -593,20 +593,22 @@ export default function Enquire() {
                         },
                       }))
                     }
-                    className="checkbox"
+                    className="checkbox shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
-                  {t('homePages.enquire.adoptionProcessRead')}
-                  <a
-                    href="/adoption-process"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline hover:text-primary/90 transition"
-                  >
-                    {t('homePages.enquire.readHere')}
-                  </a>
+                  <span>
+                    {t('homePages.enquire.adoptionProcessRead')}{' '}
+                    <a
+                      href="/adoption-process"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline hover:text-primary/90 transition"
+                    >
+                      {t('homePages.enquire.readHere')}
+                    </a>
+                  </span>
                 </label>
 
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="checkbox"
                     checked={formData.policyAgreements.introducingMice}
@@ -619,20 +621,22 @@ export default function Enquire() {
                         },
                       }))
                     }
-                    className="checkbox"
+                    className="checkbox shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
-                  {t('homePages.enquire.introducingMiceRead')}
-                  <a
-                    href="/introducing-mice"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline hover:text-primary/90 transition"
-                  >
-                    {t('homePages.enquire.readHere')}
-                  </a>
+                  <span>
+                    {t('homePages.enquire.introducingMiceRead')}{' '}
+                    <a
+                      href="/introducing-mice"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline hover:text-primary/90 transition"
+                    >
+                      {t('homePages.enquire.readHere')}
+                    </a>
+                  </span>
                 </label>
 
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="checkbox"
                     checked={formData.policyAgreements.keepingCare}
@@ -645,20 +649,22 @@ export default function Enquire() {
                         },
                       }))
                     }
-                    className="checkbox"
+                    className="checkbox shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
-                  {t('homePages.enquire.keepingCareAgree')} <span className="text-red-500">*</span>
-                  <a
-                    href="/care-guidelines"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline hover:text-primary/90 transition"
-                  >
-                    {t('homePages.enquire.readHere')}
-                  </a>
+                  <span>
+                    {t('homePages.enquire.keepingCareAgree')} <span className="text-red-500">*</span>{' '}
+                    <a
+                      href="/care-guidelines"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline hover:text-primary/90 transition"
+                    >
+                      {t('homePages.enquire.readHere')}
+                    </a>
+                  </span>
                 </label>
 
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="checkbox"
                     checked={formData.policyAgreements.adoptionPolicies}
@@ -671,20 +677,22 @@ export default function Enquire() {
                         },
                       }))
                     }
-                    className="checkbox"
+                    className="checkbox shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
-                  {t('homePages.enquire.adoptionPoliciesAgree')} <span className="text-red-500">*</span>
-                  <a
-                    href="/adoption-policies"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline hover:text-primary/90 transition"
-                  >
-                    {t('homePages.enquire.readHere')}
-                  </a>
+                  <span>
+                    {t('homePages.enquire.adoptionPoliciesAgree')} <span className="text-red-500">*</span>{' '}
+                    <a
+                      href="/adoption-policies"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline hover:text-primary/90 transition"
+                    >
+                      {t('homePages.enquire.readHere')}
+                    </a>
+                  </span>
                 </label>
 
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-1.5 sm:py-0">
                   <input
                     type="checkbox"
                     checked={formData.policyAgreements.notConfirmedReservation}
@@ -697,9 +705,11 @@ export default function Enquire() {
                         },
                       }))
                     }
-                    className="checkbox"
+                    className="checkbox shrink-0 w-5 h-5 sm:w-[13px] sm:h-[13px]"
                   />
-                  {t('homePages.enquire.notConfirmedReservation')} <span className="text-red-500">*</span>
+                  <span>
+                    {t('homePages.enquire.notConfirmedReservation')} <span className="text-red-500">*</span>
+                  </span>
                 </label>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">

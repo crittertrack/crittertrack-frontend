@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { useNavigate } from 'react-router-dom';
 import { resolveSupporterNames, isCTUID } from '../utils/supporterUtils';
-import { Rss, BarChart2, Info, Heart, AlertTriangle, BookOpen, ClipboardList, Users, Gem, Flame } from 'lucide-react';
+import { Rss, BarChart2, Info, Heart, AlertTriangle, BookOpen, Users, Gem, Flame } from 'lucide-react';
 import './NewsTickerBanner.css';
 
-const NewsTickerBanner = ({ authToken, API_BASE_URL, betaSurveyStatus, onReopenBetaSurvey }) => {
+const NewsTickerBanner = ({ authToken, API_BASE_URL }) => {
     const { t } = useTranslation();
   const [news, setNews] = useState([]);
   // Hardcoded supporters for display when no Ko-fi account or for testing

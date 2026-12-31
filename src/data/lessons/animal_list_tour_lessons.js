@@ -138,6 +138,11 @@ export const ANIMAL_LIST_TOUR_LESSONS = [
         title: 'Filtering and deleting enclosures',
         content: 'Use the Search box plus the Status (Occupied/Empty), Building, Room, and Suitable Species filters to narrow the enclosure list. Deleting an enclosure (trash icon) unassigns every animal inside it back to Unassigned - it does not delete or archive the animals themselves.',
       },
+      {
+        stepNumber: 8,
+        title: 'Scan the QR code of an enclosure',
+        content: 'Open an enclosure and click the QR icon to print a label for the cage. Scan it with your phone and you see at once who lives there and what is due. Tick off feeding for all animals together, tick off tasks, type in weights, or use "All done" for everything that is due. A mistake can be undone right away. It also works without internet: it is sent later. Only you can open the page. The checklist icon next to the QR icon opens the same page.',
+      },
     ],
   },
   {

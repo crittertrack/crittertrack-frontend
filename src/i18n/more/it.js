@@ -2,6 +2,25 @@
 export default {
     // Messages from the backend, without the final full stop (see utils/serverMessage.js)
     server: {
+        "Choose at least one part of the calendar": "Scegli almeno una voce del calendario.",
+        "Choose at least one filter first": "Scegli prima almeno un filtro.",
+        "You have already saved this search": "Hai già salvato questa ricerca.",
+        "You can save at most 10 searches": "Puoi salvare al massimo 10 ricerche.",
+        "This search no longer exists": "Questa ricerca non esiste più.",
+        "Fill in the name of the sitter": "Inserisci il nome del pet sitter.",
+        "Choose a first and a last day": "Scegli un primo e un ultimo giorno.",
+        "The last day is in the past": "L’ultimo giorno è già passato.",
+        "A link can be used for at most 90 days": "Un link può valere al massimo 90 giorni.",
+        "Choose at least one enclosure": "Scegli almeno un alloggio.",
+        "This link no longer exists": "Questo link non esiste più.",
+        "You can have at most 10 active links": "Puoi avere al massimo 10 link attivi.",
+        "This link has been stopped": "Questo link è stato fermato.",
+        "This link no longer works. Ask the owner of the animals for a new one": "Questo link non funziona più. Chiedine uno nuovo al proprietario degli animali.",
+        "You can only tick things off on the day itself": "Puoi spuntare solo il giorno stesso.",
+        "This task has been changed. Look at the list again": "Questa attività è cambiata. Guarda di nuovo l’elenco.",
+        "It is too early for this dose": "È troppo presto per questa dose.",
+        "Write a message first": "Scrivi prima un messaggio.",
+        "You have sent a lot of messages today. Call the owner if it is urgent": "Oggi hai già inviato molti messaggi. Chiama il proprietario se è urgente.",
         "Choose a CSV or Excel file":
             "Scegli un file CSV o Excel.",
         "No rows were found in this file. The first row must have the names of the columns":

@@ -264,6 +264,8 @@ const NotificationPanel = ({ authToken, API_BASE_URL, onClose, showModalMessage,
                                                 {isLink && <button onClick={() => handleApprove(_id)} disabled={busy} title={type === 'litter_assignment' ? undefined : t('messaging.theLinkIsAlreadyIn')} className={MAIN_BUTTON}>{t('messaging.agree')}</button>}
                                                 {isLink && <button onClick={() => handleReject(_id)} disabled={busy} className={PLAIN_BUTTON}>{t('messaging.decline')}</button>}
                                                 {type === 'content_edited' && <button onClick={() => handleApprove(_id)} disabled={busy} className={MAIN_BUTTON}>{t('messaging.markRead')}</button>}
+                                                {type === 'saved_search' && metadata.searchId && <button onClick={() => { onClose(); navigate(`/marketplace?saved=${metadata.searchId}`); }} className={MAIN_BUTTON}>{t('savedSearches.view')}</button>}
+                                                {type === 'sitter_message' && <button onClick={() => { onClose(); navigate('/sitters'); }} className={MAIN_BUTTON}>{t('sitter.openPage')}</button>}
                                                 {type === 'show_reminder' && metadata.showId && <button onClick={() => { onClose(); navigate(`/shows/${metadata.showId}`); }} className={MAIN_BUTTON}>{t('shows.open')}</button>}
                                                 {type === 'admin_notice' && metadata.template === 'breederStatus' && <button onClick={() => { onClose(); navigate('/settings/directory'); }} className={MAIN_BUTTON}>{t('messaging.setStatus')}</button>}
                                             </div>

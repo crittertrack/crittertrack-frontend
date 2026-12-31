@@ -2,6 +2,25 @@
 export default {
     // Messages from the backend, without the final full stop (see utils/serverMessage.js)
     server: {
+        "Choose at least one part of the calendar": "Kies minstens één onderdeel van de kalender.",
+        "Choose at least one filter first": "Kies eerst minstens één filter.",
+        "You have already saved this search": "Je hebt deze zoekopdracht al bewaard.",
+        "You can save at most 10 searches": "Je kunt hoogstens 10 zoekopdrachten bewaren.",
+        "This search no longer exists": "Deze zoekopdracht bestaat niet meer.",
+        "Fill in the name of the sitter": "Vul de naam van de oppas in.",
+        "Choose a first and a last day": "Kies een eerste en een laatste dag.",
+        "The last day is in the past": "De laatste dag is al voorbij.",
+        "A link can be used for at most 90 days": "Een link kan hoogstens 90 dagen gelden.",
+        "Choose at least one enclosure": "Kies minstens één verblijf.",
+        "This link no longer exists": "Deze link bestaat niet meer.",
+        "You can have at most 10 active links": "Je kunt hoogstens 10 actieve links hebben.",
+        "This link has been stopped": "Deze link is gestopt.",
+        "This link no longer works. Ask the owner of the animals for a new one": "Deze link werkt niet meer. Vraag de eigenaar van de dieren om een nieuwe.",
+        "You can only tick things off on the day itself": "Afvinken kan alleen op de dag zelf.",
+        "This task has been changed. Look at the list again": "Deze taak is veranderd. Bekijk de lijst opnieuw.",
+        "It is too early for this dose": "Het is te vroeg voor deze dosis.",
+        "Write a message first": "Schrijf eerst een bericht.",
+        "You have sent a lot of messages today. Call the owner if it is urgent": "Je hebt vandaag al veel berichten gestuurd. Bel de eigenaar als het dringend is.",
         "Choose a CSV or Excel file":
             "Kies een CSV- of Excel-bestand.",
         "No rows were found in this file. The first row must have the names of the columns":

@@ -424,7 +424,7 @@ const SpeciesManager = ({ speciesOptions, setSpeciesOptions, onCancel, showModal
                                 >
                                     <option value="">{t('speciesFlow.manager.selectSpecies')}</option>
                                     {speciesOptions.map(s => (
-                                        <option key={s._id || s.name} value={s.name}>{s.name}</option>
+                                        <option key={s._id || s.name} value={s.name}>{getLocalizedSpeciesName(s.name)}</option>
                                     ))}
                                 </select>
                             </div>

@@ -13,12 +13,14 @@ import { parseLocalDate } from '../../utils/dateFormatter';
 import { GROOMING_SCHEDULE_DEFS, TRAINING_SCHEDULE_DEFS, getScheduleLabel } from '../../utils/scheduleFieldDefs';
 import { getUserKey } from '../../utils/userKey';
 import InfoButton from '../shared/InfoButton';
+import CalendarFeed from './CalendarFeed';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 
 const CalendarPage = ({ authToken, API_BASE_URL }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const [showFeed, setShowFeed] = useState(false);
     const [calendarMonth, setCalendarMonth] = useState(() => { const d = new Date(); d.setDate(1); return d; });
     const [calendarTooltip, setCalendarTooltip] = useState(null);
     const [calendarQuery, setCalendarQuery] = useState('');
@@ -582,7 +584,11 @@ const CalendarPage = ({ authToken, API_BASE_URL }) => {
                         <p>{t('calendar.info2')}</p>
                     </InfoButton>
                 </h2>
+                <button type="button" onClick={() => setShowFeed((open) => !open)} aria-expanded={showFeed} className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold border border-gray-300 dark:border-dark-text text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-light transition">
+                    <Calendar size={16} />{t('calendarFeed.button')}
+                </button>
             </div>
+            {showFeed && <CalendarFeed onClose={() => setShowFeed(false)} />}
 
             {/* Calendar widget */}
             <div className="bg-white dark:bg-dark-card-bg rounded-xl border-2 border-gray-200 dark:border-dark-text shadow-sm overflow-hidden">

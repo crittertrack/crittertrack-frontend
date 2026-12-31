@@ -2,6 +2,25 @@
 export default {
     // Messages from the backend, without the final full stop (see utils/serverMessage.js)
     server: {
+        "Choose at least one part of the calendar": "Wähle mindestens einen Bereich des Kalenders.",
+        "Choose at least one filter first": "Wähle zuerst mindestens einen Filter.",
+        "You have already saved this search": "Du hast diese Suche schon gespeichert.",
+        "You can save at most 10 searches": "Du kannst höchstens 10 Suchen speichern.",
+        "This search no longer exists": "Diese Suche gibt es nicht mehr.",
+        "Fill in the name of the sitter": "Trag den Namen des Tiersitters ein.",
+        "Choose a first and a last day": "Wähle einen ersten und einen letzten Tag.",
+        "The last day is in the past": "Der letzte Tag ist schon vorbei.",
+        "A link can be used for at most 90 days": "Ein Link kann höchstens 90 Tage gelten.",
+        "Choose at least one enclosure": "Wähle mindestens ein Gehege.",
+        "This link no longer exists": "Diesen Link gibt es nicht mehr.",
+        "You can have at most 10 active links": "Du kannst höchstens 10 aktive Links haben.",
+        "This link has been stopped": "Dieser Link wurde beendet.",
+        "This link no longer works. Ask the owner of the animals for a new one": "Dieser Link funktioniert nicht mehr. Bitte den Besitzer der Tiere um einen neuen.",
+        "You can only tick things off on the day itself": "Abhaken kannst du nur am Tag selbst.",
+        "This task has been changed. Look at the list again": "Diese Aufgabe wurde geändert. Sieh dir die Liste noch einmal an.",
+        "It is too early for this dose": "Für diese Gabe ist es noch zu früh.",
+        "Write a message first": "Schreib zuerst eine Nachricht.",
+        "You have sent a lot of messages today. Call the owner if it is urgent": "Du hast heute schon viele Nachrichten geschickt. Ruf den Besitzer an, wenn es dringend ist.",
         "Choose a CSV or Excel file":
             "CSV- oder Excel-Datei auswählen.",
         "No rows were found in this file. The first row must have the names of the columns":

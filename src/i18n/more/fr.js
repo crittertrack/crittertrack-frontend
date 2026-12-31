@@ -2,6 +2,25 @@
 export default {
     // Messages from the backend, without the final full stop (see utils/serverMessage.js)
     server: {
+        "Choose at least one part of the calendar": "Choisissez au moins un élément du calendrier.",
+        "Choose at least one filter first": "Choisissez d’abord au moins un filtre.",
+        "You have already saved this search": "Vous avez déjà enregistré cette recherche.",
+        "You can save at most 10 searches": "Vous pouvez enregistrer 10 recherches au maximum.",
+        "This search no longer exists": "Cette recherche n’existe plus.",
+        "Fill in the name of the sitter": "Indiquez le nom de la personne qui garde vos animaux.",
+        "Choose a first and a last day": "Choisissez un premier et un dernier jour.",
+        "The last day is in the past": "Le dernier jour est déjà passé.",
+        "A link can be used for at most 90 days": "Un lien peut être valable 90 jours au maximum.",
+        "Choose at least one enclosure": "Choisissez au moins un enclos.",
+        "This link no longer exists": "Ce lien n’existe plus.",
+        "You can have at most 10 active links": "Vous pouvez avoir 10 liens actifs au maximum.",
+        "This link has been stopped": "Ce lien a été arrêté.",
+        "This link no longer works. Ask the owner of the animals for a new one": "Ce lien ne fonctionne plus. Demandez-en un nouveau au propriétaire des animaux.",
+        "You can only tick things off on the day itself": "Vous pouvez seulement cocher le jour même.",
+        "This task has been changed. Look at the list again": "Cette tâche a changé. Regardez à nouveau la liste.",
+        "It is too early for this dose": "Il est trop tôt pour cette dose.",
+        "Write a message first": "Écrivez d’abord un message.",
+        "You have sent a lot of messages today. Call the owner if it is urgent": "Vous avez déjà envoyé beaucoup de messages aujourd’hui. Appelez le propriétaire si c’est urgent.",
         "Choose a CSV or Excel file":
             "Choisissez un fichier CSV ou Excel.",
         "No rows were found in this file. The first row must have the names of the columns":

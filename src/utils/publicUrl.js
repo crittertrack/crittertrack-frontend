@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core';
 // server, so `window.location.origin` reads "https://localhost" — sharing that would hand
 // people a dead link (and a QR code that scans to nothing). On web the real origin is
 // correct, so only the native branch needs the override. Mirrors the split in apiConfig.js.
-const NATIVE_SITE_ORIGIN = 'https://crittertrack.net';
+const NATIVE_SITE_ORIGIN = 'https://www.crittertrack.net'; // with www: the other address redirects, and Android only opens the app for this one
 
 // Canonical site origin for building shareable/absolute links. Use this anywhere a URL
 // leaves the app (clipboard share, QR codes, emailed links); plain in-app routing should
@@ -18,5 +18,16 @@ export const absoluteUrl = (path) =>
 // ids — sharing a numeric id would 404 for the recipient.
 export const animalShareUrl = (idPublic) => absoluteUrl(`/animal/${idPublic}`);
 export const userShareUrl = (idPublic) => absoluteUrl(`/user/${idPublic}`);
-// Enclosure records are private; this link opens the owner-only record after sign-in.
+// Enclosure records are private; this link opens the owner-only page to tick off care after sign-in.
 export const enclosureShareUrl = (id) => absoluteUrl(`/enclosures?open=${encodeURIComponent(id)}`);
+
+/** The page in the app for a scanned address of this site, or null. Only for the QR code of an enclosure. */
+export const appLinkPath = (address) => {
+    try {
+        const { protocol, hostname, pathname, search } = new URL(address);
+        const ours = protocol === 'https:' && hostname === new URL(NATIVE_SITE_ORIGIN).hostname;
+        return ours && pathname === '/enclosures' && new URLSearchParams(search).get('open') ? `${pathname}${search}` : null;
+    } catch {
+        return null;
+    }
+};

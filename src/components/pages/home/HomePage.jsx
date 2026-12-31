@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
@@ -12,6 +12,8 @@ import {
   Egg,
   Shield,
   Mail,
+  Menu,
+  X,
 } from 'lucide-react';
 
 import AboutMe from './AboutMe';
@@ -193,7 +195,7 @@ function HomeContent() {
   const { t } = useTranslation();
   return (
     <section className="max-w-4xl mx-auto">
-      <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8">
+      <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
 
         <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-6">
           {t('homePages.welcomeMessage')}
@@ -203,7 +205,7 @@ function HomeContent() {
 
         <div className="flex justify-center mb-6">
           <img
-            src="/images/showcase-image.png"
+            src="/images/showcase-image.jpg"
             alt={t('homePages.showcaseAlt')}
             className="w-full max-w-2xl h-auto object-contain rounded-lg"
           />
@@ -240,6 +242,7 @@ function HomeContent() {
 export default function HomePage({ setAuthToken, fetchUserProfile, showModalMessage }) {
   const { t } = useTranslation();
   const [openDropdowns, setOpenDropdowns] = useState(new Set());
+  const [menuOpen, setMenuOpen] = useState(false); // phones only: the menu is always visible on wider screens
 
   // Preload public Mousery Morningstar animals and litters.
   useEffect(() => {
@@ -259,6 +262,24 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
 
   const location = useLocation();
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
+
+  // A new page starts at the top; the browser's back button keeps its own position.
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [location.pathname, navigationType]);
+
+  // The open menu lies over the page, so the page behind it must not scroll along.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setMenuOpen(false); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [menuOpen]);
 
   // Determine the active Morningstar page from the current URL.
 
@@ -291,6 +312,16 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
   const navigateTo = (href) => {
     navigate(getMorningstarUrl(href));
     setOpenDropdowns(new Set());
+    setMenuOpen(false);
+  };
+
+  // On phones the menu opens with the group of the current page unfolded.
+  const toggleMenu = () => {
+    if (!menuOpen) {
+      const current = menuItems.find((item) => item.children?.some((child) => child.href === activePage));
+      setOpenDropdowns(new Set(current ? [current.id] : []));
+    }
+    setMenuOpen(!menuOpen);
   };
 
   // Select the correct page component.
@@ -320,17 +351,47 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
   return (
     <div className="min-h-screen bg-page-bg dark:bg-dark-bg font-sans">
 
+      {/* Phones: small bar with the logo and a menu button */}
+
+      <div className="md:hidden sticky top-0 z-30 h-14 flex items-center justify-between gap-2 px-3 bg-white dark:bg-dark-card-bg shadow-md">
+        <a
+          href={getMorningstarUrl('/')}
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('/');
+          }}
+          className="flex items-center gap-2 min-w-0 h-full"
+        >
+          <img src="/images/mouserymorningstar-logo.jpg" alt="" className="w-11 h-11 object-contain shrink-0" />
+          <span className="font-semibold text-gray-800 dark:text-dark-text truncate">Mousery Morningstar</span>
+        </a>
+
+        <button
+          type="button"
+          onClick={toggleMenu}
+          aria-expanded={menuOpen}
+          aria-controls="morningstar-menu"
+          aria-label={t('homePages.navigation')}
+          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-gray-700 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover"
+        >
+          {menuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
       {/* Main layout */}
 
       <div className="flex flex-col md:flex-row min-h-screen">
 
         {/* Sidebar */}
 
-        <aside className="w-full md:w-72 md:shrink-0 bg-transparent flex flex-col z-10 p-3 gap-3">
+        <aside
+          id="morningstar-menu"
+          className={`${menuOpen ? 'flex' : 'hidden'} fixed inset-x-0 top-14 bottom-0 z-20 overflow-y-auto overscroll-contain bg-page-bg dark:bg-dark-bg md:flex md:static md:z-10 md:overflow-visible md:bg-transparent md:dark:bg-transparent w-full md:w-72 md:shrink-0 flex-col p-3 gap-3`}
+        >
 
           {/* Sidebar logo */}
 
-          <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 flex flex-col items-center">
+          <div className="hidden md:flex bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 flex-col items-center">
 
             <img
               src="/images/mouserymorningstar-logo.jpg"
@@ -342,7 +403,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
 
           {/* Navigation links */}
 
-          <nav className="flex-1 overflow-y-auto bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-2">
+          <nav className="md:flex-1 md:overflow-y-auto bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-2">
 
             {/* Navigation title */}
 
@@ -431,7 +492,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
                               e.preventDefault();
                               navigateTo(child.href);
                             }}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition
+                            className={`flex items-center gap-2 px-4 py-3 md:py-2 rounded-lg text-sm transition
                               ${
                                 childActive
                                   ? 'bg-gray-100 dark:bg-dark-surface text-primary-dark dark:text-dark-primary font-medium'
@@ -468,7 +529,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
                 <img
                   src="/images/mouserymorningstar-logo.jpg"
                   alt={t('homePages.logoAlt')}
-                  className="w-40 h-40 sm:w-48 sm:h-48 object-contain shrink-0"
+                  className="w-32 h-32 sm:w-48 sm:h-48 object-contain shrink-0"
                 />
 
                 <h1 className="text-xl sm:text-2xl text-gray-800 dark:text-dark-text italic leading-relaxed text-center sm:text-left">
@@ -488,7 +549,7 @@ export default function HomePage({ setAuthToken, fetchUserProfile, showModalMess
 
           {/* Page content */}
 
-          <main className="flex-1 min-w-0 p-6 md:p-8 bg-page-bg dark:bg-dark-bg">
+          <main className="flex-1 min-w-0 p-3 md:p-8 bg-page-bg dark:bg-dark-bg">
             <PageComponent {...routeParams} />
           </main>
 

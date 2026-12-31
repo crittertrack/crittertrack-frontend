@@ -57,7 +57,7 @@ test.each(CASES)('%s: %s', (type, message, expected) => {
 });
 
 test('every sentence has a complete version in every other language', async () => {
-    for (const lang of ['fr', 'de', 'it', 'en']) {
+    for (const lang of ['fr', 'de', 'it', 'es', 'pl', 'en']) {
         await i18n.changeLanguage(lang);
         CASES.forEach(([type, message]) => {
             expect(notificationText({ type, message })).not.toMatch(/notifications\.text|\{\{|undefined/);

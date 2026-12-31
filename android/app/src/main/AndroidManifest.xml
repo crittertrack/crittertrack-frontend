@@ -25,6 +25,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- The QR code of an enclosure opens the app. Android checks public/.well-known/assetlinks.json first. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.crittertrack.net" />
+                <data android:path="/enclosures" />
+            </intent-filter>
+
         </activity>
 
         <provider

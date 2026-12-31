@@ -85,7 +85,7 @@ function ProjectSection({
         }`}
       >
         <div>
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-dark-text mb-2">
+          <h2 className="text-xl sm:text-2xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-2">
             {title}
           </h2>
           <p className="text-sm font-medium text-primary mb-4">
@@ -109,7 +109,7 @@ function ProjectSection({
         </div>
       </div>
 
-      <div className="bg-gray-50 dark:bg-dark-surface rounded-xl p-5 sm:p-6">
+      <div className="bg-gray-50 dark:bg-dark-surface rounded-xl p-4 sm:p-6">
         <div className="mb-6">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-dark-text">
             {t('homePages.breedingLines.backgroundHeading')}
@@ -177,18 +177,18 @@ export default function BreedingLines() {
   ];
 
   return (
-    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-6 pt-1 pb-6 font-sans">
+    <div className="min-h-screen bg-page-bg dark:bg-dark-bg px-0 sm:px-6 pt-1 pb-6 font-sans">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-6 sm:p-8">
+        <div className="bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-4 sm:p-8">
           <nav className="mb-5">
-            <NavLink to="/" className="text-sm text-gray-500 hover:text-primary flex items-center gap-1 transition-colors">
+            <NavLink to="/" className="text-sm text-gray-500 hover:text-primary py-2.5 -my-2.5 flex items-center gap-1 transition-colors">
               <ArrowLeft size={16} />
               {t('homePages.breedingLines.backToHome')}
             </NavLink>
           </nav>
 
           <header className="mb-10">
-            <h1 className="text-3xl font-bold text-gray-800 dark:text-dark-text mb-4">
+            <h1 className="text-2xl sm:text-3xl hyphens-auto break-words font-bold text-gray-800 dark:text-dark-text mb-4">
               {t('homePages.breedingLines.title')}
             </h1>
             <p className="text-gray-700 dark:text-dark-text-secondary leading-relaxed mb-4">

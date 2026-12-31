@@ -1146,7 +1146,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                             ? t('animalForm.negotiable')
                             : `${getCurrencySymbol(animal.studFeeCurrency)}${animal.studFeeAmount}`)
                         : null;
-                    const age = animal.birthDate ? formatAnimalAge(animal.birthDate) : null;
+                    const age = animal.birthDate && !isDeadStatus(animal.status) ? formatAnimalAge(animal.birthDate) : null;
                     const ageStr = age ? age.label : null;
                     return (
                         <div onClick={() => onViewAnimal(animal)}
