@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { DonationBadge } from '../utils/donationUtils';
+import { MemberIcon } from './shared/MemberBadge';
 import { useSearchParams } from 'react-router-dom';
 import { formatAgeParts } from '../utils/ageLabel';
 import i18n from '../i18n';
@@ -728,7 +730,7 @@ const Marketplace = ({ onViewAnimal, onViewProfile, authToken, userProfile, onSt
                             </div>
                             {inquiryAnimal.ownerInfo && (
                                 <div className="mt-3 pt-3 border-t border-gray-200 text-sm text-gray-600">
-                                    <span className="font-medium">{t('marketplace.seller')}</span> {inquiryAnimal.ownerInfo.displayName}
+                                    <span className="font-medium">{t('marketplace.seller')}</span> <MemberIcon user={inquiryAnimal.ownerInfo} />{inquiryAnimal.ownerInfo.displayName} <DonationBadge user={inquiryAnimal.ownerInfo} size="xs" />
                                     {inquiryAnimal.ownerInfo.country && (
                                         <span className="ml-2 text-gray-500">
                                             <MapPin size={12} className="inline mr-1" />
@@ -941,8 +943,9 @@ const AnimalCard = ({ animal, onViewAnimal, onViewProfile, onContactOwner, isOwn
                                 </div>
                             )}
                             <span className="font-medium truncate">
-                                {animal.ownerInfo.displayName}
+                                <MemberIcon user={animal.ownerInfo} />{animal.ownerInfo.displayName}
                             </span>
+                            <DonationBadge user={animal.ownerInfo} size="xs" />
                             {isOwnListing && (
                                 <span className="ml-auto text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
                                     {t('marketplace.yourListing')}

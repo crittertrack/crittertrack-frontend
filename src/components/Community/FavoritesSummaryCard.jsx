@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import SectionCard, { linkClass } from './SectionCard';
+import { DonationBadge } from '../../utils/donationUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 
 const rowClass = 'w-full flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-surface-hover transition text-left';
 const PREVIEW = 2;
@@ -74,7 +76,7 @@ const FavoritesSummaryCard = ({ authToken, API_BASE_URL }) => {
                                         {breeder.profileImage ? <img src={breeder.profileImage} alt="" loading="lazy" className="w-full h-full object-cover" /> : <User size={22} />}
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block font-semibold text-gray-800 dark:text-dark-text truncate">{name}</span>
+                                        <span className="flex items-center gap-1 font-semibold text-gray-800 dark:text-dark-text"><span className="truncate"><MemberIcon user={breeder} />{name}</span><DonationBadge user={breeder} size="xs" /></span>
                                         <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">
                                             {t('community.favoriteBreeder')}{counts.breeders > PREVIEW ? ` · ${t('community.moreCount', { count: counts.breeders - PREVIEW })}` : ''}
                                         </span>

@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { DonationBadge } from '../../utils/donationUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Search, X } from 'lucide-react';
 import apiClient from '../../utils/apiClient';
@@ -98,7 +100,7 @@ const CoOwnerModal = ({ animal, owners = [], onClose, onSent }) => {
                 )}
                 {!asks && otherId === SOMEONE && (person ? (
                     <div className="mt-3 flex items-center justify-between rounded-lg border border-gray-300 dark:border-dark-text p-2">
-                        <span className="font-medium text-gray-900 dark:text-dark-text">{nameOf(person)} <span className="font-normal text-gray-500 dark:text-dark-text-secondary">{person.id_public}</span></span>
+                        <span className="font-medium text-gray-900 dark:text-dark-text"><MemberIcon user={person} />{nameOf(person)} <DonationBadge user={person} size="xs" /> <span className="font-normal text-gray-500 dark:text-dark-text-secondary">{person.id_public}</span></span>
                         <button type="button" onClick={() => setPerson(null)} aria-label={t('shared.other')} className="p-1"><X size={16} /></button>
                     </div>
                 ) : (
@@ -113,7 +115,7 @@ const CoOwnerModal = ({ animal, owners = [], onClose, onSent }) => {
                         {results && (results.length ? (
                             <ul className="mt-2 max-h-40 divide-y divide-gray-100 dark:divide-dark-border overflow-y-auto rounded-lg border border-gray-200 dark:border-dark-border">
                                 {results.map((user) => (
-                                    <li key={user.id_public}><button type="button" onClick={() => setPerson(user)} className="w-full px-3 py-2 text-left text-gray-900 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover">{nameOf(user)} <span className="text-gray-500 dark:text-dark-text-secondary">{user.id_public}</span></button></li>
+                                    <li key={user.id_public}><button type="button" onClick={() => setPerson(user)} className="w-full px-3 py-2 text-left text-gray-900 dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-surface-hover"><MemberIcon user={user} />{nameOf(user)} <DonationBadge user={user} size="xs" /> <span className="text-gray-500 dark:text-dark-text-secondary">{user.id_public}</span></button></li>
                                 ))}
                             </ul>
                         ) : <p className="mt-2">{t('shared.nobody')}</p>)}

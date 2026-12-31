@@ -7159,6 +7159,8 @@ export default {
         DC: 'Waszyngton, D.C.',
     },
     profile: {
+        betaMember: 'Z nami od bety',
+        betaThanks: 'Z CritterTrack już od czasów bety. Dziękujemy za pomoc w tworzeniu!',
         memberSince: 'W serwisie od {{date}}',
         public: {
             nameHidden: '(Nazwa ukryta)',

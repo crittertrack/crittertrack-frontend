@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { DonationBadge } from '../../utils/donationUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 import { useTranslation } from 'react-i18next';
 import { X, Search, Loader2, Info, ArrowLeftRight, AlertTriangle } from 'lucide-react';
 import ContractTerms, { isFilled, newTerms, useContractOptions } from '../contracts/ContractTerms';
@@ -124,7 +126,7 @@ const TransferAnimalModal = ({
                         <div className="relative">
                             {selectedUser ? (
                                 <div className="flex items-center justify-between w-full p-2 border border-gray-300 rounded-lg bg-gray-50 dark:border-dark-text-muted dark:bg-dark-surface">
-                                    <span className="text-gray-700 dark:text-dark-text">{getDisplayName(selectedUser)}</span>
+                                    <span className="text-gray-700 dark:text-dark-text"><MemberIcon user={selectedUser} />{getDisplayName(selectedUser)} <DonationBadge user={selectedUser} size="xs" /></span>
                                     <button
                                         type="button"
                                         onClick={() => onSelectUser(null)}
@@ -169,7 +171,7 @@ const TransferAnimalModal = ({
                                                     className="w-full text-left px-4 py-2 hover:bg-gray-100 border-b border-gray-100 last:border-b-0 dark:border-dark-border dark:hover:bg-dark-surface-hover"
                                                 >
                                                     <div className="font-medium">{user.id_public}</div>
-                                                    <div className="text-sm text-gray-600 dark:text-dark-text-secondary">{String(getDisplayName(user))}</div>
+                                                    <div className="text-sm text-gray-600 dark:text-dark-text-secondary"><MemberIcon user={user} />{String(getDisplayName(user))} <DonationBadge user={user} size="xs" /></div>
                                                 </button>
                                             ))}
                                         </div>

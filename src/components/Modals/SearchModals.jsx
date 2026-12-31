@@ -7,6 +7,7 @@ import AnimalImage from '../shared/AnimalImage';
 import { getSpeciesLatinName, getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import { getDonationBadge, DonationBadge } from '../../utils/donationUtils';
 import { formatAnimalDisplayName } from '../../utils/animalDisplayName';
+import { MemberIcon } from '../shared/MemberBadge';
 
 // Stored animal status -> animalList.<key>; unknown values are shown as stored.
 const STATUS_KEYS = { Pet: 'pet', Growout: 'growout', Breeder: 'breeder', Available: 'available', Booked: 'booked', Retired: 'retired', Deceased: 'deceased', Culled: 'culled', Rehomed: 'rehomed', Unknown: 'unknown' };
@@ -481,7 +482,7 @@ const UserSearchModal = ({ onClose, showModalMessage, onSelectUser, API_BASE_URL
                     )}
                     <div className="flex-grow">
                         <p className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                            {displayName}
+                            <span><MemberIcon user={user} size={16} />{displayName}</span>
                             <DonationBadge badge={getDonationBadge(user)} size="sm" />
                         </p>
                         <p className="text-sm text-gray-600">

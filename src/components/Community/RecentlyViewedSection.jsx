@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { History, Cat, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SectionCard, { linkClass } from './SectionCard';
+import { DonationBadge } from '../../utils/donationUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 import { getRecentlyViewed } from '../../utils/recentlyViewed';
 
 const PREVIEW = 4;
@@ -44,7 +46,7 @@ const RecentlyViewedSection = () => {
                                         ) : isAnimal ? <Cat size={22} /> : <User size={22} />}
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block font-semibold text-gray-800 dark:text-dark-text truncate">{item.name}</span>
+                                        <span className="flex items-center gap-1 font-semibold text-gray-800 dark:text-dark-text"><span className="truncate"><MemberIcon user={item.member} />{item.name}</span><DonationBadge user={item.member} size="xs" /></span>
                                         <span className="block text-xs text-gray-500 dark:text-dark-text-muted truncate">
                                             {isAnimal ? t('community.typeAnimal') : t('community.typeBreeder')}{item.subtitle ? ` · ${item.subtitle}` : ''}
                                         </span>

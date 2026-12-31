@@ -9,8 +9,8 @@ import { isDeadStatus } from '../../utils/constants';
 import { useNavigate, useLocation, NavLink } from 'react-router-dom';
 import {
     ArrowLeft, ArrowDown, ArrowLeftRight, ArrowUp, Calendar, Cat, CheckCircle, ChevronDown, ChevronUp, Circle,
-    DollarSign, Flame, Gem, Globe, Heart, Hourglass, Key, Link, Loader2,
-    Mail, Mars, MessageSquare, Moon, QrCode, ScanHeart, Search, Share2, Sparkles, Sprout,
+    DollarSign, Flame, Gem, Globe, Heart, Hourglass, Link, Loader2,
+    Mail, Mars, MessageSquare, Moon, QrCode, ScanHeart, Search, Share2, Sparkles,
     Star, User, Venus, VenusAndMars, X, Settings
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -24,6 +24,7 @@ import { getSalePlacementTypeLabel } from '../../utils/placementUtils';
 import ReportButton from '../ReportButton';
 import InfoButton from '../shared/InfoButton';
 import { valueLabel } from '../../utils/valueLabel';
+import { BetaMemberLabel, MemberIcon } from '../shared/MemberBadge';
 
 const STATUS_OPTIONS = ['Pet', 'Growout', 'Breeder', 'Available', 'Booked', 'Retired', 'Deceased', 'Culled', 'Rehomed', 'Unknown'];
 const GENDER_OPTIONS = ['Male', 'Female', 'Intersex', 'Mixed', 'Unknown'];
@@ -731,7 +732,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                 {/* Left column: name • avatar • ctu • member since • country • centered */}
                 <div className="flex flex-col items-center gap-1.5 text-center">
                     <div className="flex items-center justify-center flex-wrap">
-                        <h2 className="text-xl font-bold text-gray-900 dark:text-dark-text leading-tight inline">{displayName}</h2>
+                        <h2 className="text-xl font-bold text-gray-900 dark:text-dark-text leading-tight inline"><MemberIcon user={freshProfile || profile} size={18} />{displayName}</h2>
                         <span className="ml-1 inline-block"><DonationBadge user={freshProfile || profile} size="sm" /></span>
                     </div>
                     {profile.profileImage ? (
@@ -742,12 +743,6 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         </div>
                     )}
                     <span className="font-mono text-accent font-semibold text-sm">
-                        {['CTU1', 'CTU2'].includes(freshProfile?.id_public || profile.id_public) && (
-                            <Key size={14} className="inline-block align-middle mr-1 text-amber-500" />
-                        )}
-                        {['CTU3', 'CTU4', 'CTU5', 'CTU6', 'CTU7', 'CTU9', 'CTU10', 'CTU11'].includes(freshProfile?.id_public || profile.id_public) && (
-                            <Sprout size={14} className="inline-block align-middle mr-1 text-green-500" />
-                        )}
                         {freshProfile?.id_public || profile.id_public}
                     </span>
                     {ratingData.count > 0 && (
@@ -758,6 +753,7 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
                         </NavLink>
                     )}
                     <span className="text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.memberSince', { date: memberSince })}</span>
+                    <BetaMemberLabel user={freshProfile || profile} />
                     {(freshProfile?.country || profile.country) && (
                         <span className="flex items-center justify-center gap-1 text-xs text-gray-500 dark:text-dark-text-muted">
                             <span className={`${getCountryFlag(freshProfile?.country || profile.country)} inline-block h-3.5 w-5 flex-shrink-0`}></span>

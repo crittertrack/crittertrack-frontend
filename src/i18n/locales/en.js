@@ -6951,6 +6951,8 @@ manualNoteWarning: 'This manual record does {{not}} replace {{litterManagement}}
         DC: 'Washington D.C.'
     },
     profile: {
+        betaMember: 'Beta member',
+        betaThanks: 'Was here during the CritterTrack beta. Thank you for helping build it!',
         memberSince: 'Member since {{date}}',
         public: {
             nameHidden: '(Name Hidden)',

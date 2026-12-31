@@ -331,6 +331,12 @@ const PublicProfilePage = ({ onOpenMessages }) => {
                         name: breederLabel,
                         image: p.profileImage || null,
                         subtitle: p.id_public || userId,
+                        member: {
+                            id_public: p.id_public || userId,
+                            createdAt: p.createdAt,
+                            monthlyDonationActive: p.monthlyDonationActive,
+                            lastDonationDate: p.lastDonationDate,
+                        },
                     });
                 }
                 setLoading(false);

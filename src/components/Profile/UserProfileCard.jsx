@@ -1,5 +1,6 @@
 import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect } from 'react';
+import { MemberIcon } from '../shared/MemberBadge';
 import i18n from '../../i18n';
 import apiClient from '../../utils/apiClient';
 import { Flame, Gem, Star, User } from 'lucide-react';
@@ -87,6 +88,7 @@ const UserProfileCard = ({ userProfile, API_BASE_URL }) => {
             {/* Names at top */}
             <div className="mb-2 w-full">
                 <div className="flex items-center justify-center gap-2 mb-2">
+                    <MemberIcon user={userProfile} size={16} />
                     <DonationBadge user={userProfile} size="sm" />
                 </div>
                 {isPersonalNameVisible && (

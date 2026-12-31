@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { DonationBadge } from '../../utils/donationUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 import { formatAgeParts } from '../../utils/ageLabel';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
@@ -715,7 +717,7 @@ useEffect(() => {
                                                                 className="text-accent hover:underline break-words"
                                                                 title={t('audit.animalDetail.viewProfile', { name: ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : animal.manualownerName || t('animalDetail.owner') })}
                                                             >
-                                                                {ownerInfo ? ownerInfo.breederName || ownerInfo.personalName : animal.manualownerName || animal.ownerId_public}
+                                                                <MemberIcon user={ownerInfo} />{ownerInfo ? ownerInfo.breederName || ownerInfo.personalName : animal.manualownerName || animal.ownerId_public} <DonationBadge user={ownerInfo} size="xs" />
                                                             </RouterLink>
                                                         ) : (
                                                             <span>{animal.manualownerName || t('animalDetail.notAvailable')}</span>
@@ -729,7 +731,7 @@ useEffect(() => {
                                                                 className="text-accent hover:underline break-words"
                                                                 title={t('audit.animalDetail.viewProfile', { name: breederInfo ? (breederInfo.breederName || breederInfo.personalName) : animal.manualBreederName || t('animalDetail.breeder') })}
                                                             >
-                                                                {breederInfo ? breederInfo.breederName || breederInfo.personalName : animal.manualBreederName || animal.breederId_public}
+                                                                <MemberIcon user={breederInfo} />{breederInfo ? breederInfo.breederName || breederInfo.personalName : animal.manualBreederName || animal.breederId_public} <DonationBadge user={breederInfo} size="xs" />
                                                             </RouterLink>
                                                         ) : (
                                                             <span>{animal.manualBreederName || t('animalDetail.notAvailable')}</span>

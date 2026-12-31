@@ -6908,6 +6908,8 @@ manualNoteWarning: 'Deze handmatige registratie vervangt {{not}} het {{litterMan
         DC: 'Washington D.C.'
     },
     profile: {
+        betaMember: 'Lid sinds de bèta',
+        betaThanks: 'Was er al bij tijdens de bèta van CritterTrack. Bedankt dat je hebt meegeholpen!',
         memberSince: 'Lid sinds {{date}}',
         edit: {
             profile: 'Profiel',

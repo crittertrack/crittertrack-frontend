@@ -6906,6 +6906,8 @@ manualNoteWarning: 'Cette fiche manuelle ne remplace {{not}} la {{litterManageme
         DC: 'Washington D.C.'
     },
     profile: {
+        betaMember: 'Membre depuis la bêta',
+        betaThanks: 'Présent pendant la bêta de CritterTrack. Merci d’avoir aidé à le construire !',
         memberSince: 'Membre depuis le {{date}}',
         edit: {
             profile: 'Profil',

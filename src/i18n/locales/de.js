@@ -6947,6 +6947,8 @@ export default {
         DC: 'Washington D.C.',
     },
     profile: {
+        betaMember: 'Seit der Beta dabei',
+        betaThanks: 'War schon während der Beta von CritterTrack dabei. Danke, dass du mitgeholfen hast!',
         memberSince: 'Mitglied seit {{date}}',
         public: {
             nameHidden: '(Name verborgen)',

@@ -5,6 +5,7 @@ import { AnimalNameWithFlag } from '../../utils/animalDisplayName';
 import { Flame, Gem, History, Loader2, Search, Trash2, User, Cat, X } from 'lucide-react';
 import { valueLabel } from '../../utils/valueLabel';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 
 const getDonationBadge = (user, t) => {
     if (!user) return null;
@@ -390,7 +391,7 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                                                 )}
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-semibold text-gray-800 dark:text-dark-text truncate flex items-center gap-2">
-                                                        {displayName}
+                                                        <span className="truncate"><MemberIcon user={user} />{displayName}</span>
                                                         {donationBadge && <DonationBadge badge={donationBadge} size="xs" />}
                                                     </p>
                                                     <p className="text-xs text-gray-500 dark:text-dark-text-muted font-mono">{user.id_public}</p>

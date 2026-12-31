@@ -1,5 +1,6 @@
 import { getDateLocale } from '../../utils/dateLocale';
 import React, { useState, useEffect, useRef } from 'react';
+import { MemberIcon } from '../shared/MemberBadge';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { X, Loader2, MessageSquare, User, ArrowLeft, Ban, Flag, Trash2, ImagePlus, Maximize2 } from 'lucide-react';
@@ -335,7 +336,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-baseline">
                                                 <p className="font-semibold text-sm truncate flex items-center gap-1 text-gray-900 dark:text-dark-text">
-                                                    {getDisplayName(conv.otherUser)}
+                                                    <span className="truncate"><MemberIcon user={conv.otherUser} />{getDisplayName(conv.otherUser)}</span>
                                                     <DonationBadge badge={getDonationBadge(conv.otherUser)} size="xs" />
                                                 </p>
                                                 {conv.unreadCount > 0 && (
@@ -385,7 +386,7 @@ const MessagesView = ({ authToken, API_BASE_URL, onClose, showModalMessage, sele
                                             </div>
                                             <div>
                                                 <p className="font-semibold flex items-center gap-2 text-gray-900 dark:text-dark-text">
-                                                    {getDisplayName(selectedConversation.otherUser)}
+                                                    <span><MemberIcon user={selectedConversation.otherUser} />{getDisplayName(selectedConversation.otherUser)}</span>
                                                     <DonationBadge badge={getDonationBadge(selectedConversation.otherUser)} size="xs" />
                                                 </p>
                                                 <p className="text-xs text-gray-500 dark:text-dark-text-secondary">{selectedConversation.otherUser?.id_public}</p>

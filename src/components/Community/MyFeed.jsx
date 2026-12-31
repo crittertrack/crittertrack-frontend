@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { DonationBadge } from '../../utils/donationUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 import { useTranslation } from 'react-i18next';
 import apiClient from '../../utils/apiClient';
 import { useNavigate } from 'react-router-dom';
@@ -212,7 +214,7 @@ const MyFeed = ({ authToken, API_BASE_URL }) => {
                                         )}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <p className="font-semibold text-sm text-gray-800 dark:text-dark-text truncate">{displayName}</p>
+                                        <p className="font-semibold text-sm text-gray-800 dark:text-dark-text flex items-center gap-1"><span className="truncate"><MemberIcon user={user} />{displayName}</span><DonationBadge user={user} size="xs" /></p>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted truncate">{user.id_public}</p>
                                     </div>
                                     <button

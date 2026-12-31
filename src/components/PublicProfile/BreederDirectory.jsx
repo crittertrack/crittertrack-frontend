@@ -6,6 +6,7 @@ import InfoButton from '../shared/InfoButton';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { getSpeciesDisplayName } from '../../utils/speciesUtils';
+import { MemberIcon } from '../shared/MemberBadge';
 
 
 const getCountryFlag = (countryCode) => {
@@ -531,7 +532,7 @@ const BreederDirectory = ({ authToken, API_BASE_URL, onBack, embedded = false })
                                         {/* Name and CTU Badge */}
                                         <div className="flex-1 min-w-0">
                                             <div className="mb-1">
-                                                <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text inline">{displayName}</h3>
+                                                <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text inline"><MemberIcon user={breeder} size={16} />{displayName}</h3>
                                                 <span className="ml-1 inline-block"><DonationBadge user={breeder} size="sm" /></span>
                                             </div>
                                             <div className="flex items-center gap-3 flex-wrap">

@@ -8,7 +8,7 @@ import { resolveSupporterNames, isCTUID } from '../../utils/supporterUtils';
 // backend's /kofi/supporters endpoint (see crittertrack-pedigree/routes/kofiRoutes.js).
 const SupportersPage = () => {
     const { t } = useTranslation();
-    // Hardcoded supporters for display when no Ko-fi account or for testing
+    // Supporters Ko-fi does not list: Loki has no CritterTrack account, Cornucopia Crittery pays monthly via PayPal
     // CTU41 has a breederName that will be displayed instead of the CTU ID
     // Loki is a subscriber with Gentle Supporter tier (🌱 = sprout icon for this tier)
     // Note: gems/flame icons are for usernames, not supporter tiers - this tier uses 🌱
@@ -38,8 +38,8 @@ const SupportersPage = () => {
             try {
                 const response = await apiClient.get('/kofi/supporters');
                 const list = Array.isArray(response.data) ? response.data : [];
-                // Combine hardcoded supporters with fetched ones, limit to 5 total
-                const combined = [...hardcodedSupporters, ...list].slice(0, 5);
+                // Hardcoded supporters first, then everyone from Ko-fi
+                const combined = [...hardcodedSupporters, ...list];
                 setSupporters(combined);
                 // Resolve any CTUIDs to their breeder name via the public profile.
                 const names = await resolveSupporterNames(combined);
@@ -49,7 +49,7 @@ const SupportersPage = () => {
             } catch (err) {
                 console.error('Failed to fetch supporters:', err);
                 // Fall back to hardcoded supporters if API fails
-                const fallback = hardcodedSupporters.slice(0, 5);
+                const fallback = hardcodedSupporters;
                 setSupporters(fallback);
                 setError(t('misc.failedToLoadSupportersPlease'));
                 const names = await resolveSupporterNames(fallback);
