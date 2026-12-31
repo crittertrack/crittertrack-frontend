@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '../utils/apiClient';
 import { useNavigate } from 'react-router-dom';
 import { resolveSupporterNames, isCTUID } from '../utils/supporterUtils';
-import { Rss, BarChart2, Info, Heart, AlertTriangle, BookOpen, Users, Gem, Flame } from 'lucide-react';
+import { Rss, BarChart2, Info, AlertTriangle, BookOpen, Users, Gem, Flame } from 'lucide-react';
 import './NewsTickerBanner.css';
 
 const NewsTickerBanner = ({ authToken, API_BASE_URL }) => {
@@ -128,7 +128,6 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL }) => {
             rel="noopener noreferrer"
             className="hover:underline flex items-center"
           >
-            <Heart size={14} className="inline-block mr-1.5 text-pink-400 fill-current" />
             {t('notifications.bar.supportCrittertrackOnKoFi')}
           </a>
           <span className="mx-4">|</span>
@@ -160,7 +159,7 @@ const NewsTickerBanner = ({ authToken, API_BASE_URL }) => {
         {news.map((item, index) => (
           <span key={item._id} className="inline-flex items-center px-4 font-semibold">
             <button
-              onClick={() => navigate('/news')}
+              onClick={() => navigate('/community/news')}
               className="hover:underline bg-transparent border-none text-white p-0 cursor-pointer flex items-center"
             >
               {getBroadcastIcon(item)}

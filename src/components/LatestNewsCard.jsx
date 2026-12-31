@@ -10,9 +10,12 @@ const formatDate = (value) => {
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-// Logged-out landing page: shows the single most recent news article's title.
-// Clicking it opens the full article in a modal.
-const LatestNewsCard = () => {
+// The link in the support bar only mentions news from the last 30 days.
+const LINE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+
+// Shows the single most recent news article's title; clicking it opens the full article in a modal.
+// Default: a card on the logged-out landing page. `compact`: a text link inside the support bar.
+const LatestNewsCard = ({ compact = false }) => {
     const { t } = useTranslation();
     const [article, setArticle] = useState(null);
     const [open, setOpen] = useState(false);
@@ -37,10 +40,15 @@ const LatestNewsCard = () => {
 
     // No article (or still loading / request failed): render nothing instead of an empty card
     if (!article) return null;
+    if (compact && !(Date.now() - new Date(article.createdAt).getTime() < LINE_MAX_AGE)) return null;
 
     return (
         <>
-            <button
+            {compact ? (
+                <button type="button" onClick={() => setOpen(true)} className="px-3 py-0.5 font-semibold text-white hover:underline md:border-r md:border-white/60">
+                    {t('community.latestNews')}: {article.title}
+                </button>
+            ) : <button
                 type="button"
                 onClick={() => setOpen(true)}
                 className="flex w-full items-center gap-3 rounded-xl bg-white p-4 text-left shadow-lg transition hover:bg-gray-50 dark:bg-dark-card-bg dark:hover:bg-dark-surface-hover"
@@ -55,7 +63,7 @@ const LatestNewsCard = () => {
                     <span className="mt-1 block text-sm font-bold text-gray-800 dark:text-dark-text">{article.title}</span>
                 </span>
                 <ChevronRight size={18} className="flex-shrink-0 text-gray-400 dark:text-dark-text-muted" />
-            </button>
+            </button>}
 
             {open && (
                 <div
@@ -66,7 +74,7 @@ const LatestNewsCard = () => {
                     aria-label={article.title}
                 >
                     <div
-                        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl dark:bg-dark-card-bg"
+                        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white text-left shadow-2xl dark:bg-dark-card-bg"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-start justify-between gap-3 border-b border-gray-200 p-5 sm:p-6 dark:border-dark-border">

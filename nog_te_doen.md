@@ -8,7 +8,7 @@ Bijgewerkt: 31 december 2026. Dit is de enige lijst met open punten: fouten, oud
 
 | Nr | Wat | Waarom | Wie | Besluit |
 |---|---|---|---|---|
-| A6 | Android-versie 1.3.0 (46) is gemaakt: uploaden naar Google Play en op een telefoon testen, ook een pushmelding in het Nederlands en het kiezen, maken en downloaden van een foto (de toestemming voor alle foto's is weggehaald). | De app op de telefoon bevat de verbeteringen anders niet. | Jij | |
+| A6 | Android-versie 1.3.0 (47) is gemaakt: uploaden naar Google Play en op een telefoon testen, ook een pushmelding in het Nederlands en het kiezen, maken en downloaden van een foto (de toestemming voor alle foto's is weggehaald). | De app op de telefoon bevat de verbeteringen anders niet. | Jij | |
 
 ## B. Beslissen: vóór het einde van de beta of later?
 
@@ -17,12 +17,6 @@ Bijgewerkt: 31 december 2026. Dit is de enige lijst met open punten: fouten, oud
 | B4 | Resterende grote updates backend: `mongoose` 9, `firebase-admin` 14, `cheerio` | Er staan nog veiligheidsmeldingen open. Ze vragen een nieuwere Node-versie of er is nog geen passende versie. | Later | |
 | B6 | Grote updates app: `jspdf`, `i18next`, `react-scripts` | Er zijn veiligheidsmeldingen. Die van `react-scripts` gaan vooral over het bouwen, niet over de website zelf. | Later | |
 | B8 | Capacitor-bouwtool van versie 7 naar 8 | Werkt nu wel. Vraagt mogelijk een nieuwere Node-versie. | Later | |
-
-## D. De beta afsluiten (pas als A en E klaar zijn, en alles in B met "ja")
-
-| Nr | Wat |
-|---|---|
-| D4 | Na de nieuwe versie: het nieuwsbericht plaatsen (`nieuwsbericht_einde_beta.md`). |
 
 ## E. Wensen, in te voeren vóór het einde van de beta
 

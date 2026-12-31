@@ -112,7 +112,7 @@ failedToUpdateAnimal: 'Het dier kon niet worden bijgewerkt.',
         success: 'Geslaagd',
         error: 'Fout',
         downloadImage: 'Afbeelding downloaden',
-        supportBanner: 'Je waardeert CritterTrack? Laat je blijvende steun zien door te abonneren of doneren hier!',
+        supportBanner: 'Blij met CritterTrack? Steun ons met een abonnement of een eenmalige donatie!',
         getItOnGooglePlay: 'Krijg het op Google Play'
     },
     qrCode: {

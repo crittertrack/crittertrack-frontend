@@ -2354,18 +2354,13 @@ if (!isPublicRoute) {
                 </div>
             </header>
 
-            {/* Support banner: link to Ko-fi */}
-            <a
-              href="https://ko-fi.com/crittertrack"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block"
-            >
-              <div className="w-full max-w-7xl mx-auto mb-2 bg-gradient-to-r from-pink-500 to-red-500 text-white text-sm py-1.5 rounded-lg shadow-md flex items-center justify-center gap-1.5">
-                <Heart size={14} className="text-pink-200" />
-                <span className="px-3">{t('common.supportBanner')}</span>
-              </div>
-            </a>
+            {/* Latest news | link to Ko-fi (below each other on a phone) */}
+            <div className="w-full max-w-7xl mx-auto mb-2 bg-gradient-to-r from-pink-500 to-red-500 text-white text-sm text-center py-1.5 rounded-lg shadow-md flex flex-col md:flex-row items-center justify-center">
+              <LatestNewsCard compact />
+              <a href="https://ko-fi.com/crittertrack" target="_blank" rel="noopener noreferrer" className="px-3 py-0.5 hover:underline">
+                {t('common.supportBanner')}
+              </a>
+            </div>
 
             {/* Unified alerts/notifications banner unread messages/notifications, moderator
                 warnings/notices, and optional care/breeding alerts. Shown on every page. */}
