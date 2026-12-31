@@ -2027,10 +2027,10 @@ if (!isPublicRoute) {
                     />
                 </div>
                 
-                <div className="hidden lg:flex justify-between items-center gap-2">
+                <div className="hidden lg:flex justify-between items-center gap-1 xl:gap-2">
                     <CustomAppLogo size="w-10 h-10" />
                     
-                    <nav className={`flex xl:space-x-3 ${isLite ? 'flex-1' : ''}`}>
+                    <nav className={`flex max-xl:flex-1 max-xl:[&>*]:grow max-xl:[&>div>button]:w-full xl:space-x-3 ${isLite ? 'flex-1' : ''}`}>
                         {true && (
                         <>
                         <button onClick={() => navigate('/')} className={`px-2 xl:px-4 py-2 text-xs font-medium rounded-lg transition duration-150 flex flex-col items-center ${isLite ? 'flex-1' : ''} ${currentView === 'list' ? 'bg-primary dark:bg-dark-primary text-black shadow-md' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
