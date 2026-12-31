@@ -129,7 +129,7 @@ const TableImport = ({ speciesList = [], showModalMessage }) => {
     const list = onlyAttention ? attention : preview?.rows || [];
 
     const ready = (columns.includes('name') || columns.includes('breederAssignedId')) && (columns.includes('species') || species);
-    const parent = (item) => (item ? `${item.name}${item.linked ? '' : ` (${t('tableImport.nameOnly')})`}` : '');
+    const parent = (item) => (item ? `${item.name}${item.linked ? (item.id_public ? ` (${item.id_public})` : '') : ` (${t('tableImport.nameOnly')})`}` : '');
 
     return (
         <div className="border-t dark:border-dark-border pt-5" data-tutorial-target="table-import">
@@ -253,7 +253,7 @@ const TableImport = ({ speciesList = [], showModalMessage }) => {
                                         <div className="text-xs text-gray-500 dark:text-dark-text-muted break-words">{facts.filter(Boolean).join(' · ')}</div>
                                         {row.duplicateOf && (
                                             <div className="text-xs text-amber-700 dark:text-amber-300">
-                                                {row.duplicateOf.id_public ? t('tableImport.duplicate', { name: row.duplicateOf.name, id: row.duplicateOf.id_public }) : t('tableImport.duplicateRow', { name: row.duplicateOf.name, number: row.duplicateOf.row + 2 })}
+                                                {row.duplicateOf.id_public ? t(row.duplicateOf.otherMember ? 'tableImport.elsewhere' : 'tableImport.duplicate', { name: row.duplicateOf.name, id: row.duplicateOf.id_public }) : t('tableImport.duplicateRow', { name: row.duplicateOf.name, number: row.duplicateOf.row + 2 })}
                                             </div>
                                         )}
                                         {row.issues.map(({ code, value }, i) => (

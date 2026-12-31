@@ -75,3 +75,14 @@ test('a failure shows the reason and keeps the screen', async () => {
     await waitFor(() => expect(showModalMessage).toHaveBeenCalledWith(expect.any(String), 'Stopped'));
     expect(screen.getByRole('button', { name: 'Import 1 animal' })).toBeEnabled();
 });
+
+test('an animal of another member is shown as such and can still be added', async () => {
+    preview = { dateOrder: null, rows: [row(1, 'MM Savvy', { action: 'skip', duplicateOf: { id_public: 'CTC1961', name: 'MM Savvy', otherMember: true } }), row(2, 'Mies', { dam: { name: 'MM Savvy', linked: true, id_public: 'CTC1961' } })] };
+    await open();
+    await check();
+    expect(screen.getByText(/Another member already has this animal on CritterTrack: MM Savvy \(CTC1961\)/)).toBeInTheDocument();
+    expect(screen.getByText(/mother: MM Savvy \(CTC1961\)/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Import 1 animal' })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/MM Savvy/));
+    expect(screen.getByRole('button', { name: 'Import 2 animals' })).toBeInTheDocument();
+});
