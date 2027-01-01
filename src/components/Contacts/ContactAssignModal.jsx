@@ -102,8 +102,8 @@ const ContactAssignModal = ({ isOpen, onClose, onSelect, target, API_BASE_URL, a
                             </div>
                             <div className="space-y-1">
                                 {searchResults.map(user => (
-                                    <div key={user.id_public} onClick={() => onSelect({ name: user.breederName || user.personalName, userId: user.id_public })} className="p-2 border rounded-md hover:bg-gray-100 dark:hover:bg-dark-surface-hover cursor-pointer">
-                                        <p className="font-semibold">{user.breederName || user.personalName}</p>
+                                    <div key={user.id_public} onClick={() => onSelect({ name: user.breederName || user.personalName || user.id_public, userId: user.id_public })} className="p-2 border rounded-md hover:bg-gray-100 dark:hover:bg-dark-surface-hover cursor-pointer">
+                                        <p className="font-semibold">{user.breederName || user.personalName || user.id_public}</p>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">{user.id_public}</p>
                                     </div>
                                 ))}

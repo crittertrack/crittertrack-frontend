@@ -422,8 +422,8 @@ export function AppRoutes({
           authToken={authToken}
           userProfile={userProfile}
           showModalMessage={showModalMessage}
-          onViewAnimal={(animalId) => {
-            navigate(`/animal/${animalId}`);
+          onViewAnimal={(animal) => {
+            navigate(`/animal/${animal.id_public}`);
           }}
           onViewProfile={(userId) => {
             navigate(`/user/${userId}`);

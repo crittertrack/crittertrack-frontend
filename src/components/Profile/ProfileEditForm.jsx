@@ -202,6 +202,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
     const [bio, setBio] = useState(userProfile.bio || '');
     const [showBio, setShowBio] = useState(userProfile.showBio ?? true);
     const [showStatsTab, setShowStatsTab] = useState(userProfile.showStatsTab ?? true);
+    const [profilePublic, setProfilePublic] = useState(userProfile.profilePublic ?? true);
     const [allowMessages, setAllowMessages] = useState(userProfile.allowMessages === undefined ? true : !!userProfile.allowMessages);
     const [emailDigest, setEmailDigest] = useState(userProfile.emailDigest || 'none');
     const [showReadReceipts, setShowReadReceipts] = useState(userProfile.showReadReceipts !== false);
@@ -539,6 +540,7 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
             bio: bio || null,
             showBio: bio ? showBio : true,
             showStatsTab: showStatsTab,
+            profilePublic,
             allowMessages: allowMessages,
             showReadReceipts: showReadReceipts,
             emailNotificationPreference: emailNotificationPreference,
@@ -1002,6 +1004,15 @@ const ProfileEditForm = ({ userProfile, showModalMessage, onSaveSuccess, onCance
 
                     <div data-tutorial-target="public-visibility-checkboxes" className="pt-2 space-y-2">
                         <h4 className="text-base font-medium text-gray-800 dark:text-dark-text pt-2 border-t border-gray-200 dark:border-dark-border">{t('profile.edit.publicProfileVisibility')}</h4>
+
+                        <label className="flex items-start space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
+                            <input type="checkbox" checked={profilePublic} onChange={(e) => setProfilePublic(e.target.checked)}
+                                className="mt-0.5 rounded text-primary-dark focus:ring-primary-dark" disabled={profileLoading} />
+                            <span>
+                                <strong>{t('profile.edit.profilePublic')}</strong>
+                                <span className="block text-xs text-gray-500 dark:text-dark-text-muted">{t('profile.edit.profilePublicHint')}</span>
+                            </span>
+                        </label>
                         
                         <label className="flex items-center space-x-2 text-sm text-gray-700 dark:text-dark-text-secondary">
                             <input type="checkbox" checked={showPersonalName} onChange={(e) => setShowPersonalName(e.target.checked)} 

@@ -230,8 +230,8 @@ const GlobalSearchBar = ({ API_BASE_URL, onSelectUser, onSelectAnimal, className
                 const hasPersonalName = showPersonalName && user.personalName;
                 const hasBreederName = showBreederName && user.breederName;
                 
-                // Only include users who have at least one name visible
-                return hasPersonalName || hasBreederName;
+                // Only include users with a public profile and at least one name visible
+                return user.profilePublic !== false && (hasPersonalName || hasBreederName);
             });
             
             setUserResults(filteredUsers);

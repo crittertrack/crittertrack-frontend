@@ -85,7 +85,7 @@ id: 'getting-started-animals',
 {
   stepNumber: 7,
   title: 'Public and private animals',
-  content: 'Each animal has its own visibility setting, shown by the eye icon on its card in My Animals. A green eye means Public, while a gray crossed-out eye means Private. Public animals can be found through searches and viewed through other animals\' pedigrees, even if they are marked as Unowned. To appear on your public breeder profile, an animal must be both Public and Owned. Private animals are entirely hidden from other users, regardless of their ownership setting. You can change both settings individually for each animal.',
+  content: 'Each animal has its own visibility setting, shown by the eye icon on its card in My Animals. A green eye means Public, while a gray crossed-out eye means Private. Public animals can be found through searches and viewed through other animals\' pedigrees, even if they are marked as Unowned. To appear on your public breeder profile, an animal must be both Public and Owned. Private animals never appear in searches, on your profile or to visitors who are not signed in, regardless of their ownership setting. Because family trees have to stay complete, signed-in members can still see a private animal\'s basic details there: name, photo, species, sex, birth date, color, status and parents. Your notes, health records, prices and owner details stay hidden. You can change both settings individually for each animal.',
 },
 
 {
@@ -170,7 +170,7 @@ id: 'getting-started-animals',
 {
       stepNumber: 4,
       title: 'What happens if you hide both names?',
-      content: 'You can hide both your personal name and breeder name, but doing so also hides your profile and your animals from public areas of CritterTrack. This includes the Breeders Registry, Community Feed, and Marketplace listings. To appear in these areas, at least one of your names must be visible.',
+      content: 'You can hide both your personal name and breeder name, but doing so also hides your profile and your animals from public areas of CritterTrack. This includes the Breeders Registry, Community Feed, and Marketplace listings. To appear in these areas, at least one of your names must be visible. Prefer to keep your name in pedigrees but stay out of member lists and search? Turn off "My profile is public" in the Profile tab instead.',
     },
      
 {

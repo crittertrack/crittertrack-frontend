@@ -10,7 +10,7 @@ import { useNavigate, useLocation, NavLink } from 'react-router-dom';
 import {
     ArrowLeft, ArrowDown, ArrowLeftRight, ArrowUp, Calendar, Cat, CheckCircle, ChevronDown, ChevronUp, Circle,
     DollarSign, Flame, Gem, Globe, Heart, Hourglass, Link, Loader2,
-    Mail, Mars, MessageSquare, Moon, QrCode, ScanHeart, Search, Share2, Sparkles,
+    Lock, Mail, Mars, MessageSquare, Moon, QrCode, ScanHeart, Search, Share2, Sparkles,
     Star, User, Venus, VenusAndMars, X, Settings
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -651,6 +651,21 @@ const PublicProfileView = ({ profile, onBack, onViewAnimal, API_BASE_URL, onStar
             }
         };
     }, []);
+
+    if ((freshProfile ?? profile).profilePublic === false) {
+        return (
+            <div className="w-full max-w-md bg-white dark:bg-dark-card-bg rounded-xl shadow-lg p-8 mt-6 text-center">
+                <Lock size={48} className="text-gray-500 dark:text-dark-text-muted mx-auto mb-4" />
+                <h1 className="text-xl font-bold text-gray-800 dark:text-dark-text mb-2">{t('publicPages.profilePrivateTitle')}</h1>
+                <p className="text-gray-600 dark:text-dark-text-secondary mb-6">
+                    {t(currentUserIdPublic === profile.id_public ? 'publicPages.profilePrivateOwn' : 'publicPages.profilePrivateDesc')}
+                </p>
+                <button onClick={onBack} className="w-full px-4 py-2 bg-primary dark:bg-dark-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition">
+                    {t('publicPages.goBack')}
+                </button>
+            </div>
+        );
+    }
 
     return (
         <>

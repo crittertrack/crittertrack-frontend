@@ -134,10 +134,11 @@ const PublicAnimalPage = () => {
                 // If not found in public, try to fetch from private to determine if it's private or truly not found
                 if (authToken) {
                     try {
-                        const privateResponse = await apiClient.get(`/animals/${animalId}`);
+                        const privateResponse = await apiClient.get(`/animals/any/${animalId}`);
                         if (privateResponse.data) {
-                            // Animal exists but is private
-                            setIsPrivate(true);
+                            // Somebody else's private animal: show the basics. My own: say that it is private.
+                            if (privateResponse.data.isPrivate) setAnimal(privateResponse.data);
+                            else setIsPrivate(true);
                             setLoading(false);
                             return;
                         }

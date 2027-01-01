@@ -4366,7 +4366,7 @@ addEvent(
                                                             <ContactDisplayField
                                                                 label={t('animalForm.breeder')}
                                                                 placeholder={t('animalForm.clickToAssignBreeder')}
-                                                                value={breederInfo ? (breederInfo.breederName || breederInfo.personalName) : formData.manualBreederName}
+                                                                value={breederInfo ? (breederInfo.breederName || breederInfo.personalName || breederInfo.id_public) : formData.manualBreederName}
                                                                 onEdit={() => { setAssignModalTarget('breeder'); setAssignModalOpen(true); }}
                                                                 locked={isCoOwner}
                                                             />
@@ -4382,7 +4382,7 @@ addEvent(
                                                             <ContactDisplayField
                                                                 label={t('animalForm.owner')}
                                                                 placeholder={t('animalForm.clickToAssignOwner')}
-                                                                value={ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName) : formData.manualownerName}
+                                                                value={ownerInfo ? (ownerInfo.breederName || ownerInfo.personalName || ownerInfo.id_public) : formData.manualownerName}
                                                                 onEdit={() => { setAssignModalTarget('owner'); setAssignModalOpen(true); }}
                                                                 locked={isCoOwner}
                                                             />
