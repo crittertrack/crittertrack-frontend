@@ -52,6 +52,7 @@ import { getCachedInbreeding, setCachedInbreeding } from '../../utils/animalData
 import { AnimalNameWithFlag, formatAnimalDisplayName } from '../../utils/animalDisplayName';
 import { getLocalizedSpeciesName } from '../../utils/speciesUtils';
 import { valueLabel } from '../../utils/valueLabel';
+import { mergeLitters } from '../../utils/mergeLitters';
 
 const parseJsonArrayField = (data) => {
     if (!data) return [];
@@ -305,7 +306,7 @@ const AnimalModalV2 = ({
         apiClient.get(`/litters/for-animal/${animal.id_public}`)
             .then(res => {
                 if (cancelled) return;
-                const linked = res.data || [];
+                const linked = mergeLitters(res.data, userProfile?._id);
                 setAnimalLitters(linked);
                 linked.forEach(litter => {
                     const lid = litter.litter_id_public;
@@ -314,14 +315,18 @@ const AnimalModalV2 = ({
                         setBreedingRecordOffspring(prev => ({ ...prev, [lid]: [] }));
                         return;
                     }
-                    apiClient.get(`/litters/${lid}/offspring`)
-                        .then(r => { if (!cancelled) setBreedingRecordOffspring(prev => ({ ...prev, [lid]: r.data })); })
-                        .catch(() => { if (!cancelled) setBreedingRecordOffspring(prev => ({ ...prev, [lid]: [] })); });
+                    // One litter can be kept by several members: collect the babies of all their records.
+                    Promise.all(litter.recordIds.map(id => apiClient.get(`/litters/${id}/offspring`).then(r => r.data || []).catch(() => [])))
+                        .then(lists => {
+                            if (cancelled) return;
+                            const babies = [...new Map(lists.flat().map(baby => [baby.id_public, baby])).values()];
+                            setBreedingRecordOffspring(prev => ({ ...prev, [lid]: babies }));
+                        });
                 });
             })
             .catch(() => { if (!cancelled) setAnimalLitters([]); });
         return () => { cancelled = true; };
-    }, [animal?.id_public, authToken, API_BASE_URL]);
+    }, [animal?.id_public, authToken, API_BASE_URL, userProfile?._id]);
 
     // Fetch all known offspring.
 // Litter Management is handled separately by animalLitters.
@@ -1230,7 +1235,7 @@ useEffect(() => {
                                             <div className="flex items-center gap-1 ml-2 flex-shrink-0">
                                                 {lid && (
                                                     <span className="text-xs font-mono bg-purple-100 dark:bg-purple-900/30 px-1.5 py-0.5 rounded text-purple-700 dark:text-purple-300">
-                                                        {lid}
+                                                        {lid}{litter.recordIds?.length > 1 && ` +${litter.recordIds.length - 1}`}
                                                     </span>
                                                 )}
 
@@ -1382,7 +1387,7 @@ useEffect(() => {
                                         <div className="min-w-0">
                                             {lid ? (
                                                 <span className="text-xs font-mono bg-purple-100 dark:bg-purple-900/30 px-2 py-0.5 rounded text-purple-700 dark:text-purple-300 block w-fit">
-                                                    {lid}
+                                                    {lid}{litter.recordIds?.length > 1 && ` +${litter.recordIds.length - 1}`}
                                                 </span>
                                             ) : (
                                                 <span className="text-xs text-gray-400 dark:text-dark-text-muted">
@@ -1567,7 +1572,7 @@ useEffect(() => {
 
                                                     {lid ? (
                                                         <div className="font-mono text-sm font-bold text-purple-700 dark:text-purple-300">
-                                                            {lid}
+                                                            {(litter.recordIds || [lid]).join(', ')}
                                                         </div>
                                                     ) : (
                                                         <div className="text-sm text-gray-400 dark:text-dark-text-muted italic">
